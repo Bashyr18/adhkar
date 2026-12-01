@@ -2125,6 +2125,141 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     ok(!!(wA.S.prayed[day] || {}).maghrib, 'widgetEvents() credits a previous-day prayer after the break ended');
     wEnv.w.close();
   }
+
+  /* 13. v14.0 features: fixed masjid iqāmah, Large & Calm mode, active-recall memorisation, travel banner, moments, family chart */
+  {
+    const v14 = boot('2026-12-01T10:00:00Z', settled);
+    const vA = v14.w.A;
+
+    /* Fixed-time masjid iqāmah + masjid pill */
+    vA.S.iqama.on = true;
+    vA.S.iqama.masjid = 'Masjid al-Nūr';
+    vA.S.iqama.mode = 'fixed';
+    vA.S.iqama.fixed.dhuhr = '13:15';
+    const d14 = vA.pday('2026-12-01');
+    const iqMs = vA.iqamaTime('2026-12-01', 'dhuhr', d14);
+    const iqParts = vA.parts(iqMs);
+    ok(iqParts.h === 13 && iqParts.min === 15, 'fixed masjid iqāmah resolves to exact 13:15 wall-clock time');
+    const salahHtml = visit(v14, '#/salah');
+    ok(/Iqāmah/.test(salahHtml), 'Ṣalāh view displays resolved masjid iqāmah time');
+    ok(/masjid-pill/.test(salahHtml) && /Masjid al-Nūr/.test(salahHtml), 'Ṣalāh view displays masjid iqāmah pill');
+
+    /* Large & Calm accessibility mode */
+    vA.S.prefs.calm = true;
+    vA.applyTheme();
+    ok(
+      v14.w.document.documentElement.getAttribute('data-calm') === '1' &&
+        v14.w.document.documentElement.classList.contains('calm'),
+      'Large & Calm sets data-calm="1" and stills motion on root'
+    );
+
+    /* Active-recall spaced memorisation */
+    const firstMorning = vA.items('morning')[0];
+    const r1 = vA.memoRate(firstMorning.uid, true);
+    ok(
+      r1.lvl === 1 && vA.memoKnown(firstMorning.uid) === true,
+      'memoRate(solid) schedules spaced review and marks known'
+    );
+    ok(vA.memoDue(vA.shift(vA.today(), 10)).length >= 1, 'memoDue() surfaces items due for active-recall review');
+
+    /* Daily Sunnah moments & Travel prompt */
+    vA.S.travel.on = true;
+    vA.S.travel.home = { lat: 6.5244, lng: 3.3792, name: 'Lagos' };
+    ok(/Travelling/.test(visit(v14, '#/')), 'Today surfaces opt-in travel card when away from home');
+    vA.acts.moments();
+    ok(
+      /Daily moments/.test(v14.w.document.body.textContent) &&
+        v14.w.document.querySelectorAll('[data-mom-go]').length >= 7,
+      'Daily Sunnah moments sheet opens cleanly with verified collections'
+    );
+
+    /* DST-safe civil fixed iqāmah (London spring-forward 2026-03-29: 05:30 civil stays 05:30, not 06:30) */
+    const prevLoc = vA.S.loc;
+    vA.S.loc = { lat: 51.5074, lng: -0.1278, name: 'London', tz: 'Europe/London' };
+    vA.S.iqama.on = true;
+    vA.S.iqama.mode = 'fixed';
+    vA.S.iqama.fixed.fajr = '05:30';
+    const dstMs = vA.iqamaTime('2026-03-29', 'fajr');
+    const dstPt = vA.parts(dstMs);
+    ok(dstPt.h === 5 && dstPt.min === 30, 'fixed iqāmah resolves true civil clock across London DST spring-forward');
+    /* Out-of-window fixed iqāmah falls back to offset, and explicit 0-min offset is honoured */
+    vA.S.iqama.fixed.fajr = '01:00';
+    vA.S.iqama.fajr = 0;
+    const fDay = vA.pday('2026-03-29');
+    ok(vA.iqamaTime('2026-03-29', 'fajr', fDay) === fDay.fajr, 'explicit 0-min iqāmah offset is honoured');
+    ok(vA.iqamaAt('2026-03-29', 'fajr') === fDay.fajr, 'v-journal iqamaAt uses unified iqamaTime');
+    vA.S.loc = prevLoc;
+
+    /* Atomic Ḥifẓ merge preserves newer "Needs practice" rating over older "Solid" */
+    const uid = firstMorning.uid;
+    vA.S.memo[uid] = { lvl: 0, seen: 2, known: false, next: '2026-12-02', at: 2000 };
+    const olderBackup = JSON.parse(vA.exportJSON());
+    olderBackup.state.memo[uid] = { lvl: 4, seen: 1, known: true, next: '2027-01-01', at: 1000 };
+    vA.importJSON(JSON.stringify(olderBackup), 'merge');
+    ok(
+      vA.S.memo[uid].known === false && vA.S.memo[uid].next === '2026-12-02',
+      'atomic memo merge does not let older solid rating overwrite newer needs-practice'
+    );
+
+    /* Encrypted Wi-Fi sync code normalisation handles Arabic-Indic digits & hyphens */
+    ok(
+      vA.syncCrypto.normCode('٢٣٤٥٦-abcde') === '23456ABCDE',
+      'syncCrypto.normCode normalises Arabic-Indic digits and formatting'
+    );
+    /* validBackup rejects arrays for profile/counts */
+    let badSchemaThrew = false;
+    try {
+      vA.validBackup(JSON.stringify({ app: 'adhkar', state: { v: 10, profile: [], counts: {} } }));
+    } catch (e) {
+      badSchemaThrew = true;
+    }
+    ok(badSchemaThrew, 'validBackup rejects array profile/counts');
+    /* Fall-back DST fold resolves canonically to earliest occurrence >= prayer time */
+    const nyPrev = vA.S.loc;
+    vA.S.loc = { lat: 40.7128, lng: -74.006, name: 'New York', tz: 'America/New_York' };
+    const foldMs = vA.civilMs('2026-11-01', 1, 30, Date.UTC(2026, 10, 1, 0, 0));
+    ok(foldMs === Date.UTC(2026, 10, 1, 5, 30), 'fall-back DST fold resolves canonically to 05:30 UTC (EDT)');
+    vA.S.loc = nyPrev;
+    /* Guided mode Stop callback fires cleanly on media Stop command */
+    let stopFired = false;
+    vA.audio.setGuided(true, {
+      onStop: function () {
+        stopFired = true;
+      }
+    });
+    v14.w.__native.onMediaCmd('stop');
+    ok(stopFired && !vA.audio.guided(), 'remote media stop fires guided onStop callback and clears guided mode');
+
+    /* Live interactive 24-hour Answered Duʿāʾ celestial dial */
+    const ansHtml = visit(v14, '#/answered');
+    ok(
+      /data-dl/.test(ansHtml) && /dl-win/.test(ansHtml) && /dl-orbit/.test(ansHtml),
+      'Answered Duʿāʾ renders live interactive 24-hour celestial dial'
+    );
+    const dlRoot = v14.w.document.querySelector('[data-dl]');
+    const dlFirst = dlRoot && dlRoot.querySelector('.dl-win');
+    if (dlFirst) {
+      dlFirst.dispatchEvent(new v14.w.Event('focusin', { bubbles: true }));
+      dlFirst.dispatchEvent(new v14.w.MouseEvent('click', { bubbles: true }));
+      ok(
+        dlRoot.classList.contains('dl-held') && dlFirst.getAttribute('aria-pressed') === 'true',
+        'celestial dial pins focused window on click and updates aria-pressed'
+      );
+      dlFirst.dispatchEvent(new v14.w.MouseEvent('click', { bubbles: true }));
+      ok(
+        !dlRoot.classList.contains('dl-held') && dlFirst.getAttribute('aria-pressed') === 'false',
+        'celestial dial unpins cleanly on second click'
+      );
+    }
+
+    /* Printable weekly family & children's chart */
+    const famHtml = vA.print.sheets('family');
+    ok(
+      /My Prayers &amp; Adhkār/.test(famHtml) && /fc-box/.test(famHtml),
+      'printable weekly family chart renders checkboxes'
+    );
+    v14.w.close();
+  }
 }
 
 setTimeout(function () {

@@ -1954,10 +1954,51 @@ html.has-rail .view.dk-two > .lp-lead {
   display: none;
 }
 
-/* the times of answered duʿāʾ: on a computer the dial has room to be read from a little further away */
-html.is-desk .ans-dial .dl-wrap {
-  width: min(100%, 400px);
+/* the times of answered duʿāʾ: on a computer the dial card spans the page, the dial on one side and the time in full
+   with today's times on the other (theme.css: @container dial) */
+html.is-desk .ans-dial {
+  padding: 26px clamp(22px, 2.4vw, 34px);
+  margin-bottom: 22px;
 }
-html.is-desk .dl-t {
-  font-size: 16px;
+html.is-desk .ans-dial .dl-wrap {
+  width: min(100%, 440px);
+}
+html.is-desk .ans-dial .dl-dt {
+  font-size: 17px;
+}
+html.is-desk .ans-dial .dl-dd {
+  font-size: 14px;
+}
+
+/* the on-screen dhikr on a computer: the next-prayer pill floats at the top of the screen, so the nudge rests in the
+   bottom corner at the end of the reading line, clear of the pill and of the rail. With the pill in the corner it
+   rises to the top corner instead. Logical insets mirror it in Arabic. */
+html.is-desk .dnudge {
+  top: auto;
+  bottom: 24px;
+  left: auto;
+  right: auto;
+  inset-inline-end: 24px;
+  width: min(400px, calc(100vw - var(--rail, 0px) - 48px));
+  transform: translateY(18px) scale(0.98);
+}
+html.is-desk .dnudge.dn-alt {
+  top: 24px;
+  bottom: auto;
+  transform: translateY(-18px) scale(0.98);
+}
+html.is-desk .dnudge.in,
+html.is-desk .dnudge.dn-alt.in {
+  transform: translateY(0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.is-desk .dnudge,
+  html.is-desk .dnudge.dn-alt {
+    transform: none;
+  }
+}
+html.is-desk.calm .dnudge,
+html.is-desk.calm .dnudge.dn-alt {
+  transform: none;
+  transition: opacity 0.2s;
 }

@@ -16,8 +16,7 @@
 
   /* ---------- iqāmah ---------- */
   A.iqamaAt = function (key, k) {
-    var t = A.pday(key);
-    return t[k] + (S.iqama && S.iqama[k] != null ? S.iqama[k] : 15) * MIN;
+    return A.iqamaTime(key, k);
   };
 
   /* ---------- the authentic times of answered duʿāʾ, now ---------- */

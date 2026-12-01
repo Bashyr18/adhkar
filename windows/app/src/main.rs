@@ -13,6 +13,7 @@ mod locate;
 mod net;
 mod pill;
 mod store;
+mod sync;
 mod update;
 mod web;
 

@@ -1,4 +1,5 @@
-/* A gentle on-screen dhikr: every few minutes while the app is open, a short remembrance appears near the top of the screen.
+/* A gentle on-screen dhikr: every few minutes while the app is open, a short remembrance appears near the top of the screen (on a computer, in
+   a lower corner clear of the next-prayer pill).
    Tap to count it once (it joins your Tracker totals); the arrow opens the Tracker; it leaves on its own otherwise. */
 (function () {
   'use strict';
@@ -74,6 +75,8 @@
     hide();
     el = document.createElement('div');
     el.className = 'dnudge';
+    /* on a computer the nudge sits in the bottom corner; when the next-prayer pill lives there, it takes the top */
+    if (window.ADHKAR_DESKTOP && S.prefs.pill && S.prefs.pill.place === 'corner') el.classList.add('dn-alt');
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', A.T('On-screen dhikr'));
     el.innerHTML =

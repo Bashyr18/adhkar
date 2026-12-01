@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use adhkar_common::{self as ac, installer, js};
 
-use crate::{app, dialogs, locate, store, update, VERSION};
+use crate::{app, dialogs, locate, store, sync, update, VERSION};
 
 pub fn running_installed() -> bool { installer::same(Path::new(&ac::exe_path()), &installer::exe()) }
 
@@ -24,7 +24,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     let hwnd = a.hwnd;
     match name {
         /* ---------- the same as the phone ---------- */
-        "setCanBack" | "haptic" | "sync" | "audioHold" | "volumeKeys" | "openOverlay" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
+        "setCanBack" | "haptic" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }
         "loadState" => Some(store::load_state().map(Value::String).unwrap_or(Value::Null)),
@@ -180,6 +180,9 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         "install" => { ac::later(install); None }
         "quit" => { ac::later(|| if let Some(a) = app() { a.quit() }); None }
         "savePdf" => { let nm = s(0); ac::later(move || save_pdf(nm)); None }
+        "syncStart" => sync::start(s(0)).map(Value::String),
+        "syncAck" => { sync::ack(&s(0), b(1), s(2)); None }
+        "syncStop" => { sync::stop(); None }
         "reveal" => { let p = s(0); if let Some(c) = in_documents(&p) { ac::reveal(&c.to_string_lossy()); } None }
         "openPdf" => {
             let p = s(0);

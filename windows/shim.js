@@ -26,6 +26,9 @@
     setSystemBars: 1,
     volumeKeys: 1,
     audioHold: 1,
+    audioMeta: 1,
+    lanSync: 1,
+    syncStop: 1,
     haptic: 1,
     sync: 1,
     deskSchedule: 1,
@@ -103,6 +106,9 @@
     'pinWidget',
     'volumeKeys',
     'audioHold',
+    'audioMeta',
+    'lanSync',
+    'liveActivity',
     'startCompass',
     'stopCompass',
     'locateQuiet',
@@ -132,6 +138,9 @@
     'install',
     'quit',
     'savePdf',
+    'syncStart',
+    'syncAck',
+    'syncStop',
     'reveal',
     'openPdf'
   ];
@@ -170,6 +179,11 @@
       });
   });
   var Q = { list: [], i: 0, el: null, rate: 1, t: 0, gen: 0, held: false };
+  function setMsState(st) {
+    try {
+      if (navigator.mediaSession) navigator.mediaSession.playbackState = st;
+    } catch (e) {}
+  }
   function stopEl() {
     Q.gen++;
     clearInterval(Q.t);
@@ -180,10 +194,12 @@
       } catch (e) {}
       Q.el = null;
     }
+    setMsState('none');
   }
   function next() {
     stopEl();
     if (Q.i >= Q.list.length) {
+      setMsState('none');
       if (nat().onAudioEnd) nat().onAudioEnd();
       return;
     }
@@ -191,7 +207,8 @@
       fail = function () {
         if (gen !== Q.gen) return;
         stopEl();
-        if (nat().onAudioEnd) nat().onAudioEnd();
+        if (nat().onAudioError) nat().onAudioError('Playback failed');
+        else if (nat().onAudioEnd) nat().onAudioEnd();
       };
     media('/rec/' + Q.list[Q.i]).then(function (url) {
       if (gen !== Q.gen) return;
@@ -202,7 +219,11 @@
         next();
       };
       a.onerror = fail;
-      if (!Q.held) a.play().catch(fail);
+      if (!Q.held) {
+        a.play().then(function () {
+          if (gen === Q.gen) setMsState('playing');
+        }, fail);
+      }
       if (Q.i + 1 < Q.list.length) media('/rec/' + Q.list[Q.i + 1]).catch(function () {});
       if (!Q.held) startTick();
     }, fail);
@@ -230,11 +251,17 @@
     clearInterval(Q.t);
     Q.t = 0;
     if (Q.el) Q.el.pause();
+    setMsState('paused');
   };
   B.audioResume = function () {
     Q.held = false;
     if (Q.el) {
-      Q.el.play().catch(function () {});
+      Q.el.play().then(
+        function () {
+          setMsState('playing');
+        },
+        function () {}
+      );
       startTick();
     }
   };
@@ -244,6 +271,28 @@
   };
   B.audioStop = function () {
     stopEl();
+  };
+  B.audioMeta = function (title, sub) {
+    try {
+      if (navigator.mediaSession) {
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: title || 'Adhkār',
+          artist: sub || 'Adhkār'
+        });
+        var bind = function (act, cmd) {
+          try {
+            navigator.mediaSession.setActionHandler(act, function () {
+              if (nat().onMediaCmd) nat().onMediaCmd(cmd);
+            });
+          } catch (e) {}
+        };
+        bind('play', 'play');
+        bind('pause', 'pause');
+        bind('nexttrack', 'next');
+        bind('previoustrack', 'prev');
+        bind('stop', 'stop');
+      }
+    } catch (e) {}
   };
   /* the takbīr of the adhān from Masjid an-Nabawī, as the phone plays it */
   var adhan = null;

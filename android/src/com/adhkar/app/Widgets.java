@@ -289,11 +289,12 @@ final class Widgets {
             if ((now >= y.lastThird && now < d.fajr) || now >= d.lastThird) answer = L.t("THE LAST THIRD OF THE NIGHT", "ثلث الليل الآخر");
             else if (friday && now >= d.maghrib - 60 * 60000L && now < d.maghrib) answer = L.t("THE LAST HOUR OF FRIDAY", "آخر ساعة من الجمعة");
             else {
-                JSONObject iq = cfg.optJSONObject("iqama");
+                JSONObject iqObj = cfg.optJSONObject("iqama");
+                boolean iqOn = iqObj != null && iqObj.optBoolean("on");
                 for (String k : PrayerCalc.PRAYERS) {
-                    long t = d.get(k);
-                    int iqMin = (iq != null && iq.optBoolean("on") && iq.optInt(k, 0) > 0) ? iq.optInt(k, 20) : 20;
-                    if (now >= t && now < t + iqMin * 60000L) { answer = L.t("BETWEEN ADHĀN AND IQĀMAH", "بين الأذان والإقامة"); break; }
+                    long t = d.get(k), iqEnd = Store.iqamaTime(cfg, o, d, k);
+                    if (!iqOn && iqEnd <= t) iqEnd = t + 20 * 60000L;
+                    if (iqEnd > t && now >= t && now < iqEnd) { answer = L.t("BETWEEN ADHĀN AND IQĀMAH", "بين الأذان والإقامة"); break; }
                 }
             }
         }

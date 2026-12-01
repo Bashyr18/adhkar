@@ -176,9 +176,11 @@
     if (!t) return out;
     out.push({ id: 'third', from: A.pday(A.shift(key, -1)).lastThird, to: t.fajr });
     A.PRAYERS.forEach(function (p) {
-      var iqMin = S.iqama && S.iqama.on && +S.iqama[p] > 0 ? +S.iqama[p] : 20;
-      out.push({ id: 'iqamah', from: t[p], to: t[p] + iqMin * MIN, p: p });
-      out.push({ id: 'after', from: t[p] + iqMin * MIN, to: t[p] + (iqMin + 25) * MIN, p: p });
+      var iqOn = !!(S.iqama && S.iqama.on),
+        iqEnd = iqOn && A.iqamaTime ? A.iqamaTime(key, p, t) : t[p] + 20 * MIN;
+      if (!iqOn && (!iqEnd || iqEnd <= t[p])) iqEnd = t[p] + 20 * MIN;
+      if (iqEnd > t[p]) out.push({ id: 'iqamah', from: t[p], to: iqEnd, p: p });
+      out.push({ id: 'after', from: iqEnd, to: iqEnd + 25 * MIN, p: p });
     });
     if (dow === 5) out.push({ id: 'friday', from: t.maghrib - 60 * MIN, to: t.maghrib });
     if (S.fasts[key]) out.push({ id: 'fasting', from: t.fajr, to: t.maghrib });
@@ -268,10 +270,27 @@
     );
   };
 
-  /* ---------- the day as a dial: midnight at the top, today's answered times lit around it, a hand at now ---------- */
+  /* ---------- the day as a dial: midnight at the top, today's answered times lit around it, a hand at now ----------
+     It lives without redrawing the page: the hand, a seconds bead and the countdowns move each second (each minute
+     at rest). Hovering, focusing or tapping a time glows its arc, glides a golden halo round to it, and the centre
+     and the panel beside it speak of that time; a tap holds it, and away again the dial returns to now. */
   A.answerWindows = windowsFor;
   var DC = 170,
-    DR = 100;
+    DR = 100,
+    ORB = DR + 9 /* the astrolabe ring, between the track and the names */,
+    HAND0 = DR - 24; /* the hand starts here: the centre's words stay well inside it */
+  var SHORT = {
+    third: 'Last third',
+    friday: 'Last hour of Friday',
+    fasting: 'While fasting',
+    arafah: 'Day of ʿArafah',
+    qadr: 'Laylat al-Qadr'
+  };
+  var KIND = { iqamah: 'Adhān to iqāmah', after: 'After the prayer' };
+  var dlPin = null; /* the time held by a tap ("id:from"), kept when the page is drawn again */
+  function L(en, ar) {
+    return A.ar() ? ar : en;
+  }
   function hourOf(ms) {
     var p = A.parts(ms);
     return p.h + p.min / 60;
@@ -303,11 +322,13 @@
     );
   }
   /* a label outside the ring leans away from it, so nothing runs off the card */
-  function dlabel(hr, txt, cls, more) {
+  function dlabel(hr, txt, cls, more, wi) {
     var p = dpt(hr, DR + 17 + (more || 0)),
       side = p[0] > DC + 8 ? 'start' : p[0] < DC - 8 ? 'end' : 'middle';
     return (
-      '<text x="' +
+      '<text data-w="' +
+      wi +
+      '" x="' +
       p[0].toFixed(1) +
       '" y="' +
       (p[1] + 4).toFixed(1) +
@@ -320,39 +341,48 @@
       '</text>'
     );
   }
-  function dialHand(now) {
-    return 'rotate(' + ((hourOf(now) / 24) * 360).toFixed(2) + ' ' + DC + ' ' + DC + ')';
+  function wkey(w) {
+    return w.id + ':' + w.f0;
   }
-  function dialCentre(a, now) {
-    var w = a.open[0],
-      n = a.next;
-    if (w)
-      return (
-        '<div class="eyebrow">Open now</div><div class="dl-t">' +
-        esc(label(w)) +
-        '</div><div class="dl-s">' +
-        'until ' +
-        A.fmtTxt(w.to) +
-        '</div>'
-      );
-    if (n)
-      return (
-        '<div class="eyebrow">Next</div><div class="dl-t">' +
-        esc(label(n)) +
-        '</div><div class="dl-s">' +
-        A.fmtTxt(n.from) +
-        ' · in ' +
-        A.fmtDur(n.from - now) +
-        '</div>'
-      );
-    return '';
+  function shortT(w) {
+    return w.p ? A.T(P.NAMES[w.p]) : A.T(SHORT[w.id] || A.answeredInfo(w.id).t);
   }
-  /* the windows that touch the civil day k, clipped to it: the last third begun before midnight, a late ʿishāʾ, the
-     night of Qadr; the times the dial is drawn from and the centre speaks of are the same */
+  function fullT(w) {
+    return A.T(A.answeredInfo(w.id).t) + (w.p ? ' · ' + A.T(P.NAMES[w.p]) : '');
+  }
+  function span(w) {
+    return A.fmtTxt(w.f0) + ' ' + L('to', 'إلى') + ' ' + A.fmtTxt(w.t0);
+  }
+  /* under ten minutes the seconds show too, so a time about to open is seen to come */
+  function cd(ms) {
+    return ms < 10 * MIN ? A.fmtCountdown(ms) : A.fmtDur(ms);
+  }
+  /* where a time stands against now: the centre's eyebrow and line, and a short word for the lists */
+  function state(w, now, next) {
+    if (w.f0 <= now && now < w.t0)
+      return {
+        k: 'open',
+        eb: A.T('Open now'),
+        line: L('until ', 'حتى ') + A.fmtTxt(w.t0) + ' · ' + L(cd(w.t0 - now) + ' left', 'بقي ' + cd(w.t0 - now)),
+        rel: L(cd(w.t0 - now) + ' left', 'بقي ' + cd(w.t0 - now))
+      };
+    if (w.f0 > now)
+      return {
+        k: 'next',
+        eb: next ? A.T('Next') : A.keyAt(w.f0) === A.today() ? A.T('Later today') : A.T('Tomorrow'),
+        line: A.fmtTxt(w.f0) + ' · ' + L('in ' + cd(w.f0 - now), 'بعد ' + cd(w.f0 - now)),
+        rel: L('in ' + cd(w.f0 - now), 'بعد ' + cd(w.f0 - now))
+      };
+    return { k: 'past', eb: A.T('Earlier today'), line: span(w), rel: A.T('Passed') };
+  }
+  /* the windows that touch the civil day k, clipped to it, in the order of the day: the last third begun before
+     midnight, a late ʿishāʾ, the night of Qadr; the times the dial is drawn from and the centre speaks of are the same */
   function dayWindows(k, now) {
-    var start = now - hourOf(now) * 3600000,
-      end = start + 86400000,
+    var start = A.civilMs ? A.civilMs(k, 0, 0) : NaN,
+      end = A.civilMs ? A.civilMs(A.shift(k, 1), 0, 0) : NaN,
       seen = {};
+    if (!isFinite(start)) start = now - hourOf(now) * 3600000;
+    if (!isFinite(end) || end <= start) end = start + 86400000;
     return windowsFor(A.shift(k, -1))
       .concat(windowsFor(k), windowsFor(A.shift(k, 1)))
       .filter(function (w) {
@@ -362,13 +392,101 @@
         return true;
       })
       .map(function (w) {
-        return { id: w.id, p: w.p, from: Math.max(w.from, start), to: Math.min(w.to, end - 60000), f0: w.from };
+        return {
+          id: w.id,
+          p: w.p,
+          from: Math.max(w.from, start),
+          to: Math.min(w.to, end - 60000),
+          f0: w.from,
+          t0: w.to
+        };
+      })
+      .sort(function (x, y) {
+        return x.from - y.from;
       });
+  }
+  /* the time the dial rests on: the open one closing soonest, or else the next to open */
+  function restIdx(ws, now) {
+    var best = -1,
+      i;
+    for (i = 0; i < ws.length; i++)
+      if (ws[i].f0 <= now && now < ws[i].t0 && (best < 0 || ws[i].t0 < ws[best].t0)) best = i;
+    if (best >= 0) return best;
+    for (i = 0; i < ws.length; i++) if (ws[i].f0 > now && (best < 0 || ws[i].f0 < ws[best].f0)) best = i;
+    return best;
+  }
+  function nextIdx(ws, now) {
+    var best = -1;
+    for (var i = 0; i < ws.length; i++) if (ws[i].f0 > now && (best < 0 || ws[i].f0 < ws[best].f0)) best = i;
+    return best;
+  }
+  function refsHTML(i) {
+    return i.refs
+      .map(function (r, n) {
+        var g = n === 0 ? A.grade(keyOf(i)) : '';
+        return r.u
+          ? '<a href="' +
+              esc(r.u) +
+              '" data-a="ext">' +
+              ic('link', 'xs') +
+              esc(r.l) +
+              (g ? ' · ' + esc(g) : '') +
+              '</a>'
+          : '<a>' + esc(r.l) + '</a>';
+      })
+      .join('');
+  }
+  /* the centre: an eyebrow, a short name, what kind of time, and when; one line each, never reaching the hand */
+  function centreHTML(w, now, next, fb) {
+    var st = w ? state(w, now, next) : null;
+    if (!w && fb)
+      st = {
+        eb: A.T('Next'),
+        line: A.fmtTxt(fb.from) + ' · ' + L('in ' + cd(fb.from - now), 'بعد ' + cd(fb.from - now))
+      };
+    if (!st) return '';
+    return (
+      '<div class="dl-eb" data-k="eb">' +
+      esc(st.eb) +
+      '</div><div class="dl-t" data-k="t">' +
+      esc(w ? shortT(w) : shortT(fb)) +
+      '</div><div class="dl-k" data-k="k">' +
+      esc(w && KIND[w.id] ? A.T(KIND[w.id]) : '') +
+      '</div><div class="dl-s" data-k="s">' +
+      esc(st.line) +
+      '</div>'
+    );
+  }
+  /* the panel beside the dial: the time in full, its hours, and the Sunnah it comes from */
+  function detHTML(w, now, next) {
+    var i = A.answeredInfo(w.id),
+      st = state(w, now, next);
+    return (
+      '<span class="badge s" style="--h:var(--' +
+      i.h +
+      ')">' +
+      ic(i.ic, 's') +
+      '</span><div class="grow"><div class="eyebrow" data-k="deb">' +
+      esc(st.eb) +
+      '</div><div class="dl-dt" aria-live="polite">' +
+      esc(fullT(w)) +
+      '</div><div class="dl-dm"><span>' +
+      esc(span(w)) +
+      '</span> · <span data-k="drel">' +
+      esc(st.rel) +
+      '</span></div><p class="dl-dd">' +
+      esc(A.T(i.d)) +
+      '</p><div class="refs">' +
+      refsHTML(i) +
+      '</div></div>'
+    );
   }
   function dial(k, now, a) {
     var ws = dayWindows(k, now),
+      rest = restIdx(ws, now),
+      nx = nextIdx(ws, now),
       s =
-        '<circle cx="' +
+        '<g aria-hidden="true"><circle cx="' +
         DC +
         '" cy="' +
         DC +
@@ -413,7 +531,34 @@
         (A.ar() ? A.arDigits(l[1]) : l[1]) +
         '</text>';
     });
-    /* fasting and Laylat al-Qadr lie on an inner band; the shorter windows on the ring itself */
+    /* the astrolabe ring turns slowly; the glow and the halo glide to the time spoken of */
+    s += '<g class="dl-orbit"><circle cx="' + DC + '" cy="' + DC + '" r="' + ORB + '" class="dl-orb-r"/>';
+    for (var si = 0; si < 8; si++) {
+      var sp = dpt(si * 3 + 1.5, ORB);
+      s +=
+        '<circle cx="' +
+        sp[0].toFixed(1) +
+        '" cy="' +
+        sp[1].toFixed(1) +
+        '" r="' +
+        (si % 2 ? 0.9 : 1.5) +
+        '" class="dl-star"/>';
+    }
+    s +=
+      '</g><circle cx="' +
+      DC +
+      '" cy="' +
+      DC +
+      '" r="' +
+      DR +
+      '" class="dl-glow" data-dl-glow/><circle cx="' +
+      DC +
+      '" cy="' +
+      DC +
+      '" r="' +
+      ORB +
+      '" class="dl-halo" data-dl-halo/></g>';
+    /* fasting and Laylat al-Qadr lie on an inner band; the shorter windows on the ring itself. Each is a button. */
     var labs = [];
     ws.forEach(function (w, i) {
       var inner = w.id === 'fasting' || w.id === 'qadr' || w.id === 'arafah',
@@ -425,14 +570,22 @@
         h1 = hourOf(w.to),
         /* a long window's rounded ends are drawn inside its own time, so they never run into the next one */
         cap = ((inner ? 2.5 : 6) / r) * (24 / (2 * Math.PI)),
-        span = (h1 - h0 + 24) % 24;
-      if (span > cap * 3) {
+        len = (h1 - h0 + 24) % 24;
+      if (len > cap * 3) {
         h0 += cap;
         h1 -= cap;
       }
       var d = darc(h0, h1, r);
       s +=
-        '<path d="' +
+        '<g class="dl-win' +
+        (i === rest ? ' sel' : '') +
+        '" role="button" tabindex="0" aria-pressed="false" data-w="' +
+        i +
+        '" aria-label="' +
+        esc(fullT(w) + ', ' + span(w)) +
+        '"><path d="' +
+        d +
+        '" class="dl-hit"/><path d="' +
         d +
         '" class="dl-w ' +
         w.id +
@@ -440,31 +593,41 @@
         (open ? ' open' : '') +
         '" style="--i:' +
         i +
-        '" pathLength="100"/>';
-      if (w.id === 'iqamah') labs.push([hourOf(w.from) + 0.15, A.ar() ? A.T(P.NAMES[w.p]) : P.NAMES[w.p], '']);
+        '" pathLength="100"/></g>';
+      if (w.id === 'iqamah') labs.push([hourOf(w.from) + 0.15, A.T(P.NAMES[w.p]), '', i]);
       if (w.id === 'third' && w.to - w.from > 40 * 60000)
-        labs.push([(hourOf(w.from) + hourOf(w.to)) / 2, A.T('Last third'), 'third']);
+        labs.push([(hourOf(w.from) + hourOf(w.to)) / 2, A.T('Last third'), 'third', i]);
     });
     /* labels closer than an hour and a half step out to a second ring, so far north and far south they never collide */
     labs.sort(function (x, y) {
       return x[0] - y[0];
     });
     var lastH = -9,
-      lastOut = false;
+      lastOut = false,
+      lt = '';
     labs.forEach(function (l) {
       var out = l[0] - lastH < 1.5 && !lastOut;
-      s += dlabel(l[0], l[1], l[2], out ? 17 : 0);
+      lt += dlabel(l[0], l[1], l[2] + (l[3] === rest ? ' sel' : ''), out ? 17 : 0, l[3]);
       lastH = l[0];
       lastOut = out;
     });
-    /* the hand marks now on the ring and leaves the centre to the words */
+    s += '<g aria-hidden="true">' + lt;
+    /* the golden bead marks the time spoken of; the small one counts the seconds; the hand marks now on the ring */
     s +=
-      '<g class="dl-hand" data-dl-hand transform="' +
-      dialHand(now) +
-      '"><line x1="' +
+      '<g class="dl-bead" data-dl-bead><circle cx="' +
+      DC +
+      '" cy="' +
+      (DC - ORB) +
+      '" r="3.4"/></g><g class="dl-sec" data-dl-sec><circle cx="' +
+      DC +
+      '" cy="' +
+      (DC - ORB) +
+      '" r="1.7"/></g><g class="dl-hand" data-dl-hand style="transform:rotate(' +
+      ((hourOf(now) / 24) * 360).toFixed(2) +
+      'deg)"><line x1="' +
       DC +
       '" y1="' +
-      (DC - DR + 30) +
+      (DC - HAND0) +
       '" x2="' +
       DC +
       '" y2="' +
@@ -473,17 +636,59 @@
       DC +
       '" cy="' +
       (DC - DR) +
-      '" r="7" class="tip"/></g>';
+      '" r="7" class="tip"/></g></g>';
+    var w0 = rest >= 0 ? ws[rest] : null,
+      rows = ws
+        .map(function (w, i) {
+          if (w.id === 'after') return '';
+          var st = state(w, now, i === nx);
+          return (
+            '<button type="button" class="dl-row ' +
+            st.k +
+            (i === rest ? ' sel' : '') +
+            '" data-w="' +
+            i +
+            '" aria-pressed="false"><i class="dot ' +
+            w.id +
+            '"></i><span class="n">' +
+            esc(shortT(w)) +
+            '</span><span class="m">' +
+            esc(span(w)) +
+            '</span><span class="r" data-r>' +
+            esc(st.rel) +
+            '</span></button>'
+          );
+        })
+        .join('');
     return (
-      '<div class="card ans-dial"><div class="dl-wrap"><svg viewBox="0 0 ' +
+      '<div class="card ans-dial dk-span" data-dl><div class="dl-grid"><div class="dl-stage"><div class="dl-wrap"><svg viewBox="0 0 ' +
       DC * 2 +
       ' ' +
       DC * 2 +
-      '" aria-hidden="true">' +
+      '" role="group" aria-label="' +
+      esc(A.T('Today’s times of acceptance, as a 24-hour dial')) +
+      '">' +
       s +
       '</svg><div class="dl-c" data-dl-c>' +
-      dialCentre(a, now) +
-      '</div></div><div class="dl-leg"><span><i class="iq"></i>' +
+      centreHTML(w0, now, rest === nx, a.next) +
+      '</div></div></div><div class="dl-side">' +
+      (w0
+        ? '<div class="dl-det h-' +
+          A.answeredInfo(w0.id).h +
+          '" data-dl-det>' +
+          detHTML(w0, now, rest === nx) +
+          '</div>'
+        : '<div class="dl-det" data-dl-det hidden></div>') +
+      (rows
+        ? '<div class="dl-list" role="group" aria-label="' +
+          esc(A.T('Today’s times')) +
+          '"><div class="eyebrow">' +
+          esc(A.T('Today’s times')) +
+          '</div>' +
+          rows +
+          '</div>'
+        : '') +
+      '<div class="dl-leg"><span><i class="iq"></i>' +
       A.T('Between the adhān and the iqāmah') +
       '</span><span><i class="af"></i>' +
       A.T('After the obligatory prayers') +
@@ -505,8 +710,214 @@
           return '<span><i class="' + x[1] + '"></i>' + A.T(x[2]) + '</span>';
         })
         .join('') +
-      '</div></div>'
+      '</div><p class="dl-hint">' +
+      esc(A.T('Hover or tap a time to read of it. Tap again to return to now.')) +
+      '</p></div></div></div>'
     );
+  }
+  /* the dial, alive: built once per drawing of the page, then moved by the clock and by the hand that explores it */
+  function bindDial(root) {
+    var ws = dayWindows(A.today(), Date.now()),
+      q = function (s) {
+        return root.querySelector(s);
+      },
+      all = function (s) {
+        return Array.prototype.slice.call(root.querySelectorAll(s));
+      },
+      hand = q('[data-dl-hand]'),
+      sec = q('[data-dl-sec]'),
+      halo = q('[data-dl-halo]'),
+      glow = q('[data-dl-glow]'),
+      bead = q('[data-dl-bead]'),
+      cEl = q('[data-dl-c]'),
+      det = q('[data-dl-det]'),
+      wins = all('.dl-win'),
+      marks = all('[data-w]'),
+      rows = all('.dl-row'),
+      hover = null,
+      shown = -2,
+      shownNext = null,
+      shownPin = -2,
+      lastMin = -1,
+      leaveT = 0,
+      ang = {},
+      CO = 2 * Math.PI * ORB,
+      CR = 2 * Math.PI * DR;
+    if (!hand || !cEl) return { live: function () {} };
+    /* turn to the nearest equal angle, so a glide never goes the long way round */
+    function spin(el, name, deg) {
+      if (!el) return;
+      var last = ang[name];
+      if (last != null) deg += 360 * Math.round((last - deg) / 360);
+      if (last != null && Math.abs(last - deg) < 0.001) return;
+      ang[name] = deg;
+      el.style.transform = 'rotate(' + deg.toFixed(3) + 'deg)';
+    }
+    function arcTo(el, name, w, C) {
+      if (!el) return;
+      var h0 = hourOf(w.from),
+        len = (hourOf(w.to) - h0 + 24) % 24 || 0.12;
+      el.style.strokeDasharray = Math.max((len / 24) * C, 3).toFixed(2) + ' ' + C.toFixed(2);
+      spin(el, name, (h0 / 24) * 360 - 90);
+    }
+    function text(el, v) {
+      if (el && el.textContent !== v) el.textContent = v;
+    }
+    function pinIdx() {
+      if (!dlPin) return null;
+      for (var i = 0; i < ws.length; i++) if (wkey(ws[i]) === dlPin) return i;
+      return null;
+    }
+    function paint(now, force) {
+      var min = Math.floor(now / 60000),
+        resting = document.documentElement.classList.contains('rest');
+      if (resting && !force && min === lastMin) return;
+      lastMin = min;
+      var rest = restIdx(ws, now),
+        nx = nextIdx(ws, now),
+        pin = pinIdx(),
+        sel = hover != null ? hover : pin != null ? pin : rest,
+        w = sel >= 0 ? ws[sel] : null;
+      spin(hand, 'hand', ((hourOf(now) + (now % 60000) / 3600000) / 24) * 360);
+      spin(sec, 'sec', ((now % 60000) / 60000) * 360);
+      if (pin !== shownPin) {
+        shownPin = pin;
+        marks.forEach(function (m) {
+          var i = +m.getAttribute('data-w');
+          if (m.hasAttribute('aria-pressed')) m.setAttribute('aria-pressed', String(i === pin));
+        });
+        root.classList.toggle('dl-held', pin != null);
+      }
+      if (sel !== shown || (sel === nx) !== shownNext) {
+        var swap = sel !== shown && shown !== -2;
+        shown = sel;
+        shownNext = sel === nx;
+        marks.forEach(function (m) {
+          var i = +m.getAttribute('data-w');
+          m.classList.toggle('sel', i === sel);
+        });
+        root.classList.toggle('dl-none', !w);
+        if (w) {
+          arcTo(halo, 'halo', w, CO);
+          arcTo(glow, 'glow', w, CR);
+          var h0 = hourOf(w.from),
+            mid = h0 + ((hourOf(w.to) - h0 + 24) % 24) / 2;
+          spin(bead, 'bead', (mid / 24) * 360);
+          cEl.innerHTML = centreHTML(w, now, sel === nx);
+          if (det) {
+            det.hidden = false;
+            det.className = 'dl-det h-' + A.answeredInfo(w.id).h + (swap ? ' swap' : '');
+            det.innerHTML = detHTML(w, now, sel === nx);
+          }
+        } else {
+          cEl.innerHTML = centreHTML(null, now, false, A.answered(now).next);
+          if (det) det.hidden = true;
+        }
+      }
+      /* the words that change with the clock */
+      if (w) {
+        var st = state(w, now, sel === nx);
+        text(cEl.querySelector('[data-k="eb"]'), st.eb);
+        text(cEl.querySelector('[data-k="s"]'), st.line);
+        if (det) {
+          text(det.querySelector('[data-k="deb"]'), st.eb);
+          text(det.querySelector('[data-k="drel"]'), st.rel);
+        }
+      } else {
+        var fb = A.answered(now).next;
+        if (fb)
+          text(
+            cEl.querySelector('[data-k="s"]'),
+            A.fmtTxt(fb.from) + ' · ' + L('in ' + cd(fb.from - now), 'بعد ' + cd(fb.from - now))
+          );
+      }
+      rows.forEach(function (r) {
+        var i = +r.getAttribute('data-w'),
+          s2 = state(ws[i], now, i === nx);
+        text(r.querySelector('[data-r]'), s2.rel);
+        r.classList.toggle('open', s2.k === 'open');
+        r.classList.toggle('past', s2.k === 'past');
+      });
+    }
+    function idxOf(t) {
+      var m = t && t.closest && t.closest('[data-w]');
+      return m && root.contains(m) ? +m.getAttribute('data-w') : null;
+    }
+    function look(i) {
+      clearTimeout(leaveT);
+      if (hover === i) return;
+      hover = i;
+      paint(Date.now(), true);
+    }
+    /* away from every time: a moment's grace, so crossing from one arc to the next does not flicker home */
+    function away() {
+      clearTimeout(leaveT);
+      leaveT = setTimeout(function () {
+        if (hover == null) return;
+        hover = null;
+        paint(Date.now(), true);
+      }, 160);
+    }
+    function hold(i) {
+      var pin = pinIdx();
+      dlPin = i == null || pin === i ? null : wkey(ws[i]);
+      if (!dlPin) hover = null;
+      paint(Date.now(), true);
+    }
+    root.addEventListener('pointerover', function (e) {
+      if (e.pointerType === 'touch') return;
+      var i = idxOf(e.target);
+      if (i != null) look(i);
+    });
+    root.addEventListener('pointerout', function (e) {
+      if (e.pointerType === 'touch' || idxOf(e.target) == null || idxOf(e.relatedTarget) != null) return;
+      away();
+    });
+    root.addEventListener('focusin', function (e) {
+      var i = idxOf(e.target);
+      if (i != null) look(i);
+    });
+    root.addEventListener('focusout', function (e) {
+      if (idxOf(e.relatedTarget) == null) away();
+    });
+    root.addEventListener('click', function (e) {
+      var i = idxOf(e.target);
+      if (i != null) hold(i);
+      else if (e.target.closest && e.target.closest('.dl-wrap') && dlPin) hold(null);
+    });
+    root.addEventListener('keydown', function (e) {
+      var t = e.target,
+        i = idxOf(t);
+      if (e.key === 'Escape' && dlPin) {
+        hold(null);
+        return;
+      }
+      if (i == null || !t.classList.contains('dl-win')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        hold(i);
+      } else if (/^Arrow/.test(e.key)) {
+        /* the arrows walk round the day; in Arabic the sideways ones follow the reading direction */
+        var fwd = e.key === 'ArrowDown' || e.key === (A.ar() ? 'ArrowLeft' : 'ArrowRight'),
+          back = e.key === 'ArrowUp' || e.key === (A.ar() ? 'ArrowRight' : 'ArrowLeft');
+        if (!fwd && !back) return;
+        e.preventDefault();
+        var n = wins[(wins.indexOf(t) + (fwd ? 1 : -1) + wins.length) % wins.length];
+        if (n) n.focus();
+      }
+    });
+    paint(Date.now(), true);
+    /* glides only once the dial stands where it should, so it never spins in from midnight */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        root.classList.add('dl-ready');
+      });
+    });
+    return {
+      live: function (t) {
+        paint(t);
+      }
+    };
   }
 
   A.V.answered = function () {
@@ -615,36 +1026,37 @@
         );
       }).join('') +
       '</div>';
-    var lastC = '',
-      openKey = function (t) {
+    var openKey = function (t) {
         return A.answered(t)
           .open.map(function (w) {
             return w.id + w.from;
           })
           .join();
       },
-      key0 = openKey(now);
+      key0 = openKey(now),
+      live = function (el) {
+        var d = el.querySelector('[data-dl]');
+        if (!d) return null;
+        if (!d._dl) d._dl = bindDial(d);
+        return d._dl;
+      };
     return {
       html: h,
       title: 'Answered duʿāʾ',
       tab: 0,
-      /* the hand moves with the clock; the centre changes when a time opens or closes, or a minute passes */
+      mount: function (el) {
+        live(el);
+      },
+      /* the dial moves with the clock in place; only when a time opens or closes is the page drawn again */
       tick: function (el) {
-        var hand = el.querySelector('[data-dl-hand]'),
-          c = el.querySelector('[data-dl-c]');
-        if (!hand || !c) return;
         var t = Date.now();
         /* a time opened or closed: the dial, Open now and Coming up are drawn again together */
         if (openKey(t) !== key0) {
           A.rerender();
           return;
         }
-        hand.setAttribute('transform', dialHand(t));
-        var html = dialCentre(A.answered(t), t);
-        if (html !== lastC) {
-          if (lastC) c.innerHTML = html;
-          lastC = html;
-        }
+        var d = live(el);
+        if (d) d.live(t);
       }
     };
   };
@@ -662,20 +1074,7 @@
       '</div></div>' +
       (extra ? '<div class="refs">' + extra + '</div>' : '') +
       '<div class="refs">' +
-      i.refs
-        .map(function (r, n) {
-          var g = n === 0 ? A.grade(keyOf(i)) : '';
-          return r.u
-            ? '<a href="' +
-                esc(r.u) +
-                '" data-a="ext">' +
-                ic('link', 'xs') +
-                esc(r.l) +
-                (g ? ' · ' + esc(g) : '') +
-                '</a>'
-            : '<a>' + esc(r.l) + '</a>';
-        })
-        .join('') +
+      refsHTML(i) +
       '</div></div>'
     );
   }

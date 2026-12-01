@@ -2025,6 +2025,48 @@
       function (m) {
         return 'الإسلام سؤال وجواب ' + m[1] + ' · ' + T(m[2]);
       }
+    ],
+    [
+      /^Travelling · ([\d٠-٩,،]+) km from (.+)$/,
+      function (m) {
+        return 'في سفر · ' + m[1] + ' كم من ' + m[2];
+      }
+    ],
+    [
+      /^Travelling · ([\d٠-٩,،]+) km$/,
+      function (m) {
+        return 'في سفر · ' + m[1] + ' كم';
+      }
+    ],
+    [
+      /^Fallback: \+([\d٠-٩]+) min$/,
+      function (m) {
+        return 'البديل: +' + m[1] + ' د';
+      }
+    ],
+    [
+      /^Outside prayer window, using \+([\d٠-٩]+) min$/,
+      function (m) {
+        return 'خارج وقت الصلاة، يُستخدم +' + m[1] + ' د';
+      }
+    ],
+    [
+      /^([\d٠-٩]+) remembrances? ready for active recall$/,
+      function (m) {
+        return m[1] + ' أذكار جاهزة للمراجعة النشطة';
+      }
+    ],
+    [
+      /^Next review · (.+)$/,
+      function (m) {
+        return 'المراجعة القادمة · ' + T(m[1]);
+      }
+    ],
+    [
+      /^Mā shāʾ Allāh\. Next review (.+)$/,
+      function (m) {
+        return 'ما شاء الله. المراجعة القادمة ' + T(m[1]);
+      }
     ]
   ];
   function T(s) {
@@ -2238,7 +2280,87 @@
     'Screen & feedback': 'الشاشة والملاحظات',
     'Every recitation is on this computer': 'جميع التلاوات محفوظة على هذا الجهاز',
     'Confirm you have finished': 'أكّد أنك انتهيت',
-    Filter: 'تصفية'
+    Filter: 'تصفية',
+    'Large & calm mode': 'الوضع الكبير والهادئ',
+    'Larger Arabic and text, higher contrast, simpler screens': 'خط أكبر وتباين أعلى وشاشات أبسط',
+    'Schedule type': 'نوع الجدول',
+    Offset: 'بعد الأذان',
+    Fixed: 'وقت ثابت',
+    'Fixed clock times set by your masjid': 'أوقات ثابتة يحددها مسجدك',
+    'Minutes after each adhān': 'دقائق بعد كل أذان',
+    'Masjid name': 'اسم المسجد',
+    'Your home masjid (optional)': 'مسجدك المعتاد (اختياري)',
+    'Fixed clock time': 'وقت ثابت',
+    'Sync with phone (local Wi-Fi)': 'مزامنة مع الهاتف (واي فاي محلي)',
+    'Sync with computer (local Wi-Fi)': 'مزامنة مع الحاسوب (واي فاي محلي)',
+    'Private direct merge on your Wi-Fi, no cloud': 'دمج مباشر خاص عبر الواي فاي دون خوادم',
+    'Sync with phone': 'مزامنة مع الهاتف',
+    'Sync with computer': 'مزامنة مع الحاسوب',
+    'Sync now': 'زامن الآن',
+    'Synced over local Wi-Fi': 'تمت المزامنة عبر الواي فاي المحلي',
+    'Computer address': 'عنوان الحاسوب',
+    '6-digit code': 'الرمز المكوّن من ٦ أرقام',
+    'Hands-free': 'بدون لمس',
+    'Hands-free session': 'جلسة بدون لمس',
+    'Hands-free · listen, then recite in the pause': 'بدون لمس · استمع ثم ردّد في التوقف',
+    'Memory review': 'مراجعة الحفظ',
+    'Reveal all': 'إظهار الكل',
+    'Needs practice': 'تحتاج مراجعة',
+    'Still solid': 'ثابتة بحمد الله',
+    'Solid · schedule': 'ثابتة · جدولة المراجعة',
+    'Scheduled to review again tomorrow': 'جُدولت للمراجعة غدًا',
+    'Daily Sunnah moments': 'أذكار المواقف اليومية',
+    'Daily moments': 'أذكار المواقف',
+    'Waking, leaving home, masjid, travel, distress': 'الاستيقاظ، الخروج، المسجد، السفر، الكرب',
+    'Verified Sunnah remembrances for everyday moments.': 'أذكار صحيحة ثابتة لمواقف اليوم والليلة.',
+    'Travel duʿāʾ': 'دعاء السفر',
+    'Shortened ṣalāh': 'قصر الصلاة',
+    'Shortened 4-rakʿah prayers & travel duʿāʾ': 'قصر الصلاة الرباعية ودعاء السفر',
+    'Family chart': 'جدول الأسرة',
+    'Weekly family chart': 'جدول الأسرة الأسبوعي',
+    'Download this collection for offline hands-free playback': 'نزّل هذه المجموعة للاستماع بدون لمس دون إنترنت',
+    'Could not start local Wi-Fi sync. Check your Wi-Fi connection.':
+      'تعذّر بدء المزامنة المحلية. تحقق من شبكة الواي فاي.',
+    'Could not reach computer on this Wi-Fi': 'تعذّر الوصول إلى الحاسوب على هذه الشبكة',
+    'Enter the address and 6-digit code from your computer': 'أدخل العنوان والرمز المكوّن من ٦ أرقام من الحاسوب',
+    'Could not merge sync data': 'تعذّر دمج بيانات المزامنة',
+    'Encrypted local Wi-Fi sync is unavailable on this device':
+      'المزامنة المشفّرة عبر الواي فاي غير متاحة على هذا الجهاز',
+    'Synced privately over local Wi-Fi': 'تمت المزامنة بخصوصية عبر الواي فاي المحلي',
+    'Merged on this computer · check your phone': 'تم الدمج على هذا الحاسوب · تحقق من هاتفك',
+    'Could not verify or merge sync data': 'تعذّر التحقق من بيانات المزامنة أو دمجها',
+    'Could not prepare encrypted sync': 'تعذّر تجهيز المزامنة المشفّرة',
+    'Enter the computer address and 10-character pairing code': 'أدخل عنوان الحاسوب ورمز الاقتران المكوّن من ١٠ أحرف',
+    'Pairing code': 'رمز الاقتران',
+    'Syncing…': 'جارٍ المزامنة…',
+    'Encrypted end to end. Closes automatically after 3 minutes.': 'مشفّرة من طرف إلى طرف. تُغلق تلقائيًا بعد ٣ دقائق.',
+    'On your phone on the same Wi-Fi, open Backup & data, then Sync with computer, and enter:':
+      'على هاتفك المتصل بشبكة الواي فاي نفسها، افتح النسخ الاحتياطي والبيانات ثم المزامنة مع الحاسوب وأدخل:',
+    'Open Backup & data, then Sync with phone on Windows, and enter the address and pairing code shown there.':
+      'افتح النسخ الاحتياطي والبيانات ثم المزامنة مع الهاتف على ويندوز، وأدخل العنوان ورمز الاقتران الظاهرين هناك.',
+    Stop: 'إيقاف',
+    Optional: 'اختياري',
+    'e.g. Masjid al-Nūr': 'مثل: مسجد النور',
+    'Recalled it': 'تذكّرته بحمد الله',
+    'All reviews done': 'أتممت جميع المراجعات',
+    'Next review': 'المراجعة التالية',
+    'Guided listening finished': 'انتهى الاستماع الموجّه',
+    'Playback interrupted': 'توقّف التشغيل مؤقتًا',
+    'Waking, wuḍūʾ, home, masjid, distress': 'الاستيقاظ، الوضوء، المنزل، المسجد، الكرب',
+    'Adhān to iqāmah': 'بين الأذان والإقامة',
+    'After the prayer': 'بعد الصلاة',
+    'Open now': 'مفتوح الآن',
+    'Later today': 'لاحقًا اليوم',
+    'Earlier today': 'سابقًا اليوم',
+    Passed: 'انقضى',
+    'Today’s times': 'أوقات اليوم',
+    'Today’s times of acceptance, as a 24-hour dial': 'أوقات الإجابة اليوم على قرص ٢٤ ساعة',
+    'Hover or tap a time to read of it. Tap again to return to now.':
+      'مرّر المؤشر أو اضغط على أي وقت لقراءته، واضغط مرة أخرى للعودة إلى الآن.',
+    'Last hour of Friday': 'آخر ساعة من الجمعة',
+    'While fasting': 'أثناء الصيام',
+    'Laylat al-Qadr': 'ليلة القدر',
+    'Sūrat al-Kahf': 'سورة الكهف'
   });
   A.applyLang();
 })();

@@ -260,6 +260,20 @@
           '</span></a>';
       }
     }
+    var dueMemo = A.memoDue ? A.memoDue(k) : [];
+    if (dueMemo.length)
+      h +=
+        '<a class="card coll press h-indigo" href="#/r/' +
+        dueMemo[0].cid +
+        '/' +
+        dueMemo[0].idx +
+        '" data-a="memo-start-review"><span class="badge s">' +
+        ic('eye', 's') +
+        '</span><div class="grow"><div class="t">Memory review</div><div class="s">' +
+        A.plural(dueMemo.length, 'remembrance') +
+        ' ready for active recall</div></div><span class="faint">' +
+        ic('right', 's') +
+        '</span></a>';
     /* Morning and Evening: an illustrated scene (sky, sun or moon, mosque skyline) above a dark ground the text sits on */
     h +=
       '<div class="grid2">' +
@@ -384,7 +398,7 @@
       (c.track ? '<span>' + p.done + '/' + p.total + ' done</span>' : '') +
       (function () {
         var m = items.filter(function (it) {
-          return S.memo[it.uid];
+          return A.memoKnown ? A.memoKnown(it.uid) : !!S.memo[it.uid];
         }).length;
         return m ? '<span>' + m + ' known by heart</span>' : '';
       })() +
@@ -413,6 +427,12 @@
         '</div>';
     }
     var first = A.firstOpen(k, cid, prayer);
+    var hasAudio =
+      A.audio &&
+      A.audio.ok() &&
+      items.some(function (it) {
+        return A.audio.files(it).length > 0;
+      });
     h +=
       '<div class="row"><a class="btn pri grow" href="#/r/' +
       cid +
@@ -422,7 +442,8 @@
       '">' +
       ic('play', 's fill') +
       (p.complete ? 'Read again' : p.started ? 'Continue' : 'Begin') +
-      '</a><button type="button" class="ib" data-a="col-share" data-c="' +
+      '</a>' +
+      '<button type="button" class="ib" data-a="col-share" data-c="' +
       cid +
       '" data-p="' +
       (prayer || '') +
@@ -438,7 +459,19 @@
           ic('reset', 's') +
           '</button>'
         : '') +
-      '</div>';
+      '</div>' +
+      /* hands-free on a row of its own, so Begin, Share and Reset never crowd at 320px or in Arabic */
+      (hasAudio
+        ? '<button type="button" class="btn sec sm col-hf" data-a="col-guided" data-c="' +
+          cid +
+          '" data-i="' +
+          first +
+          '" data-p="' +
+          (prayer || '') +
+          '">' +
+          ic('vol', 's') +
+          'Hands-free</button>'
+        : '');
     h +=
       '<div class="card pad0 h-' +
       c.hue +
@@ -949,7 +982,7 @@
       ic('close') +
       '</button><div class="ttl" id="rdT"></div><button type="button" class="ib ghost" data-a="rd-menu" aria-label="Reading options">' +
       ic('text') +
-      '</button></div><div class="stories" id="rdS"></div><div class="rd-body" id="rdB"></div><div class="rd-dock" id="rdD"></div>';
+      '</button></div><div class="stories" id="rdS"></div><div class="rd-body" id="rdB"></div><div class="rd-dock" id="rdD"></div><div class="hf-scrim" aria-hidden="true"></div>';
     document.body.appendChild(el);
     R.el = el;
     document.body.style.overflow = 'hidden';
@@ -957,6 +990,10 @@
     if (S.prefs.wake) A.N.keepAwake(true);
     if (S.prefs.volKeys && !A.pace.on()) A.N.volumeKeys(true);
     bindGestures(el);
+    /* hands-free: any touch, pointer or key lifts the dim at once and starts the quiet count again */
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
+      el.addEventListener(t, hfArm, { passive: true });
+    });
     el.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -970,14 +1007,71 @@
         A.acts['memo-peek'](e.target);
       }
     });
+    if (A._readerIntent) {
+      var intent = A._readerIntent;
+      A._readerIntent = null;
+      if (intent.memo) {
+        R.memo = intent.memo;
+        R.memoOpen = true;
+        R.review = true; /* opened from the review queue: rating moves on to the next one due */
+      }
+      if (intent.guided && A.audio && A.audio.setGuided) {
+        R.guided = true;
+        A.N.keepAwake(true);
+        A.audio.setGuided(true, {
+          onStepDone: function () {
+            if (!R || !R.guided || R.finished) return;
+            /* Guided listening advances cleanly without fabricating unrecited counts */
+            if (R.idx < R.items.length - 1) {
+              A.N.haptic('tick');
+              A.go(hashFor(R.idx + 1), true);
+            } else {
+              A.acts['rd-guided-stop']();
+              A.toast('Guided listening finished', 'check');
+            }
+          },
+          onNav: function (d) {
+            if (d > 0) next();
+            else prev();
+          },
+          onStop: function () {
+            if (R && R.guided) {
+              R.guided = false;
+              A.N.keepAwake(!!S.prefs.wake);
+              hfArm();
+              paintPage(0);
+            }
+          }
+        });
+        hfArm();
+      }
+    }
     paintPage(0);
     A.syncLayers();
     $('[data-a="rd-close"]', el).focus({ preventScroll: true });
   };
+  /* Hands-free saves the battery: after 20 quiet seconds the reader dims under a calm scrim and the page rests;
+     the recitation carries on, and any input brings it back at once */
+  function hfArm() {
+    if (!R) return;
+    clearTimeout(R.dimT);
+    if (R.el && R.el.classList.contains('hf-dim')) {
+      R.el.classList.remove('hf-dim');
+      if (A.wake) A.wake();
+    }
+    if (!R.guided) return;
+    R.dimT = setTimeout(function () {
+      if (!R || !R.guided || !R.el) return;
+      R.el.classList.add('hf-dim');
+      document.documentElement.classList.add('rest');
+    }, 20000);
+  }
   A.closeReader = function (instant) {
     if (!R) return;
+    clearTimeout(R.dimT);
     var el = R.el,
       pf = R.prevFocus;
+    if (el && el.classList.contains('hf-dim') && A.wake) A.wake();
     R = null;
     el.inert = true;
     document.body.style.overflow = '';
@@ -986,7 +1080,10 @@
     A.N.keepAwake(false);
     A.N.volumeKeys(false);
     if (A.pace) A.pace.stop();
-    if (A.audio) A.audio.stop();
+    if (A.audio) {
+      if (A.audio.setGuided) A.audio.setGuided(false);
+      A.audio.stop();
+    }
     if (instant) el.remove();
     else {
       el.classList.add('out');
@@ -1069,7 +1166,7 @@
     if (learnable && (R.memo || R.memoOpen))
       h +=
         '<div class="memo-bar"><span class="faint small">' +
-        (S.memo[it.uid] ? ic('check', 'xs') + 'Known by heart' : 'Memorise') +
+        (A.memoKnown && A.memoKnown(it.uid) ? ic('check', 'xs') + 'Known by heart' : 'Memorise') +
         '</span><div class="seg sm">' +
         ['Off', 'Some', 'Half', 'All']
           .map(function (l, i) {
@@ -1085,6 +1182,13 @@
           })
           .join('') +
         '</div></div>';
+    if (R.guided)
+      h +=
+        '<div class="rd-guided-bar"><span><i class="gb-dot" aria-hidden="true"></i>' +
+        ic('vol', 'xs') +
+        'Hands-free · listen, then recite in the pause</span><button type="button" class="btn sec sm" data-a="rd-guided-stop">' +
+        ic('stop', 's') +
+        'Stop</button></div>';
     /* what this page holds beyond the Arabic, named above it and one tap away: listening, the transliteration, the
        translation, the sources */
     var below = [];
@@ -1139,10 +1243,21 @@
     body.innerHTML = h;
     body.scrollTop = 0;
     paintDock(it, n);
+    if (R.guided && A.audio) {
+      if (A.audio.ready(it)) {
+        setTimeout(function () {
+          if (R && R.guided && R.items[R.idx] === it) A.audio.playCurrent();
+        }, 260);
+      } else if (A.audio.files(it).length) {
+        A.toast('Download this collection for offline hands-free playback', 'info');
+      }
+    }
   }
-  /* memorise: words fade in three steps; tap a hidden word to peek */
+  /* memorise: words fade in three steps; tap a hidden word to peek; active-recall rating schedules spaced review */
   function memoText(it, lv) {
-    var w = 0,
+    /* the rating waits until every word has been revealed: recall first, then judge it */
+    var shown = !!(R && R.memoShow === R.idx),
+      w = 0,
       out = it.ar
         .split(/(\s+)/)
         .map(function (tok) {
@@ -1151,23 +1266,45 @@
             i = w++;
           var hide = !mark && (lv === 3 || (lv === 2 && i % 2 === 1) || (lv === 1 && i % 3 === 1));
           return hide
-            ? '<span class="mw" data-a="memo-peek" role="button" tabindex="0" aria-label="Hidden word, tap to reveal">' +
+            ? '<span class="mw' +
+                (shown ? ' seen' : '') +
+                '" data-a="memo-peek" role="button" tabindex="0" aria-label="Hidden word, tap to reveal">' +
                 esc(tok) +
                 '</span>'
             : esc(tok);
         })
         .join('');
+    var m = S.memo[it.uid],
+      known = A.memoKnown ? A.memoKnown(it.uid) : !!m,
+      nextD = m && typeof m === 'object' && m.next ? m.next : '',
+      rated = !!(R && R.memoRated === R.idx),
+      due = rated && A.memoDue ? A.memoDue().length : 0;
     return (
       '<div class="rd-ar ar memo" lang="ar">' +
       out.replace(/\n/g, '<br>') +
       '</div>' +
       (lv === 3
-        ? '<button type="button" class="btn ' +
-          (S.memo[it.uid] ? 'sec' : 'pri') +
-          ' wide memo-done" data-a="memo-known">' +
+        ? '<div class="memo-rate">' +
+          '<button type="button" class="btn ghost sm" data-a="memo-reveal"' +
+          (shown ? ' hidden' : '') +
+          '>' +
+          ic('eye', 's') +
+          'Reveal all</button>' +
+          '<div class="grid2 memo-grid"' +
+          (shown ? '' : ' hidden') +
+          '><button type="button" class="btn sec" data-a="memo-rate" data-v="0">Needs practice</button><button type="button" class="btn pri" data-a="memo-rate" data-v="1">' +
           ic('check', 's') +
-          (S.memo[it.uid] ? 'Known by heart · undo' : 'I know it by heart') +
-          '</button>'
+          (known ? 'Still solid' : 'Recalled it') +
+          '</button></div>' +
+          (rated && due
+            ? '<button type="button" class="btn sec sm" data-a="memo-next">' + ic('right', 's') + 'Next review</button>'
+            : '') +
+          (nextD
+            ? '<div class="faint small" style="text-align:center">Next review · ' +
+              esc(A.fmtDate(nextD, 'short')) +
+              '</div>'
+            : '') +
+          '</div>'
         : '')
     );
   }
@@ -1209,6 +1346,124 @@
     }
     A.save();
     paintPage(0);
+  };
+  A.acts['memo-reveal'] = function (el) {
+    if (!R) return;
+    $$('.mw', R.el).forEach(function (x) {
+      x.classList.add('seen');
+    });
+    R.memoShow = R.idx;
+    /* the words are all there: now the rating, in place, without moving the page */
+    var g = $('.memo-grid', R.el);
+    if (g) {
+      g.hidden = false;
+      var b = g.querySelector('button');
+      if (b) b.focus({ preventScroll: true });
+    }
+    if (el) el.hidden = true;
+    A.N.haptic('tick');
+  };
+  /* the next remembrance due for review: in this collection the page simply turns; in another, it opens there */
+  function memoGo(d) {
+    if (!R || !d) return;
+    R.memoShow = R.memoRated = -1;
+    if (d.cid === R.cid && !R.prayer) {
+      R.memo = 3;
+      R.memoOpen = true;
+      A.go('#/r/' + d.cid + '/' + d.idx, true);
+    } else {
+      A._readerIntent = { memo: 3 };
+      A.go('#/r/' + d.cid + '/' + d.idx, true);
+    }
+  }
+  A.acts['memo-rate'] = function (el) {
+    if (!R || R.memoRated === R.idx) return;
+    var it = R.items[R.idx],
+      solid = el.dataset.v === '1',
+      entry = A.memoRate(it.uid, solid),
+      due = A.memoDue().filter(function (d) {
+        return d.it.uid !== it.uid;
+      });
+    R.memoRated = R.idx;
+    if (solid) {
+      A.fx.done();
+      A.N.haptic('success');
+    } else A.N.haptic('tick');
+    if (!due.length) A.toast('All reviews done', 'check');
+    else if (solid) A.toast('Mā shāʾ Allāh. Next review ' + A.fmtDate(entry.next, 'short'), 'check');
+    else A.toast('Scheduled to review again tomorrow', 'eye');
+    /* in a review, the next one due follows on its own; otherwise it is offered */
+    if (R.review && due.length) {
+      var d = due[0],
+        r0 = R,
+        visit = R.visit;
+      setTimeout(function () {
+        if (R === r0 && !R.finished && R.visit === visit) memoGo(d);
+      }, 700);
+      return;
+    }
+    paintPage(0);
+  };
+  A.acts['memo-next'] = function () {
+    var due = A.memoDue();
+    if (due.length) memoGo(due[0]);
+    else A.toast('All reviews done', 'check');
+  };
+  A.acts['memo-start-review'] = function () {
+    A._readerIntent = { memo: 3 };
+  };
+  A.acts['col-guided'] = function (el) {
+    var cid = el.dataset.c,
+      idx = +el.dataset.i || 0,
+      pr = el.dataset.p || '';
+    A._readerIntent = { guided: true };
+    A.go('#/r/' + cid + '/' + idx + (pr ? '/' + pr : ''));
+  };
+  A.acts['rd-guided-stop'] = function () {
+    if (!R) return;
+    R.guided = false;
+    hfArm();
+    A.N.keepAwake(!!S.prefs.wake);
+    if (A.audio) {
+      A.audio.setGuided(false);
+      A.audio.stop();
+    }
+    paintPage(0);
+  };
+  /* Daily Sunnah Moments: 1-tap drawer of verified collections already in DATA */
+  A.acts.moments = function () {
+    var picks = ['waking', 'daily', 'adhan', 'inprayer', 'hardship', 'sleep', 'night', 'quick']
+      .map(function (id) {
+        return A.col(id);
+      })
+      .filter(Boolean);
+    var body =
+      '<p class="muted small" style="margin:0 0 12px">Verified Sunnah remembrances for everyday moments.</p><div class="mom-grid">' +
+      picks
+        .map(function (c) {
+          return (
+            '<a class="card coll press h-' +
+            c.hue +
+            '" href="#/c/' +
+            c.id +
+            '" data-mom-go><span class="badge s">' +
+            ic(c.icon, 's') +
+            '</span><div class="grow"><div class="t">' +
+            esc(c.title) +
+            '</div><div class="s clamp1">' +
+            esc(c.sub) +
+            '</div></div></a>'
+          );
+        })
+        .join('') +
+      '</div>';
+    var sh = A.sheet('Daily moments', body, {
+      mount: function (el) {
+        el.addEventListener('click', function (e) {
+          if (e.target.closest('[data-mom-go]')) sh.close();
+        });
+      }
+    });
   };
   function paintDock(it, n) {
     /* the dock is drawn again on every step: a focused control keeps its focus on its redrawn twin */
@@ -1538,7 +1793,7 @@
     if (k === 'widgets') A.rerender();
     if (k === 'wake' && R) A.N.keepAwake(v);
     if (k === 'volKeys' && R) A.N.volumeKeys(v);
-    if (k === 'motion' || k === 'h24') A.applyTheme();
+    if (k === 'motion' || k === 'h24' || k === 'calm') A.applyTheme();
     if (k === 'haptics' && v) A.N.haptic('click');
     if (k === 'sound' && v) A.fx.click();
   };

@@ -56,6 +56,71 @@ final class Store {
 
     static String name(String k) { return L.prayer(k); }
 
+    /** Resolved iqāmah timestamp (ms): DST-safe civil wall-clock HH:MM (fall-fold canonical), else adhān + offset min. */
+    private static boolean matchesCivil(TimeZone tz, long ms, int y, int m, int d, int hh, int mm) {
+        Calendar c = Calendar.getInstance(tz);
+        c.setTimeInMillis(ms);
+        return c.get(Calendar.YEAR) == y && c.get(Calendar.MONTH) == m - 1 && c.get(Calendar.DAY_OF_MONTH) == d
+                && c.get(Calendar.HOUR_OF_DAY) == hh && c.get(Calendar.MINUTE) == mm;
+    }
+
+    private static long civilMs(TimeZone tz, int y, int m, int d, int hh, int mm, long minMs) {
+        try {
+            Calendar cal = Calendar.getInstance(tz);
+            cal.setLenient(false);
+            cal.clear();
+            cal.set(y, m - 1, d, hh, mm, 0);
+            long ms = cal.getTimeInMillis();
+            if (!matchesCivil(tz, ms, y, m, d, hh, mm)) return Long.MIN_VALUE;
+            /* Fall-back DST fold: collect matching wall-clock occurrences chronologically, pick earliest >= minMs */
+            long[] cands = {ms - 3600000L, ms, ms + 3600000L};
+            long first = Long.MIN_VALUE;
+            for (long cand : cands) {
+                if (!matchesCivil(tz, cand, y, m, d, hh, mm)) continue;
+                if (first == Long.MIN_VALUE) first = cand;
+                if (cand >= minMs) return cand;
+            }
+            return first;
+        } catch (Exception ignored) { }
+        return Long.MIN_VALUE;
+    }
+
+    private static long iqamaUpper(PrayerCalc.Day d, String k) {
+        switch (k) {
+            case "fajr": return d.sunrise;
+            case "dhuhr": return d.asr;
+            case "asr": return d.maghrib;
+            case "maghrib": return d.isha;
+            default: return d.nextFajr;
+        }
+    }
+
+    static long iqamaTime(JSONObject cfg, PrayerCalc.Opts o, PrayerCalc.Day d, String k) {
+        long at = d.get(k);
+        long ub = iqamaUpper(d, k);
+        JSONObject iq = cfg == null ? null : cfg.optJSONObject("iqama");
+        boolean on = iq != null && iq.optBoolean("on");
+        int off = on ? iq.optInt(k, 15) : 20;
+        if (on && "fixed".equals(iq.optString("mode"))) {
+            JSONObject fx = iq.optJSONObject("fixed");
+            String hm = fx == null ? "" : fx.optString(k, "");
+            if (hm.matches("(?:[01]\\d|2[0-3]):[0-5]\\d")) {
+                int hh = Integer.parseInt(hm.substring(0, 2)), mm = Integer.parseInt(hm.substring(3, 5));
+                TimeZone tz = PrayerCalc.zone(o);
+                long fxMs = civilMs(tz, d.y, d.m, d.d, hh, mm, at);
+                if ("isha".equals(k) && (fxMs == Long.MIN_VALUE || fxMs < at)) {
+                    Calendar nxt = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+                    nxt.clear(); nxt.set(d.y, d.m - 1, d.d); nxt.add(Calendar.DATE, 1);
+                    fxMs = civilMs(tz, nxt.get(Calendar.YEAR), nxt.get(Calendar.MONTH) + 1, nxt.get(Calendar.DAY_OF_MONTH), hh, mm, at);
+                }
+                if (fxMs != Long.MIN_VALUE && fxMs >= at && (ub <= 0 || fxMs < ub)) return fxMs;
+            }
+        }
+        long res = at + off * 60000L;
+        if (ub > at && res >= ub) res = Math.max(at, ub - 60000L);
+        return res;
+    }
+
     private static final String[] HM_AR = {"محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
     private static final String[] HM = {"Muḥarram", "Ṣafar", "Rabīʿ al-Awwal", "Rabīʿ al-Ākhir", "Jumādā al-Ūlā", "Jumādā al-Ākhirah", "Rajab", "Shaʿbān", "Ramaḍān", "Shawwāl", "Dhū al-Qaʿdah", "Dhū al-Ḥijjah"};
 
