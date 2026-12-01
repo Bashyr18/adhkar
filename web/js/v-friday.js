@@ -1026,6 +1026,7 @@
       });
       return;
     }
+    if (A.N.audioMeta) A.N.audioMeta(A.T('Sūrat al-Kahf'), A.T('Āyah') + ' ' + A.fmtN(n) + ' / ' + A.fmtN(110));
     A.N.call(
       'audioPlay',
       JSON.stringify(
@@ -1037,6 +1038,55 @@
     );
     paintAu();
   }
+  A.kahfMedia = function (cmd) {
+    if (cmd === 'sync-paused') {
+      if (K.playing) {
+        K.playing = false;
+        K.paused = true;
+        paintAu();
+      }
+      return;
+    }
+    if (cmd === 'sync-playing') {
+      if (K.paused) {
+        K.paused = false;
+        K.playing = true;
+        paintAu();
+      }
+      return;
+    }
+    if (cmd === 'sync-stopped') {
+      K.playing = false;
+      K.paused = false;
+      paintAu();
+      return;
+    }
+    if (cmd === 'stop') {
+      K.paused = false;
+      stopKahf();
+      return;
+    }
+    if (cmd === 'pause' || (cmd === 'toggle' && K.playing)) {
+      if (!K.playing) return;
+      K.playing = false;
+      K.paused = true;
+      if (A.N.has) A.N.call('audioPause');
+      else if (web.el) web.el.pause();
+      paintAu();
+      return;
+    }
+    if ((cmd === 'play' || cmd === 'toggle') && !K.playing && A.route().name === 'kahf') {
+      if (K.paused) {
+        K.paused = false;
+        K.playing = true;
+        if (A.N.has) A.N.call('audioResume');
+        else if (web.el) web.el.play().catch(endKahf);
+        paintAu();
+      } else {
+        playFrom(K.verse || 1);
+      }
+    }
+  };
   function webNext() {
     if (web.el) web.el.pause();
     if (web.i >= web.list.length) return endKahf();
@@ -1097,7 +1147,8 @@
     if (t) t.textContent = A.T(K.playing ? 'Reciting' : 'Listen · Mishary al-ʿAfāsī');
   }
   A.acts['kf-play'] = function () {
-    if (K.playing) stopKahf();
+    if (K.playing) A.kahfMedia('pause');
+    else if (K.paused) A.kahfMedia('play');
     else
       playFrom(
         K.verse && K.verse < 110

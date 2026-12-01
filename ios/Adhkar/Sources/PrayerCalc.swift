@@ -263,4 +263,15 @@ enum PrayerCalc {
     static func key(_ d: Day) -> String {
         String(format: "%04d-%02d-%02d", d.y, d.m, d.d)
     }
+
+    /// Great-circle Qibla bearing in degrees clockwise from true north (Kaʿbah: 21.422487°N, 39.826206°E).
+    static func qibla(lat: Double, lng: Double) -> Double {
+        let p1 = lat * .pi / 180.0
+        let p2 = 21.422487 * .pi / 180.0
+        let dl = (39.826206 - lng) * .pi / 180.0
+        let y = sin(dl)
+        let x = cos(p1) * tan(p2) - sin(p1) * cos(dl)
+        let deg = atan2(y, x) * 180.0 / .pi
+        return (deg.truncatingRemainder(dividingBy: 360.0) + 360.0).truncatingRemainder(dividingBy: 360.0)
+    }
 }

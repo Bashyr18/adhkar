@@ -457,6 +457,88 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void audioResume() { ui.post(() -> audio().resume()); }
         @JavascriptInterface public void audioRate(double r) { ui.post(() -> audio().setRate((float) r)); }
         @JavascriptInterface public void audioStop() { ui.post(() -> audio().stop()); }
+        @JavascriptInterface public void audioMeta(String title, String sub) { ui.post(() -> audio().setMeta(title, sub)); }
+        @JavascriptInterface public void liveActivity(String json) { /* iOS Dynamic Island no-op on Android */ }
+        /** Strictly parse a literal IPv4 address (zero DNS) and verify RFC1918 private LAN or loopback. */
+        private byte[] parsePrivateIpv4(String h) {
+            if (h == null) return null;
+            String[] p = h.split("\\.", -1);
+            if (p.length != 4) return null;
+            byte[] out = new byte[4];
+            for (int i = 0; i < 4; i++) {
+                if (!p[i].matches("[0-9]{1,3}")) return null;
+                int v = Integer.parseInt(p[i]);
+                if (v < 0 || v > 255) return null;
+                out[i] = (byte) v;
+            }
+            int a = out[0] & 0xFF, b = out[1] & 0xFF, c = out[2] & 0xFF, d = out[3] & 0xFF;
+            boolean ok = a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31) || (a == 127 && b == 0 && c == 0 && d == 1);
+            return ok ? out : null;
+        }
+        /** End-to-end encrypted local-LAN Wi-Fi sync transport (strict literal RFC1918 IPv4, zero redirects, 4 MB cap, absolute deadline). */
+        @JavascriptInterface public void lanSync(final String url, final String authTag, final String json, final String reqId) {
+            new Thread(() -> {
+                String out = "{\"error\":\"Could not reach computer on this Wi-Fi\"}";
+                try {
+                    java.net.URI u = java.net.URI.create(url);
+                    String host = u.getHost(), path = u.getRawPath();
+                    int port = u.getPort();
+                    byte[] ipBytes = parsePrivateIpv4(host);
+                    boolean okPath = "/hello".equals(path) || "/exchange".equals(path);
+                    if (!"http".equals(u.getScheme()) || u.getUserInfo() != null || u.getQuery() != null
+                            || ipBytes == null || port < 1024 || port > 65535 || !okPath) {
+                        out = "{\"error\":\"Local Wi-Fi address required\"}";
+                    } else {
+                        boolean isPost = "/exchange".equals(path);
+                        byte[] body = isPost ? (json == null ? "{}" : json).getBytes(java.nio.charset.StandardCharsets.UTF_8) : new byte[0];
+                        if (body.length > 4 * 1024 * 1024) {
+                            out = "{\"error\":\"Backup too large\"}";
+                        } else {
+                            long deadline = System.currentTimeMillis() + 12000L;
+                            java.net.InetAddress addr = java.net.InetAddress.getByAddress(ipBytes);
+                            try (java.net.Socket s = new java.net.Socket()) {
+                                s.connect(new java.net.InetSocketAddress(addr, port), 5000);
+                                int rem = (int) Math.max(1000L, deadline - System.currentTimeMillis());
+                                s.setSoTimeout(rem);
+                                java.io.OutputStream os = s.getOutputStream();
+                                String safeTag = authTag == null ? "" : authTag.replaceAll("[^0-9a-fA-F]", "");
+                                String hdr = isPost
+                                        ? "POST /exchange HTTP/1.1\r\nHost: " + host + ":" + port + "\r\nX-Adhkar-Auth: " + safeTag + "\r\nContent-Type: application/json\r\nContent-Length: " + body.length + "\r\nConnection: close\r\n\r\n"
+                                        : "GET /hello HTTP/1.1\r\nHost: " + host + ":" + port + "\r\nConnection: close\r\n\r\n";
+                                os.write(hdr.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                                if (body.length > 0) os.write(body);
+                                os.flush();
+                                java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+                                byte[] buf = new byte[8192];
+                                int r, cap = isPost ? 4 * 1024 * 1024 : 32 * 1024;
+                                boolean tooBig = false, timedOut = false;
+                                while (true) {
+                                    long left = deadline - System.currentTimeMillis();
+                                    if (left <= 0) { timedOut = true; break; }
+                                    s.setSoTimeout((int) Math.min(left, 12000L));
+                                    r = s.getInputStream().read(buf);
+                                    if (r <= 0) break;
+                                    if (baos.size() + r > cap) { tooBig = true; break; }
+                                    baos.write(buf, 0, r);
+                                }
+                                if (tooBig) {
+                                    out = "{\"error\":\"Response too large\"}";
+                                } else if (timedOut) {
+                                    out = "{\"error\":\"Sync timed out\"}";
+                                } else {
+                                    String raw = baos.toString("UTF-8");
+                                    int sep = raw.indexOf("\r\n\r\n");
+                                    if (sep > 0) out = raw.substring(sep + 4);
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ignored) { }
+                final String res = out;
+                final String id = reqId == null ? "" : reqId;
+                js("__native.onLanSync&&__native.onLanSync(" + org.json.JSONObject.quote(id) + "," + org.json.JSONObject.quote(res) + ")");
+            }).start();
+        }
         /* the floating dhikr over other apps */
         @JavascriptInterface public boolean overlayOk() { return Overlay.allowed(MainActivity.this); }
         @JavascriptInterface public void openOverlay() { ui.post(() -> { Overlay.openSettings(MainActivity.this); toast(L.t("Allow Adhkār to display over other apps", "اسمح للتطبيق بالظهور فوق التطبيقات")); }); }

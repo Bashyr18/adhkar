@@ -229,6 +229,26 @@
 
   /* ---------- playback ---------- */
   var P = { it: null, bar: null, rate: 1, learn: false, round: 0, playing: false, wait: 0, timer: 0 };
+  var G = { on: false, onStepDone: null, onNav: null, onStop: null };
+  AU.guided = function () {
+    return G.on;
+  };
+  AU.setGuided = function (on, cbs) {
+    G.on = !!on;
+    G.onStepDone = (cbs && cbs.onStepDone) || null;
+    G.onNav = (cbs && cbs.onNav) || null;
+    G.onStop = (cbs && cbs.onStop) || null;
+    if (!G.on) {
+      clearInterval(P.timer);
+      if (P.playing) AU.stop();
+    }
+  };
+  AU.playCurrent = function () {
+    if (!P.it || !AU.ready(P.it)) return false;
+    P.round = 0;
+    playIt();
+    return true;
+  };
   function setBar(state, frac) {
     var b = activeBar();
     if (!b) return;
@@ -308,6 +328,8 @@
     hold(true);
     P.playing = true;
     setBar('play', 0);
+    if (A.N.audioMeta && P.it)
+      A.N.audioMeta(A.T(P.it.title || 'Adhkār'), G.on ? A.T('Hands-free session') : A.T('Recitation'));
     if (WEB) webPlay(files(P.it), P.rate);
     else
       A.N.call(
@@ -344,6 +366,34 @@
   };
   window.__native.onAudioEnd = function () {
     if (!P.playing) return;
+    if (G.on) {
+      /* hands-free guided listening: brief calm pause to repeat aloud, then advance WITHOUT fabricating unrecited counts */
+      var waitG = Math.max(2800, Math.min(30000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)),
+        gt0 = Date.now();
+      A.N.haptic('tick');
+      setBar('turn', 1);
+      P.turnEnd = gt0 + waitG;
+      clearInterval(P.timer);
+      P.timer = setInterval(function () {
+        var left = P.turnEnd - Date.now(),
+          f = left / waitG;
+        if (left <= 0) {
+          clearInterval(P.timer);
+          P.playing = false;
+          setBar('idle', 0);
+          var tb = activeBar(),
+            tt = tb && tb.querySelector('[data-au-time]');
+          if (tt) tt.textContent = '';
+          if (G.onStepDone) G.onStepDone();
+          return;
+        }
+        setBar('turn', f);
+        var tb = activeBar(),
+          tt = tb && tb.querySelector('[data-au-time]');
+        if (tt) tt.textContent = A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s');
+      }, 100);
+      return;
+    }
     if (P.learn && P.round < 2) {
       /* your turn: as long as you take to say it (your pace for this dhikr), counting down; tap to go on sooner */
       var wait = Math.max(2500, Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.12)),
@@ -377,6 +427,39 @@
     var b = activeBar(),
       t = b && b.querySelector('[data-au-time]');
     if (t) t.textContent = '';
+  };
+  window.__native.onAudioError = function () {
+    clearInterval(P.timer);
+    P.playing = false;
+    P.round = 0;
+    hold(false);
+    setBar('idle', 0);
+    var b = activeBar(),
+      t = b && b.querySelector('[data-au-time]');
+    if (t) t.textContent = '';
+    if (A.kahfMedia) A.kahfMedia('sync-stopped');
+    if (A.toast) A.toast(A.T('Playback interrupted'), 'info');
+  };
+  window.__native.onAudioState = function (st) {
+    if (st === 'paused') {
+      clearInterval(P.timer);
+      if (P.playing) {
+        P.playing = false;
+        setBar('paused');
+      }
+      if (A.kahfMedia) A.kahfMedia('sync-paused');
+    } else if (st === 'playing') {
+      if (P.it) {
+        P.playing = true;
+        setBar('play');
+      }
+      if (A.kahfMedia) A.kahfMedia('sync-playing');
+    } else if (st === 'stopped') {
+      clearInterval(P.timer);
+      P.playing = false;
+      setBar('idle', 0);
+      if (A.kahfMedia) A.kahfMedia('sync-stopped');
+    }
   };
   function nextRound() {
     clearInterval(P.timer);
@@ -590,9 +673,40 @@
       }
     );
   };
+  /* lock-screen, Bluetooth headphone, car steering-wheel & smartwatch media controls */
+  window.__native.onMediaCmd = function (cmd) {
+    if (cmd === 'pause') {
+      var b = activeBar();
+      if (b && b.dataset.state === 'play') A.acts['au-toggle'](b);
+      else if (A.kahfMedia) A.kahfMedia('pause');
+    } else if (cmd === 'play') {
+      var b2 = activeBar();
+      if (b2 && (b2.dataset.state === 'paused' || b2.dataset.state === 'idle')) A.acts['au-toggle'](b2);
+      else if (A.kahfMedia) A.kahfMedia('play');
+    } else if (cmd === 'toggle') {
+      var b3 = activeBar();
+      if (b3) A.acts['au-toggle'](b3);
+      else if (A.kahfMedia) A.kahfMedia('toggle');
+    } else if (cmd === 'stop') {
+      var onStop = G.onStop;
+      AU.setGuided(false);
+      AU.stop();
+      if (onStop) onStop();
+      if (A.kahfMedia) A.kahfMedia('stop');
+    } else if (cmd === 'next') {
+      if (G.onNav) G.onNav(1);
+      else if (A.acts['rd-next']) A.acts['rd-next']();
+    } else if (cmd === 'prev') {
+      if (G.onNav) G.onNav(-1);
+      else if (A.acts['rd-prev']) A.acts['rd-prev']();
+    }
+  };
   window.addEventListener('hashchange', function () {
     if (P.playing || P.round || W.el || document.querySelector('.au[data-state="paused"]')) {
-      if (!/^#\/r\//.test(location.hash)) AU.stop();
+      if (!/^#\/r\//.test(location.hash)) {
+        G.on = false;
+        AU.stop();
+      }
     }
   });
   A.acts['au-clear'] = function () {

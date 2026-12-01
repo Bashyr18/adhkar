@@ -197,6 +197,16 @@
         ' <button type="button" class="gold" data-a="os-settings" data-w="notifications">' +
         A.T('Open settings') +
         '</button></div></div>';
+    /* the masjid whose iqāmah the times follow, named above them; a tap opens its settings */
+    if (S.iqama && S.iqama.on && S.iqama.masjid)
+      h +=
+        '<div class="masjid-row"><a class="chip on masjid-pill" href="#/settings/prayer">' +
+        ic('mosque', 'xs') +
+        '<span class="mp-n no-tr" dir="auto">' +
+        esc(S.iqama.masjid) +
+        '</span><span class="mp-s">· ' +
+        A.T('Iqāmah') +
+        '</span></a></div>';
     h +=
       '<div class="card pad0">' +
       P.ORDER.map(function (k) {
@@ -231,7 +241,9 @@
           (k === 'sunrise' ? 'Sunrise' : A.pName(k, key)) +
           '</div>' +
           (A.ar() ? '' : '<div class="arn ar">' + A.pAr(k, key) + '</div>') +
-          (isP && S.iqama.on ? '<div class="iqm">Iqāmah ' + A.fmtT(t[k] + S.iqama[k] * 60000) + '</div>' : '') +
+          (isP && S.iqama.on
+            ? '<div class="iqm">' + A.T('Iqāmah') + ' ' + A.fmtT(A.iqamaTime(key, k, t)) + '</div>'
+            : '') +
           (trv && A.SHORT[k] ? '<div class="iqm trv">2 rakʿahs</div>' : '') +
           '</div><div class="tm">' +
           A.fmtT(t[k]) +
@@ -253,6 +265,28 @@
         );
       }).join('') +
       '</div>';
+    /* On iOS, start/update a foreground Dynamic Island Live Activity during an active iqāmah countdown */
+    if (window.ADHKAR_IOS && A.N.liveActivity && S.iqama && S.iqama.on) {
+      var nowLA = Date.now(),
+        laSent = false;
+      A.PRAYERS.forEach(function (pk) {
+        if (laSent) return;
+        var iqEnd = A.iqamaTime(key, pk, t);
+        if (nowLA >= t[pk] && nowLA < iqEnd) {
+          laSent = true;
+          A.N.liveActivity(
+            JSON.stringify({
+              action: 'start',
+              kind: 'iqamah',
+              title: A.T(A.pName(pk, key)) + ' · ' + A.T('Iqāmah'),
+              subtitle: S.iqama.masjid || A.T('Between the adhān and the iqāmah'),
+              endAt: iqEnd
+            })
+          );
+        }
+      });
+      if (!laSent) A.N.liveActivity(JSON.stringify({ action: 'end' }));
+    }
     h += prayerFlow();
     h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2">';
     h +=

@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import MediaPlayer
 
 /// Optional recited audio: downloads strictly from the two allowlisted recitation hosts (or copies bundled audio),
 /// plays playlists via AVAudioPlayer with adjustable speed, and previews the Madinah adhān takbīr.
@@ -23,6 +24,9 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
     private var progressTimer: Timer?
 
     private var previewPlayer: AVAudioPlayer?
+    private var metaTitle: String = "Adhkār"
+    private var metaSub: String = ""
+    private var remoteBound = false
     private lazy var session: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 15
@@ -41,6 +45,12 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
             name: AVAudioSession.interruptionNotification,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleRouteChange(_:)),
+            name: AVAudioSession.routeChangeNotification,
+            object: nil
+        )
     }
 
     deinit {
@@ -55,15 +65,36 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
         if type == .began {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
+                let wasPlaying = self.player?.isPlaying == true
                 self.progressTimer?.invalidate()
                 self.progressTimer = nil
                 self.player?.pause()
+                if wasPlaying {
+                    self.updateNowPlaying(playing: false)
+                    self.sendJS("__native.onAudioState&&__native.onAudioState('paused')")
+                }
                 let hadPreview = self.previewPlayer != nil
                 self.stopPreview()
                 if hadPreview {
                     self.sendJS("__native.onAdhanEnd&&__native.onAdhanEnd()")
                 }
             }
+        }
+    }
+
+    @objc private func handleRouteChange(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: raw),
+              reason == .oldDeviceUnavailable else {
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.player?.isPlaying == true else { return }
+            self.progressTimer?.invalidate()
+            self.progressTimer = nil
+            self.player?.pause()
+            self.updateNowPlaying(playing: false)
+            self.sendJS("__native.onAudioState&&__native.onAudioState('paused')")
         }
     }
 
@@ -320,9 +351,10 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
             p.play()
             player = p
             startTimer()
+            updateNowPlaying(playing: true)
         } catch {
             stopInternal()
-            sendJS("__native.onAudioEnd&&__native.onAudioEnd()")
+            sendJS("__native.onAudioError&&__native.onAudioError('Playback failed')")
         }
     }
 
@@ -342,6 +374,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
             self?.progressTimer?.invalidate()
             self?.progressTimer = nil
             self?.player?.pause()
+            self?.updateNowPlaying(playing: false)
         }
     }
 
@@ -352,7 +385,93 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
             p.rate = self.rate
             p.play()
             self.startTimer()
+            self.updateNowPlaying(playing: true)
         }
+    }
+
+    func setMeta(title: String, sub: String) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.metaTitle = title.isEmpty ? "Adhkār" : title
+            self.metaSub = sub
+            if self.player != nil {
+                self.updateNowPlaying(playing: self.player?.isPlaying ?? false)
+            }
+        }
+    }
+
+    private func bindRemoteCommands() {
+        guard !remoteBound else { return }
+        remoteBound = true
+        let rc = MPRemoteCommandCenter.shared()
+        rc.playCommand.isEnabled = true
+        rc.pauseCommand.isEnabled = true
+        rc.togglePlayPauseCommand.isEnabled = true
+        rc.nextTrackCommand.isEnabled = true
+        rc.previousTrackCommand.isEnabled = true
+        rc.playCommand.addTarget { [weak self] _ in
+            guard let self = self else { return .commandFailed }
+            if let p = self.player, !p.isPlaying {
+                self.resume()
+                self.sendJS("__native.onAudioState&&__native.onAudioState('playing')")
+            } else {
+                self.sendJS("__native.onMediaCmd&&__native.onMediaCmd('play')")
+            }
+            return .success
+        }
+        rc.pauseCommand.addTarget { [weak self] _ in
+            guard let self = self else { return .commandFailed }
+            if let p = self.player, p.isPlaying {
+                self.pause()
+                self.sendJS("__native.onAudioState&&__native.onAudioState('paused')")
+            } else {
+                self.sendJS("__native.onMediaCmd&&__native.onMediaCmd('pause')")
+            }
+            return .success
+        }
+        rc.togglePlayPauseCommand.addTarget { [weak self] _ in
+            guard let self = self else { return .commandFailed }
+            if let p = self.player {
+                if p.isPlaying {
+                    self.pause()
+                    self.sendJS("__native.onAudioState&&__native.onAudioState('paused')")
+                } else {
+                    self.resume()
+                    self.sendJS("__native.onAudioState&&__native.onAudioState('playing')")
+                }
+            } else {
+                self.sendJS("__native.onMediaCmd&&__native.onMediaCmd('toggle')")
+            }
+            return .success
+        }
+        rc.stopCommand.isEnabled = true
+        rc.stopCommand.addTarget { [weak self] _ in
+            self?.stop()
+            self?.sendJS("__native.onMediaCmd&&__native.onMediaCmd('stop')")
+            return .success
+        }
+        rc.nextTrackCommand.addTarget { [weak self] _ in
+            self?.sendJS("__native.onMediaCmd&&__native.onMediaCmd('next')")
+            return .success
+        }
+        rc.previousTrackCommand.addTarget { [weak self] _ in
+            self?.sendJS("__native.onMediaCmd&&__native.onMediaCmd('prev')")
+            return .success
+        }
+    }
+
+    private func updateNowPlaying(playing: Bool) {
+        bindRemoteCommands()
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: metaTitle,
+            MPMediaItemPropertyArtist: metaSub.isEmpty ? "Adhkār" : metaSub,
+            MPNowPlayingInfoPropertyPlaybackRate: playing ? Double(rate) : 0.0
+        ]
+        if let p = player {
+            info[MPMediaItemPropertyPlaybackDuration] = p.duration
+            info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = p.currentTime
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }
 
     func setRate(_ r: Double) {
@@ -379,6 +498,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
         player?.stop()
         player?.delegate = nil
         player = nil
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 

@@ -396,7 +396,11 @@
           );
         })
         .join('') +
-      '</div>'
+      '</div><button type="button" class="card row press h-gold mom-bar" data-a="moments"><span class="badge s">' +
+      ic('hands', 's') +
+      '</span><div class="grow"><div style="font-weight:700">Daily Sunnah moments</div><div class="faint small">Waking, wuḍūʾ, home, masjid, distress</div></div><span class="faint">' +
+      ic('right', 's') +
+      '</span></button>'
     );
   }
 
@@ -651,6 +655,17 @@
       if (A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     } else if (fr.on) h += A.fridayCard();
     h += A.skyHTML(n);
+    /* on a journey, shortening and combining matter before anything else: the strip sits right under the sky */
+    var trv = A.travelling && A.travelling();
+    if (trv)
+      h +=
+        '<a class="occ slim press h-teal trv-strip" href="#/salah"><div class="badge s" style="--h:var(--teal)">' +
+        ic('compass', 's') +
+        '</div><div class="grow"><div class="t">Travelling · ' +
+        A.fmtN(trv.km) +
+        ' km</div><div class="d">Shorten and combine your prayers</div></div>' +
+        ic('right', 's') +
+        '</a>';
     var nx = sug ? null : upNext(n);
     if (nx)
       h +=
@@ -704,17 +719,7 @@
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
-    var ans = A.answerNow && A.answerNow(),
-      trv = A.travelling && A.travelling();
-    if (trv)
-      h +=
-        '<a class="occ slim press h-teal" href="#/salah"><div class="badge s" style="--h:var(--teal)">' +
-        ic('compass', 's') +
-        '</div><div class="grow"><div class="t">Travelling · ' +
-        A.fmtN(trv.km) +
-        ' km</div><div class="d">Shorten and combine your prayers</div></div>' +
-        ic('right', 's') +
-        '</a>';
+    var ans = A.answerNow && A.answerNow();
     if (ans)
       h +=
         '<a class="occ slim press h-gold ans-now" href="#/journal"><div class="badge s" style="--h:var(--gold2)">' +

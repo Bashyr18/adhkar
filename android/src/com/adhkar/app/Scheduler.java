@@ -213,7 +213,8 @@ final class Scheduler {
             Calendar dw = Calendar.getInstance(PrayerCalc.zone(o)); dw.setTimeInMillis(d.dhuhr);
             boolean fri = dw.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
             for (String k : PrayerCalc.PRAYERS) {
-                long start = d.get(k) + ((iq != null && iq.optBoolean("on")) ? iq.optInt(k, 15) : 10) * MIN - MIN;
+                long iqAt = (iq != null && iq.optBoolean("on")) ? Store.iqamaTime(cfg, o, d, k) : d.get(k) + 10 * MIN;
+                long start = iqAt - MIN;
                 long end = start + ((fri && k.equals("dhuhr")) ? si.optInt("jumuah", 50) : si.optInt("min", 20)) * MIN;
                 if (now >= start && now < end) until = Math.max(until, end);
                 if (start > now) next = Math.min(next, start);
@@ -353,19 +354,26 @@ final class Scheduler {
                 .setContentTitle(e.title).setContentText(e.text).setStyle(new Notification.BigTextStyle().bigText(e.text))
                 .setContentIntent(open(c, e.route, id)).setAutoCancel(true).setWhen(e.at).setShowWhen(true)
                 .setCategory(prayerCh(e.ch) ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_RECOMMENDATION);
-        if (e.action != null) b.addAction(new Notification.Action.Builder(null, e.action, open(c, e.actionRoute, id + 1)).build());
+        Notification.WearableExtender wear = new Notification.WearableExtender();
+        if (e.action != null) {
+            Notification.Action a0 = new Notification.Action.Builder(null, e.action, open(c, e.actionRoute, id + 1)).build();
+            b.addAction(a0); wear.addAction(a0);
+        }
         if (prayerCh(e.ch) && e.id.matches("p-[a-z]+-\\d{4}-\\d{2}-\\d{2}")) {
-            /* log the prayer straight from the notification */
+            /* log the prayer straight from the notification or mirrored smartwatch */
             String k = e.id.substring(2, e.id.length() - 11), day = e.id.substring(e.id.length() - 10);
             Intent pr = new Intent(c, AlarmReceiver.class).setAction(ACTION_PRAYED_N).putExtra("d", day).putExtra("p", k).putExtra("nid", id);
-            b.addAction(new Notification.Action.Builder(null, L.t("Prayed", "صلّيت"), PendingIntent.getBroadcast(c, id + 3, pr, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
+            Notification.Action ap = new Notification.Action.Builder(null, L.t("Prayed", "صلّيت"), PendingIntent.getBroadcast(c, id + 3, pr, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+            b.addAction(ap); wear.addAction(ap);
         }
         if (e.snooze) {
             Intent s = new Intent(c, AlarmReceiver.class).setAction(ACTION_SNOOZE)
                     .putExtra("id", e.id).putExtra("ch", e.ch).putExtra("title", e.title).putExtra("text", e.text).putExtra("route", e.route)
                     .putExtra("action", e.action).putExtra("actionRoute", e.actionRoute);
-            b.addAction(new Notification.Action.Builder(null, L.t("In 15 min", "بعد ١٥ دقيقة"), PendingIntent.getBroadcast(c, id + 2, s, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build());
+            Notification.Action as = new Notification.Action.Builder(null, L.t("In 15 min", "بعد ١٥ دقيقة"), PendingIntent.getBroadcast(c, id + 2, s, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+            b.addAction(as); wear.addAction(as);
         }
+        b.extend(wear);
         try { nm.notify(id, b.build()); return true; } catch (SecurityException ignored) { return false; }
     }
 }

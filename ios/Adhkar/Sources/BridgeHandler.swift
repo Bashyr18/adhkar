@@ -171,6 +171,15 @@ final class BridgeHandler {
         case "audioStop":
             audio.stop()
             return nil
+        case "audioMeta":
+            audio.setMeta(title: str(0), sub: str(1))
+            return nil
+        case "lanSync":
+            performLanSync(urlStr: str(0), authTag: str(1), json: str(2), reqId: str(3))
+            return nil
+        case "liveActivity":
+            LiveActivityManager.handle(json: str(0))
+            return nil
         case "previewAdhan":
             return audio.previewAdhan()
 
@@ -214,6 +223,100 @@ final class BridgeHandler {
         default:
             return nil
         }
+    }
+
+    private final class LanSyncDelegate: NSObject, URLSessionDataDelegate {
+        let cap: Int
+        let finish: (String) -> Void
+        private var buf = Data()
+        private var overflow = false
+        private var done = false
+
+        init(cap: Int, finish: @escaping (String) -> Void) {
+            self.cap = cap
+            self.finish = finish
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+            /* Strictly block all redirects so a LAN endpoint can never redirect off-LAN */
+            completionHandler(nil)
+        }
+
+        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            if buf.count + data.count > cap {
+                overflow = true
+                dataTask.cancel()
+                return
+            }
+            buf.append(data)
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+            guard !done else { return }
+            done = true
+            session.finishTasksAndInvalidate()
+            if overflow {
+                finish("{\"error\":\"Response too large\"}")
+            } else if error == nil, let text = String(data: buf, encoding: .utf8), !text.isEmpty {
+                finish(text)
+            } else {
+                finish("{\"error\":\"Could not reach computer on this Wi-Fi\"}")
+            }
+        }
+    }
+
+    private func performLanSync(urlStr: String, authTag: String, json: String, reqId: String) {
+        let sendResp: (String) -> Void = { [weak self] raw in
+            let qId = AudioManager.jsQuote(reqId)
+            let quoted = AudioManager.jsQuote(raw)
+            self?.host?.evalJS("__native.onLanSync&&__native.onLanSync(\(qId),\(quoted))")
+        }
+        guard let u = URL(string: urlStr),
+              u.scheme == "http",
+              u.user == nil, u.password == nil, u.query == nil,
+              let host = u.host,
+              let port = u.port, port >= 1024 && port <= 65535,
+              Self.isPrivateLiteralIpv4(host),
+              u.path == "/hello" || u.path == "/exchange" else {
+            sendResp("{\"error\":\"Local Wi-Fi address required\"}")
+            return
+        }
+        let isPost = u.path == "/exchange"
+        var req = URLRequest(url: u)
+        req.httpMethod = isPost ? "POST" : "GET"
+        req.timeoutInterval = 12
+        if isPost {
+            let body = Data(json.utf8)
+            guard body.count <= 4 * 1024 * 1024 else {
+                sendResp("{\"error\":\"Backup too large\"}")
+                return
+            }
+            let safeTag = authTag.filter { $0.isHexDigit }
+            req.setValue(safeTag, forHTTPHeaderField: "X-Adhkar-Auth")
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = body
+        }
+        let cfg = URLSessionConfiguration.ephemeral
+        cfg.timeoutIntervalForRequest = 12
+        cfg.timeoutIntervalForResource = 14
+        let delegate = LanSyncDelegate(cap: isPost ? 4 * 1024 * 1024 : 32 * 1024, finish: sendResp)
+        let session = URLSession(configuration: cfg, delegate: delegate, delegateQueue: nil)
+        session.dataTask(with: req).resume()
+    }
+
+    private static func isPrivateLiteralIpv4(_ h: String) -> Bool {
+        let parts = h.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return false }
+        var octets: [Int] = []
+        for p in parts {
+            guard !p.isEmpty && p.count <= 3 && p.allSatisfy({ $0 >= "0" && $0 <= "9" }),
+                  let v = Int(p), v >= 0 && v <= 255 else {
+                return false
+            }
+            octets.append(v)
+        }
+        let (a, b, c, d) = (octets[0], octets[1], octets[2], octets[3])
+        return a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31) || (a == 127 && b == 0 && c == 0 && d == 1)
     }
 
     private func triggerHaptic(_ kind: String) {

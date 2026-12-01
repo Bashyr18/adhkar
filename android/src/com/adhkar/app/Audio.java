@@ -1,9 +1,22 @@
 package com.adhkar.app;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.PlaybackParams;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 
@@ -32,6 +45,52 @@ final class Audio {
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private volatile boolean cancel;
     private MediaPlayer mp;
+    private MediaSession session;
+    private AudioFocusRequest focusReq;
+    private boolean noisyReg;
+    private String metaTitle = "Adhkār", metaSub = "";
+    private static final String CH_MEDIA = "media";
+    private static final int MEDIA_NID = 4401;
+    private static final String ACT_MEDIA = "com.adhkar.app.MEDIA_CMD";
+    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> {
+        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            ui.post(() -> {
+                if (mp != null && mp.isPlaying()) {
+                    pause();
+                    Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('paused')");
+                }
+            });
+        }
+    };
+    private final BroadcastReceiver mediaRx = new BroadcastReceiver() {
+        @Override public void onReceive(Context ctx, Intent in) {
+            String act = in == null ? null : in.getAction();
+            if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(act)) {
+                if (mp != null && mp.isPlaying()) {
+                    pause();
+                    Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('paused')");
+                }
+            } else if (ACT_MEDIA.equals(act)) {
+                String cmd = in.getStringExtra("cmd");
+                if ("toggle".equals(cmd)) {
+                    if (mp != null && mp.isPlaying()) {
+                        pause();
+                        Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('paused')");
+                    } else if (mp != null) {
+                        resume();
+                        Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('playing')");
+                    } else {
+                        Audio.this.sink.send("__native.onMediaCmd&&__native.onMediaCmd('toggle')");
+                    }
+                } else if ("stop".equals(cmd)) {
+                    stop();
+                    Audio.this.sink.send("__native.onMediaCmd&&__native.onMediaCmd('stop')");
+                } else if ("next".equals(cmd) || "prev".equals(cmd)) {
+                    Audio.this.sink.send("__native.onMediaCmd&&__native.onMediaCmd('" + cmd + "')");
+                }
+            }
+        }
+    };
     private List<File> queue = new ArrayList<>();
     private int qi;
     private float rate = 1f;
@@ -145,17 +204,144 @@ final class Audio {
             mp.setOnCompletionListener(p -> {
                 p.release(); mp = null;
                 if (++qi < queue.size()) start();
-                else { ui.removeCallbacks(tick); sink.send("__native.onAudioEnd&&__native.onAudioEnd()"); }
+                else {
+                    ui.removeCallbacks(tick);
+                    clearSession();
+                    sink.send("__native.onAudioEnd&&__native.onAudioEnd()");
+                }
             });
+            mp.setOnErrorListener((p, what, extra) -> {
+                stop();
+                sink.send("__native.onAudioError&&__native.onAudioError('Playback failed')");
+                return true;
+            });
+            if (!requestFocusAndRx()) {
+                stop();
+                sink.send("__native.onAudioError&&__native.onAudioError('Audio focus denied')");
+                return;
+            }
             mp.prepare();
             if (rate != 1f) mp.setPlaybackParams(new PlaybackParams().setSpeed(rate));
             mp.start();
+            updateSession(true);
             ui.removeCallbacks(tick); ui.post(tick);
-        } catch (Exception e) { stop(); sink.send("__native.onAudioEnd&&__native.onAudioEnd()"); }
+        } catch (Exception e) { stop(); sink.send("__native.onAudioError&&__native.onAudioError('Playback failed')"); }
     }
 
-    void pause() { ui.removeCallbacks(tick); if (mp != null && mp.isPlaying()) mp.pause(); }
-    void resume() { if (mp != null && !mp.isPlaying()) { mp.start(); ui.removeCallbacks(tick); ui.post(tick); } }
+    private boolean requestFocusAndRx() {
+        try {
+            AudioManager am = c.getSystemService(AudioManager.class);
+            if (am != null) {
+                focusReq = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                        .setOnAudioFocusChangeListener(focusListener)
+                        .build();
+                int res = am.requestAudioFocus(focusReq);
+                if (res != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false;
+            }
+            if (!noisyReg) {
+                IntentFilter f = new IntentFilter();
+                f.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+                f.addAction(ACT_MEDIA);
+                if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(mediaRx, f, Context.RECEIVER_NOT_EXPORTED);
+                else c.registerReceiver(mediaRx, f);
+                noisyReg = true;
+            }
+            return true;
+        } catch (Throwable ignored) { return false; }
+    }
+
+    private void releaseFocusAndRx() {
+        try {
+            AudioManager am = c.getSystemService(AudioManager.class);
+            if (am != null && focusReq != null) { am.abandonAudioFocusRequest(focusReq); focusReq = null; }
+            if (noisyReg) { c.unregisterReceiver(mediaRx); noisyReg = false; }
+        } catch (Throwable ignored) { }
+    }
+
+    void setMeta(String title, String sub) {
+        metaTitle = (title == null || title.isEmpty()) ? "Adhkār" : title;
+        metaSub = sub == null ? "" : sub;
+        if (session != null && session.isActive()) updateSession(mp != null && mp.isPlaying());
+    }
+
+    private void ensureSession() {
+        if (session != null) return;
+        session = new MediaSession(c, "AdhkarAudio");
+        session.setCallback(new MediaSession.Callback() {
+            @Override public void onPlay() {
+                if (mp != null && !mp.isPlaying()) { resume(); sink.send("__native.onAudioState&&__native.onAudioState('playing')"); }
+                else sink.send("__native.onMediaCmd&&__native.onMediaCmd('play')");
+            }
+            @Override public void onPause() {
+                if (mp != null && mp.isPlaying()) { pause(); sink.send("__native.onAudioState&&__native.onAudioState('paused')"); }
+                else sink.send("__native.onMediaCmd&&__native.onMediaCmd('pause')");
+            }
+            @Override public void onSkipToNext() { sink.send("__native.onMediaCmd&&__native.onMediaCmd('next')"); }
+            @Override public void onSkipToPrevious() { sink.send("__native.onMediaCmd&&__native.onMediaCmd('prev')"); }
+            @Override public void onStop() { stop(); sink.send("__native.onMediaCmd&&__native.onMediaCmd('stop')"); }
+        });
+    }
+
+    private PendingIntent mediaPi(String cmd, int code) {
+        Intent in = new Intent(ACT_MEDIA).setPackage(c.getPackageName()).putExtra("cmd", cmd);
+        return PendingIntent.getBroadcast(c, code, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void updateSession(boolean playing) {
+        try {
+            ensureSession();
+            session.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, metaTitle)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, metaSub.isEmpty() ? "Adhkār" : metaSub)
+                    .build());
+            long acts = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                    | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP;
+            long pos = mp != null ? mp.getCurrentPosition() : 0;
+            session.setPlaybackState(new PlaybackState.Builder()
+                    .setActions(acts)
+                    .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, pos, playing ? rate : 0f)
+                    .build());
+            session.setActive(true);
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm != null && nm.areNotificationsEnabled()) {
+                if (nm.getNotificationChannel(CH_MEDIA) == null) {
+                    NotificationChannel ch = new NotificationChannel(CH_MEDIA, L.t("Recitation", "التلاوة"), NotificationManager.IMPORTANCE_LOW);
+                    ch.setShowBadge(false);
+                    nm.createNotificationChannel(ch);
+                }
+                Notification n = new Notification.Builder(c, CH_MEDIA)
+                        .setSmallIcon(R.drawable.ic_notif).setColor(0xFFD9B26F)
+                        .setContentTitle(metaTitle).setContentText(metaSub.isEmpty() ? L.t("Recitation", "التلاوة") : metaSub)
+                        .setOngoing(playing).setOnlyAlertOnce(true)
+                        .setContentIntent(Scheduler.open(c, "#/", MEDIA_NID))
+                        .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous, L.t("Prev", "السابق"), mediaPi("prev", 4411)).build())
+                        .addAction(new Notification.Action.Builder(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? L.t("Pause", "إيقاف مؤقت") : L.t("Play", "تشغيل"), mediaPi("toggle", 4412)).build())
+                        .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, L.t("Next", "التالي"), mediaPi("next", 4413)).build())
+                        .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, L.t("Stop", "إيقاف"), mediaPi("stop", 4414)).build())
+                        .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2))
+                        .build();
+                nm.notify(MEDIA_NID, n);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private void clearSession() {
+        releaseFocusAndRx();
+        try {
+            if (session != null) {
+                session.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_STOPPED, 0, 0f).build());
+                session.setActive(false);
+                session.release();
+                session = null;
+            }
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm != null) nm.cancel(MEDIA_NID);
+        } catch (Throwable ignored) { }
+    }
+
+    void pause() { ui.removeCallbacks(tick); if (mp != null && mp.isPlaying()) { mp.pause(); updateSession(false); } }
+    void resume() { if (mp != null && !mp.isPlaying()) { mp.start(); updateSession(true); ui.removeCallbacks(tick); ui.post(tick); } }
     void setRate(float r) { rate = Math.max(.5f, Math.min(1.5f, r)); try { if (mp != null) { boolean was = mp.isPlaying(); mp.setPlaybackParams(new PlaybackParams().setSpeed(rate)); if (!was) mp.pause(); } } catch (Exception ignored) { } }
-    void stop() { ui.removeCallbacks(tick); if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; } }
+    void stop() { ui.removeCallbacks(tick); if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; } clearSession(); }
 }

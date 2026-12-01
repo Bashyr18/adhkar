@@ -68,6 +68,7 @@
     plus: 'M12 5v14M5 12h14',
     minus: 'M5 12h14',
     pause: 'M8.5 5.5v13M15.5 5.5v13',
+    stop: 'M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5z',
     repeat: 'M17 2.5l3 3-3 3M4 11V9.5a4 4 0 0 1 4-4h12M7 21.5l-3-3 3-3M20 13v1.5a4 4 0 0 1-4 4H4',
     reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',
     gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
@@ -156,7 +157,8 @@
     mail: 'M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5z',
     palette: 1,
     globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
-    hands: 'M10 12V4.5a1.3 1.3 0 0 1 2.6 0V12z'
+    hands: 'M10 12V4.5a1.3 1.3 0 0 1 2.6 0V12z',
+    stop: 1
   };
   /* an icon's stroke and fill paths, for drawing it on a canvas (the desktop pill) */
   A.iconPaths = function (n) {
@@ -213,6 +215,7 @@
         h24: false,
         haptics: true,
         motion: true,
+        calm: false,
         wake: true,
         tapText: true,
         autoNext: true,
@@ -280,7 +283,17 @@
         nifas: []
       },
       qada: { fajr: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, made: 0 },
-      iqama: { on: false, fajr: 20, dhuhr: 15, asr: 15, maghrib: 5, isha: 15 },
+      iqama: {
+        on: false,
+        mode: 'offset',
+        masjid: '',
+        fajr: 20,
+        dhuhr: 15,
+        asr: 15,
+        maghrib: 5,
+        isha: 15,
+        fixed: { fajr: '', dhuhr: '', asr: '', maghrib: '', isha: '' }
+      },
       silence: { on: false, min: 20, jumuah: 50 },
       journal: { items: [], nudge: { night: true, friday: true, adhan: '' } },
       memo: {},
@@ -452,6 +465,17 @@
     s.learn.qlog = s.learn.qlog.filter(function (x) {
       return x && typeof x === 'object' && num(x.r) && num(x.n);
     });
+    if (s.iqama) {
+      if (s.iqama.mode !== 'fixed') s.iqama.mode = 'offset';
+      if (typeof s.iqama.masjid !== 'string') s.iqama.masjid = '';
+      else s.iqama.masjid = s.iqama.masjid.slice(0, 40);
+      if (!num(s.iqama.at) || s.iqama.at < 0) s.iqama.at = 0;
+      s.iqama.fixed = s.iqama.fixed && typeof s.iqama.fixed === 'object' ? cleanMap(s.iqama.fixed) : {};
+      ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].forEach(function (p) {
+        var fv = s.iqama.fixed[p];
+        s.iqama.fixed[p] = typeof fv === 'string' && HM_RE.test(fv) ? fv : '';
+      });
+    }
     return s;
   }
   A.storageOk = true;
@@ -666,7 +690,36 @@
       cur.deeds[d] = cur.deeds[d] || {};
       unionMap(cur.deeds[d], inc.deeds[d]);
     });
-    unionMap(cur.memo, inc.memo);
+    Object.keys(inc.memo || {}).forEach(function (k) {
+      var a = cur.memo[k],
+        b = inc.memo[k];
+      if (!a) {
+        cur.memo[k] = typeof b === 'object' && b ? Object.assign({}, b) : b;
+        return;
+      }
+      var norm = function (v) {
+        if (typeof v === 'object' && v)
+          return {
+            lvl: Math.max(0, v.lvl | 0),
+            seen: Math.max(0, v.seen | 0),
+            known: !!v.known,
+            next: typeof v.next === 'string' ? v.next : '',
+            at: typeof v.at === 'number' && isFinite(v.at) ? v.at : 0
+          };
+        return {
+          lvl: 2,
+          seen: 1,
+          known: true,
+          next: typeof v === 'string' && ISO_RE.test(v) ? A.shift(v, 7) : '',
+          at: 1
+        };
+      };
+      var na = norm(a),
+        nb = norm(b);
+      /* Keep each rating atomic (lvl, known, next stay together from the latest review) */
+      if (nb.at > na.at || (nb.at === na.at && nb.seen > na.seen)) cur.memo[k] = nb;
+      else cur.memo[k] = na;
+    });
     unionMap(cur.badges, inc.badges);
     unionMap(cur.excused.days, inc.excused.days);
     var cyKey = function (x) {
@@ -820,6 +873,147 @@
     A.rev++;
     saveNow(true);
   };
+  /* Strict backup schema validator + atomic LAN sync merge (clone-before-commit so storage failure never mutates live S) */
+  A.validBackup = function (text) {
+    var r = JSON.parse(text);
+    if (!r || r.app !== 'adhkar' || !r.state || r.state.v !== 10) throw new Error('Invalid Adhkār backup');
+    if (
+      !r.state.profile ||
+      typeof r.state.profile !== 'object' ||
+      Array.isArray(r.state.profile) ||
+      !r.state.counts ||
+      typeof r.state.counts !== 'object' ||
+      Array.isArray(r.state.counts)
+    )
+      throw new Error('Incomplete backup state');
+    return A.readBackup(text);
+  };
+  A.mergeSync = function (text) {
+    var s = A.validBackup(text);
+    if (s.needsRebuild) rebuildDone(s);
+    var next = JSON.parse(JSON.stringify(S));
+    mergeRecords(next, s);
+    /* Merge explicitly agreed non-destructive settings: iqāmah masjid/schedule (latest timestamp wins) & custom adhkār */
+    if (s.iqama) {
+      var la = (next.iqama && next.iqama.at) || 0,
+        ra = s.iqama.at || 0,
+        remoteHas = !!(s.iqama.masjid || s.iqama.mode === 'fixed' || s.iqama.on),
+        localHas = !!(next.iqama && (next.iqama.masjid || next.iqama.mode === 'fixed' || next.iqama.on));
+      if (ra > la || (remoteHas && !localHas && ra === la)) next.iqama = Object.assign({}, s.iqama);
+    }
+    if (Array.isArray(s.custom) && s.custom.length) {
+      next.custom = next.custom || [];
+      var seenC = {};
+      next.custom.forEach(function (c) {
+        if (c && c.id) seenC[c.id] = 1;
+      });
+      s.custom.forEach(function (c) {
+        if (c && c.id && !seenC[c.id]) {
+          seenC[c.id] = 1;
+          next.custom.push(c);
+        }
+      });
+    }
+    /* Commit to durable storage BEFORE mutating live S */
+    localStorage.setItem(KEY, JSON.stringify(next));
+    Object.keys(S).forEach(function (k) {
+      delete S[k];
+    });
+    Object.assign(S, next);
+    A.rev++;
+    saveNow(true);
+    return true;
+  };
+  /* End-to-end encrypted local Wi-Fi sync cryptography (PBKDF2-SHA256 + AES-256-GCM + SHA-256 verifier) */
+  var SYNC_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  function toHex(buf) {
+    var b = new Uint8Array(buf),
+      s = '';
+    for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+    return s;
+  }
+  function fromHex(hex) {
+    var b = new Uint8Array(hex.length / 2);
+    for (var i = 0; i < b.length; i++) b[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+    return b;
+  }
+  function toB64(buf) {
+    var b = new Uint8Array(buf),
+      s = '';
+    for (var i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function fromB64(s) {
+    var bin = atob(s),
+      b = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return b;
+  }
+  A.syncCrypto = {
+    normCode: function (raw) {
+      var s = String(raw || '')
+        .replace(/[٠-٩]/g, function (c) {
+          return String(c.charCodeAt(0) - 0x0660);
+        })
+        .replace(/[۰-۹]/g, function (c) {
+          return String(c.charCodeAt(0) - 0x06f0);
+        })
+        .toUpperCase()
+        .replace(/[^2-9A-HJ-NP-Z]/g, '');
+      return s;
+    },
+    fmtCode: function (c) {
+      return c.length === 10 ? c.slice(0, 5) + '-' + c.slice(5) : c;
+    },
+    genCode: function () {
+      var r = new Uint8Array(10),
+        out = '';
+      crypto.getRandomValues(r);
+      for (var i = 0; i < 10; i++) out += SYNC_ALPHA[r[i] & 31];
+      return out;
+    },
+    randHex: function (n) {
+      var r = new Uint8Array(n);
+      crypto.getRandomValues(r);
+      return toHex(r);
+    },
+    authTag: function (code, saltHex) {
+      var enc = new TextEncoder().encode('adhkar-sync-v2-auth|' + code + '|' + saltHex);
+      return crypto.subtle.digest('SHA-256', enc).then(toHex);
+    },
+    deriveKey: function (code, saltHex) {
+      var enc = new TextEncoder().encode(code);
+      return crypto.subtle.importKey('raw', enc, 'PBKDF2', false, ['deriveKey']).then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: fromHex(saltHex), iterations: 150000, hash: 'SHA-256' },
+          base,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      });
+    },
+    seal: function (key, plaintext, aad) {
+      var iv = new Uint8Array(12);
+      crypto.getRandomValues(iv);
+      var te = new TextEncoder();
+      return crypto.subtle
+        .encrypt({ name: 'AES-GCM', iv: iv, additionalData: te.encode(aad) }, key, te.encode(plaintext))
+        .then(function (ct) {
+          return JSON.stringify({ v: 2, iv: toB64(iv), ct: toB64(ct) });
+        });
+    },
+    open: function (key, envJson, aad) {
+      var env = typeof envJson === 'string' ? JSON.parse(envJson) : envJson;
+      if (!env || env.v !== 2 || !env.iv || !env.ct) return Promise.reject(new Error('Invalid sync envelope'));
+      var te = new TextEncoder();
+      return crypto.subtle
+        .decrypt({ name: 'AES-GCM', iv: fromB64(env.iv), additionalData: te.encode(aad) }, key, fromB64(env.ct))
+        .then(function (pt) {
+          return new TextDecoder().decode(pt);
+        });
+    }
+  };
 
   /* ================= time & location ================= */
   A.tz = function () {
@@ -891,6 +1085,115 @@
       dayCacheN++;
     }
     return dayCache[key];
+  };
+  /* Resolve a civil wall-clock HH:MM on civil date key in the active IANA timezone (DST-safe, fall-fold canonical) */
+  function civilTimeMs(key, hh, mm, minMs) {
+    var a = key.split('-'),
+      y = +a[0],
+      m = +a[1],
+      d = +a[2],
+      target = Date.UTC(y, m - 1, d, hh, mm, 0, 0),
+      g = target;
+    for (var i = 0; i < 3; i++) {
+      var pt = A.parts(g),
+        actual = Date.UTC(pt.y, pt.m - 1, pt.d, pt.h, pt.min, 0, 0),
+        delta = target - actual;
+      if (!delta) break;
+      g += delta;
+    }
+    var matches = function (ms) {
+      var c = A.parts(ms);
+      return c.y === y && c.m === m && c.d === d && c.h === hh && c.min === mm;
+    };
+    if (!matches(g)) return NaN;
+    /* Fall-back DST fold: collect both matching occurrences in chronological order, pick earliest >= minMs */
+    var cands = [];
+    if (matches(g - 3600000)) cands.push(g - 3600000);
+    cands.push(g);
+    if (matches(g + 3600000)) cands.push(g + 3600000);
+    if (minMs != null && isFinite(minMs)) {
+      for (var j = 0; j < cands.length; j++) if (cands[j] >= minMs) return cands[j];
+    }
+    return cands[0];
+  }
+  A.civilMs = civilTimeMs;
+  function iqamaUpper(p, t) {
+    if (p === 'fajr') return t.sunrise;
+    if (p === 'dhuhr') return t.asr;
+    if (p === 'asr') return t.maghrib;
+    if (p === 'maghrib') return t.isha;
+    return t.nextFajr;
+  }
+  A.iqamaFixedMs = function (key, p, t) {
+    t = t || A.pday(key);
+    var iq = S.iqama || {};
+    if (!t || !isFinite(t[p]) || !iq.on || iq.mode !== 'fixed' || !iq.fixed || !HM_RE.test(iq.fixed[p] || ''))
+      return NaN;
+    var hm = iq.fixed[p].split(':'),
+      hh = +hm[0],
+      mm = +hm[1],
+      fx = civilTimeMs(key, hh, mm, t[p]);
+    if (p === 'isha' && (!isFinite(fx) || fx < t[p])) fx = civilTimeMs(A.shift(key, 1), hh, mm, t[p]);
+    var ub = iqamaUpper(p, t);
+    if (isFinite(fx) && fx >= t[p] && (!isFinite(ub) || fx < ub)) return fx;
+    return NaN;
+  };
+  /* iqāmah timestamp for prayer p on civil day key: fixed masjid civil time if valid, else adhān + offset (clamped before next prayer) */
+  A.iqamaTime = function (key, p, t) {
+    t = t || A.pday(key);
+    if (!t || !isFinite(t[p])) return 0;
+    var fx = A.iqamaFixedMs(key, p, t);
+    if (isFinite(fx)) return fx;
+    var iq = S.iqama || {},
+      off = iq.on ? +(iq[p] != null ? iq[p] : 15) : 20,
+      res = t[p] + off * 60000,
+      ub = iqamaUpper(p, t);
+    if (isFinite(ub) && ub > t[p] && res >= ub) res = Math.max(t[p], ub - 60000);
+    return res;
+  };
+  /* active-recall spaced memorisation: compatible with legacy string entries ('YYYY-MM-DD') and structured review objects */
+  var MEMO_DAYS = [1, 3, 7, 14, 30];
+  A.memoKnown = function (uid) {
+    var m = S.memo && S.memo[uid];
+    return !!(m && (typeof m === 'string' || m.known));
+  };
+  A.memoRate = function (uid, solid) {
+    var cur = S.memo[uid],
+      lvl = typeof cur === 'object' && cur ? cur.lvl || 0 : typeof cur === 'string' ? 2 : 0,
+      seen = typeof cur === 'object' && cur ? cur.seen || 0 : cur ? 1 : 0,
+      nextLvl = solid ? Math.min(MEMO_DAYS.length - 1, lvl + 1) : 0;
+    S.memo[uid] = {
+      lvl: nextLvl,
+      seen: seen + 1,
+      known: solid && nextLvl >= 1,
+      next: A.shift(A.today(), MEMO_DAYS[nextLvl]),
+      at: Date.now()
+    };
+    A.save();
+    return S.memo[uid];
+  };
+  A.memoDue = function (dayKey) {
+    var today = dayKey || A.today(),
+      out = [];
+    if (!S.memo) return out;
+    var keys = Object.keys(S.memo);
+    if (!keys.length) return out;
+    A.COLS.forEach(function (c) {
+      if (c.perPrayer) return;
+      A.items(c.id).forEach(function (it, idx) {
+        var m = S.memo[it.uid];
+        if (!m) return;
+        if (typeof m === 'object' && m.next && m.next <= today) out.push({ cid: c.id, idx: idx, it: it, entry: m });
+        else if (typeof m === 'string' && ISO_RE.test(m) && A.shift(m, 7) <= today)
+          out.push({
+            cid: c.id,
+            idx: idx,
+            it: it,
+            entry: { lvl: 2, seen: 1, known: true, next: A.shift(m, 7), at: 1 }
+          });
+      });
+    });
+    return out;
   };
   A.fmtT = function (ms, opt) {
     if (!isFinite(ms)) return '·';
@@ -2009,6 +2312,17 @@
             salah: dd.salah,
             duha: dd.duha
           },
+          yesterday: (function () {
+            var yk = A.shift(key, -1);
+            return {
+              key: yk,
+              prayed: S.prayed[yk] || {},
+              excused: A.PRAYERS.reduce(function (m, p) {
+                if (A.prayerExcused(yk, p)) m[p] = true;
+                return m;
+              }, {})
+            };
+          })(),
           accent:
             { gold: '#f1d59e', emerald: '#9ee6c6', sapphire: '#b5c9fa', rose: '#f6c1d1', pearl: '#ece8df' }[
               S.prefs.accent
@@ -2118,6 +2432,15 @@
     },
     volumeKeys: function (on) {
       call('volumeKeys', !!on);
+    },
+    audioMeta: function (title, sub) {
+      call('audioMeta', title || '', sub || '');
+    },
+    lanSync: function (url, authTag, json, reqId) {
+      return call('lanSync', url || '', authTag || '', json || '', reqId || '');
+    },
+    liveActivity: function (json) {
+      return call('liveActivity', json || '');
     },
     compass: function (on) {
       call(on ? 'startCompass' : 'stopCompass');

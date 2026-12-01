@@ -1919,23 +1919,35 @@
       ['morning', L('Morning adhkār', 'أذكار الصباح'), 'sunrise', A.fmtN(nM) + L(' adhkār', ' ذكرًا')],
       ['evening', L('Evening adhkār', 'أذكار المساء'), 'moon', A.fmtN(nE) + L(' adhkār', ' ذكرًا')],
       ['both', L('Morning and evening', 'الصباح والمساء'), 'book', L('One booklet', 'كتيّب واحد')],
-      ['times', L('Prayer timetable', 'جدول مواقيت الصلاة'), 'mosque', L('Every day of the month', 'كل أيام الشهر')]
+      ['times', L('Prayer timetable', 'جدول مواقيت الصلاة'), 'mosque', L('Every day of the month', 'كل أيام الشهر')],
+      [
+        'family',
+        L('Weekly family chart', 'جدول الأسرة الأسبوعي'),
+        'star',
+        L('7-day prayer & adhkār sheet', 'ورقة الصلوات والأذكار لسبعة أيام')
+      ]
     ];
     var incl =
-      printWhat === 'times'
+      printWhat === 'family'
         ? [
-            L(
-              'Fajr, sunrise, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ for each day',
-              'الفجر والشروق والظهر والعصر والمغرب والعشاء لكل يوم'
-            ),
-            L('Hijri and calendar dates side by side', 'التاريخ الهجري والميلادي معًا'),
-            L('Your place and calculation method', 'مدينتك وطريقة الحساب')
+            L('Five daily prayers + Morning, Evening and Sleep boxes', 'خانات الصلوات الخمس والصباح والمساء والنوم'),
+            L('Friday Sunnah checklist at the foot of the sheet', 'قائمة سنن الجمعة في أسفل الورقة'),
+            L('Ready to print for children or the household', 'جاهز للطباعة للأطفال أو للبيت')
           ]
-        : [
-            L('The Arabic, set as in the app', 'النص العربي كما في التطبيق'),
-            L('Transliteration and translation', 'النطق والترجمة'),
-            L('How many times, and every source', 'عدد المرات والمصادر كلها')
-          ];
+        : printWhat === 'times'
+          ? [
+              L(
+                'Fajr, sunrise, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ for each day',
+                'الفجر والشروق والظهر والعصر والمغرب والعشاء لكل يوم'
+              ),
+              L('Hijri and calendar dates side by side', 'التاريخ الهجري والميلادي معًا'),
+              L('Your place and calculation method', 'مدينتك وطريقة الحساب')
+            ]
+          : [
+              L('The Arabic, set as in the app', 'النص العربي كما في التطبيق'),
+              L('Transliteration and translation', 'النطق والترجمة'),
+              L('How many times, and every source', 'عدد المرات والمصادر كلها')
+            ];
     var html =
       '<div class="view dk-page dk-print">' +
       head(

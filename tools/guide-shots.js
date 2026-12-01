@@ -72,8 +72,20 @@ const GROUPS = {
   /* the promo films' own screens (tools/promo): the reader with its recitation, al-Kahf with its translation,
      and the Ramaḍān page from top to foot, which the general film scrolls through */
   'promo-extra': { theme: 'dark', dir: 'extra', shots: { 'reader-audio': '#/r/morning/1' } },
-  'promo-friday': { theme: 'dark', at: '2026-11-20T09:30:00', dir: 'friday', shots: { 'kahf-tr': '#/kahf|[data-a="kf-mode"][data-m="tr"]' } },
-  'promo-ramadan': { theme: 'dark', at: '2027-02-18T15:20:00', dir: 'ramadan', month: true, full: ['month-full'], shots: { 'month-full': '#/ramadan' } },
+  'promo-friday': {
+    theme: 'dark',
+    at: '2026-11-20T09:30:00',
+    dir: 'friday',
+    shots: { 'kahf-tr': '#/kahf|[data-a="kf-mode"][data-m="tr"]' }
+  },
+  'promo-ramadan': {
+    theme: 'dark',
+    at: '2027-02-18T15:20:00',
+    dir: 'ramadan',
+    month: true,
+    full: ['month-full'],
+    shots: { 'month-full': '#/ramadan' }
+  },
   ramadan: {
     theme: 'dark',
     at: '2027-02-18T15:20:00',

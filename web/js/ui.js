@@ -460,6 +460,7 @@
             prevFocus.focus({ preventScroll: true });
           } catch (e) {}
         }
+        if (opts.onCleanup) opts.onCleanup();
         if (opts.onClose && !silent) opts.onClose();
       }
     };
@@ -579,11 +580,14 @@
       r = document.documentElement;
     r.setAttribute('data-theme', light ? 'light' : 'dark');
     r.setAttribute('data-accent', S.prefs.accent || 'gold');
+    if (S.prefs.calm) r.setAttribute('data-calm', '1');
+    else r.removeAttribute('data-calm');
     /* Ramaḍān dresses the whole app for the month, then quietly steps back */
     if (A.isRamadan && A.isRamadan(A.today())) r.setAttribute('data-season', 'ramadan');
     else r.removeAttribute('data-season');
-    r.style.setProperty('--ar', S.prefs.ar + 'px');
-    r.classList.toggle('calm', !S.prefs.motion);
+    r.style.setProperty('--ar', (S.prefs.calm ? Math.max(28, S.prefs.ar) : S.prefs.ar) + 'px');
+    /* Large & Calm also stills the motion */
+    r.classList.toggle('calm', !S.prefs.motion || !!S.prefs.calm);
     var m = $('meta[name="theme-color"]');
     if (m) m.content = light ? '#f5f1e9' : '#07080d';
     A.N.statusBar(light);

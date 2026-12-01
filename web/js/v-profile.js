@@ -416,6 +416,7 @@
             ic('right', 's') +
             '</span></button>',
           row('Motion', 'Animations and transitions', swPref('motion')),
+          row('Large & calm mode', 'Larger Arabic and text, higher contrast, simpler screens', swPref('calm')),
           row('24-hour clock', '', swPref('h24')),
           row(
             'Hijri date',
@@ -551,15 +552,51 @@
           ) +
           group(
             'Iqāmah at your masjid',
-            [row('Use iqāmah times', '', A.sw(S.iqama.on, 'iqama-on'))].concat(
+            [row('Use iqāmah times', S.iqama.masjid ? esc(S.iqama.masjid) : '', A.sw(S.iqama.on, 'iqama-on'))].concat(
               S.iqama.on
-                ? A.PRAYERS.map(function (k) {
-                    return row(
-                      P.NAMES[k],
-                      'Minutes after the adhān',
-                      A.stepper(S.iqama[k], 'iqama-step', ' data-k="' + k + '"')
-                    );
-                  })
+                ? [
+                    row(
+                      'Schedule type',
+                      S.iqama.mode === 'fixed' ? 'Fixed clock times set by your masjid' : 'Minutes after each adhān',
+                      '<div class="seg sm"><button type="button" data-a="iqama-mode" data-v="offset" aria-pressed="' +
+                        (S.iqama.mode !== 'fixed') +
+                        '">Offset</button><button type="button" data-a="iqama-mode" data-v="fixed" aria-pressed="' +
+                        (S.iqama.mode === 'fixed') +
+                        '">Fixed</button></div>'
+                    ),
+                    '<button type="button" class="set" data-a="iqama-masjid"><div class="grow"><div class="t">Masjid name</div><div class="s">' +
+                      esc(S.iqama.masjid || 'Optional') +
+                      '</div></div>' +
+                      ic('edit', 's') +
+                      '</button>'
+                  ].concat(
+                    A.PRAYERS.map(function (k) {
+                      if (S.iqama.mode === 'fixed') {
+                        var fv = (S.iqama.fixed && S.iqama.fixed[k]) || '',
+                          okFx = !fv || !S.loc || isFinite(A.iqamaFixedMs(A.today(), k));
+                        return row(
+                          P.NAMES[k],
+                          fv
+                            ? okFx
+                              ? 'Fixed clock time'
+                              : 'Outside prayer window, using +' + S.iqama[k] + ' min'
+                            : 'Fallback: +' + S.iqama[k] + ' min',
+                          '<input type="time" class="input time" value="' +
+                            esc(fv) +
+                            '" data-iqama-fixed="' +
+                            k +
+                            '" aria-label="' +
+                            esc(P.NAMES[k] + ' iqāmah time') +
+                            '">'
+                        );
+                      }
+                      return row(
+                        P.NAMES[k],
+                        'Minutes after the adhān',
+                        A.stepper(S.iqama[k], 'iqama-step', ' data-k="' + k + '"')
+                      );
+                    })
+                  )
                 : []
             )
           ) +
@@ -805,6 +842,13 @@
       return [
         'Backup & data',
         group('', [
+          A.N.has
+            ? '<button type="button" class="set" data-a="lan-sync"><span class="badge h-indigo">' +
+              ic('swap', 's') +
+              '</span><div class="grow"><div class="t">' +
+              (window.ADHKAR_DESKTOP ? 'Sync with phone (local Wi-Fi)' : 'Sync with computer (local Wi-Fi)') +
+              '</div><div class="s">Private direct merge on your Wi-Fi, no cloud</div></div></button>'
+            : '',
           '<button type="button" class="set" data-a="export"><span class="badge h-jade">' +
             ic('download', 's') +
             '</span><div class="grow"><div class="t">Export backup</div><div class="s">Save everything to a file</div></div></button>',
@@ -915,6 +959,16 @@
               A.rerender();
             }
           });
+        Array.prototype.forEach.call(el.querySelectorAll('[data-iqama-fixed]'), function (inp) {
+          inp.addEventListener('change', function () {
+            S.iqama.fixed = S.iqama.fixed || {};
+            var v = inp.value.trim();
+            S.iqama.fixed[inp.dataset.iqamaFixed] = /^\d{2}:\d{2}$/.test(v) ? v : '';
+            S.iqama.at = Date.now();
+            A.save(true);
+            A.rerender();
+          });
+        });
       }
     };
   };
@@ -1688,6 +1742,7 @@
   };
   A.acts['iqama-on'] = function () {
     S.iqama.on = !S.iqama.on;
+    S.iqama.at = Date.now();
     A.save();
     A.N.haptic('tick');
     A.rerender();
@@ -1695,8 +1750,264 @@
   A.acts['iqama-step'] = function (el) {
     var k = el.dataset.k;
     S.iqama[k] = A.clamp(S.iqama[k] + +el.dataset.d, 0, 60);
+    S.iqama.at = Date.now();
     A.save();
     A.rerender();
+  };
+  A.acts['iqama-mode'] = function (el) {
+    S.iqama.mode = el.dataset.v === 'fixed' ? 'fixed' : 'offset';
+    S.iqama.at = Date.now();
+    A.save(true);
+    A.N.haptic('tick');
+    A.rerender();
+  };
+  A.acts['iqama-masjid'] = function () {
+    var sh = A.sheet(
+      'Masjid name',
+      '<div class="field"><label for="iqM">Your home masjid (optional)</label><input class="input" id="iqM" maxlength="40" value="' +
+        esc(S.iqama.masjid || '') +
+        '" placeholder="e.g. Masjid al-Nūr"></div><button type="button" class="btn pri wide" id="iqMOk">Save</button>',
+      {
+        mount: function (el) {
+          $('#iqMOk', el).addEventListener('click', function () {
+            S.iqama.masjid = $('#iqM', el).value.trim().slice(0, 40);
+            S.iqama.at = Date.now();
+            A.save();
+            sh.close();
+            A.rerender();
+          });
+        }
+      }
+    );
+  };
+  /* End-to-End Encrypted Local Wi-Fi Sync (PBKDF2-SHA256 + AES-256-GCM + mutual proof, zero cloud) */
+  A.acts['lan-sync'] = function () {
+    var SC = A.syncCrypto;
+    if (!SC || !window.crypto || !window.crypto.subtle) {
+      A.toast('Encrypted local Wi-Fi sync is unavailable on this device', 'info');
+      return;
+    }
+    if (window.ADHKAR_DESKTOP && window.DeskBridge && window.DeskBridge.syncStart) {
+      var code = SC.genCode(),
+        salt = SC.randHex(16),
+        sid = SC.randHex(16),
+        aesKey = null,
+        active = true;
+      Promise.all([SC.authTag(code, salt), SC.deriveKey(code, salt)])
+        .then(function (pair) {
+          var authTag = pair[0];
+          aesKey = pair[1];
+          return SC.seal(aesKey, 'adhkar-desktop-ok|' + sid, 'adhkar-sync-v2-proof').then(function (proof) {
+            return { sessionId: sid, salt: salt, authTag: authTag, proof: proof };
+          });
+        })
+        .then(function (initObj) {
+          var info = null;
+          try {
+            info = JSON.parse(window.DeskBridge.syncStart(JSON.stringify(initObj)) || 'null');
+          } catch (e) {}
+          if (!info || !info.url) {
+            A.toast('Could not start local Wi-Fi sync. Check your Wi-Fi connection.', 'info');
+            return;
+          }
+          var codeFmt = SC.fmtCode(code),
+            ttl = info.ttl || 180,
+            endsAt = Date.now() + ttl * 1000,
+            tmr = 0;
+          var sh = A.sheet(
+            'Sync with phone',
+            '<div class="sync-box"><p class="muted small">' +
+              esc(A.T('On your phone on the same Wi-Fi, open Backup & data, then Sync with computer, and enter:')) +
+              '</p>' +
+              '<div class="sync-pin no-tr" translate="no" dir="ltr">' +
+              codeFmt
+                .split('')
+                .map(function (ch) {
+                  return ch === '-' ? '<span class="sync-dash" aria-hidden="true"></span>' : '<b>' + esc(ch) + '</b>';
+                })
+                .join('') +
+              '</div>' +
+              '<div class="sync-url no-tr" translate="no" dir="ltr">' +
+              esc(info.url) +
+              '</div>' +
+              '<div class="sync-ttl"><i id="syBar"></i></div>' +
+              '<p class="faint small">' +
+              esc(A.T('Encrypted end to end. Closes automatically after 3 minutes.')) +
+              '</p>' +
+              '<button type="button" class="btn sec wide" id="syStop">' +
+              esc(A.T('Cancel')) +
+              '</button></div>',
+            {
+              onCleanup: function () {
+                active = false;
+                clearInterval(tmr);
+                if (window.__native && window.__native._syncSid === sid) {
+                  delete window.__native.onLanSyncReq;
+                  delete window.__native._syncSid;
+                }
+                try {
+                  window.DeskBridge.syncStop();
+                } catch (e) {}
+              },
+              mount: function (el) {
+                $('#syStop', el).addEventListener('click', function () {
+                  sh.close();
+                });
+                var bar = $('#syBar', el);
+                tmr = setInterval(function () {
+                  var left = Math.max(0, endsAt - Date.now());
+                  if (bar) bar.style.width = ((left / (ttl * 1000)) * 100).toFixed(1) + '%';
+                  if (left <= 0) sh.close();
+                }, 500);
+              }
+            }
+          );
+          window.__native = window.__native || {};
+          window.__native._syncSid = sid;
+          window.__native.onLanSyncReq = function (reqSid, phoneEnv) {
+            if (!active || reqSid !== sid || !aesKey) return;
+            SC.open(aesKey, phoneEnv, 'adhkar-sync-v2-phone|' + sid)
+              .then(function (plain) {
+                A.mergeSync(plain);
+                return SC.seal(aesKey, A.exportJSON(), 'adhkar-sync-v2-desk|' + sid);
+              })
+              .then(function (replyEnv) {
+                if (!active) return;
+                window.DeskBridge.syncAck(sid, true, replyEnv);
+                A.applyTheme();
+                sh.close();
+                A.toast('Merged on this computer · check your phone', 'check');
+                A.rerender();
+              })
+              .catch(function (err) {
+                try {
+                  window.DeskBridge.syncAck(sid, false, (err && err.message) || 'Rejected backup');
+                } catch (e) {}
+                A.toast('Could not verify or merge sync data', 'info');
+              });
+          };
+        })
+        .catch(function () {
+          A.toast('Could not prepare encrypted sync', 'info');
+        });
+      return;
+    }
+    var phoneSid = SC.randHex(8),
+      phoneActive = true,
+      waitTmr = 0;
+    var sh2 = A.sheet(
+      'Sync with computer',
+      '<p class="muted small" style="margin:0 0 12px">' +
+        esc(
+          A.T(
+            'Open Backup & data, then Sync with phone on Windows, and enter the address and pairing code shown there.'
+          )
+        ) +
+        '</p>' +
+        '<div class="field"><label for="syUrl">' +
+        esc(A.T('Computer address')) +
+        '</label><input class="input no-tr" translate="no" id="syUrl" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" value="http://" placeholder="http://192.168.1.10:54321"></div>' +
+        '<div class="field"><label for="syPin">' +
+        esc(A.T('Pairing code')) +
+        '</label><input class="input no-tr" translate="no" id="syPin" dir="ltr" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12" placeholder="XXXXX-XXXXX"></div>' +
+        '<button type="button" class="btn pri wide" id="syGo">' +
+        esc(A.T('Sync now')) +
+        '</button>',
+      {
+        onCleanup: function () {
+          phoneActive = false;
+          clearTimeout(waitTmr);
+          if (window.__native && window.__native._phoneSid === phoneSid) {
+            delete window.__native.onLanSync;
+            delete window.__native._phoneSid;
+          }
+        },
+        mount: function (el) {
+          var btn = $('#syGo', el);
+          function normUrl(u) {
+            return String(u || '')
+              .replace(/[٠-٩]/g, function (c) {
+                return String(c.charCodeAt(0) - 0x0660);
+              })
+              .replace(/[۰-۹]/g, function (c) {
+                return String(c.charCodeAt(0) - 0x06f0);
+              })
+              .trim()
+              .replace(/\/+$/, '');
+          }
+          function callNative(url, authTag, body) {
+            return new Promise(function (resolve, reject) {
+              if (!phoneActive) return reject(new Error('Cancelled'));
+              var reqId = phoneSid + '-' + SC.randHex(4);
+              clearTimeout(waitTmr);
+              waitTmr = setTimeout(function () {
+                reject(new Error('Sync timed out'));
+              }, 15000);
+              window.__native = window.__native || {};
+              window.__native._phoneSid = phoneSid;
+              window.__native.onLanSync = function (gotId, resp) {
+                if (gotId !== reqId) return;
+                clearTimeout(waitTmr);
+                if (!phoneActive) return;
+                resolve(resp);
+              };
+              A.N.lanSync(url, authTag, body, reqId);
+            });
+          }
+          btn.addEventListener('click', function () {
+            var baseUrl = normUrl($('#syUrl', el).value),
+              code = SC.normCode($('#syPin', el).value);
+            if (!/^http:\/\/\d{1,3}(\.\d{1,3}){3}:\d{4,5}$/.test(baseUrl) || code.length !== 10) {
+              A.toast('Enter the computer address and 10-character pairing code', 'info');
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = A.T('Syncing…');
+            var deskKey = null,
+              deskSid = '';
+            /* Step 1: GET /hello to mutually authenticate desktop BEFORE sending any backup */
+            callNative(baseUrl + '/hello', '', '')
+              .then(function (helloRaw) {
+                var h = JSON.parse(helloRaw);
+                if (!h || h.error) throw new Error((h && h.error) || 'Could not reach computer');
+                if (h.v !== 2 || !h.sessionId || !h.salt || !h.proof)
+                  throw new Error('Incompatible desktop sync version');
+                deskSid = h.sessionId;
+                return Promise.all([SC.deriveKey(code, h.salt), SC.authTag(code, h.salt)]).then(function (pair) {
+                  deskKey = pair[0];
+                  var authTag = pair[1];
+                  return SC.open(deskKey, h.proof, 'adhkar-sync-v2-proof').then(function (okMsg) {
+                    if (okMsg !== 'adhkar-desktop-ok|' + deskSid) throw new Error('Wrong pairing code');
+                    /* Step 2: Desktop verified! Now encrypt phone backup and POST /exchange */
+                    return SC.seal(deskKey, A.exportJSON(), 'adhkar-sync-v2-phone|' + deskSid).then(function (env) {
+                      return callNative(baseUrl + '/exchange', authTag, env);
+                    });
+                  });
+                });
+              })
+              .then(function (replyRaw) {
+                var parsed = JSON.parse(replyRaw);
+                if (parsed && parsed.error) throw new Error(parsed.error);
+                return SC.open(deskKey, replyRaw, 'adhkar-sync-v2-desk|' + deskSid);
+              })
+              .then(function (deskPlain) {
+                A.mergeSync(deskPlain);
+                A.applyTheme();
+                sh2.close();
+                A.N.haptic('success');
+                A.toast('Synced privately over local Wi-Fi', 'check');
+                A.rerender();
+              })
+              .catch(function (err) {
+                if (!phoneActive) return;
+                btn.disabled = false;
+                btn.textContent = A.T('Sync now');
+                A.toast((err && err.message) || 'Could not sync over local Wi-Fi', 'info');
+              });
+          });
+        }
+      }
+    );
   };
   A.acts['notif-from'] = function (el) {
     S.notif[el.dataset.k].from = el.dataset.v;

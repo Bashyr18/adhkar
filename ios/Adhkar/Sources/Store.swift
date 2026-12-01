@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 /// Native-side language helper matching Android `L.java`.
 enum L {
@@ -133,9 +136,103 @@ final class Store {
 
     // MARK: - Synced config
 
+    static let appGroup = "group.com.adhkar.app"
+
+    /// Build a minimal, privacy-minimised snapshot for WidgetKit & Apple Watch (strips cycle, journal, and reminder secrets).
+    static func minimalSnapshot(from json: String) -> String {
+        guard let data = json.data(using: .utf8),
+              let cfg = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            return "{}"
+        }
+        var out: [String: Any] = [:]
+        for k in ["lang", "h24", "widgets", "trackPrayers", "loc", "calc", "offsets", "iqama", "accent", "today", "yesterday"] {
+            if let v = cfg[k] { out[k] = v }
+        }
+        guard let encoded = try? JSONSerialization.data(withJSONObject: out),
+              let str = String(data: encoded, encoding: .utf8) else {
+            return "{}"
+        }
+        return str
+    }
+
     func saveConfig(_ json: String) {
         defaults.set(json, forKey: Keys.config)
+        let snap = Self.minimalSnapshot(from: json)
+        UserDefaults(suiteName: Self.appGroup)?.set(snap, forKey: Keys.config)
         _ = config() // refresh L.ar
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
+        WatchSync.shared.pushConfig(snap)
+    }
+
+    private static func matchesCivil(tz: TimeZone, ms: Int64, y: Int, m: Int, d: Int, hh: Int, mm: Int) -> Bool {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        let chk = cal.dateComponents([.year, .month, .day, .hour, .minute], from: Date(timeIntervalSince1970: Double(ms) / 1000.0))
+        return chk.year == y && chk.month == m && chk.day == d && chk.hour == hh && chk.minute == mm
+    }
+
+    private static func civilMs(tz: TimeZone, y: Int, m: Int, d: Int, hh: Int, mm: Int, minMs: Int64) -> Int64? {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = tz
+        guard let dt = cal.date(from: DateComponents(year: y, month: m, day: d, hour: hh, minute: mm, second: 0)) else {
+            return nil
+        }
+        let base = Int64((dt.timeIntervalSince1970 * 1000.0).rounded())
+        guard matchesCivil(tz: tz, ms: base, y: y, m: m, d: d, hh: hh, mm: mm) else { return nil }
+        /* Fall-back DST fold: pick earliest matching civil wall-clock occurrence >= minMs */
+        var first: Int64? = nil
+        for cand in [base - 3_600_000, base, base + 3_600_000] {
+            if !matchesCivil(tz: tz, ms: cand, y: y, m: m, d: d, hh: hh, mm: mm) { continue }
+            if first == nil { first = cand }
+            if cand >= minMs { return cand }
+        }
+        return first
+    }
+
+    private static func iqamaUpper(day: PrayerCalc.Day, key: String) -> Int64 {
+        switch key {
+        case "fajr": return day.sunrise
+        case "dhuhr": return day.asr
+        case "asr": return day.maghrib
+        case "maghrib": return day.isha
+        default: return day.nextFajr
+        }
+    }
+
+    /// Resolved iqāmah timestamp (ms): DST-safe civil wall-clock HH:MM (fall-fold canonical), else adhān + offset min.
+    static func iqamaTime(cfg: [String: Any], opts: PrayerCalc.Opts, day: PrayerCalc.Day, key: String) -> Int64 {
+        let at = day.get(key)
+        let ub = iqamaUpper(day: day, key: key)
+        let iq = cfg["iqama"] as? [String: Any]
+        let on = boolVal(iq?["on"], default: false)
+        let off = Int64(on ? intVal(iq?[key], default: 15) : 20)
+        if on, (iq?["mode"] as? String) == "fixed",
+           let fx = iq?["fixed"] as? [String: Any],
+           let hm = fx[key] as? String, hm.count == 5, hm[hm.index(hm.startIndex, offsetBy: 2)] == ":" {
+            let parts = hm.split(separator: ":")
+            if parts.count == 2, let hh = Int(parts[0]), let mm = Int(parts[1]),
+               hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59 {
+                let tz = PrayerCalc.zone(opts)
+                var fxMs = civilMs(tz: tz, y: day.y, m: day.m, d: day.d, hh: hh, mm: mm, minMs: at)
+                if key == "isha", fxMs == nil || fxMs! < at {
+                    var utc = Calendar(identifier: .gregorian)
+                    utc.timeZone = TimeZone(secondsFromGMT: 0)!
+                    if let cur = utc.date(from: DateComponents(year: day.y, month: day.m, day: day.d)),
+                       let nxt = utc.date(byAdding: .day, value: 1, to: cur) {
+                        let nc = utc.dateComponents([.year, .month, .day], from: nxt)
+                        fxMs = civilMs(tz: tz, y: nc.year!, m: nc.month!, d: nc.day!, hh: hh, mm: mm, minMs: at)
+                    }
+                }
+                if let ms = fxMs, ms >= at && (ub <= 0 || ms < ub) {
+                    return ms
+                }
+            }
+        }
+        var res = at + off * 60_000
+        if ub > at && res >= ub { res = max(at, ub - 60_000) }
+        return res
     }
 
     func config() -> [String: Any] {

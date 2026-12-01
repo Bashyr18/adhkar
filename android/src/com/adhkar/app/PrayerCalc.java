@@ -4,11 +4,11 @@ import java.util.Calendar;
 import java.util.TimeZone;
 
 /** Java mirror of web/js/prayer.js (compute + day). Keep the two in sync. */
-final class PrayerCalc {
+public final class PrayerCalc {
     private PrayerCalc() {}
 
-    static final String[] ORDER = {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"};
-    static final String[] PRAYERS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
+    public static final String[] ORDER = {"fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"};
+    public static final String[] PRAYERS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
 
     static final class Method {
         final double fajr, isha, ishaMin, maghribDeg; final int[] adj; // adj: sunrise,dhuhr,asr,maghrib
@@ -37,13 +37,13 @@ final class PrayerCalc {
         }
     }
 
-    static final class Opts {
-        double lat, lng; String method = "mwl", asr = "std", highLat = "angle"; int[] adj = new int[6]; int ds = 20, de = 15; String tz = "";
+    public static final class Opts {
+        public double lat, lng; public String method = "mwl", asr = "std", highLat = "angle"; public int[] adj = new int[6]; public int ds = 20, de = 15; public String tz = "";
     }
 
-    static final class Day {
-        long fajr, sunrise, dhuhr, asr, maghrib, isha, nextFajr, midnight, lastThird, duhaStart, duhaEnd; int y, m, d;
-        long get(String k) {
+    public static final class Day {
+        public long fajr, sunrise, dhuhr, asr, maghrib, isha, nextFajr, midnight, lastThird, duhaStart, duhaEnd; public int y, m, d;
+        public long get(String k) {
             switch (k) {
                 case "fajr": return fajr; case "sunrise": return sunrise; case "dhuhr": return dhuhr;
                 case "asr": return asr; case "maghrib": return maghrib; default: return isha;
@@ -148,13 +148,20 @@ final class PrayerCalc {
         return r;
     }
 
-    static TimeZone zone(Opts o) { return o.tz == null || o.tz.isEmpty() ? TimeZone.getDefault() : TimeZone.getTimeZone(o.tz); }
+    public static TimeZone zone(Opts o) { return o.tz == null || o.tz.isEmpty() ? TimeZone.getDefault() : TimeZone.getTimeZone(o.tz); }
 
     /** Day for the civil date containing `ms` in the location zone, shifted by `offset` days. */
-    static Day dayAt(long ms, int offset, Opts o) {
+    public static Day dayAt(long ms, int offset, Opts o) {
         Calendar c = Calendar.getInstance(zone(o)); c.setTimeInMillis(ms); c.add(Calendar.DATE, offset);
         return day(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), o);
     }
 
-    static String key(Day d) { return String.format(java.util.Locale.US, "%04d-%02d-%02d", d.y, d.m, d.d); }
+    public static String key(Day d) { return String.format(java.util.Locale.US, "%04d-%02d-%02d", d.y, d.m, d.d); }
+
+    /** Great-circle Qibla bearing in degrees clockwise from true north (Kaʿbah: 21.422487°N, 39.826206°E). */
+    public static double qibla(double lat, double lng) {
+        double p1 = Math.toRadians(lat), p2 = Math.toRadians(21.422487), dl = Math.toRadians(39.826206 - lng);
+        double deg = Math.toDegrees(Math.atan2(Math.sin(dl), Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl)));
+        return ((deg % 360.0) + 360.0) % 360.0;
+    }
 }
