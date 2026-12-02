@@ -474,12 +474,18 @@
       esc(span(w)) +
       '</span> · <span data-k="drel">' +
       esc(st.rel) +
-      '</span></div><p class="dl-dd">' +
-      esc(A.T(i.d)) +
-      '</p><div class="refs">' +
+      '</span></div>' +
+      ddText(i) +
+      '<div class="refs">' +
       refsHTML(i) +
       '</div></div>'
     );
+  }
+  /* the line under a time: in Arabic, the Prophet's ﷺ own words from the verified collection rather than a summary */
+  function ddText(i) {
+    var H = A.ar() && window.HADITH && window.HADITH[keyOf(i)];
+    if (H && H.ar) return '<p class="dl-dd" lang="ar">' + esc(H.ar) + '</p>';
+    return '<p class="dl-dd">' + esc(A.T(i.d)) + '</p>';
   }
   function dial(k, now, a) {
     var ws = dayWindows(k, now),

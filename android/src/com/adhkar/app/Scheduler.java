@@ -39,7 +39,9 @@ final class Scheduler {
             this.id = id; this.at = at; this.ch = ch; this.title = title; this.text = text; this.route = route; this.action = action; this.actionRoute = actionRoute; this.snooze = snooze;
             this.expires = at + 15 * MIN;
         }
-        Ev through(long end) { if (end > at) expires = end; return this; }
+        /* a reminder belongs to its window: one that would only come after the window has closed (a morning reminder
+           set later than Dhuhr) never fires, rather than calling you to something whose time has gone */
+        Ev through(long end) { expires = end > at ? end : at; return this; }
     }
 
     static void channels(Context c) {

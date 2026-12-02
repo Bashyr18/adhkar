@@ -1266,7 +1266,9 @@
       });
     }
     (pp.adhkar ? ['morning', 'evening'] : []).forEach(function (id) {
-      var p = A.progress(k, id);
+      var p = A.progress(k, id),
+        g = A.adhkarGate ? A.adhkarGate(id) : { open: true },
+        shut = !g.open && !p.complete;
       if (sess === id && !p.complete) o.ring = +p.frac.toFixed(3);
       o.rows.push({
         icon: id === 'morning' ? 'sunrise' : 'moon',
@@ -1276,8 +1278,10 @@
         ),
         sub: p.complete
           ? L('Complete · mā shāʾ Allāh', 'اكتملت · ما شاء الله')
-          : (sess === id ? L('Now · ', 'الآن · ') : '') + A.fmtN(p.done) + ' / ' + A.fmtN(p.total),
-        right: p.complete ? '' : L(p.started ? 'Continue' : 'Begin', p.started ? 'تابع' : 'ابدأ'),
+          : shut
+            ? L('Opens ', 'يبدأ ') + A.gateShort(g)
+            : (sess === id ? L('Now · ', 'الآن · ') : '') + A.fmtN(p.done) + ' / ' + A.fmtN(p.total),
+        right: p.complete || shut ? '' : L(p.started ? 'Continue' : 'Begin', p.started ? 'تابع' : 'ابدأ'),
         chip: true,
         done: !!p.complete,
         frac: p.complete ? 1 : +p.frac.toFixed(3),
@@ -1402,14 +1406,30 @@
             });
         });
       }
-      if (N.morning && N.morning.on && !(smart && dd.morning) && isFinite(t[N.morning.from]))
+      /* a reminder only inside its window: one set later than the window's close is never sent */
+      var inWin = function (id, ms) {
+        return !A.adhkarGate || A.adhkarGate(id, ms).open;
+      };
+      if (
+        N.morning &&
+        N.morning.on &&
+        !(smart && dd.morning) &&
+        isFinite(t[N.morning.from]) &&
+        inWin('morning', t[N.morning.from] + (N.morning.after || 0) * 60000)
+      )
         out.push({
           t: t[N.morning.from] + (N.morning.after || 0) * 60000,
           title: L('Morning adhkār', 'أذكار الصباح'),
           body: L('The morning remembrance is open', 'حان وقت أذكار الصباح'),
           route: 'c/morning'
         });
-      if (N.evening && N.evening.on && !(smart && dd.evening) && isFinite(t[N.evening.from]))
+      if (
+        N.evening &&
+        N.evening.on &&
+        !(smart && dd.evening) &&
+        isFinite(t[N.evening.from]) &&
+        inWin('evening', t[N.evening.from] + (N.evening.after || 0) * 60000)
+      )
         out.push({
           t: t[N.evening.from] + (N.evening.after || 0) * 60000,
           title: L('Evening adhkār', 'أذكار المساء'),

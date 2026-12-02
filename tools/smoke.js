@@ -1066,9 +1066,27 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'a prayer not yet begun is noted; a past one is not'
   );
   ok(
-    /It is evening|begin at/.test(A.timeNote('evening', null)) || A.sessionNow() === 'evening',
+    /open at/.test(A.timeNote('evening', null)) || A.sessionNow() === 'evening',
     'the evening adhkār are noted before ʿAṣr'
   );
+  /* the morning and evening adhkār keep their times: open inside, read-only and never reminded outside */
+  {
+    const H = 3600000,
+      gm = (ms) => A.adhkarGate('morning', ms),
+      ge = (ms) => A.adhkarGate('evening', ms);
+    ok(gm(t.fajr + 60000).open && !gm(t.fajr - 60000).open && !gm(t.dhuhr + 60000).open, 'morning: Fajr until Dhuhr');
+    ok(!gm(t.dhuhr + 60000).open && gm(t.dhuhr + 60000).tomorrow, 'morning after Dhuhr opens again tomorrow');
+    ok(!gm(t.fajr - H).tomorrow, 'before Fajr the morning opens today, not tomorrow');
+    ok(
+      ge(t.asr + 60000).open && !ge(t.asr - 60000).open && !ge(t.isha + 2 * H).open,
+      'evening: ʿAṣr until after ʿIshāʾ'
+    );
+    ok(sessionAgrees(), 'the gate and the session of the day agree');
+    function sessionAgrees() {
+      return ['morning', 'evening'].every((id) => A.adhkarGate(id).open === (A.sessionNow() === id));
+    }
+    ok(/tomorrow/.test(A.gateText('morning', gm(t.dhuhr + 60000))), 'a closed morning says when it opens again');
+  }
   ok(
     ['ikhlas', 'falaq', 'nas', 'z-quls', 'p-fatiha', 'z-baqarah', 'w-imran'].every((k) =>
       /\(1\)|\(285\)|\(190\)/.test(D.items[k].tr)

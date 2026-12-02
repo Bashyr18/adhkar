@@ -7199,8 +7199,6 @@ html.rest .compass .kb-glow {
   border: 1px solid color-mix(in srgb, var(--gold2) 32%, transparent);
   font-size: 12.5px;
   font-weight: 700;
-}
-.rd-guided-bar {
   position: relative;
   overflow: hidden;
 }
@@ -7455,4 +7453,53 @@ html.calm .hf-scrim {
 }
 html.calm .sync-ttl i {
   transition: none;
+}
+
+/* ---------- the morning and evening adhkār outside their time (A.adhkarGate) ---------- */
+.feature .fnow.fshut {
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11px;
+  font-weight: 600;
+}
+.feature .fnow.fshut .ic {
+  width: 12px;
+  height: 12px;
+}
+.feature.shut .fpct {
+  opacity: 0.55;
+}
+.feature.shut .fbar {
+  opacity: 0.4;
+}
+.rd-shut {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--s2) 80%, transparent);
+  border: 1px solid var(--line);
+  color: var(--t2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.rd-shut .ic {
+  flex: none;
+  color: var(--gold2);
+}
+.rd-shut div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rd-shut span {
+  white-space: nowrap;
+}
+.rd-shut b {
+  color: var(--t1);
+  font-size: 13px;
 }

@@ -281,6 +281,7 @@
         .map(function (id) {
           var c = A.col(id),
             p = A.progress(k, id),
+            g = A.adhkarGate(id),
             dawn = id === 'morning';
           return (
             '<a class="feature ' +
@@ -288,12 +289,17 @@
             (introDone ? '' : ' intro') +
             (p.complete ? ' complete' : '') +
             (A.sessionNow() === id ? ' now' : '') +
+            (!g.open && !p.complete ? ' shut' : '') +
             '" href="#/c/' +
             id +
             '">' +
             scene(id, dawn) +
             '<div class="top2">' +
-            (A.sessionNow() === id && !p.complete ? '<span class="fnow"><i></i>Now</span>' : '<span></span>') +
+            (A.sessionNow() === id && !p.complete
+              ? '<span class="fnow"><i></i>Now</span>'
+              : !g.open && !p.complete
+                ? '<span class="fnow fshut">' + ic('clock', 'xs') + esc(A.gateShort(g)) + '</span>'
+                : '<span></span>') +
             '<span class="fpct">' +
             (p.complete ? ic('check', 'xs') : Math.round(p.frac * 100) + '%') +
             '</span></div>' +
@@ -427,21 +433,27 @@
         '</div>';
     }
     var first = A.firstOpen(k, cid, prayer);
+    /* outside its time a morning or evening collection can be read, not begun: the words stay open to learn */
+    var shut = !A.adhkarGate(cid).open && !p.complete;
     var hasAudio =
+      !shut &&
       A.audio &&
       A.audio.ok() &&
       items.some(function (it) {
         return A.audio.files(it).length > 0;
       });
     h +=
-      '<div class="row"><a class="btn pri grow" href="#/r/' +
+      '<div class="row"><a class="btn ' +
+      (shut ? 'sec' : 'pri') +
+      ' grow" href="#/r/' +
       cid +
       '/' +
-      first +
+      (shut ? 0 : first) +
       (prayer ? '/' + prayer : '') +
       '">' +
-      ic('play', 's fill') +
-      (p.complete ? 'Read again' : p.started ? 'Continue' : 'Begin') +
+      (shut
+        ? ic('book', 's') + 'Read the words'
+        : ic('play', 's fill') + (p.complete ? 'Read again' : p.started ? 'Continue' : 'Begin')) +
       '</a>' +
       '<button type="button" class="ib" data-a="col-share" data-c="' +
       cid +
@@ -450,7 +462,7 @@
       '" aria-label="Share collection" style="width:50px;height:50px">' +
       ic('share', 's') +
       '</button>' +
-      (p.started
+      (p.started && !shut
         ? '<button type="button" class="ib" data-a="col-reset" data-c="' +
           cid +
           '" data-p="' +
@@ -1017,7 +1029,7 @@
         R.memoOpen = true;
         R.review = true; /* opened from the review queue: rating moves on to the next one due */
       }
-      if (intent.guided && A.audio && A.audio.setGuided) {
+      if (intent.guided && A.audio && A.audio.setGuided && A.adhkarGate(cid).open) {
         R.guided = true;
         A.N.keepAwake(true);
         A.audio.setGuided(true, {
@@ -1253,6 +1265,11 @@
     body.innerHTML = h;
     body.scrollTop = 0;
     paintDock(it, n);
+    if (R.guided && shut()) {
+      A.acts['rd-guided-stop']();
+      A.toast(A.gateText(R.cid, R.shut), 'clock');
+      return;
+    }
     if (R.guided && A.audio) {
       clearInterval(R.gT);
       if (A.audio.ready(it)) {
@@ -1455,6 +1472,11 @@
     var cid = el.dataset.c,
       idx = +el.dataset.i || 0,
       pr = el.dataset.p || '';
+    var g = A.adhkarGate(cid);
+    if (!g.open) {
+      A.toast(A.gateText(cid, g), 'clock');
+      return;
+    }
     function begin() {
       A._readerIntent = { guided: true };
       A.go('#/r/' + cid + '/' + idx + (pr ? '/' + pr : ''));
@@ -1539,9 +1561,42 @@
       if (tw && tw !== document.activeElement) tw.focus({ preventScroll: true });
     }
   }
+  /* a morning or evening collection outside its time: read, not counted (checked at every count, so a session left
+     open as Dhuhr comes in closes then) */
+  function shut() {
+    if (!R) return false;
+    var g = A.adhkarGate(R.cid);
+    R.shut = g.open ? null : g;
+    return !!R.shut;
+  }
+  function shutSay() {
+    A.N.haptic('tick');
+    A.toast(A.gateText(R.cid, R.shut), 'clock');
+    var it = R.items[R.idx];
+    paintDock(it, A.cnt(R.date, R.ck, it.id));
+  }
   function paintDockInner(it, n) {
     var dk = $('#rdD');
     if (dk) dk.style.gridTemplateColumns = '';
+    if (shut()) {
+      $('#rdD').innerHTML =
+        '<button type="button" class="ib" data-a="rd-prev" aria-label="Previous"' +
+        (R.idx === 0 ? ' disabled style="opacity:.35"' : '') +
+        '>' +
+        ic('left') +
+        '</button><div class="rd-shut" role="status">' +
+        ic('clock', 's') +
+        '<div><b>' +
+        A.T('Reading only') +
+        '</b><span>' +
+        esc((R.shut.tomorrow ? A.T('Opens tomorrow') + ' · ' : A.T('Opens') + ' ') + A.fmtTxt(R.shut.at)) +
+        '</span></div></div><button type="button" class="ib" data-a="rd-next" aria-label="Next"' +
+        (R.idx >= R.items.length - 1 ? ' disabled style="opacity:.35"' : '') +
+        '>' +
+        ic('right') +
+        '</button>';
+      return;
+    }
     if (A.pace.on())
       A.hint(
         'fingers',
@@ -1643,6 +1698,7 @@
   }
   function bump(delta) {
     if (!R || R.finished) return;
+    if (shut()) return shutSay();
     var it = R.items[R.idx];
     if (it.kind === 'flag' && delta > 0) return;
     var n = A.cnt(R.date, R.ck, it.id),
@@ -1692,6 +1748,7 @@
   /* counted on the fingers and confirmed: the whole count is recorded at once */
   function complete(it) {
     if (!R || R.finished) return;
+    if (shut()) return shutSay();
     var t = it.target || 1,
       res = A.setCnt(R.date, R.ck, it.id, t);
     A.fx.done();
@@ -1715,6 +1772,7 @@
   }
   function next() {
     if (!R || R.finished) return;
+    if (R.shut && R.idx >= R.items.length - 1) return;
     if (R.idx < R.items.length - 1) {
       A.N.haptic('tick');
       A.go(hashFor(R.idx + 1), true);
@@ -1748,6 +1806,7 @@
   A.acts['rd-prev'] = prev;
   A.acts['rd-flag'] = function () {
     if (!R || R.finished) return;
+    if (shut()) return shutSay();
     var it = R.items[R.idx],
       n = A.cnt(R.date, R.ck, it.id),
       res = A.setCnt(R.date, R.ck, it.id, n ? 0 : 1);
