@@ -1085,7 +1085,7 @@
     if (!same && lastKey && KEEP[lastKey]) {
       var leaving = app.querySelector('.view');
       if (leaving && built && built.key === lastKey && cur && cur.key === lastKey)
-        kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day };
+        kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day, phase: built.phase };
     }
     var hit = !same && !opts.keep && KEEP[key] && kept[key],
       reuse = hit && hit.rev === A.rev && hit.day === A.today() && Date.now() - hit.at < KEEP_MS;
@@ -1130,7 +1130,7 @@
       if (S.prefs.motion) hit.node.classList.add('tabin');
       app.innerHTML = '<div class="pattern" aria-hidden="true"></div>';
       app.appendChild(hit.node);
-      built = { key: key, rev: hit.rev, at: hit.at, day: hit.day };
+      built = { key: key, rev: hit.rev, at: hit.at, day: hit.day, phase: hit.phase };
     } else {
       var viewHtml =
         '<div class="view' +
@@ -1147,7 +1147,7 @@
         app.insertAdjacentHTML('beforeend', viewHtml);
       } else app.innerHTML = '<div class="pattern" aria-hidden="true"></div>' + viewHtml;
       A.nameSwitches(app);
-      built = { key: key, rev: A.rev, at: Date.now(), day: A.today() };
+      built = { key: key, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow() };
       /* the cards rise in once, as the page arrives; afterwards a card redrawn in place (the updates card after a
          check, the day band each minute, the recitation bar) simply changes, instead of fading in from nothing */
       var arrived = app.querySelector('.view.in');
@@ -1230,7 +1230,9 @@
   A.resume = function () {
     var away = hiddenAt ? Date.now() - hiddenAt : 0;
     hiddenAt = 0;
-    if (!built || built.rev !== A.rev || built.day !== A.today() || away > 120000) {
+    /* the reader keeps its place (a recitation, a pause, the closing page): its clock and window are its own */
+    if (A.readerOpen() && built && built.day === A.today()) return;
+    if (!built || built.rev !== A.rev || built.day !== A.today() || built.phase !== phaseNow() || away > 120000) {
       A.rerender();
       return;
     }
@@ -1240,6 +1242,22 @@
       } catch (e) {}
     }
   };
+  /* what a page drawn now would show for the times of the day: a change (Dhuhr arriving, the next prayer coming
+     in) means the page is redrawn on return, however short the absence */
+  function phaseNow() {
+    try {
+      var n = A.now();
+      return (
+        (A.sessionNow ? A.sessionNow() : '') +
+        '|' +
+        (n && n.next ? n.next.k : '') +
+        '|' +
+        (A.adhkarGate ? +A.adhkarGate('morning').open + '' + +A.adhkarGate('evening').open : '')
+      );
+    } catch (e) {
+      return '';
+    }
+  }
   A.markHidden = function () {
     hiddenAt = Date.now();
   };
@@ -1697,7 +1715,7 @@
       if (document.hidden) {
         A.save(true);
         A.markHidden();
-      } else if (!A.N.has) A.resume();
+      } else if (!A.N.has && !sheetStack.length) A.resume();
     });
     /* ambient motion wakes on any input and rests cleanly after REST_MS (one timer) */
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {

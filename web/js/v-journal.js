@@ -20,6 +20,11 @@
   };
 
   /* ---------- the authentic times of answered duʿāʾ, now ---------- */
+  /* in Arabic, the narration's own words from the verified collection; in English, the summary with its source */
+  function said(key, refAr, en) {
+    var H = A.ar() && window.HADITH && window.HADITH[key];
+    return H && H.ar ? H.ar + ' (' + refAr + ')' : en;
+  }
   A.answerNow = function () {
     if (!S.loc) return null;
     var k = A.today(),
@@ -29,12 +34,20 @@
     if ((now >= y.lastThird && now < t.fajr) || now >= t.lastThird)
       return {
         t: 'The last third of the night',
-        d: 'Our Lord descends and says: who is calling upon Me, that I may answer him? (al-Bukhārī 1145)'
+        d: said(
+          'bukhari:1145',
+          'البخاري ١١٤٥',
+          'Our Lord descends and says: who is calling upon Me, that I may answer him? (al-Bukhārī 1145)'
+        )
       };
     if (A.dow(k) === 5 && now >= t.maghrib - 60 * MIN && now < t.maghrib)
       return {
         t: 'The last hour of Friday',
-        d: 'There is an hour on Friday in which a Muslim asks Allah for good and is given it. Seek it in the last hour after ʿAṣr. (Abū Dāwūd 1048)'
+        d: said(
+          'abudawud:1048',
+          'أبو داود ١٠٤٨',
+          'There is an hour on Friday in which a Muslim asks Allah for good and is given it. Seek it in the last hour after ʿAṣr. (Abū Dāwūd 1048)'
+        )
       };
     for (var i = 0; i < A.PRAYERS.length; i++) {
       var p = A.PRAYERS[i],
@@ -43,10 +56,11 @@
         return {
           t: 'Between adhān and iqāmah',
           /* in Arabic, the narration's own words from the verified collection */
-          d:
-            A.ar() && window.HADITH && window.HADITH['abudawud:521']
-              ? window.HADITH['abudawud:521'].ar + ' (أبو داود ٥٢١، الترمذي ٢١٢)'
-              : 'The duʿāʾ between the adhān and the iqāmah is not rejected. (Abū Dāwūd 521, at-Tirmidhī 212)',
+          d: said(
+            'abudawud:521',
+            'أبو داود ٥٢١، الترمذي ٢١٢',
+            'The duʿāʾ between the adhān and the iqāmah is not rejected. (Abū Dāwūd 521, at-Tirmidhī 212)'
+          ),
           p: p
         };
     }

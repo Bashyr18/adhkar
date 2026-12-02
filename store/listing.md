@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkār (v14.1 · build 45)
+# Google Play Listing: Adhkār (v14.2 · build 46)
 
 ## App name (30 chars max)
 Adhkār: Prayer & Remembrance
@@ -6,13 +6,13 @@ Adhkār: Prayer & Remembrance
 ## Short description (80 chars max)
 Authentic adhkār, prayer times, qibla, duʿāʾ dial & guided prayer lessons.
 
-## What's new in v14.1 (500 chars max — Play Console release notes)
-• Live 24-hour Answered Duʿāʾ celestial dial, reachable directly from My duʿāʾs
-• Hands-free guided audio listening & active-recall spaced memorisation (Ḥifẓ)
-• Fixed masjid iqāmah schedules, Large & Calm mode & printable weekly family chart
-• Encrypted local Wi-Fi sync with Adhkār for Windows (no cloud, no account)
-• Smoother tablet/foldable layouts, sticky navigation & clean scroll-to-top
-• Refined Wear OS companion (Prayer Arc, Rotary Tasbīḥ & Wrist Qibla)
+## What's new in v14.2 (500 chars max — Play Console release notes)
+• Adhkār in their time: morning from Fajr to Dhuhr, evening from ʿAṣr; outside it they can be read, not counted, and never reminded late
+• Ḍuḥā and the night are logged only once their time has come
+• Hands-free downloads its recitations in one tap and never stalls
+• No more flicker when you return to the app
+• Answered-duʿāʾ dial: a clear "now" bead, and the hadith's own Arabic in Arabic
+• Wider layouts and many small Arabic fixes
 
 ## Full description (4000 chars max)
 Remembrance for every moment, from authentic sources. Free, private, offline, and made with care as ṣadaqah jāriyah.
@@ -21,6 +21,7 @@ ADHKĀR & RECITATION
 • Morning, evening, after ṣalāh, before sleep, waking, the night, the adhān, worry & distress, and everyday duʿāʾs
 • Verified Arabic from Ḥiṣn al-Muslim and the Qurʾān in the Madinah Muṣḥaf style
 • Transliteration, verbatim translations (sunnah.com and The Clear Quran), and graded hadith references
+• Each remembrance in its time: the morning adhkār from Fajr until Dhuhr, the evening from ʿAṣr, with gentle reminders only while they are open
 • Hands-free guided listening: optional recitations with repeat-after-me pauses and lock-screen media controls
 • Active-recall Ḥifẓ memorisation: progressively hide words and review with spaced repetition
 
@@ -76,13 +77,13 @@ PRIVATE BY DESIGN
 ### Short description (80 chars max)
 أذكار، مواقيت الصلاة، القبلة، أوقات الإجابة وتعليم الصلاة. مجاني وبلا إعلانات.
 
-### What's new in v14.1 (500 chars max)
-• قرص ٢٤ ساعة تفاعلي لأوقات إجابة الدعاء، مع وصول مباشر من أدعيتي
-• الاستماع الموجّه بدون لمس، ومراجعة الحفظ المتباعد للأذكار
-• أوقات الإقامة الثابتة للمسجد، ووضع التكبير والهدوء، وجدول الأسرة الأسبوعي القابل للطباعة
-• مزامنة محلية مشفّرة عبر الواي فاي مع تطبيق ويندوز بدون سحابة أو حساب
-• تحسينات العرض للشاشات الواسعة والأجهزة القابلة للطي والأشرطة المثبتة
-• تحسينات تطبيق ساعة Wear OS (الصلاة والتسبيح والقبلة)
+### What's new in v14.2 (500 chars max)
+• الأذكار في وقتها: الصباح من الفجر إلى الظهر، والمساء من العصر؛ وخارجه تُقرأ ولا تُعدّ ولا يأتي تذكير متأخر
+• لا تُسجَّل الضحى وقيام الليل إلا بعد دخول وقتهما
+• الاستماع بدون لمس ينزّل التلاوات بنقرة واحدة ولا يتوقف
+• لا وميض عند العودة إلى التطبيق
+• قرص أوقات الإجابة: علامة واضحة للآن، ونص الحديث بالعربية
+• تحسينات في العرض العريض وفي الترجمة العربية
 
 ### Full description (Arabic)
 ذكر الله في كل حين، من المصادر الصحيحة. تطبيق مجاني، خاص، يعمل دون إنترنت، صُمّم بنية الصدقة الجارية.
@@ -90,6 +91,7 @@ PRIVATE BY DESIGN
 الأذكار والتلاوة
 • أذكار الصباح والمساء، بعد الصلاة، النوم، الاستيقاظ، قيام الليل، الأذان، الكرب، وأدعية اليوم والليلة
 • نصوص موثّقة من حصن المسلم والقرآن الكريم برسم المصحف المدني، مع التخريج ودرجة الحديث
+• كل ذكر في وقته: أذكار الصباح من الفجر إلى الظهر، والمساء من العصر، مع تذكير لطيف ما دام وقتها قائمًا
 • استماع موجّه مع تلاوات اختيارية تعمل دون إنترنت بعد التحميل، ووضع الحفظ بالتكرار المتباعد
 
 الصلاة والقبلة
@@ -145,8 +147,8 @@ PRIVATE BY DESIGN
 - **Display over other apps (optional, user-granted):** Brief floating dhikr nudge over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Submission Checklist (v14.1 · build 45)
-- Upload `dist/Adhkar.aab` (versionName `14.1`, versionCode `45`, Play package `com.b3labs.adhkar` / upload key in `keystore/`).
+## Submission Checklist (v14.2 · build 46)
+- Upload `dist/Adhkar.aab` (versionName `14.2`, versionCode `46`, Play package `com.b3labs.adhkar` / upload key in `keystore/`).
 - Phone screenshots (from `docs/guide/shots/dark/` and `docs/guide/shots/ramadan/`): Today, Morning Adhkār Reader, 24-Hour Answered Duʿāʾ Celestial Dial (`answered.webp`), Ṣalāh & Qibla (`salah.webp`, `qibla.webp`), Learn Prayer (`learn-fajr.webp`), Jumuʿah al-Kahf (`friday/kahf.webp`), Ramaḍān (`ramadan/today.webp`), Widgets (`extra/widgets.webp`).
 - Tablet / Foldable screenshots: `docs/guide/shots/desk/today.webp`, `desk/tracker.webp`, `desk/answered.webp`, `desk/salah.webp`.
 - Promo video URL (YouTube unlisted/public): upload `dist/Adhkar-film-50s-16x9.mp4` (or `-sfx.mp4` with licensed YouTube audio).

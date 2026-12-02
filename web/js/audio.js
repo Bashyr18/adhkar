@@ -267,21 +267,37 @@
               : A.T('Reciting')
             : A.T('Listen to the recitation');
     b.classList.toggle('turn', state === 'turn');
-    if (G.on) guidedStatus(state);
+    if (G.on && state !== 'turn') guidedStatus(state);
   }
+  /* the hands-free bar: the phase is announced once when it changes; the seconds tick beside it, unannounced */
   function guidedStatus(state, left) {
     var g = document.querySelector('.reader .rd-guided-bar');
     if (!g) return;
-    g.dataset.state = state;
-    var e = g.querySelector('[data-gb-st]');
-    if (e)
-      e.textContent =
+    if (g.dataset.state !== state) g.dataset.state = state;
+    var e = g.querySelector('[data-gb-st]'),
+      sx = g.querySelector('[data-gb-s]'),
+      txt =
         state === 'turn'
-          ? A.T('Your turn · recite it') + (left ? ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s') : '')
+          ? A.T('Your turn · recite it')
           : state === 'play'
             ? A.T('Listening')
-            : A.T('Listen, then recite in the pause');
+            : A.T('Listen, then recite in the pause'),
+      sec = state === 'turn' && left ? ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s') : '';
+    if (e && e.textContent !== txt) e.textContent = txt;
+    if (sx && sx.textContent !== sec) sx.textContent = sec;
   }
+  AU.guidedStatus = guidedStatus;
+  /* hands-free: you have said it, so the pause ends now */
+  AU.skipTurn = function () {
+    if (G.on && P.turnEnd && P.turnEnd > Date.now()) {
+      P.turnEnd = Date.now();
+      return true;
+    }
+    return false;
+  };
+  AU.busy = function (tag) {
+    return Object.prototype.hasOwnProperty.call(jobs, tag);
+  };
   function hold(on) {
     A.N.call('audioHold', !!on);
   }
@@ -339,6 +355,8 @@
     }
   }
   function playIt() {
+    clearInterval(P.timer); /* a pause still counting from before must never advance over this recitation */
+    P.turnEnd = 0;
     A.pace.pause();
     hold(true);
     P.playing = true;
@@ -600,7 +618,8 @@
       return;
     }
     if (st === 'turn') {
-      nextRound();
+      if (G.on) AU.skipTurn(); /* hands-free: you have said it, so on to the next */
+      else nextRound();
       return;
     } /* you have said it: listen again */
     P.round = 0;

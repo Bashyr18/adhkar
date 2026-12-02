@@ -311,7 +311,7 @@
             (p.complete
               ? 'Complete · mā shāʾ Allāh'
               : p.started
-                ? p.done + ' of ' + p.total + ' · continue'
+                ? p.done + ' of ' + p.total + (g.open ? ' · continue' : '')
                 : p.total + ' adhkār · ~' + A.estimate(id) + ' min') +
             '</div><div class="fbar"><i style="width:' +
             (p.frac * 100).toFixed(1) +
@@ -434,9 +434,10 @@
     }
     var first = A.firstOpen(k, cid, prayer);
     /* outside its time a morning or evening collection can be read, not begun: the words stay open to learn */
-    var shut = !A.adhkarGate(cid).open && !p.complete;
+    var closed = !A.adhkarGate(cid).open,
+      shut = closed && !p.complete;
     var hasAudio =
-      !shut &&
+      !closed &&
       A.audio &&
       A.audio.ok() &&
       items.some(function (it) {
@@ -462,7 +463,7 @@
       '" aria-label="Share collection" style="width:50px;height:50px">' +
       ic('share', 's') +
       '</button>' +
-      (p.started && !shut
+      (p.started && !closed
         ? '<button type="button" class="ib" data-a="col-reset" data-c="' +
           cid +
           '" data-p="' +
@@ -548,6 +549,7 @@
     A.go(el.dataset.href, true);
   };
   A.acts['col-reset'] = function (el) {
+    if (!A.adhkarGate(el.dataset.c).open) return A.toast(A.gateText(el.dataset.c), 'clock');
     var cid = el.dataset.c,
       pr = el.dataset.p || null,
       ck = A.colKey(cid, pr),
@@ -999,10 +1001,23 @@
       '</button></div><div class="stories" id="rdS"></div><div class="rd-body" id="rdB"></div><div class="rd-dock" id="rdD"></div><div class="hf-scrim" aria-hidden="true"></div>';
     document.body.appendChild(el);
     R.el = el;
+    /* a session left open as its window closes (Dhuhr coming in) turns to reading only by itself */
+    R.shutT = setInterval(function () {
+      if (!R || R.el !== el) return;
+      var was = !!R.shut;
+      if (shut() !== was) {
+        var it = R.items[R.idx];
+        if (R.shut) {
+          A.N.volumeKeys(false);
+          if (R.guided) A.acts['rd-guided-stop']();
+        }
+        paintDock(it, A.cnt(R.date, R.ck, it.id));
+      }
+    }, 30000);
     document.body.style.overflow = 'hidden';
     $('.nav').classList.add('hide');
     if (S.prefs.wake) A.N.keepAwake(true);
-    if (S.prefs.volKeys && !A.pace.on()) A.N.volumeKeys(true);
+    if (S.prefs.volKeys && !A.pace.on() && A.adhkarGate(cid).open) A.N.volumeKeys(true);
     bindGestures(el);
     /* hands-free: any touch, pointer or key lifts the dim at once and starts the quiet count again */
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
@@ -1050,6 +1065,7 @@
           },
           onStop: function () {
             if (R && R.guided) {
+              clearInterval(R.gT);
               R.guided = false;
               A.N.keepAwake(!!S.prefs.wake);
               hfArm();
@@ -1083,6 +1099,8 @@
   A.closeReader = function (instant) {
     if (!R) return;
     clearTimeout(R.dimT);
+    clearInterval(R.gT);
+    clearInterval(R.shutT);
     var el = R.el,
       pf = R.prevFocus;
     if (el && el.classList.contains('hf-dim') && A.wake) A.wake();
@@ -1175,7 +1193,7 @@
           '</button>'
         : '') +
       '</div>';
-    var tap = S.prefs.tapText && !A.pace.on() && it.kind !== 'flag' && !R.memo;
+    var tap = S.prefs.tapText && !A.pace.on() && it.kind !== 'flag' && !R.memo && !shut();
     var learnable = it.kind !== 'flag' && it.ar && it.ar.length > 12;
     if (learnable && (R.memo || R.memoOpen))
       h +=
@@ -1198,11 +1216,13 @@
         '</div></div>';
     if (R.guided)
       h +=
-        '<div class="rd-guided-bar" data-state="idle" role="status" aria-live="polite"><span class="gb-l"><i class="gb-dot" aria-hidden="true"></i><span class="gb-t"><b>' +
+        '<div class="rd-guided-bar" data-state="idle"><button type="button" class="gb-l" data-a="rd-guided-skip" aria-label="' +
+        esc(A.T('Hands-free') + ' · ' + A.T('Tap to go on when you have said it')) +
+        '"><i class="gb-dot" aria-hidden="true"></i><span class="gb-t"><b>' +
         A.T('Hands-free') +
-        '</b><small data-gb-st>' +
+        '</b><small><span data-gb-st role="status" aria-live="polite">' +
         A.T('Listen, then recite in the pause') +
-        '</small></span></span><span class="gb-n">' +
+        '</span><span data-gb-s aria-hidden="true"></span></small></span></button><span class="gb-n">' +
         A.fmtN(R.idx + 1) +
         ' / ' +
         A.fmtN(R.items.length) +
@@ -1270,7 +1290,11 @@
       A.toast(A.gateText(R.cid, R.shut), 'clock');
       return;
     }
-    if (R.guided && A.audio) {
+    /* each page starts once per visit: a redraw of the same page (a bookmark, the reading options) leaves the
+       recitation or the pause running as it is */
+    var gk = R.idx + ':' + R.visit;
+    if (R.guided && A.audio && R.gKey !== gk) {
+      R.gKey = gk;
       clearInterval(R.gT);
       if (A.audio.ready(it)) {
         setTimeout(function () {
@@ -1287,19 +1311,25 @@
         Math.min(60000, (A.pace && A.pace.rep ? A.pace.rep(it) : 6000) * Math.max(1, it.target || 1) * 1.1)
       ),
       end = Date.now() + wait;
-    function st(t) {
+    R.gEnd = end;
+    /* the phase is announced once; the seconds tick beside it, unannounced */
+    function st(left) {
       var b = R && R.el && R.el.querySelector('.rd-guided-bar');
       if (!b) return;
-      b.dataset.state = 'read';
-      var e = b.querySelector('[data-gb-st]');
-      if (e) e.textContent = t;
+      if (b.dataset.state !== 'read') b.dataset.state = 'read';
+      var e = b.querySelector('[data-gb-st]'),
+        sx = b.querySelector('[data-gb-s]'),
+        txt = A.T('Read it now'),
+        sec = ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s');
+      if (e && e.textContent !== txt) e.textContent = txt;
+      if (sx && sx.textContent !== sec) sx.textContent = sec;
     }
-    st(A.T('Read it now') + ' · ' + A.fmtN(Math.ceil(wait / 1000)) + (A.ar() ? ' ث' : ' s'));
+    st(wait);
     var id = (R.gT = setInterval(function () {
       if (!R || !R.guided || R.items[R.idx] !== it) return clearInterval(id);
-      var left = end - Date.now();
-      if (left > 0) return st(A.T('Read it now') + ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s'));
-      clearInterval(R.gT);
+      var left = (R.gEnd || end) - Date.now();
+      if (left > 0) return st(left);
+      clearInterval(id);
       if (R.idx < R.items.length - 1) {
         A.N.haptic('tick');
         A.go(hashFor(R.idx + 1), true);
@@ -1484,6 +1514,7 @@
     /* hands-free recites from recordings on this device: fetch the missing ones first (one tap), then begin */
     var miss = A.audio && A.audio.missingFor ? A.audio.missingFor(cid) : [];
     if (!miss.length) return begin();
+    if (el.classList.contains('busy') || (A.audio.busy && A.audio.busy('collection-' + cid))) return;
     A.confirm(
       'Hands-free needs the recitations',
       A.plural(miss.length, 'recording') +
@@ -1499,10 +1530,18 @@
         A.audio.download(miss, 'collection-' + cid, function (ok) {
           el.disabled = false;
           el.classList.remove('busy');
-          if (A.route().name === 'c') begin();
+          /* begin only if it all arrived and you are still on this collection (and in its time) */
+          var r = A.route();
+          if (ok && r.name === 'c' && r.a[0] === cid && (r.a[1] || '') === pr && A.adhkarGate(cid).open) begin();
         });
       }
     );
+  };
+  /* hands-free: tap the bar when you have said it, and it goes on at once */
+  A.acts['rd-guided-skip'] = function () {
+    if (!R || !R.guided) return;
+    if (A.audio && A.audio.skipTurn && A.audio.skipTurn()) return;
+    if (R.gEnd && R.gEnd > Date.now()) R.gEnd = Date.now();
   };
   A.acts['rd-guided-stop'] = function () {
     if (!R) return;
@@ -1570,6 +1609,7 @@
     return !!R.shut;
   }
   function shutSay() {
+    A.N.volumeKeys(false);
     A.N.haptic('tick');
     A.toast(A.gateText(R.cid, R.shut), 'clock');
     var it = R.items[R.idx];
@@ -1682,6 +1722,7 @@
         },
         onUndo: function () {
           A.confirm('Recite it again?', 'Its count for today goes back to zero.', 'Again', function () {
+            if (!R || shut()) return;
             A.setCnt(R.date, R.ck, it.id, 0);
             $('#rdS').innerHTML = stories();
             paintDock(it, 0);

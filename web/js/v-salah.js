@@ -1193,9 +1193,9 @@
     if (!S.loc) return false;
     var n = A.now(),
       t = A.pday(n.nightKey);
-    if (n.now >= t.isha) return false;
+    if (!t || !isFinite(t.isha) || n.now >= t.isha) return false; /* no ʿIshāʾ to wait for (polar days): open */
     A.N.haptic('tick');
-    A.toast(A.T('Tonight opens to log after ʿIshāʾ') + ', ' + A.fmtTxt(t.isha), 'clock');
+    A.toast(A.T('Tonight opens to log after ʿIshāʾ') + (A.ar() ? '، ' : ', ') + A.fmtTxt(t.isha), 'clock');
     return true;
   }
   A.acts['night-flag'] = function (el) {
@@ -1339,7 +1339,7 @@
     /* Ḍuḥā is logged once its time has opened, as a prayer is (taking one back is always fine) */
     if (S.loc && S.duha[k] !== v) {
       var td = A.pday(k);
-      if (Date.now() < td.duhaStart) {
+      if (isFinite(td.duhaStart) && Date.now() < td.duhaStart) {
         A.N.haptic('tick');
         A.toast(A.T('Ḍuḥā opens at') + ' ' + A.fmtTxt(td.duhaStart), 'clock');
         return;

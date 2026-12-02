@@ -55,7 +55,8 @@
         icon: 'sun',
         frac: 0
       });
-    if (now >= starts.evening && now < t.isha)
+    if (now >= starts.evening && now < t.isha + 90 * MIN)
+      /* the evening's own window (A.adhkarGate) */
       sess('evening', null, now < t.maghrib ? 'Before sunset, ' + A.fmtDur(t.maghrib - now, true) + ' left' : null);
     var nk = n.nightKey,
       nn = n.night;
