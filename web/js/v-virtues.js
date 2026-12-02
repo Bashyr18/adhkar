@@ -415,6 +415,11 @@
     for (i = 0; i < ws.length; i++) if (ws[i].f0 > now && (best < 0 || ws[i].f0 < ws[best].f0)) best = i;
     return best;
   }
+  /* when nothing is open or still to come today, the panel holds the next time (tomorrow's), so it never vanishes */
+  function ahead(now) {
+    var n = A.answered(now).next;
+    return n ? { id: n.id, p: n.p, from: n.from, to: n.to, f0: n.from, t0: n.to } : null;
+  }
   function nextIdx(ws, now) {
     var best = -1;
     for (var i = 0; i < ws.length; i++) if (ws[i].f0 > now && (best < 0 || ws[i].f0 < ws[best].f0)) best = i;
@@ -684,11 +689,11 @@
       '</svg><div class="dl-c" data-dl-c>' +
       centreHTML(w0, now, rest === nx, a.next) +
       '</div></div></div><div class="dl-side">' +
-      (w0
+      (w0 || ahead(now)
         ? '<div class="dl-det h-' +
-          A.answeredInfo(w0.id).h +
+          A.answeredInfo((w0 || ahead(now)).id).h +
           '" data-dl-det>' +
-          detHTML(w0, now, rest === nx) +
+          detHTML(w0 || ahead(now), now, w0 ? rest === nx : true) +
           '</div>'
         : '<div class="dl-det" data-dl-det hidden></div>') +
       (rows
@@ -756,6 +761,36 @@
       CO = 2 * Math.PI * ORB,
       CR = 2 * Math.PI * DR;
     if (!hand || !cEl) return { live: function () {} };
+    /* the panel holds the height of its tallest time, so moving across the dial changes only its words, never the
+       page beneath it; measured on a hidden copy at the panel's own width, again whenever that width changes */
+    var sideW = -1;
+    function steady() {
+      if (!det || !det.parentNode) return;
+      var wd = det.parentNode.clientWidth;
+      if (!wd || wd === sideW) return;
+      sideW = wd;
+      var m = det.cloneNode(false),
+        now = Date.now(),
+        mx = 0,
+        seen = {};
+      m.removeAttribute('data-dl-det');
+      m.hidden = false;
+      m.setAttribute('aria-hidden', 'true');
+      m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;min-height:0;width:' + wd + 'px';
+      det.parentNode.appendChild(m);
+      ws.concat(ahead(now) || []).forEach(function (w) {
+        var k = w.id + '|' + (w.p || '');
+        if (seen[k]) return;
+        seen[k] = 1;
+        m.className = 'dl-det h-' + A.answeredInfo(w.id).h;
+        m.innerHTML = detHTML(w, now, true);
+        mx = Math.max(mx, m.offsetHeight);
+      });
+      m.remove();
+      if (mx) det.style.minHeight = mx + 'px';
+    }
+    steady();
+    if (det && window.ResizeObserver) new ResizeObserver(steady).observe(det.parentNode);
     /* turn to the nearest equal angle (monotonically forward for seconds); snap silently on big jumps (e.g. tab wake-up) */
     function spin(el, name, deg) {
       if (!el) return;
@@ -840,7 +875,12 @@
         } else {
           root.style.removeProperty('--dl-h');
           cEl.innerHTML = centreHTML(null, now, false, A.answered(now).next);
-          if (det) det.hidden = true;
+          var aw = ahead(now);
+          if (det && aw) {
+            det.hidden = false;
+            det.className = 'dl-det h-' + A.answeredInfo(aw.id).h + (swap ? ' swap' : '');
+            det.innerHTML = detHTML(aw, now, true);
+          } else if (det) det.hidden = true;
         }
       }
       /* the words that change with the clock */
@@ -854,6 +894,7 @@
         }
       } else {
         var fb = A.answered(now).next;
+        if (fb && det) text(det.querySelector('[data-k="drel"]'), state(ahead(now), now, true).rel);
         if (fb)
           text(
             cEl.querySelector('[data-k="s"]'),
