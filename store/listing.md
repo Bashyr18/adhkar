@@ -4,7 +4,7 @@
 Adhkār: Prayer & Remembrance
 
 ## Short description (80 chars max)
-Authentic adhkār, prayer times, qibla, duʿāʾ dial & prayer guide. Free, no ads.
+Authentic adhkār, prayer times, qibla, duʿāʾ dial & guided prayer lessons.
 
 ## What's new in v14.1 (500 chars max — Play Console release notes)
 • Live 24-hour Answered Duʿāʾ celestial dial, reachable directly from My duʿāʾs
