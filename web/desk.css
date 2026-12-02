@@ -1319,10 +1319,15 @@ html.has-rail #app > .view.dk-wide.dk-two {
   row-gap: 0;
   align-items: start;
 }
+/* what lay() keeps across both columns (desk.js: across): the header, the back link, Today's day strip, any .dk-span */
 html.has-rail .view.dk-two > header.top,
 html.has-rail .view.dk-two > .back,
+html.has-rail .view.dk-two > .dk-day,
 html.has-rail .view.dk-two > .dk-span {
   grid-column: 1 / -1;
+}
+html.has-rail .view.dk-two > .dk-day {
+  margin-bottom: 18px;
 }
 html.has-rail .view.dk-two > .back {
   justify-self: start;

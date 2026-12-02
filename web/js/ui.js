@@ -1132,12 +1132,20 @@
       app.appendChild(hit.node);
       built = { key: key, rev: hit.rev, at: hit.at, day: hit.day };
     } else {
-      app.innerHTML =
-        '<div class="pattern" aria-hidden="true"></div><div class="view' +
+      var viewHtml =
+        '<div class="view' +
         (same || opts.keep || !S.prefs.motion ? '' : quick ? ' tabin' : ' in') +
         '">' +
         v.html +
         '</div>';
+      var pat = (same || opts.keep) && app.querySelector(':scope > .pattern');
+      if (pat) {
+        /* redrawn in place: the background stays where it is (re-inserting it replayed its fade, a flash) */
+        [].slice.call(app.childNodes).forEach(function (n) {
+          if (n !== pat) app.removeChild(n);
+        });
+        app.insertAdjacentHTML('beforeend', viewHtml);
+      } else app.innerHTML = '<div class="pattern" aria-hidden="true"></div>' + viewHtml;
       A.nameSwitches(app);
       built = { key: key, rev: A.rev, at: Date.now(), day: A.today() };
       /* the cards rise in once, as the page arrives; afterwards a card redrawn in place (the updates card after a
@@ -1214,6 +1222,26 @@
   }
   A.rerender = function () {
     A.render({ keep: true });
+  };
+  /* coming back to the app (window restored, phone unlocked): redraw only when something has really changed, the
+     saved state, the day, or a long absence; otherwise the clocks are simply brought up to the second. A redraw
+     on every return replayed the page's animations and the background, which read as the screen flashing. */
+  var hiddenAt = 0;
+  A.resume = function () {
+    var away = hiddenAt ? Date.now() - hiddenAt : 0;
+    hiddenAt = 0;
+    if (!built || built.rev !== A.rev || built.day !== A.today() || away > 120000) {
+      A.rerender();
+      return;
+    }
+    if (cur && cur.tick) {
+      try {
+        cur.tick(app);
+      } catch (e) {}
+    }
+  };
+  A.markHidden = function () {
+    hiddenAt = Date.now();
   };
 
   /* ---------- swiping between the main tabs ----------
@@ -1425,7 +1453,7 @@
     if (A.autoLocate) A.autoLocate();
     A.applyTheme();
     /* an open sheet keeps what you typed: refresh the page only when nothing is open over it */
-    if (!sheetStack.length) A.rerender();
+    if (!sheetStack.length) A.resume();
   };
   window.__native.onInsets = function (top, bottom) {
     var r = document.documentElement.style;
@@ -1666,8 +1694,10 @@
     });
     document.addEventListener('visibilitychange', function () {
       document.documentElement.classList.toggle('idle', document.hidden);
-      if (document.hidden) A.save(true);
-      else if (!A.N.has) A.rerender();
+      if (document.hidden) {
+        A.save(true);
+        A.markHidden();
+      } else if (!A.N.has) A.resume();
     });
     /* ambient motion wakes on any input and rests cleanly after REST_MS (one timer) */
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
