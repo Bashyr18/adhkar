@@ -321,7 +321,7 @@ final class Scheduler {
                     action: L.t("Begin", "ابدأ"),
                     actionRoute: "#/r/evening/0",
                     snooze: true,
-                    expires: d.isha
+                    expires: d.isha + 90 * minMs
                 ))
             } else {
                 let magTxt = Store.fmtTime(cfg: cfg, opts: o, ms: d.maghrib)
@@ -338,7 +338,7 @@ final class Scheduler {
                     action: L.t("Begin", "ابدأ"),
                     actionRoute: "#/r/evening/0",
                     snooze: true,
-                    expires: d.isha
+                    expires: d.isha + 90 * minMs
                 ))
             }
         }

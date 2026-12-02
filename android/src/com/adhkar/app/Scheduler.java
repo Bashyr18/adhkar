@@ -141,9 +141,9 @@ final class Scheduler {
         JSONObject e = n.optJSONObject("evening");
         if (e != null && e.optBoolean("on") && !(smart && today.optBoolean("evening")))
             out.add("maghrib".equals(e.optString("from")) ? new Ev("e-" + key, d.maghrib + e.optInt("after", 30) * MIN, CH_ADHKAR, L.t("Evening adhkār", "أذكار المساء"),
-                    L.t("Protect your night with remembrance.", "احفظ ليلتك بذكر الله."), "#/c/evening", L.t("Begin", "ابدأ"), "#/r/evening/0", true).through(d.isha)
+                    L.t("Protect your night with remembrance.", "احفظ ليلتك بذكر الله."), "#/c/evening", L.t("Begin", "ابدأ"), "#/r/evening/0", true).through(d.isha + 90 * MIN)
                 : new Ev("e-" + key, d.asr + e.optInt("after", 30) * MIN, CH_ADHKAR, L.t("Evening adhkār", "أذكار المساء"),
-                    L.t("Protect your evening with remembrance. Maghrib is at " + Store.fmtTime(cfg, o, d.maghrib) + ".", "احفظ مساءك بذكر الله. المغرب " + Store.fmtTime(cfg, o, d.maghrib) + "."), "#/c/evening", L.t("Begin", "ابدأ"), "#/r/evening/0", true).through(d.isha));
+                    L.t("Protect your evening with remembrance. Maghrib is at " + Store.fmtTime(cfg, o, d.maghrib) + ".", "احفظ مساءك بذكر الله. المغرب " + Store.fmtTime(cfg, o, d.maghrib) + "."), "#/c/evening", L.t("Begin", "ابدأ"), "#/r/evening/0", true).through(d.isha + 90 * MIN));
         JSONObject sl = n.optJSONObject("sleep");
         if (sl != null && sl.optBoolean("on") && !(smart && today.optBoolean("sleep"))) {
             int sh = 22, sm = 30;
@@ -297,6 +297,7 @@ final class Scheduler {
         for (int off = -1; off <= 1; off++) evs.addAll(events(c, cfg, o, off));
         long next = Long.MAX_VALUE;
         for (Ev e : evs) {
+            if (e.expires <= e.at) continue; /* its window closed before it was due: never armed, never shown as next */
             if (e.at > now) { next = Math.min(next, e.at); continue; }
             if (now >= e.expires || fired.contains(e.id)) continue;
             if (seedPastOnly || (legacy <= now && e.at <= legacy)) { fired.add(e.id); continue; }

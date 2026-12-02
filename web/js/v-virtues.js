@@ -483,7 +483,13 @@
   }
   /* the line under a time: in Arabic, the Prophet's ﷺ own words from the verified collection rather than a summary */
   function ddText(i) {
-    var H = A.ar() && window.HADITH && window.HADITH[keyOf(i)];
+    var hk = '';
+    (i.refs || []).some(function (r) {
+      var key = r && r.u ? r.u.replace('https://sunnah.com/', '') : '';
+      if (key && window.HADITH && window.HADITH[key]) hk = key;
+      return !!hk;
+    });
+    var H = A.ar() && hk && window.HADITH[hk];
     if (H && H.ar) return '<p class="dl-dd" lang="ar">' + esc(H.ar) + '</p>';
     return '<p class="dl-dd">' + esc(A.T(i.d)) + '</p>';
   }

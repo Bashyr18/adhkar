@@ -267,6 +267,9 @@
     'Reading only': 'للقراءة فقط',
     Opens: 'يبدأ',
     'Opens tomorrow': 'يبدأ غدًا',
+    'Three supplications are answered: of the fasting person, the oppressed and the traveller.':
+      'دعوة الصائم من الدعوات المستجابة، ومعها دعوة المظلوم ودعوة المسافر.',
+    'Tap to go on when you have said it': 'اضغط للمتابعة حين تنتهي منه',
     'Tonight opens to log after ʿIshāʾ': 'يُفتح تسجيل الليلة بعد العشاء',
     'Ḍuḥā opens at': 'يبدأ وقت الضحى عند',
     'Read the words': 'اقرأ الأذكار',

@@ -1408,7 +1408,9 @@
       }
       /* a reminder only inside its window: one set later than the window's close is never sent */
       var inWin = function (id, ms) {
-        return !A.adhkarGate || A.adhkarGate(id, ms).open;
+        /* against this day's own window (an evening reminder after midnight still belongs to its evening) */
+        var to = id === 'morning' ? t.dhuhr : t.isha + 90 * 60000;
+        return !isFinite(to) || ms < to;
       };
       if (
         N.morning &&

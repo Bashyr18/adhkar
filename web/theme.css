@@ -7208,6 +7208,13 @@ html.rest .compass .kb-glow {
   gap: 10px;
   min-width: 0;
   flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 .rd-guided-bar .gb-t {
   display: grid;
