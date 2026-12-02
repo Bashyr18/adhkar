@@ -260,8 +260,10 @@
     'Tomorrow you plan to fast': 'غدًا تنوي الصيام',
     'Tomorrow is Monday': 'غدًا الاثنين',
     'Tomorrow is Thursday': 'غدًا الخميس',
-    'Deeds are presented on Mondays and Thursdays, a Sunnah day to fast.': 'تُعرض الأعمال يومي الاثنين والخميس، ويُسنّ صيامه.',
-    'Fasting the 13th, 14th and 15th is like fasting the whole month.': 'صيام الثالث عشر والرابع عشر والخامس عشر كصيام الشهر كله.',
+    'Deeds are presented on Mondays and Thursdays, a Sunnah day to fast.':
+      'تُعرض الأعمال يومي الاثنين والخميس، ويُسنّ صيامه.',
+    'Fasting the 13th, 14th and 15th is like fasting the whole month.':
+      'صيام الثالث عشر والرابع عشر والخامس عشر كصيام الشهر كله.',
     'Make your intention tonight, and eat suhūr before Fajr.': 'انوِ الليلة، وتسحّر قبل الفجر.',
     'Today you planned to fast': 'نويت صيام اليوم',
     'May Allah accept it. Tap a day in the calendar to log it.': 'تقبّل الله. اضغط على اليوم في التقويم لتسجيله.',
