@@ -95,6 +95,26 @@ html.land #O::after { width: 700px; }
 .wt-f { margin-top: auto; font-size: 18px; font-weight: 600; color: rgba(245,240,231,.62); }
 .wt-b { margin-top: 12px; width: 100%; box-sizing: border-box; text-align: center; padding: 14px 0; border-radius: 22px; background: rgba(245,240,231,.08); font-size: 22px; font-weight: 700; transition: none; }
 .wt-b.on { background: linear-gradient(180deg, #F1D59E, #C9A15A); color: #1A1408; }
+/* fullbleed 3D diagonal full-app screen wall showcase */
+.b.fullbleed::after { display: none !important; }
+.b.fullbleed .band { left: 70px !important; right: 70px !important; width: auto !important; top: 0 !important; height: 100% !important; align-items: center !important; text-align: center !important; }
+.wall-wrap { position: absolute; inset: -30%; perspective: 1800px; display: flex; align-items: center; justify-content: center; }
+.wall-grid { display: flex; gap: 36px; transform-style: preserve-3d; will-change: transform; }
+.wall-col { display: flex; flex-direction: column; gap: 36px; will-change: transform; }
+.wall-card { width: 320px; height: 660px; border-radius: 36px; padding: 7px; background: linear-gradient(155deg, #323640, #0c0d12 45%, #1d2029); box-shadow: 0 40px 80px -24px rgba(0,0,0,.92), 0 0 0 1.5px rgba(246,223,170,.22) inset; overflow: hidden; flex: none; }
+.wall-card img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 30px; display: block; }
+.wall-veil { position: absolute; inset: 0; z-index: 4; background: radial-gradient(62% 38% at 50% 50%, rgba(5,6,22,.88), rgba(5,6,22,.42) 62%, rgba(5,6,22,.72) 100%); pointer-events: none; }
+.wall-pill { display: inline-flex; align-items: center; gap: 14px; padding: 12px 28px; border-radius: 99px; background: rgba(14,16,32,.86); border: 1.5px solid rgba(246,223,170,.42); font: 700 28px/1.2 Quicksand; color: #f6dfaa; box-shadow: 0 24px 50px -16px rgba(0,0,0,.85); }
+/* floating smartwatch OLED badges */
+.w-orb { position: absolute; border-radius: 50%; overflow: hidden; box-shadow: 0 40px 80px -24px rgba(0,0,0,.95), 0 0 0 2px rgba(246,223,170,.35); background: #000; }
+.w-orb.aw { border-radius: 56px; }
+.w-orb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.di-bar { position: absolute; left: 190px; top: 496px; width: 700px; height: 82px; border-radius: 44px; background: #030408; border: 1.5px solid rgba(246,223,170,.4); box-shadow: 0 28px 60px -18px rgba(0,0,0,.95), 0 0 40px -12px rgba(246,223,170,.3); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+.di-bar .dl { display: flex; align-items: center; gap: 16px; }
+.di-bar .dic { width: 44px; height: 44px; border-radius: 50%; background: rgba(246,223,170,.16); color: #f6dfaa; display: grid; place-items: center; font-size: 22px; }
+.di-bar b { display: block; font: 700 22px Quicksand; color: #f6dfaa; }
+.di-bar span { font: 500 17px Quicksand; color: rgba(245,240,231,.72); }
+.di-bar em { font-style: normal; font: 700 30px Quicksand; color: #f5f0e7; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -345,23 +365,29 @@ html.land #O::after { width: 700px; }
     </div>
   </div>
 
-  <!-- N · widgets on the home screen, their counts rising -->
+  <!-- N · widgets, Dynamic Island & smartwatch companions orbiting in 3D -->
   <div class="b" id="N">
     <div class="bg" style="background:radial-gradient(70% 45% at 50% 50%, rgba(26,40,66,.95), #05070d 74%)"></div>
     <div class="stars" id="Nst" style="opacity:.5"></div>
     <div class="vis" id="Nv">
-      <div class="pop wg wp" id="W1" style="left:160px;top:540px;width:760px;height:472px"><div class="wp-t"><b>2 Jumādā al-Ākhirah 1448</b><span>Lagos</span></div><div class="wp-e">NEXT PRAYER</div><div class="wp-n"><b>ʿAṣr</b><span>3:53 pm</span><em id="Wcd">in 47:31</em></div><div class="wp-cells"><div class="wp-c"><span>Fajr</span><b>5:23</b></div><div class="wp-c on"><span>Dhuhr</span><b>12:31</b></div><div class="wp-c"><span>ʿAṣr</span><b>3:53</b></div><div class="wp-c"><span>Maghrib</span><b>6:26</b></div><div class="wp-c"><span>ʿIshāʾ</span><b>7:34</b></div></div><div class="wp-bar"><i id="Wbar"></i></div><div class="wp-chips"><span class="on">Morning ✓</span><span>Evening ○</span><span>After ṣalāh 2/5</span></div></div>
-      <div class="pop wg wt" id="W2" style="left:160px;top:1060px;width:362px;height:472px"><div class="wt-h"><span class="wt-ar">سُبْحَانَ اللَّهِ</span><i>›</i></div><div class="wt-ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" class="tr0"/><circle cx="100" cy="100" r="84" class="tr1" id="W2r"/></svg><div class="wt-n"><b id="W2n">0</b><span>of 33</span></div></div><div class="wt-f">On your fingers · rounds of 33</div><div class="wt-b" id="W2b">✓ Finished 33</div></div>
-      <div class="pop wg wt" id="W3" style="left:558px;top:1060px;width:362px;height:472px"><div class="wt-h"><span class="wt-ar">الْحَمْدُ لِلَّهِ</span><i>›</i></div><div class="wt-ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" class="tr0"/><circle cx="100" cy="100" r="84" class="tr1" id="W3r"/></svg><div class="wt-n"><b id="W3n">0</b><span>of 33</span></div></div><div class="wt-f">On your fingers · rounds of 33</div><div class="wt-b" id="W3b">✓ Finished 33</div></div>
+      <div class="di-bar" id="Ndi">
+        <div class="dl"><div class="dic">✦</div><div><b>Maghrib · Iqāmah</b><span>Between adhān and iqāmah</span></div></div>
+        <em id="Ndicd">11:42</em>
+      </div>
+      <div class="pop wg wp" id="W1" style="left:160px;top:604px;width:760px;height:434px"><div class="wp-t"><b>2 Jumādā al-Ākhirah 1448</b><span>Lagos</span></div><div class="wp-e">NEXT PRAYER</div><div class="wp-n"><b>ʿAṣr</b><span>3:53 pm</span><em id="Wcd">in 47:31</em></div><div class="wp-cells"><div class="wp-c"><span>Fajr</span><b>5:23</b></div><div class="wp-c on"><span>Dhuhr</span><b>12:31</b></div><div class="wp-c"><span>ʿAṣr</span><b>3:53</b></div><div class="wp-c"><span>Maghrib</span><b>6:26</b></div><div class="wp-c"><span>ʿIshāʾ</span><b>7:34</b></div></div><div class="wp-bar"><i id="Wbar"></i></div><div class="wp-chips"><span class="on">Morning ✓</span><span>Evening ○</span><span>After ṣalāh 2/5</span></div></div>
+      <div class="pop wg wt" id="W2" style="left:110px;top:1070px;width:336px;height:444px"><div class="wt-h"><span class="wt-ar">سُبْحَانَ اللَّهِ</span><i>›</i></div><div class="wt-ring"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" class="tr0"/><circle cx="100" cy="100" r="84" class="tr1" id="W2r"/></svg><div class="wt-n"><b id="W2n">0</b><span>of 33</span></div></div><div class="wt-f">On your fingers · rounds of 33</div><div class="wt-b" id="W2b">✓ Finished 33</div></div>
+      <div class="w-orb" id="Nwear" style="left:474px;top:1082px;width:244px;height:244px"><img src="../../docs/guide/shots/watch/wear-prayer.webp" alt=""></div>
+      <div class="w-orb aw" id="Naw" style="left:746px;top:1074px;width:232px;height:274px"><img src="../../docs/guide/shots/watch/aw-tasbih.webp" alt=""></div>
+      <div class="w-orb" id="Nwq" style="left:584px;top:1322px;width:210px;height:210px"><img src="../../docs/guide/shots/watch/wear-qibla.webp" alt=""></div>
     </div>
     <div class="band">
-      <div class="m"><span class="kick">Widgets</span></div>
+      <div class="m"><span class="kick">Widgets · Watches</span></div>
       <div class="m"><span class="line">Never more than <span class="g">a glance away.</span></span></div>
-      <div class="m"><span class="small">The next prayer and your count for the day, on your home screen.</span></div>
+      <div class="m"><span class="small">Home screen, Dynamic Island, Wear OS and Apple Watch.</span></div>
     </div>
   </div>
 
-  <!-- O · on the computer: the Windows app, the next prayer floating above your work -->
+  <!-- O · on the computer: the Windows app gliding across Today, Celestial Dial & Tracker -->
   <div class="b" id="O">
     <div class="bg" style="background:radial-gradient(70% 45% at 50% 50%, rgba(32,38,60,.95), #05060b 72%)"></div>
     <div class="stars" id="Ost" style="opacity:.5"></div>
@@ -369,7 +395,9 @@ html.land #O::after { width: 700px; }
       <div id="Olap" style="position:absolute;left:-90px;top:640px;width:1260px">
         <div style="border-radius:28px;padding:16px;background:linear-gradient(180deg,#26292f,#0e0f13);box-shadow:0 100px 160px -60px rgba(0,0,0,.95),0 0 0 2px rgba(255,255,255,.06) inset">
           <div style="position:relative;height:715px;border-radius:12px;overflow:hidden;background:#000">
-            <img src="../../docs/guide/shots/desk/today.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left">
+            <img id="Oimg1" src="../../docs/guide/shots/desk/today.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left">
+            <img id="Oimg2" src="../../docs/guide/shots/desk/answered.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0">
+            <img id="Oimg3" src="../../docs/guide/shots/desk/tracker.webp" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0">
             <div id="Opill" style="position:absolute;left:50%;top:16px;display:flex;align-items:center;gap:13px;height:56px;padding:0 22px 0 8px;border-radius:99px;background:linear-gradient(180deg,#151925,#0d1018);border:1.5px solid rgba(217,178,111,.6);box-shadow:0 18px 40px -12px rgba(0,0,0,.85)">
               <span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(217,178,111,.14);border:1px solid rgba(217,178,111,.4)"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#f1d59e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11.5c0-2 1.2-3.4 3-4.2M19 20V11.5c0-2-1.2-3.4-3-4.2M7.5 12c0-3.4 2-5.1 4.5-6.6 2.5 1.5 4.5 3.2 4.5 6.6M4 20h16M12 3v2.4"/></svg></span>
               <b style="font:700 21px Quicksand;color:#f5f0e7">Dhuhr</b><span class="ar" style="font:400 19px Amiri;color:#f1d59e">الظهر</span><b id="Ocd" style="margin-left:22px;font:700 22px Quicksand;color:#f5f0e7">2:15:40</b>
@@ -380,9 +408,21 @@ html.land #O::after { width: 700px; }
       </div>
     </div>
     <div class="band">
-      <div class="m"><span class="kick">Windows</span></div>
+      <div class="m"><span class="kick">Windows · Sync</span></div>
       <div class="m"><span class="line">On your computer, <span class="g">too.</span></span></div>
-      <div class="m"><span class="small">Laid out for a big screen. The next prayer floats above your work.</span></div>
+      <div class="m"><span class="small">Laid out wide, with encrypted local Wi-Fi sync to your phone.</span></div>
+    </div>
+  </div>
+
+  <!-- W · diagonal downward-moving full-app screen wall showcase -->
+  <div class="b fullbleed" id="W">
+    <div class="bg" style="background:radial-gradient(80% 55% at 50% 50%, #191c3a, #040511 76%)"></div>
+    <div class="wall-wrap"><div class="wall-grid" id="Wgrid"></div></div>
+    <div class="wall-veil"></div>
+    <div class="band">
+      <div class="m"><span class="kick">The whole app</span></div>
+      <div class="m"><span class="line">Every moment. <span class="g">One companion.</span></span></div>
+      <div class="m"><span class="wall-pill" id="Wtag">Ṣalāh · Adhkār · Duʿāʾ · Qibla · Watches</span></div>
     </div>
   </div>
 
@@ -396,7 +436,7 @@ html.land #O::after { width: 700px; }
       <div id="Pname" style="position:absolute;left:0;right:0;top:820px;text-align:center"><span style="font:700 120px/1 Quicksand;letter-spacing:-.04em">Adhkār</span></div>
       <div id="Ptag" style="position:absolute;left:0;right:0;top:975px;text-align:center"><div class="ar" style="font:400 64px/1.4 Amiri;color:#f3dca6">أذكار</div><div style="font:600 38px Quicksand;color:#d7d0c2;margin-top:4px">Remembrance for every moment</div></div>
       <div id="Pfree" style="position:absolute;left:0;right:0;top:1180px;display:flex;justify-content:center;gap:14px"></div>
-      <div id="Pcta" style="position:absolute;left:150px;right:150px;top:1290px;height:100px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:700 34px Quicksand;color:#1a1408;background:linear-gradient(180deg,#f6dfaa,#c9a15a);box-shadow:0 30px 60px -20px rgba(246,214,150,.5)">Android · Windows · iPhone</div>
+      <div id="Pcta" style="position:absolute;left:120px;right:120px;top:1290px;height:100px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:700 32px Quicksand;color:#1a1408;background:linear-gradient(180deg,#f6dfaa,#c9a15a);box-shadow:0 30px 60px -20px rgba(246,214,150,.5)">Android · Wear OS · Windows · iPhone</div>
     </div>
   </div>
 

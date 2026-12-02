@@ -43,9 +43,9 @@
   $('Hfly').innerHTML = HMISS.map(function (i) { return '<div class="hf" style="position:absolute;left:0;top:0;width:96px;height:96px;border-radius:20px;display:none"></div>'; }).join('');
   $('Hdots').innerHTML = HMISS.map(function () { return '<span class="hd" style="width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 24px Quicksand;box-shadow:inset 0 0 0 2px rgba(246,223,170,.35)"></span>'; }).join('');
 
-  /* ---------- Q · the compass (Lagos, as in the guide: the qibla is 63° from north) ---------- */
-  var QB = 63;
-  function heading(lt) { var u = Math.max(0, lt - .3); return QB + 150 * Math.exp(-1.45 * u) * Math.cos(3.4 * u); }
+  /* ---------- Q · the compass (Lagos, 63° from north; damped so QLOCK settles cleanly around 2.2s) ---------- */
+  var QB = 63, DH_START = .55, DH_STEP = .52;
+  function heading(lt) { var u = Math.max(0, lt - .25); return QB + 150 * Math.exp(-2.15 * u) * Math.cos(3.4 * u); }
   (function () {
     var s = '<circle cx="400" cy="400" r="360" fill="rgba(6,24,22,.55)" stroke="rgba(246,223,170,.12)" stroke-width="2"/>';
     s += '<path id="Qarc" fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" opacity=".9"/>';
@@ -87,7 +87,8 @@
   function pt(h, r) { var a = (h / 24) * Math.PI * 2 - Math.PI / 2; return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; }
   function arc(h0, h1, r) { var p = pt(h0, r), q = pt(h1, r), big = (h1 - h0) / 24 > .5 ? 1 : 0; return 'M' + p[0] + ' ' + p[1] + 'A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + q[0] + ' ' + q[1]; }
   (function () {
-    var s = '<circle cx="400" cy="400" r="' + R + '" fill="rgba(255,255,255,.025)" stroke="rgba(233,201,139,.14)" stroke-width="26"/>';
+    var s = '<g id="Dorb"><circle cx="400" cy="400" r="' + (R + 34) + '" fill="none" stroke="rgba(241,213,158,.24)" stroke-width="2" stroke-dasharray="3 12"/><circle cx="400" cy="400" r="' + (R + 18) + '" fill="none" stroke="rgba(164,141,242,.22)" stroke-width="1.5" stroke-dasharray="1 18"/></g>';
+    s += '<circle cx="400" cy="400" r="' + R + '" fill="rgba(255,255,255,.025)" stroke="rgba(233,201,139,.14)" stroke-width="26"/>';
     for (var h = 0; h < 24; h++) { var a = pt(h, R - 34), b = pt(h, R - (h % 6 ? 44 : 54)); s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="rgba(245,240,231,' + (h % 6 ? .18 : .45) + ')" stroke-width="' + (h % 6 ? 2 : 3) + '" stroke-linecap="round"/>'; }
     [['12 am', 0], ['6 am', 6], ['12 pm', 12], ['6 pm', 18]].forEach(function (l) { var p = pt(l[1], R - 86); s += '<text x="' + p[0] + '" y="' + (p[1] + 8) + '" text-anchor="middle" style="font:700 20px Quicksand;fill:rgba(245,240,231,.4);letter-spacing:2px">' + l[0].toUpperCase() + '</text>'; });
     s += '<path class="win" data-k="l3" d="' + arc(LAST3[0], LAST3[1], R) + '" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round" opacity="0"/>';
@@ -119,27 +120,44 @@
     $('Fsky').innerHTML = s;
   })();
 
+  /* ---------- W · diagonal downward-moving full-app Ramaḍān & year-round wall (6 columns for 16x9 coverage) ---------- */
+  (function () {
+    var cols = [
+      ['dark/profile', 'ramadan/adhkar', 'dark/calendar', 'dark/night', 'ramadan/today'],
+      ['ramadan/today', 'dark/answered', 'dark/salah', 'dark/night', 'dark/insights'],
+      ['ramadan/adhkar', 'ramadan/month', 'ar/reader', 'dark/journal', 'friday/kahf'],
+      ['ramadan/salah', 'ramadan/tracker', 'dark/qibla', 'dark/duha', 'dark/wudu'],
+      ['ramadan/today-light', 'dark/deeds', 'dark/learn-fajr', 'dark/calendar', 'dark/profile'],
+      ['friday/today', 'dark/saved', 'dark/quiz', 'ramadan/month', 'light/today']
+    ];
+    $('Wgrid').innerHTML = cols.map(function (col, ci) {
+      return '<div class="wall-col" data-ci="' + ci + '">' + col.map(function (src) {
+        return '<div class="wall-card"><img src="../../docs/guide/shots/' + src + '.webp" alt=""></div>';
+      }).join('') + '</div>';
+    }).join('');
+  })();
+
   /* ---------- K · the promises ---------- */
   $('Kfree').innerHTML = ['Free', 'No ads', 'No account', 'Offline'].map(function (s) { return '<span class="kf" style="padding:14px 26px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.25)">' + s + '</span>'; }).join('');
 
   Film({
-    dur: 45,
-    beats: [['A', 0, 'fade'], ['B', 4.2, 'iris'], ['C', 8.2, 'diag'], ['D', 12.45, 'zoom'], ['E', 17.0, 'push'], ['F', 21.2, 'window'],
-      ['Q', 25.0, 'shutter'], ['G', 28.6, 'flip'], ['H', 32.2, 'slide'], ['I', 36.2, 'iris2'], ['J', 38.6, 'zoom'], ['K', 41.3, 'flash']],
+    dur: 50,
+    beats: [['A', 0, 'fade'], ['B', 4.2, 'iris'], ['C', 8.2, 'diag'], ['D', 12.45, 'zoom'], ['E', 16.8, 'push'], ['F', 20.8, 'window'],
+      ['Q', 24.6, 'shutter'], ['G', 28.1, 'flip'], ['H', 31.6, 'slide'], ['I', 35.5, 'iris2'], ['J', 38.6, 'zoom'], ['W', 42.2, 'diag'], ['K', 46.2, 'flash']],
     /* each beat's subject in the portrait frame, and where it goes in the feed and in landscape */
-    focus: { _: [40, 500, 1040, 1460], A: [60, 120, 1020, 960], J: [24, 688, 1056, 1385], K: [60, 160, 1020, 1440],
+    focus: { _: [40, 500, 1040, 1460], A: [60, 120, 1020, 960], J: [24, 650, 1056, 1445], K: [60, 160, 1020, 1440],
       /* the feed: the dashboard leans in, its sidebar and ifṭār card filling the width, the far edge running off */
-      feed: { J: [30, 700, 930, 1360] },
+      feed: { J: [30, 660, 950, 1440] },
       /* landscape: each phone whole, top to foot, beside the words; the dashboard as large as the frame allows */
-      land: { B: [120, 520, 960, 1700], E: [80, 440, 1000, 1800], J: [30, 700, 1050, 1360] } },
+      land: { B: [120, 520, 960, 1700], E: [80, 440, 1000, 1800], J: [30, 660, 1050, 1440] } },
     area: {
-      feed: { _: [40, 320, 1040, 1350], A: [60, 30, 1020, 960], K: [60, 20, 1020, 1330], J: [0, 360, 1080, 1300] },
-      land: { _: [780, 40, 1860, 1040], A: [860, 40, 1860, 1040], K: [420, 20, 1500, 1060], J: [620, 110, 1870, 990] }
+      feed: { _: [40, 320, 1040, 1350], A: [60, 30, 1020, 960], K: [60, 20, 1020, 1330], J: [0, 340, 1080, 1320] },
+      land: { _: [780, 40, 1860, 1040], A: [860, 40, 1860, 1040], K: [420, 20, 1500, 1060], J: [620, 80, 1870, 1020] }
     },
     tint: function (t, AT) {
       return t >= AT.G && t < AT.H ? '246,190,215' : '246,214,150';
     },
-    flashes: [['D', .75], ['J', .5], ['K', .8]],
+    flashes: [['D', .75], ['J', .5], ['W', .4], ['K', .85]],
     cues: function (cue, AT) {
     cue('shimmer', .35, { d: 2.2 }); cue('impact', 2.0, { g: .55 });
     cue('pop', AT.B + 1.0, { p: .8 }); cue('swipe', AT.B + 1.5, { g: .7 });
@@ -147,20 +165,22 @@
     for (var f = 0; f < 11; f++) cue('pop', AT.C + .55 + f * .17, { p: 1 + f * .06, g: .55 });
     cue('shimmer', AT.C + 2.4, { d: 1 });
     cue('riser', AT.D - 1.35, { d: 1.35 }); cue('impact', AT.D, { g: 1 });
-    HITS.forEach(function (h, i) { cue('pop', AT.D + .6 + i * .55, { p: i ? 1.25 : .9, g: .8 }); });
-    cue('swipe', AT.E + 1.4, { g: 1 }); cue('pop', AT.E + 1.85, { p: .95, g: .7 });
-    for (var c1 = 0; c1 < 20; c1++) cue('tick', AT.E + 2.2 + c1 * .07, { g: .35, p: 1.3 });
-    for (var c2 = 0; c2 < 5; c2++) cue('shimmer', AT.F + .9 + c2 * .38, { d: .7, g: .6 });
-    cue('swipe', AT.F + 2.2, { g: .6 });
-    QTICKS.forEach(function (u) { cue('ratchet', AT.Q + u); });
+    HITS.forEach(function (h, i) { cue('pop', AT.D + DH_START + i * DH_STEP, { p: i ? 1.25 : .9, g: .8 }); });
+    cue('swipe', AT.E + 1.3, { g: 1 }); cue('pop', AT.E + 1.75, { p: .95, g: .7 });
+    for (var c1 = 0; c1 < 18; c1++) cue('tick', AT.E + 2.1 + c1 * .065, { g: .35, p: 1.3 });
+    for (var c2 = 0; c2 < 5; c2++) cue('shimmer', AT.F + .85 + c2 * .36, { d: .7, g: .6 });
+    cue('swipe', AT.F + 2.1, { g: .6 });
+    QTICKS.forEach(function (u) { if (u < 3.3) cue('ratchet', AT.Q + u); });
     cue('lock', AT.Q + QLOCK); cue('impact', AT.Q + QLOCK, { g: .45 });
     cue('pop', AT.G + .3, { p: .75 });
-    [1.7, 2.0, 2.3].forEach(function (a, i) { cue('pop', AT.G + a, { p: 1.1 + i * .12, g: .7 }); });
-    for (var j = 0; j < 7; j++) { cue('swipe', AT.H + 1.05 + j * .07, { g: .25 }); cue('pop', AT.H + 1.6 + j * .07, { p: 1.2 + j * .05, g: .5 }); }
-    [0, 1, 2].forEach(function (j) { cue('lock', AT.H + 2.35 + j * .38, { g: .7 }); });
-    for (var n = 0; n < 30; n += 3) cue('tick', AT.I + .6 + n * .065, { g: .4, p: 1.1 });
-    cue('shimmer', AT.I + 2.6, { d: .9 });
-    cue('shimmer', AT.K + .2, { d: 2.4 }); cue('impact', AT.K + .6, { g: .8 }); cue('pop', AT.K + 1.3, { p: .8, g: .6 });
+    [1.6, 1.9, 2.2].forEach(function (a, i) { cue('pop', AT.G + a, { p: 1.1 + i * .12, g: .7 }); });
+    for (var j = 0; j < 7; j++) { cue('swipe', AT.H + 1.0 + j * .07, { g: .25 }); cue('pop', AT.H + 1.55 + j * .07, { p: 1.2 + j * .05, g: .5 }); }
+    [0, 1, 2].forEach(function (j) { cue('lock', AT.H + 2.3 + j * .36, { g: .7 }); });
+    for (var n = 0; n < 30; n += 3) cue('tick', AT.I + .55 + n * .06, { g: .4, p: 1.1 });
+    cue('shimmer', AT.I + 2.4, { d: .8 });
+    cue('pop', AT.J + .5, { p: .9 }); cue('pop', AT.J + .9, { p: 1.1 });
+    cue('riser', AT.W + 2.1, { d: 1.7 }); cue('shimmer', AT.W + .3, { d: 2.0 });
+    cue('shimmer', AT.K + .2, { d: 2.4 }); cue('impact', AT.K + .6, { g: .85 }); cue('pop', AT.K + 1.3, { p: .8, g: .6 });
     },
     draw: {
     A: function (lt) {
@@ -203,28 +223,29 @@
       $('Cday').style.opacity = o3(seg(lt, .6, 1));
     },
     D: function (lt) {
-      var sw = io(seg(lt, .5, 3.9)), h = sw * 24 * .9;
+      var sw = io(seg(lt, .5, 3.8)), h = sw * 24 * .9, e = o5(seg(lt, 0, 1.5));
       $('Dhand').setAttribute('transform', 'rotate(' + h / 24 * 360 + ' 400 400)');
-      $('Ddial').style.transform = 'rotate(' + L(-30, 0, o5(seg(lt, 0, 1.6))) + 'deg) scale(' + L(.8, 1, o5(seg(lt, 0, 1.6))) + ')';
+      $('Ddial').style.transform = 'rotateX(' + L(26, 6, e) + 'deg) rotateY(' + L(-14, 10, io(seg(lt, 0, 4.3))) + 'deg) rotate(' + L(-24, 0, e) + 'deg) scale(' + L(.82, 1.02, e) + ')';
+      if ($('Dorb')) $('Dorb').setAttribute('transform', 'rotate(' + (lt * 16) + ' 400 400)');
       var cur = null;
       HITS.forEach(function (hit, i) {
-        var at = .6 + i * .55, k = o5(seg(lt, at, at + .5));
+        var at = DH_START + i * DH_STEP, k = o5(seg(lt, at, at + .48));
         $$('#Ddial [data-k="' + hit[0] + '"]').forEach(function (n) {
-          if (n.classList.contains('wing')) n.setAttribute('opacity', k * (.55 + .45 * Math.sin(Math.max(0, lt - at) * 5) * (1 - seg(lt, at, at + 1.6))));
+          if (n.classList.contains('wing')) n.setAttribute('opacity', k * (.55 + .45 * Math.sin(Math.max(0, lt - at) * 5) * (1 - seg(lt, at, at + 1.5))));
           else n.setAttribute('opacity', k);
         });
         if (lt >= at) cur = hit;
       });
       /* the hand is drawn to each window as it lights, so the sweep follows the times, not the clock */
-      var idx = -1; HITS.forEach(function (h2, i) { if (lt >= .6 + i * .55) idx = i; });
+      var idx = -1; HITS.forEach(function (h2, i) { if (lt >= DH_START + i * DH_STEP) idx = i; });
       var target = idx < 0 ? 0 : HITS[idx][1], next = idx + 1 < HITS.length ? HITS[idx + 1][1] : 23.5;
-      var kk = idx < 0 ? seg(lt, .2, .6) : io(seg(lt, .6 + idx * .55, .6 + (idx + 1) * .55));
-      var hh = idx < 0 ? L(0, HITS[0][1], kk) : L(target, next, kk * (idx + 1 < HITS.length ? 1 : seg(lt, .6 + idx * .55, 4.6)));
+      var kk = idx < 0 ? seg(lt, .2, DH_START) : io(seg(lt, DH_START + idx * DH_STEP, DH_START + (idx + 1) * DH_STEP));
+      var hh = idx < 0 ? L(0, HITS[0][1], kk) : L(target, next, kk * (idx + 1 < HITS.length ? 1 : seg(lt, DH_START + idx * DH_STEP, 4.3)));
       $('Dhand').setAttribute('transform', 'rotate(' + hh / 24 * 360 + ' 400 400)');
-      $('Dmid').style.opacity = o3(seg(lt, .6, 1));
+      $('Dmid').style.opacity = o3(seg(lt, DH_START, DH_START + .4));
       $('Dt').textContent = cur ? cur[2] : '';
       $('Dh').textContent = cur ? cur[3] : '';
-      var lift = cur ? o5(seg(lt, .6 + idx * .55, .9 + idx * .55)) : 0;
+      var lift = cur ? o5(seg(lt, DH_START + idx * DH_STEP, DH_START + .3 + idx * DH_STEP)) : 0;
       $('Dt').style.transform = 'translateY(' + (1 - lift) * 16 + 'px)'; $('Dt').style.opacity = lift;
     },
     E: function (lt) {
@@ -356,9 +377,29 @@
       $('Ijn').style.color = j >= 30 ? '#f1d59e' : '#a99e88';
     },
     J: function (lt) {
-      var k = o5(seg(lt, 0, .85));
-      $('Jdesk').style.transform = 'translateY(' + (1 - k) * 68 + 'px) scale(' + L(.94, 1, k) + ')';
+      var k = o5(seg(lt, 0, .95));
+      $('Jdesk').style.transform = 'translateY(' + (1 - k) * 90 + 'px) rotateX(' + L(26, 6, k) + 'deg) rotateY(' + L(-8, 7, io(seg(lt, 0, 3.6))) + 'deg) scale(' + L(.92, 1, k) + ')';
       $('Jdesk').style.opacity = k;
+      [['Jwear', .45, -14], ['Jaw', .75, 14]].forEach(function (w) {
+        var e = back(seg(lt, w[1], w[1] + .75)), n = $(w[0]);
+        n.style.opacity = seg(lt, w[1], w[1] + .2);
+        n.style.transform = 'translateY(' + L(180, 0, e) + 'px) translateZ(120px) rotateY(' + (w[2] * (1 - e) + Math.sin(lt * 1.4 + w[1] * 8) * 5) + 'deg) scale(' + L(.78, 1, e) + ')';
+      });
+    },
+    W: function (lt, len) {
+      /* 3D diagonal full-app Ramaḍān & year-round wall gliding smoothly downward across all 3 shapes */
+      var p = seg(lt, 0, len + .4), baseScale = SHAPE === 'land' ? 1.24 : 1.14, zoom = L(baseScale, baseScale - .14, o3(p));
+      var rx = L(26, 18, io(p)), rz = L(-16, -12, io(p)), ry = L(-6, 5, io(p));
+      $('Wgrid').style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) scale(' + zoom + ')';
+      $$('#Wgrid .wall-col').forEach(function (col, ci) {
+        var base = ci % 2 === 0 ? -740 : -520;
+        var travel = (ci % 2 === 0 ? 920 : 760) + ci * 35;
+        col.style.transform = 'translateY(' + (base + p * travel) + 'px)';
+      });
+      var mid = len * .5, half = lt >= mid;
+      var op = Math.abs(lt - mid) < .24 ? Math.abs(lt - mid) / .24 : 1;
+      $('Wtag').textContent = half ? 'Tarāwīḥ · Khatm · Watch & Desktop' : 'Suḥūr · Ifṭār · 24-Hour Celestial Dial';
+      $('Wtag').style.opacity = op;
     },
     K: function (lt) {
       swing('Klans', LK, lt, .1);

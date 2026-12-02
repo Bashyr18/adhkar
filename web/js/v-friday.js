@@ -889,7 +889,9 @@
       K.io = io;
       var start = pages[Math.min(pages.length - 1, j.kahf.page || 0)];
       requestAnimationFrame(function () {
-        if (start) start.scrollIntoView({ block: 'nearest', inline: 'start' });
+        if (!start || !track.isConnected) return;
+        /* Scroll the horizontal mushaf track directly (LTR & RTL safe) so the outer window never jumps down */
+        track.scrollLeft += start.getBoundingClientRect().left - track.getBoundingClientRect().left;
       });
       if (!K.resize) {
         K.resize = true;

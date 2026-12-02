@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The Ramaḍān film: 45 seconds, in three shapes each composed for its own frame, from code to dist/
-# (Adhkar-ramadan-desktop-45s-9x16, -4x5, -16x9):
+# The Ramaḍān film: 50 seconds, in three shapes each composed for its own frame, from code to dist/
+# (Adhkar-ramadan-50s-9x16, -4x5, -16x9):
 #   <name>.mp4        the master (crf 20): the track, with the film's sound design beneath it
 #   <name>-share.mp4  a lighter copy for WhatsApp and messaging
 #   <name>-sfx.mp4    the sound design alone, for platforms where the track is added from their own licensed library
@@ -19,7 +19,7 @@ OFFSET=27.33
 for shape in ${SHAPES:-port feed land}; do
   case "$shape" in port) Q=""; SUF=9x16 ;; feed) Q="&feed"; SUF=4x5 ;; land) Q="&land"; SUF=16x9 ;; esac
   W=build/film-ramadan-$shape
-  NAME=Adhkar-ramadan-45s-$SUF
+  NAME=Adhkar-ramadan-50s-$SUF
   mkdir -p "$W"
   if [ -z "${SKIP_FRAMES:-}" ]; then
     URL="file:///$(cd tools/promo && pwd -W 2>/dev/null || pwd)/ramadan.html?render$Q"
@@ -33,4 +33,4 @@ for shape in ${SHAPES:-port feed land}; do
   ffmpeg -y -loglevel error -i "$W/video.mp4" -i "$W/sfx.wav" -filter_complex     "[1:a]loudnorm=I=-20:TP=-2,aresample=48000,afade=t=out:st=$END:d=2.2[a]"     -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -c:a aac -b:a 256k -movflags +faststart -shortest "dist/$NAME-sfx.mp4"
   ffmpeg -y -loglevel error -i "dist/$NAME.mp4" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -c:a copy -movflags +faststart "dist/$NAME-share.mp4"
 done
-ls -la dist/Adhkar-ramadan-45s*.mp4
+ls -la dist/Adhkar-ramadan-50s*.mp4

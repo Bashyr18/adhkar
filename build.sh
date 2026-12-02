@@ -27,7 +27,10 @@ node tools/bridge-check.js | tail -1   # every Android bridge method also exists
 
 echo "[2/8] stage web assets"
 python tools/bundle.py web "$OUT/assets/www" "$VNAME"
-python tools/standalone.py "$OUT/assets/www" "$DIST/Adhkar.html" "$DIST/Adhkar-share.html"   # one file for testers; the share copy for a hosted page
+# Standalone offline HTML is paused by default; set ADHKAR_STANDALONE=1 to emit Adhkar.html & Adhkar-share.html
+if [ "${ADHKAR_STANDALONE:-0}" = 1 ]; then
+  python tools/standalone.py "$OUT/assets/www" "$DIST/Adhkar.html" "$DIST/Adhkar-share.html"
+fi
 
 echo "[3/8] aapt2 compile"
 "$BT/aapt2$EXE" compile --dir android/res -o "$OUT/res.zip"

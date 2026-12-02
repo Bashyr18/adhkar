@@ -102,6 +102,7 @@ const GROUPS = {
       tracker: '#/tracker',
       insights: '#/insights',
       salah: '#/salah',
+      answered: '#/answered',
       learn: '#/learn/fajr',
       journal: '#/journal',
       profile: '#/profile',

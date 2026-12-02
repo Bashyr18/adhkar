@@ -101,23 +101,25 @@
       ic('plus', 's') +
       '</button></div></header>';
     h += now
-      ? '<div class="card col jr-now glowcard"><div class="eyebrow">' +
+      ? '<a class="card col jr-now glowcard press" href="#/answered"><div class="row" style="align-items:center"><div class="eyebrow grow">' +
         ic('spark', 'xs') +
-        ' Now · a time of answered duʿāʾ</div><div class="jr-t">' +
+        ' Now · a time of answered duʿāʾ</div><span class="faint">' +
+        ic('right', 's') +
+        '</span></div><div class="jr-t">' +
         esc(now.t) +
         '</div><p class="muted small">' +
         esc(now.d) +
-        '</p>' +
-        '' +
-        '</div>'
+        '</p></a>'
       : nx
-        ? '<div class="card row jr-next"><span class="badge s h-indigo">' +
+        ? '<a class="card row jr-next press" href="#/answered"><span class="badge s h-indigo">' +
           ic('clock', 's') +
-          '</span><div class="grow"><div class="faint small">Next answered time</div><div style="font-weight:700">' +
+          '</span><div class="grow" style="min-width:0"><div class="faint small">Next · 24-hour dial</div><div style="font-weight:700">' +
           esc(nx.t) +
-          '</div></div><div class="num" style="font-weight:700">' +
+          '</div></div><div class="num" style="font-weight:700;white-space:nowrap;flex:none">' +
           A.fmtT(nx.at) +
-          '</div></div>'
+          '</div><span class="faint" style="flex:none">' +
+          ic('right', 's') +
+          '</span></a>'
         : '';
     if (!j.items.length)
       h +=

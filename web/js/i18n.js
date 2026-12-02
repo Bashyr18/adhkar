@@ -2355,6 +2355,8 @@
     Passed: 'انقضى',
     'Today’s times': 'أوقات اليوم',
     'Today’s times of acceptance, as a 24-hour dial': 'أوقات الإجابة اليوم على قرص ٢٤ ساعة',
+    'Next · 24-hour dial': 'التالي · قرص ٢٤ ساعة',
+    '24-hour dial': 'قرص ٢٤ ساعة',
     'Hover or tap a time to read of it. Tap again to return to now.':
       'مرّر المؤشر أو اضغط على أي وقت لقراءته، واضغط مرة أخرى للعودة إلى الآن.',
     'Last hour of Friday': 'آخر ساعة من الجمعة',

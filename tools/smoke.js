@@ -2258,6 +2258,22 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       /My Prayers &amp; Adhkār/.test(famHtml) && /fc-box/.test(famHtml),
       'printable weekly family chart renders checkboxes'
     );
+
+    /* My duʿāʾs links directly to the 24-hour Answered Duʿāʾ dial */
+    const jrHtml = visit(v14, '#/journal');
+    ok(/<a[^>]+href="#\/answered"/.test(jrHtml), 'My duʿāʾs links directly to the 24-hour Answered Duʿāʾ dial');
+
+    /* Navigating between routes resets scroll position to top */
+    let lastScroll = null;
+    v14.w.scrollTo = (x, y) => {
+      lastScroll = [x, y];
+    };
+    v14.w.document.documentElement.scrollTop = 420;
+    visit(v14, '#/tracker');
+    ok(
+      v14.w.document.documentElement.scrollTop === 0 && lastScroll && lastScroll[0] === 0 && lastScroll[1] === 0,
+      'route switch resets page scroll cleanly to top'
+    );
     v14.w.close();
   }
 }
