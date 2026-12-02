@@ -1004,7 +1004,7 @@
         var c = $('tr.cur', el);
         if (c)
           setTimeout(function () {
-            c.scrollIntoView({ block: 'center' });
+            if (c.isConnected) c.scrollIntoView({ block: 'center' });
           }, 60);
       }
     };

@@ -406,6 +406,18 @@ public final class WearActivity extends Activity implements SensorEventListener 
             }
         }
 
+        private void drawBezelTicks(Canvas cv, float cx, float cy, int s, int count, int majorEvery) {
+            float stw = arcBg.getStrokeWidth(), rIn = s * 0.5f - stw * 2.25f, rOut = s * 0.5f - stw * 1.85f;
+            for (int ti = 0; ti < count; ti++) {
+                double rad = Math.toRadians((ti * 360.0 / count) - 90.0);
+                float cos = (float) Math.cos(rad), sin = (float) Math.sin(rad);
+                boolean major = majorEvery > 0 && (ti % majorEvery == 0);
+                sub.setStrokeWidth(major ? 2.2f : 1.2f);
+                sub.setColor(major ? 0x4CF1D59E : 0x24F5F0E7);
+                cv.drawLine(cx + cos * rIn, cy + sin * rIn, cx + cos * rOut, cy + sin * rOut, sub);
+            }
+        }
+
         private void drawPrayer(Canvas cv, float cx, float cy, int s) {
             long now = System.currentTimeMillis();
             ensureCache(now);
@@ -421,6 +433,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
             float frac = Math.max(0f, Math.min(1f, (float) (now - prevAt) / Math.max(1f, (float) (nat - prevAt))));
             arcFg.setColor(0xFFF1D59E);
             cv.drawArc(oval, -90f, 360f, false, arcBg);
+            drawBezelTicks(cv, cx, cy, s, 8, 2);
             cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
 
             sub.setTextSize(s * 0.062f);
@@ -465,6 +478,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
             float frac = (tasbihCount > 0 && mod == 0) ? 1f : (float) mod / tgt;
             arcFg.setColor(0xFFF1D59E);
             cv.drawArc(oval, -90f, 360f, false, arcBg);
+            drawBezelTicks(cv, cx, cy, s, tgt == 100 ? 10 : 11, tgt == 100 ? 5 : 11);
             cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
 
             /* Fit Arabic phrase cleanly inside 78% of circular chord width */
@@ -498,6 +512,17 @@ public final class WearActivity extends Activity implements SensorEventListener 
             arcFg.setColor(aligned ? 0xFF7FE0BB : 0x55F1D59E);
             cv.drawArc(oval, -90f, 360f, false, arcBg);
             if (aligned) cv.drawArc(oval, -90f, 360f, false, arcFg);
+
+            /* Subtle rotated North indicator when heading is live and clear of the Qibla pointer */
+            double qFromN = Math.abs(((cachedQibla + 180.0) % 360.0) - 180.0);
+            if (hasHeading && qFromN > 22.0) {
+                cv.save();
+                cv.rotate(-smoothHeading, cx, cy);
+                sub.setTextSize(s * 0.055f);
+                sub.setColor(0x88E98A8A);
+                cv.drawText("N", cx, cy - s * 0.36f, sub);
+                cv.restore();
+            }
 
             cv.save();
             cv.rotate(rel, cx, cy);

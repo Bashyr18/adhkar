@@ -3232,6 +3232,52 @@
         font: 500 13px/1.5 var(--sans);
         color: var(--t3);
       }
+      .comp-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+        gap: 24px;
+        margin-top: 44px;
+      }
+      .comp-card {
+        padding: clamp(22px, 4vw, 34px);
+        border-radius: 26px;
+        border: 1px solid var(--line2);
+        background: linear-gradient(155deg, color-mix(in srgb, var(--gold-soft) 65%, transparent), transparent 55%), var(--s1);
+      }
+      .comp-card h4 {
+        margin: 6px 0 8px;
+        font: 700 clamp(20px, 2.4vw, 28px)/1.15 var(--sans);
+        color: var(--gold2);
+      }
+      .comp-card p {
+        margin: 0;
+        max-width: 66ch;
+        color: var(--t2);
+        font: 400 17px/1.6 var(--serif);
+      }
+      .comp-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 20px 0 18px;
+        border-radius: 20px;
+        border: 1px solid var(--line2);
+        box-shadow: var(--shadow);
+      }
+      .comp-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0 18px;
+      }
+      .comp-tags span {
+        padding: 6px 13px;
+        border-radius: 99px;
+        font: 700 12.5px/1.2 var(--sans);
+        background: var(--gold-soft);
+        border: 1px solid var(--gold-line);
+        color: var(--gold2);
+      }
 
       /* the mobile dock */
       .dock {
@@ -4314,7 +4360,7 @@
         <svg class="orn" id="orn" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
         <div class="wrap">
           <div class="rv">
-            <div class="issue"><span>The Guide</span><span>Edition 13.10</span><span>November 2026</span></div>
+            <div class="issue"><span>The Guide</span><span>Edition 14.1</span><span>December 2026</span></div>
             <h1 class="mast">Adh<em>kār</em><small>Remembrance for every moment</small></h1>
             <p class="dek">
               Every page of the app, every feature, and how to use it, step by step. Free, private, and made with care
@@ -4323,7 +4369,7 @@
             <div class="dlp" role="region" aria-label="Download Adhkār">
               <div class="dlp-h">
                 <span class="dlp-k">Download Adhkār</span
-                ><span class="dlp-v"><span id="dlpVer">Version 13.10</span> · free<span id="dlpCount"></span></span>
+                ><span class="dlp-v"><span id="dlpVer">Version 14.1</span> · free<span id="dlpCount"></span></span>
               </div>
               <div class="dlp-grid">
                 <a class="dlp-card and" href="https://play.google.com/apps/testing/com.b3labs.adhkar" target="_blank" rel="noopener">
@@ -4419,10 +4465,11 @@
       <section class="get" id="get">
         <div class="wrap">
           <div class="kicker rv">Get the app</div>
-          <h2 class="rv">On your phone and your computer</h2>
+          <h2 class="rv">On your phone, watch and computer</h2>
           <p class="get-dek rv">
-            The same remembrance, prayer times and Friday, on the phone in your hand and the computer you work at. Both
-            are free, need no account, and keep everything on the device.
+            The same remembrance, prayer times, 24-hour answered duʿāʾ dial and Friday companion across Android, Wear OS
+            and Windows, with iPhone and Apple Watch in preview. Free, no account, and private on your devices with
+            encrypted local Wi-Fi sync.
           </p>
           <div class="get-grid">
             <article class="get-card rv" id="get-android">
@@ -4503,8 +4550,8 @@
               </div>
               <ul class="gc-list">
                 <li>The pill at the top of your screen: the next prayer, the Friday hour, your adhkār</li>
-                <li>A desktop of its own: the day band, the session beside the reader, Ctrl K</li>
-                <li>Print and PDF on A4, white to the edge</li>
+                <li>A desktop of its own: the day band, 24-hour celestial dial, sticky Tracker sanctuary and Ctrl K</li>
+                <li>Encrypted local Wi-Fi sync with your phone, plus A4 booklets and weekly family charts</li>
               </ul>
               <a
                 class="btn pri gc-btn"
@@ -4521,27 +4568,56 @@
               >
             </article>
           </div>
-          <article class="get-card rv" id="get-ios">
-            <div class="gc-head">
-              <span class="gc-ic"
-                ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path
-                    d="M16.4 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.6.8-3.3 2-.1.2-1.4 2.5-.3 6 .6 1.6 1.5 3.4 2.6 3.3 1 0 1.4-.6 2.7-.6 1.2 0 1.6.6 2.7.6 1.1 0 1.9-1.6 2.5-3.2.8-1.8 1.1-3.5 1.1-3.6-.1 0-1-.4-1-2.7zM14.3 6.2c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2z"
-                  /></svg
-              ></span>
-              <div>
-                <h3>Adhkār for iPhone and iPad</h3>
-                <p>iOS preview · distribution in preparation</p>
+          <div class="get-grid" style="margin-top: 22px">
+            <article class="get-card rv" id="get-wear">
+              <div class="gc-head">
+                <span class="gc-ic"
+                  ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="6" />
+                    <path d="M9 3h6l1 3.2M9 21h6l1-3.2M12 9v3l2 1.5" /></svg
+                ></span>
+                <div>
+                  <h3>Adhkār for Wear OS</h3>
+                  <p>Wear OS 3+ · standalone watch APK · pure black OLED</p>
+                </div>
               </div>
-            </div>
-            <p>
-              The iOS app shares the offline adhkār library, prayer times, Qibla and learning screens. Public
-              installation instructions will appear here when a signed distribution build is available.
-            </p>
-            <a class="gc-more" href="https://github.com/Bashyr18/adhkar#ios"
-              >iOS build information on GitHub <span aria-hidden="true">→</span></a
-            >
-          </article>
+              <ul class="gc-list">
+                <li>Live Prayer Arc countdown with one-tap prayer logging</li>
+                <li>Rotary crown &amp; tap Tasbīḥ counter with gentle haptic beats</li>
+                <li>True-north Wrist Qibla compass with haptic alignment lock</li>
+              </ul>
+              <a
+                class="btn pri gc-btn"
+                href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk"
+                >Download Adhkar-Wear.apk <span class="arr" aria-hidden="true">→</span></a
+              >
+              <a class="gc-more" href="#ch-home"
+                >See the watch faces <span aria-hidden="true">→</span></a
+              >
+            </article>
+            <article class="get-card rv" id="get-ios">
+              <div class="gc-head">
+                <span class="gc-ic"
+                  ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M16.4 12.6c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.7-1.3-.1-2.5.8-3.1.8-.6 0-1.6-.7-2.7-.7-1.4 0-2.6.8-3.3 2-.1.2-1.4 2.5-.3 6 .6 1.6 1.5 3.4 2.6 3.3 1 0 1.4-.6 2.7-.6 1.2 0 1.6.6 2.7.6 1.1 0 1.9-1.6 2.5-3.2.8-1.8 1.1-3.5 1.1-3.6-.1 0-1-.4-1-2.7zM14.3 6.2c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2z"
+                    /></svg
+                ></span>
+                <div>
+                  <h3>Adhkār for iPhone, iPad &amp; Apple Watch</h3>
+                  <p>iOS 16+ &amp; watchOS 9+ preview · signed distribution in preparation</p>
+                </div>
+              </div>
+              <ul class="gc-list">
+                <li>Home Screen &amp; Lock Screen prayer widgets plus Dynamic Island iqāmah countdown</li>
+                <li>Apple Watch companion: Prayer Arc, Digital Crown Tasbīḥ and Wrist Qibla</li>
+                <li>Full offline adhkār library, encrypted local Wi-Fi sync and hands-free guided listening</li>
+              </ul>
+              <a class="gc-more" href="https://github.com/Bashyr18/adhkar#ios"
+                >iOS &amp; watchOS build details on GitHub <span aria-hidden="true">→</span></a
+              >
+            </article>
+          </div>
           <details class="reach" id="reach" hidden>
             <summary class="reach-h">
               <div>
@@ -5012,6 +5088,12 @@
               /></svg
             >Android app</a
           >
+          <a href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="6" />
+              <path d="M9 3h6l1 3.2M9 21h6l1-3.2M12 9v3l2 1.5" /></svg
+            >Wear OS</a
+          >
           <a href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe"
             ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M3 5.4l7.4-1v7.1H3zm8.3-1.13L21 3v8.5h-9.7zM3 12.5h7.4v7.1L3 18.6zm8.3 0H21V21l-9.7-1.3z" /></svg
@@ -5035,8 +5117,8 @@
           <a href="../privacy.html">Privacy</a>
         </nav>
         <p>
-          Adhkār · The Guide · Edition 13.10 · Every screen shown is from the app itself. Free and open source under
-          GPL-3.0.
+          Adhkār · The Guide · Edition 14.1 · Phone and desktop screens are captured from the app itself; watch and iOS
+          widget previews are rendered from the companion layouts. Free and open source under GPL-3.0.
         </p>
       </footer>
     </main>
@@ -5138,8 +5220,8 @@
         tracker: [
           [
             'desk/tracker',
-            'Every phrase in view',
-            'The phrases across the top, the counter with this week’s real counts beneath it, and today’s numbers on the right.'
+            'Counting sanctuary beside your day',
+            'Sticky phrase strip across the top, an elevated counting sanctuary with Space-bar counting on the left, and today’s Sunnah goals beside your 7-day remembrance chart on the right.'
           ],
           [
             'desk/insights',
@@ -5162,9 +5244,14 @@
         ],
         dua: [
           [
+            'desk/answered',
+            '24-hour celestial dial',
+            'Every authentic time of answered duʿāʾ mapped on a live orbiting 24-hour dial with hover and pin inspection, reachable directly from My duʿāʾs.'
+          ],
+          [
             'desk/journal',
             'Today’s times of answer',
-            'Every time of answered duʿāʾ today in order across the page, now and next marked, with your duʿāʾs and reminders beneath.'
+            'Every time of answered duʿāʾ today in order across the page with a direct link to the 24-hour dial, and your private duʿāʾs and reminders beneath.'
           ]
         ],
         you: [
@@ -5178,12 +5265,12 @@
           [
             'desk/pc',
             'This computer',
-            'Install, start with Windows, the tray, the pill at the top of the screen, text size, backups and updates.'
+            'Install, start with Windows, the tray, the floating pill, text size, encrypted local Wi-Fi sync with your phone, backups and updates.'
           ],
           [
             'desk/print',
             'Print and PDF',
-            'The adhkār as an A4 booklet with every source, and the month’s prayer timetable.'
+            'A4 adhkār booklets with every source, the month’s prayer timetable, and a printable weekly family and children’s chart.'
           ]
         ]
       };
@@ -5591,7 +5678,12 @@
               p: 'What you are asking for, kept private, with gentle reminders at the times duʿāʾ is answered.',
               steps: [
                 ['Add a duʿāʾ', 'The plus at the top right. Write it in any language.', 90, 12],
-                ['The next time of answer', 'When it is, and for which prayer.', 50, 21],
+                [
+                  'The next time of answer',
+                  'When it is, and for which prayer. Tap it to open the live 24-hour celestial dial directly.',
+                  50,
+                  21
+                ],
                 ['Asking', 'Your open duʿāʾs. When Allah answers, tap Answered and note how.', 50, 40],
                 [
                   'Remind me',
@@ -6062,9 +6154,9 @@
             }
           ],
           strip: [
-            ['dark/s-appearance', 'Appearance', 'Language, theme and accent, motion, 24-hour clock, Hijri date.'],
+            ['dark/s-appearance', 'Appearance', 'Language, theme and accent, Large & Calm mode, motion, 24-hour clock, Hijri date.'],
             ['dark/s-device', 'Widgets & device', 'Add widgets, shortcuts, the tile and haptics.'],
-            ['dark/s-data', 'Backup & data', 'Export, import, or erase everything.'],
+            ['dark/s-data', 'Backup & Wi-Fi sync', 'Encrypted local Wi-Fi sync between phone and PC, JSON backups, or erase everything.'],
             ['dark/location', 'Location', 'Your current location, or search 615 cities.']
           ]
         },
@@ -6103,12 +6195,17 @@
         {
           id: 'home',
           kicker: 'Beyond the app',
-          title: 'Your home screen',
-          dek: 'Four widgets, a quick settings tile, app shortcuts and a gentle floating reminder bring the day’s remembrance to where you already look.',
+          title: 'Home screen, watches & computer',
+          dek: 'Android & iOS widgets, Dynamic Island iqāmah countdown, standalone Wear OS and Apple Watch companions, and the full Windows desktop app with encrypted local Wi-Fi sync.',
           thumb: 'extra/widgets',
           widgets: true,
           extra:
-            '<div class="strip rv winsoon"><h4>Adhkār for Windows</h4><p>The same app and the same record on the computer, laid out for a large screen, a keyboard and a printer.</p><img class="winshot" src="shots/desk/today.webp" alt="Adhkār for Windows: Today, beside the rail" loading="lazy" decoding="async"><ul><li><b>The day</b> from Fajr to Fajr, its prayers and adhkār times, at a glance</li><li><b>The session</b> beside the reader, each remembrance a click away</li><li><b>Ctrl K</b> finds any remembrance, hadith or page</li><li><b>Space</b> taps the counting circle; hold it to pause</li><li><b>Print</b> the adhkār as a booklet, and the month&rsquo;s timetable</li><li><b>Reminders</b> from the tray, with the adhān takbīr</li><li><b>The pill</b> at the top of the screen: the next prayer, the Friday hour, your adhkār</li><li><b>Learn the prayer</b> as a spread: the posture beside its words</li></ul><a class="btn pri" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe">Download for Windows <span class="arr" aria-hidden="true">→</span></a><p class="winnote">A real installer: Start, the desktop and Settings › Apps. Windows may say it protected your PC: choose More info, then Run anyway.</p></div>'
+            '<div class="comp-grid">' +
+            '<div class="comp-card rv"><div class="kicker">Smartwatch · Android</div><h4>Adhkār for Wear OS</h4><p>A pure-black OLED companion built for round watches, with a live Prayer Arc, rotary bezel and tap Tasbīḥ with gentle haptics, and a true-north Wrist Qibla compass.</p><img src="shots/watch/wear-trio.webp" alt="Adhkār for Wear OS: Prayer Arc, Rotary Tasbīḥ and Wrist Qibla watch faces" loading="lazy" decoding="async"><div class="comp-tags"><span>Prayer Arc</span><span>Rotary Tasbīḥ</span><span>True-North Qibla</span><span>Pure OLED</span><span>Standalone APK</span></div><a class="btn pri" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk">Download Adhkar-Wear.apk <span class="arr" aria-hidden="true">→</span></a></div>' +
+            '<div class="comp-card rv"><div class="kicker">Smartwatch · watchOS</div><h4>Adhkār for Apple Watch</h4><p>The same three calm faces crafted for Apple Watch: Prayer Arc with one-tap prayer logging, Digital Crown Tasbīḥ with spring animation, and Wrist Qibla.</p><img src="shots/watch/apple-watch-trio.webp" alt="Adhkār for Apple Watch: Prayer, Digital Crown Tasbīḥ and Wrist Qibla" loading="lazy" decoding="async"><div class="comp-tags"><span>watchOS 9+</span><span>Digital Crown Tasbīḥ</span><span>Prayer Logging</span><span>Wrist Qibla</span></div></div>' +
+            '<div class="comp-card rv"><div class="kicker">iPhone &amp; iPad · iOS 16+</div><h4>iOS Widgets &amp; Dynamic Island</h4><p>Home Screen and Lock Screen prayer widgets stay in step with your masjid iqāmah, while Dynamic Island keeps a calm live countdown between the adhān and the iqāmah.</p><img src="shots/watch/ios-widgets.webp" alt="Adhkār iOS Home Screen widgets, Lock Screen gauges and Dynamic Island iqāmah countdown" loading="lazy" decoding="async"><div class="comp-tags"><span>Dynamic Island</span><span>Lock Screen Gauges</span><span>Home Widgets</span><span>Fixed Masjid Iqāmah</span></div></div>' +
+            '</div>' +
+            '<div class="strip rv winsoon"><h4>Adhkār for Windows</h4><p>The same app and the same record on the computer, laid out for a large screen, a keyboard and a printer, with encrypted local Wi-Fi sync to your phone.</p><img class="winshot" src="shots/desk/today.webp" alt="Adhkār for Windows: Today, beside the rail" loading="lazy" decoding="async"><ul><li><b>The day</b> from Fajr to Fajr, its prayers and adhkār times, at a glance</li><li><b>24-hour celestial dial</b> showing every answered duʿāʾ window live</li><li><b>Sticky Tracker sanctuary</b> with Space-bar counting and 7-day remembrance chart</li><li><b>Ctrl K</b> finds any remembrance, hadith or page</li><li><b>Encrypted local Wi-Fi sync</b> transfers your backup privately between phone and PC</li><li><b>Print &amp; PDF</b> A4 adhkār booklets, prayer timetables and the weekly family chart</li><li><b>The floating pill</b> at the top of the screen: next prayer, iqāmah, Friday hour</li><li><b>Large &amp; Calm mode</b> and active-recall Ḥifẓ spaced memorisation</li></ul><a class="btn pri" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe">Download for Windows <span class="arr" aria-hidden="true">→</span></a><p class="winnote">A real installer: Start, the desktop and Settings › Apps. Windows may say it protected your PC: choose More info, then Run anyway.</p></div>'
         },
         {
           id: 'gestures',

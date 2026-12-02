@@ -18,9 +18,9 @@
     $('Dbeads').innerHTML = h;
   })();
 
-  /* E · the compass (Lagos: the qibla 63° from north) */
-  var QB = 63;
-  function heading(lt) { var u = Math.max(0, lt - .3); return QB - 120 * Math.exp(-1.6 * u) * Math.cos(3.4 * u); }
+  /* E · the compass (Lagos: the qibla 63° from north; damped to settle cleanly around 2.05s) */
+  var QB = 63, D_START = .45, D_SPAN = 1.95;
+  function heading(lt) { var u = Math.max(0, lt - .25); return QB - 120 * Math.exp(-2.15 * u) * Math.cos(3.4 * u); }
   (function () {
     var s = '<circle cx="400" cy="400" r="364" fill="none" stroke="url(#gold)" stroke-width="7"/><circle cx="400" cy="400" r="358" fill="rgba(8,14,22,.9)"/>';
     s += '<path id="Earc" fill="none" stroke="#f1d59e" stroke-width="14" stroke-linecap="round" opacity=".9" style="filter:drop-shadow(0 0 8px #f1d59e)"/>';
@@ -61,7 +61,8 @@
   function pt(h, r) { var a = (h / 24) * Math.PI * 2 - Math.PI / 2; return [400 + r * Math.cos(a), 400 + r * Math.sin(a)]; }
   function arc(h0, h1, r) { var p = pt(h0, r), q = pt(h1, r), big = (h1 - h0) / 24 > .5 ? 1 : 0; return 'M' + p[0] + ' ' + p[1] + 'A' + r + ' ' + r + ' 0 ' + big + ' 1 ' + q[0] + ' ' + q[1]; }
   (function () {
-    var s = '<circle cx="400" cy="400" r="' + R + '" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="34"/><circle cx="400" cy="400" r="' + (R - 52) + '" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="12"/>';
+    var s = '<g id="Forb"><circle cx="400" cy="400" r="' + (R + 34) + '" fill="none" stroke="rgba(241,213,158,.22)" stroke-width="2" stroke-dasharray="3 12"/><circle cx="400" cy="400" r="' + (R + 18) + '" fill="none" stroke="rgba(164,141,242,.2)" stroke-width="1.5" stroke-dasharray="1 18"/></g>';
+    s += '<circle cx="400" cy="400" r="' + R + '" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="34"/><circle cx="400" cy="400" r="' + (R - 52) + '" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="12"/>';
     for (var h = 0; h < 24; h++) { var a = pt(h, R - 70), b = pt(h, R - (h % 6 ? 80 : 92)); s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="rgba(245,240,231,' + (h % 6 ? .2 : .5) + ')" stroke-width="' + (h % 6 ? 2 : 3) + '" stroke-linecap="round"/>'; }
     s += '<path data-k="l3" d="' + arc(LAST3[0], LAST3[1], R) + '" fill="none" stroke="#a48df2" stroke-width="34" stroke-linecap="round" opacity="0"/>';
     PR.forEach(function (p, i) {
@@ -80,6 +81,23 @@
     ['1', PR[1][1], 'Between adhān and iqāmah', 'Dhuhr · at-Tirmidhī 212'], ['2', PR[2][1], 'Between adhān and iqāmah', 'ʿAṣr · Abū Dāwūd 521'],
     ['3', PR[3][1], 'Between adhān and iqāmah', 'Maghrib · at-Tirmidhī 212'], ['4', PR[4][1], 'Between adhān and iqāmah', 'ʿIshāʾ · Abū Dāwūd 521']];
 
+  /* W · diagonal downward-moving full-app screen wall (6 staggered 3D columns so 16x9 is edge-to-edge full) */
+  (function () {
+    var cols = [
+      ['dark/profile', 'dark/calendar', 'dark/s-appearance', 'dark/night', 'dark/today'],
+      ['dark/today', 'dark/salah', 'dark/answered', 'dark/learn-fajr', 'dark/insights'],
+      ['dark/adhkar', 'ar/reader', 'dark/tracker', 'dark/journal', 'friday/kahf'],
+      ['dark/qibla', 'dark/night', 'dark/duha', 'dark/wudu', 'ramadan/today'],
+      ['light/today', 'dark/deeds', 'dark/quiz', 'dark/calendar', 'dark/profile'],
+      ['ramadan/month', 'friday/jumuah', 'dark/saved', 'dark/collection', 'light/salah']
+    ];
+    $('Wgrid').innerHTML = cols.map(function (col, ci) {
+      return '<div class="wall-col" data-ci="' + ci + '">' + col.map(function (src) {
+        return '<div class="wall-card"><img src="../../docs/guide/shots/' + src + '.webp" alt=""></div>';
+      }).join('') + '</div>';
+    }).join('');
+  })();
+
   /* K · the beads of her usual days; P · the promises */
   $('Kbeads').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i style="flex:1;height:14px;border-radius:7px;display:block;background:' + (i < 2 ? '#ec8eab' : i === 2 ? '#ec8eab;box-shadow:0 0 18px #ec8eab' : 'rgba(236,142,171,.16)') + '"></i>'; }).join('');
   $('Pfree').innerHTML = ['Free', 'No ads', 'No account', 'Offline'].map(function (s) { return '<span class="kf" style="display:inline-block;padding:14px 26px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.25)">' + s + '</span>'; }).join('');
@@ -91,11 +109,11 @@
 
   Film({
     dur: 50,
-    beats: [['A', 0, 'fade'], ['B', 3.0, 'iris'], ['C', 6.2, 'zoom'], ['D', 9.6, 'diag'], ['E', 12.8, 'shutter'], ['F', 16.2, 'window'],
-      ['G', 19.6, 'push'], ['H', 22.8, 'flip'], ['I', 25.8, 'split'], ['J', 28.6, 'slide'], ['K', 31.6, 'bloom'], ['L', 34.6, 'iris2'],
-      ['M', 37.8, 'push'], ['N', 41.0, 'window'], ['O', 44.0, 'zoom'], ['P', 47.0, 'flash']],
+    beats: [['A', 0, 'fade'], ['B', 3.0, 'iris'], ['C', 6.2, 'zoom'], ['D', 9.4, 'diag'], ['E', 12.4, 'shutter'], ['F', 15.5, 'window'],
+      ['G', 18.8, 'push'], ['H', 21.8, 'flip'], ['I', 24.6, 'split'], ['J', 27.2, 'slide'], ['K', 30.0, 'bloom'], ['L', 32.8, 'iris2'],
+      ['M', 35.6, 'push'], ['N', 38.2, 'window'], ['O', 40.9, 'zoom'], ['W', 43.6, 'diag'], ['P', 46.8, 'flash']],
     /* each beat's subject in the portrait frame, and where it goes in the other shapes */
-    focus: { _: [40, 500, 1040, 1460], A: [140, 380, 940, 1080], C: [-160, 520, 1240, 1460], I: [-120, 520, 1200, 1460], J: [40, 520, 1180, 1460], N: [140, 520, 940, 1560], O: [-110, 620, 1190, 1400], P: [120, 300, 960, 1420],
+    focus: { _: [40, 500, 1040, 1460], A: [140, 380, 940, 1080], C: [-160, 520, 1240, 1460], I: [-120, 520, 1200, 1460], J: [40, 520, 1180, 1460], N: [90, 455, 995, 1545], O: [-110, 620, 1190, 1400], P: [120, 300, 960, 1420],
       /* the feed: the desktop leans in, its sidebar and sky card filling the width, the far edge running off */
       feed: { O: [-40, 650, 900, 1390] },
       /* landscape: every phone whole, top to foot, beside the words; the computer as large as the frame allows */
@@ -106,29 +124,30 @@
       land: { _: [780, 40, 1860, 1040], A: [820, 60, 1820, 1020], P: [400, 30, 1520, 1050], O: [640, 100, 1860, 1000], C: [740, 40, 1900, 1040], I: [740, 40, 1900, 1040] }
     },
     tint: function (t, AT) { return t >= AT.K && t < AT.L ? '246,190,215' : t >= AT.E && t < AT.F ? '170,235,210' : '246,214,150'; },
-    flashes: [['C', .75], ['O', .45], ['P', .8]],
+    flashes: [['C', .75], ['O', .45], ['W', .4], ['P', .85]],
     cues: function (cue, AT) {
       cue('shimmer', .3, { d: 2 }); cue('impact', 1.6, { g: .5 });
       cue('pop', AT.B + 1.0, { p: .8 });
       cue('riser', AT.C - 1.3, { d: 1.3 }); cue('impact', AT.C, { g: 1 });
       [.9, 1.3].forEach(function (a) { cue('swipe', AT.C + a, { g: .5 }); });
-      for (var n = 2; n <= 33; n++) cue('tick', AT.D + .5 + 2.2 * Math.pow((n - 1) / 32, 1 / .85), { g: .5, p: 1.1 });
-      cue('lock', AT.D + 2.75, { g: .7 });
-      QTICKS.forEach(function (u) { cue('ratchet', AT.E + u); });
+      for (var n = 2; n <= 33; n++) cue('tick', AT.D + D_START + D_SPAN * Math.pow((n - 1) / 32, 1 / .85), { g: .5, p: 1.1 });
+      cue('lock', AT.D + D_START + D_SPAN + .05, { g: .7 });
+      QTICKS.forEach(function (u) { if (u < 2.85) cue('ratchet', AT.E + u); });
       cue('lock', AT.E + QLOCK); cue('impact', AT.E + QLOCK, { g: .45 });
-      HITS.forEach(function (h, i) { cue('pop', AT.F + .6 + i * .45, { p: i ? 1.25 : .9, g: .8 }); });
-      cue('swipe', AT.G + 1.3, { g: 1 }); cue('pop', AT.G + 1.75, { p: .95, g: .7 });
-      for (var c1 = 0; c1 < 18; c1++) cue('tick', AT.G + 2.1 + c1 * .055, { g: .35, p: 1.3 });
-      cue('rustle', AT.H + 1.25, { d: .9 });
-      cue('swipe', AT.I + .4, { g: .5 }); cue('shimmer', AT.I + 1.1, { d: 1 });
-      cue('swipe', AT.J + 1.2, { g: .6 }); cue('pop', AT.J + 1.8, { p: 1.1 });
-      cue('pop', AT.K + .3, { p: .75 });
-      [1.5, 1.8, 2.1].forEach(function (a, i) { cue('pop', AT.K + a, { p: 1.1 + i * .12, g: .7 }); });
-      cue('pop', AT.L + 1.0, { p: .85 }); cue('shimmer', AT.L + 1.4, { d: 1.2 });
-      cue('swipe', AT.M + 1.0, { g: .5 }); cue('swipe', AT.M + 2.2, { g: .4 });
-      cue('pop', AT.N + .4, { p: 1 }); cue('pop', AT.N + .55, { p: 1.15 }); cue('pop', AT.N + .7, { p: 1.3 }); cue('lock', AT.N + 1.9, { g: .6 });
-      cue('pop', AT.O + 1.0, { p: .9 });
-      cue('shimmer', AT.P + .2, { d: 2.4 }); cue('impact', AT.P + .6, { g: .8 }); cue('pop', AT.P + 1.3, { p: .8, g: .6 });
+      HITS.forEach(function (h, i) { cue('pop', AT.F + .5 + i * .42, { p: i ? 1.25 : .9, g: .8 }); });
+      cue('swipe', AT.G + 1.1, { g: 1 }); cue('pop', AT.G + 1.55, { p: .95, g: .7 });
+      for (var c1 = 0; c1 < 16; c1++) cue('tick', AT.G + 1.85 + c1 * .05, { g: .35, p: 1.3 });
+      cue('rustle', AT.H + 1.1, { d: .85 });
+      cue('swipe', AT.I + .35, { g: .5 }); cue('shimmer', AT.I + .95, { d: .9 });
+      cue('swipe', AT.J + 1.05, { g: .6 }); cue('pop', AT.J + 1.6, { p: 1.1 });
+      cue('pop', AT.K + .25, { p: .75 });
+      [1.2, 1.5, 1.8].forEach(function (a, i) { cue('pop', AT.K + a, { p: 1.1 + i * .12, g: .7 }); });
+      cue('pop', AT.L + .85, { p: .85 }); cue('shimmer', AT.L + 1.25, { d: 1.0 });
+      cue('swipe', AT.M + .8, { g: .5 }); cue('swipe', AT.M + 1.8, { g: .4 });
+      cue('pop', AT.N + .3, { p: 1 }); cue('pop', AT.N + .5, { p: 1.15 }); cue('pop', AT.N + .7, { p: 1.3 }); cue('lock', AT.N + 1.7, { g: .6 });
+      cue('pop', AT.O + .85, { p: .9 }); cue('swipe', AT.O + 1.6, { g: .45 });
+      cue('riser', AT.W + 1.6, { d: 1.5 }); cue('shimmer', AT.W + .25, { d: 1.8 });
+      cue('shimmer', AT.P + .2, { d: 2.4 }); cue('impact', AT.P + .55, { g: .85 }); cue('pop', AT.P + 1.2, { p: .8, g: .6 });
     },
     draw: {
       A: function (lt) {
@@ -156,14 +175,15 @@
         $('Cgl').style.backgroundPosition = (100 - seg(lt, .6, 2.6) * 100) + '% 0';
       },
       D: function (lt) {
-        var p = lt < .5 ? 0 : Math.min(1, Math.pow((lt - .5) / 2.2, .85)), n = Math.max(1, Math.min(33, 1 + Math.floor(p * 32))), frac = n / 33;
+        var p = lt < D_START ? 0 : Math.min(1, Math.pow((lt - D_START) / D_SPAN, .85)), n = Math.max(1, Math.min(33, 1 + Math.floor(p * 32))), frac = n / 33;
         $('Dn').textContent = n;
         $('Darc').setAttribute('stroke-dashoffset', 1445 * (1 - frac)); $('Dglow').setAttribute('stroke-dashoffset', 1445 * (1 - frac));
         $$('#Dbeads circle').forEach(function (c, i) { c.setAttribute('fill', i < n ? '#f1d59e' : 'rgba(233,201,139,.16)'); c.setAttribute('r', i === n - 1 ? 9 : 6); });
-        var since = lt < .5 ? 1 : (p * 32) % 1, rip = '';
+        var since = lt < D_START ? 1 : (p * 32) % 1, rip = '';
         for (var r = 0; r < 2; r++) { var u = clamp(r ? since - .35 : since, 0, 1); rip += '<circle cx="300" cy="300" r="' + L(232, 300, o3(u)) + '" fill="none" stroke="rgba(246,223,170,' + (.35 * (1 - u)) + ')" stroke-width="' + L(6, 1, u) + '"/>'; }
-        /* the round completes: one wider ring of light goes out */
-        $('Drip').innerHTML = n < 33 ? rip : '<circle cx="300" cy="300" r="' + L(232, 330, o5(seg(lt, 2.75, 3.3))) + '" fill="none" stroke="rgba(246,223,170,' + .6 * (1 - seg(lt, 2.75, 3.3)) + ')" stroke-width="6"/>';
+        /* the round completes cleanly inside the 3.0s beat */
+        var endAt = D_START + D_SPAN;
+        $('Drip').innerHTML = n < 33 ? rip : '<circle cx="300" cy="300" r="' + L(232, 330, o5(seg(lt, endAt, endAt + .55))) + '" fill="none" stroke="rgba(246,223,170,' + .6 * (1 - seg(lt, endAt, endAt + .55)) + ')" stroke-width="6"/>';
         $('Dring').style.transform = 'scale(' + L(.82, 1, o5(seg(lt, 0, .8))) + ') rotate(' + L(-30, 0, o5(seg(lt, 0, .8))) + 'deg)';
       },
       E: function (lt) {
@@ -188,22 +208,24 @@
         $('Ekg').setAttribute('opacity', .35 + .25 * Math.sin(lt * 4));
       },
       F: function (lt) {
-        $('Fdial').style.transform = 'rotate(' + L(-30, 0, o5(seg(lt, 0, 1.6))) + 'deg) scale(' + L(.8, 1, o5(seg(lt, 0, 1.6))) + ')';
+        var e = o5(seg(lt, 0, 1.4));
+        $('Fdial').style.transform = 'rotateX(' + L(26, 6, e) + 'deg) rotateY(' + L(-14, 10, io(seg(lt, 0, 3.3))) + 'deg) rotate(' + L(-24, 0, e) + 'deg) scale(' + L(.82, 1.02, e) + ')';
+        if ($('Forb')) $('Forb').setAttribute('transform', 'rotate(' + (lt * 16) + ' 400 400)');
         var idx = -1;
         HITS.forEach(function (hit, i) {
-          var at = .6 + i * .45, k = o5(seg(lt, at, at + .45));
+          var at = .5 + i * .42, k = o5(seg(lt, at, at + .42));
           $$('#Fdial [data-k="' + hit[0] + '"]').forEach(function (n) {
-            n.setAttribute('opacity', n.classList.contains('wing') ? k * (.55 + .45 * Math.sin(Math.max(0, lt - at) * 5)) * (1 - seg(lt, at, at + 1.6)) : k);
+            n.setAttribute('opacity', n.classList.contains('wing') ? k * (.55 + .45 * Math.sin(Math.max(0, lt - at) * 5)) * (1 - seg(lt, at, at + 1.5)) : k);
           });
           $$('#Fdial [data-k="a' + hit[0] + '"]').forEach(function (n) { n.setAttribute('opacity', k); });
           if (lt >= at) idx = i;
         });
         var cur = HITS[Math.max(0, idx)], next = idx + 1 < HITS.length ? HITS[idx + 1][1] : 23.6;
-        var hh = idx < 0 ? L(0, HITS[0][1], seg(lt, .2, .6)) : L(HITS[idx][1], next, io(seg(lt, .6 + idx * .45, .6 + (idx + 1) * .45)) * (idx + 1 < HITS.length ? 1 : seg(lt, .6 + idx * .45, 3.4)));
+        var hh = idx < 0 ? L(0, HITS[0][1], seg(lt, .15, .5)) : L(HITS[idx][1], next, io(seg(lt, .5 + idx * .42, .5 + (idx + 1) * .42)) * (idx + 1 < HITS.length ? 1 : seg(lt, .5 + idx * .42, 3.2)));
         $('Fhand').setAttribute('transform', 'rotate(' + hh / 24 * 360 + ' 400 400)');
-        $('Fmid').style.opacity = o3(seg(lt, .6, 1));
+        $('Fmid').style.opacity = o3(seg(lt, .5, .9));
         $('Ft').textContent = idx < 0 ? '' : cur[2]; $('Fh').textContent = idx < 0 ? '' : cur[3];
-        var lift = idx < 0 ? 0 : o5(seg(lt, .6 + idx * .45, .9 + idx * .45));
+        var lift = idx < 0 ? 0 : o5(seg(lt, .5 + idx * .42, .8 + idx * .42));
         $('Ft').style.transform = 'translateY(' + (1 - lift) * 16 + 'px)'; $('Ft').style.opacity = lift;
       },
       G: function (lt) {
@@ -265,30 +287,51 @@
         $('Mgl').style.backgroundPosition = (100 - seg(lt, .3, 2.3) * 100) + '% 0';
       },
       N: function (lt) {
-        [['W1', 0, -8], ['W2', .12, 10], ['W3', .22, -6]].forEach(function (w) {
-          var e = back(seg(lt, w[1], w[1] + .8)), n = $(w[0]);
+        var di = back(seg(lt, .05, .7));
+        $('Ndi').style.opacity = seg(lt, .05, .25);
+        $('Ndi').style.transform = 'translateY(' + L(-80, 0, di) + 'px) translateZ(80px) scale(' + L(.82, 1, di) + ')';
+        var ds = 11 * 60 + 42 - Math.floor(lt);
+        $('Ndicd').textContent = Math.floor(ds / 60) + ':' + ('0' + ds % 60).slice(-2);
+        [['W1', .1, -8], ['W2', .2, 10], ['Nwear', .32, -12], ['Naw', .44, 12], ['Nwq', .54, -8]].forEach(function (w) {
+          var e = back(seg(lt, w[1], w[1] + .72)), n = $(w[0]);
           n.style.opacity = seg(lt, w[1], w[1] + .2);
-          n.style.transform = 'translateY(' + L(260, 0, e) + 'px) translateZ(' + L(-300, 0, e) + 'px) rotateX(' + L(30, 0, e) + 'deg) rotateY(' + (w[2] * (1 - e) + Math.sin(lt * 1.2 + w[1] * 9) * 2) + 'deg)';
+          n.style.transform = 'translateY(' + L(240, 0, e) + 'px) translateZ(' + L(-260, 0, e) + 'px) rotateX(' + L(28, 0, e) + 'deg) rotateY(' + (w[2] * (1 - e) + Math.sin(lt * 1.4 + w[1] * 9) * 4) + 'deg)';
         });
-        /* the counts rise as fingers would: one widget completes its round, the other is on its way */
-        [['W2', 33, .55, 1.9], ['W3', 21, .75, 2.0]].forEach(function (c) {
-          var n = Math.round(c[1] * io(seg(lt, c[2], c[3])));
-          $(c[0] + 'n').textContent = n;
-          $(c[0] + 'r').style.strokeDashoffset = 527.8 * (1 - n / 33);
-          $(c[0] + 'b').className = 'wt-b' + (n >= 33 ? ' on' : '');
-        });
+        var n2 = Math.round(33 * io(seg(lt, .5, 1.75)));
+        $('W2n').textContent = n2;
+        $('W2r').style.strokeDashoffset = 527.8 * (1 - n2 / 33);
+        $('W2b').className = 'wt-b' + (n2 >= 33 ? ' on' : '');
         var cd = 47 * 60 + 31 - Math.floor(lt);
         $('Wcd').textContent = 'in ' + Math.floor(cd / 60) + ':' + ('0' + cd % 60).slice(-2);
-        $('Wbar').style.width = L(38, 74, io(seg(lt, .4, 2))) + '%';
+        $('Wbar').style.width = L(38, 74, io(seg(lt, .35, 1.9))) + '%';
       },
       O: function (lt) {
-        var e = o5(seg(lt, 0, 1));
-        $('Olap').style.transform = 'translateY(' + L(500, 0, e) + 'px) rotateX(' + L(30, 6, e) + 'deg) scale(' + L(.8, .86, seg(lt, 0, 3)) + ')';
-        var pe = back(seg(lt, .9, 1.4));
-        $('Opill').style.transform = 'translate(-50%,' + L(-90, 0, pe) + 'px) scale(' + L(.7, 1.15, pe) + ')';
-        $('Opill').style.opacity = seg(lt, .9, 1.1);
-        var s2 = Math.max(0, 8140 - Math.floor(lt - .9));
+        var e = o5(seg(lt, 0, .95));
+        $('Olap').style.transform = 'translateY(' + L(460, 0, e) + 'px) rotateX(' + L(32, 7, e) + 'deg) rotateY(' + L(-10, 8, io(seg(lt, 0, 2.7))) + 'deg) scale(' + L(.8, .88, seg(lt, 0, 2.7)) + ')';
+        $('Oimg2').style.opacity = io(seg(lt, .85, 1.25));
+        $('Oimg3').style.opacity = io(seg(lt, 1.75, 2.15));
+        var pe = back(seg(lt, .65, 1.15));
+        $('Opill').style.transform = 'translate(-50%,' + L(-90, 0, pe) + 'px) scale(' + L(.72, 1.12, pe) + ')';
+        $('Opill').style.opacity = seg(lt, .65, .85);
+        var s2 = Math.max(0, 8140 - Math.floor(lt));
         $('Ocd').textContent = Math.floor(s2 / 3600) + ':' + ('0' + Math.floor(s2 % 3600 / 60)).slice(-2) + ':' + ('0' + s2 % 60).slice(-2);
+      },
+      W: function (lt, len) {
+        /* 3D diagonal full-app wall gliding smoothly downward across all 3 shapes */
+        var p = seg(lt, 0, len + .4), baseScale = SHAPE === 'land' ? 1.24 : 1.14, zoom = L(baseScale, baseScale - .14, o3(p));
+        var rx = L(26, 18, io(p)), rz = L(-16, -12, io(p)), ry = L(-6, 5, io(p));
+        $('Wgrid').style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) scale(' + zoom + ')';
+        $$('#Wgrid .wall-col').forEach(function (col, ci) {
+          /* every column glides diagonally downward at subtly staggered speeds */
+          var base = ci % 2 === 0 ? -740 : -520;
+          var travel = (ci % 2 === 0 ? 920 : 760) + ci * 35;
+          col.style.transform = 'translateY(' + (base + p * travel) + 'px)';
+        });
+        /* two crisp phrases with a clean opacity crossfade at the midpoint */
+        var mid = len * .5, half = lt >= mid;
+        var op = Math.abs(lt - mid) < .24 ? Math.abs(lt - mid) / .24 : 1;
+        $('Wtag').textContent = half ? 'Wear OS · Apple Watch · Windows Sync' : 'Ṣalāh · Adhkār · 24-Hour Celestial Dial';
+        $('Wtag').style.opacity = op;
       },
       P: function (lt) {
         $('Pout').style.strokeDashoffset = 176 * (1 - io(seg(lt, .05, .9)));

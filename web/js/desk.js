@@ -271,19 +271,43 @@
     profile: 'You',
     journal: 'Duʿāʾ'
   };
+  var lastDeskKey = '',
+    laying = false;
   function after() {
-    placeRail();
-    if (!roomy()) return;
-    var r = A.route(),
-      h1 = $('.view h1'),
-      sub = TITLES[r.name] ? T(TITLES[r.name]) : h1 ? h1.textContent.trim() : '';
-    document.title = ['Adhkār', sub].filter(Boolean).join(' · ');
+    if (laying) return;
+    laying = true;
     try {
-      B.titleBar(document.documentElement.dataset.theme || 'dark');
-    } catch (e) {}
-    wide();
-    placeDayBand();
-    sessionPane();
+      screens.disconnect();
+      placeRail();
+      var r = A.route(),
+        rk = r.raw || '',
+        changed = rk !== lastDeskKey;
+      lastDeskKey = rk;
+      if (!roomy()) {
+        /* If a cached wide view is shown after narrowing a foldable/tablet, unwrap desktop columns cleanly */
+        var nv = $('#app > .view');
+        if (nv && nv.classList.contains('dk-two')) lay(nv, '');
+        return;
+      }
+      var h1 = $('.view h1'),
+        sub = TITLES[r.name] ? T(TITLES[r.name]) : h1 ? h1.textContent.trim() : '';
+      document.title = ['Adhkār', sub].filter(Boolean).join(' · ');
+      try {
+        B.titleBar(document.documentElement.dataset.theme || 'dark');
+      } catch (e) {}
+      wide();
+      placeDayBand();
+      sessionPane();
+      if (changed) {
+        window.scrollTo(0, 0);
+        if (document.documentElement) document.documentElement.scrollTop = 0;
+        if (document.body) document.body.scrollTop = 0;
+      }
+    } finally {
+      laying = false;
+      var appEl = $('#app');
+      if (appEl) screens.observe(appEl, { childList: true });
+    }
   }
   /* a wide window, filled: the tab pages lay their cards out in two balanced columns */
   var COLS = {
@@ -330,6 +354,9 @@
     return el;
   };
   var SPLIT = {
+    today: auto,
+    deeds: auto,
+    insights: auto,
     tracker: function (v) {
       return v.querySelector('.trk-day') && direct(v, v.querySelector('.trk-day')).previousElementSibling;
     },
@@ -542,15 +569,17 @@
         .join(',') +
       '"><div class="dk-ans-h"><span class="eyebrow">' +
       esc(L('The times of answer, today', 'أوقات الإجابة اليوم')) +
-      '</span><a class="faint small" href="#/answered">' +
-      esc(L('The evidence', 'الأدلة')) +
-      '</a></div><div class="dk-ans-row">' +
+      '</span><a class="chip on dk-ans-go" href="#/answered">' +
+      ic('clock', 14) +
+      '<span>' +
+      esc(L('24-hour dial', 'قرص ٢٤ ساعة')) +
+      '</span></a></div><div class="dk-ans-row">' +
       list
         .map(function (x) {
           return (
-            '<div class="dk-ans-t ' +
+            '<a class="dk-ans-t ' +
             x.st +
-            '">' +
+            '" href="#/answered">' +
             A.icon(x.ic, 'xs') +
             '<b>' +
             esc(x.t) +
@@ -564,7 +593,7 @@
               : x.st === 'next'
                 ? '<i>' + esc(L('Next', 'التالي')) + '</i>'
                 : '') +
-            '</div>'
+            '</a>'
           );
         })
         .join('') +
@@ -634,8 +663,9 @@
     }
     /* the library: the two sessions side by side at a calmer height, the collections in a grid */
     v.classList.toggle('dk-lib', name === 'adhkar');
+    v.classList.toggle('dk-trk', name === 'tracker');
     if (name === 'tracker') {
-      /* the phrases go across the whole page under the header, where they fit on a line or two */
+      /* the phrases go across the whole page under the header, where they fit cleanly; 7-day chart balances the right column */
       var chips = v.querySelector('.trk .trk-chips'),
         head = v.querySelector(':scope > header.top');
       if (chips && head) {
@@ -646,11 +676,34 @@
         head.insertAdjacentElement('afterend', chips);
       }
       var trk = v.querySelector('.trk'),
+        dayCard = v.querySelector('.trk-day'),
         wk = v.querySelector('.dk-week'),
         html = trk ? week() : '';
+      if (trk && !tab && !trk.querySelector('.dk-trk-kbd')) {
+        trk.insertAdjacentHTML(
+          'beforeend',
+          '<div class="dk-trk-kbd">' +
+            kbd('Space') +
+            '<span>' +
+            esc(L('Space to count · hold to pause', 'المسافة للعدّ · اضغط مطولًا للإيقاف')) +
+            '</span></div>'
+        );
+      }
       if (trk && (!wk || wk.dataset.sig !== /data-sig="([^"]*)"/.exec(html)[1])) {
         if (wk) wk.outerHTML = html;
+        else if (dayCard) dayCard.insertAdjacentHTML('afterend', html);
         else trk.insertAdjacentHTML('afterend', html);
+      }
+      var barEl = v.querySelector(':scope > .trk-chips');
+      if (barEl) {
+        var syncBar = function () {
+          v.style.setProperty('--trk-bar', Math.ceil(barEl.getBoundingClientRect().height) + 24 + 'px');
+        };
+        syncBar();
+        if (window.ResizeObserver && !barEl._dkRo) {
+          barEl._dkRo = new ResizeObserver(syncBar);
+          barEl._dkRo.observe(barEl);
+        }
       }
     }
     /* You: this week's remembrance under the Insights link, so the profile side carries real figures too */
@@ -673,15 +726,10 @@
         else top.insertAdjacentHTML('afterend', row);
       }
     }
-    lay(v, SPLIT[name] && COLS[name] ? name : '');
-    /* a second look once the page has settled (images, fonts, the entrance), when the heights are the real ones */
-    if (SPLIT[name] && COLS[name])
-      setTimeout(function () {
-        if ($('#app > .view') !== v) return;
-        /* columns rebuilt here must not rise in a second time */
-        v.classList.remove('in');
-        lay(v, name);
-      }, 450);
+    var splitName = SPLIT[name] && COLS[name] ? name : '';
+    lay(v, splitName);
+    /* Second synchronous pass measures real column widths before first paint so columns stay balanced with zero jump */
+    if (splitName && v.classList.contains('dk-two')) lay(v, splitName);
     deal(v.querySelector('.dk-grid'));
   }
   /* a window made wider or narrower: the columns are balanced again */

@@ -356,6 +356,7 @@ struct WatchTasbihView: View {
                 .trim(from: 0, to: frac)
                 .stroke(gold.opacity(dimmed ? 0.35 : 1.0), style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 .rotationEffect(.degrees(-90))
+                .animation(.spring(response: 0.3, dampingFraction: 0.82), value: frac)
                 .padding(4)
             VStack(spacing: 2) {
                 Button(action: { model.nextPhrase() }) {
@@ -396,8 +397,22 @@ struct WatchTasbihView: View {
 
 struct WatchQiblaView: View {
     @ObservedObject var model: WatchModel
+    @State private var displayRel: Double = 0
+    @State private var hasInitAngle = false
     private let gold = Color(red: 0.945, green: 0.835, blue: 0.620)
     private let jade = Color(red: 0.498, green: 0.878, blue: 0.733)
+
+    private func updateAngle(_ target: Double) {
+        if !hasInitAngle {
+            displayRel = target
+            hasInitAngle = true
+            return
+        }
+        let delta = ((target - displayRel + 540).truncatingRemainder(dividingBy: 360) + 360).truncatingRemainder(dividingBy: 360) - 180
+        withAnimation(.easeOut(duration: 0.18)) {
+            displayRel += delta
+        }
+    }
 
     var body: some View {
         let qb = PrayerCalc.qibla(lat: model.lat, lng: model.lng)
@@ -414,7 +429,7 @@ struct WatchQiblaView: View {
                     .font(.system(size: max(18, r * 0.28)))
                     .foregroundStyle(aligned ? jade : gold)
                     .offset(y: -r * 0.62)
-                    .rotationEffect(.degrees(rel))
+                    .rotationEffect(.degrees(hasInitAngle ? displayRel : rel))
                 VStack(spacing: 2) {
                     Text(aligned ? (model.ar ? "نحو القبلة" : "Facing Qibla") : (model.ar ? "القبلة" : "Qibla"))
                         .font(.caption2.bold())
@@ -430,7 +445,13 @@ struct WatchQiblaView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
-        .onAppear { model.startCompass() }
+        .onAppear {
+            model.startCompass()
+            updateAngle(rel)
+        }
+        .onChange(of: rel) { newVal in
+            updateAngle(newVal)
+        }
         .onDisappear { model.stopCompass() }
     }
 }

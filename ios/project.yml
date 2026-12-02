@@ -41,8 +41,8 @@ targets:
         INFOPLIST_FILE: Adhkar/Info.plist
         CODE_SIGN_ENTITLEMENTS: Adhkar/Adhkar.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "14.0"
-        CURRENT_PROJECT_VERSION: "44"
+        MARKETING_VERSION: "14.1"
+        CURRENT_PROJECT_VERSION: "45"
         DEAD_CODE_STRIPPING: YES
       configs:
         Debug:
@@ -67,8 +67,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.adhkar.app.widgets
         INFOPLIST_FILE: AdhkarWidgets/Info.plist
         CODE_SIGN_ENTITLEMENTS: AdhkarWidgets/AdhkarWidgets.entitlements
-        MARKETING_VERSION: "14.0"
-        CURRENT_PROJECT_VERSION: "44"
+        MARKETING_VERSION: "14.1"
+        CURRENT_PROJECT_VERSION: "45"
         SKIP_INSTALL: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
 
@@ -83,8 +83,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.adhkar.app.watchkitapp
         INFOPLIST_FILE: AdhkarWatch/Info.plist
-        MARKETING_VERSION: "14.0"
-        CURRENT_PROJECT_VERSION: "44"
+        MARKETING_VERSION: "14.1"
+        CURRENT_PROJECT_VERSION: "45"
         TARGETED_DEVICE_FAMILY: "4"
         SUPPORTS_MACCATALYST: NO
 

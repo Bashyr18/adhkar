@@ -6170,9 +6170,34 @@ html.rest .dl-w.open {
   stroke-width: 0.8;
   stroke-dasharray: 1 5.2;
 }
+.dl-stage {
+  position: relative;
+}
+.dl-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--dl-h, var(--gold2)) 13%, transparent), transparent 68%);
+  pointer-events: none;
+  transition: background 0.6s var(--out);
+}
 .dl-star {
   fill: var(--goldh);
   opacity: 0.55;
+  animation: dlstar 4.5s ease-in-out infinite alternate;
+}
+@keyframes dlstar {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 0.78;
+  }
+}
+html.rest .dl-star,
+html.calm .dl-star {
+  animation: none;
 }
 .dl-orbit {
   animation: dlorbit 240s linear infinite;
@@ -6184,22 +6209,34 @@ html.rest .dl-w.open {
 }
 .dl-glow {
   fill: none;
-  stroke: var(--goldh);
+  stroke: var(--dl-h, var(--goldh));
   stroke-width: 26;
   stroke-linecap: round;
-  opacity: 0.13;
+  opacity: 0.15;
   stroke-dasharray: 0 999;
 }
 .dl-halo {
   fill: none;
-  stroke: var(--gold2);
+  stroke: var(--dl-h, var(--gold2));
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: 0 999;
 }
 .dl-bead circle {
   fill: #fff4d2;
-  filter: drop-shadow(0 0 4px var(--goldh));
+  filter: drop-shadow(0 0 5px var(--dl-h, var(--goldh)));
+}
+/* Sticky frosted back bar on mobile & tablet sub-pages so navigation stays reachable on long screens */
+html:not(.has-rail) .view > .back {
+  position: sticky;
+  top: calc(var(--sat, 0px) + 8px);
+  z-index: 26;
+  width: fit-content;
+  background: color-mix(in srgb, var(--s1) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.55);
 }
 .dl-sec circle {
   fill: var(--t2);
@@ -6291,6 +6328,10 @@ html.rest .dl-w.open {
   background: color-mix(in srgb, var(--s2) 70%, transparent);
   border: 1px solid var(--line);
   transition: border-color 0.3s;
+}
+.dl-det[hidden],
+.dl-det:empty {
+  display: none;
 }
 .dl-held .dl-det {
   border-color: color-mix(in srgb, var(--gold2) 40%, var(--line));

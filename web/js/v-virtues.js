@@ -744,11 +744,25 @@
       CO = 2 * Math.PI * ORB,
       CR = 2 * Math.PI * DR;
     if (!hand || !cEl) return { live: function () {} };
-    /* turn to the nearest equal angle, so a glide never goes the long way round */
+    /* turn to the nearest equal angle (monotonically forward for seconds); snap silently on big jumps (e.g. tab wake-up) */
     function spin(el, name, deg) {
       if (!el) return;
       var last = ang[name];
-      if (last != null) deg += 360 * Math.round((last - deg) / 360);
+      if (last != null) {
+        if (name === 'sec') {
+          while (deg < last) deg += 360;
+          if (deg - last > 30) {
+            el.style.transition = 'none';
+            ang[name] = deg % 360;
+            el.style.transform = 'rotate(' + ang[name].toFixed(3) + 'deg)';
+            void el.offsetWidth;
+            el.style.transition = '';
+            return;
+          }
+        } else {
+          deg += 360 * Math.round((last - deg) / 360);
+        }
+      }
       if (last != null && Math.abs(last - deg) < 0.001) return;
       ang[name] = deg;
       el.style.transform = 'rotate(' + deg.toFixed(3) + 'deg)';
@@ -798,6 +812,8 @@
         });
         root.classList.toggle('dl-none', !w);
         if (w) {
+          var wh = A.answeredInfo(w.id).h;
+          root.style.setProperty('--dl-h', 'var(--' + wh + ', var(--gold2))');
           arcTo(halo, 'halo', w, CO);
           arcTo(glow, 'glow', w, CR);
           var h0 = hourOf(w.from),
@@ -806,10 +822,11 @@
           cEl.innerHTML = centreHTML(w, now, sel === nx);
           if (det) {
             det.hidden = false;
-            det.className = 'dl-det h-' + A.answeredInfo(w.id).h + (swap ? ' swap' : '');
+            det.className = 'dl-det h-' + wh + (swap ? ' swap' : '');
             det.innerHTML = detHTML(w, now, sel === nx);
           }
         } else {
+          root.style.removeProperty('--dl-h');
           cEl.innerHTML = centreHTML(null, now, false, A.answered(now).next);
           if (det) det.hidden = true;
         }

@@ -55,7 +55,6 @@
      "now" badges move on). The Tracker is always rebuilt: its counter has to stop and start cleanly. */
   var KEEP = { 'today/': 1, 'adhkar/': 1, 'salah/': 1, 'profile/': 1 },
     kept = {},
-    tabY = {},
     built = null,
     KEEP_MS = 60000;
   A.keptTabs = function () {
@@ -1082,9 +1081,8 @@
     var same = lastKey === key,
       y = window.scrollY;
     if (!opts.keep) A.wake();
-    /* remember where the tab being left was scrolled to, and keep its page */
+    /* keep the tab being left so switching back is instant */
     if (!same && lastKey && KEEP[lastKey]) {
-      tabY[lastKey] = y;
       var leaving = app.querySelector('.view');
       if (leaving && built && built.key === lastKey && cur && cur.key === lastKey)
         kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day };
@@ -1127,8 +1125,9 @@
     app.className = v.bare ? 'bare' : '';
     var quick = v.tab != null && v.tab >= 0 && main; /* a main tab appears at once, with only a short fade */
     if (reuse) {
-      /* the page built earlier goes back on screen as it was */
-      hit.node.className = 'view' + (S.prefs.motion ? ' tabin' : '');
+      /* Preserve desktop layout classes (dk-wide, dk-two, dk-trk, etc.) so cached tabs never flash/merge */
+      hit.node.classList.remove('in', 'tabin');
+      if (S.prefs.motion) hit.node.classList.add('tabin');
       app.innerHTML = '<div class="pattern" aria-hidden="true"></div>';
       app.appendChild(hit.node);
       built = { key: key, rev: hit.rev, at: hit.at, day: hit.day };
@@ -1163,13 +1162,17 @@
       else a.removeAttribute('aria-current');
     });
     $('.pill', nav).style.opacity = tab < 0 ? 0 : 1;
-    /* keep scroll only when re-painting the same view; a new route always starts at the top */
-    /* a main tab returns to where you left it; any other new page starts at the top */
-    var back = same ? y : KEEP[key] && tabY[key] ? tabY[key] : 0;
-    window.scrollTo(0, back);
+    /* keep scroll only when re-painting the same view; every new page starts cleanly at the top */
+    var back = same ? y : 0;
+    function resetScroll(pos) {
+      window.scrollTo(0, pos);
+      if (document.documentElement) document.documentElement.scrollTop = pos;
+      if (document.body) document.body.scrollTop = pos;
+    }
+    resetScroll(back);
     if (!same)
       requestAnimationFrame(function () {
-        if (lastKey === key) window.scrollTo(0, back);
+        if (lastKey === key) resetScroll(0);
       });
     lastKey = key;
     if (reuse) {
@@ -1533,7 +1536,6 @@
           A.tabSwitch = true;
           A.go(href);
         } else if (window.scrollY > 0) {
-          tabY[lastKey] = 0;
           window.scrollTo({ top: 0, behavior: S.prefs.motion ? 'smooth' : 'auto' });
         } /* the tab you are on: back to the top */
       },
