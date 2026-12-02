@@ -209,8 +209,10 @@ async function run(page) {
     g = GROUPS[name];
   const dir = path.join(ROOT, 'docs', 'guide', 'shots', g.dir || name);
   fs.mkdirSync(dir, { recursive: true });
-  const at = g.at ? new Date(g.at).getTime() : Date.now();
-  const clock = g.at
+  /* without a date of its own, a group is taken this morning after Fajr, while the morning adhkār are open
+     (taken on the real clock in the evening, the guide would show them closed) */
+  const at = g.at ? new Date(g.at).getTime() : new Date().setHours(6, 20, 0, 0);
+  const clock = true
     ? `(function(){var off=${at}-Date.now(),D=Date;function F(){return arguments.length?new(Function.prototype.bind.apply(D,[null].concat([].slice.call(arguments)))):new D(D.now()+off)}F.prototype=D.prototype;F.now=function(){return D.now()+off};F.UTC=D.UTC;F.parse=D.parse;Date=F;})();`
     : '';
   const seed = `localStorage.clear();localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(sample(at, g)))});`;
