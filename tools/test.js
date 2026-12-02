@@ -35,7 +35,7 @@ const mins = (s) => +s.slice(0, 2) * 60 + +s.slice(3);
 }
 /* the version is defined once */
 const [vName, vCode] = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').replace(/\r/g, '').trim().split('\n');
-ok(/^\d+\.\d+$/.test(vName) && /^\d+$/.test(vCode), 'VERSION holds a name and a code');
+ok(/^\d+\.\d+(\.\d+)?$/.test(vName) && /^\d+$/.test(vCode), 'VERSION holds a name and a code');
 ok(
   !/versionCode|versionName/.test(fs.readFileSync(path.join(ROOT, 'android/AndroidManifest.xml'), 'utf8')),
   'the manifest does not carry its own version'

@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkār (v14.2 · build 46)
+# Google Play Listing: Adhkār (v14.2.1 · build 47)
 
 ## App name (30 chars max)
 Adhkār: Prayer & Remembrance
@@ -6,12 +6,12 @@ Adhkār: Prayer & Remembrance
 ## Short description (80 chars max)
 Authentic adhkār, prayer times, qibla, duʿāʾ dial & guided prayer lessons.
 
-## What's new in v14.2 (500 chars max — Play Console release notes)
+## What's new in v14.2.1 (500 chars max — Play Console release notes)
 • Adhkār in their time: morning from Fajr to Dhuhr, evening from ʿAṣr; outside it they can be read, not counted, and never reminded late
 • Ḍuḥā and the night are logged only once their time has come
 • Hands-free downloads its recitations in one tap and never stalls
 • No more flicker when you return to the app
-• Answered-duʿāʾ dial: a clear "now" bead, and the hadith's own Arabic in Arabic
+• Answered-duʿāʾ dial: a steady panel that never jumps, a clear "now" bead, and the hadith in Arabic
 • Wider layouts and many small Arabic fixes
 
 ## Full description (4000 chars max)
@@ -77,12 +77,12 @@ PRIVATE BY DESIGN
 ### Short description (80 chars max)
 أذكار، مواقيت الصلاة، القبلة، أوقات الإجابة وتعليم الصلاة. مجاني وبلا إعلانات.
 
-### What's new in v14.2 (500 chars max)
+### What's new in v14.2.1 (500 chars max)
 • الأذكار في وقتها: الصباح من الفجر إلى الظهر، والمساء من العصر؛ وخارجه تُقرأ ولا تُعدّ ولا يأتي تذكير متأخر
 • لا تُسجَّل الضحى وقيام الليل إلا بعد دخول وقتهما
 • الاستماع بدون لمس ينزّل التلاوات بنقرة واحدة ولا يتوقف
 • لا وميض عند العودة إلى التطبيق
-• قرص أوقات الإجابة: علامة واضحة للآن، ونص الحديث بالعربية
+• قرص أوقات الإجابة: لوحة ثابتة لا تقفز، وعلامة واضحة للآن، ونص الحديث بالعربية
 • تحسينات في العرض العريض وفي الترجمة العربية
 
 ### Full description (Arabic)
@@ -147,8 +147,8 @@ PRIVATE BY DESIGN
 - **Display over other apps (optional, user-granted):** Brief floating dhikr nudge over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Submission Checklist (v14.2 · build 46)
-- Upload `dist/Adhkar.aab` (versionName `14.2`, versionCode `46`, Play package `com.b3labs.adhkar` / upload key in `keystore/`).
+## Submission Checklist (v14.2.1 · build 47)
+- Upload `dist/Adhkar.aab` (versionName `14.2.1`, versionCode `47`, Play package `com.b3labs.adhkar` / upload key in `keystore/`).
 - Phone screenshots (from `docs/guide/shots/dark/` and `docs/guide/shots/ramadan/`): Today, Morning Adhkār Reader, 24-Hour Answered Duʿāʾ Celestial Dial (`answered.webp`), Ṣalāh & Qibla (`salah.webp`, `qibla.webp`), Learn Prayer (`learn-fajr.webp`), Jumuʿah al-Kahf (`friday/kahf.webp`), Ramaḍān (`ramadan/today.webp`), Widgets (`extra/widgets.webp`).
 - Tablet / Foldable screenshots: `docs/guide/shots/desk/today.webp`, `desk/tracker.webp`, `desk/answered.webp`, `desk/salah.webp`.
 - Promo video URL (YouTube unlisted/public): upload `dist/Adhkar-film-50s-16x9.mp4` (or `-sfx.mp4` with licensed YouTube audio).
