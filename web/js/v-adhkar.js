@@ -470,7 +470,9 @@
           (prayer || '') +
           '">' +
           ic('vol', 's') +
-          'Hands-free</button>'
+          '<span>Hands-free</span><small>' +
+          A.T('listen and recite along') +
+          '</small></button>'
         : '');
     h +=
       '<div class="card pad0 h-' +
@@ -1184,11 +1186,19 @@
         '</div></div>';
     if (R.guided)
       h +=
-        '<div class="rd-guided-bar"><span><i class="gb-dot" aria-hidden="true"></i>' +
-        ic('vol', 'xs') +
-        'Hands-free · listen, then recite in the pause</span><button type="button" class="btn sec sm" data-a="rd-guided-stop">' +
+        '<div class="rd-guided-bar" data-state="idle" role="status" aria-live="polite"><span class="gb-l"><i class="gb-dot" aria-hidden="true"></i><span class="gb-t"><b>' +
+        A.T('Hands-free') +
+        '</b><small data-gb-st>' +
+        A.T('Listen, then recite in the pause') +
+        '</small></span></span><span class="gb-n">' +
+        A.fmtN(R.idx + 1) +
+        ' / ' +
+        A.fmtN(R.items.length) +
+        '</span><button type="button" class="btn sec sm" data-a="rd-guided-stop">' +
         ic('stop', 's') +
-        'Stop</button></div>';
+        'Stop</button><i class="gb-prog" aria-hidden="true" style="--p:' +
+        ((R.idx + 1) / R.items.length).toFixed(3) +
+        '"></i></div>';
     /* what this page holds beyond the Arabic, named above it and one tap away: listening, the transliteration, the
        translation, the sources */
     var below = [];
@@ -1244,14 +1254,43 @@
     body.scrollTop = 0;
     paintDock(it, n);
     if (R.guided && A.audio) {
+      clearInterval(R.gT);
       if (A.audio.ready(it)) {
         setTimeout(function () {
           if (R && R.guided && R.items[R.idx] === it) A.audio.playCurrent();
         }, 260);
-      } else if (A.audio.files(it).length) {
-        A.toast('Download this collection for offline hands-free playback', 'info');
-      }
+      } else guidedRead(it);
     }
+  }
+  /* hands-free over a page with no recording on this device (a dhikr without audio, or one not downloaded yet):
+     the session never stalls; it leaves the time it takes you to say it, counting down, then moves on */
+  function guidedRead(it) {
+    var wait = Math.max(
+        5000,
+        Math.min(60000, (A.pace && A.pace.rep ? A.pace.rep(it) : 6000) * Math.max(1, it.target || 1) * 1.1)
+      ),
+      end = Date.now() + wait;
+    function st(t) {
+      var b = R && R.el && R.el.querySelector('.rd-guided-bar');
+      if (!b) return;
+      b.dataset.state = 'read';
+      var e = b.querySelector('[data-gb-st]');
+      if (e) e.textContent = t;
+    }
+    st(A.T('Read it now') + ' · ' + A.fmtN(Math.ceil(wait / 1000)) + (A.ar() ? ' ث' : ' s'));
+    var id = (R.gT = setInterval(function () {
+      if (!R || !R.guided || R.items[R.idx] !== it) return clearInterval(id);
+      var left = end - Date.now();
+      if (left > 0) return st(A.T('Read it now') + ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s'));
+      clearInterval(R.gT);
+      if (R.idx < R.items.length - 1) {
+        A.N.haptic('tick');
+        A.go(hashFor(R.idx + 1), true);
+      } else {
+        A.acts['rd-guided-stop']();
+        A.toast('Guided listening finished', 'check');
+      }
+    }, 250));
   }
   /* memorise: words fade in three steps; tap a hidden word to peek; active-recall rating schedules spaced review */
   function memoText(it, lv) {
@@ -1416,11 +1455,36 @@
     var cid = el.dataset.c,
       idx = +el.dataset.i || 0,
       pr = el.dataset.p || '';
-    A._readerIntent = { guided: true };
-    A.go('#/r/' + cid + '/' + idx + (pr ? '/' + pr : ''));
+    function begin() {
+      A._readerIntent = { guided: true };
+      A.go('#/r/' + cid + '/' + idx + (pr ? '/' + pr : ''));
+    }
+    /* hands-free recites from recordings on this device: fetch the missing ones first (one tap), then begin */
+    var miss = A.audio && A.audio.missingFor ? A.audio.missingFor(cid) : [];
+    if (!miss.length) return begin();
+    A.confirm(
+      'Hands-free needs the recitations',
+      A.plural(miss.length, 'recording') +
+        ' · ' +
+        A.audio.mb(A.audio.bytes(miss)) +
+        ' · ' +
+        A.T('downloaded once, then offline'),
+      'Download and begin',
+      function () {
+        el.disabled = true;
+        el.classList.add('busy');
+        A.toast('Downloading the recitations…', 'download');
+        A.audio.download(miss, 'collection-' + cid, function (ok) {
+          el.disabled = false;
+          el.classList.remove('busy');
+          if (A.route().name === 'c') begin();
+        });
+      }
+    );
   };
   A.acts['rd-guided-stop'] = function () {
     if (!R) return;
+    clearInterval(R.gT);
     R.guided = false;
     hfArm();
     A.N.keepAwake(!!S.prefs.wake);

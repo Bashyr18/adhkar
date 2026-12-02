@@ -636,7 +636,7 @@
       DC +
       '" cy="' +
       (DC - DR) +
-      '" r="7" class="tip"/></g></g>';
+      '" r="7" class="dl-tip"/></g></g>';
     var w0 = rest >= 0 ? ws[rest] : null,
       rows = ws
         .map(function (w, i) {

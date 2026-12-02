@@ -127,6 +127,7 @@
       return names.has(f.n);
     });
   }
+  AU.missingFor = collectionMissing;
   AU.collectionButton = function (cid) {
     var list = collectionMissing(cid);
     if (!list.length) return '';
@@ -266,6 +267,20 @@
               : A.T('Reciting')
             : A.T('Listen to the recitation');
     b.classList.toggle('turn', state === 'turn');
+    if (G.on) guidedStatus(state);
+  }
+  function guidedStatus(state, left) {
+    var g = document.querySelector('.reader .rd-guided-bar');
+    if (!g) return;
+    g.dataset.state = state;
+    var e = g.querySelector('[data-gb-st]');
+    if (e)
+      e.textContent =
+        state === 'turn'
+          ? A.T('Your turn · recite it') + (left ? ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s') : '')
+          : state === 'play'
+            ? A.T('Listening')
+            : A.T('Listen, then recite in the pause');
   }
   function hold(on) {
     A.N.call('audioHold', !!on);
@@ -388,6 +403,7 @@
           return;
         }
         setBar('turn', f);
+        guidedStatus('turn', left);
         var tb = activeBar(),
           tt = tb && tb.querySelector('[data-au-time]');
         if (tt) tt.textContent = A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s');
