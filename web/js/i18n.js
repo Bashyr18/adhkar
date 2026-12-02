@@ -259,6 +259,23 @@
     Planned: 'مخطط',
     'Tomorrow you plan to fast': 'غدًا تنوي الصيام',
     'Tomorrow is Monday': 'غدًا الاثنين',
+    'The morning adhkār have closed for today.': 'انتهى وقت أذكار الصباح لهذا اليوم.',
+    'The evening adhkār have closed for today.': 'انتهى وقت أذكار المساء لهذا اليوم.',
+    'They open again tomorrow at': 'وتعود غدًا عند',
+    'The morning adhkār open at': 'يبدأ وقت أذكار الصباح عند',
+    'The evening adhkār open at': 'يبدأ وقت أذكار المساء عند',
+    'Reading only': 'للقراءة فقط',
+    Opens: 'يبدأ',
+    'Opens tomorrow': 'يبدأ غدًا',
+    'Tonight opens to log after ʿIshāʾ': 'يُفتح تسجيل الليلة بعد العشاء',
+    'Ḍuḥā opens at': 'يبدأ وقت الضحى عند',
+    'Read the words': 'اقرأ الأذكار',
+    'Fajr ends': 'ينتهي الفجر',
+    'Below the horizon': 'تحت الأفق',
+    'The remembrance after the obligatory prayer': 'الأذكار بعد الصلاة المكتوبة',
+    'Close the day with remembrance': 'اختم يومك بالذكر',
+    'fasts, tarāwīḥ, khatm': 'الصيام، التراويح، الختمة',
+    'For prayer times & qibla': 'لمواقيت الصلاة والقبلة',
     'Tomorrow is Thursday': 'غدًا الخميس',
     'Deeds are presented on Mondays and Thursdays, a Sunnah day to fast.':
       'تُعرض الأعمال يومي الاثنين والخميس، ويُسنّ صيامه.',
@@ -910,8 +927,8 @@
     'From the Sunnah': 'من السنة',
     'At any moment': 'في أي وقت',
     'After Fajr': 'بعد الفجر',
-    'After Fajr until sunrise': 'من الفجر إلى الشروق',
-    'After ʿAṣr until Maghrib': 'من العصر إلى المغرب',
+    'Fajr until Dhuhr · best before sunrise': 'من الفجر إلى الظهر · والأفضل قبل الشروق',
+    'From ʿAṣr · best before Maghrib': 'من العصر · والأفضل قبل المغرب',
     'Fajr & Maghrib · Fajr & Maghrib only': 'الفجر والمغرب فقط',
     'The final hour of Friday': 'آخر ساعة من الجمعة',
     'The Day of Rising': 'يوم القيامة',
@@ -1553,6 +1570,18 @@
       }
     ],
     [
+      /^The best time is now, before sunrise at (.+)$/,
+      function (m) {
+        return 'أفضل وقتها الآن، قبل الشروق ' + m[1];
+      }
+    ],
+    [
+      /^Before sunset, (.+) left$/,
+      function (m) {
+        return 'قبل الغروب، بقي ' + T(m[1]);
+      }
+    ],
+    [
       /^(\d+) min left$/,
       function (m) {
         return 'بقي ' + m[1] + ' د';
@@ -2066,6 +2095,12 @@
       /^Next review · (.+)$/,
       function (m) {
         return 'المراجعة القادمة · ' + T(m[1]);
+      }
+    ],
+    [
+      /^Tomorrow is a White Day \((\d+) (.+)\)$/,
+      function (m) {
+        return 'غدًا من الأيام البيض (' + m[1] + ' ' + T(m[2]) + ')';
       }
     ],
     [

@@ -1188,7 +1188,19 @@
       r = S.nights[nk];
     if (r && !r.dhikr && !r.pray && !r.witr) delete S.nights[nk];
   }
+  /* as with the five prayers, the night is logged only once it has come: after ʿIshāʾ (taking one back is always fine) */
+  function nightNotYet() {
+    if (!S.loc) return false;
+    var n = A.now(),
+      t = A.pday(n.nightKey);
+    if (n.now >= t.isha) return false;
+    A.N.haptic('tick');
+    A.toast(A.T('Tonight opens to log after ʿIshāʾ') + ', ' + A.fmtTxt(t.isha), 'clock');
+    return true;
+  }
   A.acts['night-flag'] = function (el) {
+    var cur = S.nights[A.now().nightKey];
+    if (!(cur && cur[el.dataset.k]) && nightNotYet()) return;
     var r = nightRec(),
       k = el.dataset.k;
     r[k] = !r[k];
@@ -1199,6 +1211,8 @@
     A.rerender();
   };
   A.acts['night-rak'] = function (el) {
+    var cur = S.nights[A.now().nightKey];
+    if (!(cur && cur.rak === +el.dataset.v) && nightNotYet()) return;
     var r = nightRec(),
       v = +el.dataset.v;
     if (r.rak === v) {
@@ -1322,6 +1336,15 @@
   A.acts['duha-rak'] = function (el) {
     var k = A.today(),
       v = +el.dataset.v;
+    /* Ḍuḥā is logged once its time has opened, as a prayer is (taking one back is always fine) */
+    if (S.loc && S.duha[k] !== v) {
+      var td = A.pday(k);
+      if (Date.now() < td.duhaStart) {
+        A.N.haptic('tick');
+        A.toast(A.T('Ḍuḥā opens at') + ' ' + A.fmtTxt(td.duhaStart), 'clock');
+        return;
+      }
+    }
     if (S.duha[k] === v) delete S.duha[k];
     else S.duha[k] = v;
     A.save();

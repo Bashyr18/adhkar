@@ -42,7 +42,11 @@
       if (now >= t[p] && now < end)
         return {
           t: 'Between adhān and iqāmah',
-          d: 'The duʿāʾ between the adhān and the iqāmah is not rejected. (Abū Dāwūd 521, at-Tirmidhī 212)',
+          /* in Arabic, the narration's own words from the verified collection */
+          d:
+            A.ar() && window.HADITH && window.HADITH['abudawud:521']
+              ? window.HADITH['abudawud:521'].ar + ' (أبو داود ٥٢١، الترمذي ٢١٢)'
+              : 'The duʿāʾ between the adhān and the iqāmah is not rejected. (Abū Dāwūd 521, at-Tirmidhī 212)',
           p: p
         };
     }

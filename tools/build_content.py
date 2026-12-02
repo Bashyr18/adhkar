@@ -370,8 +370,8 @@ def session(mode):
     return out
 
 COLLECTIONS = [
-    {'id': 'morning', 'title': 'Morning', 'ar': 'أذكار الصباح', 'sub': 'After Fajr until sunrise', 'hue': 'dawn', 'icon': 'sunrise', 'track': True, 'items': session('morning')},
-    {'id': 'evening', 'title': 'Evening', 'ar': 'أذكار المساء', 'sub': 'After ʿAṣr until Maghrib', 'hue': 'dusk', 'icon': 'sunset', 'track': True, 'items': session('evening')},
+    {'id': 'morning', 'title': 'Morning', 'ar': 'أذكار الصباح', 'sub': 'Fajr until Dhuhr · best before sunrise', 'hue': 'dawn', 'icon': 'sunrise', 'track': True, 'items': session('morning')},
+    {'id': 'evening', 'title': 'Evening', 'ar': 'أذكار المساء', 'sub': 'From ʿAṣr · best before Maghrib', 'hue': 'dusk', 'icon': 'sunset', 'track': True, 'items': session('evening')},
     {'id': 'salah', 'title': 'After Ṣalāh', 'ar': 'أذكار بعد الصلاة', 'sub': 'Following each obligatory prayer', 'hue': 'jade', 'icon': 'mosque', 'track': True, 'perPrayer': True,
      'items': [S('s-istighfar'), S('s-salam'), S('s-lamani'), S('s-zubayr'), S('t-subhan'), S('t-hamd'), S('t-akbar'), S('t-hundred'),
                S('ikhlas', n=1), S('falaq', n=1), S('nas', n=1), S('kursi'), S('s-tahlil10', only=['fajr', 'maghrib']), S('s-ilman', only=['fajr'])]},

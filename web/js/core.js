@@ -2058,27 +2058,56 @@
       evening: S.notif.evening.from === 'maghrib' ? t.maghrib : t.asr
     };
   };
+  /* the morning and evening adhkār belong to their times, as a prayer does: from their start (Fajr or sunrise; ʿAṣr or
+     Maghrib) until the morning ends at Dhuhr and the evening ninety minutes after ʿIshāʾ. Outside them they can be
+     read but not counted, and nothing calls you to them until they open again. One rule, used everywhere. */
+  var GATED = { morning: 1, evening: 1 };
+  A.adhkarGate = function (cid, at) {
+    if (!GATED[cid] || !S.loc) return { open: true };
+    var now = at || Date.now(),
+      k = at ? A.keyAt(at) : A.today(),
+      span = function (day) {
+        var t = A.pday(day),
+          st = A.sessionStarts(t);
+        return cid === 'morning'
+          ? { from: st.morning, to: t.dhuhr, name: S.notif.morning.from === 'sunrise' ? 'Sunrise' : 'Fajr' }
+          : {
+              from: st.evening,
+              to: t.isha + 90 * 60000,
+              name: S.notif.evening.from === 'maghrib' ? 'Maghrib' : 'ʿAṣr'
+            };
+      },
+      w = span(k);
+    if (!isFinite(w.from) || !isFinite(w.to)) return { open: true };
+    if (now >= w.from && now < w.to) return { open: true, until: w.to };
+    if (now < w.from) return { open: false, at: w.from, name: w.name, tomorrow: false, closed: false };
+    var w2 = span(A.shift(k, 1));
+    return { open: false, at: w2.from, name: w2.name, tomorrow: true, closed: true };
+  };
+  A.gateText = function (cid, g) {
+    g = g || A.adhkarGate(cid);
+    if (g.open) return '';
+    var what = cid === 'morning' ? 'The morning adhkār' : 'The evening adhkār';
+    return (
+      (g.closed ? A.T(what + ' have closed for today.') + ' ' : '') +
+      A.T(g.tomorrow ? 'They open again tomorrow at' : what + ' open at') +
+      ' ' +
+      A.T(g.name) +
+      (A.ar() ? '، ' : ', ') +
+      A.fmtTxt(g.at) +
+      '.'
+    );
+  };
+  A.gateShort = function (g) {
+    return (g.tomorrow ? A.T('Tomorrow') + ' ' : '') + A.fmtTxt(g.at);
+  };
   A.timeNote = function (cid, prayer) {
     if (!S.loc) return '';
     var k = A.today(),
-      t = A.pday(k),
-      now = Date.now(),
-      ses = A.sessionNow(),
-      starts = A.sessionStarts(t);
+      t = A.pday(k);
     if (cid === 'salah' && prayer && !A.canLog(k, prayer))
       return P.NAMES[prayer] + ' begins at ' + A.fmtTxt(t[prayer]) + '. These are said after the prayer.';
-    if (cid === 'morning' && S.notif.morning.from === 'sunrise' && now < starts.morning)
-      return A.T('Your morning session starts at sunrise.') + ' ' + A.fmtTxt(starts.morning);
-    if (cid === 'evening' && S.notif.evening.from === 'maghrib' && now >= t.fajr && now < starts.evening)
-      return A.T('Your evening session starts at Maghrib.') + ' ' + A.fmtTxt(starts.evening);
-    if (cid === 'morning' && ses !== 'morning')
-      return now < t.fajr
-        ? 'The morning adhkār begin at Fajr, ' + A.fmtTxt(t.fajr) + '.'
-        : now < t.asr
-          ? 'The morning adhkār end before Dhuhr. The evening adhkār begin at ʿAṣr, ' + A.fmtTxt(t.asr) + '.'
-          : 'The morning adhkār are from Fajr until before Dhuhr. It is evening now.';
-    if (cid === 'evening' && ses !== 'evening' && now >= t.fajr && now < t.asr)
-      return 'The evening adhkār begin at ʿAṣr, ' + A.fmtTxt(t.asr) + '.';
+    if (cid === 'morning' || cid === 'evening') return A.gateText(cid);
     return '';
   };
   A.sessionNow = function () {

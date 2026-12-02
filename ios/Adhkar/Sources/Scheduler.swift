@@ -555,7 +555,8 @@ final class Scheduler {
             all.append(contentsOf: events(cfg: cfg, opts: opts, nowMs: nowMs, off: off))
         }
         let filtered = all
-            .filter { $0.at > nowMs + 5_000 }
+            // a reminder whose window has already closed when it would come (a morning one set after Dhuhr) is dropped
+            .filter { $0.at > nowMs + 5_000 && ($0.expires == 0 || $0.expires > $0.at) }
             .sorted { $0.at < $1.at }
         return Array(filtered.prefix(limit))
     }
