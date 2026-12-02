@@ -1,74 +1,152 @@
-# Google Play listing: Adhkār
+# Google Play Listing: Adhkār (v14.1 · build 45)
 
-## App name (30 max)
+## App name (30 chars max)
 Adhkār: Prayer & Remembrance
 
-## Short description (80 max)
-Morning and evening adhkār, prayer times, qibla and duʿāʾ. Private. No ads.
+## Short description (80 chars max)
+Authentic adhkār, prayer times, qibla, duʿāʾ dial & prayer guide. Free, no ads.
 
-## Full description
-Remembrance for every moment, from authentic sources.
+## What's new in v14.1 (500 chars max — Play Console release notes)
+• Live 24-hour Answered Duʿāʾ celestial dial, reachable directly from My duʿāʾs
+• Hands-free guided audio listening & active-recall spaced memorisation (Ḥifẓ)
+• Fixed masjid iqāmah schedules, Large & Calm mode & printable weekly family chart
+• Encrypted local Wi-Fi sync with Adhkār for Windows (no cloud, no account)
+• Smoother tablet/foldable layouts, sticky navigation & clean scroll-to-top
+• Refined Wear OS companion (Prayer Arc, Rotary Tasbīḥ & Wrist Qibla)
 
-ADHKĀR
-• Morning, evening, after ṣalāh, before sleep, waking, the night and the adhān
-• Arabic from Ḥiṣn al-Muslim and the Qurʾān in the Madani Muṣḥaf style
-• Transliteration, translation and the hadith reference for each dhikr
-• Listen and learn: optional recitations with a repeat-after-me mode
-• Memorise mode hides words step by step until you know it by heart
-• Verbatim translations: sunnah.com for adhkār and hadith, The Clear Quran for the Qurʾān
+## Full description (4000 chars max)
+Remembrance for every moment, from authentic sources. Free, private, offline, and made with care as ṣadaqah jāriyah.
 
-PRAYER
-• Accurate prayer times calculated on your phone, worldwide
-• Reminders with a "Prayed" button, iqāmah times and qaḍāʾ tracking
-• Silence your phone during ṣalāh, then it restores itself
-• Qibla compass, with a sun mode that needs no compass
-• Travel mode for shortening and combining
+ADHKĀR & RECITATION
+• Morning, evening, after ṣalāh, before sleep, waking, the night, the adhān, worry & distress, and everyday duʿāʾs
+• Verified Arabic from Ḥiṣn al-Muslim and the Qurʾān in the Madinah Muṣḥaf style
+• Transliteration, verbatim translations (sunnah.com and The Clear Quran), and graded hadith references
+• Hands-free guided listening: optional recitations with repeat-after-me pauses and lock-screen media controls
+• Active-recall Ḥifẓ memorisation: progressively hide words and review with spaced repetition
 
-DUʿĀʾ
-• A private journal of what you are asking for
-• Reminders at the authentic times duʿāʾ is answered
-• Record what Allah has given
+COUNT ON YOUR FINGERS
+• Built around the Sunnah of counting tasbīḥ on the fingers of your right hand
+• The pace circle guides your rhythm while you count, with optional tap-to-count mode and custom phrases
+
+ṢALĀH, IQĀMAH & QIBLA
+• Accurate prayer times calculated offline on your device worldwide, with 14 calculation methods
+• Fixed masjid iqāmah schedules or minute offsets, prayer reminders with the Masjid an-Nabawī takbīr, and automatic Do Not Disturb during ṣalāh
+• True-north Qibla compass with haptic alignment lock, plus a Sun mode when no compass is available
+• Travel mode for shortening and combining prayers, plus private make-up prayer (qaḍāʾ) tracking
+
+LEARN PRAYER, WUḌŪʾ & GHUSL
+• Step-by-step guided lessons for every prayer from Fajr to Witr, marking pillars, obligations, and sunan with evidence
+• Step-by-step illustrated Wuḍūʾ and Ghusl guides
+• Interactive quiz on prayer rulings and sujūd as-sahw that repeats missed questions until mastered
+
+TIMES OF ANSWERED DUʿĀʾ & JOURNAL
+• Live 24-hour celestial dial mapping every authentic time of answered duʿāʾ for your city (between adhān and iqāmah, last third of the night, final hour of Friday, and seasonal windows)
+• Private duʿāʾ journal with gentle reminders at the times of acceptance, directly linked to the 24-hour dial
+
+JUMUʿAH & SŪRAT AL-KAHF
+• Dedicated Friday companion with graded Sunnahs and the two hours of response
+• Sūrat al-Kahf page by page in Madinah Muṣḥaf script or verse-by-verse translation, with offline audio by Mishary al-ʿAfāsī
 
 FOR SISTERS
-• Break days pause prayer tracking and protect your streak
-• Ramaḍān make-up fasts are counted for you
+• Prayer-break mode pauses prayer tracking and prayer reminders while protecting your streak
+• Optional private cycle-length learning (always on your device, never decides for you)
+• Ramaḍān break days and missed fasts automatically tracked for make-up (qaḍāʾ)
 
-RAMAḌĀN
-• Suhūr and ifṭār countdowns, tarāwīḥ and khatm tracker, the last ten nights
+RAMAḌĀN COMPANION
+• Automatic Ramaḍān mode with suḥūr and ifṭār countdowns, daily fast log, tarāwīḥ tracker, 30-juzʾ Qurʾān khatm, and the last ten odd nights with the duʿāʾ of Laylat al-Qadr
 
-HOME SCREEN
-• Four widgets: next prayer, adhkār now, dhikr of the day, tracker
+ACCESSIBILITY, WIDGETS, PRINT & SYNC
+• Dark, Light, and Auto themes, five accents, full Arabic RTL mode, and Large & Calm accessibility mode
+• Home-screen widgets (Next Prayer, Adhkār Now, Dhikr of the Day, Tracker), Quick Settings tile, and optional floating dhikr reminder
+• Print or export A4 adhkār booklets, monthly prayer timetables, and a weekly family & children's chart
+• Encrypted local Wi-Fi sync with Adhkār for Windows (direct device-to-device on your local network)
+• Built for phones, tablets, foldables, and Wear OS smartwatches
 
-PRIVATE
-• No account, no ads, no tracking
-• Everything stays on your phone
+PRIVATE BY DESIGN
+• No ads, no account, no analytics, no tracking
+• Everything stays on your device
 
-## Category
-Lifestyle (or Books & Reference)
+---
 
-## Contact email
-bashyr18@gmail.com
+## Arabic Listing (العربية — ar)
 
-## Content rating
-Everyone. No user-generated content is shared; no ads; no purchases.
+### App name (30 chars max)
+أذكار: الصلاة والذكر
 
-## Data safety (answers for the form)
-- Does the app collect or share user data? No.
-  - Location is used on the device only, to calculate prayer times and the qibla. It is never sent anywhere.
-  - Counts, logs, journal entries and settings stay on the device.
-- Network use: only to download recitation audio files the user asks for, from hisnmuslim.com and everyayah.com. No user data is sent with these requests.
-- Is data encrypted in transit? Not applicable (no user data is transmitted). Audio downloads use HTTPS.
-- Can users request deletion? Yes: Settings › Backup & data › Erase all data, or uninstall.
+### Short description (80 chars max)
+أذكار، مواقيت الصلاة، القبلة، أوقات الإجابة وتعليم الصلاة. مجاني وبلا إعلانات.
+
+### What's new in v14.1 (500 chars max)
+• قرص ٢٤ ساعة تفاعلي لأوقات إجابة الدعاء، مع وصول مباشر من أدعيتي
+• الاستماع الموجّه بدون لمس، ومراجعة الحفظ المتباعد للأذكار
+• أوقات الإقامة الثابتة للمسجد، ووضع التكبير والهدوء، وجدول الأسرة الأسبوعي القابل للطباعة
+• مزامنة محلية مشفّرة عبر الواي فاي مع تطبيق ويندوز بدون سحابة أو حساب
+• تحسينات العرض للشاشات الواسعة والأجهزة القابلة للطي والأشرطة المثبتة
+• تحسينات تطبيق ساعة Wear OS (الصلاة والتسبيح والقبلة)
+
+### Full description (Arabic)
+ذكر الله في كل حين، من المصادر الصحيحة. تطبيق مجاني، خاص، يعمل دون إنترنت، صُمّم بنية الصدقة الجارية.
+
+الأذكار والتلاوة
+• أذكار الصباح والمساء، بعد الصلاة، النوم، الاستيقاظ، قيام الليل، الأذان، الكرب، وأدعية اليوم والليلة
+• نصوص موثّقة من حصن المسلم والقرآن الكريم برسم المصحف المدني، مع التخريج ودرجة الحديث
+• استماع موجّه مع تلاوات اختيارية تعمل دون إنترنت بعد التحميل، ووضع الحفظ بالتكرار المتباعد
+
+الصلاة والقبلة
+• مواقيت الصلاة الدقيقة لأي مدينة حول العالم دون إنترنت، مع أوقات الإقامة الثابتة أو بالدقائق
+• تنبيهات بتكبير المسجد النبوي، وإسكات الهاتف تلقائيًا أثناء الصلاة
+• بوصلة قبلة دقيقة مع وضع الشمس عند تعذّر البوصلة، ووضع السفر وقضاء الصلوات
+
+تعلّم الصلاة والوضوء والغسل
+• شرح عملي خطوة بخطوة لكل صلاة مع بيان الأركان والواجبات والسنن وأدلتها
+• دليل مصوّر خطوة بخطوة للوضوء والغسل، واختبار تفاعلي في أحكام الصلاة وسجود السهو
+
+أوقات الإجابة وأدعيتي
+• قرص ٢٤ ساعة تفاعلي يعرض أوقات إجابة الدعاء اليوم لمدينتك مباشرة
+• دفتر أدعية خاص مع تذكير لطيف عند أوقات الإجابة
+
+الجمعة ورمضان
+• سنن يوم الجمعة وساعة الإجابة وسورة الكهف برسم المصحف وتلاوة مشاري العفاسي
+• رفيق رمضان: عداد السحور والإفطار، سجل الصيام، التراويح، ختمة القرآن، والعشر الأواخر
+
+للأخوات
+• وضع الإجازة الشرعية يوقف تنبيهات الصلاة ويحفظ سلسلتك ويحسب أيام القضاء تلقائيًا بخصوصية تامة على جهازك
+
+الخصوصية والودجت والمزامنة
+• بلا إعلانات، بلا حساب، بلا تتبّع
+• ودجت للشاشة الرئيسية، طباعة PDF للكتيبات وجدول الأسرة، ومزامنة محلية مشفّرة عبر الواي فاي مع تطبيق ويندوز
+
+---
+
+## Play Console Metadata
+- **Category:** Lifestyle (or Books & Reference)
+- **Contact email:** bashyr18@gmail.com
+- **Privacy Policy URL:** https://bashyr18.github.io/adhkar/privacy.html
+- **Guide / Website URL:** https://bashyr18.github.io/adhkar/guide/
+- **Content rating:** Everyone. No user-generated content is shared; no ads; no in-app purchases.
+
+## Data Safety (Google Play Console form)
+- **Does the app collect or share user data?** No.
+  - Location is used strictly on-device to calculate prayer times and Qibla direction. It is never sent to our servers.
+  - Counts, prayer logs, duʿāʾ journal entries, break history, and preferences remain on the device.
+- **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted backup directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral pairing code (authenticated ECDH + AES-GCM). No internet server or cloud relay is involved.
+- **Network use:** Only when requested by the user:
+  - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
+  - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in 615-city list stays 100% offline).
+  - Play Store builds never make self-update network calls (Google Play manages updates).
+- **Is data encrypted in transit?** Not applicable (no user data is collected or transmitted to servers). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
+- **Can users request deletion?** Yes: Settings › Backup & data › Erase all data, or uninstall the app.
 
 ## Permissions to explain if asked
-- Location (foreground, optional): prayer times and qibla.
-- Notifications: prayer and adhkār reminders.
-- Schedule exact alarms (user-granted): reminders at the exact minute of each prayer.
-- Do Not Disturb access (optional, user-granted): silence the phone during ṣalāh.
-- Display over other apps (optional, user-granted): a short dhikr reminder that floats for a few seconds.
-- Internet: optional recitation downloads only.
+- **Location (foreground, optional):** On-device prayer time and Qibla calculation.
+- **Notifications:** User-selected prayer, iqāmah, adhkār, and answered-duʿāʾ reminders.
+- **Schedule exact alarms (user-granted):** Firing prayer reminders at the exact calculated minute.
+- **Do Not Disturb access (optional, user-granted):** Silencing the phone automatically during ṣalāh and restoring afterwards.
+- **Display over other apps (optional, user-granted):** Brief floating dhikr nudge over other apps.
+- **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Before submitting
-- Host store/privacy.html at a public URL and paste it into the Play Console.
-- Upload dist/Adhkar.aab. Enrol in Play App Signing; the key in keystore/ becomes your upload key. Keep it and keystore.properties private and backed up.
-- Screenshots: phone 1080×2400 (Today, a Morning reader page, Ṣalāh, a widget, onboarding).
+## Submission Checklist (v14.1 · build 45)
+- Upload `dist/Adhkar.aab` (versionName `14.1`, versionCode `45`, Play package `com.b3labs.adhkar` / upload key in `keystore/`).
+- Phone screenshots (from `docs/guide/shots/dark/` and `docs/guide/shots/ramadan/`): Today, Morning Adhkār Reader, 24-Hour Answered Duʿāʾ Celestial Dial (`answered.webp`), Ṣalāh & Qibla (`salah.webp`, `qibla.webp`), Learn Prayer (`learn-fajr.webp`), Jumuʿah al-Kahf (`friday/kahf.webp`), Ramaḍān (`ramadan/today.webp`), Widgets (`extra/widgets.webp`).
+- Tablet / Foldable screenshots: `docs/guide/shots/desk/today.webp`, `desk/tracker.webp`, `desk/answered.webp`, `desk/salah.webp`.
+- Promo video URL (YouTube unlisted/public): upload `dist/Adhkar-film-50s-16x9.mp4` (or `-sfx.mp4` with licensed YouTube audio).
