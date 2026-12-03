@@ -879,6 +879,16 @@ pub fn set_art(json: &str) {
     with(|st| st.art = Some(art));
 }
 pub fn ready() -> bool { with(|st| st.art.as_ref().map(|a| !a.phrases.is_empty()).unwrap_or(false)).unwrap_or(false) }
+/// Put away the one showing now (its counts kept), so another can take its place at once.
+pub fn dismiss() {
+    let Some(hwnd) = window() else { return };
+    let gone = with(|st| st.show.take()).flatten();
+    if let Some(s) = gone {
+        let n = s.pace.map(|p| p.done).unwrap_or(0) + if s.pace.is_none() && s.counted.is_some() { 1 } else { 0 };
+        if n > 0 { let id = s.id.clone(); ac::later(move || if let Some(a) = crate::app() { a.nudge_counted(&id, n); }); }
+    }
+    unsafe { let _ = KillTimer(Some(hwnd), FRAME); let _ = ShowWindow(hwnd, SW_HIDE); }
+}
 pub fn showing() -> bool { with(|st| st.show.is_some()).unwrap_or(false) }
 
 /* the colour of the light: the app's accent, emerald, pearl, or the hour's own */

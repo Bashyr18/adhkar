@@ -673,6 +673,21 @@
     Full: 'كاملة',
     'Calm: one slow pass of light': 'هادئة: مرور واحد بطيء للضوء',
     'Preview over your work': 'معاينة فوق عملك',
+    Colour: 'اللون',
+    'Restore its defaults': 'أعده كما كان',
+    'On-screen dhikr as it came': 'عاد الذكر على الشاشة كما كان',
+    'Reset settings': 'إعادة ضبط الإعدادات',
+    'Every setting as it came; your counts, logs and profile are kept':
+      'كل الإعدادات كما كانت؛ وتبقى أعدادك وسجلاتك وملفك',
+    'Reset all settings?': 'إعادة ضبط كل الإعدادات؟',
+    'Appearance, reminders, the on-screen dhikr and the prayer pill return to how they came. Your counts, logs, profile and location are kept.':
+      'يعود المظهر والتنبيهات والذكر على الشاشة وشريط الصلاة كما كانت. وتبقى أعدادك وسجلاتك وملفك وموقعك.',
+    Reset: 'إعادة الضبط',
+    'A short dhikr now and then': 'ذكر قصير بين حين وآخر',
+    'Click it to count one, or its ring to be paced through 33': 'انقره لتعدّ واحدة، أو حلقته ليُعدّ معك ثلاثًا وثلاثين',
+    'Also over your work': 'وفوق عملك أيضًا',
+    'While Adhkār is minimised or in the tray, from Fajr until an hour after ʿIshāʾ':
+      'حين يكون أذكار مصغّرًا أو في شريط المهام، من الفجر حتى ساعة بعد العشاء',
     Size: 'الحجم',
     'Auto fits it to your screen': 'التلقائي يلائمه لشاشتك',
     Regular: 'عادي',
