@@ -135,9 +135,6 @@
       t0 = ts;
     });
   };
-  A.hueVar = function (h) {
-    return 'var(--' + (h === 'gold' ? 'goldh' : h) + ')';
-  };
   /* switches take their spoken name from the row they sit in */
   A.nameSwitches = function (root) {
     Array.prototype.forEach.call(root.querySelectorAll('.sw:not([aria-label])'), function (b) {

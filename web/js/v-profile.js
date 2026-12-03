@@ -1082,14 +1082,6 @@
       }
     };
   };
-  A.acts['pick-theme'] = function () {
-    A.options('Theme', THEMES, S.prefs.theme, function (v) {
-      S.prefs.theme = v;
-      A.save();
-      A.applyTheme();
-      A.rerender();
-    });
-  };
   A.acts['pick-method'] = function () {
     A.options(
       'Calculation method',
@@ -1871,9 +1863,6 @@
       setTimeout(function () {
         if (window.Desk && Desk.nudgePreview) Desk.nudgePreview();
       }, 350);
-  };
-  A.acts['nudge-preview'] = function () {
-    if (window.Desk && Desk.nudgePreview) Desk.nudgePreview();
   };
   A.acts['nudge-tray'] = function () {
     S.prefs.nudge.tray = S.prefs.nudge.tray === false;

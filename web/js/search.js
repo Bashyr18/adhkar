@@ -370,9 +370,6 @@
     });
     return { q: q, list: list };
   };
-  A.searchReset = function () {
-    IDX = null;
-  };
 
   /* ---------- showing results ---------- */
   function words(q) {

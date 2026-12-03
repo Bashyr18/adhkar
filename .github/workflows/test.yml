@@ -77,6 +77,8 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: Adhkar-Windows
+          # the shipped builds live on the release page; these are only for checking a run
+          retention-days: 14
           path: |
             dist/Adhkar-Windows.exe
             dist/Adhkar-Setup.exe
@@ -108,5 +110,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: Adhkar-iOS
+          # the shipped builds live on the release page; these are only for checking a run
+          retention-days: 14
           path: |
             dist/Adhkar-iOS-unsigned.ipa

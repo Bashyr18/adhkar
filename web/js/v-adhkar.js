@@ -1421,18 +1421,6 @@
     el.classList.add('seen');
     A.N.haptic('tick');
   };
-  A.acts['memo-known'] = function () {
-    var it = R.items[R.idx];
-    if (S.memo[it.uid]) delete S.memo[it.uid];
-    else {
-      S.memo[it.uid] = A.today();
-      A.fx.done();
-      A.N.haptic('success');
-      A.toast('Mā shāʾ Allāh. Marked as known by heart.', 'check');
-    }
-    A.save();
-    paintPage(0);
-  };
   A.acts['memo-reveal'] = function (el) {
     if (!R) return;
     $$('.mw', R.el).forEach(function (x) {
