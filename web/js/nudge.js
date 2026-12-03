@@ -71,6 +71,12 @@
   }
   function show() {
     if (blocked()) return;
+    /* on Windows the program draws it, in its chosen light, over the app as over your work */
+    if (window.Desk && Desk.nativeNudge && Desk.nativeNudge()) {
+      lastShown = Date.now();
+      Desk.nudgePreview(true);
+      return;
+    }
     var p = phrase();
     if (!p) return;
     hide();

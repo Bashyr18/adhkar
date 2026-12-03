@@ -375,7 +375,7 @@
     if (st !== 'notification')
       rows.push(
         row(
-          'Its light',
+          'Colour',
           '',
           nudgeSeg(
             'light',
@@ -415,22 +415,23 @@
           )
         )
       );
-    rows.push(
-      '<button type="button" class="set" data-a="nudge-preview"><div class="grow"><div class="t">Preview over your work</div></div>' +
-        ic('right', 's') +
-        '</button>'
-    );
     return rows;
   }
   function nudgeSettings() {
     return group(
       'On-screen dhikr',
       [
-        row(
-          'A gentle reminder while the app is open',
-          'A short dhikr slides up; tap to count it',
-          A.sw(S.prefs.nudge.on, 'nudge-on')
-        )
+        window.ADHKAR_DESKTOP
+          ? row(
+              'A short dhikr now and then',
+              'Click it to count one, or its ring to be paced through 33',
+              A.sw(S.prefs.nudge.on, 'nudge-on')
+            )
+          : row(
+              'A gentle reminder while the app is open',
+              'A short dhikr slides up; tap to count it',
+              A.sw(S.prefs.nudge.on, 'nudge-on')
+            )
       ].concat(
         S.prefs.nudge.on
           ? [
@@ -452,19 +453,28 @@
                     })
                     .join('') +
                   '</div>'
-              ),
-              '<button type="button" class="set" data-a="nudge-test"><div class="grow"><div class="t">Show one now</div></div>' +
-                ic('right', 's') +
-                '</button>'
+              )
             ].concat(
               window.ADHKAR_DESKTOP
                 ? [
                     row(
-                      'Also when Adhkār is in the background',
-                      'Over your work while it is minimised or in the tray, from Fajr until an hour after ʿIshāʾ',
+                      'Also over your work',
+                      'While Adhkār is minimised or in the tray, from Fajr until an hour after ʿIshāʾ',
                       A.sw(S.prefs.nudge.tray !== false, 'nudge-tray')
                     )
-                  ].concat(S.prefs.nudge.tray !== false ? nudgeLook() : [])
+                  ].concat(nudgeLook())
+                : [],
+              [
+                '<button type="button" class="set" data-a="nudge-test"><div class="grow"><div class="t">Show one now</div></div>' +
+                  ic('right', 's') +
+                  '</button>'
+              ],
+              JSON.stringify(S.prefs.nudge) !== JSON.stringify(A.defaultNudge())
+                ? [
+                    '<button type="button" class="set" data-a="nudge-reset"><div class="grow"><div class="t">Restore its defaults</div></div>' +
+                      ic('reset', 's') +
+                      '</button>'
+                  ]
                 : [],
               A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS
                 ? [
@@ -955,6 +965,9 @@
           recoveryCopy()
             ? '<button type="button" class="set" data-a="recover-import"><div class="grow"><div class="t">Restore pre-import copy</div></div></button>'
             : '',
+          '<button type="button" class="set" data-a="reset-settings"><span class="badge h-sand">' +
+            ic('reset', 's') +
+            '</span><div class="grow"><div class="t">Reset settings</div><div class="s">Every setting as it came; your counts, logs and profile are kept</div></div></button>',
           '<button type="button" class="set" data-a="wipe"><span class="badge" style="--h:var(--bad)">' +
             ic('trash', 's') +
             '</span><div class="grow"><div class="t" style="color:var(--bad)">Erase all data</div><div class="s">Counts, logs, profile and settings</div></div></button>'
@@ -1298,6 +1311,18 @@
   };
   window.__native.onExported = function (ok) {
     A.toast(ok ? 'Backup saved' : 'Backup not saved', ok ? 'download' : null);
+  };
+  A.acts['reset-settings'] = function () {
+    A.confirm(
+      'Reset all settings?',
+      'Appearance, reminders, the on-screen dhikr and the prayer pill return to how they came. Your counts, logs, profile and location are kept.',
+      'Reset',
+      function () {
+        A.resetSettings();
+        /* start the app afresh, so every part (the theme, the reminders, the desktop pill and dhikr) takes them up */
+        location.reload();
+      }
+    );
   };
   A.acts.wipe = function () {
     A.confirm(
@@ -1859,7 +1884,16 @@
   A.acts['nudge-access'] = function () {
     A.N.call('openOverlay');
   };
+  A.acts['nudge-reset'] = function () {
+    S.prefs.nudge = A.defaultNudge();
+    A.save(true);
+    A.N.haptic('tick');
+    if (window.Desk && Desk.nudge) Desk.nudge();
+    A.rerender();
+    A.toast('On-screen dhikr as it came', 'check');
+  };
   A.acts['nudge-test'] = function () {
+    if (window.Desk && Desk.nativeNudge && Desk.nativeNudge()) return Desk.nudgePreview();
     A.go('#/');
     setTimeout(A.nudgeNow, 500);
   };

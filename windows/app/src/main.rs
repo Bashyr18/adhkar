@@ -240,6 +240,7 @@ impl App {
        every few minutes from Fajr until an hour after ʿIshāʾ; clicking it counts it in the Tracker */
     fn nudge_tick(&self, now: f64) {
         let n = self.nudge.borrow().clone();
+        /* "on" here is the dhikr over your work while Adhkār is away; while it is in front, the page asks for each one */
         if n["on"].as_bool() != Some(true) { self.nudge_at.set(0.0); return; }
         let every = n["every"].as_f64().unwrap_or(20.0).clamp(5.0, 180.0) * 60_000.0;
         let awake = n["wins"].as_array().map(|w| w.iter().any(|p| {
@@ -292,7 +293,10 @@ impl App {
     }
     pub fn nudge_pause(&self, ms: f64) { self.nudge_at.set(now_ms() + ms); }
     /* "Preview": one now, whatever the hour */
-    pub fn nudge_now(&self) { self.nudge_show(true); }
+    pub fn nudge_now(&self, replace: bool) {
+        if replace { nudge::dismiss(); }
+        self.nudge_show(true);
+    }
     /* settings from the page: a change of interval starts the count afresh */
     pub fn set_nudge(&self, v: Value) {
         if v["every"] != self.nudge.borrow()["every"] || v["on"] != self.nudge.borrow()["on"] { self.nudge_at.set(0.0); }

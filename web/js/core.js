@@ -634,6 +634,21 @@
     Object.assign(S, d);
     saveNow(true);
   };
+  /* settings as they came: appearance, reminders, the on-screen dhikr and the desktop pill. Your counts, logs,
+     profile, location and prayer calculation are kept; so is the language you chose */
+  A.resetSettings = function () {
+    A.rev++;
+    var d = defaults(),
+      lang = S.prefs && S.prefs.lang;
+    S.prefs = d.prefs;
+    S.prefs.lang = lang || null;
+    S.notif = d.notif;
+    S.offsets = d.offsets;
+    saveNow(true);
+  };
+  A.defaultNudge = function () {
+    return defaults().prefs.nudge;
+  };
   A.exportJSON = function () {
     return JSON.stringify({ app: 'adhkar', exported: new Date().toISOString(), state: S }, null, 1);
   };

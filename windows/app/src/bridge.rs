@@ -172,7 +172,8 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         /* the on-screen dhikr for when the window is out of sight: {on, every, wins: [[from, to]], phrases, hint, ar} */
         /* the words of the dhikr, drawn by the page for the window that shows them over your work (nudge.rs) */
         "deskNudgeArt" => { let j = s(0); ac::later(move || crate::nudge_art(&j)); None }
-        "deskNudgeNow" => { ac::later(|| if let Some(a) = app() { a.nudge_now() }); None }
+        /* one now: a preview ("replace") takes the place of one already showing; the page's own turn waits behind it */
+        "deskNudgeNow" => { let replace = s(0) == "replace"; ac::later(move || if let Some(a) = app() { a.nudge_now(replace) }); None }
         "deskNudge" => { if let Ok(v) = serde_json::from_str::<Value>(&s(0)) { a.set_nudge(v); } None }
         "deskSchedule" => { if let Ok(v) = serde_json::from_str::<Value>(&s(0)) { *a.events.borrow_mut() = v.as_array().cloned().unwrap_or_default(); } None }
         /* the next prayer, for the pill and the tray */

@@ -1500,7 +1500,8 @@
   function nudgeToHost() {
     if (tab) return;
     var n = S.prefs.nudge,
-      on = !!(S.profile.onboarded && n.on && n.tray !== false),
+      any = !!(S.profile.onboarded && n.on),
+      on = any && n.tray !== false,
       wins = [],
       todayKey = A.today();
     if (on)
@@ -1519,7 +1520,7 @@
         'salawat',
         'hawqala'
       ],
-      phrases = on
+      phrases = any
         ? (window.DATA.tasbih || [])
             .filter(function (p) {
               return ORDER.indexOf(p.id) >= 0;
@@ -1587,13 +1588,17 @@
   }
   var nudgeArtSig = '';
   /* a dhikr now, over your work, to see the chosen look */
-  Desk.nudgePreview = function () {
+  Desk.nudgePreview = function (own) {
     nudgeToHost();
     try {
-      B.deskNudgeNow();
+      B.deskNudgeNow(own ? '' : 'replace');
     } catch (e) {}
   };
   Desk.nudge = nudgeToHost;
+  /* on Windows the dhikr is drawn by the program itself, in front of the app as well as over your work */
+  Desk.nativeNudge = function () {
+    return !tab && !!B.deskNudgeNow && (S.prefs.nudge.style || 'misbaha') !== 'notification';
+  };
   /* the pill was dragged away from the top or the corner: it is free now */
   /* the Windows app asks for a fresh pill when its countdown runs out (the page may be resting while hidden) */
   Desk.pillNow = function () {
