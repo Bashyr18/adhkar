@@ -50,7 +50,9 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 | **Android** 8 or newer, phones, tablets and foldables | **Google Play (Beta):** 1. [Join the `adhkar-testers` Google Group](https://groups.google.com/g/adhkar-testers) (one click, instant). 2. [Opt in on Google Play](https://play.google.com/apps/testing/com.b3labs.adhkar) and install from the [Play listing](https://play.google.com/store/apps/details?id=com.b3labs.adhkar). Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 4 MB), open it on the phone and allow the install. |
 | **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 4 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
 
-Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest). The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows each install screen, step by step.
+Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
+
+**Two short films** show it at work, each 50 seconds and composed for its own frame: the film ([16:9](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-film-50s-16x9.mp4) · [4:5](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-film-50s-4x5.mp4) · [9:16](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-film-50s-9x16.mp4)) and the Ramaḍān film ([16:9](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-ramadan-50s-16x9.mp4) · [4:5](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-ramadan-50s-4x5.mp4) · [9:16](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-ramadan-50s-9x16.mp4)). Smaller copies for sharing are on the [films' release page](https://github.com/Bashyr18/adhkar/releases/tag/v13.10). The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows each install screen, step by step.
 
 ### Is it safe?
 
@@ -152,7 +154,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 </tr>
 </table>
 
-Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; reminders from the tray with the takbīr; thirty days of backups; and text size from 90% to 150%.
+Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; **the on-screen dhikr**, which grows out of the pill every so often in one of five lights (Nūr, Misbaḥa, Nafas, Qalam, Ufuq): click it to count one, or click its ring to be paced through 33 on your fingers; the adhān's takbīr at each prayer, even when the app is minimised or in the tray; thirty days of backups; and text size from 90% to 150%.
 
 ### By day, by night, and in Arabic
 
@@ -168,7 +170,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session.
 5. **Log your prayers** by tapping each circle once you have prayed.
 6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish.
-7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates.
+7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
 
 ## Sources and privacy
 
@@ -232,7 +234,7 @@ python -I tools/readme_images.py        # docs/screens/*.webp, composed from tho
 ```bash
 node tools/guide-shots.js promo-extra promo-friday promo-ramadan   # the films' own screens, from the app (with a seeded Ramaḍān day 11)
 bash tools/promo/general.sh             # the 50-second film, any time of year: 9:16, 4:5 and 16:9, each framed for its shape
-bash tools/promo/ramadan.sh             # the 45-second Ramaḍān film, in the same three shapes
+bash tools/promo/ramadan.sh             # the 50-second Ramaḍān film, in the same three shapes
 bash tools/promo/film.sh                # the earlier 45-second film (tools/promo/ad.html)
 ```
 
