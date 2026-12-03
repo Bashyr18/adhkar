@@ -170,6 +170,9 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         "titleBar" => { let dark = s(0) == "dark"; ac::later(move || if let Some(a) = app() { a.title_bar(dark) }); None }
         /* the reminders for the next two days, worked out by the page: [{t: ms, title, body, takbir, hour, route}] */
         /* the on-screen dhikr for when the window is out of sight: {on, every, wins: [[from, to]], phrases, hint, ar} */
+        /* the words of the dhikr, drawn by the page for the window that shows them over your work (nudge.rs) */
+        "deskNudgeArt" => { let j = s(0); ac::later(move || crate::nudge_art(&j)); None }
+        "deskNudgeNow" => { ac::later(|| if let Some(a) = app() { a.nudge_now() }); None }
         "deskNudge" => { if let Ok(v) = serde_json::from_str::<Value>(&s(0)) { a.set_nudge(v); } None }
         "deskSchedule" => { if let Ok(v) = serde_json::from_str::<Value>(&s(0)) { *a.events.borrow_mut() = v.as_array().cloned().unwrap_or_default(); } None }
         /* the next prayer, for the pill and the tray */

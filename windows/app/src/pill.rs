@@ -26,8 +26,8 @@ const HOVER: usize = 2;
 const ID_OPEN: usize = 11; const ID_TOP: usize = 12; const ID_CLOSE: usize = 13;
 
 /* a picture in premultiplied BGRA, ready to be composed */
-struct Img { w: u32, h: u32, px: Vec<u8> }
-struct Pic { src: IWICBitmap, w: u32, h: u32 }
+pub(crate) struct Img { pub w: u32, pub h: u32, pub px: Vec<u8> }
+pub(crate) struct Pic { src: IWICBitmap, pub w: u32, pub h: u32 }
 
 struct St {
     hwnd: HWND,
@@ -40,6 +40,8 @@ struct St {
     open: bool, pinned: bool, hover: i32, want: bool,
     dragging: bool, moved: bool, grab: POINT, down: POINT, tracking: bool,
     top: bool,
+    /* stepped aside while a dhikr shows in its place (nudge.rs) */
+    hidden: bool,
     /* scaled pictures, kept while the size stays the same */
     cache: Option<(bool, u32, u32, Img)>, atlas_cache: Option<(u32, Img)>,
 }
@@ -50,7 +52,7 @@ pub struct Pill;
 
 fn factory() -> Option<IWICImagingFactory> { unsafe { CoCreateInstance(&CLSID_WICImagingFactory, None, CLSCTX_INPROC_SERVER).ok() } }
 /* a PNG from the page, decoded once */
-fn decode(b64: &str) -> Option<Pic> {
+pub(crate) fn decode(b64: &str) -> Option<Pic> {
     let b64 = b64.split_once(',').map(|x| x.1).unwrap_or(b64);
     let bytes = base64::engine::general_purpose::STANDARD.decode(b64).ok()?;
     unsafe {
@@ -68,7 +70,7 @@ fn decode(b64: &str) -> Option<Pic> {
     }
 }
 /* the picture at a given size, smoothly */
-fn scaled(p: &Pic, w: u32, hh: u32) -> Option<Img> {
+pub(crate) fn scaled(p: &Pic, w: u32, hh: u32) -> Option<Img> {
     if w == 0 || hh == 0 { return None; }
     unsafe {
         let f = factory()?;
@@ -126,14 +128,21 @@ fn countdown(s: &mut St) -> String {
 }
 
 fn render(s: &mut St) {
+    if s.hidden { return; }
+    let Some(img) = compose(s) else { return };
+    place(s, img.w as i32, img.h as i32);
+    push(s.hwnd, &img);
+}
+/* the picture of the pill as it is now */
+fn compose(s: &mut St) -> Option<Img> {
     let cd = countdown(s);
-    let Some(pic) = (if s.open { s.open_img.as_ref() } else { s.closed.as_ref() }) else { return };
+    let pic = (if s.open { s.open_img.as_ref() } else { s.closed.as_ref() })?;
     let css = 1.0 / s.s;
     let (bw, bh) = (((pic.w as f64 * css) * s.k).round() as u32, ((pic.h as f64 * css) * s.k).round() as u32);
     let base = match &s.cache {
         Some((o, w, hh, img)) if *o == s.open && *w == bw && *hh == bh => Img { w: img.w, h: img.h, px: img.px.clone() },
         _ => {
-            let Some(img) = scaled(pic, bw, bh) else { return };
+            let img = scaled(pic, bw, bh)?;
             s.cache = Some((s.open, bw, bh, Img { w: img.w, h: img.h, px: img.px.clone() }));
             img
         }
@@ -166,8 +175,7 @@ fn render(s: &mut St) {
         let wcss = pic_w as f64 * css;
         glow(&mut img, (s.margin + 8.0) * s.k, (s.margin + ry) * s.k, (wcss - 2.0 * s.margin - 16.0) * s.k, (rh - 2.0) * s.k, 14.0 * s.k);
     }
-    place(s, img.w as i32, img.h as i32);
-    push(s.hwnd, &img);
+    Some(img)
 }
 
 /* where it sits: at the top of the screen like a notch, in the corner, or where it was dropped */
@@ -195,7 +203,7 @@ fn place(s: &St, w: i32, hh: i32) {
     }
 }
 /* per-pixel alpha onto the screen */
-fn push(hwnd: HWND, img: &Img) {
+pub(crate) fn push(hwnd: HWND, img: &Img) {
     unsafe {
         let screen = GetDC(None);
         let mem = CreateCompatibleDC(Some(screen));
@@ -360,7 +368,7 @@ impl Pill {
                 hwnd, k, closed: None, open_img: None, atlas: None, s: 2.0, margin: 18.0, cell: 0.0, colon: 0.0, cell_h: 0.0, cd_x: 0.0, cd_top: 0.0, ar: false,
                 target: 0.0, asked: false, rows: vec![], routes: vec![], place: "top".into(), hover_open: true,
                 open, pinned: open, hover: -1, want: false, dragging: false, moved: false, grab: POINT::default(), down: POINT::default(), tracking: false,
-                top, cache: None, atlas_cache: None,
+                top, hidden: false, cache: None, atlas_cache: None,
             }));
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             SetTimer(Some(hwnd), TICK, 1000, None);
@@ -396,6 +404,32 @@ impl Pill {
     pub fn alert(&self) { with(|s| { s.open = true; render(s); }); }
     pub fn set_top(&self, on: bool) {
         with(|s| { s.top = on; unsafe { let _ = SetWindowPos(s.hwnd, Some(if on { HWND_TOPMOST } else { HWND_NOTOPMOST }), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE); } });
+    }
+    /* the closed pill as it looks now, where its capsule sits on the screen, its scale and where it lives, for the
+       dhikr that grows out of it */
+    pub fn face(&self) -> Option<(Img, RECT, f64, String)> {
+        with(|s| {
+            if s.closed.is_none() { return None; }
+            let was = s.open; s.open = false;
+            let img = compose(s);
+            s.open = was;
+            let img = img?;
+            let mut r = RECT::default();
+            unsafe { let _ = GetWindowRect(s.hwnd, &mut r); }
+            let m = (s.margin * s.k).round() as i32;
+            /* the window may be the open pill's size: the closed capsule sits at its head */
+            let (w, hh) = (img.w as i32 - 2 * m, img.h as i32 - 2 * m);
+            let left = r.left + m + ((r.right - r.left - 2 * m) - w) / 2;
+            let top = if s.place == "corner" { r.bottom - m - hh } else { r.top + m };
+            Some((img, RECT { left, top, right: left + w, bottom: top + hh }, s.k, s.place.clone()))
+        }).flatten()
+    }
+    pub fn step_aside(&self, away: bool) {
+        with(|s| {
+            s.hidden = away;
+            unsafe { let _ = ShowWindow(s.hwnd, if away { SW_HIDE } else { SW_SHOWNOACTIVATE }); }
+            if !away { s.open = s.pinned; render(s); }
+        });
     }
     pub fn close(&self) {
         if let Some(st) = ST.with(|s| s.borrow_mut().take()) { unsafe { let _ = KillTimer(Some(st.hwnd), TICK); let _ = DestroyWindow(st.hwnd); } }
