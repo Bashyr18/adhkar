@@ -221,7 +221,7 @@ impl App {
             self.last_nudge.borrow_mut().take();
             self.balloon(&title, ev["body"].as_str().unwrap_or(""));
             /* the human adhān's takbīr, played by the page, as on the phone; never a chime */
-            if ev["takbir"].as_bool() == Some(true) { self.post("window.Desk&&Desk.takbir&&Desk.takbir()"); }
+            if ev["takbir"].as_bool() == Some(true) { takbir(); }
             /* Friday's hour of response: the pill comes forward, open, on top of whatever you are working in */
             if ev["hour"].as_bool() == Some(true) {
                 if let Some(p) = self.pill.borrow().as_ref() { p.set_top(true); p.alert(); }
@@ -325,6 +325,13 @@ impl App {
             else if !a.starts_with("--") && std::path::Path::new(a).is_file() { web::open_file(self, std::path::Path::new(a)); }
         }
     }
+}
+/* the takbīr of the adhān (the same Madinah recording as the phone), played by this program itself: a minimised
+   window's page is put to sleep by Windows, and a takbīr asked of it would wait until the window was opened again */
+static TAKBIR: &[u8] = include_bytes!("../assets/adhan_takbir.wav");
+pub fn takbir() {
+    use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
+    unsafe { let _ = PlaySoundW(PCWSTR(TAKBIR.as_ptr() as *const u16), None, SND_MEMORY | SND_ASYNC | SND_NODEFAULT); }
 }
 fn now_ms() -> f64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0) }
 
