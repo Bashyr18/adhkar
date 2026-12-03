@@ -369,6 +369,15 @@
                 ic('right', 's') +
                 '</button>'
             ].concat(
+              window.ADHKAR_DESKTOP
+                ? [
+                    row(
+                      'Also when Adhkār is in the background',
+                      'A Windows notification while it is minimised or in the tray, from Fajr until an hour after ʿIshāʾ',
+                      A.sw(S.prefs.nudge.tray !== false, 'nudge-tray')
+                    )
+                  ]
+                : [],
               A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS
                 ? [
                     row(
@@ -1462,7 +1471,13 @@
             ) +
             row('Jumuʿah', 'Al-Kahf and ṣalawāt', A.sw(N.friday.on, 'ob-tog', ' data-k="friday"'))
           : '') +
-        row('On-screen dhikr', 'A short remembrance while the app is open', A.sw(S.prefs.nudge.on, 'nudge-on')) +
+        row(
+          'On-screen dhikr',
+          window.ADHKAR_DESKTOP
+            ? 'A short remembrance, in the window or as a Windows notification'
+            : 'A short remembrance while the app is open',
+          A.sw(S.prefs.nudge.on, 'nudge-on')
+        ) +
         (A.upd && A.upd.can() === 'yes'
           ? row('Check for updates', 'Checks after setup and then weekly', A.sw(S.upd.auto, 'upd-auto'))
           : '') +
@@ -1731,6 +1746,12 @@
     A.save(true);
     A.N.haptic('tick');
     if (S.prefs.nudge.over && A.N.call('overlayOk') === false) A.N.call('openOverlay');
+    A.rerender();
+  };
+  A.acts['nudge-tray'] = function () {
+    S.prefs.nudge.tray = S.prefs.nudge.tray === false;
+    A.save(true);
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['nudge-access'] = function () {

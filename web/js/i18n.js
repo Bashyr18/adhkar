@@ -651,6 +651,10 @@
     Gentle: 'تنبيهات',
     reminders: 'لطيفة',
     'A nudge at the right moments, nothing more.': 'تذكير في الوقت المناسب، لا أكثر.',
+    'Also when Adhkār is in the background': 'وأيضًا حين يكون التطبيق في الخلفية',
+    'A Windows notification while it is minimised or in the tray, from Fajr until an hour after ʿIshāʾ':
+      'إشعار من ويندوز وهو مصغّر أو في شريط المهام، من الفجر حتى ساعة بعد العشاء',
+    'A short remembrance, in the window or as a Windows notification': 'ذكر قصير، في النافذة أو إشعارًا من ويندوز',
     'Turn on reminders': 'فعّل التنبيهات',
     'Not now': 'ليس الآن',
     'All five prayers': 'الصلوات الخمس',

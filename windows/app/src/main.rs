@@ -61,6 +61,13 @@ pub struct App {
     pub events: RefCell<Vec<Value>>,
     rung: RefCell<HashMap<String, f64>>,
     last_route: RefCell<Option<String>>,
+    /* the on-screen dhikr while the window is out of sight: the page's settings, when the next is due, whose turn it
+       is, the one last shown (a click counts it) and the counts waiting for the page */
+    pub nudge: RefCell<Value>,
+    nudge_at: Cell<f64>,
+    nudge_turn: Cell<usize>,
+    last_nudge: RefCell<Option<String>>,
+    pub nudge_tally: RefCell<HashMap<String, u64>>,
     tray_shown: Cell<bool>,
     tip: RefCell<String>,
     /* the pill, and what it shows */
@@ -211,6 +218,7 @@ impl App {
             let key = format!("{}|{}", ev["t"], title);
             if self.rung.borrow_mut().insert(key, now).is_some() { continue; }
             *self.last_route.borrow_mut() = ev["route"].as_str().map(String::from);
+            self.last_nudge.borrow_mut().take();
             self.balloon(&title, ev["body"].as_str().unwrap_or(""));
             /* the human adhān's takbīr, played by the page, as on the phone; never a chime */
             if ev["takbir"].as_bool() == Some(true) { self.post("window.Desk&&Desk.takbir&&Desk.takbir()"); }
@@ -220,6 +228,45 @@ impl App {
             }
         }
         self.rung.borrow_mut().retain(|_, shown| (now - *shown).abs() < 86_400_000.0);
+        self.nudge_tick(now);
+    }
+
+    /* the window is in front of you: the page shows the dhikr itself */
+    fn in_view(&self) -> bool {
+        unsafe { IsWindowVisible(self.hwnd).as_bool() && !IsIconic(self.hwnd).as_bool() && GetForegroundWindow() == self.hwnd }
+    }
+    /* the on-screen dhikr while Adhkār is minimised, behind your work or in the tray, as on the phone's overlay:
+       every few minutes from Fajr until an hour after ʿIshāʾ; clicking it counts it in the Tracker */
+    fn nudge_tick(&self, now: f64) {
+        let n = self.nudge.borrow().clone();
+        if n["on"].as_bool() != Some(true) { self.nudge_at.set(0.0); return; }
+        let every = n["every"].as_f64().unwrap_or(20.0).clamp(5.0, 180.0) * 60_000.0;
+        let awake = n["wins"].as_array().map(|w| w.iter().any(|p| {
+            let (a, b) = (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0));
+            now >= a && now < b
+        })).unwrap_or(false);
+        let at = self.nudge_at.get();
+        /* the first one comes a full interval after the app starts or the setting changes; never a backlog */
+        if at <= 0.0 || at > now + every { self.nudge_at.set(now + every); return; }
+        if now < at { return; }
+        self.nudge_at.set(now + every);
+        if !awake || self.in_view() { return; }
+        let list = match n["phrases"].as_array() { Some(l) if !l.is_empty() => l.clone(), _ => return };
+        let i = self.nudge_turn.get();
+        self.nudge_turn.set(i + 1);
+        let p = &list[i % list.len()];
+        let (ar, tr, hint) = (p["ar"].as_str().unwrap_or(""), p["tr"].as_str().unwrap_or(""), n["hint"].as_str().unwrap_or(""));
+        let body = if n["ar"].as_bool() == Some(true) || tr.is_empty() { hint.to_string() } else { format!("{}  ·  {}", tr, hint) };
+        self.last_route.borrow_mut().replace("tracker".into());
+        /* a notification's title holds 63 characters: a longer dhikr goes in its text whole */
+        if ar.encode_utf16().count() <= 63 { self.balloon(ar, &body); } else { self.balloon("أذكار · Adhkār", &format!("{}
+{}", ar, body)); }
+        *self.last_nudge.borrow_mut() = p["id"].as_str().map(String::from);
+    }
+    /* settings from the page: a change of interval starts the count afresh */
+    pub fn set_nudge(&self, v: Value) {
+        if v["every"] != self.nudge.borrow()["every"] || v["on"] != self.nudge.borrow()["on"] { self.nudge_at.set(0.0); }
+        *self.nudge.borrow_mut() = v;
     }
 
     /* ---------- the pill: the next prayer, in a small window of its own ---------- */
@@ -334,7 +381,14 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                         x if x == WM_LBUTTONDBLCLK || x == WM_LBUTTONUP || x == WM_USER || x == WM_USER + 1 => a.bring(),
                         x if x == WM_CONTEXTMENU || x == WM_RBUTTONUP => a.menu(),
                         /* the reminder was clicked: its page */
-                        x if x == WM_USER + 5 => { a.bring(); let r = a.last_route.borrow().clone(); if let Some(r) = r { a.route(&r); } }
+                        x if x == WM_USER + 5 => {
+                            /* the dhikr was clicked: it is counted, as a tap on the phone's overlay counts it */
+                            let id = a.last_nudge.borrow_mut().take();
+                            if let Some(id) = id { *a.nudge_tally.borrow_mut().entry(id).or_insert(0) += 1; }
+                            a.bring();
+                            let r = a.last_route.borrow().clone(); if let Some(r) = r { a.route(&r); }
+                            a.post("window.A&&A.takeNudges&&A.takeNudges()");
+                        }
                         _ => {}
                     }
                 }
@@ -504,7 +558,9 @@ fn main() {
     let a = Rc::new(App {
         hwnd, web: RefCell::new(None), quitting: Cell::new(false), ready: Cell::new(false), full: Cell::new(false), dark: Cell::new(dark),
         before_full: Cell::new((0, RECT::default(), false)), pending_route: RefCell::new(None), pending_files: RefCell::new(vec![]),
-        events: RefCell::new(vec![]), rung: RefCell::new(HashMap::new()), last_route: RefCell::new(None), tray_shown: Cell::new(false),
+        events: RefCell::new(vec![]), rung: RefCell::new(HashMap::new()), last_route: RefCell::new(None),
+        nudge: RefCell::new(Value::Null), nudge_at: Cell::new(0.0), nudge_turn: Cell::new(0), last_nudge: RefCell::new(None), nudge_tally: RefCell::new(HashMap::new()),
+        tray_shown: Cell::new(false),
         tip: RefCell::new(ac::APP_NAME.to_string()), pill: RefCell::new(None), next_at: Cell::new(0.0), pill_json: RefCell::new("{}".into()),
         flushing: Cell::new(false), flushed: Cell::new(false),
     });
