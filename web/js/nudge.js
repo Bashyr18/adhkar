@@ -50,6 +50,7 @@
     var h = location.hash || '#/';
     return (
       document.hidden ||
+      (window.ADHKAR_DESKTOP && !document.hasFocus()) ||
       !S.profile.onboarded ||
       /^#\/(r\/|kahf|counting|desk\/print|welcome|tracker|tasbih|learn|purity|settings|qibla)/.test(h) ||
       document.querySelector('.sheet') ||

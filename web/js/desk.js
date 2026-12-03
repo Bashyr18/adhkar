@@ -1494,6 +1494,58 @@
     } catch (e) {}
   }
   Desk.schedule = schedule;
+  /* the on-screen dhikr while Adhkār is minimised, behind your work or in the tray: the Windows app shows it as a
+     notification from Fajr until an hour after ʿIshāʾ (all day from 6:00 to 22:00 before a place is set) */
+  var nudgeSig = '';
+  function nudgeToHost() {
+    if (tab) return;
+    var n = S.prefs.nudge,
+      on = !!(S.profile.onboarded && n.on && n.tray !== false),
+      wins = [],
+      todayKey = A.today();
+    if (on)
+      [A.shift(todayKey, -1), todayKey, A.shift(todayKey, 1)].forEach(function (key) {
+        var t = A.pday(key);
+        if (t && isFinite(t.fajr) && isFinite(t.isha)) wins.push([t.fajr + 20 * 60000, t.isha + 60 * 60000]);
+        else wins.push([at(key, '06:00'), at(key, '22:00')]);
+      });
+    var ORDER = [
+        'subhanallah',
+        'alhamdulillah',
+        'allahuakbar',
+        'lailaha',
+        'astaghfirullah',
+        'subhanbihamdih',
+        'salawat',
+        'hawqala'
+      ],
+      phrases = on
+        ? (window.DATA.tasbih || [])
+            .filter(function (p) {
+              return ORDER.indexOf(p.id) >= 0;
+            })
+            .sort(function (a, b) {
+              return ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
+            })
+            .map(function (p) {
+              return { id: p.id, ar: p.ar, tr: p.tr };
+            })
+        : [],
+      j = JSON.stringify({
+        on: on && phrases.length > 0,
+        every: n.every,
+        wins: wins,
+        phrases: phrases,
+        hint: L('Click to count it', 'انقر لعدّه'),
+        ar: !!(A.ar && A.ar())
+      });
+    if (j === nudgeSig) return;
+    nudgeSig = j;
+    try {
+      B.deskNudge(j);
+    } catch (e) {}
+  }
+  Desk.nudge = nudgeToHost;
   /* the pill was dragged away from the top or the corner: it is free now */
   /* the Windows app asks for a fresh pill when its countdown runs out (the page may be resting while hidden) */
   Desk.pillNow = function () {
@@ -1509,6 +1561,7 @@
   var sync0 = A.N.sync;
   var syncDesk = A.debounce(function () {
     schedule();
+    nudgeToHost();
     nextToHost();
   }, 500);
   A.N.sync = function (immediate) {
@@ -2475,7 +2528,10 @@
     after();
     if (tab) return;
     schedule();
+    nudgeToHost();
     nextToHost();
+    /* the windows move on at midnight */
+    setInterval(nudgeToHost, 30 * 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);

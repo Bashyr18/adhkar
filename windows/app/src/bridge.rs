@@ -93,7 +93,10 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
 
         /* things a phone has and a computer does not: each answers so the page never waits or warns */
         "overlayOk" | "dndOk" | "batteryOk" | "requestNotifications" => Some(json!(true)),
-        "takeNudgeTally" => Some(json!("{}")),
+        "takeNudgeTally" => {
+            let t: std::collections::HashMap<String, u64> = std::mem::take(&mut *a.nudge_tally.borrow_mut());
+            Some(json!(json!(t).to_string()))
+        }
         "takeTrackerEvents" | "takeWidgetEvents" => Some(json!("[]")),
         "notificationState" => {
             let now = crate::now_ms();
@@ -166,6 +169,8 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         }
         "titleBar" => { let dark = s(0) == "dark"; ac::later(move || if let Some(a) = app() { a.title_bar(dark) }); None }
         /* the reminders for the next two days, worked out by the page: [{t: ms, title, body, takbir, hour, route}] */
+        /* the on-screen dhikr for when the window is out of sight: {on, every, wins: [[from, to]], phrases, hint, ar} */
+        "deskNudge" => { if let Ok(v) = serde_json::from_str::<Value>(&s(0)) { a.set_nudge(v); } None }
         "deskSchedule" => { if let Ok(v) = serde_json::from_str::<Value>(&s(0)) { *a.events.borrow_mut() = v.as_array().cloned().unwrap_or_default(); } None }
         /* the next prayer, for the pill and the tray */
         "deskNext" => { let (l, at, t) = (s(0), n(1), s(2)); ac::later(move || if let Some(a) = app() { a.set_next(&l, at, &t) }); None }
