@@ -205,6 +205,7 @@ impl Canvas<'_> {
         } }
     }
     /* an image stretched to a larger capsule: its corners kept, its middle drawn out (the pill's face, opening) */
+    #[allow(clippy::too_many_arguments)]
     fn img_slice(&mut self, im: &Img, x0: f64, y0: f64, dw: f64, dh: f64, ey_band: f64, op: f32) {
         if op <= 0.002 || im.w == 0 || im.h == 0 { return; }
         let (iw, ih) = (im.w as f64, im.h as f64);
@@ -240,6 +241,7 @@ impl Canvas<'_> {
         }
     }
     /* a round dot of light */
+    #[allow(clippy::too_many_arguments)]
     fn dot(&mut self, cx: f64, cy: f64, r: f64, c: Rgb, a: f32, halo: f64, ha: f32) {
         let rr = (r + halo * 2.5).ceil() as i32;
         for y in (cy as i32 - rr)..=(cy as i32 + rr) { for x in (cx as i32 - rr)..=(cx as i32 + rr) {
@@ -563,7 +565,7 @@ fn paint(st: &mut St) -> Option<Img> {
                 let r = (if big { 2.6 } else { 1.8 }) * k;
                 let (op, halo) = if i < p.done { (0.95, 0.5) } else if i == p.done && p.finished.is_none() { (0.22 + 0.7 * smooth(0.0, 1.0, within), 0.45 * within) } else { (0.16, 0.0) };
                 let bl = bloom.map(|b| 0.95 * (1.0 - b)).unwrap_or(0.0);
-                let op = (op as f64).max(bl) * dim * appear;
+                let op = op.max(bl) * dim * appear;
                 cv.dot(bx_, by_, r, le, op as f32 * lit_fade, if halo > 0.0 || bl > 0.0 { 3.6 * k } else { 0.0 }, (halo.max(bl * 0.6) * dim * appear) as f32 * lit_fade);
             }
         }

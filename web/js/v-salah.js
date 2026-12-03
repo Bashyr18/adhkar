@@ -1229,7 +1229,6 @@
     if (f.length) A.toast('Achievement: ' + f[0].name, 'trophy');
     A.rerender();
   };
-  A.acts.noop = function () {};
   A.acts.alarm = function (el) {
     var ok = A.N.alarm(+el.dataset.h, +el.dataset.m, 'Qiyām · the last third');
     A.toast(

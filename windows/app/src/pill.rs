@@ -409,7 +409,7 @@ impl Pill {
        dhikr that grows out of it */
     pub fn face(&self) -> Option<(Img, RECT, f64, String)> {
         with(|s| {
-            if s.closed.is_none() { return None; }
+            s.closed.as_ref()?;
             let was = s.open; s.open = false;
             let img = compose(s);
             s.open = was;
