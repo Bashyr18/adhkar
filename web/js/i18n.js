@@ -767,6 +767,9 @@
     'Wuḍūʾ, step by step': 'الوضوء خطوة بخطوة',
     'Face the qibla': 'استقبل القبلة',
     'Set your location': 'حدّد موقعك',
+    'For accurate times, reminders, qibla and the night thirds.': 'لمواقيت دقيقة وتنبيهات والقبلة وأثلاث الليل.',
+    'Set location': 'حدّد الموقع',
+    'Choose location': 'اختر الموقع',
     Pray: 'صلِّ',
     Remember: 'اذكر',
     'The adhkār after the prayer': 'الأذكار بعد الصلاة',
@@ -2189,9 +2192,10 @@
       if (out == null && /^[^,]+(, [^,]+)+$/.test(t)) {
         var cp = t.split(', '),
           ct = cp.map(T);
+        /* only when every part is known: half a sentence in Arabic reads worse than none */
         if (
-          ct.some(function (x, k) {
-            return x !== cp[k];
+          ct.every(function (x, k) {
+            return x !== cp[k] || !/[A-Za-z]/.test(x);
           })
         )
           out = ct.join('، ');
