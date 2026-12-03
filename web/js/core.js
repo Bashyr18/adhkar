@@ -226,7 +226,16 @@
         count: 'fingers',
         pace: 'steady',
         lang: null,
-        nudge: { on: true, every: 20, over: true, tray: true },
+        nudge: {
+          on: true,
+          every: 20,
+          over: true,
+          tray: true,
+          style: 'misbaha',
+          light: 'accent',
+          motion: 'full',
+          size: 'auto'
+        },
         widgets: true,
         /* the desktop pill: where it sits, how big, what it shows */
         pill: { place: 'top', size: 'compact', hover: true, friday: true, adhkar: true, fast: true }

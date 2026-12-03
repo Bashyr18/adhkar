@@ -8,6 +8,7 @@
   var A = window.A;
   if (!A) return;
   var S = 2 /* drawn at twice the size, for sharp edges on any screen scale */,
+    S2 = 2,
     W = 340,
     M = 18 /* room for the shadow */,
     HEAD = 68,
@@ -258,6 +259,82 @@
     c.fillText(':', cell * 10 + colon / 2, b - px * 0.05);
     return { img: cv.toDataURL('image/png').split(',')[1], cell: cell, colon: colon, h: h, b: b };
   }
+
+  /* the dhikr that comes over your work (windows/app/src/nudge.rs): its words drawn here in the app's own fonts, as
+     white shapes the Windows app colours and lights itself, so it can show them while this page sleeps */
+  function mask(text, font, max, h, base, dir) {
+    var cv = document.createElement('canvas'),
+      c = cv.getContext('2d');
+    c.font = font;
+    var w = Math.min(Math.ceil(c.measureText(text).width) + 4, max);
+    cv.width = Math.max(1, w * S);
+    cv.height = h * S;
+    c = cv.getContext('2d');
+    c.scale(S, S);
+    c.font = font;
+    c.direction = dir || 'ltr';
+    c.fillStyle = '#fff';
+    c.textBaseline = 'alphabetic';
+    c.textAlign = dir === 'rtl' ? 'right' : 'left';
+    c.fillText(text, dir === 'rtl' ? w - 2 : 2, base, w - 4);
+    return { img: cv.toDataURL('image/png').split(',')[1], w: w, h: h };
+  }
+  A.paintNudge = function (phrases, ar) {
+    return Promise.all([
+      fonts(),
+      document.fonts && document.fonts.load
+        ? Promise.all([
+            document.fonts.load('700 24px Amiri', 'سُبْحَانَ اللَّهِ'),
+            document.fonts.load('700 10px "Plex Arabic"', 'اليوم')
+          ]).catch(function () {})
+        : null
+    ]).then(function () {
+      var cs = getComputedStyle(document.documentElement),
+        dark = document.documentElement.dataset.theme !== 'light',
+        MAXW = 268,
+        ui = ar ? '700 9.5px "Plex Arabic", Quicksand' : '700 9.5px Quicksand';
+      /* the dhikr over your work is drawn at three times the size: scaled down to any screen it stays sharp */
+      S = 3;
+      try {
+        return build();
+      } finally {
+        S = S2;
+      }
+      function build() {
+        return {
+          s: S,
+          dark: dark,
+          ar: !!ar,
+          colors: {
+            bg: tok(cs, '--s1', dark ? '#10131c' : '#fffdf9'),
+            bg2: tok(cs, '--s1b', dark ? '#0d1018' : '#f7f2e8'),
+            t1: tok(cs, '--t1', dark ? '#f5f0e7' : '#1c1914'),
+            t2: tok(cs, '--t2', dark ? '#aca79d' : '#6d675b'),
+            accent: tok(cs, '--gold', '#d9b26f'),
+            accent2: tok(cs, '--gold2', '#f1d59e')
+          },
+          phrases: phrases.map(function (p) {
+            var tr = ar ? null : mask(p.tr, '700 11.5px Quicksand', MAXW, 16, 12),
+              en =
+                !ar && (p.tr + p.en).length <= 50
+                  ? mask('·  ' + p.en.replace(/\.$/, ''), '600 11.5px Quicksand', MAXW - tr.w - 4, 16, 12)
+                  : null;
+            return {
+              id: p.id,
+              ar: mask(p.ar, '700 24px Amiri', MAXW, 34, 24, 'rtl'),
+              tr: tr,
+              en: en
+            };
+          }),
+          today: mask(ar ? 'اليوم' : 'today', ui, 44, 13, 10),
+          count: mask(ar ? 'عُدّ' : 'count', ui, 44, 13, 10),
+          pace: mask(ar ? 'بتمهّل' : 'pace', ui, 44, 13, 10),
+          of33: mask(ar ? 'من ٣٣' : 'of 33', ui, 44, 13, 10),
+          digits: atlas(!!ar, '#fff', 14)
+        };
+      }
+    });
+  };
 
   /* everything the Windows app needs, at twice the size (s) */
   A.paintPill = function (info) {

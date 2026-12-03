@@ -334,6 +334,94 @@
     { v: 'none', t: 'None' }
   ];
 
+  /* how the dhikr arrives over your work on a computer (windows/app/src/nudge.rs) */
+  var NUDGE_STYLES = [
+    ['nur', 'Nūr', 'A comet of light circles the edge'],
+    ['misbaha', 'Misbaḥa', 'Thirty-three beads light around it, like a tasbīḥ'],
+    ['nafas', 'Nafas', 'The light breathes, the words come into focus'],
+    ['qalam', 'Qalam', 'A pen of light writes the dhikr'],
+    ['ufuq', 'Ufuq', 'A horizon in the colour of the hour'],
+    ['notification', 'Notification', 'A plain Windows notification']
+  ];
+  function nudgeSeg(k, opts, cur) {
+    return (
+      '<div class="seg sm nudge-seg">' +
+      opts
+        .map(function (o) {
+          return (
+            '<button type="button" data-a="nudge-look" data-k="' +
+            k +
+            '" data-v="' +
+            o[0] +
+            '" aria-pressed="' +
+            (cur === o[0]) +
+            '">' +
+            esc(o[1]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  function nudgeLook() {
+    var n = S.prefs.nudge,
+      st = n.style || 'misbaha',
+      cur =
+        NUDGE_STYLES.find(function (x) {
+          return x[0] === st;
+        }) || NUDGE_STYLES[1];
+    var rows = [row('Style', cur[2], nudgeSeg('style', NUDGE_STYLES, st))];
+    if (st !== 'notification')
+      rows.push(
+        row(
+          'Its light',
+          '',
+          nudgeSeg(
+            'light',
+            [
+              ['accent', 'Accent'],
+              ['emerald', 'Emerald'],
+              ['pearl', 'Pearl'],
+              ['hour', 'Time of day']
+            ],
+            n.light || 'accent'
+          )
+        ),
+        row(
+          'Motion',
+          'Calm: one slow pass of light',
+          nudgeSeg(
+            'motion',
+            [
+              ['full', 'Full'],
+              ['gentle', 'Calm']
+            ],
+            n.motion || 'full'
+          )
+        ),
+        row(
+          'Size',
+          'Auto fits it to your screen',
+          nudgeSeg(
+            'size',
+            [
+              ['auto', 'Auto'],
+              ['small', 'Small'],
+              ['regular', 'Regular'],
+              ['large', 'Large']
+            ],
+            n.size || 'auto'
+          )
+        )
+      );
+    rows.push(
+      '<button type="button" class="set" data-a="nudge-preview"><div class="grow"><div class="t">Preview over your work</div></div>' +
+        ic('right', 's') +
+        '</button>'
+    );
+    return rows;
+  }
   function nudgeSettings() {
     return group(
       'On-screen dhikr',
@@ -373,10 +461,10 @@
                 ? [
                     row(
                       'Also when Adhkār is in the background',
-                      'A Windows notification while it is minimised or in the tray, from Fajr until an hour after ʿIshāʾ',
+                      'Over your work while it is minimised or in the tray, from Fajr until an hour after ʿIshāʾ',
                       A.sw(S.prefs.nudge.tray !== false, 'nudge-tray')
                     )
-                  ]
+                  ].concat(S.prefs.nudge.tray !== false ? nudgeLook() : [])
                 : [],
               A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS
                 ? [
@@ -1747,6 +1835,20 @@
     A.N.haptic('tick');
     if (S.prefs.nudge.over && A.N.call('overlayOk') === false) A.N.call('openOverlay');
     A.rerender();
+  };
+  A.acts['nudge-look'] = function (el) {
+    S.prefs.nudge[el.dataset.k] = el.dataset.v;
+    A.save(true);
+    A.N.haptic('tick');
+    A.rerender();
+    /* see it at once */
+    if (el.dataset.k !== 'motion' || S.prefs.nudge.style !== 'notification')
+      setTimeout(function () {
+        if (window.Desk && Desk.nudgePreview) Desk.nudgePreview();
+      }, 350);
+  };
+  A.acts['nudge-preview'] = function () {
+    if (window.Desk && Desk.nudgePreview) Desk.nudgePreview();
   };
   A.acts['nudge-tray'] = function () {
     S.prefs.nudge.tray = S.prefs.nudge.tray === false;

@@ -1528,23 +1528,71 @@
               return ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
             })
             .map(function (p) {
-              return { id: p.id, ar: p.ar, tr: p.tr };
+              return { id: p.id, ar: p.ar, tr: p.tr, en: p.en || '' };
             })
         : [],
-      j = JSON.stringify({
-        on: on && phrases.length > 0,
-        every: n.every,
-        wins: wins,
-        phrases: phrases,
-        hint: L('Click to count it', 'انقر لعدّه'),
-        ar: !!(A.ar && A.ar())
+      /* the light of the hour: when each part of the day begins */
+      hours = [],
+      ar = !!(A.ar && A.ar());
+    [todayKey, A.shift(todayKey, 1)].forEach(function (key) {
+      var t = A.pday(key);
+      if (t && isFinite(t.fajr))
+        [
+          [t.fajr, 'fajr'],
+          [t.sunrise, 'day'],
+          [t.asr, 'asr'],
+          [t.maghrib, 'maghrib'],
+          [t.isha, 'isha']
+        ].forEach(function (h) {
+          if (isFinite(h[0])) hours.push(h);
+        });
+    });
+    var j = JSON.stringify({
+      on: on && phrases.length > 0,
+      every: n.every,
+      wins: wins,
+      style: n.style || 'misbaha',
+      light: n.light || 'accent',
+      motion: n.motion || 'full',
+      size: n.size || 'auto',
+      hours: hours,
+      today: (S.tasbih.days && S.tasbih.days[todayKey]) || 0,
+      day: todayKey,
+      phrases: phrases.map(function (p) {
+        /* the time one takes at your chosen pace, for "pace me" */
+        var it = (window.DATA.tasbih || []).find(function (t) {
+          return t.id === p.id;
+        });
+        return { id: p.id, ar: p.ar, tr: p.tr, ms: A.pace && it ? A.pace.rep(it) : 2000 };
+      }),
+      hint: L('Click to count it', 'انقر لعدّه'),
+      ar: ar
+    });
+    if (j !== nudgeSig) {
+      nudgeSig = j;
+      try {
+        B.deskNudge(j);
+      } catch (e) {}
+    }
+    /* the words, drawn once for each theme, accent and language (the Windows app lights them itself) */
+    var artSig = [ar, document.documentElement.dataset.theme, S.prefs.accent || '', phrases.length].join('|');
+    if (on && A.paintNudge && B.deskNudgeArt && artSig !== nudgeArtSig) {
+      nudgeArtSig = artSig;
+      A.paintNudge(phrases, ar).then(function (o) {
+        try {
+          B.deskNudgeArt(JSON.stringify(o));
+        } catch (e) {}
       });
-    if (j === nudgeSig) return;
-    nudgeSig = j;
-    try {
-      B.deskNudge(j);
-    } catch (e) {}
+    }
   }
+  var nudgeArtSig = '';
+  /* a dhikr now, over your work, to see the chosen look */
+  Desk.nudgePreview = function () {
+    nudgeToHost();
+    try {
+      B.deskNudgeNow();
+    } catch (e) {}
+  };
   Desk.nudge = nudgeToHost;
   /* the pill was dragged away from the top or the corner: it is free now */
   /* the Windows app asks for a fresh pill when its countdown runs out (the page may be resting while hidden) */

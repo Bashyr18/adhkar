@@ -11,6 +11,7 @@ mod bridge;
 mod dialogs;
 mod locate;
 mod net;
+mod nudge;
 mod pill;
 mod store;
 mod sync;
@@ -250,11 +251,30 @@ impl App {
         if at <= 0.0 || at > now + every { self.nudge_at.set(now + every); return; }
         if now < at { return; }
         self.nudge_at.set(now + every);
-        if !awake || self.in_view() { return; }
+        if !awake || self.in_view() || nudge::showing() { return; }
+        self.nudge_show(false);
+    }
+    /* the next dhikr in turn: lit over your work in the chosen style, or as a Windows notification */
+    fn nudge_show(&self, preview: bool) {
+        let n = self.nudge.borrow().clone();
         let list = match n["phrases"].as_array() { Some(l) if !l.is_empty() => l.clone(), _ => return };
+        if nudge::showing() { return; }
         let i = self.nudge_turn.get();
         self.nudge_turn.set(i + 1);
         let p = &list[i % list.len()];
+        let style = n["style"].as_str().unwrap_or("misbaha");
+        if style != "notification" && nudge::ready() && (preview || !nudge::quiet_now()) {
+            let hours: Vec<(f64, String)> = n["hours"].as_array().map(|h| h.iter().filter_map(|x| Some((x[0].as_f64()?, x[1].as_str()?.to_string()))).collect()).unwrap_or_default();
+            let pending: u64 = self.nudge_tally.borrow().values().sum();
+            let today = if n["day"].as_str() == Some(&local_day()) { n["today"].as_u64().unwrap_or(0) } else { 0 } + pending;
+            let face = self.pill.borrow().as_ref().and_then(|pl| pl.face());
+            let had_pill = face.is_some();
+            let rep = p["ms"].as_f64().unwrap_or(2000.0);
+            if nudge::show(p["id"].as_str().unwrap_or(""), style, n["light"].as_str().unwrap_or("accent"), n["motion"].as_str().unwrap_or("full"), n["size"].as_str().unwrap_or("auto"), &hours, today, rep, face) {
+                if had_pill { if let Some(pl) = self.pill.borrow().as_ref() { pl.step_aside(true); } }
+                return;
+            }
+        }
         let (ar, tr, hint) = (p["ar"].as_str().unwrap_or(""), p["tr"].as_str().unwrap_or(""), n["hint"].as_str().unwrap_or(""));
         let body = if n["ar"].as_bool() == Some(true) || tr.is_empty() { hint.to_string() } else { format!("{}  ·  {}", tr, hint) };
         self.last_route.borrow_mut().replace("tracker".into());
@@ -263,6 +283,16 @@ impl App {
 {}", ar, body)); }
         *self.last_nudge.borrow_mut() = p["id"].as_str().map(String::from);
     }
+    /* the dhikr over your work has settled back into the pill */
+    pub fn nudge_done(&self) { if let Some(pl) = self.pill.borrow().as_ref() { pl.step_aside(false); } }
+    /* counted from over your work: it joins the Tracker when the page next wakes */
+    pub fn nudge_counted(&self, id: &str, n: u32) {
+        *self.nudge_tally.borrow_mut().entry(id.to_string()).or_insert(0) += n as u64;
+        self.post("window.A&&A.takeNudges&&A.takeNudges()");
+    }
+    pub fn nudge_pause(&self, ms: f64) { self.nudge_at.set(now_ms() + ms); }
+    /* "Preview": one now, whatever the hour */
+    pub fn nudge_now(&self) { self.nudge_show(true); }
     /* settings from the page: a change of interval starts the count afresh */
     pub fn set_nudge(&self, v: Value) {
         if v["every"] != self.nudge.borrow()["every"] || v["on"] != self.nudge.borrow()["on"] { self.nudge_at.set(0.0); }
@@ -333,7 +363,13 @@ pub fn takbir() {
     use windows::Win32::Media::Audio::{PlaySoundW, SND_ASYNC, SND_MEMORY, SND_NODEFAULT};
     unsafe { let _ = PlaySoundW(PCWSTR(TAKBIR.as_ptr() as *const u16), None, SND_MEMORY | SND_ASYNC | SND_NODEFAULT); }
 }
-fn now_ms() -> f64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0) }
+pub fn nudge_art(j: &str) { nudge::set_art(j); }
+/* today's date on this computer, as the page writes it */
+fn local_day() -> String {
+    let t = unsafe { windows::Win32::System::SystemInformation::GetLocalTime() };
+    format!("{:04}-{:02}-{:02}", t.wYear, t.wMonth, t.wDay)
+}
+pub fn now_ms() -> f64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0) }
 
 /* ---------- the window procedure ---------- */
 extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
