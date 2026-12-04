@@ -177,7 +177,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 - **Adhkār:** Arabic from the Ḥiṣn al-Muslim API (hisnmuslim.com); translation and transliteration from sunnah.com's Ḥiṣn al-Muslim.
 - **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. Sūrat al-Kahf's page layout and fonts from the Quran.com API and the King Fahd Complex (QCF v2).
 - **Hadith:** Arabic and the sunnah.com English from fawazahmed0/hadith-api, with grades as given on sunnah.com; only authentic narrations are used.
-- **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), downloaded only when you ask.
+- **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), and for Sūrat al-Kahf fifteen reciters to choose from (everyayah.com), downloaded only when you ask.
 - **Privacy:** no adverts, no analytics, no account. The only internet use is a recitation you choose to download, optional GPS place-name lookup via Android or iOS, and manual or automatic checks for updates on direct-download builds. You can turn automatic checks off in About.
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md).

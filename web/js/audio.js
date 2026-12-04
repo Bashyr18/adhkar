@@ -729,9 +729,11 @@
       if (onStop) onStop();
       if (A.kahfMedia) A.kahfMedia('stop');
     } else if (cmd === 'next') {
+      if (A.kahfMedia && A.kahfMedia('next')) return;
       if (G.onNav) G.onNav(1);
       else if (A.acts['rd-next']) A.acts['rd-next']();
     } else if (cmd === 'prev') {
+      if (A.kahfMedia && A.kahfMedia('prev')) return;
       if (G.onNav) G.onNav(-1);
       else if (A.acts['rd-prev']) A.acts['rd-prev']();
     }
