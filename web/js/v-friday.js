@@ -752,16 +752,13 @@
         ? '<div class="kf-track" id="kfTrack" dir="rtl">' + KH.pages.map(pageHTML).join('') + '</div>'
         : '<div class="kf-tr" id="kfTr">' + trHTML() + '</div>') +
       '</div>' +
-      '<footer class="kf-foot"><div class="kf-au" data-au-tag="kahf"><button type="button" class="kf-play" data-a="kf-play" aria-label="' +
-      esc(A.T('Listen')) +
-      '">' +
-      ic(K.playing ? 'pause' : 'play', 's fill') +
-      '</button><div class="grow"><div class="t" id="kfAuT">' +
-      esc(A.T(K.playing ? 'Reciting' : 'Listen · Mishary al-ʿAfāsī')) +
-      '</div><div class="au-dl"><i></i></div></div></div>' +
+      '<footer class="kf-foot">' +
+      playerHTML() +
       '<button type="button" class="btn ' +
       (done ? 'ghost' : 'pri') +
-      ' sm kf-done" data-a="kf-done">' +
+      ' sm kf-done" data-a="kf-done" title="' +
+      esc(A.T(done ? 'Read this Jumuʿah' : 'I have read it')) +
+      '">' +
       ic('check', 's') +
       '<span>' +
       esc(A.T(done ? 'Read this Jumuʿah' : 'I have read it')) +
@@ -889,7 +886,8 @@
           v0.scrollIntoView({ block: 'start' });
         });
     }
-    if (K.playing && K.verse) mark(K.verse);
+    bindSeek(el);
+    if (K.verse) mark(K.verse);
   }
   function verseSheet(n) {
     var v = window.KAHF.verses[n - 1];
@@ -970,68 +968,150 @@
     A.rerender();
   };
 
-  /* ---------- recitation: verse by verse, the reciting verse lit and its page turned to ---------- */
-  function files(from) {
+  /* ---------- recitation: verse by verse in the reciter you choose, the reciting verse lit and its page turned to ----------
+     Every reciter is a folder of everyayah.com, verse by verse (the same folders the Android, iOS and Windows shells
+     allow). al-ʿAfāsī keeps his files' old names, so what was downloaded before still plays offline. */
+  var RECITERS = [
+    ['afs', 'Alafasy_128kbps', 'Mishary al-ʿAfāsī', 'مشاري العفاسي'],
+    ['hus', 'Husary_128kbps', 'Maḥmūd Khalīl al-Ḥuṣarī', 'محمود خليل الحصري'],
+    ['min', 'Minshawy_Murattal_128kbps', 'Muḥammad Ṣiddīq al-Minshāwī', 'محمد صديق المنشاوي'],
+    ['abs', 'Abdul_Basit_Murattal_192kbps', 'ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad', 'عبد الباسط عبد الصمد'],
+    ['sds', 'Abdurrahmaan_As-Sudais_192kbps', 'ʿAbd ar-Raḥmān as-Sudais', 'عبد الرحمن السديس'],
+    ['shr', 'Saood_ash-Shuraym_128kbps', 'Saʿūd ash-Shuraim', 'سعود الشريم'],
+    ['mah', 'MaherAlMuaiqly128kbps', 'Māhir al-Muʿaiqlī', 'ماهر المعيقلي'],
+    ['dos', 'Yasser_Ad-Dussary_128kbps', 'Yāsir ad-Dawsarī', 'ياسر الدوسري'],
+    ['sht', 'Abu_Bakr_Ash-Shaatree_128kbps', 'Abū Bakr ash-Shāṭirī', 'أبو بكر الشاطري'],
+    ['hud', 'Hudhaify_128kbps', 'ʿAlī al-Ḥudhaifī', 'علي الحذيفي'],
+    ['ajm', 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net', 'Aḥmad al-ʿAjamī', 'أحمد العجمي'],
+    ['qtm', 'Nasser_Alqatami_128kbps', 'Nāṣir al-Qaṭāmī', 'ناصر القطامي'],
+    ['ayb', 'Muhammad_Ayyoub_128kbps', 'Muḥammad Ayyūb', 'محمد أيوب'],
+    ['bsf', 'Abdullah_Basfar_192kbps', 'ʿAbdullāh Baṣfar', 'عبد الله بصفر'],
+    ['jbr', 'Muhammad_Jibreel_128kbps', 'Muḥammad Jibrīl', 'محمد جبريل']
+  ];
+  A.kahfReciters = RECITERS;
+  var RATES = [0.75, 1, 1.25, 1.5],
+    REPS = [1, 2, 3];
+  function reciter() {
+    var id = J().kahf.rec;
+    return (
+      RECITERS.filter(function (r) {
+        return r[0] === id;
+      })[0] || RECITERS[0]
+    );
+  }
+  function recName(r) {
+    return A.ar() ? r[3] : r[2];
+  }
+  function rate() {
+    return RATES.indexOf(J().kahf.rate) >= 0 ? J().kahf.rate : 1;
+  }
+  function reps() {
+    return REPS.indexOf(J().kahf.rep) >= 0 ? J().kahf.rep : 1;
+  }
+  /* each verse from n to the end, once: its file's name on the device and where it comes from */
+  function files(from, r) {
     var out = [];
+    r = r || reciter();
     for (var n = from; n <= 110; n++) {
       var k = '018' + ('00' + n).slice(-3);
-      out.push({ n: 'q' + k + '.mp3', u: 'https://everyayah.com/data/Alafasy_128kbps/' + k + '.mp3' });
+      out.push({
+        n: 'q' + k + (r[0] === 'afs' ? '' : r[0]) + '.mp3',
+        u: 'https://everyayah.com/data/' + r[1] + '/' + k + '.mp3'
+      });
     }
     return out;
   }
+  /* the order they are played in: each verse as many times as it is to be repeated */
+  function queue(list, key) {
+    var out = [];
+    list.forEach(function (f) {
+      for (var t = 0; t < K.rep; t++) out.push(f[key]);
+    });
+    return out;
+  }
+  function names(list) {
+    return list.map(function (f) {
+      return f.n;
+    });
+  }
+  function have(list) {
+    try {
+      return JSON.parse(A.N.call('audioHave', JSON.stringify(names(list))) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
   var web = { el: null, i: 0, list: [] };
-  function playFrom(n) {
-    var list = files(n);
+  /* stop whatever is sounding or downloading, quietly */
+  function halt() {
+    K.dlGen = (K.dlGen || 0) + 1;
+    if (K.downloading) {
+      K.downloading = false;
+      A.N.call('audioCancel');
+    }
+    if (web.el) {
+      web.el.onended = web.el.onerror = web.el.ontimeupdate = null;
+      web.el.pause();
+      web.el = null;
+    } else if ((K.playing || K.paused) && A.N.has) A.N.call('audioStop');
+    K.playing = K.paused = false;
+  }
+  function playFrom(n, tried) {
+    n = A.clamp(n || 1, 1, 110);
+    var r = reciter(),
+      list = files(n, r);
+    halt();
     K.from = n;
-    K.playing = true;
+    K.rep = reps();
+    K.frac = 0;
+    onVerse(n);
     if (!A.N.has) {
-      web.list = list;
+      K.playing = true;
+      web.list = queue(list, 'u');
       web.i = 0;
       webNext();
       paintAu();
       return;
     }
-    var have = [];
-    try {
-      have = JSON.parse(
-        A.N.call(
-          'audioHave',
-          JSON.stringify(
-            list.map(function (f) {
-              return f.n;
-            })
-          )
-        ) || '[]'
-      );
-    } catch (e) {}
-    if (have.length < list.length) {
-      K.playing = false;
-      if (K.downloading) return;
+    var got = have(list);
+    if (got.length < list.length && !tried) {
       K.downloading = true;
-      var gen = (K.dlGen = (K.dlGen || 0) + 1);
-      var t = $('#kfAuT');
-      if (t) t.textContent = A.T('Downloading the recitation…');
+      var gen = K.dlGen;
+      paintAu();
       A.audio.download(list, 'kahf', function (ok) {
+        if (gen !== K.dlGen) return;
         K.downloading = false;
-        if (gen !== K.dlGen || A.route().name !== 'kahf') return;
-        if (ok) playFrom(n);
+        if (ok && A.route().name === 'kahf') playFrom(n, true);
         else paintAu();
       });
       return;
     }
-    if (A.N.audioMeta) A.N.audioMeta(A.T('Sūrat al-Kahf'), A.T('Āyah') + ' ' + A.fmtN(n) + ' / ' + A.fmtN(110));
-    A.N.call(
-      'audioPlay',
-      JSON.stringify(
-        list.map(function (f) {
-          return f.n;
-        })
-      ),
-      1
-    );
+    /* after a partial download: the verses that came, as far as the first that did not */
+    if (got.length < list.length) {
+      var cut = 0;
+      while (cut < list.length && got.indexOf(list[cut].n) >= 0) cut++;
+      list = list.slice(0, cut);
+      if (!list.length) return paintAu();
+    }
+    K.playing = true;
+    if (A.N.audioMeta) A.N.audioMeta(A.T('Sūrat al-Kahf'), recName(r));
+    A.N.call('audioPlay', JSON.stringify(queue(list, 'n')), rate());
     paintAu();
   }
+  /* to a verse: the recitation goes on from there if it was going, and otherwise the place is only kept */
+  function goTo(v) {
+    v = A.clamp(v, 1, 110);
+    if (K.playing || K.downloading) return playFrom(v);
+    if (K.paused) halt();
+    K.frac = 0;
+    onVerse(v);
+    paintAu();
+  }
+  function cursor() {
+    return K.verse || firstVerse(J().kahf.page || 0);
+  }
   A.kahfMedia = function (cmd) {
+    var on = K.playing || K.paused;
     if (cmd === 'sync-paused') {
       if (K.playing) {
         K.playing = false;
@@ -1049,13 +1129,17 @@
       return;
     }
     if (cmd === 'sync-stopped') {
-      K.playing = false;
-      K.paused = false;
+      if (!on) return;
+      K.playing = K.paused = false;
       paintAu();
       return;
     }
+    if (cmd === 'next' || cmd === 'prev') {
+      if (!on || A.route().name !== 'kahf') return false;
+      goTo(cursor() + (cmd === 'next' ? 1 : -1));
+      return true;
+    }
     if (cmd === 'stop') {
-      K.paused = false;
       stopKahf();
       return;
     }
@@ -1063,8 +1147,8 @@
       if (!K.playing) return;
       K.playing = false;
       K.paused = true;
-      if (A.N.has) A.N.call('audioPause');
-      else if (web.el) web.el.pause();
+      if (web.el) web.el.pause();
+      else if (A.N.has) A.N.call('audioPause');
       paintAu();
       return;
     }
@@ -1072,26 +1156,34 @@
       if (K.paused) {
         K.paused = false;
         K.playing = true;
-        if (A.N.has) A.N.call('audioResume');
-        else if (web.el) web.el.play().catch(endKahf);
+        if (web.el) web.el.play().catch(endKahf);
+        else if (A.N.has) A.N.call('audioResume');
         paintAu();
-      } else {
-        playFrom(K.verse || 1);
-      }
+      } else playFrom(cursor() < 110 ? cursor() : 1);
     }
   };
   function webNext() {
-    if (web.el) web.el.pause();
+    if (web.el) {
+      web.el.onended = web.el.onerror = web.el.ontimeupdate = null;
+      web.el.pause();
+    }
     if (web.i >= web.list.length) return endKahf();
-    K.verse = K.from + web.i;
-    onVerse(K.verse);
-    web.el = new Audio(web.list[web.i].u);
-    web.el.onended = function () {
+    K.frac = 0;
+    onVerse(K.from + Math.floor(web.i / K.rep));
+    var a = (web.el = new Audio(web.list[web.i]));
+    a.playbackRate = rate();
+    a.onended = function () {
       web.i++;
       webNext();
     };
-    web.el.onerror = endKahf;
-    web.el.play().catch(endKahf);
+    a.ontimeupdate = function () {
+      if (a.duration) {
+        K.frac = a.currentTime / a.duration;
+        paintProg();
+      }
+    };
+    a.onerror = endKahf;
+    a.play().catch(endKahf);
   }
   function unmountKahf() {
     stopKahf();
@@ -1101,27 +1193,21 @@
     }
   }
   function stopKahf() {
-    K.dlGen = (K.dlGen || 0) + 1;
-    K.downloading = false;
-    if (!K.playing) return;
-    K.playing = false;
-    if (web.el) {
-      web.el.onended = null;
-      web.el.onerror = null;
-      web.el.pause();
-      web.el = null;
-    } else A.N.call('audioStop');
+    halt();
     paintAu();
   }
   function endKahf() {
-    K.playing = false;
+    if (web.el) web.el.onended = web.el.onerror = web.el.ontimeupdate = null;
     web.el = null;
+    K.playing = K.paused = false;
     paintAu();
   }
   function onVerse(n) {
-    if (n === K.verse && $('.kf-w.on[data-v="' + n + '"], .kf-v.on[data-v="' + n + '"]')) return;
+    var same = n === K.verse && $('.kf-w.on[data-v="' + n + '"], .kf-v.on[data-v="' + n + '"]');
     K.verse = n;
+    if (same) return;
     mark(n);
+    paintAu();
     var w = $('.kf-w[data-v="' + n + '"]') || $('.kf-v[data-v="' + n + '"]');
     if (w) {
       var page = w.closest('.kf-page');
@@ -1129,28 +1215,239 @@
       else w.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
   }
+  /* the player in the bar beneath the page */
+  function status() {
+    if (K.downloading) return A.T('Downloading the recitation…');
+    var s = A.T('Āyah') + ' ' + A.fmtN(cursor()) + ' / ' + A.fmtN(110);
+    if (K.paused) s = A.T('Paused') + ' · ' + s;
+    if (reps() > 1) s += ' · ×' + A.fmtN(reps());
+    if (rate() !== 1) s += ' · ' + A.fmtN(rate()) + '×';
+    return s;
+  }
+  function playerHTML() {
+    return (
+      '<div class="kf-au' +
+      (K.playing ? ' on' : '') +
+      '" data-au-tag="kahf">' +
+      '<div class="kf-prog" role="slider" tabindex="0" aria-label="' +
+      esc(A.T('Āyah')) +
+      '" aria-valuemin="1" aria-valuemax="110" aria-valuenow="' +
+      cursor() +
+      '"><span class="au-dl"><i></i></span><i class="kf-pos" style="width:' +
+      progress() +
+      '%"></i></div>' +
+      '<button type="button" class="kf-rec" data-a="kf-audio" aria-label="' +
+      esc(A.T('Recitation options')) +
+      '"><span class="kf-av" aria-hidden="true"><i></i><i></i><i></i></span><span class="kf-rt"><b id="kfRecN">' +
+      esc(recName(reciter())) +
+      '</b><small id="kfAuT">' +
+      esc(status()) +
+      '</small></span>' +
+      '</button><div class="kf-ctl"><button type="button" class="kf-sk" data-a="kf-step" data-d="-1" aria-label="' +
+      esc(A.T('Previous āyah')) +
+      '">' +
+      ic('skipb', 's fill') +
+      '</button><button type="button" class="kf-play" data-a="kf-play" aria-label="' +
+      esc(A.T(K.downloading ? 'Stop' : K.playing ? 'Pause' : 'Play')) +
+      '">' +
+      ic(K.downloading ? 'stopf' : K.playing ? 'pausef' : 'play', 's fill') +
+      '</button><button type="button" class="kf-sk" data-a="kf-step" data-d="1" aria-label="' +
+      esc(A.T('Next āyah')) +
+      '">' +
+      ic('skipf', 's fill') +
+      '</button></div></div>'
+    );
+  }
+  function progress() {
+    return (((cursor() - 1 + (K.frac || 0)) / 110) * 100).toFixed(2);
+  }
+  function paintProg() {
+    var p = $('.kf-pos');
+    if (p) p.style.width = progress() + '%';
+  }
   function paintAu() {
-    var b = $('.kf-play'),
-      t = $('#kfAuT');
-    if (b) b.innerHTML = ic(K.playing ? 'pause' : 'play', 's fill');
-    if (t) t.textContent = A.T(K.playing ? 'Reciting' : 'Listen · Mishary al-ʿAfāsī');
+    var au = $('.kf-au');
+    if (!au) return;
+    var pr = $('.kf-prog');
+    au.classList.toggle('on', !!K.playing);
+    var b = $('.kf-play');
+    if (b) {
+      b.innerHTML = ic(K.downloading ? 'stopf' : K.playing ? 'pausef' : 'play', 's fill');
+      b.setAttribute('aria-label', A.T(K.downloading ? 'Stop' : K.playing ? 'Pause' : 'Play'));
+    }
+    var n = $('#kfRecN');
+    if (n) n.textContent = recName(reciter());
+    var t = $('#kfAuT');
+    if (t) t.textContent = status();
+    if (pr) pr.setAttribute('aria-valuenow', cursor());
+    if (!K.downloading) {
+      var d = $('.kf-prog .au-dl i');
+      if (d) d.style.width = '0';
+    }
+    paintProg();
   }
   A.acts['kf-play'] = function () {
-    if (K.playing) A.kahfMedia('pause');
-    else if (K.paused) A.kahfMedia('play');
-    else
-      playFrom(
-        K.verse && K.verse < 110
-          ? K.verse
-          : (window.KAHF.pages[J().kahf.page || 0] || {}).lines
-            ? firstVerse(J().kahf.page || 0)
-            : 1
-      );
+    if (K.downloading) return stopKahf();
+    A.kahfMedia(K.playing ? 'pause' : 'play');
+  };
+  A.acts['kf-step'] = function (el) {
+    goTo(cursor() + +el.dataset.d);
   };
   A.acts['kf-from'] = function (el) {
     A.closeSheets();
-    stopKahf();
     playFrom(+el.dataset.v);
+  };
+  /* the bar along the top of the player: where the recitation is in the sūrah; a tap there goes to that verse */
+  function seekAt(bar, x) {
+    var r = bar.getBoundingClientRect(),
+      f = (x - r.left) / r.width;
+    if (getComputedStyle(bar).direction === 'rtl') f = 1 - f;
+    goTo(Math.floor(A.clamp(f, 0, 0.9999) * 110) + 1);
+  }
+  function bindSeek(el) {
+    var bar = $('.kf-prog', el);
+    if (!bar) return;
+    bar.addEventListener('click', function (e) {
+      seekAt(bar, e.clientX);
+    });
+    bar.addEventListener('keydown', function (e) {
+      var rtl = getComputedStyle(bar).direction === 'rtl',
+        d = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[
+          e.key
+        ];
+      if (e.key === 'Home') goTo(1);
+      else if (e.key === 'End') goTo(110);
+      else if (d) goTo(cursor() + d);
+      else return;
+      e.preventDefault();
+    });
+  }
+  function seg(act, vals, cur, label) {
+    return (
+      '<div class="seg sm kf-seg">' +
+      vals
+        .map(function (v) {
+          return (
+            '<button type="button" data-a="' +
+            act +
+            '" data-v="' +
+            v +
+            '" aria-pressed="' +
+            (v === cur) +
+            '">' +
+            esc(label(v)) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  A.acts['kf-audio'] = function () {
+    A.sheet(
+      A.T('Recitation'),
+      '<div class="kf-opts"><button type="button" class="kf-orow" data-a="kf-reciter"><span>' +
+        esc(A.T('Reciter')) +
+        '</span><b>' +
+        esc(recName(reciter())) +
+        '</b>' +
+        ic('right', 'xs') +
+        '</button><div class="kf-orow"><span>' +
+        esc(A.T('Speed')) +
+        '</span>' +
+        seg('kf-rate', RATES, rate(), function (v) {
+          return A.fmtN(v) + '×';
+        }) +
+        '</div><div class="kf-orow"><span>' +
+        esc(A.T('Each āyah')) +
+        '</span>' +
+        seg('kf-rep', REPS, reps(), function (v) {
+          return v === 1 ? A.T('Once') : '×' + A.fmtN(v);
+        }) +
+        '</div><p class="kf-onote">' +
+        esc(A.T('Tap the bar above the player to go to any āyah. Each reciter downloads once, then plays offline.')) +
+        '</p>' +
+        (K.playing || K.paused
+          ? '<button type="button" class="btn ghost sm" data-a="kf-stop">' +
+            ic('stop', 's') +
+            '<span>' +
+            esc(A.T('Stop the recitation')) +
+            '</span></button>'
+          : '') +
+        '</div>'
+    );
+  };
+  function pressIn(el) {
+    Array.prototype.forEach.call(el.parentNode.children, function (b) {
+      b.setAttribute('aria-pressed', String(b === el));
+    });
+  }
+  A.acts['kf-rate'] = function (el) {
+    var r = +el.dataset.v;
+    J().kahf.rate = r;
+    A.save();
+    pressIn(el);
+    if (web.el) web.el.playbackRate = r;
+    else if ((K.playing || K.paused) && A.N.has) A.N.call('audioRate', r);
+    paintAu();
+  };
+  A.acts['kf-rep'] = function (el) {
+    J().kahf.rep = +el.dataset.v;
+    A.save();
+    pressIn(el);
+    if (K.playing) playFrom(cursor());
+    else if (K.paused) halt();
+    paintAu();
+  };
+  A.acts['kf-stop'] = function () {
+    A.closeSheets();
+    stopKahf();
+  };
+  A.acts['kf-reciter'] = function () {
+    A.closeSheets();
+    var cur = reciter(),
+      ready = {};
+    if (A.N.has)
+      RECITERS.forEach(function (r) {
+        var l = files(1, r);
+        ready[r[0]] = have(l).length === l.length;
+      });
+    A.sheet(
+      A.T('Choose a reciter'),
+      '<div class="kf-rl" role="radiogroup" aria-label="' +
+        esc(A.T('Reciter')) +
+        '">' +
+        RECITERS.map(function (r) {
+          return (
+            '<button type="button" role="radio" class="kf-ri" data-a="kf-pick" data-r="' +
+            r[0] +
+            '" aria-checked="' +
+            (r === cur) +
+            '"><span class="kf-rn"><b>' +
+            esc(recName(r)) +
+            '</b><small class="no-tr" lang="' +
+            (A.ar() ? 'en' : 'ar') +
+            '">' +
+            esc(A.ar() ? r[2] : r[3]) +
+            '</small></span>' +
+            (ready[r[0]] ? '<span class="kf-rdy">' + ic('download', 'xs') + esc(A.T('Offline')) + '</span>' : '') +
+            '<span class="kf-rc">' +
+            ic('check', 'xs') +
+            '</span></button>'
+          );
+        }).join('') +
+        '</div>'
+    );
+  };
+  A.acts['kf-pick'] = function (el) {
+    var was = reciter();
+    J().kahf.rec = el.dataset.r;
+    A.save();
+    A.closeSheets();
+    if (reciter() === was) return;
+    if (K.playing || K.downloading) playFrom(cursor());
+    else if (K.paused) halt();
+    paintAu();
   };
   function firstVerse(i) {
     var pg = window.KAHF.pages[i],
@@ -1166,8 +1463,12 @@
   window.__native = window.__native || {};
   var pos0 = window.__native.onAudioPos,
     end0 = window.__native.onAudioEnd;
-  window.__native.onAudioPos = function (qi) {
-    if (K.playing) return onVerse(K.from + qi);
+  window.__native.onAudioPos = function (qi, total, pos, dur) {
+    if (K.playing) {
+      K.frac = dur ? A.clamp(pos / dur, 0, 1) : 0;
+      onVerse(K.from + Math.floor(qi / (K.rep || 1)));
+      return paintProg();
+    }
     if (pos0) pos0.apply(this, arguments);
   };
   window.__native.onAudioEnd = function () {
@@ -1253,6 +1554,23 @@
       'Tap the page to read it full screen. Hold a verse to open it.':
         'المس الصفحة لتقرأها بملء الشاشة، واضغط مطوّلًا على آية لتفتحها.',
       'Downloading the recitation…': 'جارٍ تنزيل التلاوة…',
+      Paused: 'متوقفة مؤقتًا',
+      Pause: 'إيقاف مؤقت',
+      Play: 'تشغيل',
+      Stop: 'إيقاف',
+      'Previous āyah': 'الآية السابقة',
+      'Next āyah': 'الآية التالية',
+      'Recitation options': 'خيارات التلاوة',
+      Recitation: 'التلاوة',
+      Reciter: 'القارئ',
+      'Choose a reciter': 'اختر القارئ',
+      Speed: 'السرعة',
+      'Each āyah': 'كل آية',
+      Once: 'مرة',
+      Offline: 'دون اتصال',
+      'Stop the recitation': 'أوقف التلاوة',
+      'Tap the bar above the player to go to any āyah. Each reciter downloads once, then plays offline.':
+        'المس الشريط فوق المشغّل لتنتقل إلى أي آية. تُنزَّل تلاوة كل قارئ مرة واحدة، ثم تعمل دون اتصال.',
       'May Allah accept it. It counts for Jumuʿah from Maghrib on Thursday.': 'تقبّل الله. تُحسب للجمعة من مغرب الخميس.',
       'May Allah grant you light between the two Fridays': 'نوّر الله لك ما بين الجمعتين',
       Page: 'الصفحة',

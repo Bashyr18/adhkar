@@ -7,7 +7,21 @@ import MediaPlayer
 final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegate {
     static let allowedHosts = [
         "https://www.hisnmuslim.com/audio/ar/",
-        "https://everyayah.com/data/Alafasy_128kbps/"
+        "https://everyayah.com/data/Alafasy_128kbps/",
+        "https://everyayah.com/data/Husary_128kbps/",
+        "https://everyayah.com/data/Minshawy_Murattal_128kbps/",
+        "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/",
+        "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/",
+        "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/",
+        "https://everyayah.com/data/MaherAlMuaiqly128kbps/",
+        "https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/",
+        "https://everyayah.com/data/Abu_Bakr_Ash-Shaatree_128kbps/",
+        "https://everyayah.com/data/Hudhaify_128kbps/",
+        "https://everyayah.com/data/Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net/",
+        "https://everyayah.com/data/Nasser_Alqatami_128kbps/",
+        "https://everyayah.com/data/Muhammad_Ayyoub_128kbps/",
+        "https://everyayah.com/data/Abdullah_Basfar_192kbps/",
+        "https://everyayah.com/data/Muhammad_Jibreel_128kbps/"
     ]
     static let maxBytes: Int64 = 12 * 1024 * 1024
 

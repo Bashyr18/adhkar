@@ -16,7 +16,7 @@ The app shows all of these verbatim. Any correction or explanation is recorded, 
 
 ## Recitations
 
-Downloaded by the app at the user's request, not bundled: the Ḥiṣn al-Muslim recordings (hisnmuslim.com) and Mishary al-ʿAfāsī (everyayah.com).
+Downloaded by the app at the user's request, not bundled: the Ḥiṣn al-Muslim recordings (hisnmuslim.com) and Mishary al-ʿAfāsī (everyayah.com). For Sūrat al-Kahf the reader also offers, verse by verse from everyayah.com, Maḥmūd Khalīl al-Ḥuṣarī, Muḥammad Ṣiddīq al-Minshāwī, ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad, ʿAbd ar-Raḥmān as-Sudais, Saʿūd ash-Shuraim, Māhir al-Muʿaiqlī, Yāsir ad-Dawsarī, Abū Bakr ash-Shāṭirī, ʿAlī al-Ḥudhaifī, Aḥmad al-ʿAjamī, Nāṣir al-Qaṭāmī, Muḥammad Ayyūb, ʿAbdullāh Baṣfar and Muḥammad Jibrīl.
 
 The prayer-time takbīr (`android/res/raw/adhan_takbir.ogg`) is the opening of the adhān of Masjid an-Nabawī, from the archive.org item "Azan Masjid Nabawi".
 

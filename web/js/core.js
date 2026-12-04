@@ -68,6 +68,11 @@
     plus: 'M12 5v14M5 12h14',
     minus: 'M5 12h14',
     pause: 'M8.5 5.5v13M15.5 5.5v13',
+    /* solid shapes for the player's buttons, drawn with .fill */
+    pausef: 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z',
+    stopf: 'M6.5 6.5h11v11h-11z',
+    skipb: 'M18 5.5v13L9.5 12zM6 5.5h2.4v13H6z',
+    skipf: 'M6 5.5v13l8.5-6.5zM15.6 5.5H18v13h-2.4z',
     stop: 'M8 6.5h8A1.5 1.5 0 0 1 17.5 8v8a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 16V8A1.5 1.5 0 0 1 8 6.5z',
     repeat: 'M17 2.5l3 3-3 3M4 11V9.5a4 4 0 0 1 4-4h12M7 21.5l-3-3 3-3M20 13v1.5a4 4 0 0 1-4 4H4',
     reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',

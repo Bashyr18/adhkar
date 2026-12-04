@@ -144,7 +144,25 @@ pub fn safe(name: &str) -> Option<String> {
 }
 
 /* ---------- recitations: only from the two recitation sources, or the app's own recordings ---------- */
-const HOSTS: [&str; 2] = ["https://www.hisnmuslim.com/audio/ar/", "https://everyayah.com/data/Alafasy_128kbps/"];
+/* the Ḥiṣn al-Muslim recordings, and the everyayah.com reciters the al-Kahf reader offers (web/js/v-friday.js) */
+const HOSTS: [&str; 16] = [
+    "https://www.hisnmuslim.com/audio/ar/",
+    "https://everyayah.com/data/Alafasy_128kbps/",
+    "https://everyayah.com/data/Husary_128kbps/",
+    "https://everyayah.com/data/Minshawy_Murattal_128kbps/",
+    "https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/",
+    "https://everyayah.com/data/Abdurrahmaan_As-Sudais_192kbps/",
+    "https://everyayah.com/data/Saood_ash-Shuraym_128kbps/",
+    "https://everyayah.com/data/MaherAlMuaiqly128kbps/",
+    "https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/",
+    "https://everyayah.com/data/Abu_Bakr_Ash-Shaatree_128kbps/",
+    "https://everyayah.com/data/Hudhaify_128kbps/",
+    "https://everyayah.com/data/Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net/",
+    "https://everyayah.com/data/Nasser_Alqatami_128kbps/",
+    "https://everyayah.com/data/Muhammad_Ayyoub_128kbps/",
+    "https://everyayah.com/data/Abdullah_Basfar_192kbps/",
+    "https://everyayah.com/data/Muhammad_Jibreel_128kbps/",
+];
 const MAX_BYTES: u64 = 12 * 1024 * 1024;
 pub fn audio_name(n: &str) -> bool {
     n.len() >= 5 && n.len() <= 28 && n.ends_with(".mp3") && n[..n.len() - 4].chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())

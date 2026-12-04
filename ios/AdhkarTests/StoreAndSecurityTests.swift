@@ -30,6 +30,9 @@ final class StoreAndSecurityTests: XCTestCase {
 
         XCTAssertTrue(AudioManager.allowedURL("https://www.hisnmuslim.com/audio/ar/75.mp3"))
         XCTAssertTrue(AudioManager.allowedURL("https://everyayah.com/data/Alafasy_128kbps/018001.mp3"))
+        XCTAssertTrue(AudioManager.allowedURL("https://everyayah.com/data/Husary_128kbps/018110.mp3"))
+        XCTAssertFalse(AudioManager.allowedURL("https://everyayah.com/data/Unlisted_Reciter/018001.mp3"))
+        XCTAssertTrue(AudioManager.safeName("q018001hus.mp3"))
         XCTAssertFalse(AudioManager.allowedURL("https://evil.example/75.mp3"))
         XCTAssertFalse(AudioManager.allowedURL("https://www.hisnmuslim.com/audio/ar/../secret.mp3"))
 
