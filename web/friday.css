@@ -1,64 +1,3 @@
-/* the twelve Madani page fonts of al-Kahf (King Fahd Complex, QCF v2), declared like the app's other fonts */
-@font-face {
-  font-family: 'kf293';
-  src: url(fonts/mushaf/p293.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf294';
-  src: url(fonts/mushaf/p294.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf295';
-  src: url(fonts/mushaf/p295.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf296';
-  src: url(fonts/mushaf/p296.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf297';
-  src: url(fonts/mushaf/p297.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf298';
-  src: url(fonts/mushaf/p298.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf299';
-  src: url(fonts/mushaf/p299.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf300';
-  src: url(fonts/mushaf/p300.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf301';
-  src: url(fonts/mushaf/p301.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf302';
-  src: url(fonts/mushaf/p302.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf303';
-  src: url(fonts/mushaf/p303.woff2) format('woff2');
-  font-display: block;
-}
-@font-face {
-  font-family: 'kf304';
-  src: url(fonts/mushaf/p304.woff2) format('woff2');
-  font-display: block;
-}
 /* =====================================================================
    Jumuʿah: from Maghrib on Thursday to Maghrib on Friday the app wears its own dress, an emerald night with
    gold arches, quieter than Ramaḍān's lanterns. Ramaḍān's dress wins inside its month (data-season).
@@ -505,58 +444,82 @@
 }
 
 /* =====================================================================
-   Sūrat al-Kahf on its Madani pages. The page is paper in light and a lamp-lit night in dark; each line of the
-   page font is set to fill the page's width, as it is printed, and the page turns right to left.
+   Sūrat al-Kahf on its Madani pages: each page is the owner's own page image, whole and untouched, one to a screen,
+   as large as the screen allows, on the page's own paper from edge to edge. The pages turn right to left. The bars
+   float thinly over the page and slip away at a tap, so the page can take the whole screen. In dark the page is
+   shown as a night page (its colours turned, its gold kept gold).
    ===================================================================== */
 .kf {
-  --paper: #fcf7e9;
-  --ink: #1d1a13;
+  --paper: #f3efdf;
+  --ink: #0b0a08;
   --frame: #8a6420;
   --mark: rgba(183, 143, 63, 0.24);
+  --kf-top: 52px;
+  --kf-foot: 62px;
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   background: var(--bg);
   z-index: 5;
+  overflow: hidden;
 }
 :root[data-theme='dark'] .kf {
   --paper: #0e1916;
-  --ink: #eee6d1;
+  --ink: #efe8d4;
   --frame: #b89a5a;
   --mark: rgba(231, 207, 146, 0.2);
 }
-.kf-top {
+.kf-top,
+.kf-foot {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 8px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0s;
+}
+.kf-top {
+  top: 0;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 10px 6px;
+  border-bottom: 1px solid var(--line);
 }
 .kf-ttl {
   flex: 1;
   min-width: 0;
   display: grid;
-  gap: 3px;
+  gap: 2px;
 }
 .kf-ttl b {
-  font: 700 15px/1.2 var(--f-ui);
+  font: 700 14px/1.2 var(--f-ui);
   color: var(--t1);
 }
 .kf-ttl small {
-  font: 600 12px/1.2 var(--f-ui);
+  font: 600 11.5px/1.2 var(--f-ui);
   color: var(--t3);
 }
 .kf-mode {
   flex: none;
 }
 .kf-mode button {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 30px;
+  padding: 0 11px;
 }
 .kf-body {
   flex: 1;
   min-height: 0;
   display: flex;
+}
+/* the pages are on paper from edge to edge, as the printed page is */
+.kf[data-mode='mushaf'] {
+  background: var(--paper);
 }
 .kf-track {
   flex: 1;
@@ -577,78 +540,91 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px 10px;
-  overflow-y: auto;
+  padding: calc(var(--kf-top) + 8px) 10px calc(var(--kf-foot) + 8px);
+  overflow: hidden;
+  transition: padding 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.kf-lines {
-  --kf: 20px;
-  width: min(100%, 560px);
-  padding: 18px 16px 14px;
-  border-radius: 14px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow:
-    inset 0 0 0 1px var(--mark),
-    inset 0 0 0 5px var(--paper),
-    inset 0 0 0 6px var(--mark),
-    0 18px 40px -26px rgba(0, 0, 0, 0.6);
-  font-size: var(--kf);
-  direction: rtl;
+/* the page image keeps its own proportions and grows until the screen's width or height stops it */
+.kf-page {
+  container-type: size;
 }
-.kf-l {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  white-space: nowrap;
-  line-height: 1.95;
+.kf-sheet {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 975 / 1710));
+  aspect-ratio: 975 / 1710;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.kf-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.kf-ov {
+  position: absolute;
+  inset: 0;
 }
 .kf-w {
+  position: absolute;
   border-radius: 6px;
-  padding: 0 1px;
   cursor: pointer;
-  transition: background 0.25s;
+  transition: background-color 0.25s;
 }
 .kf-w.on {
-  background: var(--mark);
+  background-color: rgba(196, 146, 30, 0.2);
+  mix-blend-mode: multiply;
 }
-.kf-w.end {
-  color: var(--frame);
+:root[data-theme='dark'] .kf[data-mode='mushaf'] {
+  background: #1f1b12;
 }
-.kf-ban {
-  margin: 0 0 10px;
-  padding: 8px 0 10px;
-  text-align: center;
-  border-radius: 10px;
-  background: linear-gradient(90deg, transparent, var(--mark) 12% 88%, transparent), var(--paper);
-  border-block: 1px solid var(--frame);
+:root[data-theme='dark'] .kf-track {
+  /* the light paper, turned with the page, becomes the page's own night around it */
+  background: #f3efdf;
+  filter: invert(0.88) hue-rotate(180deg);
 }
-.kf-ban span {
-  font:
-    400 calc(var(--kf) * 1.15) / 1.4 'Amiri',
-    serif;
-  color: var(--ink);
+/* full screen: the bars slip away, the page takes the room they leave */
+.kf.imm .kf-top {
+  transform: translateY(-100%);
 }
-.kf-bism {
-  text-align: center;
-  font:
-    400 calc(var(--kf) * 1.05) / 2 'Amiri Quran',
-    'Amiri',
-    serif;
-  margin-bottom: 4px;
+.kf.imm .kf-foot {
+  transform: translateY(100%);
 }
-.kf-pn {
-  margin-top: 10px;
-  font: 700 12px/1 var(--f-ui);
-  color: var(--t3);
+.kf.imm .kf-top,
+.kf.imm .kf-foot {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0.32s;
+}
+.kf.imm .kf-page {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 8px calc(env(safe-area-inset-bottom, 0px) + 10px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kf-top,
+  .kf-foot,
+  .kf.imm .kf-top,
+  .kf.imm .kf-foot,
+  .kf-page {
+    transition: none;
+  }
+}
+:root.calm .kf-top,
+:root.calm .kf-foot,
+:root.calm .kf-page {
+  transition: none;
 }
 /* the verses, one by one, with the translation beneath */
 .kf-tr {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 16px 20px;
+  padding: calc(var(--kf-top) + 4px) 16px calc(var(--kf-foot) + 20px);
 }
 .kf-v {
   position: relative;
@@ -706,12 +682,10 @@
   border: 1px solid var(--gold-line);
 }
 .kf-foot {
-  display: flex;
-  align-items: center;
+  bottom: 0;
   gap: 10px;
-  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 12px);
+  padding: 7px 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
   border-top: 1px solid var(--line);
-  background: var(--glass);
 }
 .kf-au {
   flex: 1;
@@ -729,7 +703,7 @@
 }
 .kf-au .au-dl {
   height: 3px;
-  margin-top: 6px;
+  margin-top: 5px;
   border-radius: 3px;
   background: var(--s3);
   overflow: hidden;
@@ -743,8 +717,8 @@
 }
 .kf-play {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -753,11 +727,6 @@
 }
 .kf-done {
   flex: none;
-}
-@media (min-width: 900px) {
-  .kf-lines {
-    width: min(100%, 620px);
-  }
 }
 :root.calm .fr-flame {
   animation: none;
@@ -771,10 +740,7 @@ html.has-rail .kf {
 @media (min-width: 1100px) {
   html.is-desk .kf-page {
     flex-basis: 50%;
-    padding: 10px 18px 12px;
-  }
-  html.is-desk .kf-lines {
-    width: min(100%, 540px);
+    padding-inline: 10px;
   }
 }
 
@@ -794,8 +760,4 @@ html.has-rail .kf {
     padding: 0 10px;
     font-size: 12px;
   }
-}
-/* measuring a page's lines (v-friday.js fit): all at their natural width at once */
-.kf-lines.kf-measure .kf-l {
-  display: inline-flex !important;
 }

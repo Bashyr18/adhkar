@@ -658,47 +658,48 @@
   };
 
   /* ================= Sūrat al-Kahf on its Madani pages ================= */
-  var K = { mode: 'mushaf', playing: false, verse: 0, from: 0 },
-    loaded = {};
-  /* the page fonts are declared in friday.css; ask for one and wait until it is ready before fitting its lines */
-  function fontFor(p) {
-    var fam = 'kf' + p;
-    if (loaded[p]) return loaded[p];
-    loaded[p] =
-      document.fonts && document.fonts.load
-        ? document.fonts.load('20px ' + fam).then(
-            function () {
-              return fam;
-            },
-            function () {
-              return fam;
-            }
-          )
-        : Promise.resolve(fam);
-    return loaded[p];
-  }
-  function pageHTML(pg) {
-    var h =
-      '<section class="kf-page" data-p="' + pg.p + '" style="font-family:kf' + pg.p + ',serif"><div class="kf-lines">';
-    if (pg.p === 293)
-      h +=
-        '<div class="kf-ban"><span lang="ar">سورة الكهف</span></div><div class="kf-bism" lang="ar">' +
-        esc(window.KAHF.bismillah) +
-        '</div>';
+  var K = { mode: 'mushaf', playing: false, verse: 0, from: 0 };
+  /* a page exactly as the owner's muṣḥaf shows it: the page image itself, whole, with al-Isrāʾ's close on page 293
+     as printed. Over it lies an invisible box for each of al-Kahf's words (tools/build_kahf.py), so the reciting verse
+     is lit where it stands and a verse can be held to open it */
+  function pageHTML(pg, i) {
+    var G = window.KAHF.grid,
+      h =
+        '<section class="kf-page" data-p="' +
+        pg.p +
+        '"><div class="kf-sheet"><img class="kf-img" src="' +
+        A.asset('img/kahf/p' + pg.p + '.webp') +
+        '" width="' +
+        G.w +
+        '" height="' +
+        G.h +
+        '" alt="' +
+        esc(A.T('Page') + ' ' + A.fmtN(pg.p)) +
+        '" decoding="async" draggable="false"' +
+        (i > 1 ? ' loading="lazy"' : '') +
+        '><div class="kf-ov" aria-hidden="true">';
     pg.lines.forEach(function (ln) {
-      h +=
-        '<div class="kf-l" data-l="' +
-        ln.l +
-        '">' +
-        ln.w
-          .map(function (w) {
-            return '<span class="kf-w' + (w[2] ? ' end' : '') + '" data-v="' + w[1] + '">' + esc(w[0]) + '</span>';
-          })
-          .join('') +
-        '</div>';
+      var top = ((G.y1 + (ln.l - 1.5) * G.pitch) * 100).toFixed(2) + '%',
+        tall = (G.pitch * 100).toFixed(2) + '%';
+      ln.w.forEach(function (w) {
+        if (!w[0]) return; /* al-Isrāʾ's words on page 293 are read, not recited or opened here */
+        h +=
+          '<span class="kf-w' +
+          (w[1] ? ' end' : '') +
+          '" data-v="' +
+          w[0] +
+          '" style="left:' +
+          (w[2] * 100).toFixed(2) +
+          '%;width:' +
+          ((w[3] - w[2]) * 100).toFixed(2) +
+          '%;top:' +
+          top +
+          ';height:' +
+          tall +
+          '"></span>';
+      });
     });
-    h += '</div><footer class="kf-pn">' + A.fmtN(pg.p) + '</footer></section>';
-    return h;
+    return h + '</div></div></section>';
   }
   function trHTML() {
     return window.KAHF.verses
@@ -725,7 +726,9 @@
       f = A.jumuah(),
       done = f.on && f.rec.kahf;
     var h =
-      '<div class="kf" data-mode="' +
+      '<div class="kf' +
+      (K.imm && K.mode === 'mushaf' ? ' imm' : '') +
+      '" data-mode="' +
       K.mode +
       '">' +
       '<header class="kf-top"><button type="button" class="ib ghost" data-a="kf-close" aria-label="' +
@@ -772,69 +775,6 @@
       unmount: unmountKahf
     };
   };
-  /* the full lines of a Madani page share one width: size the font so the widest fills the page. Every page waiting
-     is fitted together, all measurements first and every change after, so the sūrah is laid out once or twice rather
-     than once per line of every page (each page's change used to re-lay the whole strip before the next was measured) */
-  function fit(page) {
-    fitAll([page]);
-  }
-  function fitAll(pages) {
-    var jobs = [];
-    pages.forEach(function (page) {
-      var lines = $('.kf-lines', page),
-        ls = page.querySelectorAll('.kf-l');
-      if (!lines || !ls.length) return;
-      lines.style.setProperty('--kf', '40px');
-      lines.style.width = '';
-      lines.classList.add('kf-measure');
-      jobs.push({ page: page, lines: lines, ls: ls });
-    });
-    /* read */
-    jobs.forEach(function (j) {
-      var w = 0;
-      Array.prototype.forEach.call(j.ls, function (l) {
-        w = Math.max(w, l.scrollWidth);
-      });
-      j.w = w;
-    });
-    jobs.forEach(function (j) {
-      j.lines.classList.remove('kf-measure');
-    });
-    jobs.forEach(function (j) {
-      var cs = getComputedStyle(j.lines);
-      j.padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      j.padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-      j.room = j.lines.clientWidth - j.padX;
-      j.tall = j.page.clientHeight - j.padY - 46;
-    });
-    /* write */
-    jobs.forEach(function (j) {
-      j.page._fit = true;
-      if (!(j.w > 0 && j.room > 0)) return;
-      /* the page fits the screen both ways: by its width, and by the height its lines (and the sūrah's header) need */
-      var byW = ((40 * j.room) / j.w) * 0.985,
-        extra = j.page.dataset.p === '293' ? 4.6 : 0,
-        byH = j.tall / ((j.ls.length + extra) * 1.95),
-        f = Math.max(12, Math.min(byW, byH));
-      j.lines.style.setProperty('--kf', f + 'px');
-      if (byH < byW) j.lines.style.width = Math.ceil((j.w * f) / 40 / 0.985 + j.padX) + 'px';
-    });
-  }
-  /* pages whose fonts have arrived wait for the next frame, and are fitted together */
-  var waiting = [],
-    fitFrame = 0;
-  function fitSoon(page) {
-    if (waiting.indexOf(page) < 0) waiting.push(page);
-    if (fitFrame) return;
-    fitFrame = requestAnimationFrame(function () {
-      fitFrame = 0;
-      var list = waiting.filter(function (p) {
-        return p.isConnected;
-      });
-      waiting = [];
-      fitAll(list);
-    });
-  }
   function mountKahf(el) {
     var j = J(),
       track = $('#kfTrack', el),
@@ -843,38 +783,11 @@
       j.kahf.page = i;
       var p = 293 + i;
       if (pg)
-        pg.textContent =
-          A.T('Page') + ' ' + A.fmtN(p) + ' · ' + A.T('Juzʾ') + ' ' + A.fmtN(firstVerse(i) >= 75 ? 16 : 15);
+        pg.textContent = A.T('Page') + ' ' + A.fmtN(p) + ' · ' + A.T('Juzʾ') + ' ' + A.fmtN(window.KAHF.pages[i].juz);
       A.save();
     };
     if (track) {
       var pages = Array.prototype.slice.call(track.querySelectorAll('.kf-page'));
-      /* a page is fitted when its font has arrived and it is within a page of being seen: the pages further off are
-         not laid out at all until then (content-visibility in friday.css), which made opening the sūrah take seconds */
-      var near = new IntersectionObserver(
-        function (es) {
-          es.forEach(function (e) {
-            var p = e.target;
-            p._near = e.isIntersecting;
-            if (p._near) want(p);
-            if (p._near && p._font && !p._fit) fitSoon(p);
-          });
-        },
-        { root: track, rootMargin: '0px 100%' }
-      );
-      /* each page's own font is fetched when the page comes near, not all twelve at once */
-      var want = function (p) {
-        if (p._asked) return;
-        p._asked = true;
-        fontFor(p.dataset.p).then(function () {
-          p._font = true;
-          if (p._near && !p._fit) fitSoon(p);
-        });
-      };
-      pages.forEach(function (p) {
-        near.observe(p);
-      });
-      K.near = near;
       var io = new IntersectionObserver(
         function (es) {
           es.forEach(function (e) {
@@ -896,40 +809,77 @@
       if (!K.resize) {
         K.resize = true;
         addEventListener('resize', function () {
-          /* a new size: the pages near are fitted again now, the rest when they come near */
-          Array.prototype.forEach.call(document.querySelectorAll('.kf-page'), function (p) {
-            p._fit = false;
-            if (p._near && p._font) fitSoon(p);
-          });
+          /* a new size: the page keeps clear of the bars by their new height */
+          chromeSize(document);
         });
       }
-      /* a verse tapped shows its translation */
-      track.addEventListener('click', function (e) {
+      /* a tap on the page reads it full screen (and brings the bars back); holding a verse, or a right-click on a
+         computer, opens it with its translation */
+      var press = null;
+      track.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return;
         var w = e.target.closest('.kf-w');
-        if (!w) return;
-        var n = +w.dataset.v,
-          v = window.KAHF.verses[n - 1];
-        mark(n);
-        A.sheet(
-          A.T('Al-Kahf') + ' ' + A.fmtN(18) + ':' + A.fmtN(n),
-          '<p class="hd-ar hd-quran" lang="ar">' +
-            esc(v.ar) +
-            '</p>' +
-            (A.ar() ? '' : '<p class="hd-en">' + esc(v.en) + '</p>') +
-            '<div class="refs"><a href="https://quran.com/18/' +
-            n +
-            '" data-a="ext">' +
-            ic('link', 'xs') +
-            esc(A.T('Qurʾān') + ' ' + A.fmtN(18) + ':' + A.fmtN(n)) +
-            '</a></div><button type="button" class="btn ghost sm" data-a="kf-from" data-v="' +
-            n +
-            '">' +
-            ic('play', 's') +
-            '<span>' +
-            esc(A.T('Listen from here')) +
-            '</span></button>'
-        );
+        press = { x: e.clientX, y: e.clientY, w: w, long: false };
+        if (w)
+          press.timer = setTimeout(function () {
+            if (!press) return;
+            press.long = true;
+            verseSheet(+w.dataset.v);
+          }, 480);
       });
+      track.addEventListener('pointermove', function (e) {
+        if (press && Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > 10) {
+          clearTimeout(press.timer);
+          press.moved = true;
+        }
+      });
+      var lift = function (e) {
+        if (!press) return;
+        clearTimeout(press.timer);
+        var tap = e.type === 'pointerup' && !press.moved && !press.long;
+        K.held = press.long;
+        press = null;
+        if (tap) immerse(!K.imm);
+      };
+      track.addEventListener('pointerup', lift);
+      track.addEventListener('pointercancel', lift);
+      track.addEventListener('contextmenu', function (e) {
+        var w = e.target.closest('.kf-w');
+        e.preventDefault();
+        if (w && !K.held) verseSheet(+w.dataset.v);
+        K.held = false;
+      });
+      chromeSize(el);
+      /* back, or Esc on a computer, first brings the bars back from full screen */
+      if (!K.keys) {
+        K.keys = true;
+        var hb = A.handleBack;
+        A.handleBack = function () {
+          if (K.imm && A.route().name === 'kahf' && !$('.sheet:not(.out)')) {
+            immerse(false);
+            return true;
+          }
+          return hb.apply(this, arguments);
+        };
+        window.addEventListener(
+          'keydown',
+          function (e) {
+            if (e.key !== 'Escape' || !K.imm || A.route().name !== 'kahf' || $('.sheet:not(.out)')) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            immerse(false);
+          },
+          true
+        );
+      }
+      if (!j.kahf.hint) {
+        j.kahf.hint = 1;
+        A.save();
+        setTimeout(function () {
+          if (A.route().name === 'kahf')
+            A.toast(A.T('Tap the page to read it full screen. Hold a verse to open it.'), 'book');
+        }, 900);
+      }
     } else {
       setPg(j.kahf.page || 0);
       /* the verses open where the pages were left */
@@ -940,6 +890,46 @@
         });
     }
     if (K.playing && K.verse) mark(K.verse);
+  }
+  function verseSheet(n) {
+    var v = window.KAHF.verses[n - 1];
+    if (!v) return;
+    mark(n);
+    A.sheet(
+      A.T('Al-Kahf') + ' ' + A.fmtN(18) + ':' + A.fmtN(n),
+      '<p class="hd-ar hd-quran" lang="ar">' +
+        esc(v.ar) +
+        '</p>' +
+        (A.ar() ? '' : '<p class="hd-en">' + esc(v.en) + '</p>') +
+        '<div class="refs"><a href="https://quran.com/18/' +
+        n +
+        '" data-a="ext">' +
+        ic('link', 'xs') +
+        esc(A.T('Qurʾān') + ' ' + A.fmtN(18) + ':' + A.fmtN(n)) +
+        '</a></div><button type="button" class="btn ghost sm" data-a="kf-from" data-v="' +
+        n +
+        '">' +
+        ic('play', 's') +
+        '<span>' +
+        esc(A.T('Listen from here')) +
+        '</span></button>'
+    );
+  }
+  /* full screen: the bars slip away and the page takes the screen */
+  function immerse(on) {
+    var kf = $('.kf');
+    if (!kf || K.mode !== 'mushaf') return;
+    K.imm = !!on;
+    kf.classList.toggle('imm', K.imm);
+  }
+  /* the bars float over the page; the page keeps clear of them by their real height */
+  function chromeSize(el) {
+    var kf = $('.kf', el) || el,
+      top = $('.kf-top', el),
+      foot = $('.kf-foot', el);
+    if (!kf || !kf.style) return;
+    if (top) kf.style.setProperty('--kf-top', top.offsetHeight + 'px');
+    if (foot) kf.style.setProperty('--kf-foot', foot.offsetHeight + 'px');
   }
   function mark(n) {
     $$('.kf-w.on, .kf-v.on').forEach(function (x) {
@@ -958,6 +948,7 @@
   };
   A.acts['kf-mode'] = function (el) {
     K.mode = el.dataset.m;
+    K.imm = false;
     A.rerender();
   };
   A.acts['kf-done'] = function () {
@@ -1104,10 +1095,6 @@
   }
   function unmountKahf() {
     stopKahf();
-    if (K.near) {
-      K.near.disconnect();
-      K.near = null;
-    }
     if (K.io) {
       K.io.disconnect();
       K.io = null;
@@ -1166,8 +1153,14 @@
     playFrom(+el.dataset.v);
   };
   function firstVerse(i) {
-    var pg = window.KAHF.pages[i];
-    return pg && pg.lines[0] && pg.lines[0].w[0] ? pg.lines[0].w[0][1] : 1;
+    var pg = window.KAHF.pages[i],
+      n = 0;
+    (pg ? pg.lines : []).some(function (ln) {
+      return ln.w.some(function (w) {
+        return (n = w[0]);
+      });
+    });
+    return n || 1;
   }
   /* the shared player answers to the reader while al-Kahf is reciting */
   window.__native = window.__native || {};
@@ -1257,6 +1250,8 @@
       'Listen · Mishary al-ʿAfāsī': 'استمع · مشاري العفاسي',
       'I have read it': 'قرأتها',
       'Listen from here': 'استمع من هنا',
+      'Tap the page to read it full screen. Hold a verse to open it.':
+        'المس الصفحة لتقرأها بملء الشاشة، واضغط مطوّلًا على آية لتفتحها.',
       'Downloading the recitation…': 'جارٍ تنزيل التلاوة…',
       'May Allah accept it. It counts for Jumuʿah from Maghrib on Thursday.': 'تقبّل الله. تُحسب للجمعة من مغرب الخميس.',
       'May Allah grant you light between the two Fridays': 'نوّر الله لك ما بين الجمعتين',

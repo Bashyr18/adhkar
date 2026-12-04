@@ -225,21 +225,39 @@ shown.forEach(([f, src]) => {
     K.pages.map((p) => p.p).join() === '293,294,295,296,297,298,299,300,301,302,303,304',
     'al-Kahf is on Madani pages 293 to 304'
   );
+  /* each page whole, as printed: page 293 is al-Isrāʾ 105-111 in lines 1 to 9, al-Kahf's title and bismillah in 10
+     and 11, and its first verses in 12 to 15; every other page fills its fifteen lines */
   K.pages.forEach((p) => {
-    const ls = p.lines.map((l) => l.l),
-      first = p.p === 293 ? 12 : 1;
+    const ls = p.lines.map((l) => l.l).join(),
+      want = p.p === 293 ? '1,2,3,4,5,6,7,8,9,12,13,14,15' : '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15';
+    ok(ls === want, 'page ' + p.p + ' has its lines ' + want);
     ok(
-      ls.join() === Array.from({ length: 16 - first }, (_, i) => first + i).join(),
-      'page ' + p.p + ' has every line from ' + first + ' to 15'
+      p.juz === (p.p >= 302 ? 16 : 15) && p.sura === (p.p === 293 ? 17 : 18),
+      'page ' + p.p + ' heads with its juzʾ and sūrah'
     );
   });
+  {
+    const isra = K.pages[0].lines.filter((l) => l.l <= 9),
+      marks = isra.reduce((n, l) => n + l.w.filter((w) => w[0] === 0 && w[1]).length, 0);
+    ok(
+      isra.every((l) => l.w.every((w) => w[0] === 0)) && marks === 7,
+      'page 293 opens with the seven closing verses of al-Isrāʾ, as printed'
+    );
+  }
+  /* the line breaks of the printed page (King Fahd Complex 15-line layout): a few that tell the layouts apart */
+  const lineOf = (p, v, last) => {
+    const pg = K.pages.find((x) => x.p === p);
+    for (const l of pg.lines) if (l.w[l.w.length - 1][0] === v && !!l.w[l.w.length - 1][1] === last) return l.l;
+  };
+  ok(lineOf(293, 1, true) === 12, 'al-Kahf 1 ends on line 12 of page 293');
+  ok(lineOf(303, 97, true) === 15, 'page 303 ends with verse 97');
   const ends = {},
     words = {};
   K.pages.forEach((p) =>
     p.lines.forEach((l) =>
       l.w.forEach((w) => {
-        if (w[2]) ends[w[1]] = (ends[w[1]] || 0) + 1;
-        else words[w[1]] = (words[w[1]] || 0) + 1;
+        if (w[1]) ends[w[0]] = (ends[w[0]] || 0) + 1;
+        else words[w[0]] = (words[w[0]] || 0) + 1;
       })
     )
   );
@@ -254,6 +272,19 @@ shown.forEach(([f, src]) => {
     'each verse has one mushaf glyph per word of its text'
   );
   ok(K.bismillah.indexOf('بِسْمِ') === 0, 'the bismillah comes from al-Fātiḥah 1:1');
+  /* the pages are the owner's page images, and every word's box lies on its page, read right to left */
+  ok(
+    K.pages.every((p) => fs.existsSync(path.join(ROOT, 'web/img/kahf/p' + p.p + '.webp'))),
+    'every page of al-Kahf has its page image'
+  );
+  ok(
+    K.pages.every((p) =>
+      p.lines.every((l) =>
+        l.w.every((w, i) => w[2] >= 0 && w[3] <= 1 && w[2] < w[3] && (i === 0 || w[3] <= l.w[i - 1][2] + 1e-4))
+      )
+    ),
+    'every word of al-Kahf has its place on the page, right to left along its line'
+  );
 }
 
 /* the Windows app plays recitations and the takbīr in the page, from in-memory copies of its own files */
