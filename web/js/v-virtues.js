@@ -94,8 +94,8 @@
     },
     {
       id: 'after',
-      t: 'After the obligatory prayers',
-      d: 'Asked which duʿāʾ is most heard, the Prophet ﷺ said: in the last part of the night and after the obligatory prayers.',
+      t: 'Near the end of ṣalāh',
+      d: 'Make duʿāʾ near the end of ṣalāh, before salām.',
       ic: 'mosque',
       h: 'jade',
       refs: [sn('Tirmidhī 3499', 'tirmidhi:3499')]
@@ -175,33 +175,36 @@
       dow = A.dow(key);
     if (!t) return out;
     out.push({ id: 'third', from: A.pday(A.shift(key, -1)).lastThird, to: t.fajr });
-    A.PRAYERS.forEach(function (p) {
-      var iqOn = !!(S.iqama && S.iqama.on),
-        iqEnd = iqOn && A.iqamaTime ? A.iqamaTime(key, p, t) : t[p] + 20 * MIN;
-      if (!iqOn && (!iqEnd || iqEnd <= t[p])) iqEnd = t[p] + 20 * MIN;
-      if (iqEnd > t[p]) out.push({ id: 'iqamah', from: t[p], to: iqEnd, p: p });
-      out.push({ id: 'after', from: iqEnd, to: iqEnd + 25 * MIN, p: p });
-    });
-    if (dow === 5) out.push({ id: 'friday', from: t.maghrib - 60 * MIN, to: t.maghrib });
+    if (S.iqama && S.iqama.on)
+      A.PRAYERS.forEach(function (p) {
+        var end = A.iqamaTime(key, p, t);
+        if (end > t[p]) out.push({ id: 'iqamah', from: t[p], to: end, p: p });
+      });
+    if (dow === 5) out.push({ id: 'friday', from: t.fridayStart, to: t.sunset });
     if (S.fasts[key]) out.push({ id: 'fasting', from: t.fajr, to: t.maghrib });
     if (h.m === 12 && h.d === 9) out.push({ id: 'arafah', from: t.fajr, to: t.maghrib });
     var hn = A.hijri(A.shift(key, 1));
-    if (hn.m === 9 && hn.d >= 21 && hn.d % 2 === 1)
-      out.push({ id: 'qadr', from: t.maghrib, to: A.pday(A.shift(key, 1)).fajr });
-    return out;
+    if (hn.m === 9 && hn.d >= 21 && hn.d % 2 === 1) out.push({ id: 'qadr', from: t.sunset, to: t.nextFajr });
+    return out.filter(function (w) {
+      return isFinite(w.from) && isFinite(w.to) && w.from < w.to;
+    });
   }
   A.answered = function (now) {
     now = now || Date.now();
     if (!S.loc) return { open: [], next: null };
-    var k = A.today(),
+    var k = A.keyAt(now),
       all = windowsFor(A.shift(k, -1)).concat(windowsFor(k), windowsFor(A.shift(k, 1)));
     var open = all.filter(function (w) {
       return w.from <= now && now < w.to;
     });
+    open.sort(function (a, b) {
+      return a.to - b.to;
+    });
     var seen = {};
     open = open.filter(function (w) {
-      if (seen[w.id]) return false;
-      seen[w.id] = 1;
+      var id = w.id + (w.p || '');
+      if (seen[id]) return false;
+      seen[id] = 1;
       return true;
     });
     var next =
@@ -224,50 +227,92 @@
     return i.t + (w.p ? ' · ' + P.NAMES[w.p] : '');
   }
 
-  /* Today card */
+  var dismissedWindow = '';
+  A.answerRoute = function (w) {
+    return 'answered/' + w.id + ':' + (w.f0 == null ? w.from : w.f0);
+  };
+  A.answerCountdown = function (now) {
+    return A.answered(now).open.filter(function (w) {
+      return w.id === 'third' || w.id === 'friday' || w.id === 'iqamah';
+    });
+  };
+  A.answerCountdownTitle = function (w) {
+    return w.id === 'friday'
+      ? L('Friday duʿāʾ', 'دعاء الجمعة')
+      : w.id === 'third'
+        ? L('Last third', 'الثلث الأخير')
+        : A.T(P.NAMES[w.p]) + ' · ' + L('iqāmah', 'الإقامة');
+  };
   A.answeredCard = function () {
-    var a = A.answered();
-    if (!S.loc) return '';
-    var now = Date.now();
-    if (a.open.length) {
-      var w = a.open[0],
-        i = A.answeredInfo(w.id);
-      return (
-        '<a class="card focus press h-' +
-        i.h +
-        ' glowcard" href="#/answered"><span class="badge" style="--h:var(--' +
-        i.h +
-        ')">' +
-        ic(i.ic) +
-        '</span><div class="grow"><div class="eyebrow" style="color:var(--h)">Duʿāʾ is answered now</div><div class="ttl">' +
-        esc(label(w)) +
-        '</div><div class="sub" data-ans-cd>Open for ' +
-        A.fmtDur(w.to - now, true) +
-        (a.open.length > 1 ? ' · ' + (a.open.length - 1) + ' more' : '') +
-        '</div></div><span class="faint">' +
-        ic('right', 's') +
-        '</span></a>'
-      );
-    }
-    if (!a.next) return '';
-    var n = A.answeredInfo(a.next.id);
+    if (!S.loc || (window.ADHKAR_DESKTOP && window.DeskBridge && window.DeskBridge.deskPill)) return '';
     return (
-      '<a class="card focus press h-' +
-      n.h +
-      '" href="#/answered"><span class="badge" style="--h:var(--' +
-      n.h +
-      ')">' +
-      ic(n.ic) +
-      '</span><div class="grow"><div class="eyebrow">Next time of acceptance</div><div class="ttl">' +
-      esc(label(a.next)) +
-      '</div><div class="sub">' +
-      A.fmtTxt(a.next.from) +
-      ' · in ' +
-      A.fmtDur(a.next.from - now, true) +
-      '</div></div><span class="faint">' +
-      ic('right', 's') +
-      '</span></a>'
+      '<div class="ans-float" data-ans-float hidden aria-hidden="true"><a class="press" data-ans-link href="#/answered">' +
+      ic('hands', 's') +
+      '<span class="grow"><b data-ans-title></b><small class="num" data-ans-time dir="auto"></small></span>' +
+      ic('right', 'xs') +
+      '</a><button type="button" class="ib ghost" data-a="answer-dismiss" aria-label="' +
+      esc(L('Dismiss countdown', 'إخفاء العد التنازلي')) +
+      '">' +
+      ic('close', 'xs') +
+      '</button></div>'
     );
+  };
+  A.answerCountdownTick = function (el) {
+    var box = $('[data-ans-float]', el);
+    if (!box) return;
+    var now = Date.now(),
+      active = A.answerCountdown(now),
+      w = active[0],
+      route = w && A.answerRoute(w);
+    box.hidden = !w || route === dismissedWindow;
+    if (box.hidden) {
+      box.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    box.removeAttribute('aria-hidden');
+    var link = $('[data-ans-link]', box),
+      title = $('[data-ans-title]', box),
+      time = $('[data-ans-time]', box);
+    if (link.getAttribute('href') !== '#/' + route) link.setAttribute('href', '#/' + route);
+    var name = A.answerCountdownTitle(w) + (active.length > 1 ? ' · +' + A.fmtN(active.length - 1) : '');
+    var left = A.fmtTxt(w.to) + ' · ' + cd(w.to - now);
+    if (title.textContent !== name) title.textContent = name;
+    if (time.textContent !== left) time.textContent = left;
+  };
+  var activityRoute = '';
+  A.answerActivitySync = function (refresh) {
+    if (!window.ADHKAR_IOS || !A.N.liveActivity || document.hidden) return;
+    var w = S.prefs.duaLive && S.profile.onboarded && A.answerCountdown(Date.now())[0];
+    var route = w ? A.answerRoute(w) : '';
+    var signature = w ? route + '|' + w.to + '|' + A.ar() : '';
+    if (signature === activityRoute && !refresh) return;
+    activityRoute = signature;
+    A.N.liveActivity(
+      JSON.stringify(
+        w
+          ? {
+              action: 'start',
+              kind: w.id,
+              title: A.answerCountdownTitle(w),
+              subtitle: L('Until ', 'حتى ') + A.fmtTxt(w.to),
+              endAt: w.to,
+              route: route
+            }
+          : { action: 'end' }
+      )
+    );
+  };
+  A.acts['answer-live-activity'] = function () {
+    S.prefs.duaLive = !S.prefs.duaLive;
+    A.save();
+    A.answerActivitySync(true);
+    A.rerender();
+  };
+  A.acts['answer-dismiss'] = function (el) {
+    var box = el.closest('[data-ans-float]');
+    dismissedWindow = $('[data-ans-link]', box).getAttribute('href').slice(2);
+    box.hidden = true;
+    box.setAttribute('aria-hidden', 'true');
   };
 
   /* ---------- the day as a dial: midnight at the top, today's answered times lit around it, a hand at now ----------
@@ -284,9 +329,10 @@
     friday: 'Last hour of Friday',
     fasting: 'While fasting',
     arafah: 'Day of ʿArafah',
-    qadr: 'Laylat al-Qadr'
+    qadr: 'Seek Laylat al-Qadr'
   };
   var KIND = { iqamah: 'Adhān to iqāmah', after: 'After the prayer' };
+  var dlRoute = '';
   var dlPin = null; /* the time held by a tap ("id:from"), kept when the page is drawn again */
   function L(en, ar) {
     return A.ar() ? ar : en;
@@ -348,14 +394,18 @@
     return w.p ? A.T(P.NAMES[w.p]) : A.T(SHORT[w.id] || A.answeredInfo(w.id).t);
   }
   function fullT(w) {
-    return A.T(A.answeredInfo(w.id).t) + (w.p ? ' · ' + A.T(P.NAMES[w.p]) : '');
+    return (
+      (w.id === 'qadr' ? L('Seek Laylat al-Qadr', 'تحرَّ ليلة القدر') : A.T(A.answeredInfo(w.id).t)) +
+      (w.p ? ' · ' + A.T(P.NAMES[w.p]) : '')
+    );
   }
   function span(w) {
     return A.fmtTxt(w.f0) + ' ' + L('to', 'إلى') + ' ' + A.fmtTxt(w.t0);
   }
   /* under ten minutes the seconds show too, so a time about to open is seen to come */
   function cd(ms) {
-    return ms < 10 * MIN ? A.fmtCountdown(ms) : A.fmtDur(ms);
+    var value = ms < 10 * MIN ? A.fmtCountdown(Math.ceil(ms / 1000) * 1000) : A.fmtDur(ms);
+    return A.ar() ? A.arDigits(value.replace(/h/g, ' س').replace(/m/g, ' د').replace(/s/g, ' ث')) : value;
   }
   /* where a time stands against now: the centre's eyebrow and line, and a short word for the lists */
   function state(w, now, next) {
@@ -373,7 +423,7 @@
         line: A.fmtTxt(w.f0) + ' · ' + L('in ' + cd(w.f0 - now), 'بعد ' + cd(w.f0 - now)),
         rel: L('in ' + cd(w.f0 - now), 'بعد ' + cd(w.f0 - now))
       };
-    return { k: 'past', eb: A.T('Earlier today'), line: span(w), rel: A.T('Passed') };
+    return { k: 'past', eb: L('Window ended', 'انتهى الوقت'), line: span(w), rel: A.T('Passed') };
   }
   /* the windows that touch the civil day k, clipped to it, in the order of the day: the last third begun before
      midnight, a late ʿishāʾ, the night of Qadr; the times the dial is drawn from and the centre speaks of are the same */
@@ -458,7 +508,7 @@
       '</div><div class="dl-k" data-k="k">' +
       esc(w && KIND[w.id] ? A.T(KIND[w.id]) : '') +
       '</div><div class="dl-s" data-k="s">' +
-      esc(st.line) +
+      esc(w && st.k === 'open' ? st.rel : st.line) +
       '</div>'
     );
   }
@@ -707,8 +757,6 @@
         : '') +
       '<div class="dl-leg"><span><i class="iq"></i>' +
       A.T('Between the adhān and the iqāmah') +
-      '</span><span><i class="af"></i>' +
-      A.T('After the obligatory prayers') +
       '</span><span><i class="th"></i>' +
       A.T('The last third of the night') +
       '</span>' +
@@ -733,8 +781,8 @@
     );
   }
   /* the dial, alive: built once per drawing of the page, then moved by the clock and by the hand that explores it */
-  function bindDial(root) {
-    var ws = dayWindows(A.today(), Date.now()),
+  function bindDial(root, key) {
+    var ws = dayWindows(key, Date.now()),
       q = function (s) {
         return root.querySelector(s);
       },
@@ -887,7 +935,7 @@
       if (w) {
         var st = state(w, now, sel === nx);
         text(cEl.querySelector('[data-k="eb"]'), st.eb);
-        text(cEl.querySelector('[data-k="s"]'), st.line);
+        text(cEl.querySelector('[data-k="s"]'), st.k === 'open' ? st.rel : st.line);
         if (det) {
           text(det.querySelector('[data-k="deb"]'), st.eb);
           text(det.querySelector('[data-k="drel"]'), st.rel);
@@ -990,19 +1038,67 @@
     };
   }
 
-  A.V.answered = function () {
+  A.V.answered = function (params) {
     var a = A.answered(),
       now = Date.now(),
-      k = A.today();
+      k = A.today(),
+      pin = params && /^([a-z]+):([0-9]{1,15})$/.exec(params[0] || ''),
+      selected = null;
+    if (pin && S.loc && isFinite(new Date(+pin[2]).getTime())) {
+      var day = A.keyAt(+pin[2]);
+      selected = windowsFor(day)
+        .concat(windowsFor(A.shift(day, 1)), windowsFor(A.shift(day, -1)))
+        .find(function (w) {
+          return A.answerRoute(w) === 'answered/' + pin[0];
+        });
+      if (selected && A.keyAt(selected.to - 1) < k) k = day;
+    }
+    if ((pin ? pin[0] : '') !== dlRoute) {
+      dlRoute = pin ? pin[0] : '';
+      dlPin = selected ? dlRoute : null;
+    }
     var h =
       A.back('Today', '#/') +
       '<header class="top"><div class="tt"><div class="eyebrow">From the Sunnah</div><h1 class="no-tr">' +
-      (A.ar() ? 'متى <em>يُستجاب</em> الدعاء' : 'When duʿāʾ is <em>answered</em>') +
+      (A.ar() ? 'أوقات يُرجى فيها <em>إجابة الدعاء</em>' : 'Times to <em>make duʿāʾ</em>') +
       '</h1></div></header>';
     if (!S.loc)
       h +=
         '<div class="card col"><p class="muted small">Set your location to see these times live.</p><a class="btn pri sm" href="#/location">Set location</a></div>';
-    else h += dial(k, now, a);
+    else {
+      h += dial(k, now, a);
+      if (pin && !selected)
+        h +=
+          '<p class="muted small">' +
+          L('That window is unavailable for your current timetable.', 'هذا الوقت غير متاح في جدولك الحالي.') +
+          '</p>';
+      h +=
+        '<p class="muted small">' +
+        L(
+          'You can make duʿāʾ at any time. Iqāmah uses your schedule. Friday counts down to sunset.',
+          'يمكنك الدعاء في كل وقت. الإقامة حسب جدولك، والعد يوم الجمعة إلى غروب الشمس.'
+        ) +
+        '</p>';
+      if (window.ADHKAR_IOS)
+        h +=
+          '<div class="card set"><div class="grow"><b>' +
+          L('Live Activity', 'نشاط مباشر') +
+          '</b><div class="s">' +
+          L(
+            'Show active windows on the Lock Screen when iOS allows it.',
+            'أظهر الأوقات الجارية على شاشة القفل عندما يسمح iOS.'
+          ) +
+          '</div></div>' +
+          A.sw(!!S.prefs.duaLive, 'answer-live-activity') +
+          '</div>';
+      var overlay = A.answerOverlaySettings();
+      if (overlay) h += '<div class="card">' + overlay + '</div>';
+      if (A.pday(A.today()).polar)
+        h +=
+          '<p class="muted small">' +
+          L('Sunset and dawn are estimated for this location.', 'الغروب والفجر تقديريان لهذا الموقع.') +
+          '</p>';
+    }
     if (a.open.length)
       h +=
         '<div class="sec"><h2>Open now</h2></div><div class="col">' +
@@ -1107,7 +1203,7 @@
       live = function (el) {
         var d = el.querySelector('[data-dl]');
         if (!d) return null;
-        if (!d._dl) d._dl = bindDial(d);
+        if (!d._dl) d._dl = bindDial(d, k);
         return d._dl;
       };
     return {
@@ -1122,7 +1218,14 @@
         var t = Date.now();
         /* a time opened or closed: the dial, Open now and Coming up are drawn again together */
         if (openKey(t) !== key0) {
+          var focused = document.activeElement;
+          var targetIndex = focused && focused.matches('.dl-win, .dl-row') ? focused.getAttribute('data-w') : null;
+          var targetClass = focused && focused.classList.contains('dl-row') ? '.dl-row' : '.dl-win';
           A.rerender();
+          if (targetIndex != null) {
+            var target = el.querySelector(targetClass + '[data-w="' + targetIndex + '"]');
+            if (target) target.focus({ preventScroll: true });
+          }
           return;
         }
         var d = live(el);

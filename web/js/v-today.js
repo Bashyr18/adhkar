@@ -720,16 +720,6 @@
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
-    var ans = A.answerNow && A.answerNow();
-    if (ans)
-      h +=
-        '<a class="occ slim press h-gold ans-now" href="#/journal"><div class="badge s" style="--h:var(--gold2)">' +
-        ic('hands', 's') +
-        '</div><div class="grow"><div class="t">' +
-        esc(ans.t) +
-        '</div><div class="d">Duʿāʾ is answered now</div></div>' +
-        ic('right', 's') +
-        '</a>';
     if (occ.length)
       h +=
         '<a class="occ slim press h-' +
@@ -756,7 +746,9 @@
       html: h,
       title: 'Today',
       tab: 0,
+      mount: A.answerCountdownTick,
       tick: function (el) {
+        A.answerCountdownTick(el);
         var nn = A.now();
         A.skyTick(el, nn);
         if (A.ramadanTick) A.ramadanTick(el);

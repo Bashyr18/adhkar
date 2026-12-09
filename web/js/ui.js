@@ -1468,7 +1468,12 @@
     if (A.autoLocate) A.autoLocate();
     A.applyTheme();
     /* an open sheet keeps what you typed: refresh the page only when nothing is open over it */
-    if (!sheetStack.length) A.resume();
+    if (!sheetStack.length) {
+      var name = parse().name;
+      if ((name === 'answered' || name === 'jumuah') && A.N.call('overlayOk') != null) A.rerender();
+      else A.resume();
+    }
+    if (A.answerActivitySync) A.answerActivitySync(true);
   };
   window.__native.onInsets = function (top, bottom) {
     var r = document.documentElement.style;
@@ -1728,6 +1733,7 @@
         return;
       }
       if (cur && cur.tick && !document.hidden) cur.tick(app);
+      if (A.answerActivitySync) A.answerActivitySync();
     }, 1000);
     /* apply anything logged from the home-screen widgets before the first paint */
     A.N.widgetEvents();

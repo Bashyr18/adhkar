@@ -20,71 +20,16 @@
   };
 
   /* ---------- the authentic times of answered duʿāʾ, now ---------- */
-  /* in Arabic, the narration's own words from the verified collection; in English, the summary with its source */
-  function said(key, refAr, en) {
-    var H = A.ar() && window.HADITH && window.HADITH[key];
-    return H && H.ar ? H.ar + ' (' + refAr + ')' : en;
-  }
   A.answerNow = function () {
-    if (!S.loc) return null;
-    var k = A.today(),
-      t = A.pday(k),
-      y = A.pday(A.shift(k, -1)),
-      now = Date.now();
-    if ((now >= y.lastThird && now < t.fajr) || now >= t.lastThird)
-      return {
-        t: 'The last third of the night',
-        d: said(
-          'bukhari:1145',
-          'البخاري ١١٤٥',
-          'Our Lord descends and says: who is calling upon Me, that I may answer him? (al-Bukhārī 1145)'
-        )
-      };
-    if (A.dow(k) === 5 && now >= t.maghrib - 60 * MIN && now < t.maghrib)
-      return {
-        t: 'The last hour of Friday',
-        d: said(
-          'abudawud:1048',
-          'أبو داود ١٠٤٨',
-          'There is an hour on Friday in which a Muslim asks Allah for good and is given it. Seek it in the last hour after ʿAṣr. (Abū Dāwūd 1048)'
-        )
-      };
-    for (var i = 0; i < A.PRAYERS.length; i++) {
-      var p = A.PRAYERS[i],
-        end = S.iqama && S.iqama.on ? A.iqamaAt(k, p) : t[p] + 20 * MIN;
-      if (now >= t[p] && now < end)
-        return {
-          t: 'Between adhān and iqāmah',
-          /* in Arabic, the narration's own words from the verified collection */
-          d: said(
-            'abudawud:521',
-            'أبو داود ٥٢١، الترمذي ٢١٢',
-            'The duʿāʾ between the adhān and the iqāmah is not rejected. (Abū Dāwūd 521, at-Tirmidhī 212)'
-          ),
-          p: p
-        };
-    }
-    return null;
+    var w = A.answerCountdown(Date.now())[0];
+    if (!w) return null;
+    var info = A.answeredInfo(w.id);
+    return { t: A.answerCountdownTitle(w), d: info.d, p: w.p, route: '#/' + A.answerRoute(w) };
   };
   function nextAnswer() {
-    if (!S.loc) return null;
-    var k = A.today(),
-      t = A.pday(k),
-      now = Date.now(),
-      c = [];
-    A.PRAYERS.forEach(function (p) {
-      if (t[p] > now) c.push({ at: t[p], t: 'After the adhān of ' + P.NAMES[p] });
-    });
-    if (t.lastThird > now) c.push({ at: t.lastThird, t: 'The last third of the night' });
-    if (A.dow(k) === 5 && t.maghrib - 60 * MIN > now)
-      c.push({ at: t.maghrib - 60 * MIN, t: 'The last hour of Friday' });
-    if (!c.length) {
-      var tm = A.pday(A.shift(k, 1));
-      c.push({ at: tm.fajr, t: 'After the adhān of Fajr' });
-    }
-    return c.sort(function (a, b) {
-      return a.at - b.at;
-    })[0];
+    var w = A.answered().next;
+    if (!w) return null;
+    return { at: w.from, t: A.answeredInfo(w.id).t, route: '#/' + A.answerRoute(w) };
   }
 
   /* ---------- journal ---------- */
@@ -119,7 +64,9 @@
       ic('plus', 's') +
       '</button></div></header>';
     h += now
-      ? '<a class="card col jr-now glowcard press" href="#/answered"><div class="row" style="align-items:center"><div class="eyebrow grow">' +
+      ? '<a class="card col jr-now glowcard press" href="' +
+        esc(now.route) +
+        '"><div class="row" style="align-items:center"><div class="eyebrow grow">' +
         ic('spark', 'xs') +
         ' Now · a time of answered duʿāʾ</div><span class="faint">' +
         ic('right', 's') +
@@ -129,7 +76,9 @@
         esc(now.d) +
         '</p></a>'
       : nx
-        ? '<a class="card row jr-next press" href="#/answered"><span class="badge s h-indigo">' +
+        ? '<a class="card row jr-next press" href="' +
+          esc(nx.route) +
+          '"><span class="badge s h-indigo">' +
           ic('clock', 's') +
           '</span><div class="grow" style="min-width:0"><div class="faint small">Next · 24-hour dial</div><div style="font-weight:700">' +
           esc(nx.t) +

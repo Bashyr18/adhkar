@@ -534,26 +534,30 @@
   /* My duʿāʾs, on a computer: today's times of answered duʿāʾ in order, the one now or next marked */
   function answerRow() {
     if (!S.loc || !window.Prayer) return '';
-    var P = window.Prayer,
-      MIN = 60000,
+    var now = Date.now(),
       k = A.today(),
-      t = A.pday(k),
-      y = A.pday(A.shift(k, -1)),
-      now = Date.now(),
-      list = [{ t: T('The last third of the night'), a: y.lastThird, b: t.fajr, ic: 'moon' }];
-    A.PRAYERS.forEach(function (p) {
-      var end = S.iqama && S.iqama.on && A.iqamaAt ? A.iqamaAt(k, p) : t[p] + 20 * MIN;
-      list.push({ t: T(P.NAMES[p]), s: L('After the adhān', 'بعد الأذان'), a: t[p], b: end, ic: 'mosque' });
-      if (p === 'asr' && A.dow(k) === 5)
-        list.push({ t: T('The last hour of Friday'), a: t.maghrib - 60 * MIN, b: t.maghrib, ic: 'spark' });
-    });
-    list.push({
-      t: L('Tonight', 'الليلة'),
-      s: T('The last third of the night'),
-      a: t.lastThird,
-      b: A.pday(A.shift(k, 1)).fajr,
-      ic: 'moon'
-    });
+      list = A.answerWindows(k)
+        .concat(
+          A.answerWindows(A.shift(k, 1)).filter(function (w) {
+            return w.id === 'third' && A.keyAt(w.from) === k;
+          })
+        )
+        .filter(function (w) {
+          return w.id === 'third' || w.id === 'friday' || w.id === 'iqamah';
+        })
+        .sort(function (a, b) {
+          return a.from - b.from;
+        })
+        .map(function (w) {
+          return {
+            t: A.answerCountdownTitle(w),
+            a: w.from,
+            b: w.to,
+            ic: A.answeredInfo(w.id).ic,
+            route: A.answerRoute(w)
+          };
+        });
+    if (!list.length) return '';
     var next = null;
     list.forEach(function (x) {
       x.st = now >= x.b ? 'past' : now >= x.a ? 'now' : '';
@@ -579,7 +583,9 @@
           return (
             '<a class="dk-ans-t ' +
             x.st +
-            '" href="#/answered">' +
+            '" href="#/' +
+            esc(x.route) +
+            '">' +
             A.icon(x.ic, 'xs') +
             '<b>' +
             esc(x.t) +
@@ -1244,25 +1250,22 @@
     o.place = pp.place;
     o.size = pp.size;
     o.hover = !!pp.hover;
-    var f = A.jumuah && pp.friday ? A.jumuah() : { on: false };
-    if (f.on) {
-      var live = f.now === 'last' || f.now === 'minbar',
-        w = f.now === 'minbar' ? f.minbar : f.last;
+    var active = pp.friday && A.answerCountdown(Date.now())[0];
+    if (active) {
       o.friday = {
-        live: live,
-        until: live ? w.to : 0,
-        kicker: L('THE HOUR OF RESPONSE', 'ساعة الإجابة'),
-        title: L('Make duʿāʾ', 'ادعُ الله')
+        live: true,
+        until: active.to,
+        kicker: L('TIME FOR DUʿĀʾ', 'وقت للدعاء'),
+        title: A.answerCountdownTitle(active)
       };
-      o.untilLabel =
-        f.now === 'last' ? L('until Maghrib', 'حتى المغرب') : L('until the prayer ends', 'حتى تنقضي الصلاة');
+      o.untilLabel = A.fmtTxt(active.to);
       o.rows.push({
-        icon: 'mosque',
-        title: L('Yawm al-Jumuʿah', 'يوم الجمعة'),
-        sub: f.rec.kahf ? L('Al-Kahf read', 'قُرئت الكهف') : L('Read Sūrat al-Kahf', 'اقرأ سورة الكهف'),
-        right: live ? L('Now', 'الآن') : L('Last hour ', 'آخر ساعة ') + A.fmtTxt(f.last.from),
-        live: live,
-        route: f.rec.kahf ? 'jumuah' : 'kahf'
+        icon: 'hands',
+        title: A.answerCountdownTitle(active),
+        sub: A.fmtTxt(active.from) + ' · ' + A.fmtTxt(active.to),
+        right: L('Open dial', 'افتح القرص'),
+        live: true,
+        route: A.answerRoute(active)
       });
     }
     (pp.adhkar ? ['morning', 'evening'] : []).forEach(function (id) {
@@ -1365,15 +1368,14 @@
             body: L('Read Sūrat al-Kahf and send abundant ṣalawāt', 'اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ'),
             route: 'kahf'
           });
-        if (isFinite(t.maghrib))
+        if (isFinite(t.fridayStart))
           out.push({
-            t: t.maghrib - 60 * 60000,
-            title: L('The hour of response', 'ساعة الإجابة'),
-            body: jFri
-              ? openDua.text.slice(0, 120)
-              : L('The last hour before Maghrib on Friday. Make duʿāʾ.', 'آخر ساعة قبل مغرب الجمعة، فادعُ الله.'),
-            route: jFri ? 'journal' : 'jumuah',
-            hour: true
+            t: t.fridayStart,
+            end: t.sunset,
+            title: L('Friday duʿāʾ', 'دعاء الجمعة'),
+            body: L('Seek the hour of response before sunset.', 'تحرّ ساعة الإجابة قبل الغروب.'),
+            route: A.answerRoute({ id: 'friday', from: t.fridayStart }),
+            hour: pillPrefs().friday
           });
       }
       var isRam = !!(A.isRamadan && A.isRamadan(key)),
@@ -1453,20 +1455,33 @@
           route: 'duha'
         });
       var jNight = !!(jn.night && openDua);
-      if (((N.night && N.night.on) || jNight) && isFinite(t.lastThird) && isFinite(t.nextFajr))
+      if (((N.night && N.night.on) || jNight) && isFinite(t.lastThird) && isFinite(t.nextFajr)) {
+        var wake = A.thirdWake(t);
         out.push({
-          t: Math.min(t.lastThird + ((N.night && N.night.off) || 0) * 60000, t.nextFajr - 15 * 60000),
-          title: L('The last third of the night', 'ثلث الليل الآخر'),
-          body: jNight ? openDua.text.slice(0, 120) : L('Call upon your Lord before Fajr', 'ادعُ ربك قبل الفجر'),
-          route: jNight ? 'journal' : 'night'
+          t: wake,
+          end: wake < t.lastThird ? t.lastThird : t.nextFajr,
+          title:
+            wake < t.lastThird
+              ? L('Last third starts soon', 'يقترب الثلث الأخير')
+              : L('The last third of the night', 'ثلث الليل الآخر'),
+          body: L('Until Fajr · ', 'حتى الفجر · ') + A.fmtTxt(t.nextFajr),
+          route: A.answerRoute({ id: 'third', from: t.lastThird }),
+          hour: wake >= t.lastThird && pillPrefs().friday
         });
-      if (openDua && jn.adhan && isFinite(t[jn.adhan]))
-        out.push({
-          t: t[jn.adhan] + 2 * 60000,
-          title: L('Between adhān and iqāmah', 'بين الأذان والإقامة'),
-          body: openDua.text.slice(0, 120),
-          route: 'journal'
-        });
+      }
+      if (openDua && A.PRAYERS.indexOf(jn.adhan) >= 0 && isFinite(t[jn.adhan])) {
+        var adhan = t[jn.adhan],
+          iqEnd = S.iqama.on ? A.iqamaTime(key, jn.adhan, t) : 0;
+        if (!S.iqama.on || iqEnd > adhan)
+          out.push({
+            t: adhan,
+            end: iqEnd || adhan + 60000,
+            title: L('Duʿāʾ at adhān', 'الدعاء عند الأذان'),
+            body: A.T(PN[jn.adhan][0]),
+            route: iqEnd ? A.answerRoute({ id: 'iqamah', from: adhan }) : 'journal',
+            hour: !!iqEnd && pillPrefs().friday
+          });
+      }
       if (isRam && N.ramadan) {
         var magOn = !exc && !!(N.prayers && N.prayers.maghrib);
         if (N.ramadan.iftar && !exc && !magOn && isFinite(t.maghrib))
@@ -1787,7 +1802,7 @@
       ]) +
       '</div>' +
       sw('hover', L('Open when the pointer rests on it', 'تنفتح حين يستقر المؤشر عليها'), '') +
-      sw('friday', L('Show the Friday hours', 'إظهار ساعات الجمعة'), '') +
+      sw('friday', L('Show duʿāʾ countdowns', 'إظهار العد التنازلي لأوقات الدعاء'), '') +
       sw('adhkar', L('Show the morning and evening adhkār', 'إظهار أذكار الصباح والمساء'), '') +
       sw('fast', L('Show a fast you planned', 'إظهار صيام نويته'), '')
     );

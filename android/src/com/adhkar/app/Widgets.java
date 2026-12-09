@@ -286,15 +286,14 @@ final class Widgets {
             PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o), y = PrayerCalc.dayAt(now, -1, o);
             java.util.Calendar cal = java.util.Calendar.getInstance(PrayerCalc.zone(o)); cal.setTimeInMillis(now);
             boolean friday = cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
-            if ((now >= y.lastThird && now < d.fajr) || now >= d.lastThird) answer = L.t("THE LAST THIRD OF THE NIGHT", "ثلث الليل الآخر");
-            else if (friday && now >= d.maghrib - 60 * 60000L && now < d.maghrib) answer = L.t("THE LAST HOUR OF FRIDAY", "آخر ساعة من الجمعة");
+            if ((y.lastThird > 0 && now >= y.lastThird && now < d.fajr) || (d.lastThird > 0 && now >= d.lastThird && now < d.nextFajr)) answer = L.t("THE LAST THIRD OF THE NIGHT", "ثلث الليل الآخر");
+            else if (friday && d.fridayStart > 0 && now >= d.fridayStart && now < d.sunset) answer = L.t("THE LAST HOUR OF FRIDAY", "آخر ساعة من الجمعة");
             else {
                 JSONObject iqObj = cfg.optJSONObject("iqama");
                 boolean iqOn = iqObj != null && iqObj.optBoolean("on");
                 for (String k : PrayerCalc.PRAYERS) {
                     long t = d.get(k), iqEnd = Store.iqamaTime(cfg, o, d, k);
-                    if (!iqOn && iqEnd <= t) iqEnd = t + 20 * 60000L;
-                    if (iqEnd > t && now >= t && now < iqEnd) { answer = L.t("BETWEEN ADHĀN AND IQĀMAH", "بين الأذان والإقامة"); break; }
+                    if (iqOn && iqEnd > t && now >= t && now < iqEnd) { answer = L.t("BETWEEN ADHĀN AND IQĀMAH", "بين الأذان والإقامة"); break; }
                 }
             }
         }

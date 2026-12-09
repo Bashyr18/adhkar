@@ -8,6 +8,7 @@ struct PrayerCountdownAttributes: ActivityAttributes {
         var title: String
         var subtitle: String
         var endAt: Date
+        var route: String?
     }
     var kind: String // "iqamah" | "friday" | "iftar"
 }

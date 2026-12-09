@@ -265,28 +265,6 @@
         );
       }).join('') +
       '</div>';
-    /* On iOS, start/update a foreground Dynamic Island Live Activity during an active iqāmah countdown */
-    if (window.ADHKAR_IOS && A.N.liveActivity && S.iqama && S.iqama.on) {
-      var nowLA = Date.now(),
-        laSent = false;
-      A.PRAYERS.forEach(function (pk) {
-        if (laSent) return;
-        var iqEnd = A.iqamaTime(key, pk, t);
-        if (nowLA >= t[pk] && nowLA < iqEnd) {
-          laSent = true;
-          A.N.liveActivity(
-            JSON.stringify({
-              action: 'start',
-              kind: 'iqamah',
-              title: A.T(A.pName(pk, key)) + ' · ' + A.T('Iqāmah'),
-              subtitle: S.iqama.masjid || A.T('Between the adhān and the iqāmah'),
-              endAt: iqEnd
-            })
-          );
-        }
-      });
-      if (!laSent) A.N.liveActivity(JSON.stringify({ action: 'end' }));
-    }
     h += prayerFlow();
     h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2">';
     h +=

@@ -35,6 +35,8 @@ enum PrayerCalc {
         var nextFajr: Int64 = 0
         var midnight: Int64 = 0
         var lastThird: Int64 = 0
+        var sunset: Int64 = 0
+        var fridayStart: Int64 = 0
         var duhaStart: Int64 = 0
         var duhaEnd: Int64 = 0
         var y: Int = 0
@@ -214,6 +216,8 @@ enum PrayerCalc {
                 out[k] = baseMs + roundedMin * 60_000
             }
         }
+        let sunset = t[4] - lng / 15.0
+        out.append(sunset.isNaN ? Int64.min : baseMs + Int64(Foundation.floor(sunset * 60 + 0.5)) * 60_000)
         return out
     }
 
@@ -238,7 +242,9 @@ enum PrayerCalc {
         r.nextFajr = tn[0]
         let night = r.nextFajr - r.maghrib
         r.midnight = r.maghrib + night / 2
-        r.lastThird = r.maghrib + (night * 2) / 3
+        r.sunset = t[6]
+        r.lastThird = r.sunset > 0 && r.nextFajr > r.sunset ? r.sunset + (r.nextFajr - r.sunset) * 2 / 3 : Int64.min
+        r.fridayStart = r.asr > 0 && r.sunset > r.asr ? max(r.asr, r.sunset - 60 * 60_000) : Int64.min
         r.duhaStart = r.sunrise + Int64(o.ds) * 60_000
         r.duhaEnd = r.dhuhr - Int64(o.de) * 60_000
         return r

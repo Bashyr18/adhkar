@@ -195,13 +195,13 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (Build.VERSION.SDK_INT >= 30) {
             android.graphics.Insets sb = lastInsets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             android.graphics.Insets im = lastInsets.getInsets(WindowInsets.Type.ime());
-            top = sb.top; bottom = sb.bottom; ime = im.bottom;
+            top = sb.top; bottom = lastInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()).bottom; ime = im.bottom;
         } else {
             top = lastInsets.getSystemWindowInsetTop(); bottom = lastInsets.getStableInsetBottom();
             int sys = lastInsets.getSystemWindowInsetBottom(); if (sys > bottom + 100) ime = sys;
         }
-        root.setPadding(0, 0, 0, ime > 0 ? ime : 0);
-        if (loaded) js("__native.onInsets(" + Math.round(top / dp) + "," + (ime > 0 ? 0 : Math.round(bottom / dp)) + ")");
+        root.setPadding(0, 0, 0, ime);
+        if (loaded) js("__native.onInsets(" + Math.round(top / dp) + "," + (ime > 0 ? 0 : (int) Math.ceil(bottom / dp)) + ")");
     }
 
     private boolean isNight() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
@@ -263,7 +263,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /* ---------- lifecycle ---------- */
-    @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismissDhikr(this); if (loaded) js("__native.onResume&&__native.onResume()"); }
+    @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismiss(this); if (loaded) js("__native.onResume&&__native.onResume()"); }
     @Override protected void onPause() { visible = false; super.onPause(); stopCompass(); setKeepAwake(false); stopPreview(); }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
     @Override protected void onDestroy() { stopCompass(); if (audio != null) audio.stop(); if (web != null) { web.destroy(); web = null; } super.onDestroy(); }

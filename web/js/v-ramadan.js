@@ -745,9 +745,11 @@
       title: 'Ramaḍān',
       tab: 0,
       mount: function (el) {
+        A.answerCountdownTick(el);
         if (A.countUp) A.countUp(el);
       },
       tick: function (el) {
+        A.answerCountdownTick(el);
         A.ramadanTick(el);
       }
     };

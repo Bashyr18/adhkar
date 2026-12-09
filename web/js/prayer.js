@@ -153,6 +153,7 @@
       var h = t[k] - lng / 15 + ((adj[k] || 0) + (madj[k] || 0)) / 60;
       out[k] = isFinite(h) ? base + Math.round(h * 60) * 60000 : NaN;
     });
+    out.sunset = isFinite(t.sunset) ? base + Math.round((t.sunset - lng / 15) * 60) * 60000 : NaN;
     return out;
   }
 
@@ -222,7 +223,8 @@
     t.nextFajr = tn.fajr;
     var nightLen = tn.fajr - t.maghrib;
     t.midnight = t.maghrib + nightLen / 2;
-    t.lastThird = t.maghrib + (nightLen * 2) / 3;
+    t.lastThird = tn.fajr > t.sunset ? t.sunset + Math.floor(((tn.fajr - t.sunset) * 2) / 3) : NaN;
+    t.fridayStart = t.sunset > t.asr ? Math.max(t.asr, t.sunset - 60 * 60000) : NaN;
     t.duhaStart = t.sunrise + off.ds * 60000;
     t.duhaEnd = t.dhuhr - off.de * 60000;
     t.duhaBest = t.sunrise + (t.dhuhr - t.sunrise) * 0.75; /* "when the young camels feel the heat", late morning */

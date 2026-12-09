@@ -1,10 +1,12 @@
 package com.adhkar.app;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -24,9 +26,10 @@ import org.json.JSONObject;
 final class Overlay {
     private Overlay() {}
     private static View shown, dhikr;
+    private static long countdownEnd;
 
-    static void dismissDhikr(Context c) {
-        Runnable r = () -> { if (dhikr != null && shown == dhikr) remove(c.getApplicationContext().getSystemService(WindowManager.class)); };
+    static void dismiss(Context c) {
+        Runnable r = () -> remove(c.getApplicationContext().getSystemService(WindowManager.class));
         if (Looper.myLooper() == Looper.getMainLooper()) r.run();
         else new Handler(Looper.getMainLooper()).post(r);
     }
@@ -96,70 +99,73 @@ final class Overlay {
         });
     }
 
-    /** The hour of response on Friday: a card over other apps that stays until it is opened or dismissed
-     *  (or for ten minutes), with a soft vibration and no sound. */
-    static void hour(final Context c, final String text, final String route) {
+    static void countdown(Context c, String title, long end, String route) {
         if (!allowed(c)) return;
         new Handler(Looper.getMainLooper()).post(() -> {
-            try { if (!MainActivity.visible) addHour(c.getApplicationContext(), text, route); } catch (Exception e) { android.util.Log.w("Adhkar", "overlay", e); }
+            if (MainActivity.visible || System.currentTimeMillis() >= end) return;
+            try { addCountdown(c.getApplicationContext(), title, end, route); }
+            catch (RuntimeException e) { android.util.Log.w("Adhkar", "countdown overlay", e); }
         });
     }
 
-    private static void addHour(final Context c, String text, final String route) {
-        final WindowManager wm = c.getSystemService(WindowManager.class);
+    private static void addCountdown(Context c, String title, long end, String route) {
+        WindowManager wm = c.getSystemService(WindowManager.class);
         if (wm == null) return;
+        android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+        if (nm != null && nm.getCurrentInterruptionFilter() != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) return;
+        if (countdownEnd > System.currentTimeMillis() && countdownEnd <= end) return;
         remove(wm);
-        int gold = 0xFFF1D59E, ink = 0xFFF5F0E7;
-        LinearLayout card = new LinearLayout(c);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(c, 22), dp(c, 18), dp(c, 22), dp(c, 16));
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xF70B2A26, 0xF7081613});
-        bg.setCornerRadius(dp(c, 26)); bg.setStroke(dp(c, 1), 0x66F1D59E);
-        card.setBackground(bg);
-        card.setElevation(dp(c, 14));
+        LinearLayout pill = new LinearLayout(c);
+        pill.setGravity(Gravity.CENTER_VERTICAL);
+        pill.setPadding(dp(c, 8), dp(c, 4), dp(c, 6), dp(c, 4));
+        pill.setLayoutDirection(L.ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF152022, 0xFF10131C});
+        bg.setCornerRadius(dp(c, 28));
+        bg.setStroke(dp(c, 1), 0x66F1D59E);
+        pill.setBackground(bg);
+        pill.setElevation(dp(c, 10));
 
-        TextView eye = new TextView(c);
-        eye.setText(L.t("YAWM AL-JUMUʿAH", "يوم الجمعة")); eye.setTextColor(0xCCF1D59E); eye.setTextSize(11);
-        eye.setTypeface(Typeface.DEFAULT_BOLD); eye.setLetterSpacing(0.12f);
-        TextView ar = new TextView(c);
-        ar.setText("سَاعَةُ الإِجَابَة"); ar.setTextColor(gold); ar.setTextSize(28); ar.setGravity(Gravity.CENTER);
-        ar.setTextDirection(View.TEXT_DIRECTION_RTL); ar.setPadding(0, dp(c, 6), 0, dp(c, 2));
-        TextView t = new TextView(c);
-        t.setText(L.t("The hour of response has begun", "بدأت ساعة الإجابة")); t.setTextColor(ink); t.setTextSize(17);
-        t.setTypeface(Typeface.DEFAULT_BOLD); t.setGravity(Gravity.CENTER);
-        TextView s = new TextView(c);
-        s.setText(text); s.setTextColor(0xB3F5F0E7); s.setTextSize(13); s.setGravity(Gravity.CENTER); s.setPadding(0, dp(c, 6), 0, dp(c, 14));
-        s.setMaxLines(4);
-        card.addView(eye); card.addView(ar); card.addView(t); card.addView(s);
+        TextView open = button(c, title, false);
+        open.setContentDescription(title + " · " + L.t("Open dial", "افتح القرص"));
+        open.setTextColor(0xFFF1D59E);
+        open.setMaxLines(2);
+        pill.addView(open, new LinearLayout.LayoutParams(0, dp(c, 52), 1f));
+        TextView close = button(c, "×", false);
+        close.setContentDescription(L.t("Dismiss countdown", "إخفاء العد التنازلي"));
+        LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(c, 48), dp(c, 52));
+        closeParams.setMarginStart(dp(c, 4));
+        pill.addView(close, closeParams);
 
-        LinearLayout row = new LinearLayout(c);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER);
-        TextView later = button(c, L.t("Dismiss", "إغلاق"), false);
-        TextView open = button(c, L.t("Make duʿāʾ", "ادعُ الآن"), true);
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, dp(c, 46), 1f);
-        bp.setMarginStart(dp(c, 5)); bp.setMarginEnd(dp(c, 5));
-        row.addView(later, bp); row.addView(open, new LinearLayout.LayoutParams(bp));
-        card.addView(row);
-
-        int type = Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                Math.min(dp(c, 400), c.getResources().getDisplayMetrics().widthPixels - dp(c, 28)), WindowManager.LayoutParams.WRAP_CONTENT, type,
+                Math.min(dp(c, 340), c.getResources().getDisplayMetrics().widthPixels - dp(c, 28)),
+                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.CENTER;
-        lp.windowAnimations = android.R.style.Animation_Dialog;
-        wm.addView(card, lp);
-        shown = card;
-        Vibrator vb = c.getSystemService(Vibrator.class);
-        if (vb != null && vb.hasVibrator()) try { vb.vibrate(Build.VERSION.SDK_INT >= 26 ? VibrationEffect.createWaveform(new long[]{0, 60, 120, 60}, -1) : VibrationEffect.createOneShot(60, 120)); } catch (Exception ignored) { }
-
-        final Handler h = new Handler(Looper.getMainLooper());
-        final Runnable gone = () -> { if (shown == card) remove(wm); };
-        h.postDelayed(gone, 10 * 60000L);
-        later.setOnClickListener(v -> { h.removeCallbacks(gone); remove(wm); });
+        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        lp.y = dp(c, 12);
+        wm.addView(pill, lp);
+        shown = pill;
+        countdownEnd = end;
+        Handler h = new Handler(Looper.getMainLooper());
+        Runnable clock = new Runnable() {
+            @Override public void run() {
+                if (shown != pill) return;
+                long remaining = end - System.currentTimeMillis();
+                if (remaining <= 0 || !allowed(c) || MainActivity.visible) {
+                    remove(wm);
+                    return;
+                }
+                long seconds = (remaining + 999) / 1000;
+                String value = String.format(java.util.Locale.US, "%d:%02d", seconds / 60, seconds % 60);
+                open.setText(title + "\n" + L.n(value));
+                h.postDelayed(this, (remaining - 1) % 1000 + 1);
+            }
+        };
+        h.post(clock);
+        close.setOnClickListener(v -> { h.removeCallbacks(clock); remove(wm); });
         open.setOnClickListener(v -> {
-            h.removeCallbacks(gone); remove(wm);
-            try { Scheduler.open(c, route, 911).send(); } catch (Exception ignored) { }
+            // Start from the user's tap while this authorised overlay is still visible.
+            try { c.startActivity(Scheduler.routeIntent(c, route)); }
+            catch (RuntimeException e) { android.util.Log.w("Adhkar", "open countdown", e); }
         });
     }
 
@@ -170,7 +176,7 @@ final class Overlay {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(c, 23));
         if (pri) g.setColor(0xFFF1D59E); else { g.setColor(0x14F5F0E7); g.setStroke(dp(c, 1), 0x33F5F0E7); }
-        b.setBackground(g);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30F1D59E), g, null));
         b.setContentDescription(label);
         return b;
     }
@@ -179,6 +185,7 @@ final class Overlay {
         if (shown != null) {
             try { wm.removeView(shown); } catch (Exception ignored) { }
             shown = dhikr = null;
+            countdownEnd = 0;
         }
     }
 

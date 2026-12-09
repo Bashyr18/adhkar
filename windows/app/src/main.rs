@@ -212,7 +212,7 @@ impl App {
         let now = now_ms();
         let due: Vec<Value> = self.events.borrow().iter().filter(|e| {
             let t = e["t"].as_f64().unwrap_or(0.0);
-            t <= now && now - t <= 120_000.0
+            t <= now && now - t <= 120_000.0 && e["end"].as_f64().is_none_or(|end| now < end)
         }).cloned().collect();
         for ev in due {
             let title = ev["title"].as_str().unwrap_or("Adhkār").to_string();
@@ -223,9 +223,9 @@ impl App {
             self.balloon(&title, ev["body"].as_str().unwrap_or(""));
             /* the human adhān's takbīr, played by the page, as on the phone; never a chime */
             if ev["takbir"].as_bool() == Some(true) { takbir(); }
-            /* Friday's hour of response: the pill comes forward, open, on top of whatever you are working in */
+            /* An active duʿāʾ reminder can expand the countdown pill without taking focus. */
             if ev["hour"].as_bool() == Some(true) {
-                if let Some(p) = self.pill.borrow().as_ref() { p.set_top(true); p.alert(); }
+                if let Some(p) = self.pill.borrow().as_ref() { p.alert(); }
             }
         }
         self.rung.borrow_mut().retain(|_, shown| (now - *shown).abs() < 86_400_000.0);

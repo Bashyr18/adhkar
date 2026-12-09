@@ -22,6 +22,33 @@
     j.kahf = j.kahf || { page: 0, verse: 1 };
     return j;
   }
+  A.answerOverlaySettings = function () {
+    if (window.ADHKAR_IOS || window.ADHKAR_DESKTOP || !A.N.has) return '';
+    var on = J().overlay,
+      needsPermission = on && A.N.call('overlayOk') === false;
+    return (
+      '<div class="set"><div class="grow"><div class="t">' +
+      esc(A.ar() ? 'عدّ الدعاء فوق التطبيقات' : 'Duʿāʾ countdown over other apps') +
+      '</div><div class="s">' +
+      esc(
+        needsPermission
+          ? A.ar()
+            ? 'امنح الإذن لإظهار العد التنازلي فوق التطبيقات'
+            : 'Permission needed to show the countdown over apps'
+          : A.ar()
+            ? 'عد تنازلي حتى ينتهي الوقت'
+            : 'A countdown until the window ends'
+      ) +
+      '</div></div><div class="ctl">' +
+      A.sw(on, 'fr-ov') +
+      (needsPermission
+        ? '<button type="button" class="chip" data-a="fr-ov-grant">' +
+          (A.ar() ? 'السماح' : 'Grant permission') +
+          '</button>'
+        : '') +
+      '</div></div>'
+    );
+  };
   function day(key) {
     var d = J().days;
     return (d[key] = d[key] || {});
@@ -41,10 +68,10 @@
       fk = null,
       phase = null;
     if (!t) return { on: false };
-    if (dw === 4 && ms >= t.maghrib) {
+    if (dw === 4 && ms >= t.sunset) {
       fk = A.shift(k, 1);
       phase = 'night';
-    } else if (dw === 5 && ms < t.maghrib) {
+    } else if (dw === 5 && ms < t.sunset) {
       fk = k;
       phase = ms < t.fajr ? 'night' : 'day';
     }
@@ -52,9 +79,9 @@
     if (!fk) return { on: false, next: nextFriday(dw === 5 ? A.shift(k, 1) : k) };
     var ft = A.pday(fk),
       j = J(),
-      minbar = { from: ft.dhuhr + j.khutbah * MIN, to: ft.dhuhr + (j.khutbah + 50) * MIN },
-      last = { from: ft.maghrib - 60 * MIN, to: ft.maghrib },
-      now = ms >= minbar.from && ms < minbar.to ? 'minbar' : ms >= last.from && ms < last.to ? 'last' : null;
+      minbar = { from: ft.dhuhr + j.khutbah * MIN },
+      last = { from: ft.fridayStart, to: ft.sunset },
+      now = ms >= last.from && ms < last.to ? 'last' : null;
     return { on: true, key: fk, t: ft, phase: phase, minbar: minbar, last: last, now: now, rec: day(fk) };
   };
   function nextFriday(k) {
@@ -206,16 +233,12 @@
     var now = Date.now();
     if (!f.on) return null;
     if (f.now === 'last')
-      return { k: 'last', t: 'The last hour · Maghrib in', d: 'Ask now: this is the hour to seek', at: f.last.to };
-    if (f.now === 'minbar')
       return {
-        k: 'minbar',
-        t: 'The hour at the minbar',
-        d: 'Listen in silence; ask when the imam sits, and in the prayer',
-        at: f.minbar.to
+        k: 'last',
+        t: A.ar() ? 'دعاء الجمعة · حتى الغروب' : 'Friday duʿāʾ · until sunset',
+        d: 'Ask now: this is the hour to seek',
+        at: f.last.to
       };
-    if (f.phase === 'night')
-      return { k: 'night', t: 'Fajr at', d: 'Read al-Kahf and send abundant ṣalawāt', at: f.t.fajr };
     if (now < f.minbar.from)
       return { k: 'morning', t: 'Khuṭbah at', d: 'Ghusl, go early, and read al-Kahf', at: f.minbar.from };
     return {
@@ -227,7 +250,7 @@
   }
   function countdown(st) {
     var left = st.at - Date.now();
-    return st.k === 'last' || st.k === 'minbar' ? A.fmtCountdown(Math.max(0, left)) : A.fmtTxt(st.at);
+    return st.k === 'last' ? A.fmtCountdown(Math.max(0, left)) : A.fmtTxt(st.at);
   }
 
   /* the minbar, drawn: an arch with its lamp, the motif of the day */
@@ -323,21 +346,15 @@
     /* the day at a glance: Fajr to Maghrib, the two hours lit */
     if (t) {
       var a = t.fajr,
-        b = t.maghrib,
+        b = t.sunset,
         x = function (ms) {
           return Math.max(0, Math.min(100, ((ms - a) / (b - a)) * 100));
         },
-        mb = { from: t.dhuhr + j.khutbah * MIN, to: t.dhuhr + (j.khutbah + 50) * MIN },
-        ls = { from: t.maghrib - 60 * MIN, to: t.maghrib },
+        mb = { from: t.dhuhr + j.khutbah * MIN },
+        ls = { from: t.fridayStart, to: t.sunset },
         now = Date.now();
       h +=
-        '<section class="card fr-day"><div class="fr-line"><span class="fr-win mb' +
-        (f.now === 'minbar' ? ' now' : '') +
-        '" style="inset-inline-start:' +
-        x(mb.from).toFixed(1) +
-        '%;width:' +
-        (x(mb.to) - x(mb.from)).toFixed(1) +
-        '%"></span><span class="fr-win ls' +
+        '<section class="card fr-day"><div class="fr-line"><span class="fr-win ls' +
         (f.now === 'last' ? ' now' : '') +
         '" style="inset-inline-start:' +
         x(ls.from).toFixed(1) +
@@ -356,8 +373,8 @@
         ' ' +
         A.fmtT(t.maghrib) +
         '</span></div><div class="fr-hours">' +
-        hourRow('mb', 'At the minbar', 'From when the imam sits until the prayer ends', mb, f.now === 'minbar') +
-        hourRow('ls', 'The last hour', 'After ʿAṣr, the hour before Maghrib', ls, f.now === 'last') +
+        hourRow('mb', 'At the minbar', 'From when the imam sits until the prayer ends', mb, false) +
+        hourRow('ls', 'The last hour', 'After ʿAṣr, seek the hour before sunset', ls, f.now === 'last') +
         '</div><button type="button" class="btn ghost sm fr-why" data-a="fr-ev" data-k="hour">' +
         ic('info', 's') +
         '<span>' +
@@ -511,16 +528,7 @@
       '</div></div><div class="ctl">' +
       A.sw(A.remindersOn() && N.friday && N.friday.on, 'fr-notif') +
       '</div></div>' +
-      /* drawing over other apps is Android's alone */
-      (window.ADHKAR_IOS || window.ADHKAR_DESKTOP || !A.N.has
-        ? ''
-        : '<div class="set"><div class="grow"><div class="t">' +
-          esc(A.T('The hour, over other apps')) +
-          '</div><div class="s">' +
-          esc(A.T('A card on screen when the last hour begins')) +
-          '</div></div><div class="ctl">' +
-          A.sw(j.overlay, 'fr-ov') +
-          '</div></div>') +
+      A.answerOverlaySettings() +
       '</div></div>';
     var frSig = function (ff, kk, tt) {
       return (
@@ -564,9 +572,8 @@
       esc(A.T(sub)) +
       '</div></div><div class="fr-tm">' +
       esc(A.fmtTxt(w.from)) +
-      '<small>' +
-      esc(A.T('to') + ' ' + A.fmtTxt(w.to)) +
-      '</small></div></div>'
+      (isFinite(w.to) ? '<small>' + esc(A.T('to') + ' ' + A.fmtTxt(w.to)) + '</small>' : '') +
+      '</div></div>'
     );
   }
   function kh(m) {
@@ -594,6 +601,9 @@
     N.friday.on = !N.friday.on;
     A.save();
     A.rerender();
+  };
+  A.acts['fr-ov-grant'] = function () {
+    A.N.call('openOverlay');
   };
   A.acts['fr-ov'] = function () {
     var j = J();
