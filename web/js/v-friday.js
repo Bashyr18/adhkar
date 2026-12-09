@@ -1524,6 +1524,7 @@
       'At the minbar': 'عند المنبر',
       'From when the imam sits until the prayer ends': 'من جلوس الإمام إلى أن تُقضى الصلاة',
       'The last hour': 'آخر ساعة',
+      'After ʿAṣr, seek the hour before sunset': 'بعد العصر، التمسها في آخر ساعة قبل الغروب',
       'After ʿAṣr, the hour before Maghrib': 'بعد العصر، الساعة التي قبل المغرب',
       'Why these two hours': 'لماذا هاتان الساعتان',
       'Sūrat al-Kahf': 'سورة الكهف',

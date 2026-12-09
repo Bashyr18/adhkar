@@ -6406,6 +6406,22 @@ html:not(.has-rail) .view > .back {
   color: var(--t3);
   text-align: center;
 }
+/* a phone-width card: the name keeps the full line, the hours sit under it, the state stays on the right */
+@container dial (max-width: 440px) {
+  .dl-row {
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .dl-row .dot,
+  .dl-row .n,
+  .dl-row .r {
+    grid-row: 1;
+  }
+  .dl-row .m {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+}
 /* a wide card: the dial on one side, the time in full and today's times on the other */
 @container dial (min-width: 640px) {
   .dl-grid {
@@ -7433,6 +7449,44 @@ html.calm .sync-ttl i {
 .feature .fnow.fshut .ic {
   width: 12px;
   height: 12px;
+}
+/* the pill gives way before the percentage does: the time always shows, "Tomorrow" shortens, the clock goes in a narrow card */
+.feature .top2 > * {
+  min-width: 0;
+}
+.feature .fpct {
+  flex-shrink: 0;
+}
+.feature .fnow.fshut {
+  gap: 5px;
+  overflow: hidden;
+}
+.feature .fnow.fshut .fsd {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.feature .fnow.fshut .ic,
+.feature .fnow.fshut .fst {
+  flex-shrink: 0;
+}
+/* an opening time is always the next one, so a narrow card can drop the word "Tomorrow" */
+@container (max-width: 175px) {
+  .feature .fnow.fshut .fsd {
+    display: none;
+  }
+}
+@container (max-width: 115px) {
+  .feature .fnow.fshut {
+    padding: 3px 8px;
+  }
+  .feature .fnow.fshut .ic {
+    display: none;
+  }
+}
+/* the status pill and the percentage share one centre line */
+.feature .top2 .fnow {
+  margin-bottom: 0;
 }
 .feature.shut .fpct {
   opacity: 0.55;
