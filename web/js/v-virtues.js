@@ -345,6 +345,16 @@
     var a = (hr / 24) * Math.PI * 2 - Math.PI / 2;
     return [DC + r * Math.cos(a), DC + r * Math.sin(a)];
   }
+  /* an open window split at the hand: what has passed (nothing until it is long enough to read) and what is left */
+  function nowH(now) {
+    return hourOf(now) + (now % 60000) / 3600000;
+  }
+  function spentArc(h0, now, r) {
+    return (nowH(now) - h0 + 24) % 24 < 0.12 ? '' : darc(h0, nowH(now), r);
+  }
+  function leftArc(now, h1, r) {
+    return darc(nowH(now), h1, r);
+  }
   function darc(h0, h1, r) {
     if (h1 < h0) h1 += 24;
     var span = Math.max(h1 - h0, 0.12),
@@ -372,9 +382,9 @@
     var p = dpt(hr, DR + 17 + (more || 0)),
       side = p[0] > DC + 8 ? 'start' : p[0] < DC - 8 ? 'end' : 'middle';
     return (
-      '<text data-w="' +
-      wi +
-      '" x="' +
+      '<text' +
+      (wi == null ? '' : ' data-w="' + wi + '"') +
+      ' x="' +
       p[0].toFixed(1) +
       '" y="' +
       (p[1] + 4).toFixed(1) +
@@ -425,35 +435,38 @@
       };
     return { k: 'past', eb: L('Window ended', 'انتهى الوقت'), line: span(w), rel: A.T('Passed') };
   }
-  /* the windows that touch the civil day k, clipped to it, in the order of the day: the last third begun before
-     midnight, a late ʿishāʾ, the night of Qadr; the times the dial is drawn from and the centre speaks of are the same */
-  function dayWindows(k, now) {
-    var start = A.civilMs ? A.civilMs(k, 0, 0) : NaN,
-      end = A.civilMs ? A.civilMs(A.shift(k, 1), 0, 0) : NaN,
-      seen = {};
-    if (!isFinite(start)) start = now - hourOf(now) * 3600000;
-    if (!isFinite(end) || end <= start) end = start + 86400000;
-    return windowsFor(A.shift(k, -1))
-      .concat(windowsFor(k), windowsFor(A.shift(k, 1)))
+  /* the dial is a 24-hour face read forward from now: each kind of time appears once, at its open or next
+     occurrence, so every arc on the ring is one still to be met (an ended window returns only when a late link
+     asks for it, held in place of its next occurrence). A window reaching past the face is drawn up to its edge. */
+  function dayWindows(now, extra) {
+    var k = A.keyAt(now),
+      lim = now + 86400000,
+      seen = {},
+      all = [],
+      keyOf2 = function (w) {
+        return w.id + (w.p || '');
+      };
+    [-1, 0, 1, 2].forEach(function (d) {
+      all = all.concat(windowsFor(A.shift(k, d)));
+    });
+    all.sort(function (x, y) {
+      return x.from - y.from;
+    });
+    if (extra && extra.to <= now) seen[keyOf2(extra)] = 1;
+    var out = all
       .filter(function (w) {
-        var id = w.id + ':' + w.from;
-        if (seen[id] || w.to <= start || w.from >= end) return false;
-        seen[id] = 1;
+        if (w.to <= now || w.from >= lim || seen[keyOf2(w)]) return false;
+        seen[keyOf2(w)] = 1;
         return true;
       })
       .map(function (w) {
-        return {
-          id: w.id,
-          p: w.p,
-          from: Math.max(w.from, start),
-          to: Math.min(w.to, end - 60000),
-          f0: w.from,
-          t0: w.to
-        };
-      })
-      .sort(function (x, y) {
-        return x.from - y.from;
+        return { id: w.id, p: w.p, from: w.from, to: Math.min(w.to, lim - 60000), f0: w.from, t0: w.to };
       });
+    if (extra && extra.to <= now)
+      out.push({ id: extra.id, p: extra.p, from: extra.from, to: extra.to, f0: extra.from, t0: extra.to });
+    return out.sort(function (x, y) {
+      return x.from - y.from;
+    });
   }
   /* the time the dial rests on: the open one closing soonest, or else the next to open */
   function restIdx(ws, now) {
@@ -548,8 +561,8 @@
     if (H && H.ar) return '<p class="dl-dd" lang="ar">' + esc(H.ar) + '</p>';
     return '<p class="dl-dd">' + esc(A.T(i.d)) + '</p>';
   }
-  function dial(k, now, a) {
-    var ws = dayWindows(k, now),
+  function dial(k, now, a, extra) {
+    var ws = dayWindows(now, extra),
       rest = restIdx(ws, now),
       nx = nextIdx(ws, now),
       s =
@@ -625,8 +638,33 @@
       '" r="' +
       ORB +
       '" class="dl-halo" data-dl-halo/></g>';
+    /* each prayer keeps its place on the ring: a capsule at its time with a soft trail after it. They only mark the
+       prayers; they are not windows of their own, so nothing counts down to them or lists them. With an iqāmah
+       schedule the real adhān-to-iqāmah window is drawn in the capsule's place. */
+    var labs = [],
+      iqOn = !!(S.iqama && S.iqama.on),
+      pt = A.pday(k);
+    if (pt)
+      A.PRAYERS.forEach(function (p, j) {
+        if (!isFinite(pt[p])) return;
+        var iq = iqOn
+            ? ws.filter(function (w) {
+                return w.id === 'iqamah' && w.p === p;
+              })[0]
+            : null,
+          h0 = hourOf(pt[p]),
+          h1 = iq ? hourOf(iq.to) : h0 + 1 / 3;
+        s +=
+          '<g aria-hidden="true" class="dl-mk"><path d="' +
+          darc(h1, h1 + 5 / 12, DR) +
+          '" class="dl-w after" style="--i:' +
+          j +
+          '" pathLength="100"/>' +
+          (iq ? '' : '<path d="' + darc(h0, h1, DR) + '" class="dl-w mark" style="--i:' + j + '" pathLength="100"/>') +
+          '</g>';
+        if (!iq) labs.push([h0 + 0.15, A.T(P.NAMES[p]), '', null]);
+      });
     /* fasting and Laylat al-Qadr lie on an inner band; the shorter windows on the ring itself. Each is a button. */
-    var labs = [];
     ws.forEach(function (w, i) {
       var inner = w.id === 'fasting' || w.id === 'qadr' || w.id === 'arafah',
         r = inner ? DR - 18 : DR,
@@ -642,7 +680,9 @@
         h0 += cap;
         h1 -= cap;
       }
-      var d = darc(h0, h1, r);
+      var d = darc(h0, h1, r),
+        /* an open window burns down like a fuse: lit from the hand to its end, a faint thread where it has been */
+        live = w.from <= now && now < w.to;
       s +=
         '<g class="dl-win' +
         (i === rest ? ' sel' : '') +
@@ -652,15 +692,33 @@
         esc(fullT(w) + ', ' + span(w)) +
         '"><path d="' +
         d +
-        '" class="dl-hit"/><path d="' +
-        d +
+        '" class="dl-hit"/>' +
+        (live
+          ? '<path d="' +
+            spentArc(h0, now, r) +
+            '" class="dl-w spent ' +
+            w.id +
+            (inner ? ' inner' : '') +
+            '" data-spent="' +
+            h0.toFixed(4) +
+            '" data-r="' +
+            r +
+            '" style="--i:' +
+            i +
+            '" pathLength="100"/>'
+          : '') +
+        '<path d="' +
+        (live ? leftArc(now, h1, r) : d) +
         '" class="dl-w ' +
         w.id +
         (inner ? ' inner' : '') +
         (open ? ' open' : '') +
-        '" style="--i:' +
+        '"' +
+        (live ? ' data-left="' + h1.toFixed(4) + '" data-r="' + r + '"' : '') +
+        ' style="--i:' +
         i +
-        '" pathLength="100"/></g>';
+        '" pathLength="100"/>' +
+        '</g>';
       if (w.id === 'iqamah') labs.push([hourOf(w.from) + 0.15, A.T(P.NAMES[w.p]), '', i]);
       if (w.id === 'third' && w.to - w.from > 40 * 60000)
         labs.push([(hourOf(w.from) + hourOf(w.to)) / 2, A.T('Last third'), 'third', i]);
@@ -733,7 +791,12 @@
       ' ' +
       DC * 2 +
       '" role="group" aria-label="' +
-      esc(A.T('Today’s times of acceptance, as a 24-hour dial')) +
+      esc(
+        L(
+          'Times of acceptance over the next 24 hours, as a dial',
+          'أوقات الإجابة في الساعات الأربع والعشرين القادمة على هيئة مؤشر'
+        )
+      ) +
       '">' +
       s +
       '</svg><div class="dl-c" data-dl-c>' +
@@ -748,15 +811,15 @@
         : '<div class="dl-det" data-dl-det hidden></div>') +
       (rows
         ? '<div class="dl-list" role="group" aria-label="' +
-          esc(A.T('Today’s times')) +
+          esc(L('The next 24 hours', 'الساعات الأربع والعشرون القادمة')) +
           '"><div class="eyebrow">' +
-          esc(A.T('Today’s times')) +
+          esc(L('The next 24 hours', 'الساعات الأربع والعشرون القادمة')) +
           '</div>' +
           rows +
           '</div>'
         : '') +
       '<div class="dl-leg"><span><i class="iq"></i>' +
-      A.T('Between the adhān and the iqāmah') +
+      (S.iqama && S.iqama.on ? A.T('Between the adhān and the iqāmah') : L('Prayer times', 'أوقات الصلاة')) +
       '</span><span><i class="th"></i>' +
       A.T('The last third of the night') +
       '</span>' +
@@ -781,8 +844,8 @@
     );
   }
   /* the dial, alive: built once per drawing of the page, then moved by the clock and by the hand that explores it */
-  function bindDial(root, key) {
-    var ws = dayWindows(key, Date.now()),
+  function bindDial(root, extra) {
+    var ws = dayWindows(Date.now(), extra),
       q = function (s) {
         return root.querySelector(s);
       },
@@ -798,6 +861,8 @@
       det = q('[data-dl-det]'),
       wins = all('.dl-win'),
       marks = all('[data-w]'),
+      spent = all('[data-spent]'),
+      left = all('[data-left]'),
       rows = all('.dl-row'),
       hover = null,
       shown = -2,
@@ -882,6 +947,14 @@
         resting = document.documentElement.classList.contains('rest');
       if (resting && !force && min === lastMin) return;
       lastMin = min;
+      spent.forEach(function (g) {
+        var d = spentArc(+g.getAttribute('data-spent'), now, +g.getAttribute('data-r'));
+        if (g.getAttribute('d') !== d) g.setAttribute('d', d);
+      });
+      left.forEach(function (g) {
+        var d = leftArc(now, +g.getAttribute('data-left'), +g.getAttribute('data-r'));
+        if (g.getAttribute('d') !== d) g.setAttribute('d', d);
+      });
       var rest = restIdx(ws, now),
         nx = nextIdx(ws, now),
         pin = pinIdx(),
@@ -1051,7 +1124,6 @@
         .find(function (w) {
           return A.answerRoute(w) === 'answered/' + pin[0];
         });
-      if (selected && A.keyAt(selected.to - 1) < k) k = day;
     }
     if ((pin ? pin[0] : '') !== dlRoute) {
       dlRoute = pin ? pin[0] : '';
@@ -1066,7 +1138,7 @@
       h +=
         '<div class="card col"><p class="muted small">Set your location to see these times live.</p><a class="btn pri sm" href="#/location">Set location</a></div>';
     else {
-      h += dial(k, now, a);
+      h += dial(k, now, a, selected);
       if (pin && !selected)
         h +=
           '<p class="muted small">' +
@@ -1203,7 +1275,7 @@
       live = function (el) {
         var d = el.querySelector('[data-dl]');
         if (!d) return null;
-        if (!d._dl) d._dl = bindDial(d, k);
+        if (!d._dl) d._dl = bindDial(d, selected);
         return d._dl;
       };
     return {
