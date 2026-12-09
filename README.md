@@ -35,7 +35,7 @@ On Android and Windows. Works offline. No ads, no account, no tracking. Free and
 
 ## What it is
 
-One calm place for the whole day's remembrance. Today leads with what is due now: the morning adhkār after Fajr, the evening adhkār from ʿAṣr, the next prayer, and the times when duʿāʾ is answered. Every collection of Ḥiṣn al-Muslim is there, read in a reader set like a muṣḥaf, counted on your fingers as the Sunnah teaches.
+One calm place for the whole day's remembrance. Today leads with what is due now: the morning adhkār after Fajr, the evening adhkār from ʿAṣr, the next prayer, and the times to make duʿāʾ over the next 24 hours. Every collection of Ḥiṣn al-Muslim is there, read in a reader set like a muṣḥaf, counted on your fingers as the Sunnah teaches.
 
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count. The basmalah always stands on its own line. No music: only the human adhān.
