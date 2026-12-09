@@ -12,6 +12,10 @@
       'Prayed in sets of two. Two suffice; the Prophet ﷺ is reported to have prayed four, and eight on the day of the Conquest.':
         'تُصلّى ركعتين ركعتين. وأقلها ركعتان، وقد ورد عن النبي ﷺ أنه صلاها أربعًا، وثمانيًا يوم الفتح.',
       'The waking dhikr of Bukhārī 1154': 'ذكر الاستيقاظ · البخاري ١١٥٤',
+      Ṣaḥīḥ: 'صحيح',
+      Nearby: 'بالقرب منك',
+      'Enter coordinates manually': 'أدخل الإحداثيات يدويًا',
+      'Near the end of ṣalāh': 'دبر الصلوات المكتوبة',
       'Ṣaḥīḥ (al-Albānī)': 'صحيح (الألباني)',
       'Ḥasan (al-Albānī)': 'حسن (الألباني)',
       'Ḥasan Ṣaḥīḥ (al-Albānī)': 'حسن صحيح (الألباني)',
@@ -663,17 +667,16 @@
       '</dd><dt>Distance to Makkah</dt><dd>' +
       A.fmtN(Math.round(km)) +
       ' km</dd><dt id="qsunT">' +
-      (sunUp ? 'Sun now' : 'Sun') +
+      (A.ar() ? (sunUp ? 'الشمس الآن' : 'الشمس') : sunUp ? 'Sun now' : 'Sun') +
       '</dt><dd id="qsun">' +
       (sunUp
         ? '<span dir="ltr">' +
           A.fmtN(Math.round(sun.az)) +
-          '°</span> · qibla is <span dir="ltr">' +
+          (A.ar() ? '°</span> · القبلة <span dir="ltr">' : '°</span> · qibla is <span dir="ltr">') +
           A.fmtN(Math.abs(Math.round(sunTurn))) +
           '°</span> ' +
-          (sunTurn >= 0 ? 'right' : 'left') +
-          ' of it'
-        : 'Below the horizon') +
+          (A.ar() ? (sunTurn >= 0 ? 'يمينها' : 'يسارها') : (sunTurn >= 0 ? 'right' : 'left') + ' of it')
+        : A.T('Below the horizon')) +
       '</dd><dt>From</dt><dd class="clamp1">' +
       esc(S.loc.name) +
       '</dd></dl></div>';
@@ -707,7 +710,7 @@
         var up = Q.sun.alt > -1,
           st = $('#qsunT'),
           sv = $('#qsun');
-        if (st) st.textContent = A.T(up ? 'Sun now' : 'Sun');
+        if (st) st.textContent = A.ar() ? (up ? 'الشمس الآن' : 'الشمس') : up ? 'Sun now' : 'Sun';
         if (sv) {
           if (up) {
             var turn = ((Q.q - Q.sun.az + 540) % 360) - 180;
@@ -1230,7 +1233,7 @@
       };
     var state =
       now < t.duhaStart
-        ? 'Opens in ' + A.fmtDur(t.duhaStart - now, true)
+        ? (A.ar() ? 'يبدأ بعد ' : 'Opens in ') + A.fmtDur(t.duhaStart - now, true)
         : now < t.duhaEnd
           ? 'Open now · ' + A.fmtDur(t.duhaEnd - now, true) + ' left'
           : A.T('Opens tomorrow at') + ' ' + A.fmtTxt(A.pday(A.shift(k, 1)).duhaStart);

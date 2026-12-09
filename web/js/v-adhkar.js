@@ -298,7 +298,12 @@
             (A.sessionNow() === id && !p.complete
               ? '<span class="fnow"><i></i>Now</span>'
               : !g.open && !p.complete
-                ? '<span class="fnow fshut">' + ic('clock', 'xs') + esc(A.gateShort(g)) + '</span>'
+                ? '<span class="fnow fshut">' +
+                  ic('clock', 'xs') +
+                  (g.tomorrow ? '<span class="fsd">' + esc(A.T('Tomorrow')) + '</span>' : '') +
+                  '<span class="fst">' +
+                  esc(A.fmtTxt(g.at)) +
+                  '</span></span>'
                 : '<span></span>') +
             '<span class="fpct">' +
             (p.complete ? ic('check', 'xs') : Math.round(p.frac * 100) + '%') +
