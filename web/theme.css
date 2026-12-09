@@ -5939,6 +5939,21 @@ button.ob-batt {
 .dl-w.third {
   stroke: var(--indigo);
 }
+/* the part of an open window already behind the hand: a faint thread in the window's own colour */
+.dl-win .dl-w.spent,
+.dl-win.sel .dl-w.spent {
+  stroke-width: 3;
+  opacity: 0.38;
+  filter: none;
+}
+.dl-win .dl-w.spent.inner,
+.dl-win.sel .dl-w.spent.inner {
+  stroke-width: 2;
+}
+/* the prayers' own marks: drawn like the windows, but nothing to press */
+.dl-mk {
+  pointer-events: none;
+}
 .dl-w.friday {
   stroke: #ffd98e;
 }
@@ -6168,10 +6183,15 @@ html.calm .dl-star {
 .dl-glow {
   fill: none;
   stroke: var(--dl-h, var(--goldh));
-  stroke-width: 26;
+  stroke-width: 20;
   stroke-linecap: round;
-  opacity: 0.15;
+  opacity: 0.42;
   stroke-dasharray: 0 999;
+  /* a soft aura, never a flat band behind the window */
+  filter: blur(9px);
+}
+:root[data-theme='light'] .dl-glow {
+  opacity: 0.3;
 }
 .dl-halo {
   fill: none;
@@ -6259,7 +6279,7 @@ html:not(.has-rail) .view > .back {
   fill: var(--gold2);
 }
 :root[data-theme='light'] .dl-halo {
-  stroke: var(--gold);
+  stroke: var(--dl-h, var(--gold));
 }
 :root[data-theme='light'] .dl-bead circle {
   fill: var(--gold);
@@ -6269,6 +6289,11 @@ html:not(.has-rail) .view > .back {
 }
 :root[data-theme='light'] .dl-pn.sel {
   fill: var(--gold);
+}
+/* a time keeps its own colour when it is the one spoken of */
+.dl-pn.third.sel,
+:root[data-theme='light'] .dl-pn.third.sel {
+  fill: var(--indigo);
 }
 /* beside the dial: the time in full, today's times to explore, the legend */
 .dl-side {

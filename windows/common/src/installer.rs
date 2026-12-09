@@ -70,7 +70,7 @@ pub fn same(a: &Path, b: &Path) -> bool {
         _ => a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase(),
     }
 }
-/* the version written into a program file (its Properties), as "13.6" */
+/* the version written into a program file (its Properties), as "14.3.5" */
 pub fn file_version(p: &Path) -> Option<String> {
     use windows::Win32::Storage::FileSystem::*;
     let w = crate::wide(&p.to_string_lossy());
@@ -83,7 +83,9 @@ pub fn file_version(p: &Path) -> Option<String> {
         let mut len = 0u32;
         if !VerQueryValueW(buf.as_ptr() as _, &h("\\"), &mut p, &mut len).as_bool() || p.is_null() || (len as usize) < std::mem::size_of::<VS_FIXEDFILEINFO>() { return None; }
         let f = &*(p as *const VS_FIXEDFILEINFO);
-        Some(format!("{}.{}", f.dwFileVersionMS >> 16, f.dwFileVersionMS & 0xffff))
+        /* major.minor.patch, the same shape as VERSION: with only two parts a patch release (14.3.5) read as "14.3"
+           and was never newer than 14.3.1, so every in-app update within a minor version was refused */
+        Some(format!("{}.{}.{}", f.dwFileVersionMS >> 16, f.dwFileVersionMS & 0xffff, f.dwFileVersionLS >> 16))
     }
 }
 /* strictly numeric dot-separated version strings only ("13.10"), never paths or traversal tokens */
