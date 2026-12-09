@@ -86,6 +86,8 @@ jobs:
             dist/Adhkar-Setup.exe
 
   ios:
+    # paused: the iPhone build runs only when started by hand (Actions, tests, Run workflow)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
