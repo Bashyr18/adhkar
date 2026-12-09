@@ -2087,10 +2087,10 @@ a,
 }
 .ob .foot {
   position: sticky;
-  bottom: 0;
+  bottom: var(--sab);
   z-index: 2;
   margin-top: auto;
-  padding-top: 18px;
+  padding-top: 12px;
   /* the words scroll under the buttons into a solid ground, never behind them */
   background: linear-gradient(transparent, var(--bg) 16px);
 }
@@ -6325,7 +6325,9 @@ html:not(.has-rail) .view > .back {
   margin-top: 8px;
 }
 .dl-list {
-  display: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .dl-list > .eyebrow {
   padding: 0 12px 4px;
@@ -6336,7 +6338,7 @@ html:not(.has-rail) .view > .back {
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 12px;
   text-align: start;
@@ -7467,4 +7469,56 @@ html.calm .sync-ttl i {
 .rd-shut b {
   color: var(--t1);
   font-size: 13px;
+}
+
+/* Today’s live window clears both the app navigation and the OS inset. */
+.ans-float:not([hidden]) {
+  display: flex;
+  align-items: center;
+  position: fixed;
+  z-index: 6;
+  inset-inline: 0;
+  bottom: calc(var(--sab) + var(--nav-h) + 17px);
+  width: min(360px, calc(100% - 2 * var(--g)));
+  margin-inline: auto;
+  padding: 3px 6px 3px 4px;
+  border: 1px solid var(--gold-line);
+  border-radius: 24px;
+  background: var(--s1);
+  box-shadow: var(--shadow);
+  animation: rise 0.22s var(--out) both;
+}
+.ans-float a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-height: 48px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  color: var(--gold2);
+}
+.ans-float b,
+.ans-float small {
+  display: block;
+}
+.ans-float small {
+  color: var(--t2);
+  font-variant-numeric: tabular-nums;
+}
+.ans-float button {
+  min-width: 44px;
+  min-height: 44px;
+}
+#app:has(.ans-float:not([hidden])) {
+  padding-bottom: calc(var(--sab) + var(--nav-h) + 98px);
+}
+html.is-desk .ans-float:not([hidden]) {
+  bottom: 22px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ans-float:not([hidden]) {
+    animation: none;
+  }
 }

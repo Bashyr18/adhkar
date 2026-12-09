@@ -390,13 +390,14 @@ struct AdhkarLiveActivityWidget: Widget {
                         .font(.title3.bold().monospacedDigit())
                         .foregroundStyle(gold)
                 } else {
-                    Text("Now")
+                    Text("Ended")
                         .font(.title3.bold())
                         .foregroundStyle(gold)
                 }
             }
             .padding(14)
             .activityBackgroundTint(Color(red: 0.055, green: 0.067, blue: 0.114))
+            .widgetURL(countdownURL(context.state.route))
         } dynamicIsland: { context in
             let now = Date()
             let end = max(now, context.state.endAt)
@@ -412,7 +413,7 @@ struct AdhkarLiveActivityWidget: Widget {
                             .font(.subheadline.bold().monospacedDigit())
                             .foregroundStyle(.white)
                     } else {
-                        Text("Now")
+                        Text("Ended")
                             .font(.subheadline.bold())
                             .foregroundStyle(gold)
                     }
@@ -431,7 +432,7 @@ struct AdhkarLiveActivityWidget: Widget {
                         .font(.caption2.monospacedDigit())
                         .foregroundStyle(.white)
                 } else {
-                    Text("Now")
+                    Text("Ended")
                         .font(.caption2.bold())
                         .foregroundStyle(gold)
                 }
@@ -439,7 +440,12 @@ struct AdhkarLiveActivityWidget: Widget {
                 Image(systemName: iconName(for: context.attributes.kind))
                     .foregroundStyle(gold)
             }
+            .widgetURL(countdownURL(context.state.route))
         }
+    }
+
+    private func countdownURL(_ route: String?) -> URL? {
+        URL(string: "adhkar://route/" + (route ?? "answered"))
     }
 }
 

@@ -1518,11 +1518,20 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   w.Desk.schedule();
   const tonight = a.pday('2026-11-26').lastThird;
   ok(
-    tonight > w.Date.now() && scheduled.some((e) => e.t === tonight && e.route === 'night'),
+    tonight > w.Date.now() &&
+      scheduled.some(
+        (e) => e.t === tonight && e.route === 'answered/third:' + tonight && e.end === a.pday('2026-11-26').nextFajr
+      ),
     'Windows keeps the current night after midnight'
   );
   ok(
-    scheduled.some((e) => e.route === 'journal' && e.hour),
+    scheduled.some(
+      (e) =>
+        e.route === 'answered/friday:' + e.t &&
+        e.hour &&
+        e.end === a.pday('2026-11-27').sunset &&
+        !e.body.includes('Sample request')
+    ),
     'Windows honors a Friday journal-only reminder'
   );
   a.S.notif.enabled = false;
@@ -1785,7 +1794,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   );
   visit(env, '#/answered');
   ok(
-    doc.querySelectorAll('.ans-dial .dl-w').length >= 10 && !!doc.querySelector('[data-dl-hand]'),
+    doc.querySelectorAll('.ans-dial .dl-w').length > 0 && !!doc.querySelector('[data-dl-hand]'),
     'the times of duʿāʾ are drawn on a dial of the day'
   );
   const pre = boot('2026-11-28T10:00:00Z', settled);
@@ -1795,6 +1804,106 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     !!pre.w.document.querySelector('.rm-daily-cta [data-a="rm-share"]'),
     'pre-Ramaḍān page offers browsing the Day 1 to ʿĪd cards'
   );
+}
+
+/* Duʿāʾ intervals link the live chip and reminders to the same actual window. */
+{
+  const state = { ...settled, iqama: { ...settled.iqama, on: false } };
+  let scheduled = [];
+  const env = boot('2026-12-09T11:00:00Z', state, (win) => {
+    win.ADHKAR_DESKTOP = true;
+    win.DeskBridge = {
+      deskSchedule: (json) => {
+        scheduled = JSON.parse(json);
+      }
+    };
+  });
+  const { w } = env,
+    a = w.A,
+    key = '2026-12-09',
+    t = a.pday(key);
+  const day = () => a.answerWindows(key);
+  ok(!day().some((v) => v.id === 'after' || v.id === 'iqamah'), 'no synthetic after-prayer or iqāmah window');
+  a.S.iqama.on = true;
+  a.S.iqama.dhuhr = 1;
+  a.S.notif.enabled = true;
+  a.S.journal.nudge.adhan = 'dhuhr';
+  a.S.journal.items = [{ id: 'sample', text: 'Private text', since: key }];
+  w.Desk.schedule();
+  ok(
+    scheduled.some(
+      (e) =>
+        e.t === t.dhuhr &&
+        e.end === t.dhuhr + 60000 &&
+        e.route === 'answered/iqamah:' + t.dhuhr &&
+        !e.body.includes('Private text')
+    ),
+    'short iqāmah reminder fires at adhān and expires before iqāmah passes'
+  );
+  const friday = a.pday('2026-12-11');
+  const shifted = w.Prayer.day('2026-12-11', { lat: 51.5074, lng: -0.1278, adj: { maghrib: 15 } });
+  ok(
+    friday.sunset === shifted.sunset &&
+      friday.lastThird === shifted.lastThird &&
+      shifted.maghrib - friday.maghrib === 15 * 60000,
+    'Maghrib timetable adjustments leave actual sunset and last-third start alone'
+  );
+  const selected = day().find((v) => v.id === 'iqamah' && v.p === 'dhuhr');
+  w.Date.now = () => selected.from + 1000;
+  a.setExcused(true, key);
+  visit(env, '#/');
+  const chip = w.document.querySelector('[data-ans-float]');
+  const link = chip.querySelector('[data-ans-link]');
+  ok(
+    !chip.hidden && link.getAttribute('href') === '#/' + a.answerRoute(selected),
+    'active chip targets the exact scheduled window during a ṣalāh break'
+  );
+  w.Date.now = () => selected.to;
+  a.answerCountdownTick(w.document.getElementById('app'));
+  ok(chip.hidden, 'live chip retires at the exact end');
+  visit(env, link.getAttribute('href'));
+  ok(
+    w.document.querySelector('[data-dl-c]').textContent.includes('Window ended') &&
+      !!w.document.querySelector('.dl-win[aria-pressed="true"]'),
+    'late link preserves the selected window and shows it ended'
+  );
+  w.close();
+}
+
+/* Keep the permission and Live Activity flows on the same dial. */
+{
+  let granted = false,
+    requests = 0;
+  const env = boot('2026-12-09T03:00:00Z', settled, (w) => {
+    w.AndroidBridge = { overlayOk: () => granted, openOverlay: () => requests++ };
+  });
+  visit(env, '#/answered');
+  const grant = () => env.w.document.querySelector('[data-a="fr-ov-grant"]');
+  grant()?.click();
+  ok(requests === 1, 'Android dial requests the system overlay permission');
+  granted = true;
+  env.w.__native.onResume();
+  ok(!grant(), 'dial refreshes the permission state on return');
+  env.w.close();
+
+  const activities = [];
+  const ios = boot('2026-12-09T03:00:00Z', settled, (w) => {
+    w.ADHKAR_IOS = true;
+    w.AndroidBridge = { liveActivity: (json) => activities.push(JSON.parse(json)) };
+  });
+  const a = ios.w.A,
+    selected = a.answerCountdown(ios.w.Date.now())[0];
+  a.S.prefs.duaLive = true;
+  a.answerActivitySync(true);
+  const activity = activities.at(-1);
+  ok(
+    activity?.action === 'start' && activity.route === a.answerRoute(selected) && activity.endAt === selected.to,
+    'iOS starts an opted-in Live Activity with the same route and deadline'
+  );
+  a.S.prefs.duaLive = false;
+  a.answerActivitySync(true);
+  ok(activities.at(-1)?.action === 'end', 'iOS ends the Live Activity when the user turns it off');
+  ios.w.close();
 }
 
 /* v13.10 release-gate checks: web remindersOn, Arabic Qibla, qaḍāʾ filter, break bead cap, Ramaḍān/ʿĪd dual share cards */

@@ -2075,7 +2075,7 @@
   /* the last third is a span, from its start until Fajr; the wake time can sit a little before or inside it */
   A.thirdWake = function (t) {
     var off = (S.notif.night && S.notif.night.off) || 0;
-    return Math.min(t.lastThird + off * 60000, t.nextFajr - 15 * 60000);
+    return Math.min(t.lastThird + off * 60000, Math.max(t.lastThird, t.nextFajr - 15 * 60000));
   };
   A.thirdRange = function (t) {
     return A.fmtTxt(t.lastThird) + ' → ' + A.fmtTxt(t.nextFajr);

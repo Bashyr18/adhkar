@@ -42,7 +42,7 @@ public final class PrayerCalc {
     }
 
     public static final class Day {
-        public long fajr, sunrise, dhuhr, asr, maghrib, isha, nextFajr, midnight, lastThird, duhaStart, duhaEnd; public int y, m, d;
+        public long fajr, sunrise, dhuhr, asr, maghrib, isha, nextFajr, midnight, lastThird, sunset, fridayStart, duhaStart, duhaEnd; public int y, m, d;
         public long get(String k) {
             switch (k) {
                 case "fajr": return fajr; case "sunrise": return sunrise; case "dhuhr": return dhuhr;
@@ -116,13 +116,14 @@ public final class PrayerCalc {
         Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
         c.clear(); c.set(y, m - 1, d, 0, 0, 0);
         long base = c.getTimeInMillis();
-        long[] out = new long[6];
+        long[] out = new long[7];
         for (int k = 0; k < 6; k++) {
             int madj = 0;
             if (M.adj != null) { if (k == 1) madj = M.adj[0]; else if (k == 2) madj = M.adj[1]; else if (k == 3) madj = M.adj[2]; else if (k == 4) madj = M.adj[3]; }
             double h = six[k] - lng / 15 + (o.adj[k] + madj) / 60.0;
             out[k] = Double.isNaN(h) ? Long.MIN_VALUE : base + Math.round(h * 60) * 60000L;
         }
+        out[6] = Double.isNaN(t[4]) ? Long.MIN_VALUE : base + Math.round((t[4] - lng / 15) * 60) * 60000L;
         return out;
     }
     private static double portion(String rule, double angle) { return rule.equals("mid") ? 0.5 : rule.equals("seventh") ? 1.0 / 7 : angle / 60; }
@@ -143,7 +144,10 @@ public final class PrayerCalc {
         r.y = y; r.m = m; r.d = d;
         r.fajr = t[0]; r.sunrise = t[1]; r.dhuhr = t[2]; r.asr = t[3]; r.maghrib = t[4]; r.isha = t[5]; r.nextFajr = tn[0];
         long night = r.nextFajr - r.maghrib;
-        r.midnight = r.maghrib + night / 2; r.lastThird = r.maghrib + night * 2 / 3;
+        r.midnight = r.maghrib + night / 2;
+        r.sunset = t[6];
+        r.lastThird = r.sunset > 0 && r.nextFajr > r.sunset ? r.sunset + (r.nextFajr - r.sunset) * 2 / 3 : Long.MIN_VALUE;
+        r.fridayStart = r.asr > 0 && r.sunset > r.asr ? Math.max(r.asr, r.sunset - 60 * 60000L) : Long.MIN_VALUE;
         r.duhaStart = r.sunrise + o.ds * 60000L; r.duhaEnd = r.dhuhr - o.de * 60000L;
         return r;
     }

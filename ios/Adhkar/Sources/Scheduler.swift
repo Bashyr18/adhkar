@@ -429,46 +429,40 @@ final class Scheduler {
         let jr = cfg["journal"] as? [String: Any]
         let jn = jr?["nudge"] as? [String: Any]
         let dua = (jr?["dua"] as? String) ?? ""
-        let yours = dua.isEmpty ? "" : L.t("\nYour duʿāʾ: ", "\nدعاؤك: ") + dua
         let jNight = Store.boolVal(jn?["night"], default: false) && !dua.isEmpty
         let jFri = Store.boolVal(jn?["friday"], default: false) && !dua.isEmpty
-
         let ni = n["night"] as? [String: Any]
-        if Store.boolVal(ni?["on"], default: false) || jNight {
-            let offMin = Int64(Store.intVal(ni?["off"], default: 0)) * minMs
-            let at = min(d.lastThird + offMin, d.nextFajr - 15 * minMs)
-            let nfTxt = Store.fmtTime(cfg: cfg, opts: o, ms: d.nextFajr)
+        if d.lastThird > 0 && (Store.boolVal(ni?["on"], default: false) || jNight) {
+            let offset = Int64(Store.intVal(ni?["off"], default: 0)) * minMs
+            let at = min(d.lastThird + offset, max(d.lastThird, d.nextFajr - 15 * minMs))
             out.append(Ev(
-                id: "n-\(key)",
-                at: at,
-                ch: chSunnah,
-                title: L.t("The last third of the night", "ثلث الليل الآخر"),
-                text: L.t(
-                    "It lasts until Fajr at \(nfTxt). Call upon your Lord.",
-                    "يمتد إلى الفجر \(nfTxt)، فادعُ ربك."
-                ) + (jNight ? yours : ""),
-                route: jNight ? "#/journal" : "#/night",
-                action: nil,
-                actionRoute: nil,
-                snooze: false
+                id: "n-\(key)", at: at, ch: chSunnah,
+                title: at < d.lastThird ? L.t("Last third starts soon", "يقترب الثلث الأخير")
+                    : L.t("The last third of the night", "ثلث الليل الآخر"),
+                text: L.t("Until Fajr · ", "حتى الفجر · ") + Store.fmtTime(cfg: cfg, opts: o, ms: d.nextFajr),
+                route: "#/answered/third:\(d.lastThird)",
+                action: jNight ? L.t("Your duʿāʾ list", "قائمة دعائك") : nil,
+                actionRoute: jNight ? "#/journal" : nil, snooze: false,
+                expires: at < d.lastThird ? d.lastThird : d.nextFajr
             ))
         }
 
-        if let ja = jn?["adhan"] as? String, !dua.isEmpty, !ja.isEmpty, d.get(ja) > 0 {
-            out.append(Ev(
-                id: "ja-\(key)",
-                at: d.get(ja) + 2 * minMs,
-                ch: chSunnah,
-                title: L.t("Between adhān and iqāmah", "بين الأذان والإقامة"),
-                text: L.t("Duʿāʾ now is not rejected.", "الدعاء الآن لا يُرد.") + yours,
-                route: "#/journal",
-                action: nil,
-                actionRoute: nil,
-                snooze: false
-            ))
+        if let ja = jn?["adhan"] as? String, !dua.isEmpty, PrayerCalc.prayers.contains(ja), d.get(ja) > 0 {
+            let adhan = d.get(ja)
+            let known = Store.boolVal((cfg["iqama"] as? [String: Any])?["on"], default: false)
+            let end = known ? Store.iqamaTime(cfg: cfg, opts: o, day: d, key: ja) : adhan + minMs
+            if end > adhan {
+                out.append(Ev(
+                    id: "ja-\(key)", at: adhan, ch: chSunnah,
+                    title: L.t("Duʿāʾ at adhān", "الدعاء عند الأذان"),
+                    text: known ? L.t("Scheduled iqāmah · ", "الإقامة المجدولة · ") + Store.fmtTime(cfg: cfg, opts: o, ms: end) : "",
+                    route: known ? "#/answered/iqamah:\(adhan)" : "#/journal",
+                    action: known ? L.t("Your duʿāʾ list", "قائمة دعائك") : nil,
+                    actionRoute: known ? "#/journal" : nil, snooze: false, expires: end
+                ))
+            }
         }
 
-        // Ramaḍān (suḥūr & ifṭār)
         if let rm = n["ramadan"] as? [String: Any], !excused {
             let nx = PrayerCalc.dayAt(ms: nowMs, offset: off + 1, opts: o)
             let imsak = Int64(Store.intVal(cfg["imsak"], default: 0)) * minMs
@@ -526,21 +520,15 @@ final class Scheduler {
                 snooze: false
             ))
         }
-        if isFriday && (Store.boolVal(fr?["on"], default: false) || jFri) {
-            let magTxt = Store.fmtTime(cfg: cfg, opts: o, ms: d.maghrib)
+        if isFriday && d.fridayStart > 0 && (Store.boolVal(fr?["on"], default: false) || jFri) {
             out.append(Ev(
-                id: "fh-\(key)",
-                at: d.maghrib - 60 * minMs,
-                ch: chSunnah,
-                title: L.t("The hour of response", "ساعة الإجابة"),
-                text: L.t(
-                    "The last hour before Maghrib on Friday, until \(magTxt). Make duʿāʾ.",
-                    "آخر ساعة قبل مغرب الجمعة، حتى \(magTxt)، فادعُ الله."
-                ) + (jFri ? yours : ""),
-                route: jFri ? "#/journal" : "#/jumuah",
+                id: "fh-\(key)", at: d.fridayStart, ch: chSunnah,
+                title: L.t("Friday duʿāʾ", "دعاء الجمعة"),
+                text: L.t("Seek the hour of response before sunset · ", "تحرّ ساعة الإجابة قبل الغروب · ")
+                    + Store.fmtTime(cfg: cfg, opts: o, ms: d.sunset),
+                route: "#/answered/friday:\(d.fridayStart)",
                 action: L.t("Your duʿāʾ list", "قائمة دعائك"),
-                actionRoute: "#/journal",
-                snooze: false
+                actionRoute: "#/journal", snooze: false, expires: d.sunset
             ))
         }
 

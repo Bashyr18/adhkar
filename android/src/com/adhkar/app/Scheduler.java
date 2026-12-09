@@ -35,6 +35,7 @@ final class Scheduler {
     static final class Ev {
         final String id, ch, title, text, route, action, actionRoute; final long at; final boolean snooze;
         long expires;
+        boolean countdown;
         Ev(String id, long at, String ch, String title, String text, String route, String action, String actionRoute, boolean snooze) {
             this.id = id; this.at = at; this.ch = ch; this.title = title; this.text = text; this.route = route; this.action = action; this.actionRoute = actionRoute; this.snooze = snooze;
             this.expires = at + 15 * MIN;
@@ -42,6 +43,7 @@ final class Scheduler {
         /* a reminder belongs to its window: one that would only come after the window has closed (a morning reminder
            set later than Dhuhr) never fires, rather than calling you to something whose time has gone */
         Ev through(long end) { expires = end > at ? end : at; return this; }
+        Ev countdown(long end) { countdown = true; return through(end); }
     }
 
     static void channels(Context c) {
@@ -171,14 +173,33 @@ final class Scheduler {
         }
         JSONObject jr = cfg.optJSONObject("journal"), jn = jr == null ? null : jr.optJSONObject("nudge");
         String dua = jr == null ? "" : jr.optString("dua", "");
-        String yours = dua.isEmpty() ? "" : L.t("\nYour duʿāʾ: ", "\nدعاؤك: ") + dua;
         boolean jNight = jn != null && jn.optBoolean("night") && !dua.isEmpty(), jFri = jn != null && jn.optBoolean("friday") && !dua.isEmpty();
         JSONObject ni = n.optJSONObject("night");
-        if ((ni != null && ni.optBoolean("on")) || jNight)
-            out.add(new Ev("n-" + key, Math.min(d.lastThird + (ni == null ? 0 : ni.optInt("off", 0)) * MIN, d.nextFajr - 15 * MIN), CH_SUNNAH, L.t("The last third of the night", "ثلث الليل الآخر"), L.t("It lasts until Fajr at " + Store.fmtTime(cfg, o, d.nextFajr) + ". Call upon your Lord.", "يمتد إلى الفجر " + Store.fmtTime(cfg, o, d.nextFajr) + "، فادعُ ربك.") + (jNight ? yours : ""), jNight ? "#/journal" : "#/night", null, null, false).through(d.nextFajr));
+        if (d.lastThird > 0 && ((ni != null && ni.optBoolean("on")) || jNight)) {
+            long offset = ni == null ? 0 : ni.optInt("off", 0) * MIN;
+            long at = Math.min(d.lastThird + offset, Math.max(d.lastThird, d.nextFajr - 15 * MIN));
+            String title = at < d.lastThird ? L.t("Last third starts soon", "يقترب الثلث الأخير") : L.t("The last third of the night", "ثلث الليل الآخر");
+            Ev event = new Ev("n-" + key, at, CH_SUNNAH, title,
+                    L.t("Until Fajr · ", "حتى الفجر · ") + Store.fmtTime(cfg, o, d.nextFajr),
+                    "#/answered/third:" + d.lastThird, jNight ? L.t("Your duʿāʾ list", "قائمة دعائك") : null,
+                    jNight ? "#/journal" : null, false);
+            out.add(at < d.lastThird ? event.through(d.lastThird) : event.countdown(d.nextFajr));
+        }
         String ja = jn == null ? "" : jn.optString("adhan", "");
-        if (!dua.isEmpty() && !ja.isEmpty() && d.get(ja) > 0)
-            out.add(new Ev("ja-" + key, d.get(ja) + 2 * MIN, CH_SUNNAH, L.t("Between adhān and iqāmah", "بين الأذان والإقامة"), L.t("Duʿāʾ now is not rejected.", "الدعاء الآن لا يُرد.") + yours, "#/journal", null, null, false));
+        if (!dua.isEmpty() && java.util.Arrays.asList(PrayerCalc.PRAYERS).contains(ja) && d.get(ja) > 0) {
+            long adhan = d.get(ja);
+            JSONObject iq = cfg.optJSONObject("iqama");
+            boolean known = iq != null && iq.optBoolean("on");
+            long end = known ? Store.iqamaTime(cfg, o, d, ja) : adhan + MIN;
+            if (end > adhan) {
+                Ev event = new Ev("ja-" + key, adhan, CH_SUNNAH,
+                        L.t("Duʿāʾ at adhān", "الدعاء عند الأذان"),
+                        known ? L.t("Scheduled iqāmah · ", "الإقامة المجدولة · ") + Store.fmtTime(cfg, o, end) : "",
+                        known ? "#/answered/iqamah:" + adhan : "#/journal",
+                        known ? L.t("Your duʿāʾ list", "قائمة دعائك") : null, known ? "#/journal" : null, false);
+                out.add(known ? event.countdown(end) : event.through(end));
+            }
+        }
         if (rm != null) {
             PrayerCalc.Day nx = PrayerCalc.dayAt(now, off + 1, o);
             long imsak = cfg.optInt("imsak", 0) * MIN;
@@ -196,8 +217,10 @@ final class Scheduler {
         boolean kahfRead = ju != null && key.equals(ju.optString("kahf"));
         if (fr != null && fr.optBoolean("on") && friday && !kahfRead)
             out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Read Sūrat al-Kahf and send abundant ṣalawāt upon the Prophet ﷺ.", "اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ."), "#/kahf", L.t("Read al-Kahf", "اقرأ الكهف"), "#/kahf", false).through(d.maghrib));
-        if (friday && ((fr != null && fr.optBoolean("on")) || jFri))
-            out.add(new Ev("fh-" + key, d.maghrib - 60 * MIN, CH_SUNNAH, L.t("The hour of response", "ساعة الإجابة"), L.t("The last hour before Maghrib on Friday, until " + Store.fmtTime(cfg, o, d.maghrib) + ". Make duʿāʾ.", "آخر ساعة قبل مغرب الجمعة، حتى " + Store.fmtTime(cfg, o, d.maghrib) + "، فادعُ الله.") + (jFri ? yours : ""), jFri ? "#/journal" : "#/jumuah", L.t("Your duʿāʾ list", "قائمة دعائك"), "#/journal", false));
+        if (friday && d.fridayStart > 0 && ((fr != null && fr.optBoolean("on")) || jFri))
+            out.add(new Ev("fh-" + key, d.fridayStart, CH_SUNNAH, L.t("Friday duʿāʾ", "دعاء الجمعة"),
+                    L.t("Seek the hour of response before sunset · ", "تحرّ ساعة الإجابة قبل الغروب · ") + Store.fmtTime(cfg, o, d.sunset),
+                    "#/answered/friday:" + d.fridayStart, L.t("Your duʿāʾ list", "قائمة دعائك"), "#/journal", false).countdown(d.sunset));
         return out;
     }
 
@@ -296,6 +319,7 @@ final class Scheduler {
         List<Ev> evs = new ArrayList<>();
         for (int off = -1; off <= 1; off++) evs.addAll(events(c, cfg, o, off));
         long next = Long.MAX_VALUE;
+        Ev floating = null;
         for (Ev e : evs) {
             if (e.expires <= e.at) continue; /* its window closed before it was due: never armed, never shown as next */
             if (e.at > now) { next = Math.min(next, e.at); continue; }
@@ -304,16 +328,18 @@ final class Scheduler {
             if (!post(c, e)) continue;
             fired.add(e.id);
             JSONObject ju = cfg.optJSONObject("jumuah");
-            if (e.id.startsWith("fh-") && ju != null && ju.optBoolean("overlay", true) && !MainActivity.visible && !sp.getBoolean("dndOurs", false))
-                Overlay.hour(c, e.text, e.route);
+            if (e.countdown && ju != null && ju.optBoolean("overlay", true) && !MainActivity.visible &&
+                    !sp.getBoolean("dndOurs", false) && (floating == null || e.expires < floating.expires))
+                floating = e;
         }
+        if (floating != null) Overlay.countdown(c, floating.title, floating.expires, floating.route);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         sp.edit().remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
                 .putLong("nextReminderAt", next == Long.MAX_VALUE || nm == null || !nm.areNotificationsEnabled() ? 0 : next).apply();
         for (int off = 0; off <= 1; off++) {
             PrayerCalc.Day d = PrayerCalc.dayAt(now, off, o);
             for (String k : PrayerCalc.ORDER) { long t = d.get(k); if (t > now + 5000 && t < next) next = t; }
-            long[] extra = {d.lastThird, d.maghrib - 60 * MIN, d.fajr + 20 * MIN, d.dhuhr + 20 * MIN, d.asr + 20 * MIN, d.maghrib + 20 * MIN, d.isha + 20 * MIN};
+            long[] extra = {d.lastThird, d.fridayStart, d.sunset, d.fajr + 20 * MIN, d.dhuhr + 20 * MIN, d.asr + 20 * MIN, d.maghrib + 20 * MIN, d.isha + 20 * MIN};
             for (long t : extra) if (t > now + 5000 && t < next) next = t;
         }
         next = Math.min(next, silence(c, cfg, o, now));
@@ -341,9 +367,12 @@ final class Scheduler {
     }
 
     static PendingIntent open(Context c, String route, int req) {
-        Intent i = new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).setData(Uri.parse("adhkar://route/" + route.replaceFirst("^#/?", "")))
+        return PendingIntent.getActivity(c, req, routeIntent(c, route), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static Intent routeIntent(Context c, String route) {
+        return new Intent(c, MainActivity.class).setAction(Intent.ACTION_VIEW).setData(Uri.parse("adhkar://route/" + route.replaceFirst("^#/?", "")))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static boolean post(Context c, Ev e) {
@@ -357,6 +386,7 @@ final class Scheduler {
                 .setContentTitle(e.title).setContentText(e.text).setStyle(new Notification.BigTextStyle().bigText(e.text))
                 .setContentIntent(open(c, e.route, id)).setAutoCancel(true).setWhen(e.at).setShowWhen(true)
                 .setCategory(prayerCh(e.ch) ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_RECOMMENDATION);
+        if (e.countdown) b.setTimeoutAfter(Math.max(1L, e.expires - System.currentTimeMillis()));
         Notification.WearableExtender wear = new Notification.WearableExtender();
         if (e.action != null) {
             Notification.Action a0 = new Notification.Action.Builder(null, e.action, open(c, e.actionRoute, id + 1)).build();
