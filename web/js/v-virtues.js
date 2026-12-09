@@ -410,6 +410,7 @@
     );
   }
   function span(w) {
+    if (w.est) return L('Adhān ', 'الأذان ') + A.fmtTxt(w.f0) + ' · ' + L('until the iqāmah', 'حتى الإقامة');
     return A.fmtTxt(w.f0) + ' ' + L('to', 'إلى') + ' ' + A.fmtTxt(w.t0);
   }
   /* under ten minutes the seconds show too, so a time about to open is seen to come */
@@ -419,6 +420,13 @@
   }
   /* where a time stands against now: the centre's eyebrow and line, and a short word for the lists */
   function state(w, now, next) {
+    if (w.est && w.f0 <= now && now < w.t0)
+      return {
+        k: 'open',
+        eb: A.T('Open now'),
+        line: L('Adhān at ', 'أُذِّن ') + A.fmtTxt(w.f0),
+        rel: L('Until the iqāmah', 'حتى الإقامة')
+      };
     if (w.f0 <= now && now < w.t0)
       return {
         k: 'open',
@@ -449,6 +457,16 @@
     [-1, 0, 1, 2].forEach(function (d) {
       all = all.concat(windowsFor(A.shift(k, d)));
     });
+    /* without an iqāmah schedule each prayer still has its time between the call and the iqāmah: it opens at the
+       adhān, and its close is drawn about twenty minutes on and never spoken of as a time */
+    if (!(S.iqama && S.iqama.on))
+      [-1, 0, 1, 2].forEach(function (d) {
+        var t = A.pday(A.shift(k, d));
+        if (t)
+          A.PRAYERS.forEach(function (p) {
+            if (isFinite(t[p])) all.push({ id: 'iqamah', p: p, from: t[p], to: t[p] + 20 * MIN, est: true });
+          });
+      });
     all.sort(function (x, y) {
       return x.from - y.from;
     });
@@ -460,7 +478,7 @@
         return true;
       })
       .map(function (w) {
-        return { id: w.id, p: w.p, from: w.from, to: Math.min(w.to, lim - 60000), f0: w.from, t0: w.to };
+        return { id: w.id, p: w.p, est: w.est, from: w.from, to: Math.min(w.to, lim - 60000), f0: w.from, t0: w.to };
       });
     if (extra && extra.to <= now)
       out.push({ id: extra.id, p: extra.p, from: extra.from, to: extra.to, f0: extra.from, t0: extra.to });
@@ -642,16 +660,13 @@
        prayers; they are not windows of their own, so nothing counts down to them or lists them. With an iqāmah
        schedule the real adhān-to-iqāmah window is drawn in the capsule's place. */
     var labs = [],
-      iqOn = !!(S.iqama && S.iqama.on),
       pt = A.pday(k);
     if (pt)
       A.PRAYERS.forEach(function (p, j) {
         if (!isFinite(pt[p])) return;
-        var iq = iqOn
-            ? ws.filter(function (w) {
-                return w.id === 'iqamah' && w.p === p;
-              })[0]
-            : null,
+        var iq = ws.filter(function (w) {
+            return w.id === 'iqamah' && w.p === p;
+          })[0],
           h0 = hourOf(pt[p]),
           h1 = iq ? hourOf(iq.to) : h0 + 1 / 3;
         s +=
@@ -819,7 +834,7 @@
           '</div>'
         : '') +
       '<div class="dl-leg"><span><i class="iq"></i>' +
-      (S.iqama && S.iqama.on ? A.T('Between the adhān and the iqāmah') : L('Prayer times', 'أوقات الصلاة')) +
+      A.T('Between the adhān and the iqāmah') +
       '</span><span><i class="th"></i>' +
       A.T('The last third of the night') +
       '</span>' +
@@ -1146,10 +1161,15 @@
           '</p>';
       h +=
         '<p class="muted small">' +
-        L(
-          'You can make duʿāʾ at any time. Iqāmah uses your schedule. Friday counts down to sunset.',
-          'يمكنك الدعاء في كل وقت. الإقامة حسب جدولك، والعد يوم الجمعة إلى غروب الشمس.'
-        ) +
+        (S.iqama && S.iqama.on
+          ? L(
+              'Duʿāʾ is welcome at any time; these are the times the Sunnah singles out. Each prayer’s time runs from its adhān to your iqāmah schedule.',
+              'يُشرع الدعاء في كل وقت، وهذه أوقات خصّتها السنة. وقت كل صلاة من الأذان إلى الإقامة حسب جدولك.'
+            )
+          : L(
+              'Duʿāʾ is welcome at any time; these are the times the Sunnah singles out. Each prayer’s time runs from its adhān until the iqāmah; set your masjid’s iqāmah times in Ṣalāh to draw them exactly.',
+              'يُشرع الدعاء في كل وقت، وهذه أوقات خصّتها السنة. وقت كل صلاة من الأذان حتى الإقامة؛ اضبط أوقات إقامة مسجدك في الصلاة لتُرسم بدقة.'
+            )) +
         '</p>';
       if (window.ADHKAR_IOS)
         h +=
@@ -1264,12 +1284,21 @@
         );
       }).join('') +
       '</div>';
+    /* the dial's own times, those open and those ahead: when one opens, closes or comes onto the face, all is drawn again */
     var openKey = function (t) {
-        return A.answered(t)
-          .open.map(function (w) {
-            return w.id + w.from;
-          })
-          .join();
+        return (
+          A.answered(t)
+            .open.map(function (w) {
+              return w.id + w.from;
+            })
+            .join() +
+          '|' +
+          dayWindows(t, selected)
+            .map(function (w) {
+              return w.id + (w.p || '') + w.f0 + (w.f0 <= t ? 'o' : '');
+            })
+            .join()
+        );
       },
       key0 = openKey(now),
       live = function (el) {
