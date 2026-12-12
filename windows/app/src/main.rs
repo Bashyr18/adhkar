@@ -272,7 +272,7 @@ impl App {
             let face = self.pill.borrow().as_ref().and_then(|pl| pl.face());
             let had_pill = face.is_some();
             let rep = p["ms"].as_f64().unwrap_or(2000.0);
-            if nudge::show(p["id"].as_str().unwrap_or(""), style, n["light"].as_str().unwrap_or("accent"), n["motion"].as_str().unwrap_or("full"), n["size"].as_str().unwrap_or("auto"), &hours, today, rep, face) {
+            if nudge::show(p["id"].as_str().unwrap_or(""), style, n["light"].as_str().unwrap_or("accent"), n["motion"].as_str().unwrap_or("full"), n["size"].as_str().unwrap_or("auto"), &hours, today, rep, n["auto"].as_bool() != Some(false), face) {
                 if had_pill { if let Some(pl) = self.pill.borrow().as_ref() { pl.step_aside(true); } }
                 return;
             }

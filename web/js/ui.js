@@ -1517,10 +1517,15 @@
     /* an open sheet keeps what you typed: refresh the page only when nothing is open over it */
     if (!sheetStack.length) {
       var name = parse().name;
-      if ((name === 'answered' || name === 'jumuah') && A.N.call('overlayOk') != null) A.rerender();
+      if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null) A.rerender();
       else A.resume();
     }
     if (A.answerActivitySync) A.answerActivitySync(true);
+    /* back from Android's "Display over other apps": the island's alarms are set again now that it may */
+    if (A.overAsked) {
+      A.overAsked = false;
+      if (A.N.sync) A.N.sync(true);
+    }
   };
   window.__native.onInsets = function (top, bottom, left, right) {
     var r = document.documentElement.style;

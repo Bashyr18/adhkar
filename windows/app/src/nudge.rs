@@ -106,6 +106,8 @@ struct Show {
     today: u64,
     /* "pace me": a round of thirty-three at the dhikr's own pace, counted on the fingers while the beads keep time */
     rep: f64, pace: Option<Pace>,
+    /* it begins that round by itself once it has opened (the default); a click pauses it */
+    auto: bool,
     last_sig: Option<(bool, i64, bool, bool)>, calm: bool,
 }
 #[derive(Clone, Copy)]
@@ -743,6 +745,10 @@ fn frame(st: &mut St) -> bool {
     let dt = now.duration_since(s.last).as_secs_f64() * 1000.0;
     s.last = now;
     s.t = now.duration_since(s.t0).as_secs_f64() * 1000.0;
+    if s.auto && s.pace.is_none() && s.counted.is_none() && s.closing.is_none() && s.t > 900.0 {
+        s.auto = false;
+        s.pace = Some(Pace { from: s.t, before: 0.0, paused: false, done: 0, finished: None });
+    }
     if let Some(p) = s.pace.as_mut() {
         if p.finished.is_none() {
             let n = ((p.elapsed(s.t) / s.rep) as u32).min(ROUND);
@@ -758,7 +764,8 @@ fn frame(st: &mut St) -> bool {
     /* once the light has come and gone, a frame is drawn only when something on it changes */
     let calm = s.closing.is_none() && s.counted.is_none() && !pacing && s.t > settled(s) + 200.0;
     let sig = (calm, (s.held / HOLD * 600.0) as i64 + 1000 * s.on_ring as i64, s.hover, s.on_x);
-    if calm && s.last_sig == Some(sig) { return true; }
+    /* the band keeps drifting while it waits; only with Windows' animations off does a still frame stay as it is */
+    if calm && s.still && s.last_sig == Some(sig) { return true; }
     s.last_sig = Some(sig);
     if calm != s.calm {
         s.calm = calm;
@@ -956,7 +963,7 @@ pub fn quiet_now() -> bool {
 
 /// Show one dhikr (by its id) in the given style. `today` is the day's count so far.
 #[allow(clippy::too_many_arguments)]
-pub fn show(id: &str, style: &str, light_name: &str, motion: &str, size: &str, hours: &[(f64, String)], today: u64, rep_ms: f64, pill_face: Option<(Img, RECT, f64, String)>) -> bool {
+pub fn show(id: &str, style: &str, light_name: &str, motion: &str, size: &str, hours: &[(f64, String)], today: u64, rep_ms: f64, auto: bool, pill_face: Option<(Img, RECT, f64, String)>) -> bool {
     let Some(hwnd) = window() else { return false };
     let now_ms = crate::now_ms();
     let ok = with(|st| -> Option<()> {
@@ -1017,7 +1024,7 @@ pub fn show(id: &str, style: &str, light_name: &str, motion: &str, size: &str, h
             l, l2, words, id: p.id.clone(),
             face: pill_face.map(|f| f.0), from: (fw, fh, fh / 2.0), anchor,
             t0: now, last: now, t: 0.0, held: 0.0, closing: None, counted: None,
-            hover: false, on_x: false, on_ring: false, tracking: false, today, last_sig: None, calm: false, rep: rep_ms.max(650.0), pace: None,
+            hover: false, on_x: false, on_ring: false, tracking: false, today, last_sig: None, calm: false, rep: rep_ms.max(650.0), pace: None, auto,
         });
         unsafe { SetTimer(Some(hwnd), FRAME, 16, None); }
         frame(st);

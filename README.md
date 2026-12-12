@@ -43,7 +43,7 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count. The basmalah always stands on its own line. No music: only the human adhān.
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, and the Hijri calendar with its Sunnah fasts.
-- **Counting, even in other apps.** On Android the dhikr island rises over whatever you are using, from Fajr until an hour after ʿIshāʾ: tap the words to count one, or tap its ring to be paced through 33, and the count joins your Tracker. On Fridays and in Ramaḍān it wears the day's colours.
+- **Counting, even in other apps.** On Android the dhikr island rises over whatever you are using, from Fajr until an hour after ʿIshāʾ: it counts 33 at the dhikr's own pace as it opens (a tap pauses it, or switch that off to count one tap at a time), a band of light drifts beneath the words, and the count joins your Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
 - **Private.** Prayer times are worked out on the device. Nothing needs an account, and nothing leaves the device unless you choose to download a recitation.
 
@@ -146,7 +146,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <td width="33%"><img src="docs/guide/shots/extra/widgets.webp" alt="The home-screen widgets"></td>
 </tr>
 <tr>
-<td><b>The dhikr island</b><br>A small island that rises over other apps now and then. Tap the words to count one, or the ring to be paced through 33; let it pass and it goes.</td>
+<td><b>The dhikr island</b><br>A small island that rises over other apps now and then and counts 33 at your pace by itself; a tap pauses it, and left alone it goes.</td>
 <td><b>Dressed for the day</b><br>On Jumuʿah and through Ramaḍān the island wears the day's colours, and Friday's reminders follow its two hours of response.</td>
 <td><b>On the home screen</b><br>The next prayer, the adhkār that are due, a daily remembrance and your dhikr as widgets, and a compact pill counting down to the next prayer.</td>
 </tr>
@@ -173,7 +173,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 </tr>
 </table>
 
-Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; **the on-screen dhikr**, which grows out of the pill every so often in one of five lights (Nūr, Misbaḥa, Nafas, Qalam, Ufuq): click it to count one, or click its ring to be paced through 33 on your fingers, with a band of light drifting beneath the words; the adhān's takbīr at each prayer, even when the app is minimised or in the tray; thirty days of backups; and text size from 90% to 150%.
+Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; **the on-screen dhikr**, which grows out of the pill every so often in one of five lights (Nūr, Misbaḥa, Nafas, Qalam, Ufuq): it counts 33 at your pace as it opens (a click pauses it), with a band of light drifting beneath the words, and the pill's own band drifts the whole time; the adhān's takbīr at each prayer, even when the app is minimised or in the tray; thirty days of backups; and text size from 90% to 150%.
 
 ### By day, by night, and in Arabic
 
