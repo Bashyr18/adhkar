@@ -100,9 +100,14 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         "takeTrackerEvents" | "takeWidgetEvents" => Some(json!("[]")),
         "notificationState" => {
             let now = crate::now_ms();
-            let next = a.events.borrow().iter().filter_map(|e| e["t"].as_f64())
-                .filter(|&t| t > now).min_by(f64::total_cmp);
-            Some(json!(json!({"granted": true, "exact": true, "nextAt": next}).to_string()))
+            let plan = a.events.borrow();
+            let mut upcoming: Vec<&Value> = plan.iter().filter(|e| {
+                e["t"].as_f64().is_some_and(|t| t > now && e["end"].as_f64().is_none_or(|end| end > t))
+            }).collect();
+            upcoming.sort_by(|a,b| a["t"].as_f64().partial_cmp(&b["t"].as_f64()).unwrap_or(std::cmp::Ordering::Equal));
+            upcoming.truncate(4);
+            let next = upcoming.first().map(|e| &e["t"]);
+            Some(json!(json!({"granted": true, "exact": true, "nextAt": next, "upcoming": upcoming}).to_string()))
         }
         "testReminder" => {
             *a.last_route.borrow_mut() = Some("settings/notifications".into());

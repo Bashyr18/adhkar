@@ -217,7 +217,7 @@
         var isP = k !== 'sunrise',
           past = isToday ? t[k] <= n.now : key < today,
           cur = curK === k,
-          notif = isP && A.remindersOn() && !osBlocked && S.notif.prayers[k];
+          notif = isP && A.N.has && S.notif.enabled && !exc && !osBlocked && S.notif.prayers[k];
         var chk =
           isP && S.prefs.trackPrayers && !A.prayerExcused(key, k) && (past || cur)
             ? '<button type="button" class="chk' +

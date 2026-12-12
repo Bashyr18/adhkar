@@ -1224,6 +1224,7 @@
       if (sig === Desk._pillSig) return;
       Desk._pillSig = sig;
       A.paintPill(info).then(function (o) {
+        if (Desk._pillSig !== sig) return;
         try {
           B.deskPill(JSON.stringify(o));
         } catch (e) {}
@@ -1244,6 +1245,10 @@
         time: L('at ', '') + A.fmtTxt(n.next.at),
         at: n.next.at,
         icon: nk === 'sunrise' ? 'sunrise' : 'mosque',
+        motion:
+          !!S.prefs.motion &&
+          !S.prefs.calm &&
+          !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
         ring: null,
         rows: []
       };
@@ -1403,6 +1408,7 @@
           if (N.pre > 0)
             out.push({
               t: t[p] - N.pre * 60000,
+              end: t[p],
               title: L(name[0] + ' in ' + N.pre + ' min', name[1] + ' بعد ' + A.fmtN(N.pre) + ' د'),
               body: A.fmtTxt(t[p]),
               route: 'salah'
@@ -1567,6 +1573,7 @@
     var j = JSON.stringify({
       on: on && phrases.length > 0,
       every: n.every,
+      quietUntil: A.nudgeQuiet ? A.nudgeQuiet() : 0,
       wins: wins,
       style: n.style || 'misbaha',
       light: n.light || 'accent',
@@ -1951,8 +1958,8 @@
         I.next,
         L('A floating pill that keeps the day in view', 'كبسولة عائمة تُبقي يومك أمامك'),
         L(
-          'The next prayer, the Friday hour, your adhkār and a planned fast. Click to open it, drag it anywhere',
-          'الصلاة القادمة وساعة الجمعة وأذكارك وصيام نويته. انقر لفتحها واسحبها حيث شئت'
+          'Click to pin the details. Click the header again to collapse, then drag to move.',
+          'انقر لتثبيت التفاصيل. انقر على العنوان ثانية لطيّها، ثم اسحبها لنقلها.'
         )
       ) +
       toggle('nextTop', I.nextTop, L('Keep it on top of other windows', 'إبقاؤها فوق النوافذ الأخرى'), '') +
@@ -2042,10 +2049,10 @@
       mount: function (el) {
         var prev = $('#dkPillPrev', el),
           now = A.now();
-        if (prev && A.paintPill && now.next && now.next.at)
-          A.paintPill(pillInfo(now)).then(function (o) {
-            prev.src = 'data:image/png;base64,' + o.open.img;
-            prev.style.width = o.open.w / o.s + 'px';
+        if (prev && A.pillPreview && now.next && now.next.at)
+          A.pillPreview(pillInfo(now)).then(function (o) {
+            prev.src = 'data:image/png;base64,' + o.img;
+            prev.style.width = o.width + 'px';
           });
         /* #app stays across redraws: listen once, or each redraw adds a handler and one click acts several times */
         if (el._dkPc) return;

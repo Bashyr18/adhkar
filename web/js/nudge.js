@@ -24,6 +24,7 @@
   var el = null,
     hideT = 0,
     firstDue = 0,
+    quietUntil = 0,
     lastShown = 0,
     turn = 0;
   /* when the island last showed and its turn through the phrases outlive the page, so reopening the app neither
@@ -32,11 +33,12 @@
   try {
     var kept = JSON.parse(localStorage.getItem(CLOCK) || 'null');
     if (kept && kept.last > 0 && kept.last <= Date.now()) lastShown = kept.last;
+    if (kept && kept.quietUntil > Date.now() && kept.quietUntil <= Date.now() + 3600000) quietUntil = +kept.quietUntil;
     if (kept && kept.turn > 0) turn = kept.turn | 0;
   } catch (e) {}
   function keepClock() {
     try {
-      localStorage.setItem(CLOCK, JSON.stringify({ last: lastShown, turn: turn }));
+      localStorage.setItem(CLOCK, JSON.stringify({ last: lastShown, turn: turn, quietUntil: quietUntil }));
     } catch (e) {}
   }
 
@@ -78,6 +80,7 @@
     clearTimeout(hideT);
     if (el) {
       if (el.classList.contains('dn-island')) A.N.call('island', false);
+      if (el.light) el.light.stop();
       el.classList.remove('in');
       el.inert = true;
       var e = el;
@@ -119,7 +122,7 @@
       '<span class="dn-action" aria-live="polite">' +
       esc(A.T('Tap to count')) +
       '</span></button><button type="button" class="dn-go" aria-label="' +
-      esc(A.T('Open the Tracker')) +
+      esc(island ? (A.ar() ? 'عُدّ ٣٣ على مهلك' : 'Count 33 at your pace') : A.T('Open the Tracker')) +
       '">' +
       (island
         ? '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dn-rt" cx="20" cy="20" r="17"/><circle class="dn-rf" cx="20" cy="20" r="17" pathLength="100"/></svg>' +
@@ -135,6 +138,7 @@
     if (A.localize) A.localize(el);
     var mine = el,
       n = 0;
+    mine.light = A.weave(mine, true);
     if (island) {
       place();
       A.N.call('island', true);
@@ -156,8 +160,41 @@
     var go = mine.querySelector('.dn-go'),
       num = mine.querySelector('.dn-n'),
       action = mine.querySelector('.dn-action');
+    /* the ring on the island counts a round at the dhikr's own pace, as the computer's does: one each turn, a tap
+       anywhere pauses it and another carries on; holding the ring opens the Tracker */
+    var pacing = 0,
+      beatT = 0,
+      it = (window.DATA.tasbih || []).find(function (t) {
+        return t.id === p.id;
+      }),
+      rep = Math.max(650, (A.pace && it ? A.pace.rep(it) : 2000) || 2000);
+    function beat() {
+      if (pacing !== 1 || el !== mine || n >= SET) return;
+      step();
+      if (pacing === 1 && n < SET) beatT = setTimeout(beat, rep);
+    }
+    function toggle() {
+      clearTimeout(beatT);
+      clearTimeout(hideT);
+      if (pacing === 1) {
+        pacing = 2;
+        mine.classList.add('paused');
+        action.textContent = A.T('Paused') + ' · ' + A.fmtN(n) + ' / ' + A.fmtN(SET);
+        hideT = setTimeout(dismiss, 20000);
+      } else {
+        pacing = 1;
+        mine.classList.remove('paused');
+        mine.classList.add('counting', 'pacing');
+        action.textContent = A.fmtN(n) + ' / ' + A.fmtN(SET);
+        beatT = setTimeout(beat, rep);
+      }
+    }
     main.addEventListener('click', function () {
       if (n >= SET || el !== mine || swiped) return;
+      if (pacing) return toggle();
+      step();
+    });
+    function step() {
       n++;
       var full = n >= SET;
       A.trkAddPhrase(p.id, 1);
@@ -166,6 +203,7 @@
       mine.classList.add('counting');
       mine.classList.toggle('done', full);
       mine.style.setProperty('--k', String(n / SET));
+      if (mine.light) mine.light.beat(n);
       if (num) {
         num.textContent = A.fmtN(n);
         num.classList.remove('bump');
@@ -174,14 +212,43 @@
       }
       action.textContent = full ? A.T('Counted') + ' · ' + A.fmtN(n) : A.fmtN(n) + ' / ' + A.fmtN(SET);
       go.setAttribute('aria-label', A.T('Open the Tracker') + ' · ' + A.fmtN(n));
-      if (full) main.setAttribute('aria-disabled', 'true');
+      if (full) {
+        main.setAttribute('aria-disabled', 'true');
+        pacing = 0;
+        clearTimeout(beatT);
+      }
       clearTimeout(hideT);
-      hideT = setTimeout(dismiss, full ? 1400 : 8000);
-    });
-    go.addEventListener('click', function () {
+      if (full || !pacing) hideT = setTimeout(dismiss, full ? (mine.classList.contains('pacing') ? 2400 : 1400) : 8000);
+    }
+    function tracker() {
+      if (el !== mine || swiped) return;
+      clearTimeout(beatT);
       hide();
       A.go('#/tracker');
+    }
+    go.addEventListener('click', function () {
+      if (!island) return tracker();
+      if (el !== mine || swiped || n >= SET) return;
+      if (!pacing) A.N.haptic('tick');
+      toggle();
     });
+    if (island) {
+      var holdT = 0;
+      go.addEventListener('pointerdown', function () {
+        holdT = setTimeout(function () {
+          holdT = -1;
+          tracker();
+        }, 550);
+      });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+        go.addEventListener(t, function () {
+          if (holdT > 0) clearTimeout(holdT);
+        });
+      });
+      go.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+      });
+    }
     mine.querySelector('.dn-x').addEventListener('click', dismiss);
     mine.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') {
@@ -216,7 +283,8 @@
       });
     });
     function release() {
-      if (el !== mine || n >= SET) return;
+      /* a round at your pace keeps it until the round ends or is paused */
+      if (el !== mine || n >= SET || pacing) return;
       clearTimeout(hideT);
       if (!mine.matches(':hover, :focus-within')) hideT = setTimeout(hide, n ? 8000 : 14000);
     }
@@ -240,6 +308,18 @@
     keepClock();
     if (A.N.has && A.N.sync) A.N.sync();
   }
+  /* Device-local. Pausing these popouts must never change prayer or adhkār alarms. */
+  A.nudgeQuiet = function () {
+    return quietUntil > Date.now() ? quietUntil : 0;
+  };
+  A.quietNudges = function (until) {
+    quietUntil = until > Date.now() ? Math.min(until, Date.now() + 3600000) : 0;
+    if (quietUntil) hide();
+    keepClock();
+    if (A.N.sync) A.N.sync(true);
+    if (window.Desk && Desk.nudge) Desk.nudge();
+    if (A.refreshReminders) A.refreshReminders();
+  };
   A.nudgeClock = function () {
     return { last: lastShown, turn: turn };
   };
@@ -248,6 +328,16 @@
   function place() {
     if (!el || !el.classList.contains('dn-island')) return;
     el.style.width = '';
+    var tr = el.querySelector('.dn-tr'),
+      ar = el.querySelector('.dn-ar');
+    if (tr) {
+      if (!tr.dataset.full) tr.dataset.full = tr.textContent;
+      tr.textContent = tr.dataset.full;
+      tr.style.fontSize = '';
+      tr.style.whiteSpace = '';
+    }
+    ar.style.fontSize = '';
+    ar.style.whiteSpace = '';
     var cs = getComputedStyle(document.documentElement),
       px = function (n, d) {
         var v = parseFloat(cs.getPropertyValue(n));
@@ -260,19 +350,20 @@
       cx = px('--cut-x', vw / 2),
       cy = px('--cut-y', sat / 2),
       w = el.offsetWidth,
-      h = el.offsetHeight,
       left = Math.max(sal + 8, Math.min(vw - sar - 8 - w, cx - w / 2)),
-      top = Math.max(sat ? 4 : 8, Math.round(cy - h / 2));
+      /* The bead starts at the cutout but no text or control may sit underneath the lens. */
+      top = Math.max(8, sat + 2, Math.round(cy * 2 + 2));
     /* its width is kept as it opened, so "Counted" in place of the words never makes it jump */
     el.style.width = w + 'px';
     el.style.left = Math.round(left) + 'px';
     el.style.top = top + 'px';
     el.style.setProperty('--bx', Math.round(Math.max(18, Math.min(w - 18, cx - left))) + 'px');
-    var tr = el.querySelector('.dn-tr');
     /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first */
     if (tr && tr.scrollWidth > tr.clientWidth + 0.5) tr.textContent = tr.dataset.short;
-    fit(el.querySelector('.dn-ar'), 14);
-    fit(tr, 9.5);
+    fit(ar, 14);
+    if (ar.scrollWidth > ar.clientWidth + 1) ar.style.whiteSpace = 'normal';
+    fit(tr, 10);
+    if (tr && tr.scrollWidth > tr.clientWidth + 1) tr.style.whiteSpace = 'normal';
   }
   /* one line, whole: a line wider than its room is set smaller, half a pixel at a time, down to a readable floor */
   function fit(e, floor) {
@@ -284,7 +375,15 @@
       e.style.fontSize = size + 'px';
     }
   }
-  window.addEventListener('resize', place);
+  var frame = 0;
+  A.placeNudge = function () {
+    if (!el || frame) return;
+    frame = requestAnimationFrame(function () {
+      frame = 0;
+      place();
+    });
+  };
+  window.addEventListener('resize', A.placeNudge);
   function tick() {
     var n = S.prefs.nudge;
     if (!n.on || blocked()) {
@@ -292,6 +391,7 @@
       return;
     }
     var now = Date.now();
+    if (now < quietUntil) return;
     if (!firstDue) firstDue = now + 90000;
     if (!el && now >= (lastShown ? lastShown + n.every * 60000 : firstDue)) show();
   }
@@ -378,7 +478,7 @@
   var seasonMemo = null,
     dressLater = 0;
   A.islandDress = function () {
-    if (!A.N.has || !S.prefs.nudge.over) return null;
+    if (!A.N.has || (!S.prefs.nudge.over && !(S.jumuah && S.jumuah.overlay))) return null;
     /* never in the way of the app opening: the first time, the colours are read a few seconds later and sent then;
        the island over other apps only shows once the app has left the screen, long after */
     if (!dressMemo) {

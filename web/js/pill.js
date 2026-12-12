@@ -111,7 +111,7 @@
     return s + '…';
   }
 
-  function paint(info, open) {
+  function paint(info, open, preview, native) {
     var compact = size(info);
     var cs = getComputedStyle(document.documentElement),
       dark = document.documentElement.dataset.theme !== 'light',
@@ -160,6 +160,19 @@
     c.strokeStyle = live ? 'rgba(231,207,146,.5)' : T.goldLine;
     round(c, M + 0.5, M + 0.5, W - 1, H - 1, rad);
     c.stroke();
+    /* The beadwork. On Windows the pill draws it itself (pill.rs), so it can drift while the pill is open or under
+       the pointer; the settings illustration bakes it in. */
+    if (!native) {
+      c.save();
+      c.clip();
+      c.translate(M, M);
+      if (ar) {
+        c.translate(W, 0);
+        c.scale(-1, 1);
+      }
+      A.lightBand(c, W, HEAD, T.gold, info.ring || 0);
+      c.restore();
+    }
     /* the head: a badge (with the ring of the adhkār of the hour), the next prayer and its Arabic name */
     var cy = M + HEAD / 2,
       br = compact ? 14 : 19,
@@ -177,10 +190,29 @@
       txt(c, live ? info.untilLabel : info.time, right, cy - 9, '600 11px Quicksand', T.t3, true, ar);
     }
     var name = live ? fr.title : info.name,
-      nw = txt(c, fit(c, name, nf, compact ? 120 : 150), x0, base, nf, live ? T.gold2 : T.t1, false, ar);
-    if (!live && info.nameAr && !ar)
-      txt(c, info.nameAr, x0 + nw + 7, base - 1, (compact ? '400 13.5px' : '400 15px') + ' Amiri', T.gold2, false, ar);
-    /* the countdown itself is set by the Windows app, on the name's line */
+      room = right - x0 - (compact ? 92 : 107),
+      nw = txt(c, fit(c, name, nf, room), x0, base, nf, live ? T.gold2 : T.t1, false, ar);
+    if (!live && info.nameAr && !ar) {
+      var af = (compact ? '400 13.5px' : '400 15px') + ' Amiri';
+      c.font = af;
+      if (nw + 7 + c.measureText(info.nameAr).width <= room)
+        txt(c, info.nameAr, x0 + nw + 7, base - 1, af, T.gold2, false, ar);
+    }
+    /* Only the settings illustration needs baked digits. The native clock composites its own. */
+    if (preview) {
+      var left = Math.max(0, Math.ceil(((live ? fr.until : info.at) - Date.now()) / 1000)),
+        clock = new Date(left * 1000).toISOString().slice(left >= 3600 ? 11 : 14, 19);
+      txt(
+        c,
+        A.T(clock),
+        right,
+        base,
+        compact ? '700 16px Quicksand' : '700 20px Quicksand',
+        live ? T.gold2 : T.t1,
+        true,
+        ar
+      );
+    }
     var out = { rows: [], cd: { x: ar ? W + 2 * M - right : right, base: base, ar: ar } };
     /* the day, opened: the Friday hours, the morning and evening adhkār, a fast you planned */
     if (open) {
@@ -336,13 +368,41 @@
     });
   };
 
+  A.pillPreview = function (info) {
+    return fonts().then(function () {
+      var face = paint(info, true, true);
+      return { img: face.img, width: face.w / S };
+    });
+  };
+  /* what the Windows app needs to draw the beadwork as fx.js does (A.lightBand): its ink as RGB, whether the face is
+     light, where the count stands, and whether it may move */
+  function band(cs, info) {
+    var c = document.createElement('canvas').getContext('2d'),
+      rgb = [217, 178, 111];
+    if (c) {
+      c.fillStyle = tok(cs, '--gold', '#d9b26f');
+      var m = /^#([0-9a-f]{6})$/i.exec(c.fillStyle) || [];
+      if (m[1])
+        rgb = [0, 2, 4].map(function (i) {
+          return parseInt(m[1].substr(i, 2), 16);
+        });
+    }
+    return {
+      rgb: rgb,
+      light: document.documentElement.dataset.theme === 'light',
+      count: (info.ring || 0) * 33,
+      w: W,
+      h: HEAD,
+      motion: !!info.motion
+    };
+  }
   /* everything the Windows app needs, at twice the size (s) */
   A.paintPill = function (info) {
     return fonts().then(function () {
       var cs = getComputedStyle(document.documentElement),
         live = !!(info.friday && info.friday.live),
-        a = paint(info, false),
-        b = paint(info, true),
+        a = paint(info, false, false, true),
+        b = paint(info, true, false, true),
         at = atlas(
           info.lang === 'ar',
           live ? tok(cs, '--gold2', '#f1d59e') : tok(cs, '--t1', '#f5f0e7'),
@@ -360,6 +420,7 @@
         cd: a.cd,
         head: HEAD,
         margin: M,
+        band: band(cs, info),
         atlas: at
       };
     });

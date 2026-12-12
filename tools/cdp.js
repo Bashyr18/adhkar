@@ -9,7 +9,7 @@ const EDGE = [
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
 ].find(fs.existsSync);
 const [script, out, portArg] = process.argv.slice(2),
-  PORT = +(portArg || 9333),
+  PORT = +(portArg || process.env.CDP_PORT || 9471),
   ORIGIN = process.env.CDP_ORIGIN || 'http://localhost:5178/';
 /* CDP_PROFILE gives a run its own browser profile, so two can run at once (a film rendering, a check beside it) */
 const prof = process.env.CDP_PROFILE || path.join(process.env.TEMP, 'adhkar-cdp');
@@ -34,6 +34,18 @@ const getJson = (u) =>
   fs.mkdirSync(out, { recursive: true });
   /* CDP_ATTACH=1 drives a window that is already open on that port instead, such as the Windows app started with ADHKAR_DEBUG_PORT */
   const attach = !!process.env.CDP_ATTACH;
+  /* never drive a browser this run did not start: if something already answers on the port (someone's own
+     Edge, another run), stop here rather than take over its tabs */
+  if (!attach) {
+    const busy = await getJson(`http://127.0.0.1:${PORT}/json/version`).then(
+      () => true,
+      () => false
+    );
+    if (busy) {
+      console.error(`cdp.js: port ${PORT} is already in use by another browser; pass a free port (or CDP_PORT)`);
+      process.exit(2);
+    }
+  }
   const ch = attach
     ? { kill() {} }
     : spawn(
@@ -125,13 +137,17 @@ const getJson = (u) =>
       fs.writeFileSync(path.join(out, name + '.jpg'), Buffer.from(r.result.data, 'base64'));
     }
   };
+  let failed = false;
   try {
     await require(path.resolve(script))(page);
     if (errs.length) console.log('PAGE ERRORS', errs.slice(0, 6).join('\n').slice(0, 1500));
   } catch (e) {
-    console.log('SCRIPT ERROR', e.message);
+    failed = true;
+    console.error('SCRIPT ERROR', e.message);
   }
+  /* close the browser through its own protocol too: killing the launcher alone can leave headless Edge holding the port */
+  if (!attach) await Promise.race([send('Browser.close'), wait(1500)]).catch(() => {});
   ws.close();
   ch.kill();
-  process.exit(0);
+  process.exit(failed ? 1 : 0);
 })();

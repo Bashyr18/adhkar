@@ -126,6 +126,15 @@ ok(typeof A.render === 'function', 'app booted');
 
 /* a finished profile in London so every page has prayer times */
 const S = A.S;
+const themeBeforeSetup = S.prefs.theme;
+S.prefs.theme = 'light';
+A.applyTheme();
+ok(!A.isLight() && S.prefs.theme === 'light', 'setup uses night without rewriting the saved theme');
+S.profile.onboarded = true;
+A.applyTheme();
+ok(A.isLight() && base.w.document.documentElement.dataset.theme === 'light', 'day returns after setup');
+S.prefs.theme = themeBeforeSetup;
+A.applyTheme();
 Object.assign(S.profile, { onboarded: true, name: 'Test' });
 S.loc = {
   name: 'London',
@@ -351,6 +360,31 @@ for (let i = 0; i < 6; i++) {
   }
 }
 
+{
+  const env = boot('2026-11-24T12:00:00Z');
+  const { w } = env;
+  visit(env, '#/welcome');
+  const find = (action) => w.document.querySelector('[data-a="ob-' + action + '"]');
+  find('quick').click();
+  ok(!!find('locate'), 'quick setup opens location');
+  find('next').click();
+  ok(!!find('notif'), 'quick setup keeps reminder consent');
+  find('back').click();
+  find('back').click();
+  ok(!!find('quick'), 'back from quick setup returns to the welcome screen');
+  for (let i = 0; i < 5; i++) w.A.obNext();
+  ok(!!find('try') && !w.document.querySelector('.ct-hand,.ct-ref,.ct-demo'), 'practice waits for Try it');
+  find('try').click();
+  ok(
+    !!w.document.querySelector('.ct[data-k="start"] .ct-mini .ct-hand') &&
+      !!w.document.querySelector('.ct-card .ct-ref'),
+    'practice shows the hand and its source'
+  );
+  find('next').click();
+  ok(!w.document.querySelector('.ct'), 'leaving stops the lesson');
+  w.close();
+}
+
 /* New settings are on, while explicit choices survive backup and reload. */
 {
   let requests = 0,
@@ -450,6 +484,26 @@ for (let i = 0; i < 6; i++) {
   nudge.querySelector('.dn-x').click();
   nudge.querySelector('.dn-main').click();
   ok(nudge.inert && A.S.tasbih.total === before + 33, 'a dismissed nudge stops accepting count input');
+  Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 5, configurable: true });
+  A.nudgeNow();
+  const paced = [...w.document.querySelectorAll('.dnudge')].at(-1);
+  if (paced.classList.contains('dn-island')) {
+    const t0 = A.S.tasbih.total;
+    paced.querySelector('.dn-go').click();
+    ok(
+      paced.classList.contains('pacing') && !paced.inert,
+      'the island ring begins a round at your pace, as on the computer'
+    );
+    paced.querySelector('.dn-main').click();
+    ok(
+      paced.classList.contains('paused') && A.S.tasbih.total === t0,
+      'a tap during the round pauses it rather than counting one more'
+    );
+    paced.querySelector('.dn-main').click();
+    ok(!paced.classList.contains('paused'), 'another tap carries the round on');
+  } else ok(false, 'the smoke page shows the island');
+  A.hideNudge();
+  Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 0, configurable: true });
   for (const route of ['#/kahf', '#/counting', '#/purity/wudu']) {
     visit(env, route);
     const count = w.document.querySelectorAll('.dnudge').length;
@@ -1596,6 +1650,8 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   const a = w.A;
   for (let i = 0; i < 3; i++) a.obNext();
   const { document } = w;
+  ok(!document.querySelector('[data-a="pick-city"][data-ob]'), 'onboarding defers the city list');
+  document.querySelector('#obBrowse').click();
   const city = document.querySelector('[data-a="pick-city"][data-ob]');
   if (city) city.click();
   ok(

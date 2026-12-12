@@ -41,7 +41,22 @@ final class Widgets {
     private static void updateAllUnsafe(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         ComponentName pill = new ComponentName(c, PrayerPillWidget.class);
-        if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, prayerPill(c));
+        int[] pillIds = m.getAppWidgetIds(pill);
+        if (pillIds.length > 0) {
+            // Reserve space for the countdown first. The clock time and badge need extra cells.
+            float scale = Math.max(1f, c.getResources().getConfiguration().fontScale);
+            int badge = Math.round(212 * scale), time = Math.round(292 * scale);
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                java.util.Map<android.util.SizeF, RemoteViews> sizes = new java.util.HashMap<>();
+                sizes.put(new android.util.SizeF(110, 40), prayerPill(c, false, false));
+                sizes.put(new android.util.SizeF(badge, 40), prayerPill(c, true, false));
+                sizes.put(new android.util.SizeF(time, 40), prayerPill(c, true, true));
+                m.updateAppWidget(pill, new RemoteViews(sizes));
+            } else for (int id : pillIds) {
+                int width = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+                m.updateAppWidget(id, prayerPill(c, width >= badge, width >= time));
+            }
+        }
         if (!enabled(c)) {
             RemoteViews v = paused(c);
             for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
@@ -202,12 +217,14 @@ final class Widgets {
         return new NextPrayer("fajr", tomorrow.fajr);
     }
 
-    private static RemoteViews prayerPill(Context c) {
+    private static RemoteViews prayerPill(Context c, boolean badge, boolean time) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer_pill);
         JSONObject cfg = Store.config(c);
         boolean on = cfg.optBoolean("widgets", true);
         PrayerCalc.Opts o = Store.opts(cfg);
-        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, !on ? "#/settings/device" : "#/salah", 102));
+        v.setViewVisibility(R.id.pill_badge, badge ? android.view.View.VISIBLE : android.view.View.GONE);
+        v.setViewVisibility(R.id.at, android.view.View.GONE);
+        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, !on ? "#/settings/device" : o == null ? "#/location" : "#/salah", 102));
         if (!on || o == null) {
             v.setTextViewText(R.id.name, on ? L.t("Set location", "حدّد الموقع") : L.t("Widgets paused", "الأدوات متوقفة"));
             v.setViewVisibility(R.id.countdown, android.view.View.GONE);
@@ -226,7 +243,7 @@ final class Widgets {
         String at = Store.fmtTime(cfg, o, next.at);
         v.setTextViewText(R.id.name, name);
         v.setTextViewText(R.id.at, at);
-        v.setViewVisibility(R.id.at, android.view.View.VISIBLE);
+        if (time) v.setViewVisibility(R.id.at, android.view.View.VISIBLE);
         v.setContentDescription(R.id.root, name + " · " + at);
         v.setViewVisibility(R.id.countdown, next.at > now ? android.view.View.VISIBLE : android.view.View.GONE);
         if (next.at > now) {

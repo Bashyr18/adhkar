@@ -495,6 +495,10 @@
       h.addEventListener('touchstart', start, { passive: true });
       h.addEventListener('touchmove', move, { passive: true });
       h.addEventListener('touchend', end);
+      h.addEventListener('touchcancel', function () {
+        dy = 0;
+        end();
+      });
     });
   }
   A.closeSheets = function () {
@@ -557,6 +561,8 @@
   /* ================= theme ================= */
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
   A.isLight = function () {
+    /* Setup has its own night sky. Never write that choice into the person's settings. */
+    if (!S.profile.onboarded) return false;
     if (S.prefs.theme === 'light') return true;
     if (S.prefs.theme === 'dark') return false;
     if (A.N.has) {
@@ -1152,7 +1158,8 @@
       ['today', 'adhkar', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 && !r.a.length;
     if (!reuse && !main && !v.bare && v.html.indexOf('data-a="back"') < 0) v.html = A.back('Back', '#/') + v.html;
     titles[location.hash || '#/'] = v.title;
-    A.closeSheets();
+    /* A device rotation can rebuild Today under the open reminder sheet. */
+    if (!same || !opts.keep || !document.querySelector('.sheet:not(.out) .rem-hub')) A.closeSheets();
     if (cur && cur.unmount) cur.unmount();
     cur = v;
     cur.key = key;
@@ -1506,6 +1513,7 @@
     A.N.widgetEvents();
     if (A.autoLocate) A.autoLocate();
     A.applyTheme();
+    if (A.refreshReminders) A.refreshReminders();
     /* an open sheet keeps what you typed: refresh the page only when nothing is open over it */
     if (!sheetStack.length) {
       var name = parse().name;
@@ -1520,6 +1528,7 @@
     r.setProperty('--sab', bottom + 'px');
     if (left != null) r.setProperty('--sal', left + 'px');
     if (right != null) r.setProperty('--sar', right + 'px');
+    if (A.placeNudge) A.placeNudge();
   };
   /* the centre of the camera cutout at the top of the screen, for the on-screen dhikr to grow out of; -1 when none */
   window.__native.onCutout = function (x, y) {
@@ -1531,6 +1540,7 @@
       r.removeProperty('--cut-x');
       r.removeProperty('--cut-y');
     }
+    if (A.placeNudge) A.placeNudge();
   };
   var TAB_HOME = {
     ramadan: '#/',

@@ -36,6 +36,8 @@ final class Scheduler {
         final String id, ch, title, text, route, action, actionRoute; final long at; final boolean snooze;
         long expires;
         boolean countdown;
+        String clockTitle;
+        Ev advance(String prayer) { clockTitle = prayer; return this; }
         Ev(String id, long at, String ch, String title, String text, String route, String action, String actionRoute, boolean snooze) {
             this.id = id; this.at = at; this.ch = ch; this.title = title; this.text = text; this.route = route; this.action = action; this.actionRoute = actionRoute; this.snooze = snooze;
             this.expires = at + 15 * MIN;
@@ -131,7 +133,7 @@ final class Scheduler {
                             "#/salah", L.t("After-prayer adhkār", "أذكار بعد الصلاة"), "#/r/salah/0/" + k, false).through(end));
                 }
                 if (pre > 0) out.add(new Ev("q-" + k + "-" + key, at - pre * MIN, CH_PRAYER, L.t(nm + " in " + pre + " minutes", nm + " بعد " + L.n(pre) + " دقيقة"),
-                        Store.fmtTime(cfg, o, at) + L.t(" · a moment to make wuḍūʾ", " · وقت للوضوء"), "#/salah", null, null, false).through(at));
+                        Store.fmtTime(cfg, o, at) + L.t(" · a moment to make wuḍūʾ", " · وقت للوضوء"), "#/salah", null, null, false).advance(nm).through(at));
             }
         }
         JSONObject m = n.optJSONObject("morning");
@@ -265,6 +267,8 @@ final class Scheduler {
     static long nudge(Context c, JSONObject cfg, PrayerCalc.Opts o, long now) {
         JSONObject n = cfg.optJSONObject("nudge");
         if (n == null || !n.optBoolean("on") || !n.optBoolean("over") || !Overlay.allowed(c)) return Long.MAX_VALUE;
+        long quiet = n.optLong("quietUntil", 0);
+        if (quiet > now) return quiet;
         long every = Math.max(10, n.optInt("every", 20)) * MIN;
         android.content.SharedPreferences sp = Store.prefs(c);
         long at = sp.getLong("nudgeAt", 0);
@@ -335,7 +339,7 @@ final class Scheduler {
         PendingIntent tick = PendingIntent.getBroadcast(c, 1, new Intent(c, AlarmReceiver.class).setAction(ACTION_TICK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (o == null) {
             silence(c, cfg, null, System.currentTimeMillis());
-            Store.prefs(c).edit().remove("nextReminderAt").apply();
+            Store.prefs(c).edit().remove("nextReminderAt").remove("reminderPlan").apply();
             if (am != null) am.cancel(tick);
             return;
         }
@@ -360,7 +364,7 @@ final class Scheduler {
         Ev floating = null;
         for (Ev e : evs) {
             if (e.expires <= e.at) continue; /* its window closed before it was due: never armed, never shown as next */
-            if (e.at > now) { next = Math.min(next, e.at); continue; }
+            if (e.at > now) { if (!fired.contains(e.id)) next = Math.min(next, e.at); continue; }
             if (now >= e.expires || fired.contains(e.id)) continue;
             if (seedPastOnly || (legacy <= now && e.at <= legacy)) { fired.add(e.id); continue; }
             if (!post(c, e)) continue;
@@ -372,7 +376,17 @@ final class Scheduler {
         }
         if (floating != null) Overlay.countdown(c, floating.title, floating.expires, floating.route);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        sp.edit().remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
+        // Use the real schedule, before adding widget, silent-mode and overlay wake-ups.
+        org.json.JSONArray plan = new org.json.JSONArray();
+        evs.sort(java.util.Comparator.comparingLong(e -> e.at));
+        for (Ev e : evs) {
+            if (e.at <= now || e.expires <= e.at || fired.contains(e.id)) continue;
+            try {
+                plan.put(new JSONObject().put("t", e.at).put("title", e.title)
+                    .put("route", e.route).put("ch", e.ch));
+            } catch (org.json.JSONException ignored) { }
+        }
+        sp.edit().putString("reminderPlan", plan.toString()).remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
                 .putLong("nextReminderAt", next == Long.MAX_VALUE || nm == null || !nm.areNotificationsEnabled() ? 0 : next).apply();
         long previousIsha = PrayerCalc.dayAt(now, -1, o).isha;
         if (previousIsha > now) next = Math.min(next, previousIsha);
@@ -401,7 +415,7 @@ final class Scheduler {
         for (int off = -1; off <= 0; off++) for (Ev e : events(c, cfg, opts, off)) {
             if (!e.snooze || !id.equals(e.id) || now < e.at || now >= e.expires) continue;
             channels(c);
-            post(c, new Ev(e.id, now, e.ch, e.title, e.text, e.route, e.action, e.actionRoute, false));
+            post(c, new Ev(e.id, now, e.ch, e.title, e.text, e.route, e.action, e.actionRoute, false).through(e.expires));
             return;
         }
     }
@@ -426,7 +440,16 @@ final class Scheduler {
                 .setContentTitle(e.title).setContentText(e.text).setStyle(new Notification.BigTextStyle().bigText(e.text))
                 .setContentIntent(open(c, e.route, id)).setAutoCancel(true).setWhen(e.at).setShowWhen(true)
                 .setCategory(prayerCh(e.ch) ? Notification.CATEGORY_REMINDER : Notification.CATEGORY_RECOMMENDATION);
-        if (e.countdown) b.setTimeoutAfter(Math.max(1L, e.expires - System.currentTimeMillis()));
+        long remaining = e.expires - System.currentTimeMillis();
+        if (remaining <= 0) return false;
+        // Android updates the clock without waking the app every second.
+        boolean advance = e.clockTitle != null;
+        if (e.countdown || advance) {
+            if (advance) b.setContentTitle(e.clockTitle);
+            b.setWhen(e.expires).setUsesChronometer(true).setChronometerCountDown(true)
+                    .setSubText(advance ? L.t("Until prayer", "حتى الصلاة") : L.t("Time left", "الوقت المتبقي"));
+        }
+        if (advance || e.countdown || CH_ADHKAR.equals(e.ch)) b.setTimeoutAfter(remaining);
         Notification.WearableExtender wear = new Notification.WearableExtender();
         if (e.action != null) {
             Notification.Action a0 = new Notification.Action.Builder(null, e.action, open(c, e.actionRoute, id + 1)).build();
@@ -439,10 +462,9 @@ final class Scheduler {
             Notification.Action ap = new Notification.Action.Builder(null, L.t("Prayed", "صلّيت"), PendingIntent.getBroadcast(c, id + 3, pr, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
             b.addAction(ap); wear.addAction(ap);
         }
-        if (e.snooze) {
+        if (e.snooze && remaining > 15 * MIN) {
             Intent s = new Intent(c, AlarmReceiver.class).setAction(ACTION_SNOOZE)
-                    .putExtra("id", e.id).putExtra("ch", e.ch).putExtra("title", e.title).putExtra("text", e.text).putExtra("route", e.route)
-                    .putExtra("action", e.action).putExtra("actionRoute", e.actionRoute);
+                    .putExtra("id", e.id).putExtra("expires", e.expires);
             Notification.Action as = new Notification.Action.Builder(null, L.t("In 15 min", "بعد ١٥ دقيقة"), PendingIntent.getBroadcast(c, id + 2, s, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
             b.addAction(as); wear.addAction(as);
         }

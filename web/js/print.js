@@ -353,23 +353,39 @@
       '</span></button><p class="muted small">' +
       esc(T('Choose “Save as PDF” as the printer to keep a copy.')) +
       '</p></div>';
+    var observer;
     return {
       html: h,
       title: T('Print and PDF'),
       tab: 4,
       mount: function (el) {
+        var box = $('.pr-prev', el),
+          w = box && $('.pr-wrap', box);
         var fit = function () {
-          var box = $('.pr-prev', el),
-            w = box && $('.pr-wrap', box);
-          if (!w || !box.clientWidth) return;
+          if (!w || !box.isConnected || !box.clientWidth) return;
           var z = (box.clientWidth - 24) / 794;
           w.style.transform = 'scale(' + z.toFixed(4) + ')';
           w.style.height = '';
           box.style.height = Math.ceil(w.scrollHeight * z + 24) + 'px';
         };
         fit();
-        requestAnimationFrame(fit);
+        if (window.ResizeObserver && box) {
+          var width = box.clientWidth;
+          observer = new ResizeObserver(function () {
+            if (width === box.clientWidth) return;
+            width = box.clientWidth;
+            fit();
+          });
+          observer.observe(box);
+        } else window.addEventListener('resize', fit);
+        this.stopFit = function () {
+          if (observer) observer.disconnect();
+          else window.removeEventListener('resize', fit);
+        };
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      },
+      unmount: function () {
+        if (this.stopFit) this.stopFit();
       }
     };
   };

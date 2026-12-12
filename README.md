@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/guide/logo.webp" alt="The Adhkār mark" width="96">
+
 # Adhkār · أذكار
 
 **Remembrance for every moment: adhkār, prayer, Jumuʿah, Ramaḍān and the Hijri year.**<br>
@@ -14,9 +16,10 @@ On Android and Windows. Works offline. No ads, no account, no tracking. Free and
 [![Download for Android](https://img.shields.io/badge/Android-download%20APK-3ddc84?logo=android&logoColor=white)](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk)
 [![Download for Windows](https://img.shields.io/badge/Windows-installer-0078d4?logo=windows&logoColor=white)](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe)
 [![The illustrated guide](https://img.shields.io/badge/the%20guide-read%20online-c79c52)](https://bashyr18.github.io/adhkar/guide/)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-Gumroad-ff90e8?logo=gumroad&logoColor=black)](https://b3templates.gumroad.com/coffee)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Bashir%20Badmus-0a66c2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/bashirbadmus/)
 
-[**Download**](#download) · [**Is it safe?**](#is-it-safe) · [**The guide**](#the-illustrated-guide) · [**How to use it**](#how-to-use-it) · [**Build it yourself**](#build-it-yourself) · [**The maker**](#the-maker)
+[**Download**](#download) · [**Is it safe?**](#is-it-safe) · [**The guide**](#the-illustrated-guide) · [**How to use it**](#how-to-use-it) · [**Build it yourself**](#build-it-yourself) · [**The maker**](#the-maker) · [**Buy me a coffee**](https://b3templates.gumroad.com/coffee)
 
 <img src="docs/screens/hero.webp" alt="Adhkār on a Windows computer, with the same day on a phone in front of it" width="100%">
 
@@ -31,7 +34,7 @@ On Android and Windows. Works offline. No ads, no account, no tracking. Free and
 - [How to use it](#how-to-use-it)
 - [Sources and privacy](#sources-and-privacy)
 - [Build it yourself](#build-it-yourself) · [Tests](#tests) · [Where things live](#where-things-live) · [Contributing](#contributing)
-- [The maker](#the-maker) · [Licence](#licence)
+- [The maker](#the-maker) · [Buy me a coffee](#buy-me-a-coffee) · [Licence](#licence)
 
 ## What it is
 
@@ -40,6 +43,7 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count. The basmalah always stands on its own line. No music: only the human adhān.
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, and the Hijri calendar with its Sunnah fasts.
+- **Counting, even in other apps.** On Android the dhikr island rises over whatever you are using, from Fajr until an hour after ʿIshāʾ: tap the words to count one, or tap its ring to be paced through 33, and the count joins your Tracker. On Fridays and in Ramaḍān it wears the day's colours.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
 - **Private.** Prayer times are worked out on the device. Nothing needs an account, and nothing leaves the device unless you choose to download a recitation.
 
@@ -127,9 +131,24 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <td width="33%"><img src="docs/guide/shots/ramadan/today.webp" alt="Today in Ramaḍān"></td>
 </tr>
 <tr>
-<td><b>Every Friday</b><br>From Thursday Maghrib: its Sunnahs with their evidence, and the two hours of response.</td>
+<td><b>Every Friday</b><br>From Thursday Maghrib: its Sunnahs with their evidence, and the two hours of response lit on the day's sky.</td>
 <td><b>Sūrat al-Kahf</b><br>On the Madinah muṣḥaf's own pages, with the translation and Mishary al-ʿAfāsī's recitation.</td>
 <td><b>Ramaḍān, all month</b><br>Suḥūr and ifṭār, tarāwīḥ, the khatm and the last ten nights.</td>
+</tr>
+</table>
+
+### Beyond the app, on Android
+
+<table>
+<tr>
+<td width="33%"><img src="docs/guide/shots/extra/island.webp" alt="The dhikr island over the phone"></td>
+<td width="33%"><img src="docs/guide/shots/extra/island-friday.webp" alt="The dhikr island on a Friday"></td>
+<td width="33%"><img src="docs/guide/shots/extra/widgets.webp" alt="The home-screen widgets"></td>
+</tr>
+<tr>
+<td><b>The dhikr island</b><br>A small island that rises over other apps now and then. Tap the words to count one, or the ring to be paced through 33; let it pass and it goes.</td>
+<td><b>Dressed for the day</b><br>On Jumuʿah and through Ramaḍān the island wears the day's colours, and Friday's reminders follow its two hours of response.</td>
+<td><b>On the home screen</b><br>The next prayer, the adhkār that are due, a daily remembrance and your dhikr as widgets, and a compact pill counting down to the next prayer.</td>
 </tr>
 </table>
 
@@ -154,7 +173,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 </tr>
 </table>
 
-Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; **the on-screen dhikr**, which grows out of the pill every so often in one of five lights (Nūr, Misbaḥa, Nafas, Qalam, Ufuq): click it to count one, or click its ring to be paced through 33 on your fingers; the adhān's takbīr at each prayer, even when the app is minimised or in the tray; thirty days of backups; and text size from 90% to 150%.
+Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; **the on-screen dhikr**, which grows out of the pill every so often in one of five lights (Nūr, Misbaḥa, Nafas, Qalam, Ufuq): click it to count one, or click its ring to be paced through 33 on your fingers, with a band of light drifting beneath the words; the adhān's takbīr at each prayer, even when the app is minimised or in the tray; thirty days of backups; and text size from 90% to 150%.
 
 ### By day, by night, and in Arabic
 
@@ -167,7 +186,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 1. **Install it** on your phone, your computer, or both ([Download](#download)).
 2. **Begin.** Choose English or العربية, tell it your name, and choose your city or use your location. Prayer times are worked out on the device from then on.
 3. **Learn to count on your fingers.** A practice of under a minute teaches the three gestures: tap to begin, tap to move on, hold to pause.
-4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session.
+4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session. The bell at the top shows the reminders still to come and can pause the on-screen dhikr for an hour.
 5. **Log your prayers** by tapping each circle once you have prayed.
 6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish.
 7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
@@ -279,6 +298,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Read the principles first: religious tex
 ## The maker
 
 Made by **Bashir Badmus** as ṣadaqah jāriyah. Questions, ideas and corrections are welcome on [LinkedIn](https://www.linkedin.com/in/bashirbadmus/) or as a [GitHub issue](https://github.com/Bashyr18/adhkar/issues). Please remember the makers, and everyone whose work went into its sources, in your duʿāʾ.
+
+## Buy me a coffee
+
+Adhkār is free and will stay free: no ads, no subscriptions, nothing to unlock. If it has been of benefit to you, [**Buy me a coffee**](https://b3templates.gumroad.com/coffee).
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-on%20Gumroad-ff90e8?style=for-the-badge&logo=gumroad&logoColor=black)](https://b3templates.gumroad.com/coffee)
 
 ## Licence
 

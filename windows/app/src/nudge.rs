@@ -570,6 +570,41 @@ fn paint(st: &mut St) -> Option<Img> {
             }
         }
 
+        /* the beadwork under the words, as on the phone's island (fx.js's ribbon): 790 grains on a slow double wave,
+           brighter where the count stands, drifting while the frame is alive */
+        {
+            let bf = (leaving * smooth(0.45, 0.85, e)) as f32;
+            if bf > 0.003 {
+                let n = s.pace.map(|p| p.done as f64).unwrap_or(if s.counted.is_some() { 1.0 } else { 0.0 });
+                let phase = 1.0 + t / 1000.0 * 0.8;
+                let ink = if art.dark { art.t1 } else { mix(art.t1, l, 0.35) };
+                let base_a = if art.dark { 0.18 } else { 0.11 };
+                let size = (0.9 * k).max(1.0);
+                for i in 0..790 {
+                    let fi = i as f64;
+                    let tt = (fi * 0.61803399) % 1.0;
+                    let trail = (i % 3) as f64;
+                    let angle = tt * std::f64::consts::TAU;
+                    let yy = 0.77 + 0.1 * (angle * 1.6 + trail * 0.67 + phase).sin() + 0.05 * (angle * 3.0 + trail).sin() + 0.11 * (fi * 323.1).sin();
+                    let near = (1.0 - (tt - n / ROUND as f64).abs() * 12.0).max(0.0);
+                    let sweep = (angle - phase * 1.45).cos().max(0.0);
+                    let a = (base_a * (0.35 + 0.65 * tt) * (1.0 + near * 1.6 + sweep * sweep * 0.85)) as f32 * bf;
+                    let xx = if art.ar { 1.0 - tt } else { tt };
+                    let (px0, py0) = (x0 + xx * sw, y0 + yy * sh);
+                    for py in py0.floor() as i32..(py0 + size).ceil() as i32 {
+                        for pxx in px0.floor() as i32..(px0 + size).ceil() as i32 {
+                            if pxx < 0 || py < 0 || pxx >= w || py >= hh { continue; }
+                            let dd = gm.d[(py * w + pxx) as usize];
+                            let inside = clamp01(-(dd as f64) - 1.5 * k) as f32;
+                            if inside <= 0.0 { continue; }
+                            let cov = (((pxx + 1) as f64).min(px0 + size) - (pxx as f64).max(px0)).max(0.0) * (((py + 1) as f64).min(py0 + size) - (py as f64).max(py0)).max(0.0);
+                            cv.put(pxx, py, ink, a * cov as f32 * inside);
+                        }
+                    }
+                }
+            }
+        }
+
         /* the words */
         let rtl = art.ar;
         let (a_in, t_in) = words_in(s, t);
@@ -909,7 +944,7 @@ fn light(name: &str, art: &Art, hours: &[(f64, String)], now: f64) -> (Rgb, Rgb)
         _ => (art.accent, art.accent2),
     }
 }
-fn animations_on() -> bool {
+pub(crate) fn animations_on() -> bool {
     let mut on = windows::core::BOOL(1);
     unsafe { let _ = SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, Some(&mut on as *mut windows::core::BOOL as _), SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0)); }
     on.as_bool()

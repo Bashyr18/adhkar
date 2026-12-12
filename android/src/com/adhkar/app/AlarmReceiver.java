@@ -24,12 +24,13 @@ public class AlarmReceiver extends BroadcastReceiver {
         if (Scheduler.ACTION_SNOOZE.equals(a)) {
             String id = i.getStringExtra("id");
             NotificationManager nm = c.getSystemService(NotificationManager.class);
-            if (nm != null && id != null) nm.cancel(id.replaceAll("-\\d{4}-\\d{2}-\\d{2}$", "").hashCode());
+            long at = System.currentTimeMillis() + 15 * 60000L;
+            if (id == null || at >= i.getLongExtra("expires", Long.MAX_VALUE)) return;
+            if (nm != null) nm.cancel(id.replaceAll("-\\d{4}-\\d{2}-\\d{2}$", "").hashCode());
             Intent s = new Intent(i).setClass(c, AlarmReceiver.class).setAction(Scheduler.ACTION_SNOOZED);
-            int rc = id == null ? 7 : (7000 + (id.hashCode() & 0x0fffffff));
+            int rc = 7000 + (id.hashCode() & 0x0fffffff);
             PendingIntent pi = PendingIntent.getBroadcast(c, rc, s, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             AlarmManager am = c.getSystemService(AlarmManager.class);
-            long at = System.currentTimeMillis() + 15 * 60000L;
             if (am != null) {
                 if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
                 else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);

@@ -184,9 +184,27 @@
   flex: 1 0 auto;
   white-space: nowrap;
 }
-/* a small screen: the four choices keep their words and scroll, rather than running into each other */
-@media (max-width: 360px) {
-  .pr-seg button svg {
+/* Three collection choices, then two documents. Reserve whole rows for the labels. */
+@media (max-width: 640px) {
+  .seg.pr-seg {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .seg.pr-seg > button {
+    grid-column: span 2;
+    min-height: 44px;
+    line-height: 1.25;
+    padding: 5px 2px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .pr-seg > button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 394px) {
+  .pr-seg > button:nth-child(-n + 3) svg {
     display: none;
   }
 }

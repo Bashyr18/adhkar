@@ -269,7 +269,8 @@ svg {
 #app {
   max-width: 600px;
   margin: 0 auto;
-  padding: calc(var(--sat) + 6px) var(--g) calc(var(--nav-h) + var(--sab) + 32px);
+  padding: calc(var(--sat) + 6px) max(var(--g), var(--sar)) calc(var(--nav-h) + var(--sab) + 32px)
+    max(var(--g), var(--sal));
   min-height: 100vh;
   position: relative;
   isolation: isolate;
@@ -764,12 +765,12 @@ button.card:active,
 /* ---------- bottom nav (own compositing layer: never re-laid-out by page content) ---------- */
 .nav {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: var(--sal);
+  right: var(--sar);
   margin: 0 auto;
   bottom: calc(var(--sab) + 12px);
   z-index: 40;
-  width: min(calc(100% - 24px), 520px);
+  width: min(calc(100% - var(--sal) - var(--sar) - 24px), 520px);
   height: var(--nav-h);
   border-radius: 26px;
   display: grid;
