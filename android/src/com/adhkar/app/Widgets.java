@@ -39,14 +39,15 @@ final class Widgets {
     }
 
     private static void updateAllUnsafe(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        ComponentName pill = new ComponentName(c, PrayerPillWidget.class);
+        if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, prayerPill(c));
         if (!enabled(c)) {
-            AppWidgetManager m = AppWidgetManager.getInstance(c);
             RemoteViews v = paused(c);
             for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
                 m.updateAppWidget(new ComponentName(c, widget), v);
             return;
         }
-        AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] p = m.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
         if (p.length > 0) {
             RemoteViews v;
@@ -92,15 +93,13 @@ final class Widgets {
         }
         long now = System.currentTimeMillis();
         PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o), tm = PrayerCalc.dayAt(now, 1, o);
-        String nk = null; long nat = 0;
-        for (String k : PrayerCalc.ORDER) { if (d.get(k) > now) { nk = k; nat = d.get(k); break; } }
-        if (nk == null) { nk = "fajr"; nat = tm.fajr; }
-        /* at high latitudes last night's ʿishāʾ can fall after midnight: until it comes, it is next */
-        long yIsha = PrayerCalc.dayAt(now, -1, o).isha; boolean lateIsha = yIsha != Long.MIN_VALUE && yIsha > now;
-        if (lateIsha) { nk = "isha"; nat = yIsha; }
+        long yIsha = PrayerCalc.dayAt(now, -1, o).isha;
+        NextPrayer next = nextPrayer(d, tm, yIsha, now);
+        String nk = next.key; long nat = next.at;
         String cur = null;
         for (String k : PrayerCalc.PRAYERS) if (d.get(k) <= now) cur = k;
         if (now >= d.sunrise && now < d.dhuhr) cur = null;
+        boolean lateIsha = "isha".equals(nk) && nat == yIsha;
         if (lateIsha) cur = null;
         java.util.Calendar dw = java.util.Calendar.getInstance(PrayerCalc.zone(o)); dw.setTimeInMillis(d.dhuhr);
         boolean isFri = dw.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
@@ -183,6 +182,60 @@ final class Widgets {
         return R.drawable.widget_bg_night;
     }
 
+    private static final class NextPrayer {
+        final String key;
+        final long at;
+
+        NextPrayer(String key, long at) {
+            this.key = key;
+            this.at = at;
+        }
+    }
+
+    private static NextPrayer nextPrayer(PrayerCalc.Day today, PrayerCalc.Day tomorrow, long previousIsha, long now) {
+        // At high latitudes last night's ʿIshāʾ can still be ahead after midnight.
+        if (previousIsha > now) return new NextPrayer("isha", previousIsha);
+        for (String key : PrayerCalc.ORDER) {
+            long time = today.get(key);
+            if (time > now) return new NextPrayer(key, time);
+        }
+        return new NextPrayer("fajr", tomorrow.fajr);
+    }
+
+    private static RemoteViews prayerPill(Context c) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer_pill);
+        JSONObject cfg = Store.config(c);
+        boolean on = cfg.optBoolean("widgets", true);
+        PrayerCalc.Opts o = Store.opts(cfg);
+        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, !on ? "#/settings/device" : "#/salah", 102));
+        if (!on || o == null) {
+            v.setTextViewText(R.id.name, on ? L.t("Set location", "حدّد الموقع") : L.t("Widgets paused", "الأدوات متوقفة"));
+            v.setViewVisibility(R.id.countdown, android.view.View.GONE);
+            return v;
+        }
+        long now = System.currentTimeMillis();
+        NextPrayer next = nextPrayer(PrayerCalc.dayAt(now, 0, o), PrayerCalc.dayAt(now, 1, o),
+                PrayerCalc.dayAt(now, -1, o).isha, now);
+        java.util.Calendar when = java.util.Calendar.getInstance(PrayerCalc.zone(o));
+        when.setTimeInMillis(next.at);
+        boolean friday = when.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
+        String name = "sunrise".equals(next.key) ? L.t("Fajr ends", "ينتهي الفجر")
+                : "dhuhr".equals(next.key) && friday
+                    ? ("f".equals(cfg.optString("gender")) ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة"))
+                    : Store.name(next.key);
+        String at = Store.fmtTime(cfg, o, next.at);
+        v.setTextViewText(R.id.name, name);
+        v.setTextViewText(R.id.at, at);
+        v.setViewVisibility(R.id.at, android.view.View.VISIBLE);
+        v.setContentDescription(R.id.root, name + " · " + at);
+        v.setViewVisibility(R.id.countdown, next.at > now ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (next.at > now) {
+            v.setChronometerCountDown(R.id.countdown, true);
+            v.setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + (next.at - now), null, true);
+        }
+        return v;
+    }
+
     private static final int[] DOTS = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4};
 
     static RemoteViews prayerSmall(Context c) {
@@ -194,12 +247,9 @@ final class Widgets {
         if (o == null) { v.setTextViewText(R.id.name, L.t("Set location", "حدّد الموقع")); v.setTextViewText(R.id.at, L.t("Open Adhkār", "افتح التطبيق")); return v; }
         long now = System.currentTimeMillis();
         PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o), tm = PrayerCalc.dayAt(now, 1, o);
-        String nk = null; long nat = 0;
-        for (String k : PrayerCalc.ORDER) { if (d.get(k) > now) { nk = k; nat = d.get(k); break; } }
-        if (nk == null) { nk = "fajr"; nat = tm.fajr; }
-        /* at high latitudes last night's ʿishāʾ can fall after midnight: until it comes, it is next */
-        long yIsha = PrayerCalc.dayAt(now, -1, o).isha; boolean lateIsha = yIsha != Long.MIN_VALUE && yIsha > now;
-        if (lateIsha) { nk = "isha"; nat = yIsha; }
+        long yIsha = PrayerCalc.dayAt(now, -1, o).isha;
+        NextPrayer next = nextPrayer(d, tm, yIsha, now);
+        String nk = next.key; long nat = next.at;
         java.util.Calendar nDw = java.util.Calendar.getInstance(PrayerCalc.zone(o)); nDw.setTimeInMillis(nat);
         boolean nextFri = nDw.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
         boolean sis = "f".equals(cfg.optString("gender"));

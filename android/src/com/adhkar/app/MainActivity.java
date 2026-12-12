@@ -191,17 +191,46 @@ public class MainActivity extends Activity implements SensorEventListener {
     private void pushInsets() {
         if (lastInsets == null || web == null) return;
         float dp = getResources().getDisplayMetrics().density;
-        int top, bottom, ime = 0;
+        int top, bottom, left = 0, right = 0, ime = 0;
         if (Build.VERSION.SDK_INT >= 30) {
             android.graphics.Insets sb = lastInsets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             android.graphics.Insets im = lastInsets.getInsets(WindowInsets.Type.ime());
-            top = sb.top; bottom = lastInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()).bottom; ime = im.bottom;
+            /* the status bar's room is kept while the dhikr island hides it, so the page never jumps */
+            top = lastInsets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout()).top;
+            bottom = lastInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()).bottom; ime = im.bottom;
+            left = sb.left; right = sb.right;
         } else {
             top = lastInsets.getSystemWindowInsetTop(); bottom = lastInsets.getStableInsetBottom();
+            left = lastInsets.getSystemWindowInsetLeft(); right = lastInsets.getSystemWindowInsetRight();
             int sys = lastInsets.getSystemWindowInsetBottom(); if (sys > bottom + 100) ime = sys;
         }
         root.setPadding(0, 0, 0, ime);
-        if (loaded) js("__native.onInsets(" + Math.round(top / dp) + "," + (ime > 0 ? 0 : (int) Math.ceil(bottom / dp)) + ")");
+        if (!loaded) return;
+        js("__native.onInsets(" + Math.round(top / dp) + "," + (ime > 0 ? 0 : (int) Math.ceil(bottom / dp))
+                + "," + (int) Math.ceil(left / dp) + "," + (int) Math.ceil(right / dp) + ")");
+        /* where the camera sits along the top edge, for the dhikr island to grow out of */
+        int cx = -1, cy = -1;
+        if (Build.VERSION.SDK_INT >= 29 && lastInsets.getDisplayCutout() != null) {
+            android.graphics.Rect cam = lastInsets.getDisplayCutout().getBoundingRectTop();
+            if (cam != null && !cam.isEmpty()) { cx = Math.round(cam.exactCenterX() / dp); cy = Math.round(cam.exactCenterY() / dp); }
+        }
+        js("__native.onCutout&&__native.onCutout(" + cx + "," + cy + ")");
+    }
+
+    /* the dhikr island: while it shows, the status bar steps aside so it can grow out of the camera */
+    private boolean island;
+    private void setIsland(boolean on) {
+        island = on;
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if (on) c.hide(WindowInsets.Type.statusBars()); else c.show(WindowInsets.Type.statusBars());
+        } else {
+            View d = getWindow().getDecorView();
+            int f = d.getSystemUiVisibility();
+            d.setSystemUiVisibility(on ? f | View.SYSTEM_UI_FLAG_FULLSCREEN : f & ~View.SYSTEM_UI_FLAG_FULLSCREEN);
+        }
     }
 
     private boolean isNight() { return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES; }
@@ -263,8 +292,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /* ---------- lifecycle ---------- */
-    @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismiss(this); if (loaded) js("__native.onResume&&__native.onResume()"); }
-    @Override protected void onPause() { visible = false; super.onPause(); stopCompass(); setKeepAwake(false); stopPreview(); }
+    @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
+    @Override protected void onPause() { visible = false; if (island) setIsland(false); super.onPause(); stopCompass(); setKeepAwake(false); stopPreview(); }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
     @Override protected void onDestroy() { stopCompass(); if (audio != null) audio.stop(); if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 
@@ -542,7 +571,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         /* the floating dhikr over other apps */
         @JavascriptInterface public boolean overlayOk() { return Overlay.allowed(MainActivity.this); }
         @JavascriptInterface public void openOverlay() { ui.post(() -> { Overlay.openSettings(MainActivity.this); toast(L.t("Allow Adhkār to display over other apps", "اسمح للتطبيق بالظهور فوق التطبيقات")); }); }
-        @JavascriptInterface public String takeNudgeTally() { return Store.takeNudge(MainActivity.this); }
+        @JavascriptInterface public String takeNudgeTally() { return Store.takeNudge(MainActivity.this, ""); }
+        @JavascriptInterface public String takeNudgeTally(String ack) { return Store.takeNudge(MainActivity.this, ack == null ? "" : ack); }
         /* Do Not Disturb access, for silencing the phone during ṣalāh */
         @JavascriptInterface public boolean dndOk() { android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class); return nm != null && nm.isNotificationPolicyAccessGranted(); }
         @JavascriptInterface public void openDndAccess() { ui.post(() -> { try { startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)); toast(L.t("Choose Adhkār, then allow", "اختر التطبيق ثم اسمح")); } catch (Exception ignored) { } }); }
@@ -572,6 +602,8 @@ public class MainActivity extends Activity implements SensorEventListener {
                     File tmp = new File(getFilesDir(), "state.json.tmp"), dst = new File(getFilesDir(), "state.json");
                     try (FileOutputStream fo = new FileOutputStream(tmp)) { fo.write(json.getBytes(StandardCharsets.UTF_8)); fo.getFD().sync(); }
                     if (!tmp.renameTo(dst)) { dst.delete(); tmp.renameTo(dst); }
+                    /* the state on disk now holds the counts it took from the floating island: the batch may go */
+                    if (dst.exists()) Store.ackNudge(MainActivity.this, json);
                 } catch (Exception ignored) { }
             });
         }
@@ -601,6 +633,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             } catch (Exception ignored) { }
         }
         @JavascriptInterface public void keepAwake(boolean on) { setKeepAwake(on); }
+        @JavascriptInterface public void island(final boolean on) { ui.post(() -> setIsland(on)); }
         @JavascriptInterface public void setSystemBars(final boolean light) {
             ui.post(() -> {
                 int bg = light ? 0xFFF5F1E9 : 0xFF07080D;
@@ -613,6 +646,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                     View d = getWindow().getDecorView();
                     int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
                     if (light) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                    if (island) f |= View.SYSTEM_UI_FLAG_FULLSCREEN;
                     d.setSystemUiVisibility(f);
                 }
             });
@@ -654,7 +688,8 @@ public class MainActivity extends Activity implements SensorEventListener {
             if (!Widgets.enabled(MainActivity.this)) return false;
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
             if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
-            Class<?> w = "tasbih".equals(kind) ? TasbihWidget.class : "adhkar".equals(kind) ? AdhkarWidget.class : "dhikr".equals(kind) ? DhikrWidget.class : PrayerWidget.class;
+            Class<?> w = "prayer-pill".equals(kind) ? PrayerPillWidget.class : "tasbih".equals(kind) ? TasbihWidget.class
+                    : "adhkar".equals(kind) ? AdhkarWidget.class : "dhikr".equals(kind) ? DhikrWidget.class : PrayerWidget.class;
             try { return m.requestPinAppWidget(new ComponentName(MainActivity.this, w), null, null); }
             catch (IllegalStateException e) { return false; }
         }

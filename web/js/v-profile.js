@@ -127,22 +127,28 @@
       ' of ' +
       A.BADGES.length +
       '</span></div><div class="medals">' +
-      A.BADGES.map(function (b) {
-        var on = !!S.badges[b.id];
-        return (
-          '<div class="card medal-c' +
-          (on ? '' : ' locked') +
-          '" aria-label="' +
-          esc(b.name + (on ? ', earned' : ', locked') + '. ' + b.d) +
-          '">' +
-          A.medal(b, on) +
-          '<b>' +
-          esc(b.name) +
-          '</b><span>' +
-          esc(b.d) +
-          '</span></div>'
-        );
-      }).join('') +
+      /* earned first, so on a phone, where the medals are one row to swipe, what you have earned leads */
+      A.BADGES.slice()
+        .sort(function (a, b) {
+          return (S.badges[b.id] ? 1 : 0) - (S.badges[a.id] ? 1 : 0);
+        })
+        .map(function (b) {
+          var on = !!S.badges[b.id];
+          return (
+            '<div class="card medal-c' +
+            (on ? '' : ' locked') +
+            '" aria-label="' +
+            esc(b.name + (on ? ', earned' : ', locked') + '. ' + b.d) +
+            '">' +
+            A.medal(b, on) +
+            '<b>' +
+            esc(b.name) +
+            '</b><span>' +
+            esc(b.d) +
+            '</span></div>'
+          );
+        })
+        .join('') +
       '</div>';
     h +=
       '<div class="sec"><h2>Settings</h2></div><div class="card pad0"><div class="list">' +
@@ -429,7 +435,7 @@
             )
           : row(
               'A gentle reminder while the app is open',
-              'A short dhikr slides up; tap to count it',
+              'A short dhikr appears at the top; tap to count it',
               A.sw(S.prefs.nudge.on, 'nudge-on')
             )
       ].concat(
@@ -908,9 +914,20 @@
           [row('Home-screen widgets', 'Show live information on widgets you add', swPref('widgets'))].concat(
             S.prefs.widgets
               ? [
+                  '<button type="button" class="set" data-a="pin-widget" data-w="prayer-pill"><span class="badge h-jade">' +
+                    ic('mosque', 's') +
+                    '</span><div class="grow"><div class="t">' +
+                    (A.ar() ? '١. الصلاة القادمة' : '1. Next prayer') +
+                    '</div><div class="s">' +
+                    (A.ar() ? 'شريط صغير بعدّ تنازلي مباشر' : 'Compact pill with a live countdown') +
+                    '</div></div>' +
+                    ic('plus', 's') +
+                    '</button>',
                   '<button type="button" class="set" data-a="pin-widget" data-w="prayer"><span class="badge h-jade">' +
                     ic('mosque', 's') +
-                    '</span><div class="grow"><div class="t">Prayer widget</div><div class="s">Countdown and today’s times</div></div>' +
+                    '</span><div class="grow"><div class="t">' +
+                    (A.ar() ? '٢. جدول الصلاة' : '2. Prayer timetable') +
+                    '</div><div class="s">Countdown and today’s times</div></div>' +
                     ic('plus', 's') +
                     '</button>',
                   '<button type="button" class="set" data-a="pin-widget" data-w="tasbih"><span class="badge h-teal">' +

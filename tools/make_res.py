@@ -29,30 +29,42 @@ def write(name, body):
 GRAD = '''<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="{x0}" android:startY="{y0}" android:endX="{x1}" android:endY="{y1}">
 <item android:offset="0" android:color="#FFF6DFAA"/><item android:offset="0.55" android:color="#FFD9B26F"/><item android:offset="1" android:color="#FFA8782E"/></gradient></aapt:attr>'''
 
-# adaptive launcher foreground (108dp canvas, art inside the 66dp safe zone)
-fg = '''<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
- android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path android:fillType="evenOdd" android:pathData="{outer}">{g1}</path>
-<path android:fillType="evenOdd" android:pathData="{mid}">{g2}</path>
-<path android:pathData="{core}">{g3}</path>
-</vector>'''.format(outer=ring_star(54, 54, 31, 24.5, 2.6), mid=ring_star(54, 54, 21.5, 17, 1.6), core=star(54, 54, 10.5, 7.6),
-                    g1=GRAD.format(x0=24, y0=24, x1=84, y1=84), g2=GRAD.format(x0=33, y0=33, x1=75, y1=75), g3=GRAD.format(x0=44, y0=44, x1=64, y1=64))
-write('ic_launcher_fg.xml', fg)
-bgv = '''<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+# the launcher's foreground and the splash are the mark itself, drawn by make_logo.py (drawable-nodpi/ic_launcher_fg.png)
+bgv = """<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
  android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
 <path android:pathData="M0,0h108v108h-108z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="54" android:centerY="40" android:gradientRadius="90">
-<item android:offset="0" android:color="#FF1B2040"/><item android:offset="0.6" android:color="#FF0C0F1E"/><item android:offset="1" android:color="#FF07080D"/></gradient></aapt:attr></path>
-<path android:fillColor="#0FF1D59E" android:fillType="evenOdd" android:pathData="{p}"/>
-</vector>'''.format(p=ring_star(54, 54, 50, 40, .8))
+<item android:offset="0" android:color="#FF22223A"/><item android:offset="0.6" android:color="#FF0E0F1C"/><item android:offset="1" android:color="#FF0B0D16"/></gradient></aapt:attr></path>
+</vector>"""
 write('ic_launcher_bg.xml', bgv)
-mono = '''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-<path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{o}"/><path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{m}"/><path android:fillColor="#FFFFFFFF" android:pathData="{c}"/></vector>'''.format(
-    o=ring_star(54, 54, 31, 24.5, 2.8), m=ring_star(54, 54, 21.5, 17, 1.8), c=star(54, 54, 10.5, 7.6))
+
+
+def square(cx, cy, half, rot):
+    """a square of the mark's frame, as a closed outline, turned by rot degrees"""
+    pts = []
+    for i in range(4):
+        a = math.radians(rot + 45 + 90 * i)
+        pts.append('%.2f,%.2f' % (cx + half * math.sqrt(2) * math.cos(a), cy + half * math.sqrt(2) * math.sin(a)))
+    return 'M' + 'L'.join(pts) + 'Z'
+
+
+def silhouette(cx, cy, half, w, ring):
+    """the mark in one colour, for the smallest sizes: its two interlaced squares (an eight-pointed star), an inner
+    pair, and the ring at its heart, all as strokes"""
+    d = ''.join(square(cx, cy, h, r) for h in (half, half * 0.72) for r in (0, 45))
+    return ('<path android:strokeColor="#FFFFFFFF" android:strokeWidth="{w}" android:strokeLineJoin="miter" android:fillColor="#00000000" android:pathData="{d}"/>'
+            '<path android:strokeColor="#FFFFFFFF" android:strokeWidth="{w}" android:fillColor="#00000000" android:pathData="M{x0},{cy}a{r},{r} 0 1,0 {d2},0a{r},{r} 0 1,0 -{d2},0"/>').format(
+        w=w, d=d, x0='%.2f' % (cx - ring), cy=cy, r=ring, d2='%.2f' % (2 * ring))
+
+
+mono = """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+{s}</vector>""".format(s=silhouette(54, 54, 22, 2.6, 6))
 write('ic_launcher_mono.xml', mono)
 
-# notification + tile (24dp, white)
-small = lambda: '''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-<path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="{o}"/><path android:fillColor="#FFFFFFFF" android:pathData="{c}"/></vector>'''.format(o=ring_star(12, 12, 11, 8.6, 1.7), c=star(12, 12, 4.6, 3.4))
+# notification (24dp, white): the mark's silhouette, its inner pair dropped so it stays clear at this size
+small = lambda: """<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+<path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineJoin="miter" android:fillColor="#00000000" android:pathData="{d}"/>
+<path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M9,12a3,3 0 1,0 6,0a3,3 0 1,0 -6,0zM10.6,12a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0z"/></vector>""".format(
+    d=square(12, 12, 7.4, 0) + square(12, 12, 7.4, 45))
 write('ic_notif.xml', small())
 beads = ''.join('M%.2f,%.2fm-1.55,0a1.55,1.55 0 1,0 3.1,0a1.55,1.55 0 1,0 -3.1,0' % (12 + 8 * math.cos(math.radians(-90 + i * 45)), 11 + 8 * math.sin(math.radians(-90 + i * 45))) for i in range(8) if i != 4)
 DIAL = 'M12,3a9,9 0 1,0 9,9M12,3v2.2M18.4,5.6l-1.5,1.5M21,12h-2.2M12,7.5a4.5,4.5 0 1,0 4.5,4.5M12,12l4,-4'

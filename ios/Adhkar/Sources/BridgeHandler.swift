@@ -8,6 +8,7 @@ protocol BridgeHost: AnyObject {
     func onPageReady(ms: Double)
     func isSystemDark() -> Bool
     func setSystemBars(light: Bool)
+    func setIsland(_ on: Bool)
     func shareText(_ text: String)
     func shareImage(base64: String, text: String)
     func openExternalURL(_ urlString: String)
@@ -118,6 +119,9 @@ final class BridgeHandler {
             return nil
         case "setSystemBars":
             host?.setSystemBars(light: bool(0))
+            return nil
+        case "island":
+            host?.setIsland(bool(0))
             return nil
 
         // Sharing, links & printing

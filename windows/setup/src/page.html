@@ -98,7 +98,7 @@ button.b.pri:hover { background: linear-gradient(180deg, color-mix(in srgb, var(
     <radialGradient id="sun"><stop offset="0" stop-color="#fff4d6"/><stop offset=".35" stop-color="#f1d59e"/><stop offset="1" stop-color="#f1d59e" stop-opacity="0"/></radialGradient></defs>
     <path d="M-20 455 Q 130 300 280 455" fill="none" stroke="url(#arc)" stroke-width="1.4" stroke-dasharray="2 5"/>
     <circle cx="62" cy="389" r="22" fill="url(#sun)"/><circle cx="62" cy="389" r="5.5" fill="#fff6dd"/></svg>
-  <div class="brand"><svg class="ro" id="ro" viewBox="0 0 120 120"></svg><div class="en">Adhkār</div><div class="ar">أذكار</div><div class="tag" id="tag"></div></div>
+  <div class="brand"><img class="ro" id="ro" src="data:image/webp;base64,/*LOGO*/" alt="" draggable="false"><div class="en">Adhkār</div><div class="ar">أذكار</div><div class="tag" id="tag"></div></div>
   <div class="ver"><span id="ver"></span></div>
 </aside>
 <main>
@@ -140,12 +140,8 @@ button.b.pri:hover { background: linear-gradient(180deg, color-mix(in srgb, var(
   var mode = !S.have ? 'install' : newer(S.version, S.have) ? 'update' : 'again';
   var digits = function (s) { return ar ? String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(s); };
 
-  /* the brand panel: the app's rosette (web/js/ui.js), a quiet sky, a faint khātam lattice */
+  /* the brand panel: the app's mark (web/img/logo.webp), a quiet sky, a faint khātam lattice */
   function star(cx, cy, R, r) { var p = []; for (var i = 0; i < 16; i++) { var a = (Math.PI / 8) * i - Math.PI / 2, rr = i % 2 ? r : R; p.push((cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2)); } return 'M' + p.join('L') + 'Z'; }
-  var g1 = S.dark ? '#f6dfaa' : '#c99a45', g2 = S.dark ? '#b8873a' : '#7d561a';
-  var ro = '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + g1 + '"/><stop offset="1" stop-color="' + g2 + '"/></linearGradient><radialGradient id="rgc"><stop offset="0" stop-color="rgba(241,213,158,.32)"/><stop offset="1" stop-color="rgba(241,213,158,0)"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#rgc)"/>';
-  for (var i = 0; i < 3; i++) ro += '<path d="' + star(60, 60, 54 - i * 15, 42 - i * 12) + '" fill="none" stroke="url(#rg)" stroke-width="' + (1.6 - i * .3) + '" opacity="' + (1 - i * .22) + '"/>';
-  $('ro').innerHTML = ro + '<path d="' + star(60, 60, 13, 9) + '" fill="url(#rg)"/>';
   var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, st = '';
   for (var k = 0; k < 46; k++) st += '<circle cx="' + (rnd() * 260).toFixed(1) + '" cy="' + (rnd() * 330).toFixed(1) + '" r="' + (rnd() * .9 + .3).toFixed(2) + '" fill="' + (S.dark ? '#f6dfaa' : '#a0742c') + '" opacity="' + (.25 + rnd() * .6).toFixed(2) + '"/>';
   $('stars').innerHTML = st;

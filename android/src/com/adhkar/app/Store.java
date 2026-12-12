@@ -219,9 +219,51 @@ final class Store {
         sp.edit().putString("wEvents", "[]").putString("wPrayed", "{}").apply();
         return ev;
     }
-    /* dhikr counted from the floating reminder, per phrase, until the app takes them */
+    /* dhikr counted from the floating reminder, per phrase, the minute and the day it was counted on where the person
+       was ("id|ms|day"), so the app files each count under its own day even after a journey; kept until the app takes them */
     static synchronized void bumpNudge(Context c, String id) {
-        try { JSONObject o = new JSONObject(prefs(c).getString("nTally", "{}")); o.put(id, o.optInt(id, 0) + 1); prefs(c).edit().putString("nTally", o.toString()).apply(); } catch (Exception ignored) { }
+        try {
+            String day; try { day = todayKey(opts(config(c))); } catch (Exception e) { day = todayKey(null); }
+            String k = id + "|" + (System.currentTimeMillis() / 60000L * 60000L) + "|" + day;
+            JSONObject o = new JSONObject(prefs(c).getString("nTally", "{}"));
+            o.put(k, o.optInt(k, 0) + 1);
+            prefs(c).edit().putString("nTally", o.toString()).apply();
+        } catch (Exception ignored) { }
     }
-    static synchronized String takeNudge(Context c) { String s = prefs(c).getString("nTally", "{}"); prefs(c).edit().putString("nTally", "{}").apply(); return s; }
+    /* the tally is handed over in numbered batches. A batch stays here until the app says it has saved it (ack), so a
+       count is never lost if the app is closed between taking and saving; the app skips a batch it already holds */
+    /** The app's state was written to disk: if it holds the id of the batch kept here, that batch is safe and goes. */
+    static synchronized void ackNudge(Context c, String state) {
+        try {
+            SharedPreferences sp = prefs(c);
+            String id = new JSONObject(sp.getString("nHeld", "{}")).optString("@batch", "");
+            if (!id.isEmpty() && state != null && state.contains("\"" + id + "\"")) sp.edit().putString("nHeld", "{}").commit();
+        } catch (Exception ignored) { }
+    }
+    static synchronized String takeNudge(Context c, String ack) {
+        SharedPreferences sp = prefs(c);
+        String oldHeld = sp.getString("nHeld", "{}"), oldTally = sp.getString("nTally", "{}");
+        try {
+            JSONObject held = new JSONObject(oldHeld);
+            String hid = held.optString("@batch", "");
+            if (!hid.isEmpty() && hid.equals(ack)) { held = new JSONObject(); hid = ""; }
+            JSONObject fresh = new JSONObject(oldTally);
+            if (hid.isEmpty() && fresh.length() > 0) {
+                held = fresh; held.put("@batch", java.util.UUID.randomUUID().toString());
+                fresh = new JSONObject();
+            }
+            String nh = held.toString(), nt = fresh.toString();
+            if (!nh.equals(oldHeld) || !nt.equals(oldTally)) {
+                if (!sp.edit().putString("nHeld", nh).putString("nTally", nt).commit()) {
+                    /* not on disk: put the old pair back and hand out nothing, so the same taps can never come twice */
+                    sp.edit().putString("nHeld", oldHeld).putString("nTally", oldTally).commit();
+                    held = new JSONObject();
+                }
+            }
+            JSONObject o = new JSONObject(held.toString());
+            o.put("@last", sp.getLong("nudgeLast", 0));
+            o.put("@turn", sp.getInt("nudgeTurn", 0));
+            return o.toString();
+        } catch (Exception e) { return "{}"; }
+    }
 }

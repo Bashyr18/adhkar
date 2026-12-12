@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Tracker's mark from the app's own icon set (web/js/core.js, "tracker"), for the dhikr island's ring. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeWidth="1.8" android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M12,3.5a8.5,8.5 0,1 0,8.5 8.5M12,3.5V6M20.5,12H18M17.4,6.6l-1.7,1.7M12,12l3.4,-3.4M12,13.7a1.7,1.7 0,1 0,0 -3.4,1.7 1.7,0 0,0 0,3.4" />
+</vector>

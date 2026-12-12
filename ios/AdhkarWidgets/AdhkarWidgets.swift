@@ -56,14 +56,14 @@ struct PrayerProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerEntry>) -> Void) {
         let now = Date()
-        let entry = loadEntry(now: now)
-        let nextRefresh: Date
-        if let nat = entry.nextAt {
-            nextRefresh = min(nat.addingTimeInterval(5), now.addingTimeInterval(30 * 60))
-        } else {
-            nextRefresh = now.addingTimeInterval(30 * 60)
+        let horizon = now.addingTimeInterval(24 * 60 * 60)
+        var entry = loadEntry(now: now)
+        var entries = [entry]
+        while let boundary = entry.nextAt, boundary > entry.date, boundary < horizon {
+            entry = loadEntry(now: boundary.addingTimeInterval(0.001))
+            entries.append(entry)
         }
-        completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
+        completion(Timeline(entries: entries, policy: .after(entry.ready ? horizon : now.addingTimeInterval(30 * 60))))
     }
 
     private func prayerLabel(_ k: String, ar: Bool) -> String {
@@ -127,6 +127,11 @@ struct PrayerProvider: TimelineProvider {
                 nat = t
             }
             if t <= nowMs { prevAt = t }
+        }
+        if yd.isha > nowMs {
+            nk = "isha"
+            nat = yd.isha
+            prevAt = yd.maghrib
         }
         let frac = max(0, min(1, Double(nowMs - prevAt) / max(1, Double(nat - prevAt))))
         let todayKey = PrayerCalc.key(d)
@@ -333,14 +338,91 @@ struct PrayerWidgetView: View {
         if #available(iOS 17.0, *) {
             coreContent
                 .containerBackground(bg, for: .widget)
-                .widgetURL(URL(string: "adhkar://salah"))
+                .widgetURL(URL(string: "adhkar://route/salah"))
         } else {
             ZStack {
                 if family == .systemSmall || family == .systemMedium { bg }
                 coreContent.padding(family == .systemSmall || family == .systemMedium ? 10 : 0)
             }
-            .widgetURL(URL(string: "adhkar://salah"))
+            .widgetURL(URL(string: "adhkar://route/salah"))
         }
+    }
+}
+
+private struct PrayerPillView: View {
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var scheme
+    let entry: PrayerEntry
+
+    private var accessory: Bool { family == .accessoryRectangular }
+    private var surface: Color {
+        scheme == .dark ? Color(red: 0.075, green: 0.090, blue: 0.133)
+            : Color(red: 0.988, green: 0.981, blue: 0.957)
+    }
+    private var accent: Color {
+        scheme == .dark ? Color(red: 0.945, green: 0.835, blue: 0.620)
+            : Color(red: 0.475, green: 0.333, blue: 0.122)
+    }
+    private var name: String {
+        entry.nextKey == "sunrise" ? (entry.ar ? "ينتهي الفجر" : "Fajr ends") : entry.nextName
+    }
+
+    private var prayer: some View {
+        Label {
+            Text(name).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+        } icon: {
+            Image(systemName: "clock")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(accessory ? Color.primary : accent)
+        }
+        .widgetAccentable()
+    }
+
+    @ViewBuilder private var remaining: some View {
+        if let end = entry.nextAt, end > entry.date {
+            Text(timerInterval: entry.date...end, countsDown: true)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+                .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    private var content: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                prayer.fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                remaining
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                prayer
+                remaining
+            }
+        }
+        .padding(accessory ? 0 : 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .environment(\.layoutDirection, entry.ar ? .rightToLeft : .leftToRight)
+        .widgetURL(URL(string: "adhkar://route/" + (entry.widgetsEnabled ? "salah" : "settings/device")))
+    }
+
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            content.containerBackground(accessory ? Color.clear : surface, for: .widget)
+        } else {
+            content.background(accessory ? Color.clear : surface)
+        }
+    }
+}
+
+struct AdhkarPrayerPillWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "AdhkarPrayerPillWidget", provider: PrayerProvider()) { entry in
+            PrayerPillView(entry: entry)
+        }
+        .configurationDisplayName("1. Next Prayer")
+        .description("The next prayer and a live countdown.")
+        .supportedFamilies([.systemSmall, .accessoryRectangular])
     }
 }
 
@@ -351,7 +433,7 @@ struct AdhkarPrayerWidget: Widget {
         StaticConfiguration(kind: kind, provider: PrayerProvider()) { entry in
             PrayerWidgetView(entry: entry)
         }
-        .configurationDisplayName("Prayer Times")
+        .configurationDisplayName("2. Prayer Timetable")
         .description("Next prayer countdown and daily prayer progress.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
@@ -452,6 +534,7 @@ struct AdhkarLiveActivityWidget: Widget {
 @main
 struct AdhkarWidgetBundle: WidgetBundle {
     var body: some Widget {
+        AdhkarPrayerPillWidget()
         AdhkarPrayerWidget()
         if #available(iOS 16.2, *) {
             AdhkarLiveActivityWidget()

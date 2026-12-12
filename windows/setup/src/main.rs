@@ -27,6 +27,7 @@ use adhkar_common::{self as ac, h, installer, js, take_pwstr, Web};
 const VERSION: &str = env!("ADHKAR_VERSION");
 static PAYLOAD: &[u8] = include_bytes!(env!("ADHKAR_PAYLOAD"));
 static PAGE: &str = include_str!("page.html");
+static LOGO: &[u8] = include_bytes!("../../../web/img/logo.webp");
 /* the app's own faces: Quicksand for the words, Amiri for its Arabic name, IBM Plex Arabic for Arabic words */
 static FONTS: [(&str, &str, &str, &[u8]); 4] = [
     ("Quicksand", "400 700", "U+0000-00FF, U+2000-206F", include_bytes!("../../../web/fonts/Quicksand-400-700-latin.woff2")),
@@ -215,7 +216,7 @@ fn main() {
         "desktop": have.is_none() || installer::desktop_link().exists(), "path": path, "stage": stage,
     });
     ac::add_script(&web.view, &format!("window.SETUP={};", info));
-    let page = PAGE.replacen("/*FONTS*/", &fonts_css(), 1);
+    let page = PAGE.replacen("/*FONTS*/", &fonts_css(), 1).replacen("/*LOGO*/", &base64::engine::general_purpose::STANDARD.encode(LOGO), 1);
     unsafe { let _ = web.view.NavigateToString(&h(&page)); }
     *s.web.borrow_mut() = Some(web);
     unsafe { let _ = ShowWindow(hwnd, SW_SHOWNORMAL); let _ = UpdateWindow(hwnd); }

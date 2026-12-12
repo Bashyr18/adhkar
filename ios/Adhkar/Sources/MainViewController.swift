@@ -41,6 +41,12 @@ final class MainViewController: UIViewController,
         lightSystemBars ? .darkContent : .lightContent
     }
 
+    /* the dhikr island: while it shows, the status bar steps aside so it can grow out of the camera */
+    private var islandShown = false
+    private var lastTop = 0
+    override var prefersStatusBarHidden: Bool { islandShown }
+    override var preferredStatusBarUpdateAnimation: UIStatusBarAnimation { .fade }
+
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         UIDevice.current.userInterfaceIdiom == .pad ? .all : .portrait
     }
@@ -150,9 +156,14 @@ final class MainViewController: UIViewController,
 
     private func pushInsets() {
         guard loaded else { return }
-        let top = Int(round(view.safeAreaInsets.top))
+        /* the status bar's room is kept while the dhikr island hides it, so the page never jumps */
+        let measured = Int(round(view.safeAreaInsets.top))
+        let top = islandShown ? max(measured, lastTop) : measured
+        lastTop = top
         let bottom = keyboardHeight > 0 ? 0 : Int(round(view.safeAreaInsets.bottom))
-        evalJS("__native.onInsets&&__native.onInsets(\(top),\(bottom))")
+        let left = Int(ceil(view.safeAreaInsets.left))
+        let right = Int(ceil(view.safeAreaInsets.right))
+        evalJS("__native.onInsets&&__native.onInsets(\(top),\(bottom),\(left),\(right))")
     }
 
     @objc private func keyboardWillChange(_ note: Notification) {
@@ -336,6 +347,14 @@ final class MainViewController: UIViewController,
 
     func isSystemDark() -> Bool {
         traitCollection.userInterfaceStyle == .dark
+    }
+
+    func setIsland(_ on: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.islandShown != on else { return }
+            self.islandShown = on
+            UIView.animate(withDuration: 0.25) { self.setNeedsStatusBarAppearanceUpdate() }
+        }
     }
 
     func setSystemBars(light: Bool) {

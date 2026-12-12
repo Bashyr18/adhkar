@@ -328,27 +328,21 @@
     var all = ic(n).match(/d="[^"]+"/g) || [];
     return all.length ? all[all.length - 1].slice(3, -1) : '';
   }
+  /* the Adhkār mark: two interlaced squares in gold around a ring (web/img/logo.webp, made by tools/make_logo.py),
+     standing in a soft gold light */
   A.rosette = function (size) {
-    var g = '';
-    for (var i = 0; i < 3; i++)
-      g +=
-        '<path d="' +
-        A.starPath(60, 60, 54 - i * 15, 42 - i * 12) +
-        '" fill="none" stroke="url(#rg)" stroke-width="' +
-        (1.6 - i * 0.3) +
-        '" opacity="' +
-        (1 - i * 0.22) +
-        '"/>';
     return (
-      '<svg viewBox="0 0 120 120" width="' +
+      '<span class="mark-art" style="width:' +
+      size +
+      'px;height:' +
+      size +
+      'px" aria-hidden="true"><img src="' +
+      A.asset('img/logo.webp') +
+      '" alt="" width="' +
       size +
       '" height="' +
       size +
-      '" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfaa"/><stop offset="1" stop-color="#b8873a"/></linearGradient><radialGradient id="rgc"><stop offset="0" stop-color="rgba(241,213,158,.35)"/><stop offset="1" stop-color="rgba(241,213,158,0)"/></radialGradient></defs><circle cx="60" cy="60" r="58" fill="url(#rgc)"/>' +
-      g +
-      '<path d="' +
-      A.starPath(60, 60, 13, 9) +
-      '" fill="url(#rg)"/></svg>'
+      '" decoding="async" draggable="false"></span>'
     );
   };
 
@@ -844,7 +838,7 @@
     }
     var marks = day
       ? [
-          ['Dhuhr', t.dhuhr],
+          [A.dow(n.key) === 5 ? 'Jumuʿah' : 'Dhuhr', t.dhuhr],
           ['ʿAṣr', t.asr]
         ].map(function (m) {
           return [m[0], (m[1] - t.sunrise) / (t.maghrib - t.sunrise)];
@@ -853,6 +847,49 @@
           ['Middle', 1 / 2],
           ['Last third', 2 / 3]
         ];
+    /* on Friday the two hours of response are light falling from the sky: a soft curtain of gold from the arc down to
+       the horizon, and the arc above it set with beads, as on a tasbīḥ. One is the khuṭbah and the prayer from when
+       the imam sits on the minbar (about forty minutes), the other the last hour before sunset. Faint before its
+       time, lit while it is here, and quiet once it has passed. */
+    var J = day && A.jumuah ? A.jumuah(now) : null;
+    if (J && J.on && J.phase === 'day') {
+      var span = t.maghrib - t.sunrise,
+        at = function (ms) {
+          return A.clamp((ms - t.sunrise) / span, 0, 1);
+        };
+      s +=
+        '<defs><linearGradient id="hra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".34"/>' +
+        '<stop offset=".6" stop-color="#ffd98e" stop-opacity=".1"/><stop offset="1" stop-color="#ffd98e" stop-opacity="0"/></linearGradient>' +
+        '<filter id="hrf" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="2.2 0.6"/></filter></defs>';
+      [
+        [J.minbar.from, J.minbar.from + 40 * 60000],
+        [J.last.from, J.last.to]
+      ].forEach(function (w) {
+        var u0 = at(w[0]),
+          u1 = at(w[1]),
+          lit = now >= w[0] && now < w[1],
+          gone = now >= w[1],
+          edge = [];
+        if (u1 - u0 < 0.004) return;
+        for (var i = 0; i <= 12; i++) {
+          var q = arcPt(u0 + ((u1 - u0) * i) / 12, false);
+          edge.push(q[0].toFixed(1) + ' ' + q[1].toFixed(1));
+        }
+        var top = 'M' + edge.join('L');
+        s +=
+          '<g class="hr-ans' +
+          (lit ? ' now' : gone ? ' past' : '') +
+          '"><path d="' +
+          top +
+          'L' +
+          arcPt(u1, false)[0].toFixed(1) +
+          ' 64L' +
+          arcPt(u0, false)[0].toFixed(1) +
+          ' 64Z" fill="url(#hra)" filter="url(#hrf)"/><path d="' +
+          top +
+          '" fill="none" stroke="#ffe7b3" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 4.2"/></g>';
+      });
+    }
     marks.forEach(function (m) {
       var p = arcPt(m[1], night),
         passed = m[1] <= f;
@@ -1174,8 +1211,10 @@
       if (document.documentElement) document.documentElement.scrollTop = pos;
       if (document.body) document.body.scrollTop = pos;
     }
-    resetScroll(back);
-    if (!same)
+    /* the same view keeps its place at once; a new page goes to the top in the next frame, still before it paints,
+       so the browser lays the new page out once, after it has mounted, rather than twice */
+    if (same) resetScroll(back);
+    else
       requestAnimationFrame(function () {
         if (lastKey === key) resetScroll(0);
       });
@@ -1475,10 +1514,23 @@
     }
     if (A.answerActivitySync) A.answerActivitySync(true);
   };
-  window.__native.onInsets = function (top, bottom) {
+  window.__native.onInsets = function (top, bottom, left, right) {
     var r = document.documentElement.style;
     r.setProperty('--sat', top + 'px');
     r.setProperty('--sab', bottom + 'px');
+    if (left != null) r.setProperty('--sal', left + 'px');
+    if (right != null) r.setProperty('--sar', right + 'px');
+  };
+  /* the centre of the camera cutout at the top of the screen, for the on-screen dhikr to grow out of; -1 when none */
+  window.__native.onCutout = function (x, y) {
+    var r = document.documentElement.style;
+    if (x >= 0 && y >= 0) {
+      r.setProperty('--cut-x', x + 'px');
+      r.setProperty('--cut-y', y + 'px');
+    } else {
+      r.removeProperty('--cut-x');
+      r.removeProperty('--cut-y');
+    }
   };
   var TAB_HOME = {
     ramadan: '#/',

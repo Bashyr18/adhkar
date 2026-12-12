@@ -268,11 +268,24 @@ final class Scheduler {
         long every = Math.max(10, n.optInt("every", 20)) * MIN;
         android.content.SharedPreferences sp = Store.prefs(c);
         long at = sp.getLong("nudgeAt", 0);
-        if (at == 0 || (at > now + every && at > now + 18 * 3600 * 1000L)) { at = now + every; sp.edit().putLong("nudgeAt", at).apply(); }
+        /* a shorter interval takes effect at once, and the in-app island and this one keep one clock: whichever
+           showed last, the next waits a whole interval after it */
+        if (at == 0 || at > now + every) at = now + every;
+        long last = Math.max(n.optLong("last", 0), sp.getLong("nudgeLast", 0));
+        if (last > 0 && last <= now && at < last + every) at = last + every;
+        sp.edit().putLong("nudgeAt", at).apply();
         PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o);
-        boolean awake = now >= d.fajr + 20 * MIN && now < d.isha + 60 * MIN;
+        /* the evening runs to an hour after ʿIshāʾ, which in a northern summer can fall after midnight */
+        PrayerCalc.Day y = PrayerCalc.dayAt(now, -1, o);
+        boolean late = now < d.fajr && y.isha > 0 && now < y.isha + 60 * MIN;
+        boolean awake = late || (now >= d.fajr + 20 * MIN && now < d.isha + 60 * MIN);
         if (now >= at - 5000) {
-            if (awake && !MainActivity.visible && !sp.getBoolean("dndOurs", false)) Overlay.show(c, Overlay.next(c, n));
+            /* the turn and the clock move on only once the island is really on screen (Overlay.add) */
+            if (awake && !MainActivity.visible && !sp.getBoolean("dndOurs", false)) {
+                /* a locked or dark phone keeps the reminder due: it shows as soon as the phone is unlocked */
+                if (Overlay.onScreen(c)) Overlay.show(c, Overlay.next(c, n));
+                else waitForUnlock(c);
+            }
             at = now + every; sp.edit().putLong("nudgeAt", at).apply();
         }
         /* at night the next one waits for the morning, so the phone is not woken every few minutes */
@@ -281,6 +294,31 @@ final class Scheduler {
             if (wake > at) { at = wake; sp.edit().putLong("nudgeAt", at).apply(); }
         }
         return at;
+    }
+
+    private static android.content.BroadcastReceiver unlock;
+    /** While the process lives, listen once for the phone being unlocked and bring the skipped reminder then. */
+    static synchronized void waitForUnlock(Context c) {
+        if (unlock != null) return;
+        final Context app = c.getApplicationContext();
+        unlock = new android.content.BroadcastReceiver() {
+            @Override public void onReceive(Context x, Intent i) {
+                if (!Overlay.onScreen(app)) return;
+                synchronized (Scheduler.class) {
+                    try { app.unregisterReceiver(this); } catch (Exception ignored) { }
+                    unlock = null;
+                }
+                Store.prefs(app).edit().putLong("nudgeAt", System.currentTimeMillis()).apply();
+                run(app);
+            }
+        };
+        android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_USER_PRESENT);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        try {
+            /* exported: the unlock is announced by System UI, another app; only the system may send these actions */
+            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(unlock, f, Context.RECEIVER_EXPORTED);
+            else app.registerReceiver(unlock, f);
+        } catch (Exception e) { unlock = null; }
     }
 
     /** Fire anything due now, then re-arm. */
@@ -336,9 +374,11 @@ final class Scheduler {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         sp.edit().remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
                 .putLong("nextReminderAt", next == Long.MAX_VALUE || nm == null || !nm.areNotificationsEnabled() ? 0 : next).apply();
+        long previousIsha = PrayerCalc.dayAt(now, -1, o).isha;
+        if (previousIsha > now) next = Math.min(next, previousIsha);
         for (int off = 0; off <= 1; off++) {
             PrayerCalc.Day d = PrayerCalc.dayAt(now, off, o);
-            for (String k : PrayerCalc.ORDER) { long t = d.get(k); if (t > now + 5000 && t < next) next = t; }
+            for (String k : PrayerCalc.ORDER) { long t = d.get(k); if (t > now && t < next) next = t; }
             long[] extra = {d.lastThird, d.fridayStart, d.sunset, d.fajr + 20 * MIN, d.dhuhr + 20 * MIN, d.asr + 20 * MIN, d.maghrib + 20 * MIN, d.isha + 20 * MIN};
             for (long t : extra) if (t > now + 5000 && t < next) next = t;
         }
