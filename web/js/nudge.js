@@ -120,7 +120,7 @@
       '</span>' +
       (sub ? '<span class="dn-tr" data-short="' + esc(p.tr) + '">' + esc(sub) + '</span>' : '') +
       '<span class="dn-action" aria-live="polite">' +
-      esc(A.T('Tap to count')) +
+      esc(A.T(island && S.prefs.nudge.auto !== false ? 'Counting at your pace · tap to pause' : 'Tap to count')) +
       '</span></button><button type="button" class="dn-go" aria-label="' +
       esc(island ? (A.ar() ? 'عُدّ ٣٣ على مهلك' : 'Count 33 at your pace') : A.T('Open the Tracker')) +
       '">' +
@@ -299,6 +299,12 @@
     });
     mine.addEventListener('pointerleave', release);
     hideT = setTimeout(hide, 14000);
+    /* by default the island counts on its own from the moment it settles: a round of 33 at your pace, which a tap
+       pauses and another carries on (Settings › On-screen dhikr › Count on its own) */
+    if (island && S.prefs.nudge.auto !== false)
+      setTimeout(function () {
+        if (el === mine && !pacing && !n && !swiped) toggle();
+      }, 900);
     shown();
   }
   /* the island in the app and the one over other apps keep one clock and one turn through the phrases: the phone hears

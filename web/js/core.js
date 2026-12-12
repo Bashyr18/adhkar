@@ -241,8 +241,11 @@
           style: 'misbaha',
           light: 'accent',
           motion: 'full',
-          size: 'auto'
+          size: 'auto',
+          /* it counts a round of 33 at your pace as soon as it appears; a tap pauses it */
+          auto: true
         },
+        nudgeV: 0,
         widgets: true,
         /* the desktop pill: where it sits, how big, what it shows */
         pill: { place: 'top', size: 'compact', hover: true, friday: true, adhkar: true, fast: true }
@@ -388,6 +391,12 @@
     }
     s.prefs.hijriAdj = A.clamp(Math.round(s.prefs.hijriAdj), -2, 2);
     s.prefs.nudge.every = A.clamp(Math.round(s.prefs.nudge.every) || 20, 5, 180);
+    /* 14.6.1: the island reaches you over other apps (Android asks once for the permission) and counts on its own */
+    if (s.prefs.nudgeV !== 1) {
+      s.prefs.nudge.over = true;
+      s.prefs.nudge.auto = true;
+      s.prefs.nudgeV = 1;
+    }
     if (!ISO_RE.test(s.profile.since)) s.profile.since = todayISO();
     if (!HM_RE.test(s.notif.sleep.at)) s.notif.sleep.at = '22:30';
     if (
@@ -507,7 +516,6 @@
   function storedDefaults() {
     var s = defaults();
     s.notif.enabled = false;
-    s.prefs.nudge.over = false;
     s.upd.auto = false;
     return s;
   }
@@ -2439,6 +2447,7 @@
             every: S.prefs.nudge.every,
             quietUntil: A.nudgeQuiet ? A.nudgeQuiet() : 0,
             over: S.prefs.nudge.over,
+            auto: S.prefs.nudge.auto !== false,
             theme: S.prefs.theme,
             motion: S.prefs.motion && !S.prefs.calm,
             haptics: S.prefs.haptics,

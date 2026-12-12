@@ -429,9 +429,10 @@ for (let i = 0; i < 6; i++) {
   const p = restored.w.A.S;
   ok(!p.notif.enabled && !p.upd.auto && !p.prefs.widgets && !p.prefs.nudge.on, 'explicit opt-outs survive reload');
   const older = A.readBackup(JSON.stringify({ app: 'adhkar', state: { v: 10, profile: { onboarded: true } } }));
+  ok(!older.notif.enabled && !older.upd.auto, 'omitted legacy choices preserve earlier defaults');
   ok(
-    !older.notif.enabled && !older.upd.auto && !older.prefs.nudge.over,
-    'omitted legacy choices preserve earlier defaults'
+    older.prefs.nudge.over && older.prefs.nudge.auto && older.prefs.nudgeV === 1,
+    'older states move once to the island over other apps, counting on its own (Android still asks its permission)'
   );
   w.close();
   restored.w.close();
@@ -503,6 +504,33 @@ for (let i = 0; i < 6; i++) {
     ok(!paced.classList.contains('paused'), 'another tap carries the round on');
   } else ok(false, 'the smoke page shows the island');
   A.hideNudge();
+  /* the island counts on its own once it has settled, unless that is switched off */
+  const settleShow = () => {
+    const grab = [],
+      st = w.setTimeout;
+    w.setTimeout = function (fn, ms) {
+      if (ms === 900) {
+        grab.push(fn);
+        return 0;
+      }
+      return st.apply(this, arguments);
+    };
+    A.nudgeNow();
+    w.setTimeout = st;
+    grab.forEach((fn) => fn());
+    return [...w.document.querySelectorAll('.dnudge')].at(-1);
+  };
+  const auto = settleShow();
+  ok(
+    auto.classList.contains('pacing') && !auto.classList.contains('paused'),
+    'the island counts 33 at your pace by itself as it settles'
+  );
+  A.hideNudge();
+  A.S.prefs.nudge.auto = false;
+  const manual = settleShow();
+  ok(!manual.classList.contains('pacing'), 'with “Count on its own” off it waits for a tap');
+  A.hideNudge();
+  A.S.prefs.nudge.auto = true;
   Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 0, configurable: true });
   for (const route of ['#/kahf', '#/counting', '#/purity/wudu']) {
     visit(env, route);
@@ -2268,6 +2296,45 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       'Qibla sun mode shows from north instead of sun at top after sunset'
     );
     qEnv.w.close();
+  }
+
+  /* 9b. Android: until the island may show over other apps, Today asks once, and one tap opens the permission */
+  {
+    const oEnv = boot('2026-11-28T09:00:00Z', settled);
+    const oA = oEnv.w.A,
+      calls = [],
+      call0 = oA.N.call;
+    let allowed = false;
+    oA.N.has = true;
+    oA.N.call = function (name) {
+      calls.push(name);
+      if (name === 'overlayOk') return allowed;
+      return call0.apply(this, arguments);
+    };
+    oA.S.prefs.nudge.on = true;
+    visit(oEnv, '#/');
+    const card = oEnv.w.document.querySelector('.over-card');
+    ok(!!card && !!card.querySelector('[data-a="over-allow"]'), 'Today asks to let the dhikr show over other apps');
+    card.querySelector('[data-a="over-allow"]').click();
+    ok(
+      calls.includes('openOverlay') && oA.S.prefs.nudge.over && oA.overAsked,
+      'Allow switches it on and opens Android’s permission'
+    );
+    allowed = true;
+    oEnv.w.__native.onResume();
+    ok(!oEnv.w.document.querySelector('.over-card') && !oA.overAsked, 'back with the permission, the card is gone');
+    allowed = false;
+    oA.S.hints.overCard = 0;
+    visit(oEnv, '#/');
+    oEnv.w.document.querySelector('[data-a="over-later"]').click();
+    visit(oEnv, '#/');
+    ok(!oEnv.w.document.querySelector('.over-card'), '“Not now” is remembered');
+    oA.acts.reminders();
+    ok(
+      !!oEnv.w.document.querySelector('.rem-over [data-a="over-allow"]'),
+      'the bell still offers it while the island cannot reach other apps'
+    );
+    oEnv.w.close();
   }
 
   /* 10. Reader finger-counting timers stay with the item that scheduled them */

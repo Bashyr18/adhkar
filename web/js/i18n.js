@@ -1074,6 +1074,18 @@
     'Also over other apps': 'وفوق التطبيقات الأخرى',
     'From Fajr until an hour after ʿIshāʾ': 'من الفجر إلى ساعة بعد العشاء',
     'Allow “Display over other apps” to start': 'اسمح بالظهور فوق التطبيقات للبدء',
+    Paused: 'متوقف',
+    'Counting at your pace · tap to pause': 'يُعدّ على مهلك · اضغط للإيقاف',
+    'Count on its own': 'يعدّ وحده',
+    'It counts 33 at your pace; a click pauses it, or counts one at a time':
+      'يعدّ ٣٣ على مهلك، ونقرة توقفه أو تعدّ واحدة واحدة',
+    'At the top of the screen, counting 33 at your pace': 'أعلى الشاشة، يعدّ ٣٣ على مهلك',
+    'A round of 33 at your pace as it appears; a tap pauses it': 'جولة من ٣٣ على مهلك حين يظهر، ونقرة توقفه',
+    'Let the dhikr reach you over other apps': 'ليصلك الذكر فوق التطبيقات الأخرى',
+    'Allow it once: from Fajr until an hour after ʿIshāʾ, it appears wherever you are':
+      'اسمح به مرة واحدة: من الفجر إلى ساعة بعد العشاء يظهر أينما كنت',
+    'Over other apps': 'فوق التطبيقات الأخرى',
+    'Only inside Adhkār until you allow it': 'داخل التطبيق فقط حتى تسمح به',
     'Tap the circle to count · swipe for the next': 'اضغط الدائرة للعدّ · اسحب للتالي',
     'Tap a prayer once you have prayed it': 'اضغط الصلاة بعد أدائها',
     'The volume keys count too': 'أزرار الصوت تعدّ أيضًا',

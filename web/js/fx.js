@@ -379,7 +379,8 @@
           slow = 0;
         }
       }
-      if (now < end) frame = requestAnimationFrame(tick);
+      /* the island's band keeps drifting for as long as it is on screen, not only after a touch or a count */
+      if (now < end || band) frame = requestAnimationFrame(tick);
     }
     function wake(ms) {
       if (quiet() || document.hidden || !w || !h) return;

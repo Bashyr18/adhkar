@@ -1579,6 +1579,7 @@
       light: n.light || 'accent',
       motion: n.motion || 'full',
       size: n.size || 'auto',
+      auto: n.auto !== false,
       hours: hours,
       today: (S.tasbih.days && S.tasbih.days[todayKey]) || 0,
       day: todayKey,

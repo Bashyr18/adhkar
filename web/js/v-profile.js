@@ -552,6 +552,15 @@
           (A.ar() ? '' : '<small>' + esc(sample.tr) + '</small>') +
           '</div>'
         : '') +
+      (A.overBlocked()
+        ? '<div class="rem-over"><span class="grow"><b>' +
+          A.T('Over other apps') +
+          '</b><small>' +
+          A.T('Only inside Adhkār until you allow it') +
+          '</small></span><button type="button" class="btn sec sm" data-a="over-allow">' +
+          A.T('Allow') +
+          '</button></div>'
+        : '') +
       '<div class="rem-tools"><button type="button" class="btn pri sm" data-a="rem-preview">' +
       ic('play', 's') +
       A.T('Show one now') +
@@ -639,12 +648,12 @@
         window.ADHKAR_DESKTOP
           ? row(
               'A short dhikr now and then',
-              'Click it to count one, or its ring to be paced through 33',
+              'It counts 33 at your pace; a click pauses it, or counts one at a time',
               A.sw(S.prefs.nudge.on, 'nudge-on')
             )
           : row(
-              'A gentle reminder while the app is open',
-              'A short dhikr appears at the top; tap to count it',
+              'A short dhikr now and then',
+              'At the top of the screen, counting 33 at your pace',
               A.sw(S.prefs.nudge.on, 'nudge-on')
             )
       ].concat(
@@ -668,6 +677,11 @@
                     })
                     .join('') +
                   '</div>'
+              ),
+              row(
+                'Count on its own',
+                'A round of 33 at your pace as it appears; a tap pauses it',
+                A.sw(S.prefs.nudge.auto !== false, 'nudge-auto')
               )
             ].concat(
               window.ADHKAR_DESKTOP
@@ -2131,7 +2145,10 @@
     S.prefs.nudge.over = !S.prefs.nudge.over;
     A.save(true);
     A.N.haptic('tick');
-    if (S.prefs.nudge.over && A.N.call('overlayOk') === false) A.N.call('openOverlay');
+    if (S.prefs.nudge.over && A.N.call('overlayOk') === false) {
+      A.overAsked = true;
+      A.N.call('openOverlay');
+    }
     A.rerender();
   };
   A.acts['nudge-look'] = function (el) {
@@ -2151,7 +2168,42 @@
     A.N.haptic('tick');
     A.rerender();
   };
+  A.acts['nudge-auto'] = function () {
+    S.prefs.nudge.auto = S.prefs.nudge.auto === false;
+    A.save(true);
+    A.N.haptic('tick');
+    if (window.Desk && Desk.nudge) Desk.nudge();
+    A.rerender();
+  };
+  /* the dhikr over other apps: on, and Android's permission asked for, in one tap (Today's card, the bell, Settings) */
+  A.acts['over-allow'] = function () {
+    S.prefs.nudge.over = true;
+    S.hints.overCard = 1;
+    A.save(true);
+    A.N.haptic('tick');
+    if (A.N.call('overlayOk') === false) {
+      A.overAsked = true;
+      A.N.call('openOverlay');
+    }
+    A.rerender();
+  };
+  A.acts['over-later'] = function () {
+    S.hints.overCard = 1;
+    A.save();
+    A.rerender();
+  };
+  /* Android only: the island is on, yet it cannot reach other apps (switched off, or the permission not given) */
+  A.overBlocked = function () {
+    return !!(
+      A.N.has &&
+      !window.ADHKAR_DESKTOP &&
+      !window.ADHKAR_IOS &&
+      S.prefs.nudge.on &&
+      (!S.prefs.nudge.over || A.N.call('overlayOk') === false)
+    );
+  };
   A.acts['nudge-access'] = function () {
+    A.overAsked = true;
     A.N.call('openOverlay');
   };
   A.acts['nudge-reset'] = function () {

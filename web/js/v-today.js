@@ -173,6 +173,23 @@
     );
   }
 
+  /* Android: the island only reaches you inside the app until it may show over other apps; asked once, here */
+  function overCard() {
+    if (!A.overBlocked || !A.overBlocked() || S.hints.overCard) return '';
+    return (
+      '<div class="card col over-card"><div class="row"><span class="badge s">' +
+      ic('bell', 's') +
+      '</span><div class="grow"><div style="font-weight:700">' +
+      A.T('Let the dhikr reach you over other apps') +
+      '</div><div class="faint small">' +
+      A.T('Allow it once: from Fajr until an hour after ʿIshāʾ, it appears wherever you are') +
+      '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="over-later">' +
+      A.T('Not now') +
+      '</button><button type="button" class="btn pri sm" data-a="over-allow">' +
+      A.T('Allow') +
+      '</button></div></div>'
+    );
+  }
   function cycleNudge() {
     if (S.profile.gender !== 'f' || S.excused.on) return '';
     var c = A.cycle();
@@ -721,6 +738,7 @@
         '</a>';
     if (!rm.on && A.ramadanCard) h += A.ramadanCard();
     h += dash(k, n, st);
+    h += overCard();
     h += A.answeredCard ? A.answeredCard() : '';
     h += quick();
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);

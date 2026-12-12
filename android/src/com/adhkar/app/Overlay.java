@@ -369,6 +369,13 @@ final class Overlay {
             if (pacing[0] != 0) { toggle.run(); return; }
             countOne.run();
         });
+        /* by default it counts on its own once it has opened: a round of 33 at your pace, which a tap pauses */
+        if (phrase.optBoolean("auto", true))
+            h.postDelayed(() -> {
+                if (shown != pill || pill.closing || pacing[0] != 0 || count[0] != 0) return;
+                toggle.run();
+                line.announceForAccessibility(L.t("Counting 33 at your pace · tap to pause", "يُعدّ ٣٣ على مهلك · انقر للإيقاف"));
+            }, motion ? 900 : 400);
     }
 
     private static float lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -409,31 +416,30 @@ final class Overlay {
         private final android.graphics.Path tile = new android.graphics.Path();
         private final android.graphics.Matrix step = new android.graphics.Matrix();
         private float tileW;
-        /* the background drifts slowly while it is on screen: about 30 frames a second, for a minute and a half at
-           most, never with motion off or the system's animations off */
+        /* the band drifts the whole time it is on screen (a round at a slow pace runs past two minutes): about 30
+           frames a second, five minutes at most, never with motion off or the system's animations off */
         boolean drift = ValueAnimator.areAnimatorsEnabled();
         private long born;
-        private static final long DRIFT_MS = 90_000;
+        private static final long DRIFT_MS = 300_000;
+        /* the band of light behind the words, as on the app's own island (fx.js ribbon): 790 grains on a slow double
+           wave, brighter where the count stands and where a soft sweep passes; drawn in four strengths */
+        private static final int GRAINS = 790;
+        private final float[][] grain = new float[4][GRAINS * 2];
+        private final int[] grains = new int[4];
+        private final android.graphics.Paint grainPaint = new android.graphics.Paint();
         boolean closing;
         int beads;
         private final float[] thread = new float[SET * 2];
-        private final float[] dust = new float[SET * 8 * 2];
         private final android.graphics.Paint light = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
             super.onSizeChanged(w, h, oldW, oldH);
             boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            // Draw once per size, with no idle timer or allocation on each count.
-            java.util.Random random = new java.util.Random(1847);
+            // The thread is set once per size; the band is worked out each frame into arrays made once.
             for (int i = 0; i < SET; i++) {
                 double t = (i + 0.5) / SET;
                 thread[i * 2] = (float) (w * (rtl ? 1 - t : t));
                 thread[i * 2 + 1] = (float) (h * (0.72 + 0.13 * Math.sin(2 * Math.PI * t)
                         + 0.06 * Math.sin(4 * Math.PI * t)));
-                for (int j = 0; j < 8; j++) {
-                    int ix = 2 * (8 * i + j);
-                    dust[ix] = thread[i * 2] + (random.nextFloat() - 0.5f) * w / SET;
-                    dust[ix + 1] = thread[i * 2 + 1] + (float) random.nextGaussian() * h * 0.085f;
-                }
             }
         }
         Island(Context c, Dress d) {
@@ -442,6 +448,7 @@ final class Overlay {
             setWillNotDraw(false);
             light.setStrokeCap(android.graphics.Paint.Cap.ROUND);
             light.setStrokeWidth(1.5f * c.getResources().getDisplayMetrics().density);
+            grainPaint.setStrokeWidth(Math.max(1f, 0.9f * c.getResources().getDisplayMetrics().density));
             float u = c.getResources().getDisplayMetrics().density;
             if (d.motif == 1) {
                 /* a crescent and a small star, as on the app's Ramaḍān page */
@@ -477,12 +484,8 @@ final class Overlay {
             super.onDraw(cv);
             long age = android.os.SystemClock.uptimeMillis() - born;
             boolean moving = drift && !closing && age < DRIFT_MS && isAttachedToWindow();
-            float t = moving ? age / 1000f : 0f, u = getResources().getDisplayMetrics().density;
-            cv.save();
-            cv.translate((float) Math.sin(t * 0.55) * 2.2f * u, (float) Math.cos(t * 0.41) * 1.1f * u);
-            light.setColor(alpha(dress.acc, 0.10f));
-            cv.drawPoints(dust, light);
-            cv.restore();
+            float t = moving ? age / 1000f : 0f;
+            band(cv, t);
             light.setColor(alpha(dress.acc, 0.23f));
             cv.drawPoints(thread, light);
             if (beads > 0) {
@@ -511,6 +514,32 @@ final class Overlay {
                 step.setTranslate(x, top);
                 tile.transform(step, one);
                 cv.drawPath(one, motifPaint);
+            }
+        }
+        private void band(android.graphics.Canvas cv, float t) {
+            float w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) return;
+            boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            double phase = 1 + t * 0.8, at = beads / (double) SET;
+            java.util.Arrays.fill(grains, 0);
+            for (int i = 0; i < GRAINS; i++) {
+                double tt = (i * 0.61803399) % 1, angle = tt * 2 * Math.PI;
+                int trail = i % 3;
+                double y = 0.77 + 0.1 * Math.sin(angle * 1.6 + trail * 0.67 + phase) + 0.05 * Math.sin(angle * 3 + trail)
+                        + 0.11 * Math.sin(i * 323.1);
+                double near = Math.max(0, 1 - Math.abs(tt - at) * 12), sweep = Math.max(0, Math.cos(angle - phase * 1.45));
+                double r = (0.35 + 0.65 * tt) * (1 + near * 1.6 + sweep * sweep * 0.85);
+                int b = r < 0.7 ? 0 : r < 1.3 ? 1 : r < 2.2 ? 2 : 3;
+                float[] g = grain[b];
+                int n = grains[b]++;
+                g[2 * n] = (float) ((rtl ? 1 - tt : tt) * w);
+                g[2 * n + 1] = (float) (y * h);
+            }
+            float base = dress.light ? 0.085f : 0.18f, strength[] = {0.5f, 1f, 1.75f, 2.8f};
+            for (int b = 0; b < 4; b++) {
+                if (grains[b] == 0) continue;
+                grainPaint.setColor(alpha(dress.acc, Math.min(1f, base * strength[b])));
+                cv.drawPoints(grain[b], 0, 2 * grains[b], grainPaint);
             }
         }
         /* turned on its side while showing: it lets go rather than sit where the camera no longer is */
@@ -699,7 +728,7 @@ final class Overlay {
         JSONObject p = l.optJSONObject(Math.floorMod(i, l.length()));
         if (p == null) return null;
         /* the turn it was chosen at travels with it, and is kept only once it has shown */
-        try { p = new JSONObject(p.toString()).put("turn", i); } catch (Exception e) { return null; }
+        try { p = new JSONObject(p.toString()).put("turn", i).put("auto", nudge.optBoolean("auto", true)); } catch (Exception e) { return null; }
         return p;
     }
 

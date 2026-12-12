@@ -51,7 +51,7 @@ struct St {
     /* scaled pictures, kept while the size stays the same */
     cache: Option<(bool, u32, u32, Img)>, atlas_cache: Option<(u32, Img)>,
     /* the beadwork: where its phase stands, when it last moved, and until when a new face keeps it moving */
-    band: Option<Band>, phase: f64, last: f64, lively_until: f64, frames: bool,
+    band: Option<Band>, phase: f64, last: f64, lively_until: f64, frames: u32,
 }
 thread_local! { static ST: RefCell<Option<St>> = const { RefCell::new(None) }; }
 fn with<T>(f: impl FnOnce(&mut St) -> T) -> Option<T> { ST.with(|s| s.borrow_mut().as_mut().map(f)) }
@@ -157,20 +157,21 @@ fn beads(img: &mut Img, b: &Band, phase: f64, k: f64, m: f64, ar: bool) {
         }
     }
 }
-/* it drifts only while someone is looking: open, under the pointer, or for a few seconds after it changes; never
-   with motion off in the app or the animations off in Windows */
-fn lively(s: &St) -> bool {
-    !s.hidden && s.band.as_ref().is_some_and(|b| b.motion) && (s.open || s.tracking || now_ms() < s.lively_until) && crate::nudge::animations_on()
+/* the band drifts the whole time the pill is on screen: 25 frames a second while it is open, under the pointer or
+   just changed, 12 at rest; never with motion off in the app or the animations off in Windows */
+fn lively(s: &St) -> u32 {
+    if s.hidden || !s.band.as_ref().is_some_and(|b| b.motion) || !crate::nudge::animations_on() { return 0; }
+    if s.open || s.tracking || now_ms() < s.lively_until { 40 } else { 80 }
 }
 fn frames(s: &mut St) {
-    let on = lively(s);
-    if on && !s.frames {
-        s.last = now_ms();
-        unsafe { SetTimer(Some(s.hwnd), FRAME, 40, None); }
-    } else if !on && s.frames {
+    let every = lively(s);
+    if every != 0 && every != s.frames {
+        if s.frames == 0 { s.last = now_ms(); }
+        unsafe { SetTimer(Some(s.hwnd), FRAME, every, None); }
+    } else if every == 0 && s.frames != 0 {
         unsafe { let _ = KillTimer(Some(s.hwnd), FRAME); }
     }
-    s.frames = on;
+    s.frames = every;
 }
 
 fn now_ms() -> f64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0) }
@@ -467,7 +468,7 @@ impl Pill {
                 target: 0.0, asked: false, rows: vec![], routes: vec![], place: "top".into(), hover_open: true,
                 open, pinned: open, hover: -1, want: false, dragging: false, moved: false, grab: POINT::default(), down: POINT::default(), tracking: false,
                 top, hidden: false, cache: None, atlas_cache: None,
-                band: None, phase: 1.0, last: 0.0, lively_until: 0.0, frames: false,
+                band: None, phase: 1.0, last: 0.0, lively_until: 0.0, frames: 0,
             }));
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             SetTimer(Some(hwnd), TICK, 1000, None);
