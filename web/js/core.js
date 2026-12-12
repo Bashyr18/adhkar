@@ -198,6 +198,8 @@
   function defaults() {
     return {
       v: 10,
+      /* when this state was last written; the native mirror is preferred at start when it is newer */
+      savedAt: 0,
       profile: { name: '', hue: 'gold', since: todayISO(), onboarded: false, gender: '' },
       loc: null,
       calc: {
@@ -276,7 +278,10 @@
         laps: 0,
         custom: [],
         log: [],
-        pd: {}
+        pd: {},
+        /* the batches of counts already taken from the floating island, saved with them so none is counted twice; the
+           phone lets a batch go once the app's own copy on disk holds its id */
+        nudgeSeen: []
       },
       fasts: {},
       fastPlan: {},
@@ -444,6 +449,12 @@
     Object.keys(s.tasbih.days).forEach(function (k) {
       if (!num(s.tasbih.days[k]) || s.tasbih.days[k] < 0) delete s.tasbih.days[k];
     });
+    s.tasbih.nudgeSeen = s.tasbih.nudgeSeen
+      .filter(function (x) {
+        return typeof x === 'string' && x.length < 80;
+      })
+      .slice(-20);
+    if (!num(s.savedAt) || s.savedAt < 0) s.savedAt = 0;
     Object.keys(s.tasbih.per).forEach(function (k) {
       if (!num(s.tasbih.per[k]) || s.tasbih.per[k] < 0) delete s.tasbih.per[k];
     });
@@ -509,7 +520,18 @@
     }
     if (raw) {
       try {
-        return compactCounts(sane(merge(storedDefaults(), JSON.parse(raw))));
+        var local = JSON.parse(raw);
+        /* the native mirror is written to disk at once; if the WebView lost its last write in a crash, the mirror is
+           newer and is the one to trust */
+        try {
+          var mir = window.AndroidBridge && window.AndroidBridge.loadState && window.AndroidBridge.loadState(),
+            at = mir && /"savedAt":(\d+)/.exec(mir);
+          if (at && +at[1] > (+local.savedAt || 0)) {
+            var mm = JSON.parse(mir);
+            if (mm && mm.v === 10) local = mm;
+          }
+        } catch (e) {}
+        return compactCounts(sane(merge(storedDefaults(), local)));
       } catch (e) {
         try {
           localStorage.setItem(KEY + '.corrupt.' + Date.now(), raw);
@@ -591,6 +613,7 @@
   var S = A.S;
   var storageWarned = false;
   var saveNow = function (flush) {
+    S.savedAt = Math.max(Date.now(), (S.savedAt || 0) + 1);
     var json = JSON.stringify(S);
     try {
       localStorage.setItem(KEY, json);
@@ -778,6 +801,11 @@
       cur.excused.endedAt = Math.max(cur.excused.endedAt || 0, inc.excused.endedAt);
     }
     maxMap(cur.tasbih.days, inc.tasbih.days);
+    /* batches from the floating island either side already holds, so the phone's copy is not counted again */
+    (inc.tasbih.nudgeSeen || []).forEach(function (b) {
+      if (typeof b === 'string' && cur.tasbih.nudgeSeen.indexOf(b) < 0) cur.tasbih.nudgeSeen.push(b);
+    });
+    cur.tasbih.nudgeSeen = cur.tasbih.nudgeSeen.slice(-20);
     maxMap(cur.tasbih.per, inc.tasbih.per);
     Object.keys(inc.tasbih.pd || {}).forEach(function (d) {
       cur.tasbih.pd[d] = cur.tasbih.pd[d] || {};
@@ -2410,24 +2438,15 @@
             on: S.profile.onboarded && S.prefs.nudge.on,
             every: S.prefs.nudge.every,
             over: S.prefs.nudge.over,
-            phrases: (D.tasbih || [])
-              .filter(function (t) {
-                return (
-                  [
-                    'subhanallah',
-                    'alhamdulillah',
-                    'allahuakbar',
-                    'lailaha',
-                    'astaghfirullah',
-                    'subhanbihamdih',
-                    'salawat',
-                    'hawqala'
-                  ].indexOf(t.id) >= 0
-                );
-              })
-              .map(function (t) {
-                return { id: t.id, ar: t.ar, tr: t.tr };
-              })
+            theme: S.prefs.theme,
+            motion: S.prefs.motion && !S.prefs.calm,
+            haptics: S.prefs.haptics,
+            dress: A.islandDress ? A.islandDress() : null,
+            last: A.nudgeClock ? A.nudgeClock().last : 0,
+            turn: A.nudgeClock ? A.nudgeClock().turn : 0,
+            phrases: (A.nudgePhrases ? A.nudgePhrases() : []).map(function (t) {
+              return { id: t.id, ar: t.ar, tr: t.tr, en: t.en || '' };
+            })
           },
           journal: {
             nudge: S.journal.nudge,

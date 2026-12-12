@@ -108,8 +108,9 @@
   function kbd(k) {
     return '<kbd>' + esc(k) + '</kbd>';
   }
-  var MARK =
-    '<svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><defs><linearGradient id="dkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfaa"/><stop offset="1" stop-color="#b8873a"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#0b0d16"/><path d="M32 8l6.1 8.2 9.9-2.1-2.1 9.9L54 32l-8.1 6.1 2.1 9.9-9.9-2.1L32 56l-6.1-8.1-9.9 2.1 2.1-9.9L10 32l8.1-6.1-2.1-9.9 9.9 2.1z" fill="none" stroke="url(#dkg)" stroke-width="2.2"/><path d="M32 21l3 4 4.9-1-1 4.9 4 3.1-4 3 1 4.9-4.9-1-3 4-3-4-4.9 1 1-4.9-4-3 4-3.1-1-4.9 4.9 1z" fill="url(#dkg)"/></svg>';
+  function mark() {
+    return '<img src="' + A.asset('icon.svg') + '" width="34" height="34" alt="" aria-hidden="true" draggable="false">';
+  }
 
   /* ================= the rail ================= */
   var NAV = [
@@ -142,7 +143,7 @@
       '<div class="rl-sky" style="--sky:' +
       sky(Date.now()) +
       '"><div class="rl-top"><a class="rl-brand" href="#/" aria-label="Adhkār">' +
-      MARK +
+      mark() +
       '<span class="rl-word"><b>Adhkār</b>' +
       (A.ar && A.ar() ? '' : '<small lang="ar" dir="rtl">أذكار</small>') +
       '</span></a><button class="rl-fold" data-desk="fold" title="' +
@@ -2426,7 +2427,7 @@
           '" href="#/salah" style="inset-inline-start:' +
           x(t[p]).toFixed(2) +
           '%"><i></i><b>' +
-          esc(pname(p)) +
+          esc(pname(p, t[p])) +
           '</b><small>' +
           esc(A.fmtTxt(t[p])) +
           '</small></a>'
@@ -2434,6 +2435,37 @@
       })
       .join('');
     var inDay = now >= a && now < b;
+    /* on Friday the two hours of response fall into the sky as columns of light, from the minbar through the prayer
+       (about forty minutes) and the last hour before sunset, each named beneath with the day's other windows */
+    var hours = '',
+      chips = '',
+      J = A.jumuah ? A.jumuah(Math.max(now, a)) : null;
+    if (J && J.on && J.key === k)
+      [
+        [J.minbar.from, J.minbar.from + 40 * 60000, 'At the minbar', 'عند المنبر'],
+        [J.last.from, J.last.to, 'The last hour', 'آخر ساعة']
+      ].forEach(function (w) {
+        if (!isFinite(w[0]) || !isFinite(w[1]) || w[1] <= a || w[0] >= b) return;
+        hours +=
+          '<span class="db-hr' +
+          (now >= w[0] && now < w[1] ? ' now' : '') +
+          '" style="inset-inline-start:' +
+          x(w[0]).toFixed(2) +
+          '%;width:' +
+          (x(w[1]) - x(w[0])).toFixed(2) +
+          '%" title="' +
+          esc(
+            L('Hour of response', 'ساعة الإجابة') +
+              ' · ' +
+              L(w[2], w[3]) +
+              ' · ' +
+              A.fmtTxt(w[0]) +
+              ' → ' +
+              A.fmtTxt(w[1])
+          ) +
+          '"><i></i></span>';
+        chips += win('h', w[0], w[1], w[2], w[3], '#/jumuah', false);
+      });
     return (
       '<section class="dk-day" aria-label="' +
       esc(L('The day', 'اليوم')) +
@@ -2443,6 +2475,7 @@
       ',' +
       stops +
       ')">' +
+      hours +
       marks +
       (inDay
         ? '<span class="db-now" style="inset-inline-start:' +
@@ -2456,6 +2489,7 @@
       win('d', t.duhaStart, t.duhaEnd, 'Ḍuḥā', 'الضحى', '#/duha', !!S.duha[k]) +
       win('e', es, t.isha + 90 * 60000, 'Evening adhkār', 'أذكار المساء', '#/c/evening', done.evening) +
       win('n', t.lastThird, b, 'The last third', 'الثلث الأخير', '#/night', false) +
+      chips +
       '</div></section>'
     );
   }

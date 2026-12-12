@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="prayer_pill_surface">#FCFAF4</color>
+    <color name="prayer_pill_ink">#201C16</color>
+    <color name="prayer_pill_edge">#D9CAA7</color>
+    <color name="prayer_pill_accent">#79551F</color>
+    <color name="prayer_pill_muted">#6D675B</color>
+    <color name="prayer_pill_icon_surface">#F0E9D7</color>
+</resources>

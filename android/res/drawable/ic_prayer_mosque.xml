@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeWidth="1.6" android:strokeColor="@color/prayer_pill_accent"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M3,21h18 M5.5,21v-9 M18.5,21v-9 M5.5,12h13 M7.5,12c0,-3.4 2,-5.1 4.5,-6.6 2.5,1.5 4.5,3.2 4.5,6.6 M12,5.4V2.6 M10.9,3.4h2.2 M10,21v-3a2,2 0,0 1,4 0v3 M2.5,21V9l1,-1.6 1,1.6v12 M19.5,21V9l1,-1.6 1,1.6v12" />
+</vector>

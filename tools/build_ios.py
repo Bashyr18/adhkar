@@ -35,43 +35,10 @@ def read_version():
 
 
 def generate_ios_icon():
-    """Draws the 1024x1024 opaque RGB iOS AppIcon from the exact geometry of web/icon.svg / make_win_icon.py."""
-    from PIL import Image, ImageChops, ImageDraw
-
-    S = 1024
-    k = S / 64.0
-    pts = lambda path: [(a * k, b * k) for a, b in path]
-
-    OUTER = [
-        (32, 8), (38.1, 16.2), (48, 14.1), (45.9, 24), (54, 32), (45.9, 38.1), (48, 48), (38.1, 45.9),
-        (32, 56), (25.9, 47.9), (16, 50), (18.1, 40.1), (10, 32), (18.1, 25.9), (16, 16), (25.9, 18.1)
-    ]
-    INNER = [
-        (32, 21), (35, 25), (39.9, 24), (38.9, 28.9), (42.9, 32), (38.9, 35), (39.9, 39.9), (35, 38.9),
-        (32, 42.9), (29, 38.9), (24.1, 39.9), (25.1, 35), (21.1, 32), (25.1, 28.9), (24.1, 24), (29, 25)
-    ]
-
-    # iOS applies its own squircle mask and rejects alpha channels in App Store icons: solid midnight background
-    img = Image.new('RGB', (S, S), (0x0B, 0x0D, 0x16))
-    grad = Image.new('RGB', (S, S))
-    a, b = (0xF6, 0xDF, 0xAA), (0xB8, 0x87, 0x3A)
-    px = grad.load()
-    for y in range(S):
-        for x in range(S):
-            t = (x + y) / (2.0 * S)
-            px[x, y] = (
-                int(a[0] + (b[0] - a[0]) * t),
-                int(a[1] + (b[1] - a[1]) * t),
-                int(a[2] + (b[2] - a[2]) * t),
-            )
-    mask = Image.new('L', (S, S), 0)
-    md = ImageDraw.Draw(mask)
-    md.line(pts(OUTER + OUTER[:1]), fill=255, width=int(2.2 * k), joint='curve')
-    md.polygon(pts(INNER), fill=255)
-    img = Image.composite(grad, img, mask)
-
-    os.makedirs(os.path.dirname(ICON_OUT), exist_ok=True)
-    img.save(ICON_OUT, format='PNG', optimize=True)
+    """The iOS AppIcon (1024 px, opaque, as the App Store asks) is drawn with every other picture of the mark by
+    tools/make_logo.py from the master artwork; here it is only checked to be in place."""
+    if not os.path.isfile(ICON_OUT):
+        sys.exit('The iOS icon is missing: run python -I tools/make_logo.py')
     print('ios icon:', os.path.relpath(ICON_OUT, ROOT).replace('\\', '/'))
 
 

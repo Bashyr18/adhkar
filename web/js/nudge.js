@@ -1,6 +1,8 @@
 /* A gentle on-screen dhikr: every few minutes while the app is open, a short remembrance appears near the top of the screen (on a computer, in
    a lower corner clear of the next-prayer pill).
-   Tap to count it once (it joins your Tracker totals); the arrow opens the Tracker; it leaves on its own otherwise. */
+   On a phone or tablet it grows out of the camera like an island while the status bar steps aside, and a flick upwards
+   sends it back. Tap the words to count it once (it joins your Tracker totals); the ring opens the Tracker; × or time
+   lets it go. */
 (function () {
   'use strict';
   var A = window.A,
@@ -17,17 +19,32 @@
     'salawat',
     'hawqala'
   ];
+  /* a set of tasbīḥ, as after the prayer */
+  var SET = 33;
   var el = null,
     hideT = 0,
     firstDue = 0,
     lastShown = 0,
     turn = 0;
+  /* when the island last showed and its turn through the phrases outlive the page, so reopening the app neither
+     brings one straight back nor repeats the last phrase; kept apart from the saved state, which they would churn */
+  var CLOCK = 'adhkar.nudgeClock';
+  try {
+    var kept = JSON.parse(localStorage.getItem(CLOCK) || 'null');
+    if (kept && kept.last > 0 && kept.last <= Date.now()) lastShown = kept.last;
+    if (kept && kept.turn > 0) turn = kept.turn | 0;
+  } catch (e) {}
+  function keepClock() {
+    try {
+      localStorage.setItem(CLOCK, JSON.stringify({ last: lastShown, turn: turn }));
+    } catch (e) {}
+  }
 
   A.trkAddPhrase =
     A.trkAddPhrase ||
-    function (id, n) {
+    function (id, n, key) {
       var tr = S.tasbih,
-        k = A.today();
+        k = key || A.today();
       tr.total = (tr.total || 0) + n;
       tr.days[k] = (tr.days[k] || 0) + n;
       tr.per = tr.per || {};
@@ -60,6 +77,7 @@
   function hide() {
     clearTimeout(hideT);
     if (el) {
+      if (el.classList.contains('dn-island')) A.N.call('island', false);
       el.classList.remove('in');
       el.inert = true;
       var e = el;
@@ -73,61 +91,134 @@
     if (blocked()) return;
     /* on Windows the program draws it, in its chosen light, over the app as over your work */
     if (window.Desk && Desk.nativeNudge && Desk.nativeNudge()) {
-      lastShown = Date.now();
+      shown();
       Desk.nudgePreview(true);
       return;
     }
-    var p = phrase();
+    var p = phrase(),
+      previous = document.activeElement;
     if (!p) return;
     hide();
+    /* on a phone or tablet it is an island: it grows out of the camera, with the status bar stepping aside for it */
+    var island = !window.ADHKAR_DESKTOP && (A.N.has || navigator.maxTouchPoints > 0);
     el = document.createElement('div');
-    el.className = 'dnudge';
+    el.className = 'dnudge' + (island ? ' dn-island' : '');
     /* on a computer the nudge sits in the bottom corner; when the next-prayer pill lives there, it takes the top */
     if (window.ADHKAR_DESKTOP && S.prefs.pill && S.prefs.pill.place === 'corner') el.classList.add('dn-alt');
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', A.T('On-screen dhikr'));
+    var en = p.en ? String(p.en).replace(/\.$/, '') : '',
+      sub = A.ar() ? '' : island && en && (p.tr + en).length <= 34 ? p.tr + ' · ' + en : p.tr;
     el.innerHTML =
-      '<button type="button" class="dn-main" aria-label="Count ' +
-      esc(p.tr) +
-      ' once"><span class="dn-ar ar" lang="ar">' +
+      '<button type="button" class="dn-main" aria-label="' +
+      esc(A.ar() ? 'عُدّ ' + p.ar + ' مرة واحدة' : 'Count ' + p.tr + ' once') +
+      '"><span class="dn-ar ar" lang="ar" dir="rtl">' +
       esc(p.ar) +
-      '</span><span class="dn-tr">' +
-      esc(p.tr) +
-      '</span><span class="dn-action" aria-live="polite">' +
+      '</span>' +
+      (sub ? '<span class="dn-tr" data-short="' + esc(p.tr) + '">' + esc(sub) + '</span>' : '') +
+      '<span class="dn-action" aria-live="polite">' +
       esc(A.T('Tap to count')) +
-      '</span></button>' +
-      '<button type="button" class="dn-go" aria-label="Open the Tracker">' +
-      ic('right', 's') +
-      '</button><button type="button" class="dn-x" aria-label="Dismiss">' +
+      '</span></button><button type="button" class="dn-go" aria-label="' +
+      esc(A.T('Open the Tracker')) +
+      '">' +
+      (island
+        ? '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dn-rt" cx="20" cy="20" r="17"/><circle class="dn-rf" cx="20" cy="20" r="17" pathLength="100"/></svg>' +
+          ic('tracker', 's') +
+          '<b class="dn-n" aria-hidden="true"></b>'
+        : ic('right', 's')) +
+      '</button><button type="button" class="dn-x" aria-label="' +
+      esc(A.T('Dismiss')) +
+      '">' +
       ic('close', 'xs') +
       '</button>';
     document.body.appendChild(el);
     if (A.localize) A.localize(el);
-    requestAnimationFrame(function () {
-      if (el) el.classList.add('in');
-    });
     var mine = el,
-      counted = false;
-    el.querySelector('.dn-main').addEventListener('click', function () {
-      if (counted) return;
-      counted = true;
-      A.trkAddPhrase(p.id, 1);
-      A.N.haptic('tick');
-      if (A.fx && A.fx.click) A.fx.click();
-      mine.classList.add('done');
-      mine.querySelector('.dn-action').textContent = A.T ? A.T('Counted') : 'Counted';
-      clearTimeout(hideT);
-      hideT = setTimeout(hide, 900);
+      n = 0;
+    if (island) {
+      place();
+      A.N.call('island', true);
+    }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (el === mine) mine.classList.add('in');
+      });
     });
-    el.querySelector('.dn-go').addEventListener('click', function () {
+    function dismiss() {
+      if (el !== mine) return;
+      var restore = mine.contains(document.activeElement);
+      hide();
+      if (restore && previous && previous.isConnected) previous.focus({ preventScroll: true });
+    }
+    var main = mine.querySelector('.dn-main');
+    /* every tap counts one more, up to a set of 33: the ring fills as you go and shows how many, the island stays
+       while you keep counting, and at the end of the set it glows once and folds away */
+    var go = mine.querySelector('.dn-go'),
+      num = mine.querySelector('.dn-n'),
+      action = mine.querySelector('.dn-action');
+    main.addEventListener('click', function () {
+      if (n >= SET || el !== mine || swiped) return;
+      n++;
+      var full = n >= SET;
+      A.trkAddPhrase(p.id, 1);
+      A.N.haptic(full ? 'success' : 'tick');
+      if (A.fx && A.fx.click) A.fx.click();
+      mine.classList.add('counting');
+      mine.classList.toggle('done', full);
+      mine.style.setProperty('--k', String(n / SET));
+      if (num) {
+        num.textContent = A.fmtN(n);
+        num.classList.remove('bump');
+        void num.offsetWidth;
+        num.classList.add('bump');
+      }
+      action.textContent = full ? A.T('Counted') + ' · ' + A.fmtN(n) : A.fmtN(n) + ' / ' + A.fmtN(SET);
+      go.setAttribute('aria-label', A.T('Open the Tracker') + ' · ' + A.fmtN(n));
+      if (full) main.setAttribute('aria-disabled', 'true');
+      clearTimeout(hideT);
+      hideT = setTimeout(dismiss, full ? 1400 : 8000);
+    });
+    go.addEventListener('click', function () {
       hide();
       A.go('#/tracker');
     });
-    el.querySelector('.dn-x').addEventListener('click', hide);
+    mine.querySelector('.dn-x').addEventListener('click', dismiss);
+    mine.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        dismiss();
+      }
+    });
+    /* a flick upwards sends it back into the camera */
+    var y0 = null,
+      swiped = false;
+    mine.addEventListener('pointerdown', function (e) {
+      y0 = e.clientY;
+      swiped = false;
+    });
+    mine.addEventListener('pointermove', function (e) {
+      if (y0 == null || !island) return;
+      var dy = Math.min(0, e.clientY - y0);
+      mine.style.setProperty('--dy', dy + 'px');
+      if (dy < -28) {
+        swiped = true;
+        y0 = null;
+        dismiss();
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach(function (t) {
+      mine.addEventListener(t, function () {
+        y0 = null;
+        mine.style.removeProperty('--dy');
+        setTimeout(function () {
+          swiped = false;
+        }, 0);
+      });
+    });
     function release() {
-      if (el !== mine || counted) return;
+      if (el !== mine || n >= SET) return;
       clearTimeout(hideT);
-      if (!mine.matches(':hover, :focus-within')) hideT = setTimeout(hide, 14000);
+      if (!mine.matches(':hover, :focus-within')) hideT = setTimeout(hide, n ? 8000 : 14000);
     }
     mine.addEventListener('focusin', function () {
       clearTimeout(hideT);
@@ -135,13 +226,65 @@
     mine.addEventListener('focusout', function () {
       requestAnimationFrame(release);
     });
-    mine.addEventListener('pointerenter', function () {
-      clearTimeout(hideT);
+    mine.addEventListener('pointerenter', function (event) {
+      if (event.pointerType !== 'touch') clearTimeout(hideT);
     });
     mine.addEventListener('pointerleave', release);
     hideT = setTimeout(hide, 14000);
-    lastShown = Date.now();
+    shown();
   }
+  /* the island in the app and the one over other apps keep one clock and one turn through the phrases: the phone hears
+     when this one showed, so leaving the app just after it never brings another at once */
+  function shown() {
+    lastShown = Date.now();
+    keepClock();
+    if (A.N.has && A.N.sync) A.N.sync();
+  }
+  A.nudgeClock = function () {
+    return { last: lastShown, turn: turn };
+  };
+  /* the island is centred on the camera (or the top of the screen without one), kept clear of the screen's edges and
+     corners, and its first light is a bead at the camera itself */
+  function place() {
+    if (!el || !el.classList.contains('dn-island')) return;
+    el.style.width = '';
+    var cs = getComputedStyle(document.documentElement),
+      px = function (n, d) {
+        var v = parseFloat(cs.getPropertyValue(n));
+        return isFinite(v) ? v : d;
+      },
+      vw = document.documentElement.clientWidth,
+      sat = px('--sat', 0),
+      sal = px('--sal', 0),
+      sar = px('--sar', 0),
+      cx = px('--cut-x', vw / 2),
+      cy = px('--cut-y', sat / 2),
+      w = el.offsetWidth,
+      h = el.offsetHeight,
+      left = Math.max(sal + 8, Math.min(vw - sar - 8 - w, cx - w / 2)),
+      top = Math.max(sat ? 4 : 8, Math.round(cy - h / 2));
+    /* its width is kept as it opened, so "Counted" in place of the words never makes it jump */
+    el.style.width = w + 'px';
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = top + 'px';
+    el.style.setProperty('--bx', Math.round(Math.max(18, Math.min(w - 18, cx - left))) + 'px');
+    var tr = el.querySelector('.dn-tr');
+    /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first */
+    if (tr && tr.scrollWidth > tr.clientWidth + 0.5) tr.textContent = tr.dataset.short;
+    fit(el.querySelector('.dn-ar'), 14);
+    fit(tr, 9.5);
+  }
+  /* one line, whole: a line wider than its room is set smaller, half a pixel at a time, down to a readable floor */
+  function fit(e, floor) {
+    if (!e) return;
+    e.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(e).fontSize);
+    while (e.scrollWidth > e.clientWidth + 0.5 && size > floor) {
+      size -= 0.5;
+      e.style.fontSize = size + 'px';
+    }
+  }
+  window.addEventListener('resize', place);
   function tick() {
     var n = S.prefs.nudge;
     if (!n.on || blocked()) {
@@ -160,28 +303,185 @@
   window.addEventListener('hashchange', function () {
     if (blocked()) hide();
   });
+  /* The island over other apps wears the app's dress too. Android cannot read our CSS, so the colours are read here,
+     in each light and for each season, and handed over with the times each season holds: Ramaḍān from the sunset that
+     begins it, and Jumuʿah from Thursday's Maghrib to Friday's. The styles are read with transitions held, so nothing
+     on screen moves while they are. */
+  var dressMemo = null;
+  function rgb(c, cx) {
+    cx.clearRect(0, 0, 1, 1);
+    cx.fillStyle = '#000';
+    cx.fillStyle = c;
+    cx.fillRect(0, 0, 1, 1);
+    var d = cx.getImageData(0, 0, 1, 1).data;
+    return '#' + ((1 << 24) | (d[0] << 16) | (d[1] << 8) | d[2]).toString(16).slice(1);
+  }
+  function palettes() {
+    var r = document.documentElement,
+      sig = [S.prefs.accent || 'gold', S.prefs.calm ? 1 : 0].join();
+    if (dressMemo && dressMemo.sig === sig) return dressMemo.pal;
+    var names = ['data-theme', 'data-friday', 'data-season', 'data-page', 'data-accent', 'data-calm'],
+      keep = {},
+      hold = null,
+      probe = null,
+      out = {};
+    names.forEach(function (n) {
+      keep[n] = r.getAttribute(n);
+    });
+    try {
+      var cv = document.createElement('canvas'),
+        cx;
+      cv.width = cv.height = 1;
+      cx = cv.getContext('2d', { willReadFrequently: true });
+      if (!cx) throw new Error('no canvas');
+      hold = document.createElement('style');
+      hold.textContent = '*,*::before,*::after{transition:none!important}';
+      document.head.appendChild(hold);
+      probe = document.createElement('i');
+      probe.style.cssText = 'position:fixed;width:0;height:0;visibility:hidden';
+      document.body.appendChild(probe);
+      r.setAttribute('data-accent', S.prefs.accent || 'gold');
+      if (S.prefs.calm) r.setAttribute('data-calm', '1');
+      else r.removeAttribute('data-calm');
+      ['plain', 'friday', 'ramadan'].forEach(function (dress) {
+        out[dress] = {};
+        ['dark', 'light'].forEach(function (light) {
+          r.setAttribute('data-theme', light);
+          r.setAttribute('data-page', 'today');
+          if (dress === 'friday') r.setAttribute('data-friday', '');
+          else r.removeAttribute('data-friday');
+          if (dress === 'ramadan') r.setAttribute('data-season', 'ramadan');
+          else r.removeAttribute('data-season');
+          out[dress][light] = ['--s1', '--s2', '--s1b', '--page', '--t1', '--t2'].map(function (v) {
+            probe.style.color = 'var(' + v + ')';
+            return rgb(getComputedStyle(probe).color, cx);
+          });
+        });
+      });
+    } catch (e) {
+      out = null;
+    } finally {
+      names.forEach(function (n) {
+        if (keep[n] == null) r.removeAttribute(n);
+        else r.setAttribute(n, keep[n]);
+      });
+      try {
+        void getComputedStyle(r).color;
+      } catch (e) {}
+      if (probe && probe.parentNode) probe.parentNode.removeChild(probe);
+      if (hold && hold.parentNode) hold.parentNode.removeChild(hold);
+    }
+    if (!out) return null;
+    dressMemo = { sig: sig, pal: out };
+    return out;
+  }
+  var seasonMemo = null,
+    dressLater = 0;
+  A.islandDress = function () {
+    if (!A.N.has || !S.prefs.nudge.over) return null;
+    /* never in the way of the app opening: the first time, the colours are read a few seconds later and sent then;
+       the island over other apps only shows once the app has left the screen, long after */
+    if (!dressMemo) {
+      if (!dressLater)
+        dressLater = setTimeout(function () {
+          dressLater = 0;
+          if (palettes() && A.N.sync) A.N.sync();
+        }, 4000);
+      return null;
+    }
+    var pal = palettes();
+    if (!pal) return null;
+    var key = A.today(),
+      sig = [key, S.prefs.hijriAdj | 0, A.calcSig ? A.calcSig() : ''].join();
+    if (seasonMemo && seasonMemo.sig === sig)
+      return { theme: S.prefs.theme, pal: pal, ram: seasonMemo.ram, fri: seasonMemo.fri };
+    var eve = function (k) {
+        var t = A.pday(k);
+        return t ? t.sunset : 0;
+      },
+      ram = null,
+      fri = null;
+    if (A.isRamadan) {
+      for (var i = -31; i <= 31 && !ram; i++) {
+        var k = A.shift(key, i);
+        if (A.isRamadan(k) && !A.isRamadan(A.shift(k, -1))) {
+          var j = 0;
+          while (j < 31 && A.isRamadan(A.shift(k, j + 1))) j++;
+          var to = eve(A.shift(k, j));
+          if (to && to > Date.now()) ram = [eve(A.shift(k, -1)), to];
+        }
+      }
+    }
+    var J = A.jumuah ? A.jumuah() : null,
+      fk = J && (J.on ? J.key : J.next);
+    fri = [];
+    for (var wk = 0; fk && wk < 8; wk++) {
+      var fd = A.shift(fk, wk * 7);
+      if (eve(fd)) fri.push([eve(A.shift(fd, -1)), eve(fd)]);
+    }
+    seasonMemo = { sig: sig, ram: ram, fri: fri };
+    return { theme: S.prefs.theme, pal: pal, ram: ram, fri: fri };
+  };
   A.hideNudge = hide;
   A.nudgeNow = show;
-  /* dhikr counted from the floating reminder while the app was closed */
+  /* dhikr counted from the floating reminder while the app was closed. Each count comes with the minute it was made
+     and the day it was then where the person was ("id|ms|day"), so a set counted before midnight joins that day even
+     when the app opens the next, or after a journey; a tally kept by an older version has the phrase alone and joins
+     today. "@last" and "@turn" bring the phone's clock and turn back. The phone hands counts over in batches
+     ("@batch") and keeps each until the app's own copy on disk holds its id; the app never counts a batch twice. */
   A.takeNudges = function () {
-    var r = A.N.call('takeNudgeTally'),
+    var tr = S.tasbih,
+      r = A.N.call('takeNudgeTally'),
       o;
     try {
       o = JSON.parse(r || '{}');
     } catch (e) {
       o = {};
     }
+    /* a batch already saved (the phone has not heard yet) is not counted twice; its clock and turn still come back */
+    var batch = o['@batch'] ? String(o['@batch']).slice(0, 79) : '',
+      again = !!batch && tr.nudgeSeen.indexOf(batch) >= 0;
+    if (batch && !again) {
+      tr.nudgeSeen.push(batch);
+      if (tr.nudgeSeen.length > 20) tr.nudgeSeen.splice(0, tr.nudgeSeen.length - 20);
+    }
     var n = 0;
-    Object.keys(o).forEach(function (id) {
-      if (o[id] > 0) {
-        A.trkAddPhrase(id, o[id]);
-        n += o[id];
+    Object.keys(o).forEach(function (k) {
+      var v = +o[k];
+      if (k === '@last') {
+        if (v > lastShown && v <= Date.now()) lastShown = v;
+        return;
       }
+      if (k === '@turn') {
+        if (v > turn) turn = v | 0;
+        return;
+      }
+      if (again || k.charAt(0) === '@' || !(v > 0)) return;
+      var parts = k.split('|'),
+        id = parts[0],
+        at = +parts[1] || 0,
+        real = at > 0 && at <= Date.now() + 60000,
+        day = real && /^\d{4}-\d{2}-\d{2}$/.test(parts[2] || '') ? parts[2] : null,
+        key = day || (real ? A.keyAt(at) : null);
+      if (ORDER.indexOf(id) < 0) return;
+      A.trkAddPhrase(id, v, key);
+      n += v;
     });
+    keepClock();
+    /* written at once with its receipt (again, if the phone still holds a batch it has: its copy on disk lags) */
+    if (batch) A.save(true);
     if (n) {
       A.toast('+' + A.fmtN(n) + ' from the reminder', 'check');
       A.rerender();
     }
+  };
+  /* the phrases in the island's own order, for the phone to take its turn through the same list */
+  A.nudgePhrases = function () {
+    var list = window.DATA.tasbih || [];
+    return ORDER.map(function (id) {
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }).filter(Boolean);
   };
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && A.N.has) A.takeNudges();

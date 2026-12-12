@@ -24,7 +24,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     let hwnd = a.hwnd;
     match name {
         /* ---------- the same as the phone ---------- */
-        "setCanBack" | "haptic" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
+        "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }
         "loadState" => Some(store::load_state().map(Value::String).unwrap_or(Value::Null)),

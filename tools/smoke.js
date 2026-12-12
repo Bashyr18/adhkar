@@ -408,14 +408,48 @@ for (let i = 0; i < 6; i++) {
     A = w.A;
   visit(env, '#/');
   A.nudgeNow();
+  const isl = w.document.querySelector('.dnudge');
+  ok(
+    !!isl.querySelector('.dn-go') && !!isl.querySelector('.dn-x'),
+    'the on-screen dhikr shows the Tracker and dismiss at once, with no extra tap'
+  );
   const button = w.document.querySelector('.dn-main');
   const before = A.S.tasbih.total;
   if (button) {
     button.click();
     button.click();
   }
-  ok(!!button && A.S.tasbih.total === before + 1, 'the on-screen dhikr counts only once');
+  ok(!!button && A.S.tasbih.total === before + 2, 'each tap on the on-screen dhikr counts one more');
+  ok(
+    isl.classList.contains('counting') && isl.querySelector('.dn-action').textContent.indexOf('2') === 0,
+    'the on-screen dhikr shows how many it has counted'
+  );
+  for (let i = 0; i < 40; i++) button.click();
+  ok(A.S.tasbih.total === before + 33, 'the on-screen dhikr stops at a set of 33');
+  ok(
+    button.getAttribute('aria-disabled') === 'true' && isl.classList.contains('done'),
+    'a finished set announces it cannot be counted again'
+  );
+  ok(typeof A.islandDress === 'function', 'the island over other apps can be given the app’s dress');
   A.hideNudge();
+  w.__native.onInsets(24, 12, 47, 8);
+  const inset = w.document.documentElement.style;
+  ok(
+    inset.getPropertyValue('--sal') === '47px' && inset.getPropertyValue('--sar') === '8px',
+    'the mobile nudge receives both cutout insets'
+  );
+  w.__native.onCutout(300, 20);
+  ok(
+    inset.getPropertyValue('--cut-x') === '300px' && inset.getPropertyValue('--cut-y') === '20px',
+    'the island learns where the camera is'
+  );
+  w.__native.onCutout(-1, -1);
+  ok(!inset.getPropertyValue('--cut-x'), 'without a camera cutout the island centres itself');
+  A.nudgeNow();
+  const nudge = [...w.document.querySelectorAll('.dnudge')].at(-1);
+  nudge.querySelector('.dn-x').click();
+  nudge.querySelector('.dn-main').click();
+  ok(nudge.inert && A.S.tasbih.total === before + 33, 'a dismissed nudge stops accepting count input');
   for (const route of ['#/kahf', '#/counting', '#/purity/wudu']) {
     visit(env, route);
     const count = w.document.querySelectorAll('.dnudge').length;
@@ -1623,6 +1657,46 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
 }
 
 {
+  /* the floating island's counts come over in batches; each is counted once, also after a backup merge, and the
+     native mirror wins at start when the WebView lost its last write */
+  let held = '{}';
+  const day = '2026-11-24';
+  const { w } = boot('2026-11-24T13:00:00Z', settled, (win) => {
+    win.AndroidBridge = {
+      takeNudgeTally() {
+        return held;
+      }
+    };
+  });
+  const a = w.A,
+    id = a.nudgePhrases()[0].id,
+    total = () => a.S.tasbih.days[day] || 0,
+    before = total();
+  held = JSON.stringify({ ['@batch']: 'b1', [id + '|' + Date.parse('2026-11-24T12:00:00Z') + '|' + day]: 7 });
+  a.takeNudges();
+  ok(total() === before + 7, 'a batch from the island is counted');
+  a.takeNudges();
+  ok(total() === before + 7, 'the same batch offered again is not counted twice');
+  const copy = JSON.stringify({ app: 'adhkar', state: JSON.parse(JSON.stringify(a.S)) });
+  a.S.tasbih.nudgeSeen = [];
+  a.mergeSync(copy);
+  a.takeNudges();
+  ok(total() === before + 7 && a.S.tasbih.nudgeSeen.indexOf('b1') >= 0, 'a merged backup brings its batch receipts');
+  w.close();
+  const saved = JSON.parse(JSON.stringify(a.S));
+  const newer = Object.assign({}, saved, { savedAt: saved.savedAt + 5000, fasts: { [day]: 'sunnah' } });
+  const env = boot('2026-11-24T13:00:00Z', saved, (win) => {
+    win.AndroidBridge = {
+      loadState() {
+        return JSON.stringify(newer);
+      }
+    };
+  });
+  ok(env.w.A.S.fasts[day] === 'sunnah', 'a newer native mirror is preferred over an older WebView copy');
+  env.w.close();
+}
+
+{
   /* iOS shim & UI: boots the app with ios/shim.js under adhkar-app://app and verifies bridge calls and iOS-specific settings */
   const iosShimSrc = fs.readFileSync(path.join(ROOT, 'ios/shim.js'), 'utf8');
   const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/<script src="[^"]+"><\/script>\n/g, '');
@@ -2396,7 +2470,13 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       lastScroll = [x, y];
     };
     v14.w.document.documentElement.scrollTop = 420;
+    /* a new page goes to the top in the next frame, before it paints: run that frame here */
+    const raf = v14.w.requestAnimationFrame,
+      frame = [];
+    v14.w.requestAnimationFrame = (f) => frame.push(f);
     visit(v14, '#/tracker');
+    v14.w.requestAnimationFrame = raf;
+    frame.forEach((f) => f(0));
     ok(
       v14.w.document.documentElement.scrollTop === 0 && lastScroll && lastScroll[0] === 0 && lastScroll[1] === 0,
       'route switch resets page scroll cleanly to top'

@@ -2955,6 +2955,255 @@ textarea.input {
   }
 }
 
+/* On a phone or tablet the dhikr is an island in the app's own dress: its light or dark, its accent, the page's tint, and
+   Jumuʿah's or Ramaḍān's season. It opens from a bead at the camera, holds the Arabic with its words beneath, a ring
+   that counts and opens the Tracker, and a ×, and folds back into the camera when it goes. nudge.js places it (left,
+   top, --bx) and sets --k, how far through the set of 33 the counting has come. */
+.dnudge.dn-island {
+  --isl-bg: var(--s1);
+  --isl-bg2: var(--s2);
+  --isl-t1: var(--t1);
+  --isl-t2: var(--t2);
+  --isl-gold: var(--page, var(--gold2));
+  --isl-r: 26px;
+  isolation: isolate;
+  z-index: 60;
+  left: 50%;
+  top: 8px;
+  width: max-content;
+  min-width: min(208px, calc(100vw - 16px));
+  max-width: min(352px, calc(100vw - var(--sal) - var(--sar) - 16px));
+  min-height: 52px;
+  padding: 4px;
+  padding-inline-start: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 36px;
+  align-items: center;
+  gap: 0;
+  border-radius: var(--isl-r);
+  border: 1px solid color-mix(in srgb, var(--isl-gold) 18%, transparent);
+  background: linear-gradient(180deg, var(--isl-bg2), var(--isl-bg) 70%);
+  color: var(--isl-t1);
+  box-shadow:
+    0 14px 30px -12px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  opacity: 1;
+  transform: translateY(var(--dy, 0px));
+  clip-path: inset(
+    calc(50% - 15px) calc(100% - var(--bx, 50%) - 15px) calc(50% - 15px) calc(var(--bx, 50%) - 15px) round 15px
+  );
+  transition:
+    clip-path 0.42s var(--out),
+    transform 0.2s var(--out),
+    opacity 0.3s var(--out) 0.12s;
+}
+.dnudge.dn-island:not(.in) {
+  opacity: 0;
+}
+.dnudge.dn-island.in {
+  clip-path: inset(0 round var(--isl-r));
+  transform: translateY(var(--dy, 0px));
+  transition:
+    clip-path 0.5s var(--spring),
+    transform 0.2s var(--out),
+    opacity 0.15s linear;
+}
+/* the words come into focus once the island has opened round them */
+.dnudge.dn-island > * {
+  opacity: 0;
+  transition: opacity 0.2s var(--out);
+}
+.dnudge.dn-island.in > * {
+  opacity: 1;
+  transition-delay: 0.16s;
+}
+.dnudge.dn-island .dn-main {
+  min-height: 44px;
+  justify-content: center;
+  padding: 2px 8px 2px 0;
+  border-radius: 20px;
+  color: inherit;
+}
+.dnudge.dn-island .dn-ar {
+  font-size: 19px;
+  line-height: 1.35;
+  color: var(--isl-gold);
+  width: 100%;
+  text-align: left;
+  unicode-bidi: isolate;
+}
+/* each line stays one line and a dhikr is never cut short: where a narrow screen leaves too little room, nudge.js
+   sets that line a little smaller until it fits */
+.dnudge.dn-island :is(.dn-ar, .dn-tr, .dn-action) {
+  white-space: nowrap;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+html[dir='rtl'] .dnudge.dn-island .dn-ar {
+  text-align: right;
+}
+.dnudge.dn-island .dn-tr,
+.dnudge.dn-island .dn-action {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--isl-t2);
+}
+/* on the island the count lives in the ring; the words for it are for screen readers */
+.dnudge.dn-island .dn-action {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.dnudge.dn-island .dn-go,
+.dnudge.dn-island .dn-x {
+  width: 44px;
+  height: 44px;
+  background: none;
+  color: var(--isl-gold);
+  position: relative;
+}
+.dnudge.dn-island .dn-x {
+  width: 36px;
+  color: var(--isl-t2);
+}
+.dnudge.dn-island .dn-go svg {
+  position: absolute;
+  inset: 4px;
+  width: 36px;
+  height: 36px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 2.2;
+}
+.dnudge.dn-island .dn-go .ic {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 17px;
+  height: 17px;
+}
+.dnudge.dn-island .dn-rt {
+  stroke: color-mix(in srgb, var(--isl-gold) 22%, transparent);
+}
+.dnudge.dn-island .dn-rf {
+  stroke: var(--isl-gold);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.6s var(--out),
+    opacity 0.1s;
+}
+/* counting: the ring fills a little with each tap and shows how many; at 33 it closes and the island glows once */
+.dnudge.dn-island.counting .dn-rf {
+  stroke-dashoffset: calc(100 - var(--k, 0) * 100);
+  opacity: 1;
+  transition:
+    stroke-dashoffset 0.35s var(--out),
+    opacity 0.1s;
+}
+.dnudge.dn-island .dn-n {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--isl-gold);
+  opacity: 0;
+}
+.dnudge.dn-island.counting .dn-n {
+  opacity: 1;
+}
+.dnudge.dn-island.counting .dn-go .ic {
+  opacity: 0;
+}
+.dnudge.dn-island .dn-n.bump {
+  animation: dn-bump 0.28s var(--out);
+}
+@keyframes dn-bump {
+  40% {
+    transform: scale(1.22);
+  }
+}
+/* the season shows itself faintly behind the words: Ramaḍān's crescents and stars, Jumuʿah's arches */
+.dnudge.dn-island::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--isl-gold);
+  opacity: 0;
+}
+:root[data-season='ramadan'] .dnudge.dn-island::before,
+:root[data-friday] .dnudge.dn-island::before {
+  opacity: 0.13;
+  -webkit-mask:
+    var(--isl-motif) 0 50% / var(--isl-tile) repeat-x,
+    linear-gradient(90deg, transparent 4%, #000 30%, transparent 78%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+:root[data-season='ramadan'] .dnudge.dn-island {
+  --isl-tile: 30px 30px;
+  --isl-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M24 8a9 9 0 1 0 6 15.5A7.5 7.5 0 1 1 24 8z' fill='%23000'/%3E%3Cpath d='M9 27l.9 2.1 2.1.9-2.1.9L9 33l-.9-2.1-2.1-.9 2.1-.9z' fill='%23000'/%3E%3C/svg%3E");
+}
+:root[data-friday] .dnudge.dn-island {
+  --isl-tile: 26px 35px;
+  --isl-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 64'%3E%3Cpath d='M4 64V32C4 18 13 9 24 3c11 6 20 15 20 29v32' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M24 0l1 1.6 1.8-.4-.4 1.8L28 4l-1.6 1 .4 1.8-1.8-.4L24 8l-1-1.6-1.8.4.4-1.8L20 4l1.6-1-.4-1.8 1.8.4z' fill='%23000'/%3E%3C/svg%3E");
+}
+:root[data-theme='light'] .dnudge.dn-island {
+  --isl-bg: var(--s1b, var(--s1));
+  --isl-bg2: var(--s1);
+  box-shadow:
+    0 14px 30px -14px rgba(40, 30, 10, 0.35),
+    0 0 0 1px rgba(0, 0, 0, 0.02);
+}
+.dnudge.dn-island.done {
+  border-color: color-mix(in srgb, var(--isl-gold) 45%, transparent);
+  box-shadow:
+    0 14px 30px -12px rgba(0, 0, 0, 0.55),
+    0 0 22px -6px color-mix(in srgb, var(--isl-gold) 50%, transparent);
+}
+.dnudge.dn-island .dn-main:active {
+  transform: none;
+  background: color-mix(in srgb, var(--isl-gold) 9%, transparent);
+}
+.dnudge.dn-island button:focus-visible {
+  outline: 2px solid var(--isl-gold);
+  outline-offset: -3px;
+}
+.dnudge:not(.in) {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dnudge.dn-island,
+  .dnudge.dn-island.in {
+    clip-path: none;
+    transform: none;
+    transition: opacity 0.2s;
+  }
+  .dnudge.dn-island > * {
+    transition: none;
+  }
+}
+html.calm .dnudge.dn-island,
+html.calm .dnudge.dn-island.in {
+  clip-path: none;
+  transition: opacity 0.2s;
+}
+
 /* ---------- dress & ʿawrah ---------- */
 .gd-seg {
   margin-bottom: 2px;
@@ -7600,4 +7849,75 @@ html.is-desk .ans-float:not([hidden]) {
   .ans-float:not([hidden]) {
     animation: none;
   }
+}
+
+/* Friday's hours of response on the sky's arc: faint before their time, breathing while one is here */
+.sky .hr-ans {
+  opacity: 0.72;
+}
+.sky .hr-ans.past {
+  opacity: 0.32;
+}
+.sky .hr-ans.now {
+  opacity: 1;
+  animation: hr-breathe 3.2s ease-in-out infinite;
+}
+@keyframes hr-breathe {
+  50% {
+    opacity: 0.7;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky .hr-ans.now {
+    animation: none;
+  }
+}
+html.calm .sky .hr-ans.now {
+  animation: none;
+}
+
+/* Duʿāʾ times: on a phone the year's times and the times at any moment are rails to swipe, a card at a time */
+@media (max-width: 720px) {
+  .ans-rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    align-items: start;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 2px 2px 8px;
+    margin-inline: -2px;
+    scrollbar-width: none;
+  }
+  .ans-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .ans-rail > .card {
+    scroll-snap-align: start;
+    margin: 0;
+  }
+}
+
+/* the Adhkār mark (A.rosette): the artwork in a soft gold light */
+.mark-art {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+}
+.mark-art::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold2) 30%, transparent), transparent);
+  pointer-events: none;
+}
+.mark-art img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
 }

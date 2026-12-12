@@ -1263,20 +1263,26 @@
           .join('') +
         '</div></div>';
     }
+    /* on a phone these two are rails to swipe through, a card at a time, rather than a long wall to scroll past */
+    var yearly = TIMED.filter(function (i) {
+      return !a.open.some(function (w) {
+        return w.id === i.id;
+      });
+    });
     h +=
-      '<div class="sec"><h2>Times through the year</h2></div><div class="col">' +
-      TIMED.filter(function (i) {
-        return !a.open.some(function (w) {
-          return w.id === i.id;
-        });
-      })
+      '<div class="sec"><h2>Times through the year</h2><span class="aside">' +
+      A.fmtN(yearly.length) +
+      '</span></div><div class="col ans-rail">' +
+      yearly
         .map(function (i) {
           return card(i, '');
         })
         .join('') +
       '</div>';
     h +=
-      '<div class="sec"><h2>At any moment</h2></div><div class="col">' +
+      '<div class="sec"><h2>At any moment</h2><span class="aside">' +
+      A.fmtN(ANYTIME.length) +
+      '</span></div><div class="col ans-rail">' +
       ANYTIME.map(function (i) {
         return card(
           i,

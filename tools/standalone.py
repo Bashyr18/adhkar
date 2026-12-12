@@ -19,6 +19,7 @@ for root, _, files in os.walk(os.path.join(SRC, 'img')):
         full = os.path.join(root, f); rel = os.path.relpath(full, SRC).replace(os.sep, '/')
         assets[rel] = 'data:image/%s;base64,%s' % (f.rsplit('.', 1)[1], b64(rel))
 icon = 'data:image/svg+xml;base64,' + b64('icon.svg')
+assets['icon.svg'] = icon
 
 boot_code = 'window.ADHKAR_WEB_AUDIO=true;window.ASSETS=' + json.dumps(assets) + ';'
 app_code = '\n' + js.replace('</script', '<\\/script') + '\n'

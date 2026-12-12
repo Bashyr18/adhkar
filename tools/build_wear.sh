@@ -15,10 +15,11 @@ mkdir -p "$ROOT/build" "$DIST"
 OUT="$(mktemp -d "$ROOT/build/wear.XXXXXXXX")"
 case "$OUT" in "$ROOT/build"/wear.*) trap 'rm -rf -- "$OUT"' EXIT ;; *) exit 1 ;; esac
 EXE=""; [ -f "$BT/aapt2.exe" ] && EXE=".exe"
-mkdir -p "$OUT"/{gen,classes,dex,res/mipmap-anydpi-v26,res/drawable,res/values}
+mkdir -p "$OUT"/{gen,classes,dex,res/mipmap-anydpi-v26,res/drawable,res/drawable-nodpi,res/values}
 
 cp android/res/mipmap-anydpi-v26/* "$OUT/res/mipmap-anydpi-v26/"
 cp android/res/drawable/ic_launcher_*.xml "$OUT/res/drawable/"
+cp android/res/drawable-nodpi/ic_launcher_fg.png "$OUT/res/drawable-nodpi/"
 cp wear/res/values/strings.xml "$OUT/res/values/"
 
 "$BT/aapt2$EXE" compile --dir "$OUT/res" -o "$OUT/res.zip"
