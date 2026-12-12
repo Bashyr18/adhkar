@@ -301,6 +301,106 @@
   A.lightBand = function (c, w, h, ink, progress) {
     ribbon(c, w, h, ink, document.documentElement.dataset.theme === 'light', 1, 0, 0, progress * 33);
   };
+  // Reuse the same seeds through rotation. A tap pushes grains away from the
+  // fingertip; a shake releases the whole field. Neither is a counting event.
+  function islandDust(c, small) {
+    var seed = 431,
+      size = small ? 270 : 510,
+      data = new Float32Array(size * 5);
+    function random() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    for (var i = 0; i < data.length; i += 5) {
+      data[i] = random();
+      var y = random();
+      data[i + 1] = random() < 0.24 ? y * y * 0.46 : 1 - y * y * 0.88;
+      data[i + 2] = random() * tau;
+      data[i + 3] = random();
+      data[i + 4] = random();
+    }
+    var age = 2,
+      ox,
+      oy,
+      wide,
+      progress = 0,
+      rtl = document.documentElement.dir === 'rtl';
+    return {
+      scatter: function (x, y) {
+        wide = x == null;
+        ox = wide ? 0.5 : x;
+        oy = wide ? 0.5 : y;
+        age = 0;
+      },
+      reduce: function () {
+        size = Math.min(size, 270);
+      },
+      draw: function (w, h, ink, light, phase, count, dt, still) {
+        age += dt;
+        progress += (count / 33 - progress) * (still ? 1 : 1 - Math.exp(-9 * dt));
+        var burst = age < 1.25 && !still ? 16 * age * Math.exp(-6 * age) : 0;
+        var edge = progress * w,
+          teal = light ? '#006f73' : '#70e3d5';
+        c.save();
+        if (rtl) {
+          c.translate(w, 0);
+          c.scale(-1, 1);
+        }
+        // A shallow pool of light advances under the type. Keep its leading edge soft.
+        if (edge > 0) {
+          var wash = c.createLinearGradient(0, 0, 0, h);
+          wash.addColorStop(0, 'transparent');
+          wash.addColorStop(0.52, 'transparent');
+          wash.addColorStop(1, ink);
+          c.fillStyle = wash;
+          c.globalAlpha = light ? 0.18 : 0.24;
+          c.beginPath();
+          c.moveTo(0, h);
+          c.lineTo(0, h * 0.5);
+          c.lineTo(Math.max(0, edge - 18), h * 0.5);
+          c.quadraticCurveTo(edge, h * 0.6, edge, h);
+          c.fill();
+          c.globalAlpha = 0.47;
+          flare(c, edge, h, h * 0.46, ink);
+        }
+        for (var i = 0; i < size * 5; i += 5) {
+          var depth = data[i + 3],
+            a = data[i + 2] + phase * (0.5 + depth);
+          var x = data[i] * w + Math.sin(a) * 8,
+            y = data[i + 1] * h + Math.cos(a * 1.4) * 3;
+          if (burst) {
+            var dx = x - (rtl ? 1 - ox : ox) * w,
+              dy = y - oy * h;
+            var impulse = burst * (0.25 + depth);
+            var angle = wide ? a : Math.atan2(dy, dx) + (data[i + 4] - 0.5) * 1.15;
+            x += Math.cos(angle) * impulse * (wide ? 56 : 42);
+            y += Math.sin(angle) * impulse * h * 0.52;
+          }
+          if (y < 0 || y > h || x < 0 || x > w) continue;
+          var bright = progress > 0 ? Math.max(0, 1 - Math.abs(x - edge) / 26) : 0;
+          var rim = Math.abs((2 * y) / h - 1);
+          var r = (0.48 + depth * depth * 0.99) * (1 + bright * 0.48 + burst * 0.27);
+          c.globalAlpha = Math.min(
+            0.92,
+            (light ? 0.62 : 1) *
+              (0.1 + rim * rim * 0.67) *
+              (0.5 + 0.5 * data[i + 4] + bright + burst * 0.55 + (x < edge ? 0.55 : 0))
+          );
+          c.fillStyle = data[i + 4] < 0.23 ? teal : ink;
+          c.fillRect(x, y, r, r);
+          if (depth > 0.942 && rim > 0.48) {
+            c.fillRect(x - r, y + r * 0.32, r * 3, r * 0.36);
+            c.fillRect(x + r * 0.32, y - r, r * 0.36, r * 3);
+            c.globalAlpha *= 0.18;
+            c.beginPath();
+            c.arc(x + r * 0.5, y + r * 0.5, r * 1.9, 0, tau);
+            c.fill();
+          }
+        }
+        c.restore();
+      }
+    };
+  }
   A.weave = function (host, band) {
     if (!host || !window.CanvasRenderingContext2D) return;
     var canvas = document.createElement('canvas'),
@@ -313,6 +413,10 @@
       still = window.matchMedia('(prefers-reduced-motion: reduce)'),
       scene = host.closest('.ob'),
       step = scene ? Number(scene.dataset.step || 0) : 0,
+      dust = band && host.classList.contains('dn-island') ? islandDust(c, small) : null,
+      paused = false,
+      settle = 0,
+      stopped = false,
       stars = band ? null : sky(c, small, step),
       pointer = { x: 0.5, y: 0.5, tapX: 0.5, tapY: 0.5, force: 0 },
       release = 0,
@@ -336,11 +440,12 @@
       if (stars) stars.draw(phase, tilt, pointer, pulse, dt || 0);
       else {
         c.clearRect(0, 0, w, h);
-        ribbon(c, w, h, ink, light, phase, tilt, pulse, count);
+        if (dust) dust.draw(w, h, ink, light, phase, count, dt || 0, quiet());
+        else ribbon(c, w, h, ink, light, phase, tilt, pulse, count);
       }
     }
     function refresh() {
-      if (!host.isConnected) return;
+      if (stopped || !host.isConnected) return;
       var d = Math.min(Math.max(1.5, devicePixelRatio || 1), small ? 1.5 : 2.5);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
@@ -361,9 +466,9 @@
     }
     function tick(now) {
       frame = 0;
-      if (document.hidden || !host.isConnected || quiet()) return;
+      if (stopped || document.hidden || !host.isConnected || quiet()) return;
       var dt = Math.min(0.06, (now - last) / 1000);
-      if (dt >= (band ? 0.05 : small ? 0.045 : 0.03)) {
+      if (dt >= (dust && !small ? 0.03 : band ? 0.05 : small ? 0.045 : 0.03)) {
         last = now;
         if (now > release) aim = target = 0;
         velocity += ((aim - tilt) * 65 - velocity * 12) * dt;
@@ -375,15 +480,16 @@
         draw(dt);
         if (performance.now() - start > 8 && ++slow >= 3) {
           if (stars) stars.reduce();
+          if (dust) dust.reduce();
           small = true;
           slow = 0;
         }
       }
       /* the island's band keeps drifting for as long as it is on screen, not only after a touch or a count */
-      if (now < end || band) frame = requestAnimationFrame(tick);
+      if (band ? !paused || now < settle : now < end) frame = requestAnimationFrame(tick);
     }
     function wake(ms) {
-      if (quiet() || document.hidden || !w || !h) return;
+      if (stopped || quiet() || document.hidden || !w || !h) return;
       end = Math.max(end, performance.now() + ms);
       if (!frame) {
         last = performance.now();
@@ -403,6 +509,7 @@
         target = 1;
         release = performance.now() + 240;
         if (e.type === 'pointerdown') {
+          if (dust) scatter(pointer.x, pointer.y);
           pointer.tapX = pointer.x;
           pointer.tapY = pointer.y;
           pulse = 1;
@@ -410,6 +517,21 @@
       }
       wake(band ? 1450 : 2150);
     }
+    function scatter(x, y) {
+      if (!dust || stopped || quiet()) return;
+      dust.scatter(x, y);
+      settle = performance.now() + 1350;
+      wake(1350);
+    }
+    var nextShake = 0;
+    function motion(e) {
+      var v = e.accelerationIncludingGravity;
+      if (!v || performance.now() < nextShake || v.x * v.x + v.y * v.y + v.z * v.z < 320) return;
+      nextShake = performance.now() + 700;
+      scatter();
+    }
+    var sense = dust && !quiet() && (!A.N.has || window.ADHKAR_IOS);
+    if (sense) window.addEventListener('devicemotion', motion);
     var observer = window.ResizeObserver && new ResizeObserver(refresh);
     if (observer) observer.observe(canvas);
     else window.addEventListener('resize', refresh);
@@ -420,13 +542,21 @@
     refresh();
     wake(band ? 14000 : 4600);
     return {
+      scatter: scatter,
+      pause: function (value) {
+        paused = value;
+        if (!paused) wake(1100);
+      },
       beat: function (n) {
         count = n;
-        if (!quiet()) pulse = 1;
-        draw();
+        // The next animation frame already paints the new count. Still mode has no frame.
+        if (quiet()) return draw();
+        pulse = 1;
         wake(1100);
       },
       stop: function () {
+        stopped = true;
+        if (sense) window.removeEventListener('devicemotion', motion);
         cancelAnimationFrame(frame);
         if (observer) observer.disconnect();
         else window.removeEventListener('resize', refresh);

@@ -10,7 +10,7 @@ import android.os.Vibrator;
 public class PrayerWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        Widgets.updateAll(c);
+        // Scheduler.run refreshes all widgets before arming the next alarm.
         final PendingResult pr = goAsync();
         new Thread(() -> { try { Scheduler.run(c); } finally { pr.finish(); } }).start();
     }

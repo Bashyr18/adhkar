@@ -521,9 +521,10 @@
     return h + '</div>';
   }
 
-  function quietControl() {
+  function quietControl(settings) {
     var until = A.nudgeQuiet();
     return (
+      (settings && until ? '<small>' + A.T('Paused until') + ' ' + esc(A.fmtTxt(until)) + '</small>' : '') +
       '<button type="button" class="btn sec sm" data-a="quiet-dhikr" data-until="' +
       until +
       '">' +
@@ -545,13 +546,23 @@
       '</b><span>' +
       (until ? A.T('Paused until') + ' ' + esc(A.fmtTxt(until)) : A.T('Every') + ' ' + A.T(n.every + ' min')) +
       '</span></div>' +
-      (sample
-        ? '<div class="rem-example"><span class="ar" lang="ar" dir="rtl">' +
-          esc(sample.ar) +
-          '</span>' +
-          (A.ar() ? '' : '<small>' + esc(sample.tr) + '</small>') +
-          '</div>'
-        : '') +
+      (until && !window.ADHKAR_DESKTOP
+        ? '<div class="rem-rest"><span class="rem-orbit" aria-hidden="true">' +
+          ic('pause', 's') +
+          '</span><b class="num" data-rem-rest="' +
+          until +
+          '">' +
+          esc(A.fmtCountdown(until - Date.now())) +
+          '</b><span>' +
+          A.T('Paused') +
+          '</span></div>'
+        : sample
+          ? '<div class="rem-example"><span class="ar" lang="ar" dir="rtl">' +
+            esc(sample.ar) +
+            '</span>' +
+            (A.ar() ? '' : '<small>' + esc(sample.tr) + '</small>') +
+            '</div>'
+          : '') +
       (A.overBlocked()
         ? '<div class="rem-over"><span class="grow"><b>' +
           A.T('Over other apps') +
@@ -584,7 +595,7 @@
       quiet = $('[data-rem-quiet]');
     if (plan) updateRegion(plan, agenda(A.N.notifState()));
     if (controls) updateRegion(controls, dhikrControls());
-    if (quiet) updateRegion(quiet, quietControl());
+    if (quiet) updateRegion(quiet, quietControl(true));
     var bell = $('[data-a="reminders"]');
     if (bell) bell.classList.toggle('is-quiet', !!A.nudgeQuiet());
   };
@@ -595,6 +606,12 @@
       now = Date.now();
     if ((t && +t.dataset.remAt <= now) || (pause && +pause.dataset.until !== A.nudgeQuiet()))
       return A.refreshReminders();
+    var rest = $('[data-rem-rest]', root);
+    if (rest) {
+      var ms = Math.max(0, +rest.dataset.remRest - now);
+      rest.textContent = A.fmtCountdown(ms);
+      rest.parentNode.style.setProperty('--remaining', Math.min(1, ms / 3600000) + 'turn');
+    }
     if (t) {
       var left = A.fmtCountdown(+t.dataset.remAt - now);
       if (t.textContent !== left) t.textContent = left;
@@ -619,6 +636,7 @@
         '</a></div>',
       {
         mount: function (sh) {
+          reminderTick(sh);
           timer = setInterval(function () {
             reminderTick(sh);
           }, 1000);
@@ -697,7 +715,7 @@
                 '<div class="set"><span class="grow">' +
                   A.T('On-screen dhikr') +
                   '</span><span data-rem-quiet>' +
-                  quietControl() +
+                  quietControl(true) +
                   '</span></div>',
                 '<button type="button" class="set" data-a="nudge-test"><div class="grow"><div class="t">Show one now</div></div>' +
                   ic('right', 's') +

@@ -486,6 +486,7 @@ for (let i = 0; i < 6; i++) {
   nudge.querySelector('.dn-main').click();
   ok(nudge.inert && A.S.tasbih.total === before + 33, 'a dismissed nudge stops accepting count input');
   Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 5, configurable: true });
+  A.S.prefs.nudge.auto = false;
   A.nudgeNow();
   const paced = [...w.document.querySelectorAll('.dnudge')].at(-1);
   if (paced.classList.contains('dn-island')) {
@@ -504,20 +505,9 @@ for (let i = 0; i < 6; i++) {
     ok(!paced.classList.contains('paused'), 'another tap carries the round on');
   } else ok(false, 'the smoke page shows the island');
   A.hideNudge();
-  /* the island counts on its own once it has settled, unless that is switched off */
+  A.S.prefs.nudge.auto = true;
   const settleShow = () => {
-    const grab = [],
-      st = w.setTimeout;
-    w.setTimeout = function (fn, ms) {
-      if (ms === 900) {
-        grab.push(fn);
-        return 0;
-      }
-      return st.apply(this, arguments);
-    };
     A.nudgeNow();
-    w.setTimeout = st;
-    grab.forEach((fn) => fn());
     return [...w.document.querySelectorAll('.dnudge')].at(-1);
   };
   const auto = settleShow();
@@ -525,6 +515,11 @@ for (let i = 0; i < 6; i++) {
     auto.classList.contains('pacing') && !auto.classList.contains('paused'),
     'the island counts 33 at your pace by itself as it settles'
   );
+  const initial = A.S.tasbih.total;
+  auto.querySelector('.dn-main').click();
+  ok(auto.classList.contains('paused') && A.S.tasbih.total === initial, 'tap during reveal pauses at zero');
+  auto.querySelector('.dn-go').click();
+  ok(!auto.classList.contains('paused') && A.S.tasbih.total === initial, 'ring resumes without a credit');
   A.hideNudge();
   A.S.prefs.nudge.auto = false;
   const manual = settleShow();

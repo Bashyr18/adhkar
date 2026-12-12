@@ -396,6 +396,12 @@ final class Scheduler {
             long[] extra = {d.lastThird, d.fridayStart, d.sunset, d.fajr + 20 * MIN, d.dhuhr + 20 * MIN, d.asr + 20 * MIN, d.maghrib + 20 * MIN, d.isha + 20 * MIN};
             for (long t : extra) if (t > now + 5000 && t < next) next = t;
         }
+        // Retire the widget's time label at the same instant as the dial, including custom iqamah times.
+        if (Widgets.enabled(c) && android.appwidget.AppWidgetManager.getInstance(c)
+                .getAppWidgetIds(new android.content.ComponentName(c, DhikrWidget.class)).length > 0) {
+            Widgets.Window active = Widgets.activeWindow(cfg, o, now);
+            if (active != null) next = Math.min(next, active.end);
+        }
         next = Math.min(next, silence(c, cfg, o, now));
         next = Math.min(next, nudge(c, cfg, o, now));
         Calendar mid = Calendar.getInstance(PrayerCalc.zone(o)); mid.setTimeInMillis(now); mid.add(Calendar.DATE, 1);
@@ -444,6 +450,11 @@ final class Scheduler {
         if (remaining <= 0) return false;
         // Android updates the clock without waking the app every second.
         boolean advance = e.clockTitle != null;
+        // Match the app's existing morning/evening glyphs. Keep system layout and accessibility.
+        int mark = e.id.startsWith("m-") ? R.drawable.ic_sc_morning
+                : e.id.startsWith("e-") ? R.drawable.ic_sc_evening
+                : e.countdown ? R.drawable.ic_sc_tasbih : 0;
+        if (mark != 0) b.setLargeIcon(android.graphics.drawable.Icon.createWithResource(c, mark));
         if (e.countdown || advance) {
             if (advance) b.setContentTitle(e.clockTitle);
             b.setWhen(e.expires).setUsesChronometer(true).setChronometerCountDown(true)
@@ -451,6 +462,11 @@ final class Scheduler {
         }
         if (advance || e.countdown || CH_ADHKAR.equals(e.ch)) b.setTimeoutAfter(remaining);
         Notification.WearableExtender wear = new Notification.WearableExtender();
+        if (e.countdown && e.route.startsWith("#/answered/")) {
+            Notification.Action dial = new Notification.Action.Builder(null, L.t("Open dial", "افتح القرص"),
+                    open(c, e.route, id)).build();
+            b.addAction(dial); wear.addAction(dial);
+        }
         if (e.action != null) {
             Notification.Action a0 = new Notification.Action.Builder(null, e.action, open(c, e.actionRoute, id + 1)).build();
             b.addAction(a0); wear.addAction(a0);

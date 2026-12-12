@@ -1,7 +1,7 @@
 /* A gentle on-screen dhikr: every few minutes while the app is open, a short remembrance appears near the top of the screen (on a computer, in
    a lower corner clear of the next-prayer pill).
    On a phone or tablet it grows out of the camera like an island while the status bar steps aside, and a flick upwards
-   sends it back. Tap the words to count it once (it joins your Tracker totals); the ring opens the Tracker; × or time
+   sends it back. Tap to pause or continue a paced round, or count once in manual mode. Hold the ring for the Tracker; × or time
    lets it go. */
 (function () {
   'use strict';
@@ -80,6 +80,7 @@
     clearTimeout(hideT);
     if (el) {
       if (el.classList.contains('dn-island')) A.N.call('island', false);
+      if (el.dispose) el.dispose();
       if (el.light) el.light.stop();
       el.classList.remove('in');
       el.inert = true;
@@ -127,7 +128,7 @@
       (island
         ? '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dn-rt" cx="20" cy="20" r="17"/><circle class="dn-rf" cx="20" cy="20" r="17" pathLength="100"/></svg>' +
           ic('tracker', 's') +
-          '<b class="dn-n" aria-hidden="true"></b>'
+          '<b class="dn-n" aria-hidden="true"></b><span class="dn-state" aria-hidden="true"></span>'
         : ic('right', 's')) +
       '</button><button type="button" class="dn-x" aria-label="' +
       esc(A.T('Dismiss')) +
@@ -168,26 +169,46 @@
         return t.id === p.id;
       }),
       rep = Math.max(650, (A.pace && it ? A.pace.rep(it) : 2000) || 2000);
+    // Start in the advertised mode immediately. Only the first beat waits for the reveal.
+    var due = 0,
+      remaining = rep,
+      holdT = 0;
+    mine.dispose = function () {
+      clearTimeout(beatT);
+      clearTimeout(holdT);
+    };
+    function schedule(delay) {
+      due = performance.now() + delay;
+      beatT = setTimeout(beat, delay);
+    }
     function beat() {
       if (pacing !== 1 || el !== mine || n >= SET) return;
+      if (blocked()) return hide();
       step();
-      if (pacing === 1 && n < SET) beatT = setTimeout(beat, rep);
+      if (pacing === 1 && n < SET) schedule(rep);
     }
-    function toggle() {
+    function describe() {
+      var tally = A.fmtN(n) + ' / ' + A.fmtN(SET);
+      var label = A.T(pacing === 2 ? 'Continue' : 'Pause') + ' · ' + tally;
+      main.setAttribute('aria-label', p.ar + ' · ' + label);
+      go.setAttribute('aria-label', label);
+      action.textContent = pacing === 2 ? A.T('Paused') + ' · ' + A.T('Continue') : tally;
+    }
+    function toggle(initial) {
       clearTimeout(beatT);
       clearTimeout(hideT);
       if (pacing === 1) {
+        remaining = Math.max(160, Math.min(rep, due - performance.now()));
         pacing = 2;
-        mine.classList.add('paused');
-        action.textContent = A.T('Paused') + ' · ' + A.fmtN(n) + ' / ' + A.fmtN(SET);
-        hideT = setTimeout(dismiss, 20000);
       } else {
         pacing = 1;
-        mine.classList.remove('paused');
-        mine.classList.add('counting', 'pacing');
-        action.textContent = A.fmtN(n) + ' / ' + A.fmtN(SET);
-        beatT = setTimeout(beat, rep);
+        schedule(initial ? rep + 900 : remaining);
       }
+      mine.classList.add('counting', 'pacing');
+      mine.classList.toggle('paused', pacing === 2);
+      num.textContent = A.fmtN(n);
+      if (mine.light && mine.light.pause) mine.light.pause(pacing === 2);
+      describe();
     }
     main.addEventListener('click', function () {
       if (n >= SET || el !== mine || swiped) return;
@@ -211,9 +232,15 @@
         num.classList.add('bump');
       }
       action.textContent = full ? A.T('Counted') + ' · ' + A.fmtN(n) : A.fmtN(n) + ' / ' + A.fmtN(SET);
-      go.setAttribute('aria-label', A.T('Open the Tracker') + ' · ' + A.fmtN(n));
+      if (pacing && !full) describe();
+      else if (!island) go.setAttribute('aria-label', A.T('Open the Tracker') + ' · ' + A.fmtN(n));
       if (full) {
         main.setAttribute('aria-disabled', 'true');
+        if (island) {
+          go.setAttribute('aria-disabled', 'true');
+          go.setAttribute('aria-label', action.textContent);
+          main.setAttribute('aria-label', p.ar + ' · ' + action.textContent);
+        }
         pacing = 0;
         clearTimeout(beatT);
       }
@@ -233,16 +260,16 @@
       toggle();
     });
     if (island) {
-      var holdT = 0;
-      go.addEventListener('pointerdown', function () {
+      go.addEventListener('pointerdown', function (event) {
+        if (!event.isPrimary || n >= SET) return;
+        clearTimeout(holdT);
         holdT = setTimeout(function () {
-          holdT = -1;
           tracker();
         }, 550);
       });
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
         go.addEventListener(t, function () {
-          if (holdT > 0) clearTimeout(holdT);
+          clearTimeout(holdT);
         });
       });
       go.addEventListener('contextmenu', function (e) {
@@ -265,6 +292,7 @@
     });
     mine.addEventListener('pointermove', function (e) {
       if (y0 == null || !island) return;
+      if (Math.abs(e.clientY - y0) > 8) clearTimeout(holdT);
       var dy = Math.min(0, e.clientY - y0);
       mine.style.setProperty('--dy', dy + 'px');
       if (dy < -28) {
@@ -289,22 +317,17 @@
       if (!mine.matches(':hover, :focus-within')) hideT = setTimeout(hide, n ? 8000 : 14000);
     }
     mine.addEventListener('focusin', function () {
-      clearTimeout(hideT);
+      if (n < SET) clearTimeout(hideT);
     });
     mine.addEventListener('focusout', function () {
       requestAnimationFrame(release);
     });
     mine.addEventListener('pointerenter', function (event) {
-      if (event.pointerType !== 'touch') clearTimeout(hideT);
+      if (n < SET && event.pointerType !== 'touch') clearTimeout(hideT);
     });
     mine.addEventListener('pointerleave', release);
     hideT = setTimeout(hide, 14000);
-    /* by default the island counts on its own from the moment it settles: a round of 33 at your pace, which a tap
-       pauses and another carries on (Settings › On-screen dhikr › Count on its own) */
-    if (island && S.prefs.nudge.auto !== false)
-      setTimeout(function () {
-        if (el === mine && !pacing && !n && !swiped) toggle();
-      }, 900);
+    if (island && S.prefs.nudge.auto !== false) toggle(true);
     shown();
   }
   /* the island in the app and the one over other apps keep one clock and one turn through the phrases: the phone hears
@@ -392,19 +415,28 @@
   window.addEventListener('resize', A.placeNudge);
   function tick() {
     var n = S.prefs.nudge;
-    if (!n.on || blocked()) {
+    if (quietUntil && Date.now() >= quietUntil) {
+      quietUntil = 0;
+      keepClock();
+      if (A.refreshReminders) A.refreshReminders();
+    }
+    if (!el && (!n.on || quietUntil)) return;
+    if (blocked()) {
       if (el) hide();
       return;
     }
     var now = Date.now();
-    if (now < quietUntil) return;
+    if (!n.on || now < quietUntil) return;
     if (!firstDue) firstDue = now + 90000;
     if (!el && now >= (lastShown ? lastShown + n.every * 60000 : firstDue)) show();
   }
   setInterval(tick, 15000);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) hide();
-    else if (!lastShown) firstDue = Date.now() + 90000;
+    else {
+      if (!lastShown) firstDue = Date.now() + 90000;
+      if (quietUntil && Date.now() >= quietUntil) tick();
+    }
   });
   window.addEventListener('hashchange', function () {
     if (blocked()) hide();
@@ -527,6 +559,9 @@
     }
     seasonMemo = { sig: sig, ram: ram, fri: fri };
     return { theme: S.prefs.theme, pal: pal, ram: ram, fri: fri };
+  };
+  A.scatterNudge = function () {
+    if (el && el.light && el.light.scatter) el.light.scatter();
   };
   A.hideNudge = hide;
   A.nudgeNow = show;

@@ -71,13 +71,58 @@ module.exports = async function (page) {
   assert.ok(await ev("A.S.profile.onboarded&&!document.querySelector('.ob-bg')"), 'complete');
   await ev("A.S.loc={lat:6.52,lng:3.38,name:'Lagos',city:'Lagos',country:'Nigeria',src:'city',tz:1};A.save();true");
   await page.go('settings/notifications');
+  await click('[data-rem-quiet] [data-a=quiet-dhikr]');
+  assert.ok(
+    await ev("A.nudgeQuiet()>Date.now() && !!document.querySelector('[data-rem-quiet] small')"),
+    'pause shows its end'
+  );
+  await click('[data-rem-quiet] [data-a=quiet-dhikr]');
+  assert.ok(await ev("!A.nudgeQuiet() && !document.querySelector('[data-rem-quiet] small')"), 'resume clears pause');
+  await ev('A.S.prefs.nudge.auto=true;A.pace.rep=()=>900;true');
   await click('[data-a=nudge-test]');
-  await page.wait(1200);
-  await settle();
+  // The island opens after navigation and two paint frames. Wait for the actual
+  // reveal so a busy release builder cannot turn a slow paint into a failed tap.
+  const deadline = Date.now() + 6000;
+  while (!(await ev("!!document.querySelector('.dnudge.in')")) && Date.now() < deadline) await page.wait(80);
   assert.ok(await ev("!!document.querySelector('.dnudge.in')"), 'preview is visible');
+  await settle();
   await page.shot('nudge');
+  const tap = async (selector) => {
+    const pt = await ev(
+      "(()=>{const r=document.querySelector('.dn-island.in " +
+        selector +
+        "').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()"
+    );
+    await page.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pt] });
+    await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.wait(100);
+  };
+  await tap('.dn-main');
   const total = await ev('A.S.tasbih.total||0');
+  assert.ok(await ev("!!document.querySelector('.dn-island.paused')"), 'touch pauses');
+  await page.shot('pause');
+  await page.wait(1400);
+  await ev(
+    "window.__before=document.querySelector('.dn-island canvas').toDataURL();window.dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{x:23,y:2,z:1}}));true"
+  );
+  await page.wait(180);
+  assert.ok(
+    await ev("window.__before!==document.querySelector('.dn-island canvas').toDataURL()"),
+    'shake scatters the resting particles'
+  );
+  await page.shot('shake');
+  assert.equal(await ev('A.S.tasbih.total||0'), total, 'no credits while paused or shaking');
+  await tap('.dn-go');
+  await page.wait(940);
+  assert.equal(await ev('A.S.tasbih.total'), total + 1, 'resumes with one timer');
+  await tap('.dn-go');
+  await page.wait(1100);
+  assert.equal(await ev('A.S.tasbih.total'), total + 1, 'ring pause');
+  await ev("A.hideNudge();A.S.prefs.nudge.auto=false;A.S.prefs.theme='dark';A.applyTheme();A.nudgeNow();true");
+  await page.wait(650);
   await ev("for(let i=0;i<5;i++)document.querySelector('.dnudge.in .dn-main').click();true");
+  await page.wait(400);
+  await page.shot('manual');
   await page.size(740, 360, 1);
   await ev('window.__native.onInsets(0,0,52,36);window.__native.onCutout(-1,-1);true');
   await page.wait(400);
@@ -99,9 +144,22 @@ module.exports = async function (page) {
     'corner cutout'
   );
   await ev("for(let i=0;i<31;i++)document.querySelector('.dnudge.in .dn-main').click();true");
-  assert.equal(await ev('A.S.tasbih.total'), total + 33);
+  assert.equal(await ev('A.S.tasbih.total'), total + 34);
   await page.wait(1900);
   assert.ok(await ev("!document.querySelector('.dnudge')"), 'folds away');
+  // A paused round must stay put, even when the phone shakes. Reduced motion keeps a static fill.
+  await ev("A.S.prefs.lang='ar';A.applyLang();A.S.prefs.nudge.auto=true;A.S.prefs.calm=true;A.nudgeNow();true");
+  await page.wait(600);
+  await tap('.dn-go');
+  await page.shot('arabic-pause');
+  assert.ok(await ev("document.documentElement.dir==='rtl' && !!document.querySelector('.dn-island.paused')"));
+  await ev("window.__before=document.querySelector('.dn-island canvas').toDataURL();A.scatterNudge();true");
+  await page.wait(240);
+  assert.ok(
+    await ev("window.__before===document.querySelector('.dn-island canvas').toDataURL()"),
+    'calm mode is still'
+  );
+  await ev("A.hideNudge();A.S.prefs.calm=false;A.S.prefs.lang='en';A.applyLang();A.rerender();true");
   await page.go('print');
   await click('[data-w=times]');
   for (let w of [320, 390, 740, 320]) {

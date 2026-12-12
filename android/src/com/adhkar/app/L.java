@@ -17,10 +17,12 @@ final class L {
     }
     static String n(long v) { return n(String.valueOf(v)); }
 
-    static String prayer(String k) {
+    static String prayer(String k) { return prayer(k, ar); }
+
+    static String prayer(String k, boolean arabic) {
         switch (k) {
-            case "fajr": return t("Fajr", "الفجر"); case "sunrise": return t("Sunrise", "الشروق"); case "dhuhr": return t("Dhuhr", "الظهر");
-            case "asr": return t("ʿAṣr", "العصر"); case "maghrib": return t("Maghrib", "المغرب"); default: return t("ʿIshāʾ", "العشاء");
+            case "fajr": return arabic ? "الفجر" : "Fajr"; case "sunrise": return arabic ? "الشروق" : "Sunrise"; case "dhuhr": return arabic ? "الظهر" : "Dhuhr";
+            case "asr": return arabic ? "العصر" : "ʿAṣr"; case "maghrib": return arabic ? "المغرب" : "Maghrib"; default: return arabic ? "العشاء" : "ʿIshāʾ";
         }
     }
 }

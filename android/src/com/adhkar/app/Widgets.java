@@ -38,26 +38,47 @@ final class Widgets {
         return v;
     }
 
+    // One timestamp and at most three day calculations across all responsive sizes.
+    // Never cache across refreshes, which may follow a location, clock or settings change.
+    private static final class Schedule {
+        final JSONObject cfg;
+        final PrayerCalc.Opts opts;
+        final long now = System.currentTimeMillis();
+        private final PrayerCalc.Day[] days = new PrayerCalc.Day[3];
+
+        Schedule(Context c) {
+            cfg = Store.config(c);
+            opts = Store.opts(cfg);
+        }
+
+        PrayerCalc.Day day(int offset) {
+            int i = offset + 1;
+            if (days[i] == null) days[i] = PrayerCalc.dayAt(now, offset, opts);
+            return days[i];
+        }
+    }
+
     private static void updateAllUnsafe(Context c) {
+        Schedule schedule = new Schedule(c);
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         ComponentName pill = new ComponentName(c, PrayerPillWidget.class);
         int[] pillIds = m.getAppWidgetIds(pill);
         if (pillIds.length > 0) {
             // Reserve space for the countdown first. The clock time and badge need extra cells.
             float scale = Math.max(1f, c.getResources().getConfiguration().fontScale);
-            int badge = Math.round(212 * scale), time = Math.round(292 * scale);
+            int badge = Math.round(224 * scale), time = Math.round(300 * scale);
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 java.util.Map<android.util.SizeF, RemoteViews> sizes = new java.util.HashMap<>();
-                sizes.put(new android.util.SizeF(110, 40), prayerPill(c, false, false));
-                sizes.put(new android.util.SizeF(badge, 40), prayerPill(c, true, false));
-                sizes.put(new android.util.SizeF(time, 40), prayerPill(c, true, true));
+                sizes.put(new android.util.SizeF(110, 40), prayerPill(c, schedule, false, false));
+                sizes.put(new android.util.SizeF(badge, 40), prayerPill(c, schedule, true, false));
+                sizes.put(new android.util.SizeF(time, 40), prayerPill(c, schedule, true, true));
                 m.updateAppWidget(pill, new RemoteViews(sizes));
             } else for (int id : pillIds) {
                 int width = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
-                m.updateAppWidget(id, prayerPill(c, width >= badge, width >= time));
+                m.updateAppWidget(id, prayerPill(c, schedule, width >= badge, width >= time));
             }
         }
-        if (!enabled(c)) {
+        if (!schedule.cfg.optBoolean("widgets", true)) {
             RemoteViews v = paused(c);
             for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
                 m.updateAppWidget(new ComponentName(c, widget), v);
@@ -68,16 +89,36 @@ final class Widgets {
             RemoteViews v;
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 java.util.Map<android.util.SizeF, RemoteViews> sizes = new java.util.HashMap<>();
-                sizes.put(new android.util.SizeF(110f, 110f), prayerSmall(c));
-                sizes.put(new android.util.SizeF(250f, 110f), prayer(c));
+                sizes.put(new android.util.SizeF(110f, 110f), prayerSmall(c, schedule));
+                sizes.put(new android.util.SizeF(250f, 110f), prayer(c, schedule));
                 v = new RemoteViews(sizes);
-            } else v = prayer(c);
+            } else v = prayer(c, schedule);
             for (int id : p) m.updateAppWidget(id, v);
         }
         int[] a = m.getAppWidgetIds(new ComponentName(c, AdhkarWidget.class));
         if (a.length > 0) { RemoteViews v = adhkar(c); for (int id : a) m.updateAppWidget(id, v); }
         int[] dz = m.getAppWidgetIds(new ComponentName(c, DhikrWidget.class));
-        if (dz.length > 0) { RemoteViews v = dhikr(c); for (int id : dz) m.updateAppWidget(id, v); }
+        if (dz.length > 0) {
+            // Reserve room for Arabic and the reference before adding translation lines.
+            float scale = Math.max(1f, c.getResources().getConfiguration().fontScale);
+            int wide = Math.round(236 * scale), medium = Math.round(150 * scale), tall = Math.round(196 * scale);
+            Window window = schedule.opts == null ? null : activeWindow(schedule.cfg, schedule.opts, schedule.now,
+                    schedule.day(0), schedule.day(-1));
+            RemoteViews compact = dhikr(c, schedule, window, 0), regular = dhikr(c, schedule, window, 2),
+                    full = dhikr(c, schedule, window, 4);
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                java.util.Map<android.util.SizeF, RemoteViews> sizes = new java.util.HashMap<>();
+                sizes.put(new android.util.SizeF(110, 100), compact);
+                sizes.put(new android.util.SizeF(wide, medium), regular);
+                sizes.put(new android.util.SizeF(wide, tall), full);
+                m.updateAppWidget(dz, new RemoteViews(sizes));
+            } else for (int id : dz) {
+                android.os.Bundle options = m.getAppWidgetOptions(id);
+                int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+                boolean small = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) < wide || height < medium;
+                m.updateAppWidget(id, small ? compact : height < tall ? regular : full);
+            }
+        }
         int[] t = m.getAppWidgetIds(new ComponentName(c, TasbihWidget.class));
         if (t.length > 0) { RemoteViews v = tasbih(c); for (int id : t) m.updateAppWidget(id, v); }
     }
@@ -91,13 +132,15 @@ final class Widgets {
         return pr != null && pr.has(p);
     }
 
-    static RemoteViews prayer(Context c) {
+    private static RemoteViews prayer(Context c, Schedule schedule) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
         v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/salah", 100));
-        JSONObject cfg = Store.config(c);
+        JSONObject cfg = schedule.cfg;
         int gold = accent(cfg);
-        PrayerCalc.Opts o = Store.opts(cfg);
+        PrayerCalc.Opts o = schedule.opts;
         if (o == null) {
+            v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/location", 100));
+            v.setViewVisibility(R.id.prog, android.view.View.GONE);
             v.setTextViewText(R.id.label, L.t("ADHKĀR", "الأذكار"));
             v.setTextViewText(R.id.name, L.t("Set location", "حدّد الموقع"));
             v.setTextViewText(R.id.at, L.t("Open the app to see prayer times", "افتح التطبيق لعرض المواقيت"));
@@ -106,9 +149,10 @@ final class Widgets {
             v.setViewVisibility(R.id.row, android.view.View.GONE);
             return v;
         }
-        long now = System.currentTimeMillis();
-        PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o), tm = PrayerCalc.dayAt(now, 1, o);
-        long yIsha = PrayerCalc.dayAt(now, -1, o).isha;
+        long now = schedule.now;
+        PrayerCalc.Day d = schedule.day(0), tm = schedule.day(1);
+        PrayerCalc.Day yesterday = schedule.day(-1);
+        long yIsha = yesterday.isha;
         NextPrayer next = nextPrayer(d, tm, yIsha, now);
         String nk = next.key; long nat = next.at;
         String cur = null;
@@ -155,9 +199,8 @@ final class Widgets {
                 v.setOnClickPendingIntent(COL_C[i], PendingIntent.getBroadcast(c, 300 + i, t, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             } else v.setOnClickPendingIntent(COL_C[i], Scheduler.open(c, "#/salah", 310 + i));
         }
-        long prevAt = d.fajr; for (String k : PrayerCalc.ORDER) if (d.get(k) <= now) prevAt = d.get(k);
-        if (now < d.fajr) prevAt = lateIsha ? PrayerCalc.dayAt(now, -1, o).maghrib : yIsha;
-        v.setProgressBar(R.id.prog, 1000, (int) Math.max(0, Math.min(1000, (now - prevAt) * 1000 / Math.max(1, nat - prevAt))), false);
+        v.setViewVisibility(R.id.prog, android.view.View.VISIBLE);
+        v.setProgressBar(R.id.prog, 1000, intervalProgress(yesterday, d, now, nat), false);
         String st = "";
         if (sameDay) {
             st = L.t("Morning", "الصباح") + (today.optBoolean("morning") ? " ✓" : " ○") + "   " + L.t("Evening", "المساء") + (today.optBoolean("evening") ? " ✓" : " ○");
@@ -217,11 +260,22 @@ final class Widgets {
         return new NextPrayer("fajr", tomorrow.fajr);
     }
 
-    private static RemoteViews prayerPill(Context c, boolean badge, boolean time) {
+    // The compact orbit and the full timetable share the same interval, even across midnight.
+    private static int intervalProgress(PrayerCalc.Day yesterday, PrayerCalc.Day today, long now, long target) {
+        long start = yesterday.isha > now ? yesterday.maghrib : yesterday.isha;
+        for (String key : PrayerCalc.ORDER) {
+            long at = today.get(key);
+            if (at <= now && at > start) start = at;
+        }
+        if (start <= 0 || start > now || target <= start) return 0;
+        return (int) Math.min(1000, (now - start) * 1000 / (target - start));
+    }
+
+    private static RemoteViews prayerPill(Context c, Schedule schedule, boolean badge, boolean time) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer_pill);
-        JSONObject cfg = Store.config(c);
+        JSONObject cfg = schedule.cfg;
         boolean on = cfg.optBoolean("widgets", true);
-        PrayerCalc.Opts o = Store.opts(cfg);
+        PrayerCalc.Opts o = schedule.opts;
         v.setViewVisibility(R.id.pill_badge, badge ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.at, android.view.View.GONE);
         v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, !on ? "#/settings/device" : o == null ? "#/location" : "#/salah", 102));
@@ -230,9 +284,10 @@ final class Widgets {
             v.setViewVisibility(R.id.countdown, android.view.View.GONE);
             return v;
         }
-        long now = System.currentTimeMillis();
-        NextPrayer next = nextPrayer(PrayerCalc.dayAt(now, 0, o), PrayerCalc.dayAt(now, 1, o),
-                PrayerCalc.dayAt(now, -1, o).isha, now);
+        long now = schedule.now;
+        PrayerCalc.Day yesterday = schedule.day(-1), today = schedule.day(0);
+        NextPrayer next = nextPrayer(today, schedule.day(1), yesterday.isha, now);
+        v.setProgressBar(R.id.pill_arc, 1000, intervalProgress(yesterday, today, now, next.at), false);
         java.util.Calendar when = java.util.Calendar.getInstance(PrayerCalc.zone(o));
         when.setTimeInMillis(next.at);
         boolean friday = when.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
@@ -241,7 +296,9 @@ final class Widgets {
                     ? ("f".equals(cfg.optString("gender")) ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة"))
                     : Store.name(next.key);
         String at = Store.fmtTime(cfg, o, next.at);
-        v.setTextViewText(R.id.name, name);
+        // Pair short prayer names with their Arabic on the wider English pill.
+        boolean pair = badge && !L.ar && !"sunrise".equals(next.key) && !(friday && "dhuhr".equals(next.key));
+        v.setTextViewText(R.id.name, pair ? name + "  " + L.prayer(next.key, true) : name);
         v.setTextViewText(R.id.at, at);
         if (time) v.setViewVisibility(R.id.at, android.view.View.VISIBLE);
         v.setContentDescription(R.id.root, name + " · " + at);
@@ -255,16 +312,24 @@ final class Widgets {
 
     private static final int[] DOTS = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4};
 
-    static RemoteViews prayerSmall(Context c) {
+    private static RemoteViews prayerSmall(Context c, Schedule schedule) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer_small);
         v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/salah", 101));
-        JSONObject cfg = Store.config(c);
+        JSONObject cfg = schedule.cfg;
         int gold = accent(cfg);
-        PrayerCalc.Opts o = Store.opts(cfg);
-        if (o == null) { v.setTextViewText(R.id.name, L.t("Set location", "حدّد الموقع")); v.setTextViewText(R.id.at, L.t("Open Adhkār", "افتح التطبيق")); return v; }
-        long now = System.currentTimeMillis();
-        PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o), tm = PrayerCalc.dayAt(now, 1, o);
-        long yIsha = PrayerCalc.dayAt(now, -1, o).isha;
+        PrayerCalc.Opts o = schedule.opts;
+        if (o == null) {
+            v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/location", 101));
+            v.setTextViewText(R.id.name, L.t("Set location", "حدّد الموقع"));
+            v.setTextViewText(R.id.at, L.t("Open Adhkār", "افتح التطبيق"));
+            v.setViewVisibility(R.id.countdown, android.view.View.GONE);
+            for (int dot : DOTS) v.setTextViewText(dot, "");
+            return v;
+        }
+        v.setViewVisibility(R.id.countdown, android.view.View.VISIBLE);
+        long now = schedule.now;
+        PrayerCalc.Day d = schedule.day(0), tm = schedule.day(1);
+        long yIsha = schedule.day(-1).isha;
         NextPrayer next = nextPrayer(d, tm, yIsha, now);
         String nk = next.key; long nat = next.at;
         java.util.Calendar nDw = java.util.Calendar.getInstance(PrayerCalc.zone(o)); nDw.setTimeInMillis(nat);
@@ -341,44 +406,69 @@ final class Widgets {
         return v;
     }
 
-    /** the dhikr of the day; during an authentic time of answered duʿāʾ the card says so */
-    static RemoteViews dhikr(Context c) {
+    /** A time label has its own destination. The verse and source still open the reading. */
+    private static RemoteViews dhikr(Context c, Schedule schedule, Window window, int translationLines) {
+        boolean compact = translationLines == 0;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_dhikr);
-        JSONObject cfg = Store.config(c), dd = cfg.optJSONObject("dod");
-        int gold = accent(cfg);
-        PrayerCalc.Opts o = Store.opts(cfg);
-        String answer = null;
-        if (o != null) {
-            long now = System.currentTimeMillis();
-            PrayerCalc.Day d = PrayerCalc.dayAt(now, 0, o), y = PrayerCalc.dayAt(now, -1, o);
-            java.util.Calendar cal = java.util.Calendar.getInstance(PrayerCalc.zone(o)); cal.setTimeInMillis(now);
-            boolean friday = cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
-            if ((y.lastThird > 0 && now >= y.lastThird && now < d.fajr) || (d.lastThird > 0 && now >= d.lastThird && now < d.nextFajr)) answer = L.t("THE LAST THIRD OF THE NIGHT", "ثلث الليل الآخر");
-            else if (friday && d.fridayStart > 0 && now >= d.fridayStart && now < d.sunset) answer = L.t("THE LAST HOUR OF FRIDAY", "آخر ساعة من الجمعة");
-            else {
-                JSONObject iqObj = cfg.optJSONObject("iqama");
-                boolean iqOn = iqObj != null && iqObj.optBoolean("on");
-                for (String k : PrayerCalc.PRAYERS) {
-                    long t = d.get(k), iqEnd = Store.iqamaTime(cfg, o, d, k);
-                    if (iqOn && iqEnd > t && now >= t && now < iqEnd) { answer = L.t("BETWEEN ADHĀN AND IQĀMAH", "بين الأذان والإقامة"); break; }
+        JSONObject cfg = schedule.cfg, dd = cfg.optJSONObject("dod");
+        PrayerCalc.Opts o = schedule.opts;
+        String reading = dd == null ? "#/" : dd.optString("route", "#/");
+        v.setInt(R.id.root, "setBackgroundResource", window == null ? R.drawable.widget_bg_dhikr : R.drawable.widget_bg_answer);
+        v.setTextViewText(R.id.label, window == null ? L.t("Dhikr of the day", "ذكر اليوم") : window.label);
+        v.setViewVisibility(R.id.ends, window == null || compact ? android.view.View.GONE : android.view.View.VISIBLE);
+        if (window != null) {
+            String end = Store.fmtTime(cfg, o, window.end);
+            v.setTextViewText(R.id.ends, L.t("Until ", "حتى ") + end);
+        }
+        v.setViewVisibility(R.id.starlight, window == null && !compact ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (compact) v.setTextViewTextSize(R.id.label, android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+        v.setOnClickPendingIntent(R.id.window, Scheduler.open(c, window == null ? reading : window.route, 131));
+        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, reading, 130));
+        v.setTextViewText(R.id.ar, dd == null ? "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ" : dd.optString("ar"));
+        String translation = dd == null ? "Unquestionably, by the remembrance of Allah hearts are assured." : dd.optString("en");
+        v.setTextViewText(R.id.en, L.ar ? "" : translation);
+        if (!compact) v.setInt(R.id.en, "setMaxLines", translationLines);
+        v.setViewVisibility(R.id.en, L.ar || compact ? android.view.View.GONE : android.view.View.VISIBLE);
+        v.setTextViewText(R.id.src, dd == null ? L.t("Ar-Raʿd 13:28", "الرعد ١٣:٢٨") : dd.optString("src"));
+        return v;
+    }
+
+    static final class Window {
+        final String label, route;
+        final long end;
+        Window(String label, String key, long start, long end) {
+            this.label = label;
+            this.route = "#/answered/" + key + ":" + start;
+            this.end = end;
+        }
+    }
+
+    static Window activeWindow(JSONObject cfg, PrayerCalc.Opts o, long now) {
+        return activeWindow(cfg, o, now, PrayerCalc.dayAt(now, 0, o), PrayerCalc.dayAt(now, -1, o));
+    }
+
+    private static Window activeWindow(JSONObject cfg, PrayerCalc.Opts o, long now, PrayerCalc.Day today, PrayerCalc.Day yesterday) {
+        for (PrayerCalc.Day d : new PrayerCalc.Day[]{today, yesterday}) {
+            if (d.lastThird > 0 && now >= d.lastThird && now < d.nextFajr)
+                return new Window(L.t("Last third of night", "ثلث الليل الآخر"), "third", d.lastThird, d.nextFajr);
+        }
+        java.util.Calendar cal = java.util.Calendar.getInstance(PrayerCalc.zone(o));
+        cal.setTimeInMillis(now);
+        if (cal.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY
+                && today.fridayStart > 0 && now >= today.fridayStart && now < today.sunset)
+            return new Window(L.t("Friday duʿāʾ", "دعاء الجمعة"), "friday", today.fridayStart, today.sunset);
+        JSONObject iq = cfg.optJSONObject("iqama");
+        if (iq != null && iq.optBoolean("on")) {
+            for (PrayerCalc.Day d : new PrayerCalc.Day[]{today, yesterday}) {
+                for (String key : PrayerCalc.PRAYERS) {
+                    long at = d.get(key);
+                    if (at <= 0 || at > now) continue;
+                    long end = Store.iqamaTime(cfg, o, d, key);
+                    if (now < end) return new Window(L.t("Before iqāmah", "قبل الإقامة"), "iqamah", at, end);
                 }
             }
         }
-        v.setInt(R.id.root, "setBackgroundResource", answer != null ? R.drawable.widget_bg_answer : R.drawable.widget_bg_dhikr);
-        v.setTextViewText(R.id.label, answer != null ? "\u2726  " + answer : L.t("DHIKR OF THE DAY", "ذكر اليوم"));
-        if (dd == null) {
-            v.setTextViewText(R.id.ar, "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ");
-            v.setTextViewText(R.id.en, L.ar ? "" : "Unquestionably, by the remembrance of Allah hearts are assured.");
-            v.setTextViewText(R.id.src, L.t("Ar-Raʿd 13:28", "الرعد ١٣:٢٨"));
-            v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/", 130));
-            return v;
-        }
-        v.setTextViewText(R.id.ar, dd.optString("ar"));
-        v.setTextViewText(R.id.en, L.ar ? "" : dd.optString("en"));   /* Arabic readers read the dhikr itself */
-        v.setTextViewText(R.id.src, answer != null ? L.t("Duʿāʾ is answered", "الدعاء مستجاب") : dd.optString("src"));
-        v.setTextColor(R.id.src, answer != null ? 0xFFF1D59E : 0x80F5F0E7);
-        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, dd.optString("route", "#/"), 130));
-        return v;
+        return null;
     }
 
     /** the tracker sizes itself to the widget: compact at 2x2, a larger ring when enlarged, the day's Sunnah numbers when wide */

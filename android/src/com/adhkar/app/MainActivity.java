@@ -218,9 +218,20 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /* the dhikr island: while it shows, the status bar steps aside so it can grow out of the camera */
+    private IslandShake shake;
     private boolean island;
     private void setIsland(boolean on) {
-        island = on;
+        island = on && visible;
+        if (island && android.animation.ValueAnimator.areAnimatorsEnabled()) {
+            JSONObject nudge = Store.config(this).optJSONObject("nudge");
+            if (nudge == null || nudge.optBoolean("motion", true)) {
+                if (shake == null) shake = new IslandShake(this, () -> {
+                    if (island && visible) js("window.A&&A.scatterNudge&&A.scatterNudge()");
+                });
+                shake.listen(true);
+            }
+        } else if (shake != null) shake.listen(false);
+        on = island;
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
             if (c == null) return;

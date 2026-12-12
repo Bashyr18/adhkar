@@ -7,13 +7,18 @@
         android:gravity="center_vertical" android:orientation="horizontal"
         android:paddingStart="6dp" android:paddingEnd="11dp" android:paddingTop="4dp" android:paddingBottom="4dp"
         android:background="@drawable/widget_prayer_pill_bg">
-        <ImageView android:id="@+id/pill_badge" android:layout_width="27dp" android:layout_height="27dp"
-            android:layout_marginEnd="7dp" android:padding="5dp"
-            android:background="@drawable/widget_prayer_pill_icon_bg" android:src="@drawable/ic_prayer_mosque"
-            android:importantForAccessibility="no" />
+        <FrameLayout android:id="@+id/pill_badge" android:layout_width="36dp" android:layout_height="36dp"
+            android:layout_marginEnd="6dp" android:importantForAccessibility="noHideDescendants">
+            <ImageView android:layout_width="27dp" android:layout_height="27dp" android:layout_gravity="center"
+                android:padding="5dp" android:background="@drawable/widget_prayer_pill_icon_bg" android:src="@drawable/ic_prayer_mosque" />
+            <ProgressBar android:id="@+id/pill_arc" style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent" android:layout_height="match_parent" android:max="1000"
+                android:progressDrawable="@drawable/widget_pill_arc" />
+        </FrameLayout>
         <TextView android:id="@+id/name" android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="wrap_content" android:textSize="15sp" android:fontFamily="@font/quicksand_bold"
             android:textColor="@color/prayer_pill_ink" android:maxLines="2" android:ellipsize="end"
+            android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp"
             android:layout_marginEnd="6dp" android:text="@string/w_prayer_pill" />
         <TextView android:id="@+id/at" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:textSize="12sp" android:fontFamily="@font/quicksand_bold" android:textColor="@color/prayer_pill_muted" android:maxLines="1"
