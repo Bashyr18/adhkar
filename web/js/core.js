@@ -2437,6 +2437,7 @@
           nudge: {
             on: S.profile.onboarded && S.prefs.nudge.on,
             every: S.prefs.nudge.every,
+            quietUntil: A.nudgeQuiet ? A.nudgeQuiet() : 0,
             over: S.prefs.nudge.over,
             theme: S.prefs.theme,
             motion: S.prefs.motion && !S.prefs.calm,
@@ -2445,7 +2446,8 @@
             last: A.nudgeClock ? A.nudgeClock().last : 0,
             turn: A.nudgeClock ? A.nudgeClock().turn : 0,
             phrases: (A.nudgePhrases ? A.nudgePhrases() : []).map(function (t) {
-              return { id: t.id, ar: t.ar, tr: t.tr, en: t.en || '' };
+              /* ms: the time one takes at your chosen pace, for the island's round at your pace (as on the computer) */
+              return { id: t.id, ar: t.ar, tr: t.tr, en: t.en || '', ms: A.pace ? A.pace.rep(t) : 2000 };
             })
           },
           journal: {

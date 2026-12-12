@@ -107,8 +107,9 @@ final class Overlay {
 
     /** The dhikr island over other apps: Android keeps its status bar above every app's window, so the island drops
      *  from just beneath it, centred on the camera, opening from a bead to its full shape. Each tap on the words counts
-     *  one more, up to a set of 33 (they join the Tracker); the ring shows the count and opens the Tracker; × or a flick
-     *  upwards lets it go. */
+     *  one more, up to a set of 33 (they join the Tracker); a tap on the ring counts the set at the dhikr's own pace, as
+     *  on the computer, and another tap pauses or carries on; holding the ring opens the Tracker; × or a flick upwards
+     *  lets it go. */
     private static void add(Context app, JSONObject phrase) {
         if (!allowed(app) || (shown != null && shown != dhikr)) return;
         /* only on a screen someone is looking at: never on a dark or locked phone, where it would count a turn unseen */
@@ -171,7 +172,7 @@ final class Overlay {
         words.addView(line, under);
 
         Ring ring = new Ring(c, dress.acc);
-        ring.setContentDescription(L.t("Open the Tracker", "افتح العدّاد"));
+        ring.setContentDescription(L.t("Count 33 at your pace", "عُدّ ٣٣ على مهلك"));
         ring.setBackground(nudgeRipple(c, dress.acc, 0x00000000));
         android.widget.ImageView glyph = new android.widget.ImageView(c);
         glyph.setImageResource(R.drawable.ic_nudge_tracker);
@@ -201,6 +202,7 @@ final class Overlay {
         final float[] k = {motion ? 0f : 1f};
         final int[] beadX = {0};
         Island pill = new Island(c, dress);
+        pill.drift = motion;
         pill.setOrientation(LinearLayout.HORIZONTAL);
         pill.setGravity(Gravity.CENTER_VERTICAL);
         pill.setLayoutDirection(L.ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
@@ -213,7 +215,7 @@ final class Overlay {
         pill.setElevation(dp(c, dress.light ? 8 : 12));
         pill.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
         pill.addView(ring, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
-        pill.addView(close, new LinearLayout.LayoutParams(dp(c, 36), dp(c, 44)));
+        pill.addView(close, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
         /* it opens from a bead at the camera: the outline grows round the words, and the shadow follows it */
         pill.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override public void getOutline(View v, android.graphics.Outline o) {
@@ -231,16 +233,18 @@ final class Overlay {
         Metrics m = metrics(c, wm);
         float need = Math.max(ar.getPaint().measureText(arabic), sub.isEmpty() ? 0 : line.getPaint().measureText(sub));
         int width = Math.max(Math.min(dp(c, 208), m.width - dp(c, 16)),
-                Math.min(Math.min(dp(c, 352), m.width - dp(c, 16)), (int) Math.ceil(need) + dp(c, 12 + 8 + 4 + 2 + 44 + 36 + 2)));
+                Math.min(Math.min(dp(c, 352), m.width - dp(c, 16)), (int) Math.ceil(need) + dp(c, 12 + 8 + 4 + 2 + 44 + 44 + 2)));
         /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first; then a
            line still wider than its room is set smaller, half a point at a time, down to a readable floor */
-        int room = width - dp(c, 12 + 8 + 4 + 2 + 44 + 36 + 2);
+        int room = width - dp(c, 12 + 8 + 4 + 2 + 44 + 44 + 2);
         if (!sub.equals(transliteration) && line.getPaint().measureText(sub) > room) {
             sub = transliteration;
             line.setText(sub);
         }
         fit(ar, arabic, room, 14);
-        fit(line, sub, room, 9);
+        fit(line, sub, room, 10);
+        if (ar.getPaint().measureText(arabic) > room) ar.setMaxLines(3);
+        if (line.getPaint().measureText(sub) > room) line.setMaxLines(2);
         int left = Math.max(dp(c, 8), Math.min(m.width - width - dp(c, 8), Math.round(m.cameraX - width / 2f)));
         beadX[0] = Math.max(dp(c, 15), Math.min(width - dp(c, 15), Math.round(m.cameraX - left)));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(width, WindowManager.LayoutParams.WRAP_CONTENT,
@@ -274,7 +278,10 @@ final class Overlay {
         Handler h = new Handler(Looper.getMainLooper());
         /* away again: the island folds back into the camera, then leaves */
         Runnable gone = () -> {
-            if (shown != pill) return;
+            if (shown != pill || pill.closing) return;
+            pill.closing = true;
+            words.setClickable(false);
+            ring.setClickable(false);
             if (!motion || !pill.isAttachedToWindow()) { remove(); return; }
             for (View v : content) v.animate().alpha(0f).setStartDelay(0).setDuration(120).start();
             ValueAnimator fold = ValueAnimator.ofFloat(k[0], 0f);
@@ -288,22 +295,28 @@ final class Overlay {
         h.postDelayed(gone, 14000);
         pill.onFlick = () -> { h.removeCallbacks(gone); gone.run(); };
         close.setOnClickListener(v -> { h.removeCallbacks(gone); gone.run(); });
-        ring.setOnClickListener(v -> {
-            if (shown != pill) return;
+        ring.setOnLongClickListener(v -> {
+            if (shown != pill) return false;
             h.removeCallbacks(gone);
             remove();
             try { app.startActivity(Scheduler.routeIntent(app, "#/tracker")); }
             catch (RuntimeException e) { android.util.Log.w("Adhkar", "open tracker", e); }
+            return true;
         });
-        /* every tap counts one more, up to a set of 33: the ring fills and shows how many, the island stays while the
-           counting goes on, and at the end of the set it glows once and folds away */
+        /* every tap on the words counts one more, up to a set of 33: the ring fills and shows how many, the island
+           stays while the counting goes on, and at the end of the set it glows once and folds away */
         final int[] count = {0};
-        words.setOnClickListener(v -> {
-            if (shown != pill || count[0] >= SET) return;
+        /* a round at your pace: one each turn of the dhikr's own time, as the computer's ring does; 0 not pacing,
+           1 pacing, 2 paused */
+        final int[] pacing = {0};
+        final long rep = Math.max(650, phrase.optLong("ms", 2000));
+        final Runnable[] beat = new Runnable[1];
+        final Runnable countOne = () -> {
+            if (shown != pill || pill.closing || count[0] >= SET) return;
             int n = ++count[0];
             boolean full = n >= SET;
             Store.bumpNudge(app, phrase.optString("id"));
-            if (haptics) v.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.CLOCK_TICK);
+            if (haptics) words.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.CLOCK_TICK);
             glyph.setVisibility(View.GONE);
             tally.setVisibility(View.VISIBLE);
             tally.setText(num(n));
@@ -312,14 +325,49 @@ final class Overlay {
                 tally.animate().scaleX(1f).scaleY(1f).setDuration(240).start();
             }
             ring.to((float) n / SET, motion);
-            ring.setContentDescription(L.t("Open the Tracker · " + n, "افتح العدّاد · " + num(n)));
-            line.announceForAccessibility(full ? L.t("Counted " + n, "حُسبت " + num(n)) : num(n) + " / " + num(SET));
-            if (full) {
-                words.setClickable(false);
-                face.setStroke(dp(ctx, 1), alpha(dress.acc, 0.45f));
-            }
+            pill.beads = n;
+            pill.invalidate();
+            if (pacing[0] == 0) ring.setContentDescription(L.t("Count 33 at your pace · " + n, "عُدّ ٣٣ على مهلك · " + num(n)));
+            if (full || pacing[0] == 0) line.announceForAccessibility(full ? L.t("Counted " + n, "حُسبت " + num(n)) : num(n) + " / " + num(SET));
             h.removeCallbacks(gone);
-            h.postDelayed(gone, full ? 1400 : 8000);
+            if (full) {
+                pacing[0] = 0;
+                h.removeCallbacks(beat[0]);
+                words.setClickable(false);
+                ring.setClickable(false);
+                face.setStroke(dp(ctx, 1), alpha(dress.acc, 0.45f));
+                h.postDelayed(gone, 2400);
+            } else if (pacing[0] == 0) h.postDelayed(gone, 8000);
+        };
+        beat[0] = () -> {
+            if (pacing[0] != 1 || shown != pill || pill.closing) return;
+            countOne.run();
+            if (pacing[0] == 1 && count[0] < SET) h.postDelayed(beat[0], rep);
+        };
+        /* during a round a tap anywhere pauses it, and another carries on; a pause waits a while, then lets it go */
+        final Runnable toggle = () -> {
+            if (pacing[0] == 1) {
+                pacing[0] = 2;
+                h.removeCallbacks(beat[0]);
+                h.postDelayed(gone, 20000);
+                ring.setContentDescription(L.t("Paused at " + count[0] + " · tap to carry on", "متوقّف عند " + num(count[0]) + " · انقر للمتابعة"));
+            } else {
+                pacing[0] = 1;
+                h.removeCallbacks(gone);
+                h.postDelayed(beat[0], rep);
+                ring.setContentDescription(L.t("Counting at your pace · tap to pause", "يُعدّ على مهلك · انقر للإيقاف"));
+            }
+        };
+        ring.setOnClickListener(v -> {
+            if (shown != pill || pill.closing || count[0] >= SET) return;
+            if (haptics && pacing[0] == 0) v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
+            toggle.run();
+            if (pacing[0] == 1) line.announceForAccessibility(L.t("Counting 33 at your pace", "يُعدّ ٣٣ على مهلك"));
+        });
+        words.setOnClickListener(v -> {
+            if (shown != pill || pill.closing || count[0] >= SET) return;
+            if (pacing[0] != 0) { toggle.run(); return; }
+            countOne.run();
         });
     }
 
@@ -354,17 +402,46 @@ final class Overlay {
 
     /** The island's frame: a flick upwards anywhere on it lets it go, before the words or the ring take the touch. */
     private static final class Island extends LinearLayout {
-        Runnable onFlick;
+        Runnable onFlick, onResize;
         private float y0 = Float.NaN;
         private final Dress dress;
         private final android.graphics.Paint motifPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Path tile = new android.graphics.Path();
         private final android.graphics.Matrix step = new android.graphics.Matrix();
         private float tileW;
+        /* the background drifts slowly while it is on screen: about 30 frames a second, for a minute and a half at
+           most, never with motion off or the system's animations off */
+        boolean drift = ValueAnimator.areAnimatorsEnabled();
+        private long born;
+        private static final long DRIFT_MS = 90_000;
+        boolean closing;
+        int beads;
+        private final float[] thread = new float[SET * 2];
+        private final float[] dust = new float[SET * 8 * 2];
+        private final android.graphics.Paint light = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            super.onSizeChanged(w, h, oldW, oldH);
+            boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            // Draw once per size, with no idle timer or allocation on each count.
+            java.util.Random random = new java.util.Random(1847);
+            for (int i = 0; i < SET; i++) {
+                double t = (i + 0.5) / SET;
+                thread[i * 2] = (float) (w * (rtl ? 1 - t : t));
+                thread[i * 2 + 1] = (float) (h * (0.72 + 0.13 * Math.sin(2 * Math.PI * t)
+                        + 0.06 * Math.sin(4 * Math.PI * t)));
+                for (int j = 0; j < 8; j++) {
+                    int ix = 2 * (8 * i + j);
+                    dust[ix] = thread[i * 2] + (random.nextFloat() - 0.5f) * w / SET;
+                    dust[ix + 1] = thread[i * 2 + 1] + (float) random.nextGaussian() * h * 0.085f;
+                }
+            }
+        }
         Island(Context c, Dress d) {
             super(c);
             dress = d;
-            setWillNotDraw(d.motif == 0);
+            setWillNotDraw(false);
+            light.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            light.setStrokeWidth(1.5f * c.getResources().getDisplayMetrics().density);
             float u = c.getResources().getDisplayMetrics().density;
             if (d.motif == 1) {
                 /* a crescent and a small star, as on the app's Ramaḍān page */
@@ -392,8 +469,33 @@ final class Overlay {
             }
         }
         /* the season shows itself faintly behind the words, fading out before the ring */
+        @Override protected void onAttachedToWindow() {
+            super.onAttachedToWindow();
+            born = android.os.SystemClock.uptimeMillis();
+        }
         @Override protected void onDraw(android.graphics.Canvas cv) {
             super.onDraw(cv);
+            long age = android.os.SystemClock.uptimeMillis() - born;
+            boolean moving = drift && !closing && age < DRIFT_MS && isAttachedToWindow();
+            float t = moving ? age / 1000f : 0f, u = getResources().getDisplayMetrics().density;
+            cv.save();
+            cv.translate((float) Math.sin(t * 0.55) * 2.2f * u, (float) Math.cos(t * 0.41) * 1.1f * u);
+            light.setColor(alpha(dress.acc, 0.10f));
+            cv.drawPoints(dust, light);
+            cv.restore();
+            light.setColor(alpha(dress.acc, 0.23f));
+            cv.drawPoints(thread, light);
+            if (beads > 0) {
+                light.setColor(alpha(dress.acc, 0.52f));
+                cv.drawPoints(thread, 0, 2 * beads, light);
+            }
+            if (moving) {
+                /* one soft light travels the thread, end to end every eleven seconds */
+                int i = (int) ((t / 11f % 1f) * SET);
+                light.setColor(alpha(dress.acc, 0.42f));
+                cv.drawPoints(thread, 2 * i, 2, light);
+                postInvalidateDelayed(33);
+            }
             if (dress.motif == 0 || tileW <= 0) return;
             float w = getWidth(), h = getHeight();
             int a0 = alpha(dress.acc, 0f), a1 = alpha(dress.acc, 0.13f);
@@ -404,7 +506,8 @@ final class Overlay {
             tile.computeBounds(b, true);
             float top = (h - b.height()) / 2f - b.top;
             android.graphics.Path one = new android.graphics.Path();
-            for (float x = 0; x < w; x += tileW) {
+            float shift = (t / 15f % 1f) * tileW * (rtl ? -1 : 1);
+            for (float x = shift - tileW; x < w + tileW; x += tileW) {
                 step.setTranslate(x, top);
                 tile.transform(step, one);
                 cv.drawPath(one, motifPaint);
@@ -413,7 +516,8 @@ final class Overlay {
         /* turned on its side while showing: it lets go rather than sit where the camera no longer is */
         @Override protected void onConfigurationChanged(Configuration config) {
             super.onConfigurationChanged(config);
-            if (onFlick != null) post(onFlick);
+            if (onResize != null) post(onResize);
+            else if (onFlick != null) post(onFlick);
         }
         @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
             switch (e.getActionMasked()) {
@@ -490,33 +594,61 @@ final class Overlay {
         if (nm != null && nm.getCurrentInterruptionFilter() != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) return;
         if (countdownEnd > System.currentTimeMillis() && countdownEnd <= end) return;
         remove();
-        LinearLayout pill = new LinearLayout(c);
+        Dress colors = dress(c, Store.config(c).optJSONObject("nudge"), System.currentTimeMillis());
+        Island pill = new Island(c, colors);
         pill.setGravity(Gravity.CENTER_VERTICAL);
-        pill.setPadding(dp(c, 8), dp(c, 4), dp(c, 6), dp(c, 4));
         pill.setLayoutDirection(L.ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF152022, 0xFF10131C});
-        bg.setCornerRadius(dp(c, 28));
-        bg.setStroke(dp(c, 1), 0x66F1D59E);
+        pill.setPaddingRelative(dp(c, 8), dp(c, 3), dp(c, 3), dp(c, 3));
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{colors.bg2, colors.bg});
+        bg.setCornerRadius(dp(c, 27));
+        bg.setStroke(dp(c, 1), alpha(colors.acc, 0.25f));
         pill.setBackground(bg);
-        pill.setElevation(dp(c, 10));
+        pill.setClipToOutline(true);
+        pill.setElevation(dp(c, 8));
 
-        TextView open = button(c, title, false);
-        open.setContentDescription(title + " · " + L.t("Open dial", "افتح القرص"));
-        open.setTextColor(0xFFF1D59E);
-        open.setMaxLines(2);
-        pill.addView(open, new LinearLayout.LayoutParams(0, dp(c, 52), 1f));
-        TextView close = button(c, "×", false);
+        LinearLayout open = new LinearLayout(c);
+        open.setGravity(Gravity.CENTER_VERTICAL);
+        open.setMinimumHeight(dp(c, 48));
+        open.setBackground(nudgeRipple(c, colors.acc, 0));
+        TextView label = new TextView(c);
+        label.setText(title);
+        label.setTextSize(14);
+        label.setTextColor(colors.acc);
+        label.setTypeface(c.getResources().getFont(R.font.quicksand_bold));
+        label.setPaddingRelative(dp(c, 10), dp(c, 4), dp(c, 6), dp(c, 4));
+        TextView timer = new TextView(c);
+        timer.setTextSize(16);
+        timer.setTextDirection(View.TEXT_DIRECTION_LTR);
+        timer.setTypeface(label.getTypeface());
+        timer.setFontFeatureSettings("tnum");
+        timer.setTextColor(colors.acc);
+        open.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+        open.addView(timer, new LinearLayout.LayoutParams(-2, -2));
+        pill.addView(open, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView close = new TextView(c);
+        close.setText("×");
+        close.setTextSize(20);
+        close.setTextColor(colors.t2);
+        close.setGravity(Gravity.CENTER);
+        close.setBackground(nudgeRipple(c, colors.acc, 0));
         close.setContentDescription(L.t("Dismiss countdown", "إخفاء العد التنازلي"));
-        LinearLayout.LayoutParams closeParams = new LinearLayout.LayoutParams(dp(c, 48), dp(c, 52));
-        closeParams.setMarginStart(dp(c, 4));
-        pill.addView(close, closeParams);
+        pill.addView(close, new LinearLayout.LayoutParams(dp(c, 48), dp(c, 48)));
 
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                Math.min(dp(c, 340), c.getResources().getDisplayMetrics().widthPixels - dp(c, 28)),
+                Math.min(dp(c, 316), metrics(c, wm).width - dp(c, 16)),
                 WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        lp.y = dp(c, 12);
+        lp.y = dp(c, 6);
+        if (Build.VERSION.SDK_INT >= 30) {
+            lp.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            lp.setFitInsetsIgnoringVisibility(true);
+        }
+        pill.onResize = () -> {
+            if (shown != pill || !pill.isAttachedToWindow()) return;
+            lp.width = Math.min(dp(c, 316), metrics(c, wm).width - dp(c, 16));
+            try { wm.updateViewLayout(pill, lp); } catch (RuntimeException e) { remove(); }
+        };
         wm.addView(pill, lp);
         owner = wm;
         shown = pill;
@@ -531,30 +663,22 @@ final class Overlay {
                     return;
                 }
                 long seconds = (remaining + 999) / 1000;
-                String value = String.format(java.util.Locale.US, "%d:%02d", seconds / 60, seconds % 60);
-                open.setText(title + "\n" + L.n(value));
+                String value = seconds >= 3600
+                        ? String.format(java.util.Locale.US, "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+                        : String.format(java.util.Locale.US, "%d:%02d", seconds / 60, seconds % 60);
+                timer.setText(L.n(value));
+                open.setContentDescription(title + " · " + L.n(value) + " · " + L.t("Open dial", "افتح القرص"));
                 h.postDelayed(this, (remaining - 1) % 1000 + 1);
             }
         };
         h.post(clock);
-        close.setOnClickListener(v -> { h.removeCallbacks(clock); remove(); });
+        pill.onFlick = () -> { if (shown == pill) { h.removeCallbacks(clock); remove(); } };
+        close.setOnClickListener(v -> pill.onFlick.run());
         open.setOnClickListener(v -> {
             // Start from the user's tap while this authorised overlay is still visible.
             try { c.startActivity(Scheduler.routeIntent(c, route)); }
             catch (RuntimeException e) { android.util.Log.w("Adhkar", "open countdown", e); }
         });
-    }
-
-    private static TextView button(Context c, String label, boolean pri) {
-        TextView b = new TextView(c);
-        b.setText(label); b.setGravity(Gravity.CENTER); b.setTextSize(14); b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setTextColor(pri ? 0xFF13110B : 0xFFF5F0E7);
-        GradientDrawable g = new GradientDrawable();
-        g.setCornerRadius(dp(c, 23));
-        if (pri) g.setColor(0xFFF1D59E); else { g.setColor(0x14F5F0E7); g.setStroke(dp(c, 1), 0x33F5F0E7); }
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30F1D59E), g, null));
-        b.setContentDescription(label);
-        return b;
     }
 
     private static void remove() {

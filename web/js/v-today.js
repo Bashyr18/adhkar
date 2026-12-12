@@ -626,13 +626,19 @@
               ? 'The night of Jumuʿah'
               : 'Yawm al-Jumuʿah'
             : 'As-salāmu ʿalaykum') +
-      '</div><h1' +
-      (name ? ' class="no-tr"' : '') +
-      '>' +
+      '</div><h1 class="' +
+      /* a long greeting sets smaller, and a single name never breaks inside itself */
+      (name ? 'no-tr one' : '') +
+      ((name || 'Welcome back').length > 8 ? ' long' : '') +
+      '">' +
       (name ? esc(name) : 'Welcome <em>back</em>') +
       '</h1></div><div class="acts"><span class="up-chip-slot">' +
       (A.upd ? A.upd.chip() : '') +
-      '</span><a class="ib ghost" href="#/search" aria-label="Search">' +
+      '</span><button type="button" class="ib ghost rem-bell' +
+      (A.nudgeQuiet() ? ' is-quiet' : '') +
+      '" data-a="reminders" aria-label="Reminders" aria-haspopup="dialog">' +
+      ic('bell', 's') +
+      '</button><a class="ib ghost" href="#/search" aria-label="Search">' +
       ic('search', 's') +
       '</a><button type="button" class="ib ghost" data-a="theme" aria-label="Theme">' +
       ic('palette', 's') +

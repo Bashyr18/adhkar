@@ -567,7 +567,7 @@
         .join('') +
       '</div>' +
       '<div class="ct-stage"><div class="ct-intro">' +
-      hand('loop') +
+      (compact ? '' : hand('loop')) +
       '<a class="ct-ref" href="https://sunnah.com/abudawud:1502" data-a="ext">' +
       ic('link', 'xs') +
       'Abū Dāwūd 1502</a></div>' +
@@ -602,7 +602,7 @@
       '<div class="ct-card" aria-live="polite"><div class="ct-t"></div><div class="ct-s"></div><div class="ct-acts"></div></div></div>'
     );
   };
-  P.tourMount = function (root, onFinish, finLabel) {
+  P.tourMount = function (root, onFinish, finLabel, startPractice) {
     var el = root.querySelector('.ct');
     if (!el) return;
     var pb = el.querySelector('.pace'),
@@ -610,6 +610,7 @@
       taps = 0,
       paused = false;
     function show(i) {
+      if (!el.isConnected) return;
       step = i;
       var st = STEPS[i];
       el.dataset.ct = i;
@@ -724,7 +725,11 @@
         onFinish();
       }
     });
-    show(0);
+    if (startPractice) {
+      el.querySelector('.ct-card').appendChild(el.querySelector('.ct-ref'));
+      el.querySelector('.ct-intro').remove();
+    }
+    show(startPractice ? 1 : 0);
   };
   /* the tour on its own page, from the Tracker and Reading settings */
   A.V.counting = function () {

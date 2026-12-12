@@ -242,6 +242,7 @@ impl App {
         let n = self.nudge.borrow().clone();
         /* "on" here is the dhikr over your work while Adhkār is away; while it is in front, the page asks for each one */
         if n["on"].as_bool() != Some(true) { self.nudge_at.set(0.0); return; }
+        if n["quietUntil"].as_f64().unwrap_or(0.0) > now { return; }
         let every = n["every"].as_f64().unwrap_or(20.0).clamp(5.0, 180.0) * 60_000.0;
         let awake = n["wins"].as_array().map(|w| w.iter().any(|p| {
             let (a, b) = (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0));
@@ -291,7 +292,12 @@ impl App {
         *self.nudge_tally.borrow_mut().entry(id.to_string()).or_insert(0) += n as u64;
         self.post("window.A&&A.takeNudges&&A.takeNudges()");
     }
-    pub fn nudge_pause(&self, ms: f64) { self.nudge_at.set(now_ms() + ms); }
+    pub fn nudge_pause(&self, ms: f64) {
+        // Keep the pause separate from the regularly recalculated interval.
+        let until = now_ms() + ms;
+        self.nudge.borrow_mut()["quietUntil"] = json!(until);
+        self.post(&format!("window.A&&A.quietNudges&&A.quietNudges({until})"));
+    }
     /* "Preview": one now, whatever the hour */
     pub fn nudge_now(&self, replace: bool) {
         if replace { nudge::dismiss(); }

@@ -734,7 +734,28 @@ public class MainActivity extends Activity implements SensorEventListener {
                 AlarmManager am = getSystemService(AlarmManager.class);
                 o.put("granted", nm != null && nm.areNotificationsEnabled());
                 o.put("exact", Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms()));
-                o.put("nextAt", Store.prefs(MainActivity.this).getLong("nextReminderAt", 0));
+                android.content.SharedPreferences prefs = Store.prefs(MainActivity.this);
+                o.put("nextAt", prefs.getLong("nextReminderAt", 0));
+                if (o.optBoolean("granted") && prefs.contains("reminderPlan")) {
+                    org.json.JSONArray plan = new org.json.JSONArray(prefs.getString("reminderPlan", "[]"));
+                    org.json.JSONArray upcoming = new org.json.JSONArray(), muted = new org.json.JSONArray();
+                    java.util.Map<String, String> off = new java.util.HashMap<>();
+                    for (android.app.NotificationChannel ch : nm.getNotificationChannels())
+                        if (ch.getImportance() == NotificationManager.IMPORTANCE_NONE)
+                            off.put(ch.getId(), ch.getName().toString());
+                    java.util.Set<String> reported = new java.util.HashSet<>();
+                    long now = System.currentTimeMillis();
+                    for (int j = 0; j < plan.length(); j++) {
+                        JSONObject item = plan.getJSONObject(j);
+                        if (item.getLong("t") <= now) continue;
+                        String name = off.get(item.optString("ch"));
+                        if (name != null) {
+                            if (reported.add(name)) muted.put(name);
+                        } else if (upcoming.length() < 4) upcoming.put(item);
+                    }
+                    o.put("upcoming", upcoming).put("muted", muted)
+                        .put("nextAt", upcoming.length() == 0 ? 0 : upcoming.getJSONObject(0).getLong("t"));
+                }
             } catch (Exception ignored) { }
             return o.toString();
         }

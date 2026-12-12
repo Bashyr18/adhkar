@@ -63,6 +63,25 @@ const GROUPS = {
   extra: { theme: 'dark', shots: SHEET },
   'extra-light': { theme: 'light', dir: 'extra', suffix: '-light', shots: SHEET },
   'extra-ar': { theme: 'dark', ar: true, dir: 'extra', suffix: '-ar', shots: SHEET },
+  /* the dhikr island on a phone, part way through a set; and dressed for Friday */
+  island: { theme: 'dark', touch: true, dir: 'extra', shots: { island: 'island' } },
+  'island-light': { theme: 'light', touch: true, dir: 'extra', suffix: '-light', shots: { island: 'island' } },
+  'island-ar': { theme: 'dark', ar: true, touch: true, dir: 'extra', suffix: '-ar', shots: { island: 'island' } },
+  'island-friday': {
+    theme: 'dark',
+    touch: true,
+    at: '2026-11-20T09:30:00',
+    dir: 'extra',
+    suffix: '-friday',
+    shots: { island: 'island' }
+  },
+  /* Friday's last hour, counting down on Today, its two hours of response on the sky */
+  'friday-hour': {
+    theme: 'dark',
+    at: '2026-11-20T17:50:00',
+    dir: 'friday',
+    shots: { hour: '#/|[data-a="answer-dismiss"]' }
+  },
   /* a Friday morning, and the first days of Ramaḍān 1448 */
   friday: { theme: 'dark', at: '2026-11-20T09:30:00', shots: FRIDAY },
   'friday-light': { theme: 'light', at: '2026-11-20T09:30:00', dir: 'friday', suffix: '-light', shots: FRIDAY },
@@ -219,6 +238,7 @@ async function run(page) {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clock + seed });
   if (g.desk) await page.size(1600, 1000, 1);
   else await page.size(360, 746, 2);
+  if (g.touch) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await page.send('Page.navigate', { url: ORIGIN + (g.desk ? '?desk' : '') });
   await page.wait(3500);
   const shots = Array.isArray(g.shots) ? Object.fromEntries(g.shots.map((s) => [s, PHONE[s]])) : g.shots;
@@ -239,6 +259,22 @@ async function run(page) {
       await page.eval(
         "(function(){var i=document.getElementById('pal-q');i.value='kursi';i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()"
       );
+      await page.wait(900);
+    } else if (route === 'island') {
+      /* the island over Today, five taps into a set of 33 */
+      await page.eval("location.hash='#/';1");
+      await page.wait(1500);
+      /* headless Edge reports the page hidden; the island waits for a page someone is looking at */
+      await page.eval("Object.defineProperty(document,'hidden',{configurable:true,get:function(){return false}});1");
+      await page.eval('A.nudgeNow();1');
+      await page.wait(300);
+      /* its entrance waits for a frame, which a hidden page never paints */
+      await page.eval("(function(){var e=document.querySelector('.dnudge');if(e)e.classList.add('in');return 1})()");
+      await page.wait(1400);
+      for (let i = 0; i < 5; i++) {
+        await page.eval("(function(){var b=document.querySelector('.dnudge .dn-main');if(b)b.click();return 1})()");
+        await page.wait(260);
+      }
       await page.wait(900);
     } else if (route.indexOf('rail:') === 0) {
       await page.eval(
@@ -262,6 +298,12 @@ async function run(page) {
     }
     await page.eval('window.scrollTo(0,0);1');
     await page.wait(250);
+    /* headless Edge counts the page as hidden and may not advance its entrance animations: end each one, so a picture
+       never catches cards part way into place */
+    await page.eval(
+      'document.getAnimations().forEach(function(a){try{var t=a.effect&&a.effect.getComputedTiming();if(t&&t.endTime!==Infinity)a.finish()}catch(e){}});1'
+    );
+    await page.wait(150);
     /* a whole page: the window grows to the page's full height for one picture */
     const full = (g.full || []).indexOf(shot) >= 0;
     if (full) {
@@ -284,12 +326,18 @@ else {
   /* the runner: each group in its own browser, then every PNG to WebP (phone shots cropped to 720 x 1491) */
   const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(GROUPS);
   /* headless Edge now and then stops answering mid-group: give each group six minutes, and one more try */
-  for (const name of want) {
+  for (const [gi, name] of want.entries()) {
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
         execFileSync(
           process.execPath,
-          [path.join(__dirname, 'cdp.js'), __filename, path.join(ROOT, 'build', 'shots')],
+          /* each group and try on a port of its own, so a browser that outlives its run never blocks the next */
+          [
+            path.join(__dirname, 'cdp.js'),
+            __filename,
+            path.join(ROOT, 'build', 'shots'),
+            String(9471 + gi * 2 + attempt - 1)
+          ],
           {
             stdio: 'inherit',
             timeout: 6 * 60 * 1000,

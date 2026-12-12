@@ -423,6 +423,215 @@
       );
     return rows;
   }
+  /* The host owns the schedule. Never infer an alert from a prayer time alone. */
+  function agenda(ns) {
+    var now = Date.now(),
+      tomorrow = A.shift(A.today(), 1);
+    if (!A.N.has) return '';
+    var mute = (ns && ns.muted) || [],
+      blocked = ns && ns.granted === false;
+    var rows =
+      ns && Array.isArray(ns.upcoming)
+        ? ns.upcoming.filter(function (r) {
+            return r.t > now;
+          })
+        : [];
+    if (!rows.length && ns && ns.nextAt > now) rows = [{ t: ns.nextAt, title: A.T('Next scheduled reminder') }];
+    var msg = !S.notif.enabled
+      ? 'Reminders off'
+      : blocked
+        ? 'System notifications are blocked.'
+        : !S.loc
+          ? 'Choose location'
+          : !rows.length
+            ? 'No upcoming reminders'
+            : '';
+    var warning = !S.notif.enabled
+      ? ''
+      : blocked || mute.length
+        ? 'notifications'
+        : ns && ns.exact === false
+          ? 'exact'
+          : '';
+    var h = '<div class="rem-plan">';
+    if (msg) {
+      h +=
+        '<div class="rem-empty">' +
+        ic('belloff', 's') +
+        '<span>' +
+        A.T(msg) +
+        '</span>' +
+        (msg === 'Choose location' ? '<a class="chip" href="#/location">' + A.T('Set location') + '</a>' : '') +
+        '</div>';
+    } else {
+      h += rows
+        .slice(0, 4)
+        .map(function (r, i) {
+          var target = String(r.route || '').replace(/^#\//, '');
+          var jump =
+            /^(salah|calendar|kahf|duha|ramadan|journal|night|c\/(morning|evening|sleep)|answered\/[a-z]+:\d+)$/.test(
+              target
+            );
+          var time = A.fmtTxt(r.t),
+            nextDay = A.keyAt(r.t) === tomorrow;
+          var title = r.title || A.T('Next scheduled reminder');
+          if (title.endsWith(' · ' + time)) title = title.slice(0, -time.length - 3);
+          var tag = jump ? 'a' : 'div';
+          return (
+            '<' +
+            tag +
+            ' class="rem-row" ' +
+            (jump ? 'href="#/' + target + '"' : '') +
+            '>' +
+            '<span class="rem-point">' +
+            (i ? '' : ic('bell', 's')) +
+            '</span><span class="grow">' +
+            (!i ? '<small class="eyebrow">' + A.T('Next scheduled reminder') + '</small>' : '') +
+            '<b dir="auto" class="no-tr">' +
+            esc(title) +
+            '</b></span>' +
+            '<span class="rem-at">' +
+            (nextDay ? '<small>' + A.T('Tomorrow') + '</small>' : '') +
+            esc(time) +
+            (!i
+              ? '<small class="num" data-rem-at="' + Number(r.t) + '">' + esc(A.fmtCountdown(r.t - now)) + '</small>'
+              : '') +
+            '</span></' +
+            tag +
+            '>'
+          );
+        })
+        .join('');
+    }
+    if (warning)
+      h +=
+        '<button type="button" class="rem-warning" data-a="os-settings" data-w="' +
+        warning +
+        '">' +
+        ic('info', 's') +
+        '<span>' +
+        (blocked
+          ? A.T('Open settings')
+          : warning === 'exact'
+            ? A.T('Allow exact timing')
+            : A.T('Muted by Android') + ' · ' + esc(mute.join(' · '))) +
+        '</span>' +
+        ic('right', 'xs') +
+        '</button>';
+    return h + '</div>';
+  }
+
+  function quietControl() {
+    var until = A.nudgeQuiet();
+    return (
+      '<button type="button" class="btn sec sm" data-a="quiet-dhikr" data-until="' +
+      until +
+      '">' +
+      ic(until ? 'play' : 'pause', 's') +
+      A.T(until ? 'Resume now' : 'Pause 1 hour') +
+      '</button>'
+    );
+  }
+  function dhikrControls() {
+    var n = S.prefs.nudge,
+      until = A.nudgeQuiet();
+    if (!n.on)
+      return '<div class="rem-empty">' + ic('belloff', 's') + A.T('On-screen dhikr') + ' · ' + A.T('Off') + '</div>';
+    var phrases = A.nudgePhrases(),
+      sample = phrases[A.nudgeClock().turn % phrases.length];
+    return (
+      '<section class="rem-dhikr"><div class="rem-line" role="status"><b>' +
+      A.T('On-screen dhikr') +
+      '</b><span>' +
+      (until ? A.T('Paused until') + ' ' + esc(A.fmtTxt(until)) : A.T('Every') + ' ' + A.T(n.every + ' min')) +
+      '</span></div>' +
+      (sample
+        ? '<div class="rem-example"><span class="ar" lang="ar" dir="rtl">' +
+          esc(sample.ar) +
+          '</span>' +
+          (A.ar() ? '' : '<small>' + esc(sample.tr) + '</small>') +
+          '</div>'
+        : '') +
+      '<div class="rem-tools"><button type="button" class="btn pri sm" data-a="rem-preview">' +
+      ic('play', 's') +
+      A.T('Show one now') +
+      '</button>' +
+      quietControl() +
+      '</div></section>'
+    );
+  }
+  function updateRegion(node, html) {
+    if (!node || node._rem === html) return;
+    var active = node.contains(document.activeElement) && document.activeElement.dataset.a;
+    node.innerHTML = node._rem = html;
+    if (active) {
+      var focus = node.querySelector('[data-a="' + active + '"]');
+      if (focus) focus.focus({ preventScroll: true });
+    }
+  }
+  A.refreshReminders = function () {
+    var plan = $('[data-rem-plan]'),
+      controls = $('[data-rem-controls]'),
+      quiet = $('[data-rem-quiet]');
+    if (plan) updateRegion(plan, agenda(A.N.notifState()));
+    if (controls) updateRegion(controls, dhikrControls());
+    if (quiet) updateRegion(quiet, quietControl());
+    var bell = $('[data-a="reminders"]');
+    if (bell) bell.classList.toggle('is-quiet', !!A.nudgeQuiet());
+  };
+  function reminderTick(root) {
+    if (document.hidden) return;
+    var t = $('[data-rem-at]', root),
+      pause = $('[data-until]', root),
+      now = Date.now();
+    if ((t && +t.dataset.remAt <= now) || (pause && +pause.dataset.until !== A.nudgeQuiet()))
+      return A.refreshReminders();
+    if (t) {
+      var left = A.fmtCountdown(+t.dataset.remAt - now);
+      if (t.textContent !== left) t.textContent = left;
+    }
+  }
+  A.acts.reminders = function () {
+    var timer, refresh;
+    A.hideNudge();
+    A.sheet(
+      A.T('Reminders'),
+      '<div class="rem-hub"><div data-rem-plan>' +
+        agenda(A.N.notifState()) +
+        '</div>' +
+        '<div data-rem-controls>' +
+        dhikrControls() +
+        '</div><a class="rem-manage" href="#/settings/notifications">' +
+        ic('gear', 's') +
+        '<span>' +
+        A.T('Manage reminders') +
+        '</span>' +
+        ic('right', 's') +
+        '</a></div>',
+      {
+        mount: function (sh) {
+          timer = setInterval(function () {
+            reminderTick(sh);
+          }, 1000);
+          refresh = setTimeout(A.refreshReminders, 1200);
+        },
+        onCleanup: function () {
+          clearInterval(timer);
+          clearTimeout(refresh);
+        }
+      }
+    );
+  };
+  A.acts['quiet-dhikr'] = function () {
+    A.quietNudges(A.nudgeQuiet() ? 0 : Date.now() + 3600000);
+    A.N.haptic('tick');
+    if (!$('.rem-hub'))
+      A.toast(A.T(A.nudgeQuiet() ? 'On-screen dhikr paused for one hour' : 'On-screen dhikr resumed'), 'bell');
+  };
+  A.acts['rem-preview'] = function () {
+    A.closeSheets();
+    A.acts['nudge-test']();
+  };
   function nudgeSettings() {
     return group(
       'On-screen dhikr',
@@ -471,6 +680,11 @@
                   ].concat(nudgeLook())
                 : [],
               [
+                '<div class="set"><span class="grow">' +
+                  A.T('On-screen dhikr') +
+                  '</span><span data-rem-quiet>' +
+                  quietControl() +
+                  '</span></div>',
                 '<button type="button" class="set" data-a="nudge-test"><div class="grow"><div class="t">Show one now</div></div>' +
                   ic('right', 's') +
                   '</button>'
@@ -727,22 +941,11 @@
         en = N.enabled,
         ns = A.N.notifState(),
         blocked = ns && ns.granted === false;
-      var warn = blocked
-        ? '<div class="rd-note">' +
-          ic('info', 's') +
-          '<div>System notifications are blocked. <button type="button" class="gold" data-a="os-settings" data-w="notifications">Open settings</button></div></div>'
-        : ns && ns.exact === false
-          ? '<div class="rd-note">' +
-            ic('info', 's') +
-            '<div>Reminders may be delayed without exact timing. <button type="button" class="gold" style="font-weight:800" data-a="os-settings" data-w="exact">Allow</button></div></div>'
-          : '';
+      var warn = '';
       var rows = [row('Reminders', !en ? 'Off' : blocked ? 'Blocked by system' : 'On', A.sw(en, 'notif-master'))];
       if (A.N.has && !blocked)
         rows.push(
           '<button type="button" class="set" data-a="test-reminder"><div class="grow"><div class="t">Send a test reminder</div>' +
-            (en && ns && ns.nextAt > Date.now()
-              ? '<div class="s">' + esc(A.T('Next scheduled reminder')) + ' · ' + esc(A.fmtTxt(ns.nextAt)) + '</div>'
-              : '') +
             '</div>' +
             ic('bell', 's') +
             '</button>'
@@ -770,7 +973,10 @@
       pr.push(row('Heads-up before each prayer', 'Minutes before', pick('pick-pre', N.pre ? N.pre + ' min' : 'Off')));
       return [
         'Reminders',
-        group('', rows) +
+        '<div data-rem-plan>' +
+          agenda(ns) +
+          '</div>' +
+          group('', rows) +
           warn +
           group('Prayers', pr) +
           group('Adhkār', [
@@ -1076,7 +1282,12 @@
         r[1],
       title: r[0],
       tab: 4,
+      tick: sec === 'notifications' ? reminderTick : null,
+      unmount: function () {
+        clearTimeout(this.reminderRefresh);
+      },
       mount: function (el) {
+        if (sec === 'notifications') this.reminderRefresh = setTimeout(A.refreshReminders, 1200);
         var t = $('[data-sleep-at]', el);
         if (t)
           t.addEventListener('change', function () {
@@ -1189,17 +1400,20 @@
     S.notif.prayers[k] = !S.notif.prayers[k];
     A.save(true);
     el.setAttribute('aria-checked', S.notif.prayers[k]);
+    setTimeout(A.refreshReminders, 1200);
     A.N.haptic('tick');
   };
   A.acts['notif-on'] = function (el) {
     var o = S.notif[el.dataset.k];
     o.on = !o.on;
+    setTimeout(A.refreshReminders, 1200);
     A.save(true);
     el.setAttribute('aria-checked', o.on);
     A.N.haptic('tick');
   };
   A.acts['notif-smart'] = function (el) {
     S.notif.smart = !S.notif.smart;
+    setTimeout(A.refreshReminders, 1200);
     A.save();
     el.setAttribute('aria-checked', S.notif.smart);
   };
@@ -1229,6 +1443,7 @@
   A.acts['test-reminder'] = function () {
     if (A.N.call('testReminder', A.T('Test reminder'), A.T('Adhkār can send reminders on this device.')) !== true)
       A.toast('Could not send a test reminder. Check system notification settings.', 'info');
+    else A.toast(A.T('Test reminder requested'), 'bell');
   };
   A.acts['haptic-test'] = function () {
     A.N.haptic('tick');
@@ -1353,8 +1568,7 @@
 
   /* ================= onboarding =================
      Calm scenes: welcome, name, about you, location, reminders, a short practice of counting on the fingers,
-     recitations, ready. Each scene has its own glow,
-     content enters in a gentle stagger, and the name step compacts above the keyboard. */
+     recitations, ready. Quick setup keeps location, reminders and the summary. */
   var ob = { step: 0 },
     OB_STEPS = ['Name', 'About you', 'Location', 'Reminders', 'Counting', 'Recitations', 'Ready'],
     OB_GLOW = ['gold', 'gold', 'rose', 'jade', 'sapphire', 'jade', 'gold', 'gold'];
@@ -1370,15 +1584,18 @@
   }
   /* the recitations step is only offered where audio can be downloaded (the app, not a browser) */
   var obSkip = function (n) {
-    return n === 6 && !(A.audio && A.audio.ok() && !A.audio.web);
+    return (
+      (ob.quick && (n === 1 || n === 2 || n === 5 || n === 6)) ||
+      (n === 6 && !(A.audio && A.audio.ok() && !A.audio.web))
+    );
   };
   A.obNext = function () {
     ob.step = Math.min(7, ob.step + 1);
-    if (obSkip(ob.step)) ob.step++;
+    while (obSkip(ob.step)) ob.step++;
     A.N.haptic('tick');
     A.rerender();
   };
-  function obHead(n, icon, title, lead) {
+  function obHead(n, title, lead) {
     /* the progress counts only the steps this device shows (no recitations step where audio cannot be downloaded) */
     var shown = [],
       pos = 0;
@@ -1401,9 +1618,8 @@
         })
         .join('') +
       '</div></div>' +
-      '<div class="ob-medal" aria-hidden="true"><i class="ring"></i>' +
-      ic(icon) +
-      '</div><div class="eyebrow">' +
+      (n === 5 && ob.practice ? '' : '<div class="ob-sky" aria-hidden="true"></div>') +
+      '<div class="eyebrow">' +
       OB_STEPS[n - 1] +
       '</div><h1>' +
       title +
@@ -1413,7 +1629,9 @@
   }
   function greet(name) {
     var n = (name || '').trim().split(/\s+/)[0];
-    return 'Assalāmu ʿalaykum' + (n ? ', <b>' + esc(n) + '</b>' : '');
+    return (
+      A.T('Assalāmu ʿalaykum') + (n ? (A.ar() ? '، ' : ', ') + '<b dir="auto" class="no-tr">' + esc(n) + '</b>' : '')
+    );
   }
   function batteryCard() {
     var ns = A.N.notifState(),
@@ -1440,27 +1658,29 @@
   }
   A.V.welcome = function () {
     if (S.profile.onboarded) return { redirect: '#/' };
+    if (ob.step !== 5) ob.practice = false;
     var st = ob.step,
       h = '',
       W = window.DATA.welcome;
-    var bg = '<div class="ob-bg g-' + OB_GLOW[st] + '" aria-hidden="true"><i></i><i></i><i></i></div>';
+    var bg = '<div class="ob-bg g-' + OB_GLOW[st] + '" aria-hidden="true"></div>';
     if (st === 0) {
       h =
         '<div class="ob ob-hero">' +
         bg +
-        '<div class="ob-lang"><button type="button" class="chip no-tr" data-a="lang" data-v="' +
+        '<div class="ob-lang"><button type="button" class="chip ob-fast" data-a="ob-quick">Quick setup</button><button type="button" class="chip no-tr" data-a="lang" data-v="' +
         (A.ar() ? 'en' : 'ar') +
         '">' +
         (A.ar() ? 'English' : 'العربية') +
         '</button></div><div class="hero"><div class="logo">' +
-        A.rosette(150) +
         '</div><div class="mushaf" style="padding:0"><p class="ayat ob-ayah"><span class="ay">' +
         esc(W.ar) +
         '</span></p></div><h1 class="no-tr">' +
         /* in Arabic the verse itself stands above, from the verified text; the heading is the app's own line, never a
            verse typed by hand */
         (A.ar() ? 'ذكر <em>لكل لحظة</em>' : 'Hearts find rest in the <em>remembrance</em> of Allah') +
-        '</h1><p class="faint small">Ar-Raʿd 13:28</p><div class="ob-pills"><span class="chip">' +
+        '</h1><p class="faint small no-tr">' +
+        (A.ar() ? 'الرعد ١٣:٢٨' : 'Ar-Raʿd 13:28') +
+        '</p><div class="ob-pills"><span class="chip">' +
         ic('book', 'xs') +
         'Adhkār</span><span class="chip">' +
         ic('mosque', 'xs') +
@@ -1471,9 +1691,9 @@
         'Private</span></div></div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-next">Bismillāh, let us begin</button><button type="button" class="btn ghost" data-a="import">Restore a backup</button></div></div>';
     } else if (st === 1) {
       h =
-        '<div class="ob">' +
+        '<div class="ob ob-step">' +
         bg +
-        obHead(1, 'user', 'What should we <em>call you?</em>', '') +
+        obHead(1, 'What should we <em>call you?</em>', '') +
         '<div class="ob-name"><div class="ob-preview"><span class="ob-ini" id="obIni">' +
         esc(((S.profile.name || '').trim()[0] || '').toUpperCase()) +
         '</span><span id="obHi">' +
@@ -1486,9 +1706,9 @@
     } else if (st === 2) {
       var g = S.profile.gender;
       h =
-        '<div class="ob">' +
+        '<div class="ob ob-step">' +
         bg +
-        obHead(2, 'heart', 'A little <em>about you</em>', 'You can change this later.') +
+        obHead(2, 'A little <em>about you</em>', 'You can change this later.') +
         '<div class="col" style="gap:12px">' +
         '<div class="grid2"><button type="button" class="choice' +
         (g === 'm' ? ' on' : '') +
@@ -1526,9 +1746,9 @@
     } else if (st === 3) {
       var t = S.loc ? A.pday(A.today()) : null;
       h =
-        '<div class="ob">' +
+        '<div class="ob ob-step">' +
         bg +
-        obHead(3, 'pin', 'Where do you <em>pray?</em>', 'For prayer times and the qibla.') +
+        obHead(3, 'Where do you <em>pray?</em>', 'For prayer times and the qibla.') +
         '<div class="col" style="gap:14px">' +
         (S.loc
           ? '<div class="card col ob-place ob-reveal"><div class="row"><div class="badge h-jade">' +
@@ -1551,9 +1771,9 @@
         ic('search', 's') +
         '<input id="obq" type="search" placeholder="Or search ' +
         window.CITIES.length +
-        ' cities" aria-label="Search cities" enterkeyhint="search"></label><div class="card pad0 cities"><div class="list" id="obl">' +
-        A.cityList('', true) +
-        '</div></div><button type="button" class="btn ghost sm" data-a="coords">Enter coordinates</button></div><div class="foot"><button type="button" class="btn ' +
+        ' cities" aria-label="Search cities" enterkeyhint="search"></label>' +
+        '<div class="ob-city-actions"><button type="button" class="btn ghost sm" id="obBrowse" aria-controls="obl" aria-expanded="false">Browse cities</button>' +
+        '<button type="button" class="btn ghost sm" data-a="coords">Enter coordinates</button></div><div class="card pad0 cities" hidden><div class="list" id="obl"></div></div></div><div class="foot"><button type="button" class="btn ' +
         (S.loc ? 'pri' : 'ghost') +
         ' wide" data-a="ob-next">' +
         (S.loc ? 'Continue' : 'Skip for now') +
@@ -1561,14 +1781,18 @@
     } else if (st === 4) {
       var N = S.notif;
       h =
-        '<div class="ob">' +
+        '<div class="ob ob-step">' +
         bg +
-        obHead(4, 'bell', 'Gentle <em>reminders</em>', 'Choose what helps you remember.') +
-        '<div class="col" style="gap:12px"><div class="ob-notif" aria-hidden="true"><span class="badge s h-gold">' +
-        ic('mosque', 's') +
-        '</span><div class="grow"><b>ʿAṣr</b><span>Time for ʿAṣr' +
-        (S.loc ? ' in ' + esc(S.loc.name) : '') +
-        '</span></div><span class="faint small">now</span></div><div class="card pad0"><div class="list">' +
+        obHead(4, 'Gentle <em>reminders</em>', 'Choose what helps you remember.') +
+        '<div class="col" style="gap:12px">' +
+        (A.N.has && N.enabled && S.loc
+          ? '<div class="ob-notif" aria-hidden="true"><span class="badge s h-gold">' +
+            ic('mosque', 's') +
+            '</span><div class="grow"><b>ʿAṣr</b><span>Time for ʿAṣr' +
+            (S.loc ? ' in ' + esc(S.loc.name) : '') +
+            '</span></div><span class="faint small">now</span></div>'
+          : '') +
+        '<div class="card pad0"><div class="list">' +
         (A.N.has ? row('Reminders', 'Prayer times and daily adhkār', A.sw(N.enabled, 'ob-reminders')) : '') +
         (A.N.has && N.enabled
           ? row(
@@ -1614,22 +1838,29 @@
     } else if (st === 5) {
       /* counting on the fingers, practised once with the real circle */
       h =
-        '<div class="ob ob-count">' +
+        '<div class="ob ob-step ob-count">' +
         bg +
-        obHead(5, 'hands', 'Count on your <em>fingers</em>', '') +
-        A.pace.tourHtml(true) +
-        '<div class="foot"><button type="button" class="btn ghost wide" data-a="ob-next">' +
+        obHead(
+          5,
+          'Count on your <em>fingers</em>',
+          ob.practice ? '' : 'Count on your right hand. The circle keeps the pace.'
+        ) +
+        (ob.practice ? A.pace.tourHtml(true) : '') +
+        '<div class="foot">' +
+        (ob.practice
+          ? ''
+          : '<button type="button" class="btn pri wide" data-a="ob-try">' + A.T('Try it') + '</button>') +
+        '<button type="button" class="btn ghost" data-a="ob-next">' +
         A.T(S.hints.countTut ? 'Continue' : 'Skip for now') +
         '</button></div></div>';
     } else if (st === 6) {
       var miss = A.audio.missing(),
         all = A.audio.all();
       h =
-        '<div class="ob">' +
+        '<div class="ob ob-step">' +
         bg +
         obHead(
           6,
-          'play',
           'Hear every dhikr',
           'Download the recitations once and they play offline, with Learn mode to repeat after them.'
         ) +
@@ -1664,9 +1895,10 @@
         '<div class="ob ob-ready">' +
         bg +
         '<div class="hero"><div class="logo">' +
-        A.rosette(132) +
         '</div><div class="eyebrow">All set</div><h1>' +
-        (nm ? 'Bismillāh, <em>' + esc(nm) + '</em>' : '<em>Bismillāh</em>') +
+        (nm
+          ? A.T('Bismillāh') + (A.ar() ? '، ' : ', ') + '<em dir="auto" class="no-tr">' + esc(nm) + '</em>'
+          : '<em>Bismillāh</em>') +
         '</h1><p class="lead">May Allah make remembrance light on your tongue and heavy on your scale.</p>' +
         '<div class="ob-sum">' +
         [
@@ -1675,7 +1907,9 @@
           [
             'bell',
             !A.N.has
-              ? 'On-screen dhikr in the web app'
+              ? S.prefs.nudge.on
+                ? 'On-screen dhikr'
+                : 'Reminders off'
               : !S.notif.enabled
                 ? 'Reminders off'
                 : (A.N.notifState() || {}).granted === false
@@ -1708,16 +1942,38 @@
             glow.remove();
           } else document.body.appendChild(glow);
         }
+        var box = $('.ob', el);
+        box.dataset.step = st;
+        this.light = A.weave($('.ob .logo, .ob-sky, .ob-count .ct-stage', el), false);
+        if (ob.last !== st || ob.practice) {
+          window.scrollTo(0, 0);
+          ob.last = st;
+        }
         var q = $('#obq', el);
-        if (q)
+        if (q) {
+          var browse = $('#obBrowse', el),
+            list = $('#obl', el);
+          var showCities = function (open) {
+            if (!q.isConnected) return;
+            browse.setAttribute('aria-expanded', String(open));
+            list.parentElement.hidden = !open;
+            if (!open) return;
+            list.innerHTML = A.cityList(q.value, true);
+            if (A.ar()) A.localize(list);
+            list.parentElement.scrollTop = 0;
+            list.parentElement.scrollIntoView({ block: 'nearest' });
+          };
+          browse.addEventListener('click', function () {
+            showCities(list.parentElement.hidden);
+          });
           q.addEventListener(
             'input',
             A.debounce(function () {
-              $('#obl', el).innerHTML = A.cityList(q.value, true);
+              showCities(!!q.value.trim());
             }, 100)
           );
-        var nm = $('#obName', el),
-          box = $('.ob', el);
+        }
+        var nm = $('#obName', el);
         if (nm) {
           var live = function () {
             var v = nm.value;
@@ -1734,35 +1990,40 @@
             }
           });
         }
-        /* keyboard: compact the scene so the field and Continue stay in view */
-        $$('input', el).forEach(function (i) {
-          i.addEventListener('focus', function () {
-            box.classList.add('kb');
-            setTimeout(function () {
-              i.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            }, 320);
-          });
-          i.addEventListener('blur', function () {
-            setTimeout(function () {
-              if (!el.contains(document.activeElement) || document.activeElement.tagName !== 'INPUT')
-                box.classList.remove('kb');
-            }, 120);
-          });
-        });
-        if (nm && !nm.value)
-          setTimeout(function () {
-            nm.focus();
-          }, 450);
-        if ($('.ct', el)) A.pace.tourMount(el, A.obNext, 'Continue');
+        /* A touch keyboard must open only on request. Desktop focus keeps the full layout. */
+        if (nm && !nm.value && window.matchMedia && window.matchMedia('(pointer:fine)').matches)
+          nm.focus({ preventScroll: true });
+        if ($('.ct', el)) {
+          this.practice = true;
+          A.pace.tourMount(el, A.obNext, 'Continue', true);
+        }
+      },
+      unmount: function () {
+        if (this.practice) A.pace.stop();
+        if (this.light) this.light.stop();
       }
     };
+  };
+  A.acts['ob-try'] = function () {
+    ob.practice = true;
+    A.rerender();
+  };
+  A.acts['ob-quick'] = function () {
+    ob.quick = true;
+    A.obNext();
   };
   A.acts['ob-next'] = function () {
     A.obNext();
   };
   A.acts['ob-back'] = function () {
+    if (ob.practice) {
+      ob.practice = false;
+      A.rerender();
+      return;
+    }
     ob.step = Math.max(0, ob.step - 1);
-    if (obSkip(ob.step)) ob.step--;
+    while (obSkip(ob.step)) ob.step--;
+    if (!ob.step) ob.quick = false;
     A.rerender();
   };
   /* downloads carry on in the background; you can continue at once */
@@ -1852,7 +2113,10 @@
   };
   A.acts['nudge-on'] = function () {
     S.prefs.nudge.on = !S.prefs.nudge.on;
-    if (!S.prefs.nudge.on) A.hideNudge();
+    if (!S.prefs.nudge.on) {
+      A.hideNudge();
+      A.quietNudges(0);
+    }
     A.save(true);
     A.N.haptic('tick');
     A.rerender();
@@ -1892,6 +2156,7 @@
   };
   A.acts['nudge-reset'] = function () {
     S.prefs.nudge = A.defaultNudge();
+    A.quietNudges(0);
     A.save(true);
     A.N.haptic('tick');
     if (window.Desk && Desk.nudge) Desk.nudge();
@@ -2184,7 +2449,9 @@
   function obFinish() {
     S.profile.onboarded = true;
     ob.step = 0;
+    ob.quick = false;
     A.save(true);
+    A.applyTheme();
     A.go('#/', true);
     if (A.upd) A.upd.autoCheck();
     setTimeout(function () {

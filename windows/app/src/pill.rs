@@ -23,11 +23,17 @@ use crate::{app, store};
 const TICK: usize = 1;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const HOVER: usize = 2;
+/* the beadwork's frames, while it drifts */
+const FRAME: usize = 3;
+const REANCHOR: u32 = WM_APP + 41;
 const ID_OPEN: usize = 11; const ID_TOP: usize = 12; const ID_CLOSE: usize = 13;
 
 /* a picture in premultiplied BGRA, ready to be composed */
 pub(crate) struct Img { pub w: u32, pub h: u32, pub px: Vec<u8> }
 pub(crate) struct Pic { src: IWICBitmap, pub w: u32, pub h: u32 }
+/* the beadwork under the head, as fx.js draws it (ribbon): its ink, a light face or a dark one, the count, its size in
+   CSS pixels, and whether it may move */
+struct Band { rgb: [f64; 3], light: bool, count: f64, w: f64, h: f64, motion: bool }
 
 struct St {
     hwnd: HWND,
@@ -44,6 +50,8 @@ struct St {
     hidden: bool,
     /* scaled pictures, kept while the size stays the same */
     cache: Option<(bool, u32, u32, Img)>, atlas_cache: Option<(u32, Img)>,
+    /* the beadwork: where its phase stands, when it last moved, and until when a new face keeps it moving */
+    band: Option<Band>, phase: f64, last: f64, lively_until: f64, frames: bool,
 }
 thread_local! { static ST: RefCell<Option<St>> = const { RefCell::new(None) }; }
 fn with<T>(f: impl FnOnce(&mut St) -> T) -> Option<T> { ST.with(|s| s.borrow_mut().as_mut().map(f)) }
@@ -116,18 +124,68 @@ fn glow(dst: &mut Img, x0: f64, y0: f64, w: f64, hh: f64, r: f64) {
     }
 }
 
+/* The beadwork, point for point as fx.js's ribbon: 790 grains on a slow double wave, brighter towards the end and
+   where the count stands, with a light that sweeps along as the phase turns. Each grain is clipped to the capsule by
+   the picture's own alpha, so it never shows outside the rounded edge. */
+fn beads(img: &mut Img, b: &Band, phase: f64, k: f64, m: f64, ar: bool) {
+    let tau = std::f64::consts::TAU;
+    let size = (0.9 * k).max(1.0);
+    for i in 0..790 {
+        let fi = i as f64;
+        let t = (fi * 0.61803399) % 1.0;
+        let trail = (i % 3) as f64;
+        let angle = t * tau;
+        let y = 0.77 + 0.1 * (angle * 1.6 + trail * 0.67 + phase).sin() + 0.05 * (angle * 3.0 + trail).sin() + 0.11 * (fi * 323.1).sin();
+        let near = (1.0 - (t - b.count / 33.0).abs() * 12.0).max(0.0);
+        let sweep = (angle - phase * 1.45).cos().max(0.0);
+        let a = ((if b.light { 0.085 } else { 0.18 }) * (0.35 + 0.65 * t) * (1.0 + near * 1.6 + sweep * sweep * 0.85)).min(1.0);
+        let x = if ar { b.w - t * b.w - 0.9 } else { t * b.w };
+        let (x0, y0) = ((m + x) * k, (m + b.h * y) * k);
+        for py in y0.floor() as i32..(y0 + size).ceil() as i32 {
+            for px in x0.floor() as i32..(x0 + size).ceil() as i32 {
+                if px < 0 || py < 0 || px >= img.w as i32 || py >= img.h as i32 { continue; }
+                let cov = ((px as f64 + 1.0).min(x0 + size) - (px as f64).max(x0)).max(0.0) * ((py as f64 + 1.0).min(y0 + size) - (py as f64).max(y0)).max(0.0);
+                let j = ((py as u32 * img.w + px as u32) * 4) as usize;
+                let inside = img.px[j + 3] as f64 / 255.0;
+                let al = a * cov * inside;
+                if al <= 0.0 { continue; }
+                /* premultiplied: blue, green, red, alpha */
+                for (c, v) in [b.rgb[2], b.rgb[1], b.rgb[0]].iter().enumerate() {
+                    img.px[j + c] = (v * al + img.px[j + c] as f64 * (1.0 - al)).round().clamp(0.0, 255.0) as u8;
+                }
+            }
+        }
+    }
+}
+/* it drifts only while someone is looking: open, under the pointer, or for a few seconds after it changes; never
+   with motion off in the app or the animations off in Windows */
+fn lively(s: &St) -> bool {
+    !s.hidden && s.band.as_ref().is_some_and(|b| b.motion) && (s.open || s.tracking || now_ms() < s.lively_until) && crate::nudge::animations_on()
+}
+fn frames(s: &mut St) {
+    let on = lively(s);
+    if on && !s.frames {
+        s.last = now_ms();
+        unsafe { SetTimer(Some(s.hwnd), FRAME, 40, None); }
+    } else if !on && s.frames {
+        unsafe { let _ = KillTimer(Some(s.hwnd), FRAME); }
+    }
+    s.frames = on;
+}
+
 fn now_ms() -> f64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0) }
 fn countdown(s: &mut St) -> String {
     if s.target <= 0.0 { return String::new(); }
     let left = s.target - now_ms();
     /* the time has come: the page may be resting while Adhkār is hidden, so wake it to draw what is next */
     if left <= 0.0 { if !s.asked { s.asked = true; ac::later(|| if let Some(a) = app() { a.post("window.Desk&&Desk.pillNow&&Desk.pillNow()") }); } } else { s.asked = false; }
-    let t = (left.max(0.0) / 1000.0) as u64;
+    let t = (left.max(0.0) / 1000.0).ceil() as u64;
     let (hh, m, sec) = (t / 3600, (t % 3600) / 60, t % 60);
     if hh >= 1 { format!("{}:{:02}:{:02}", hh, m, sec) } else { format!("{}:{:02}", m, sec) }
 }
 
 fn render(s: &mut St) {
+    frames(s);
     if s.hidden { return; }
     let Some(img) = compose(s) else { return };
     place(s, img.w as i32, img.h as i32);
@@ -149,6 +207,7 @@ fn compose(s: &mut St) -> Option<Img> {
     };
     let mut img = base;
     let pic_w = pic.w;
+    if let Some(b) = s.band.as_ref() { beads(&mut img, b, s.phase, s.k, s.margin, s.ar); }
     /* the countdown, from the app's own digits, set at the end edge of the head */
     if !cd.is_empty() {
         if let Some(at) = s.atlas.as_ref() {
@@ -179,26 +238,35 @@ fn compose(s: &mut St) -> Option<Img> {
 }
 
 /* where it sits: at the top of the screen like a notch, in the corner, or where it was dropped */
+/* The visible capsule starts inside the shadow margin. Work in physical pixels and
+   derive the pinned edge from the monitor, never the previous expanded rectangle. */
+fn dock(place: &str, wa: RECT, w: i32, hh: i32, k: f64, m: i32) -> Option<(i32, i32)> {
+    match place {
+        "top" => Some((wa.left + (wa.right - wa.left - w) / 2, wa.top + (6.0 * k).round() as i32 - m)),
+        "corner" => {
+            let gap = (14.0 * k).round() as i32;
+            Some((wa.right - w + m - gap, wa.bottom - hh + m - gap))
+        }
+        _ => None,
+    }
+}
+
 fn place(s: &St, w: i32, hh: i32) {
     unsafe {
         let mut r = RECT::default();
         let _ = GetWindowRect(s.hwnd, &mut r);
         let mon = MonitorFromPoint(POINT { x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }, MONITOR_DEFAULTTONEAREST);
         let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
-        let _ = GetMonitorInfoW(mon, &mut mi);
+        if !GetMonitorInfoW(mon, &mut mi).as_bool() { return; }
         let wa = mi.rcWork;
-        let m = (s.margin * s.k) as i32;
-        let (x, y) = if s.dragging { (r.left, r.top) } else {
-            match s.place.as_str() {
-                "top" => (wa.left + (wa.right - wa.left - w) / 2, mi.rcMonitor.top + (6.0 * s.k) as i32 - m),
-                "corner" => (wa.right - w + m - (14.0 * s.k) as i32, wa.bottom - hh + m - (14.0 * s.k) as i32),
-                /* dropped somewhere: it grows upwards from its foot, and stays within the work area */
-                _ => {
-                    let y0 = if r.bottom - r.top != hh && r.bottom > r.top { r.bottom - hh } else { r.top };
-                    (r.left.clamp(wa.left, (wa.right - w).max(wa.left)), y0.clamp(wa.top, (wa.bottom - hh).max(wa.top)))
-                }
-            }
+        let m = (s.margin * s.k).round() as i32;
+        let (x, y) = if s.dragging && s.moved && !s.pinned { (r.left, r.top) } else {
+            dock(&s.place, wa, w, hh, s.k, m).unwrap_or_else(|| {
+                let y0 = if r.bottom > r.top { r.bottom - hh } else { r.top };
+                (r.left.clamp(wa.left, (wa.right - w).max(wa.left)), y0.clamp(wa.top, (wa.bottom - hh).max(wa.top)))
+            })
         };
+        if (x, y, w, hh) == (r.left, r.top, r.right - r.left, r.bottom - r.top) { return; }
         let _ = SetWindowPos(s.hwnd, None, x, y, w, hh, SWP_NOZORDER | SWP_NOACTIVATE);
     }
 }
@@ -239,9 +307,19 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
     unsafe {
         match msg {
             WM_TIMER if wp.0 == TICK => { with(render); LRESULT(0) }
+            WM_TIMER if wp.0 == FRAME => {
+                with(|s| {
+                    let t = now_ms();
+                    /* fx.js's pace for the band: 0.8 a second, never a leap after a stall */
+                    s.phase += ((t - s.last) / 1000.0).clamp(0.0, 0.1) * 0.8;
+                    s.last = t;
+                    render(s);
+                });
+                LRESULT(0)
+            }
             WM_TIMER if wp.0 == HOVER => {
                 let _ = KillTimer(Some(hwnd), HOVER);
-                with(|s| { if !s.pinned && s.open != s.want { s.open = s.want; s.hover = -1; render(s); } });
+                with(|s| { if !s.dragging && !s.pinned && s.hover_open && s.open != s.want { s.open = s.want; s.hover = -1; render(s); } });
                 LRESULT(0)
             }
             WM_MOUSEMOVE => {
@@ -255,8 +333,11 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                     }
                     if s.dragging {
                         let mut p = POINT::default(); let _ = GetCursorPos(&mut p);
-                        if (p.x - s.down.x).abs() > 3 || (p.y - s.down.y).abs() > 3 { s.moved = true; }
+                        let slop = (6.0 * s.k).round() as i32;
+                        if (p.x - s.down.x).abs() > slop || (p.y - s.down.y).abs() > slop { s.moved = true; }
                         if s.moved {
+                            /* While pinned a gesture cannot silently change Top to Free. */
+                            if s.pinned { return; }
                             let _ = SetWindowPos(hwnd, None, p.x - s.grab.x, p.y - s.grab.y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
                             return;
                         }
@@ -277,6 +358,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                 LRESULT(0)
             }
             WM_LBUTTONDOWN => {
+                let _ = KillTimer(Some(hwnd), HOVER);
                 with(|s| {
                     s.dragging = true; s.moved = false;
                     let _ = GetCursorPos(&mut s.down);
@@ -286,12 +368,18 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                 SetCapture(hwnd);
                 LRESULT(0)
             }
+            WM_CANCELMODE | WM_CAPTURECHANGED => {
+                with(|s| {
+                    if s.dragging { s.dragging = false; s.moved = false; render(s); }
+                });
+                DefWindowProcW(hwnd, msg, wp, lp)
+            }
             WM_LBUTTONUP => {
-                let _ = ReleaseCapture();
                 let go = with(|s| -> Option<String> {
                     if !s.dragging { return None; }
                     s.dragging = false;
                     if s.moved {
+                        if s.pinned { render(s); return None; }
                         let mut r = RECT::default(); let _ = GetWindowRect(hwnd, &mut r);
                         store::set("nextAt", json!([r.left, r.top]));
                         /* dragged away from the top or the corner: it stays where it was dropped */
@@ -300,13 +388,15 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                     }
                     let i = row_at(s, y);
                     if i >= 0 { if let Some(r) = s.routes.get(i as usize).cloned().flatten() { return Some(r); } }
-                    s.pinned = !(s.open && s.pinned);
-                    s.open = s.pinned || !s.open;
-                    if !s.pinned && s.hover_open { s.open = false; }
+                    s.pinned = !s.pinned;
+                    s.open = s.pinned;
+                    s.want = false;
                     s.hover = -1;
                     render(s);
                     None
                 }).flatten();
+                /* ReleaseCapture synchronously delivers WM_CAPTURECHANGED. Finish the press first. */
+                if GetCapture() == hwnd { let _ = ReleaseCapture(); }
                 if let Some(r) = go { ac::later(move || if let Some(a) = app() { a.bring(); a.route(&r); }); }
                 LRESULT(0)
             }
@@ -332,10 +422,18 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                 LRESULT(0)
             }
             WM_MOUSEACTIVATE => LRESULT(MA_NOACTIVATE as isize),
-            /* dragged to a screen of another scale: drawn again at that scale */
-            WM_DPICHANGED => {
-                let dpi = (wp.0 & 0xffff) as f64;
-                with(|s| { s.k = dpi / 96.0; s.cache = None; s.atlas_cache = None; render(s); });
+            /* SetWindowPos can deliver DPI changes synchronously inside render. Re-enter
+               only after the current placement and its mutable borrow have finished. */
+            WM_DPICHANGED | WM_DISPLAYCHANGE | WM_SETTINGCHANGE => {
+                let _ = PostMessageW(Some(hwnd), REANCHOR, WPARAM(0), LPARAM(0));
+                LRESULT(0)
+            }
+            REANCHOR => {
+                with(|s| {
+                    let k = ac::dpi_of(hwnd);
+                    if s.k != k { s.k = k; s.cache = None; s.atlas_cache = None; }
+                    render(s);
+                });
                 LRESULT(0)
             }
             _ => DefWindowProcW(hwnd, msg, wp, lp),
@@ -369,6 +467,7 @@ impl Pill {
                 target: 0.0, asked: false, rows: vec![], routes: vec![], place: "top".into(), hover_open: true,
                 open, pinned: open, hover: -1, want: false, dragging: false, moved: false, grab: POINT::default(), down: POINT::default(), tracking: false,
                 top, hidden: false, cache: None, atlas_cache: None,
+                band: None, phase: 1.0, last: 0.0, lively_until: 0.0, frames: false,
             }));
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
             SetTimer(Some(hwnd), TICK, 1000, None);
@@ -397,6 +496,15 @@ impl Pill {
                 s.rows.push((d(&r, "y"), d(&r, "h")));
                 s.routes.push(r["route"].as_str().map(String::from));
             }
+            let b = &o["band"];
+            s.band = b["rgb"].as_array().filter(|v| v.len() == 3).map(|v| Band {
+                rgb: [v[0].as_f64().unwrap_or(217.0), v[1].as_f64().unwrap_or(178.0), v[2].as_f64().unwrap_or(111.0)],
+                light: b["light"].as_bool() == Some(true),
+                count: d(b, "count"), w: d(b, "w"), h: d(b, "h"),
+                motion: b["motion"].as_bool() == Some(true),
+            });
+            /* a new face: let it settle into view with a few seconds of movement */
+            s.lively_until = now_ms() + 6000.0;
             render(s);
         });
     }
@@ -432,6 +540,45 @@ impl Pill {
         });
     }
     pub fn close(&self) {
-        if let Some(st) = ST.with(|s| s.borrow_mut().take()) { unsafe { let _ = KillTimer(Some(st.hwnd), TICK); let _ = DestroyWindow(st.hwnd); } }
+        if let Some(st) = ST.with(|s| s.borrow_mut().take()) { unsafe { let _ = KillTimer(Some(st.hwnd), TICK); let _ = KillTimer(Some(st.hwnd), FRAME); let _ = DestroyWindow(st.hwnd); } }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn beadwork_stays_inside_the_capsule_and_moves_with_its_phase() {
+        let band = Band { rgb: [217.0, 178.0, 111.0], light: false, count: 10.0, w: 340.0, h: 68.0, motion: true };
+        let (w, h) = (752u32, 208u32);
+        /* outside the capsule (transparent) nothing is drawn */
+        let mut clear = Img { w, h, px: vec![0; (w * h * 4) as usize] };
+        beads(&mut clear, &band, 1.0, 2.0, 18.0, false);
+        assert!(clear.px.iter().all(|&v| v == 0));
+        /* on the capsule the grains show, and a turn of the phase moves them */
+        let solid = || Img { w, h, px: [16u8, 19, 28, 255].repeat((w * h) as usize) };
+        let (mut a, mut b) = (solid(), solid());
+        beads(&mut a, &band, 1.0, 2.0, 18.0, false);
+        beads(&mut b, &band, 2.5, 2.0, 18.0, false);
+        assert_ne!(a.px, solid().px);
+        assert_ne!(a.px, b.px);
+        assert!(a.px.chunks(4).all(|p| p[3] == 255));
+    }
+    #[test]
+    fn expansion_preserves_visible_edge_across_monitors() {
+        for left in [-1920, 0, 2560] {
+            for k in [1.0_f64, 1.25, 1.5, 2.0] {
+                let wa = RECT { left, top: -400, right: left + 1920, bottom: 680 };
+                let m = (18.0 * k).round() as i32;
+                for (w, h) in [(336, 84), (336, 198), (376, 338), (336, 84)] {
+                    let (x, y) = dock("top", wa, w, h, k, m).unwrap();
+                    assert_eq!(x + w / 2, left + 960);
+                    assert_eq!(y + m, wa.top + (6.0 * k).round() as i32);
+                    let (_, y) = dock("corner", wa, w, h, k, m).unwrap();
+                    assert_eq!(y + h - m, wa.bottom - (14.0 * k).round() as i32);
+                    assert!(dock("free", wa, w, h, k, m).is_none());
+                }
+            }
+        }
     }
 }

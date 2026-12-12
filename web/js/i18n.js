@@ -620,6 +620,20 @@
     'Home-screen widgets': 'أدوات الشاشة الرئيسية',
     'Show live information on widgets you add': 'اعرض المعلومات المحدّثة في الأدوات التي تضيفها',
     'Bismillāh, let us begin': 'بسم الله، لنبدأ',
+    'Browse cities': 'تصفّح المدن',
+    'Count on your right hand. The circle keeps the pace.': 'اعدد بيمينك، والدائرة تضبط الوتيرة.',
+    'Search cities': 'البحث عن مدينة',
+    Bismillāh: 'بسم الله',
+    'No upcoming reminders': 'لا توجد تذكيرات قادمة',
+    'Muted by Android': 'أوقف أندرويد إشعارات',
+    'Pause 1 hour': 'إيقاف لساعة',
+    'Resume now': 'استئناف الآن',
+    'Paused until': 'متوقف حتى',
+    'Manage reminders': 'إدارة التذكيرات',
+    'On-screen dhikr paused for one hour': 'توقف الذكر على الشاشة لمدة ساعة',
+    'On-screen dhikr resumed': 'استؤنف الذكر على الشاشة',
+    'Test reminder requested': 'طُلب إرسال تذكير تجريبي',
+    'Quick setup': 'إعداد سريع',
     'Restore a backup': 'استعادة نسخة',
     Name: 'الاسم',
     'About you': 'عنك',
@@ -1728,6 +1742,12 @@
       /^Rakʿah (\d+)$/,
       function (m) {
         return 'الركعة ' + m[1];
+      }
+    ],
+    [
+      /^Or search (\d+) cities$/,
+      function (m) {
+        return 'أو ابحث في ' + m[1] + ' مدينة';
       }
     ],
     [

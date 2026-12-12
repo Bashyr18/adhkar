@@ -1357,6 +1357,17 @@
         color: var(--t2);
         font: 400 19px/1.65 var(--serif);
       }
+      .close .love {
+        margin-top: 14px;
+        font-size: 17px;
+      }
+      .close .coffee {
+        margin-top: 26px;
+      }
+      .close .coffee svg {
+        width: 20px;
+        height: 20px;
+      }
       .pillars {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
@@ -4292,6 +4303,15 @@
       <nav class="links" aria-label="The project">
         <a
           class="tbtn ico"
+          href="https://b3templates.gumroad.com/coffee"
+          target="_blank"
+          rel="noopener"
+          aria-label="Buy me a coffee"
+          data-tip="Buy me a coffee"
+          ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" /><path d="M16 10.5h1.4a2.6 2.6 0 0 1 0 5.2H16" /><path d="M8 3.5c-.7.8-.7 1.7 0 2.5M12 3.5c-.7.8-.7 1.7 0 2.5" /></svg></a
+        >
+        <a
+          class="tbtn ico"
           href="https://github.com/Bashyr18/adhkar"
           rel="noopener"
           aria-label="Source on GitHub"
@@ -4354,7 +4374,7 @@
         <svg class="orn" id="orn" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
         <div class="wrap">
           <div class="rv">
-            <div class="issue"><span>The Guide</span><span>Edition 14.5.0</span><span>December 2026</span></div>
+            <div class="issue"><span>The Guide</span><span>Edition 14.6.0</span><span>December 2026</span></div>
             <h1 class="mast">Adh<em>kār</em><small>Remembrance for every moment</small></h1>
             <p class="dek">
               Every page of the app, every feature, and how to use it, step by step. Free, private, and made with care
@@ -4363,7 +4383,7 @@
             <div class="dlp" role="region" aria-label="Download Adhkār">
               <div class="dlp-h">
                 <span class="dlp-k">Download Adhkār</span
-                ><span class="dlp-v"><span id="dlpVer">Version 14.5.0</span> · free<span id="dlpCount"></span></span>
+                ><span class="dlp-v"><span id="dlpVer">Version 14.6.0</span> · free<span id="dlpCount"></span></span>
               </div>
               <div class="dlp-grid">
                 <a class="dlp-card and" href="https://play.google.com/apps/testing/com.b3labs.adhkar" target="_blank" rel="noopener">
@@ -5048,6 +5068,12 @@
             even once, that is the reward hoped for. Please remember the makers, and everyone whose work went into its
             sources, in your duʿāʾ.
           </p>
+          <p class="rv love">
+            Adhkār is free and will stay free. If it has been of benefit to you, buy me a coffee.
+          </p>
+          <a class="btn pri coffee rv" href="https://b3templates.gumroad.com/coffee" target="_blank" rel="noopener"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" /><path d="M16 10.5h1.4a2.6 2.6 0 0 1 0 5.2H16" /><path d="M8 3.5c-.7.8-.7 1.7 0 2.5M12 3.5c-.7.8-.7 1.7 0 2.5" /></svg> Buy me a coffee <span class="arr" aria-hidden="true">→</span></a
+          >
           <div class="pillars rv">
             <div>
               <b>Verified sources</b
@@ -5109,11 +5135,12 @@
               /></svg
             >The maker on LinkedIn</a
           >
+          <a href="https://b3templates.gumroad.com/coffee" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" /><path d="M16 10.5h1.4a2.6 2.6 0 0 1 0 5.2H16" /><path d="M8 3.5c-.7.8-.7 1.7 0 2.5M12 3.5c-.7.8-.7 1.7 0 2.5" /></svg> Buy me a coffee</a>
           <a href="https://github.com/Bashyr18/adhkar/releases">Releases</a>
           <a href="../privacy.html">Privacy</a>
         </nav>
         <p>
-          Adhkār · The Guide · Edition 14.5.0 · Phone and desktop screens are captured from the app itself; watch and iOS
+          Adhkār · The Guide · Edition 14.6.0 · Phone and desktop screens are captured from the app itself; watch and iOS
           widget previews are rendered from the companion layouts. Free and open source under GPL-3.0.
         </p>
       </footer>
@@ -5362,6 +5389,12 @@
                   85
                 ],
                 [
+                  'Your reminders',
+                  'The bell opens the reminders still to come today, with a countdown to the next, and a note if the phone may hold them back. From there you can show a dhikr now, or pause the on-screen dhikr for an hour; prayer alerts are never paused.',
+                  56,
+                  6
+                ],
+                [
                   'Search, theme and you',
                   'Top right: search the whole app, change the theme, and open your profile.',
                   79,
@@ -5542,6 +5575,22 @@
                 ['Round size', 'Rounds of 100 for the hundred-a-day phrases, or choose 33, 99 or 1,000.', 50, 65],
                 ['Today', 'Each Sunnah number on its own row, filling as you go.', 50, 87],
                 ['History', 'The chart button opens your tracker history.', 90, 7]
+              ]
+            },
+            {
+              base: 'extra/island',
+              flip: true,
+              h: 'The dhikr island',
+              p: 'Now and then a short dhikr rises from the top of the screen, in the app’s own colours, Jumuʿah’s and Ramaḍān’s too. On Android it can also appear over other apps, between Fajr and an hour after ʿIshāʾ; turn it on in You › Reminders. What you count there joins the Tracker, on the day you counted it.',
+              steps: [
+                ['Tap to count', 'Each tap on the words counts one. A set is 33, as after the prayer.', 33, 4],
+                [
+                  'The ring',
+                  'Tap it to count a set of 33 at the dhikr’s own pace, as on the computer: one with each breath of the words. Tap again to pause or carry on; hold it to open the Tracker. At 33 it glows once and the island folds away.',
+                  69,
+                  4
+                ],
+                ['Let it pass', 'The cross puts it away; left alone, it goes on its own after a few moments.', 81, 4]
               ]
             }
           ]
@@ -5953,7 +6002,7 @@
               base: 'friday/hour',
               flip: true,
               h: 'The hour of response',
-              p: 'When the last hour before Maghrib begins, the card counts it down. On a phone it can appear over other apps; on a computer the pill opens at the top of the screen.',
+              p: 'When the last hour before Maghrib begins, the card counts it down, and the sky below marks both hours of response as soft light. On a phone the countdown can appear over other apps; on a computer the pill opens at the top of the screen.',
               steps: [
                 ['Counting down', 'The time left in the hour, live.', 28, 26],
                 ['Ask now', 'The hour to seek, with your duʿāʾ list a tap away.', 40, 32]
@@ -6293,6 +6342,7 @@
         MORE['friday/' + n] = { light: 'friday/' + n + '-light', ar: 'friday/' + n + '-ar' };
       });
       MORE['extra/theme-sheet'] = { light: 'extra/theme-sheet-light', ar: 'extra/theme-sheet-ar' };
+      MORE['extra/island'] = { light: 'extra/island-light', ar: 'extra/island-ar' };
       function variants(base) {
         var v = {},
           m = /^dark\/(.+)$/.exec(base),
@@ -6734,6 +6784,10 @@
                 'Tap "Finished 100", then tap again within a few seconds to confirm. A stray touch never adds a hundred.'
               ],
               [
+                'The next-prayer pill',
+                'A slim widget with the next prayer, its time and the countdown, for when the full timetable is more than you need.'
+              ],
+              [
                 'Add them',
                 'Long-press your home screen, then Widgets › Adhkār, or use You › Widgets & device. There are also "Adhkār now" and "Dhikr of the day" widgets.'
               ],
@@ -6742,8 +6796,8 @@
                 'Pull down your quick settings to add the Tracker tile; long-press the app icon for Morning, Evening, Tracker and Qibla.'
               ],
               [
-                'A gentle floating reminder',
-                'If you allow it, a small dhikr can appear over other apps from time to time; tap it to count, or let it pass.'
+                'The dhikr island',
+                'If you allow it, a short dhikr rises from the top of the screen over other apps from time to time. Tap it to count, up to a set of 33, or let it pass; what you count joins the Tracker.'
               ]
             ]) +
             '</div></div>';
