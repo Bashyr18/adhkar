@@ -77,13 +77,21 @@
       (A.readerOpen && A.readerOpen())
     );
   }
-  function hide() {
+  /* soft: the island closing on its own, after a finished set or a quiet while, settles back into the camera more
+     slowly than when it is flicked away or closed, the words softening first */
+  function hide(soft) {
     clearTimeout(hideT);
     clearTimeout(islandOffT);
     islandOffT = 0;
     if (el) {
       var wasIsland = el.classList.contains('dn-island');
+      var settle =
+        soft === true &&
+        wasIsland &&
+        !document.documentElement.classList.contains('calm') &&
+        !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (el.dispose) el.dispose();
+      if (settle) el.classList.add('settle');
       el.classList.remove('in');
       el.inert = true;
       var e = el;
@@ -91,15 +99,21 @@
       /* Wait until the island has dissolved before restoring the status bar and removing the node,
          so neither the status bar nor the particle layer flashes during collapse. */
       if (wasIsland) {
-        islandOffT = setTimeout(function () {
-          islandOffT = 0;
-          if (!el) A.N.call('island', false);
-        }, 320);
+        islandOffT = setTimeout(
+          function () {
+            islandOffT = 0;
+            if (!el) A.N.call('island', false);
+          },
+          settle ? 660 : 320
+        );
       }
-      setTimeout(function () {
-        if (e.light) e.light.stop();
-        e.remove();
-      }, 440);
+      setTimeout(
+        function () {
+          if (e.light) e.light.stop();
+          e.remove();
+        },
+        settle ? 780 : 440
+      );
     }
   }
   function show() {
@@ -162,10 +176,10 @@
         if (el === mine) mine.classList.add('in');
       });
     });
-    function dismiss() {
+    function dismiss(soft) {
       if (el !== mine) return;
       var restore = mine.contains(document.activeElement);
-      hide();
+      hide(soft === true);
       if (restore && previous && previous.isConnected) previous.focus({ preventScroll: true });
     }
     var main = mine.querySelector('.dn-main');
@@ -258,7 +272,13 @@
         clearTimeout(beatT);
       }
       clearTimeout(hideT);
-      if (full || !pacing) hideT = setTimeout(dismiss, full ? (mine.classList.contains('pacing') ? 2400 : 1400) : 8000);
+      if (full || !pacing)
+        hideT = setTimeout(
+          function () {
+            dismiss(true);
+          },
+          full ? (mine.classList.contains('pacing') ? 2400 : 1400) : 8000
+        );
     }
     function tracker() {
       if (el !== mine || swiped) return;
@@ -327,7 +347,13 @@
       /* a round at your pace keeps it until the round ends or is paused */
       if (el !== mine || n >= SET || pacing) return;
       clearTimeout(hideT);
-      if (!mine.matches(':hover, :focus-within')) hideT = setTimeout(hide, n ? 8000 : 14000);
+      if (!mine.matches(':hover, :focus-within'))
+        hideT = setTimeout(
+          function () {
+            hide(true);
+          },
+          n ? 8000 : 14000
+        );
     }
     mine.addEventListener('focusin', function () {
       if (n < SET) clearTimeout(hideT);
@@ -339,7 +365,9 @@
       if (n < SET && event.pointerType !== 'touch') clearTimeout(hideT);
     });
     mine.addEventListener('pointerleave', release);
-    hideT = setTimeout(hide, 14000);
+    hideT = setTimeout(function () {
+      hide(true);
+    }, 14000);
     if (island && S.prefs.nudge.auto !== false) toggle(true);
     shown();
   }

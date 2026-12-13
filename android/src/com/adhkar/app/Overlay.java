@@ -310,7 +310,10 @@ final class Overlay {
 
         Handler h = new Handler(Looper.getMainLooper());
         /* away again: the island dissolves smoothly to full transparency as it folds back into the camera,
-           reaching alpha 0 a couple of frames before removeView so SurfaceFlinger never flashes a final frame */
+           reaching alpha 0 a couple of frames before removeView so SurfaceFlinger never flashes a final frame.
+           Closing on its own (a finished set, a quiet while) it settles more slowly, the words softening first;
+           flicked away or closed, it goes at once */
+        final boolean[] soft = {true};
         Runnable gone = () -> {
             if (shown != pill || pill.closing) return;
             pill.closing = true;
@@ -318,14 +321,18 @@ final class Overlay {
             ring.setClickable(false);
             if (activeAnim[0] != null) activeAnim[0].cancel();
             if (!motion || !pill.isAttachedToWindow()) { remove(); return; }
+            boolean settle = soft[0];
             for (View v : content) {
                 v.animate().cancel();
-                v.animate().alpha(0f).setStartDelay(0).setDuration(110).start();
+                v.animate().alpha(0f).setStartDelay(0).setDuration(settle ? 240 : 110).start();
             }
             ValueAnimator fold = ValueAnimator.ofFloat(k[0], 0f);
             activeAnim[0] = fold;
-            fold.setDuration(280);
-            fold.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            fold.setStartDelay(settle ? 80 : 0);
+            fold.setDuration(settle ? 560 : 280);
+            fold.setInterpolator(settle
+                    ? new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f)
+                    : new android.view.animation.AccelerateDecelerateInterpolator());
             fold.addUpdateListener(a -> {
                 float t = (float) a.getAnimatedValue();
                 k[0] = t;
@@ -350,8 +357,8 @@ final class Overlay {
             h.removeCallbacksAndMessages(null);
         };
         h.postDelayed(gone, 14000);
-        pill.onFlick = () -> { h.removeCallbacks(gone); gone.run(); };
-        close.setOnClickListener(v -> { h.removeCallbacks(gone); gone.run(); });
+        pill.onFlick = () -> { h.removeCallbacks(gone); soft[0] = false; gone.run(); };
+        close.setOnClickListener(v -> { h.removeCallbacks(gone); soft[0] = false; gone.run(); });
         ring.setOnLongClickListener(v -> {
             if (shown != pill) return false;
             h.removeCallbacks(gone);

@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkār (v14.7.1 · build 62 · Public Release)
+# Google Play Listing: Adhkār (v14.7.2 · build 63)
 
 ## App name (30 chars max — 29 chars)
 Adhkār: Prayer & Remembrance
@@ -6,11 +6,10 @@ Adhkār: Prayer & Remembrance
 ## Short description (80 chars max — 77 chars)
 Authentic adhkār, prayer times, Qibla, widgets and a floating dhikr reminder.
 
-## What's new in v14.7.1 (500 chars max — 478 chars)
-• Remade floating Dhikr Island: flash-free dissolve on set completion, orientation-independent shake scattering, luminous progress fill, reliable Pause/Continue, and swipe-up dismiss
-• Upgraded home-screen widgets: compact Next Prayer orbital pill (with proper daylight/night paused state), full timetable, and adaptive Dhikr of the Day
-• Android 16 Live Updates for active prayer & answered-duʿāʾ countdowns
-• Gentle monthly local backup reminder and improved Arabic coverage
+## What's new in v14.7.2 (500 chars max)
+• The floating reminder now settles gently back into the camera when a set is finished
+• On opened foldables and smaller tablets, the list of times to make duʿāʾ fits the screen
+• Includes every fix from 14.7.0 and 14.7.1: smoother island, steadier pause and continue, the next-prayer widget's paused state, Android 16 live countdowns and the backup reminder
 
 ## Full description (4000 chars max — 2,788 chars)
 Adhkār brings the day's remembrance and prayer together in one calm app. Every text comes from verified sources, it works offline, and it is free: no ads, no account and no tracking. We built it as ṣadaqah jāriyah.
@@ -73,11 +72,10 @@ Free and open source.
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.7.1 (500 chars max — 405 chars)
-• جزيرة الذكر التفاعلية: اختفاء سلس بلا وميض عند إتمام ٣٣، وتشتّت الجزيئات بالاهتزاز بدقة في كل الاتجاهات مع إيقاف واستئناف دقيقين
-• ودجت مطوّرة للشاشة الرئيسية: كبسولة الصلاة القادمة المدمجة (تلتزم الآن بإيقاف الودجت)، جدول الصلوات الكامل، وذكر اليوم المتكيّف
-• دعم التحديثات الحية في أندرويد ١٦ لعدادات الصلاة وأوقات الإجابة
-• تذكير شهري لطيف لحفظ نسخة احتياطية محلية، وترجمات عربية مكتملة
+### What's new in v14.7.2 (500 chars max)
+• التذكير العائم يعود الآن بهدوء إلى موضع الكاميرا عند إتمام العدد
+• قائمة أوقات إجابة الدعاء تتّسع للشاشة على الأجهزة القابلة للطي والأجهزة اللوحية الصغيرة
+• يشمل كل إصلاحات ١٤٫٧٫٠ و١٤٫٧٫١: جزيرة أنعم، وإيقاف ومتابعة أدق، وحالة الإيقاف في ودجت الصلاة القادمة، والعدّ التنازلي المباشر في أندرويد ١٦، وتذكير النسخ الاحتياطي
 
 ### Full description (4000 chars max — 2,213 chars)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد. نصوصه من مصادر موثّقة، ويعمل دون إنترنت، وهو مجاني بلا إعلانات ولا حساب ولا تتبّع. صنعناه صدقةً جارية.
@@ -158,8 +156,8 @@ Free and open source.
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Public Release Asset Kit (v14.7.1 · build 62)
-- **App Bundle:** `dist/v14.7.1/Adhkar.aab` (versionName `14.7.1`, versionCode `62`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.7.2 · build 63)
+- **App Bundle:** `dist/v14.7.2/Adhkar.aab` (versionName `14.7.2`, versionCode `63`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-floating-reminder.png` … `08-arabic-watch.png`

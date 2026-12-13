@@ -3296,6 +3296,23 @@ html[dir='rtl'] .dnudge.dn-island .dn-ar {
 .dnudge:not(.in) {
   pointer-events: none;
 }
+/* closing on its own (a finished set, a quiet while): the words soften first, then the island narrows back into the
+   camera on an even curve and fades only in its last moments, rather than snapping shut */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.calm) .dnudge.dn-island.settle:not(.in) {
+    transform: translateY(calc(var(--dy, 0px) - 2px));
+    transition:
+      clip-path 0.56s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
+      transform 0.56s cubic-bezier(0.4, 0, 0.2, 1) 0.08s,
+      box-shadow 0.4s var(--out) 0.08s,
+      border-color 0.4s var(--out) 0.08s,
+      opacity 0.24s cubic-bezier(0.4, 0, 1, 1) 0.4s;
+  }
+  html:not(.calm) .dnudge.dn-island.settle:not(.in) > * {
+    transition: opacity 0.26s ease;
+    transition-delay: 0s;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dnudge.dn-island,
   .dnudge.dn-island.in {
