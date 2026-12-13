@@ -38,6 +38,14 @@ final class Widgets {
         return v;
     }
 
+    private static RemoteViews pausedPill(Context c) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_paused);
+        v.setTextViewText(R.id.title, L.t("Widgets paused", "الأدوات متوقفة"));
+        v.setViewVisibility(R.id.sub, android.view.View.GONE);
+        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/settings/device", 214));
+        return v;
+    }
+
     // One timestamp and at most three day calculations across all responsive sizes.
     // Never cache across refreshes, which may follow a location, clock or settings change.
     private static final class Schedule {
@@ -62,6 +70,13 @@ final class Widgets {
         Schedule schedule = new Schedule(c);
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         ComponentName pill = new ComponentName(c, PrayerPillWidget.class);
+        if (!schedule.cfg.optBoolean("widgets", true)) {
+            if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, pausedPill(c));
+            RemoteViews v = paused(c);
+            for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
+                m.updateAppWidget(new ComponentName(c, widget), v);
+            return;
+        }
         int[] pillIds = m.getAppWidgetIds(pill);
         if (pillIds.length > 0) {
             // Reserve space for the countdown first. The clock time and badge need extra cells.
@@ -77,12 +92,6 @@ final class Widgets {
                 int width = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
                 m.updateAppWidget(id, prayerPill(c, schedule, width >= badge, width >= time));
             }
-        }
-        if (!schedule.cfg.optBoolean("widgets", true)) {
-            RemoteViews v = paused(c);
-            for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
-                m.updateAppWidget(new ComponentName(c, widget), v);
-            return;
         }
         int[] p = m.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
         if (p.length > 0) {

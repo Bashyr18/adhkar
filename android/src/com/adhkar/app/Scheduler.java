@@ -459,6 +459,19 @@ final class Scheduler {
             if (advance) b.setContentTitle(e.clockTitle);
             b.setWhen(e.expires).setUsesChronometer(true).setChronometerCountDown(true)
                     .setSubText(advance ? L.t("Until prayer", "حتى الصلاة") : L.t("Time left", "الوقت المتبقي"));
+            if (Build.VERSION.SDK_INT >= 36) {
+                try {
+                    Boolean ok = (Boolean) NotificationManager.class.getMethod("canPostPromotedNotifications").invoke(nm);
+                    if (Boolean.TRUE.equals(ok)) {
+                        String chip = advance ? e.clockTitle : L.t("Duʿāʾ", "دعاء");
+                        if (chip != null && chip.length() > 7) chip = chip.substring(0, 7);
+                        Notification.Builder.class.getMethod("setRequestPromotedOngoing", boolean.class).invoke(b, true);
+                        if (chip != null && !chip.isEmpty())
+                            Notification.Builder.class.getMethod("setShortCriticalText", String.class).invoke(b, chip);
+                        b.setOngoing(true);
+                    }
+                } catch (Throwable ignored) { }
+            }
         }
         if (advance || e.countdown || CH_ADHKAR.equals(e.ch)) b.setTimeoutAfter(remaining);
         Notification.WearableExtender wear = new Notification.WearableExtender();

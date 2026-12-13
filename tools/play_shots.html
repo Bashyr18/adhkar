@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adhkār · Google Play Store Cards (v14.7)</title>
+<style>
+@font-face { font-family: 'Quicksand'; font-weight: 400 700; src: url(../docs/guide/fonts/Quicksand-400-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Quicksand'; font-weight: 400 700; src: url(../docs/guide/fonts/Quicksand-400-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02FF, U+1E00-1EFF; }
+@font-face { font-family: 'Amiri'; font-weight: 400; src: url(../docs/guide/fonts/Amiri-400-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Amiri'; font-weight: 400; src: url(../docs/guide/fonts/Amiri-400-arabic.woff2) format('woff2'); unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sans-serif; color: #f5f0e7; }
+
+#card {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(120% 85% at 50% 10%, #131c33 0%, #090e1c 48%, #050811 100%);
+}
+#card.phone { width: 1080px; height: 1920px; }
+#card.tablet { width: 1920px; height: 1200px; }
+
+/* Warm Daylight / Parchment theme variant */
+#card.day {
+  background: radial-gradient(120% 85% at 50% 8%, #fcf9f2 0%, #f2ead9 52%, #e4d8c0 100%);
+  color: #1c1812;
+}
+#card.day .lattice { opacity: .09; }
+#card.day .kicker {
+  background: rgba(154,108,34,.11);
+  border-color: rgba(154,108,34,.34);
+  color: #7d5314;
+}
+#card.day .headline { color: #1b1610; text-shadow: none; }
+#card.day .headline em {
+  background: linear-gradient(100deg, #8b5c14 0%, #b98229 45%, #7c5010 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#card.day .sub { color: rgba(34,28,20,.78); }
+#card.day .pill {
+  background: rgba(255,255,255,.68);
+  border-color: rgba(154,108,34,.28);
+  color: #2b2216;
+}
+#card.day .dev-phone, #card.day .dev-tablet {
+  background: linear-gradient(155deg, #3a352c 0%, #171410 40%, #2a251f 85%, #463f35 100%);
+  box-shadow: 0 38px 80px -22px rgba(48,35,16,.38), 0 0 0 2px rgba(215,176,108,.35) inset;
+}
+
+.lattice {
+  position: absolute; inset: 0; opacity: .075; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23c89a4a' stroke-width='1'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)' opacity='.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+  mask-image: radial-gradient(ellipse 90% 78% at 50% 42%, #000 10%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 78% at 50% 42%, #000 10%, transparent 82%);
+}
+.aura { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+.stars { position: absolute; inset: 0; pointer-events: none; opacity: .65; }
+
+/* Header copy — tight and balanced, zero wasted gap below */
+.copy {
+  position: relative; z-index: 10; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+}
+#card.phone .copy { padding: 56px 54px 0; gap: 14px; }
+#card.tablet .copy { padding: 38px 90px 0; gap: 10px; }
+
+.kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 22px; border-radius: 99px;
+  background: rgba(241,213,158,.1);
+  border: 1.5px solid rgba(241,213,158,.32);
+  font: 700 21px/1 'Quicksand'; letter-spacing: .24em; text-transform: uppercase;
+  color: #f4d9a2;
+}
+#card.tablet .kicker { font-size: 18px; padding: 7px 18px; }
+
+.headline {
+  font: 700 68px/1.07 'Quicksand'; letter-spacing: -.03em; color: #fbf7ef;
+  text-shadow: 0 10px 28px rgba(0,0,0,.42);
+}
+#card.tablet .headline { font-size: 54px; line-height: 1.08; }
+.headline em {
+  font-style: normal;
+  background: linear-gradient(100deg, #d7a652 0%, #f8e2b2 35%, #fff6e0 55%, #e4be73 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+.sub {
+  font: 500 29px/1.34 'Quicksand'; color: rgba(235,229,218,.84); max-width: 880px; text-wrap: balance;
+}
+#card.tablet .sub { font-size: 24px; max-width: 1120px; }
+
+.pills {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 2px;
+}
+.pill {
+  padding: 9px 19px; border-radius: 99px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(241,213,158,.24);
+  font: 600 21px/1 'Quicksand'; color: #f5ecdc;
+}
+
+/* Stage: EVERY device sits 100% WHOLE inside the frame with clean bottom margin */
+.stage {
+  position: absolute; left: 0; right: 0; z-index: 6;
+  display: flex; align-items: center; justify-content: center;
+}
+#card.phone .stage { top: 416px; bottom: 34px; }
+#card.tablet .stage { top: 215px; bottom: 32px; }
+
+.dev-phone {
+  position: relative;
+  border-radius: 56px;
+  padding: 11px;
+  background: linear-gradient(155deg, #3c4252 0%, #10131c 35%, #1d2230 78%, #343948 100%);
+  box-shadow:
+    0 40px 90px -22px rgba(0,0,0,.92),
+    0 0 0 2px rgba(246,223,170,.24) inset,
+    0 1px 0 rgba(255,255,255,.22) inset;
+}
+.dev-phone .scr {
+  position: relative; width: 100%; height: 100%;
+  border-radius: 46px; overflow: hidden; background: #070a12;
+}
+.dev-phone img {
+  width: 100%; height: 100%; object-fit: contain; object-position: center; display: block;
+}
+.dev-phone.fill img {
+  object-fit: cover; object-position: top center;
+}
+.dev-phone .glare {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(125deg, rgba(255,255,255,.09) 0%, transparent 32%, transparent 72%, rgba(241,213,158,.05) 100%);
+}
+
+/* 1. Single whole hero phone (exact 360:746 or 9:20 ratio — ZERO bottom clipping!) */
+.layout-single { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.layout-single .dev-phone { width: 676px; height: 1384px; }
+.layout-single.tall .dev-phone { width: 626px; height: 1378px; }
+
+/* 2. Side-by-side dual WHOLE phones — ZERO overlap, ZERO text clipping, ZERO dead gap! */
+.layout-dual-clean {
+  display: flex; align-items: center; justify-content: center; gap: 28px;
+  width: 100%; height: 100%; padding: 0 24px;
+}
+.layout-dual-clean .dev-phone {
+  width: 492px; height: 1022px; border-radius: 46px; padding: 9px; flex: none;
+}
+.layout-dual-clean .dev-phone .scr { border-radius: 38px; }
+.layout-dual-clean .p-left { transform: translateY(-28px) rotate(-1.5deg); }
+.layout-dual-clean .p-right { transform: translateY(28px) rotate(1.5deg); }
+
+/* Taller 9:20 aspect dual for Android 16 widget captures */
+.layout-dual-clean.widgets .dev-phone {
+  width: 486px; height: 1084px;
+}
+
+/* 3. Everywhere layout: floating Wear OS trio + 2 whole Arabic phones cleanly below, zero clip */
+.layout-everywhere {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 28px; width: 100%; height: 100%; padding: 14px 24px 0;
+}
+.layout-everywhere .wear-card {
+  width: 820px; padding: 14px; border-radius: 32px; flex: none;
+  background: linear-gradient(160deg, rgba(22,28,44,.96), rgba(10,13,22,.98));
+  border: 1.5px solid rgba(241,213,158,.4);
+  box-shadow: 0 30px 70px -16px rgba(0,0,0,.92), 0 0 36px -12px rgba(241,213,158,.24);
+}
+.layout-everywhere .wear-card img { width: 100%; height: auto; border-radius: 20px; display: block; }
+.layout-everywhere .pair {
+  display: flex; align-items: center; justify-content: center; gap: 26px; width: 100%;
+}
+.layout-everywhere .dev-phone {
+  width: 472px; height: 978px; border-radius: 44px; padding: 9px; flex: none;
+}
+.layout-everywhere .dev-phone .scr { border-radius: 36px; }
+.layout-everywhere .p-left { transform: rotate(-1.5deg); }
+.layout-everywhere .p-right { transform: rotate(1.5deg); }
+
+/* 4. Tablet frame (exact 16:10 desk capture — 100% whole!) */
+.dev-tablet {
+  position: relative;
+  width: 1460px; height: 916px;
+  border-radius: 42px; padding: 15px;
+  background: linear-gradient(155deg, #3c4252 0%, #10131c 35%, #1d2230 78%, #343948 100%);
+  box-shadow:
+    0 46px 100px -24px rgba(0,0,0,.92),
+    0 0 0 2px rgba(246,223,170,.24) inset,
+    0 1px 0 rgba(255,255,255,.22) inset;
+}
+.dev-tablet .scr {
+  position: relative; width: 100%; height: 100%;
+  border-radius: 28px; overflow: hidden; background: #070a12;
+}
+.dev-tablet img {
+  width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+}
+</style>
+</head>
+<body>
+<div id="card" class="phone"></div>
+<script>
+window.renderCard = function (cfg) {
+  const el = document.getElementById('card');
+  el.className = cfg.kind + (cfg.day ? ' day' : '');
+  const aura1 = cfg.aura1 || (cfg.day ? 'rgba(215,166,82,.26)' : 'rgba(241,213,158,.20)');
+  const aura2 = cfg.aura2 || (cfg.day ? 'rgba(130,175,165,.20)' : 'rgba(65,140,180,.18)');
+  const pills = cfg.pills && cfg.pills.length
+    ? '<div class="pills">' + cfg.pills.map(p => '<span class="pill">' + p + '</span>').join('') + '</div>'
+    : '';
+
+  let stageHtml = '';
+  if (cfg.layout === 'single' || cfg.layout === 'single-tall') {
+    stageHtml = `<div class="layout-single ${cfg.layout === 'single-tall' ? 'tall' : ''}">
+      <div class="dev-phone"><div class="scr"><img src="${cfg.img}" alt=""><div class="glare"></div></div></div>
+    </div>`;
+  } else if (cfg.layout === 'dual' || cfg.layout === 'widgets') {
+    stageHtml = `<div class="layout-dual-clean ${cfg.layout === 'widgets' ? 'widgets' : ''}">
+      <div class="dev-phone p-left"><div class="scr"><img src="${cfg.img}" alt=""><div class="glare"></div></div></div>
+      <div class="dev-phone p-right"><div class="scr"><img src="${cfg.img2}" alt=""><div class="glare"></div></div></div>
+    </div>`;
+  } else if (cfg.layout === 'everywhere') {
+    stageHtml = `<div class="layout-everywhere">
+      <div class="wear-card"><img src="${cfg.wear}" alt=""></div>
+      <div class="pair">
+        <div class="dev-phone p-left"><div class="scr"><img src="${cfg.img}" alt=""><div class="glare"></div></div></div>
+        <div class="dev-phone p-right"><div class="scr"><img src="${cfg.img2}" alt=""><div class="glare"></div></div></div>
+      </div>
+    </div>`;
+  } else if (cfg.layout === 'tablet') {
+    stageHtml = `<div class="dev-tablet"><div class="scr"><img src="${cfg.img}" alt=""></div></div>`;
+  }
+
+  el.innerHTML = `
+    <div class="lattice"></div>
+    <div class="aura" style="width:740px;height:740px;left:-140px;top:-140px;background:${aura1}"></div>
+    <div class="aura" style="width:800px;height:800px;right:-160px;bottom:100px;background:${aura2}"></div>
+    <canvas class="stars" id="sc"></canvas>
+    <div class="copy">
+      <div class="kicker">${cfg.kicker}</div>
+      <div class="headline">${cfg.headline}</div>
+      <div class="sub">${cfg.sub}</div>
+      ${pills}
+    </div>
+    <div class="stage">${stageHtml}</div>
+  `;
+
+  const c = document.getElementById('sc');
+  c.width = cfg.kind === 'tablet' ? 1920 : 1080;
+  c.height = cfg.kind === 'tablet' ? 1200 : 1920;
+  if (!cfg.day) {
+    const ctx = c.getContext('2d');
+    let seed = cfg.seed || 1448;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < 110; i++) {
+      const x = rnd() * c.width, y = rnd() * c.height * 0.45;
+      const r = rnd() < 0.85 ? 0.8 + rnd() * 1.1 : 1.8 + rnd() * 1.3;
+      const a = 0.2 + rnd() * 0.65;
+      ctx.fillStyle = rnd() < 0.28 ? `rgba(127,224,187,${a})` : `rgba(246,223,170,${a})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+};
+</script>
+</body>
+</html>

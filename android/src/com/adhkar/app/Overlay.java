@@ -227,7 +227,8 @@ final class Overlay {
         face.setCornerRadius(dp(c, 26));
         face.setStroke(dp(c, 1), alpha(dress.acc, 0.18f));
         pill.setBackground(face);
-        pill.setElevation(dp(c, dress.light ? 8 : 12));
+        final float baseElev = dp(c, dress.light ? 8 : 12);
+        pill.setElevation(baseElev);
         pill.addView(words, new LinearLayout.LayoutParams(0, -2, 1f));
         pill.addView(ring, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
         pill.addView(close, new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
@@ -293,8 +294,10 @@ final class Overlay {
         /* on screen now: the turn moves on and the clock starts from here, shared with the app */
         if (phrase.has("turn"))
             Store.prefs(app).edit().putInt("nudgeTurn", phrase.optInt("turn") + 1).putLong("nudgeLast", System.currentTimeMillis()).apply();
+        final ValueAnimator[] activeAnim = {null};
         if (motion) {
             ValueAnimator grow = ValueAnimator.ofFloat(0f, 1f);
+            activeAnim[0] = grow;
             grow.setDuration(460);
             grow.setInterpolator(new android.view.animation.PathInterpolator(0.2f, 1.25f, 0.35f, 1f));
             grow.addUpdateListener(a -> { k[0] = (float) a.getAnimatedValue(); pill.invalidateOutline(); });
@@ -303,23 +306,46 @@ final class Overlay {
         }
 
         Handler h = new Handler(Looper.getMainLooper());
-        /* away again: the island folds back into the camera, then leaves */
+        /* away again: the island dissolves smoothly to full transparency as it folds back into the camera,
+           reaching alpha 0 a couple of frames before removeView so SurfaceFlinger never flashes a final frame */
         Runnable gone = () -> {
             if (shown != pill || pill.closing) return;
             pill.closing = true;
             words.setClickable(false);
             ring.setClickable(false);
+            if (activeAnim[0] != null) activeAnim[0].cancel();
             if (!motion || !pill.isAttachedToWindow()) { remove(); return; }
-            for (View v : content) v.animate().alpha(0f).setStartDelay(0).setDuration(120).start();
+            for (View v : content) {
+                v.animate().cancel();
+                v.animate().alpha(0f).setStartDelay(0).setDuration(110).start();
+            }
             ValueAnimator fold = ValueAnimator.ofFloat(k[0], 0f);
-            fold.setDuration(260);
-            fold.addUpdateListener(a -> { k[0] = (float) a.getAnimatedValue(); pill.invalidateOutline(); });
+            activeAnim[0] = fold;
+            fold.setDuration(280);
+            fold.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+            fold.addUpdateListener(a -> {
+                float t = (float) a.getAnimatedValue();
+                k[0] = t;
+                float fade = Math.max(0f, Math.min(1f, (t - 0.16f) / 0.64f));
+                pill.setAlpha(fade);
+                pill.setElevation(baseElev * fade);
+                pill.invalidateOutline();
+            });
             fold.addListener(new android.animation.AnimatorListenerAdapter() {
-                @Override public void onAnimationEnd(android.animation.Animator a) { if (shown == pill) remove(); }
+                @Override public void onAnimationEnd(android.animation.Animator a) {
+                    if (shown == pill) {
+                        pill.setAlpha(0f);
+                        pill.setVisibility(View.INVISIBLE);
+                        remove();
+                    }
+                }
             });
             fold.start();
         };
-        pill.dispose = () -> h.removeCallbacksAndMessages(null);
+        pill.dispose = () -> {
+            if (activeAnim[0] != null) activeAnim[0].cancel();
+            h.removeCallbacksAndMessages(null);
+        };
         h.postDelayed(gone, 14000);
         pill.onFlick = () -> { h.removeCallbacks(gone); gone.run(); };
         close.setOnClickListener(v -> { h.removeCallbacks(gone); gone.run(); });
@@ -767,6 +793,8 @@ final class Overlay {
     private static void remove() {
         if (shown != null) {
             shown.animate().cancel();
+            shown.setAlpha(0f);
+            shown.setVisibility(View.INVISIBLE);
             try { owner.removeView(shown); } catch (IllegalArgumentException ignored) { }
             shown = null;
             owner = null;

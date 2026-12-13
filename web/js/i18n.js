@@ -993,6 +993,12 @@
     'Āyat al-Kursī before sleep': 'آية الكرسي قبل النوم',
     'Set a real alarm in your clock app (available in the Android app)': 'اضبط منبّهًا في تطبيق الساعة',
     'Available in the Android app': 'متاح في تطبيق أندرويد',
+    'Keep your remembrance safe': 'احفظ سجل أذكارك بأمان',
+    'Everything stays on this device. Save a local backup copy in case you change phones.':
+      'تبقى بياناتك على هذا الجهاز فقط. احفظ نسخة احتياطية محلية عند تغيير الهاتف.',
+    'Save backup': 'حفظ نسخة',
+    'Rate on Google Play': 'قيّم التطبيق على Google Play',
+    'Help others discover Adhkār': 'ساعد الآخرين في اكتشاف أذكار',
     'Home-screen widgets, quick-settings tile, app shortcuts, volume-key counting and native reminders come with the installed app.':
       'الأدوات والاختصارات والتنبيهات تأتي مع التطبيق المثبّت.',
     'Morning and evening adhkār, remembrance after prayer and before sleep, prayer times, qibla, the night and Ḍuḥā, beautifully, privately, offline.':

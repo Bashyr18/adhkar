@@ -1278,6 +1278,13 @@
               '</div></div></div>'
           ]) +
           group('Contact', [
+            A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS
+              ? '<a class="set" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-a="ext"><span class="badge h-jade">' +
+                ic('star', 's') +
+                '</span><div class="grow"><div class="t">Rate on Google Play</div><div class="s">Help others discover Adhkār</div></div>' +
+                ic('link', 's') +
+                '</a>'
+              : '',
             '<a class="set" href="mailto:bashyr18@gmail.com?subject=' +
               encodeURIComponent('Adhkār feedback (v' + (A.N.has ? A.N.version() : 'web') + ')') +
               '" data-a="ext"><span class="badge h-gold">' +
@@ -1489,7 +1496,11 @@
   A.acts.export = function () {
     var d = A.today();
     A.N.exportFile('adhkar-backup-' + d + '.json', A.exportJSON());
-    if (!A.N.has) A.toast('Backup downloaded', 'download');
+    if (!A.N.has) {
+      S.hints.lastBackupAt = Date.now();
+      A.save();
+      A.toast('Backup downloaded', 'download');
+    }
   };
   A.acts.import = function () {
     A.N.importFile();
@@ -1566,6 +1577,10 @@
     );
   };
   window.__native.onExported = function (ok) {
+    if (ok) {
+      S.hints.lastBackupAt = Date.now();
+      A.save();
+    }
     A.toast(ok ? 'Backup saved' : 'Backup not saved', ok ? 'download' : null);
   };
   A.acts['reset-settings'] = function () {
@@ -2207,6 +2222,11 @@
   };
   A.acts['over-later'] = function () {
     S.hints.overCard = 1;
+    A.save();
+    A.rerender();
+  };
+  A.acts['backup-later'] = function () {
+    S.hints.backupSnoozeUntil = Date.now() + 30 * 86400000;
     A.save();
     A.rerender();
   };

@@ -190,6 +190,32 @@
       '</button></div></div>'
     );
   }
+  /* Gentle local backup reminder: appears only once a person has an established record (14+ days logged,
+     30+ days since oldest log) and has not backed up or snoozed in the last 30 days. */
+  function backupCard() {
+    var days = Object.keys(S.days || {});
+    if (days.length < 14) return '';
+    var now = Date.now(),
+      month = 30 * 86400000;
+    if (S.hints.lastBackupAt && now - S.hints.lastBackupAt < month) return '';
+    if (S.hints.backupSnoozeUntil && now < S.hints.backupSnoozeUntil) return '';
+    days.sort();
+    var oldest = Date.parse(days[0] + 'T00:00:00');
+    if (!oldest || now - oldest < month) return '';
+    return (
+      '<div class="card col backup-card"><div class="row"><span class="badge s">' +
+      ic('shield', 's') +
+      '</span><div class="grow"><div style="font-weight:700">' +
+      A.T('Keep your remembrance safe') +
+      '</div><div class="faint small">' +
+      A.T('Everything stays on this device. Save a local backup copy in case you change phones.') +
+      '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="backup-later">' +
+      A.T('Not now') +
+      '</button><a class="btn pri sm" href="#/settings/data">' +
+      A.T('Save backup') +
+      '</a></div></div>'
+    );
+  }
   function cycleNudge() {
     if (S.profile.gender !== 'f' || S.excused.on) return '';
     var c = A.cycle();
@@ -739,6 +765,7 @@
     if (!rm.on && A.ramadanCard) h += A.ramadanCard();
     h += dash(k, n, st);
     h += overCard();
+    h += backupCard();
     h += A.answeredCard ? A.answeredCard() : '';
     h += quick();
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);

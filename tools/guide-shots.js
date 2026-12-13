@@ -204,7 +204,7 @@ function sample(now, g) {
     profile: { name: 'Bashir', hue: 'gold', since: iso(new Date(now - 40 * 864e5)), onboarded: true, gender: 'm' },
     loc: { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', src: 'city', tz: 1 },
     prefs: { theme: g.theme, lang: g.ar ? 'ar' : null },
-    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1 },
+    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, lastBackupAt: now },
     saved: ['morning|kursi', 'morning|ikhlas', 'sleep|z-quls'],
     done,
     prayed,

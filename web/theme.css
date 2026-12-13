@@ -3095,12 +3095,14 @@ textarea.input {
     calc(50% - 15px) calc(100% - var(--bx, 50%) - 15px) calc(50% - 15px) calc(var(--bx, 50%) - 15px) round 15px
   );
   transition:
-    clip-path 0.42s var(--out),
+    clip-path 0.36s var(--out),
     transform 0.2s var(--out),
-    opacity 0.3s var(--out) 0.12s;
+    box-shadow 0.26s var(--out),
+    opacity 0.26s var(--out) 0.06s;
 }
 .dnudge.dn-island:not(.in) {
   opacity: 0;
+  box-shadow: 0 0 0 transparent;
 }
 .dnudge.dn-island.in {
   clip-path: inset(0 round var(--isl-r));
