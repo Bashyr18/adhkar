@@ -157,7 +157,22 @@ const CARDS = [
       <div class="chips"><span class="chip">Free</span><span class="chip">No ads</span><span class="chip">No account</span><span class="chip">English · العربية</span></div>
     </div>`
   },
-  { file: '06-launch-square-ar.png', w: 1080, h: 1080, seed: 66, rtl: true, html: square(true) }
+  { file: '06-launch-square-ar.png', w: 1080, h: 1080, seed: 66, rtl: true, html: square(true) },
+  /* the YouTube thumbnail, which Google Play also uses as the header of its web page: Play lays the title over the
+     left half, so that half stays quiet and the phones sit to the right */
+  {
+    file: '07-youtube-thumbnail.png',
+    w: 1280,
+    h: 720,
+    seed: 77,
+    aura1: 'rgba(241,213,158,.14)',
+    aura2: 'rgba(72,188,162,.16)',
+    html: `
+    <div class="abs row" style="right:90px;top:40px;gap:30px">
+      <div style="transform:translateY(-10px) rotate(-2deg)">${dev('../build/notch-qa/running.png', 640, R)}</div>
+      <div style="transform:translateY(10px) rotate(2deg)">${dev('../docs/guide/shots/dark/answered.webp', 640, G)}</div>
+    </div>`
+  }
 ];
 
 module.exports = async (page) => {
