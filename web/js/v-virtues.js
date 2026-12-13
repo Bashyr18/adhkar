@@ -918,7 +918,11 @@
       if (mx) det.style.minHeight = mx + 'px';
     }
     steady();
-    if (det && window.ResizeObserver) new ResizeObserver(steady).observe(det.parentNode);
+    var ro = null;
+    if (det && window.ResizeObserver) {
+      ro = new ResizeObserver(steady);
+      ro.observe(det.parentNode);
+    }
     /* turn to the nearest equal angle (monotonically forward for seconds); snap silently on big jumps (e.g. tab wake-up) */
     function spin(el, name, deg) {
       if (!el) return;
@@ -1122,6 +1126,13 @@
     return {
       live: function (t) {
         paint(t);
+      },
+      destroy: function () {
+        clearTimeout(leaveT);
+        if (ro) {
+          ro.disconnect();
+          ro = null;
+        }
       }
     };
   }
@@ -1319,6 +1330,10 @@
       tab: 0,
       mount: function (el) {
         live(el);
+      },
+      unmount: function (el) {
+        var d = el && el.querySelector('[data-dl]');
+        if (d && d._dl && d._dl.destroy) d._dl.destroy();
       },
       /* the dial moves with the clock in place; only when a time opens or closes is the page drawn again */
       tick: function (el) {

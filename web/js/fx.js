@@ -525,8 +525,15 @@
     }
     var nextShake = 0;
     function motion(e) {
-      var v = e.accelerationIncludingGravity;
-      if (!v || performance.now() < nextShake || v.x * v.x + v.y * v.y + v.z * v.z < 320) return;
+      var lin = e.acceleration,
+        hasLin = lin && (lin.x != null || lin.y != null || lin.z != null),
+        v = hasLin ? lin : e.accelerationIncludingGravity,
+        thresh = hasLin ? 144 : 320;
+      if (!v || performance.now() < nextShake) return;
+      var x = v.x || 0,
+        y = v.y || 0,
+        z = v.z || 0;
+      if (x * x + y * y + z * z < thresh) return;
       nextShake = performance.now() + 700;
       scatter();
     }

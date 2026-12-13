@@ -1961,6 +1961,12 @@
       }
     ],
     [
+      /^(\d+) of (\d+) today$/,
+      function (m) {
+        return m[1] + ' من ' + m[2] + ' اليوم';
+      }
+    ],
+    [
       /^(\d+) of (\d+)$/,
       function (m) {
         return m[1] + ' من ' + m[2];
@@ -2474,7 +2480,11 @@
     'Last hour of Friday': 'آخر ساعة من الجمعة',
     'While fasting': 'أثناء الصيام',
     'Laylat al-Qadr': 'ليلة القدر',
-    'Sūrat al-Kahf': 'سورة الكهف'
+    'Sūrat al-Kahf': 'سورة الكهف',
+    'Backup saved': 'حُفظت النسخة الاحتياطية',
+    'Backup not saved': 'لم تُحفظ النسخة الاحتياطية',
+    'Your own phrase': 'ذكرك الخاص',
+    Clear: 'مسح'
   });
   A.applyLang();
 })();

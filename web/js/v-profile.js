@@ -1278,7 +1278,7 @@
               '</div></div></div>'
           ]) +
           group('Contact', [
-            A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS
+            A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && A.upd && A.upd.can() === 'store'
               ? '<a class="set" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-a="ext"><span class="badge h-jade">' +
                 ic('star', 's') +
                 '</span><div class="grow"><div class="t">Rate on Google Play</div><div class="s">Help others discover Adhkār</div></div>' +

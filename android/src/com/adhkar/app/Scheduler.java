@@ -464,8 +464,10 @@ final class Scheduler {
                     Boolean ok = (Boolean) NotificationManager.class.getMethod("canPostPromotedNotifications").invoke(nm);
                     if (Boolean.TRUE.equals(ok)) {
                         String chip = advance ? e.clockTitle : L.t("Duʿāʾ", "دعاء");
-                        if (chip != null && chip.length() > 7) chip = chip.substring(0, 7);
-                        Notification.Builder.class.getMethod("setRequestPromotedOngoing", boolean.class).invoke(b, true);
+                        if (chip != null && chip.length() > 7) chip = chip.substring(0, 7).trim();
+                        android.os.Bundle ex = new android.os.Bundle();
+                        ex.putBoolean("android.requestPromotedOngoing", true);
+                        b.addExtras(ex);
                         if (chip != null && !chip.isEmpty())
                             Notification.Builder.class.getMethod("setShortCriticalText", String.class).invoke(b, chip);
                         b.setOngoing(true);

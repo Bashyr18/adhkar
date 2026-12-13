@@ -38,14 +38,6 @@ final class Widgets {
         return v;
     }
 
-    private static RemoteViews pausedPill(Context c) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_paused);
-        v.setTextViewText(R.id.title, L.t("Widgets paused", "الأدوات متوقفة"));
-        v.setViewVisibility(R.id.sub, android.view.View.GONE);
-        v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, "#/settings/device", 214));
-        return v;
-    }
-
     // One timestamp and at most three day calculations across all responsive sizes.
     // Never cache across refreshes, which may follow a location, clock or settings change.
     private static final class Schedule {
@@ -71,7 +63,7 @@ final class Widgets {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         ComponentName pill = new ComponentName(c, PrayerPillWidget.class);
         if (!schedule.cfg.optBoolean("widgets", true)) {
-            if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, pausedPill(c));
+            if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, prayerPill(c, schedule, false, false));
             RemoteViews v = paused(c);
             for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
                 m.updateAppWidget(new ComponentName(c, widget), v);

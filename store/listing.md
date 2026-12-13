@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkār (v14.7.0 · build 61 · Public Release)
+# Google Play Listing: Adhkār (v14.7.1 · build 62 · Public Release)
 
 ## App name (30 chars max — 29 chars)
 Adhkār: Prayer & Remembrance
@@ -6,11 +6,11 @@ Adhkār: Prayer & Remembrance
 ## Short description (80 chars max — 78 chars, Play-policy safe)
 Authentic adhkār, prayer times, Qibla, duʿāʾ dial, widgets & floating tasbīḥ.
 
-## What's new in v14.7.0 (500 chars max — 480 chars)
-• Remade floating Dhikr Island: orientation-independent shake scattering, luminous progress fill, reliable Pause/Continue, and swipe-up dismiss
-• Upgraded home-screen widgets: compact Next Prayer orbital pill (now honoring the widget pause toggle), full timetable, and adaptive Dhikr of the Day
-• Android 16 Live Updates support for active prayer & answered-duʿāʾ countdowns
-• Gentle monthly local backup reminder for long streaks, plus faster widget refreshes
+## What's new in v14.7.1 (500 chars max — 478 chars)
+• Remade floating Dhikr Island: flash-free dissolve on set completion, orientation-independent shake scattering, luminous progress fill, reliable Pause/Continue, and swipe-up dismiss
+• Upgraded home-screen widgets: compact Next Prayer orbital pill (with proper daylight/night paused state), full timetable, and adaptive Dhikr of the Day
+• Android 16 Live Updates for active prayer & answered-duʿāʾ countdowns
+• Gentle monthly local backup reminder and improved Arabic coverage
 
 ## Full description (4000 chars max — ~3,450 chars)
 One calm, offline home for a Muslim's whole day of remembrance and worship. Built from verified sources as ṣadaqah jāriyah, with no ads, no accounts, and no tracking.
@@ -70,11 +70,11 @@ EVERY SCREEN & ZERO-CLOUD SYNC
 ### Short description (80 chars max — 76 chars, Play-policy safe)
 أذكار صحيحة، مواقيت الصلاة، القبلة، قرص أوقات الإجابة، ودجت وجزيرة الذكر.
 
-### What's new in v14.7.0 (500 chars max — 445 chars)
-• جزيرة الذكر التفاعلية: تشتّت الجزيئات بالاهتزاز بدقة في كل الاتجاهات مع تعبئة ضوئية وإيقاف واستئناف دقيقين
+### What's new in v14.7.1 (500 chars max — 405 chars)
+• جزيرة الذكر التفاعلية: اختفاء سلس بلا وميض عند إتمام ٣٣، وتشتّت الجزيئات بالاهتزاز بدقة في كل الاتجاهات مع إيقاف واستئناف دقيقين
 • ودجت مطوّرة للشاشة الرئيسية: كبسولة الصلاة القادمة المدمجة (تلتزم الآن بإيقاف الودجت)، جدول الصلوات الكامل، وذكر اليوم المتكيّف
 • دعم التحديثات الحية في أندرويد ١٦ لعدادات الصلاة وأوقات الإجابة
-• تذكير شهري لطيف لحفظ نسخة احتياطية محلية، مع تحديثات أسرع للودجت
+• تذكير شهري لطيف لحفظ نسخة احتياطية محلية، وترجمات عربية مكتملة
 
 ### Full description (Arabic — 4000 chars max)
 مكان هادئ واحد ليوم المسلم كلّه في الذكر والعبادة، من المصادر الصحيحة دون إنترنت. تطبيق خاص بلا إعلانات وبلا حساب وبلا تتبّع، صُمّم بنية الصدقة الجارية.
@@ -147,8 +147,8 @@ EVERY SCREEN & ZERO-CLOUD SYNC
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Public Release Asset Kit (v14.7.0 · build 61)
-- **App Bundle:** `dist/v14.7.0/Adhkar.aab` (versionName `14.7.0`, versionCode `61`, Play package `com.b3labs.adhkar`)
+## Public Release Asset Kit (v14.7.1 · build 62)
+- **App Bundle:** `dist/v14.7.1/Adhkar.aab` (versionName `14.7.1`, versionCode `62`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone Screenshots (8 × 1080×1920 PNG):** `dist/play-assets/phone/01-dhikr-island-today.png` through `08-arabic-wear-sync.png`

@@ -3281,6 +3281,10 @@ html[dir='rtl'] .dnudge.dn-island .dn-ar {
     0 14px 30px -12px rgba(0, 0, 0, 0.55),
     0 0 22px -6px color-mix(in srgb, var(--isl-gold) 50%, transparent);
 }
+.dnudge.dn-island.done:not(.in) {
+  border-color: transparent;
+  box-shadow: 0 0 0 transparent;
+}
 .dnudge.dn-island .dn-main:active {
   transform: none;
   background: color-mix(in srgb, var(--isl-gold) 9%, transparent);

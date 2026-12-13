@@ -43,7 +43,7 @@ final class IslandShake implements SensorEventListener {
     }
 
     @Override public void onSensorChanged(SensorEvent e) {
-        if (!active || e.timestamp < next) return;
+        if (!active) return;
         float x = e.values[0], y = e.values[1], z = e.values[2];
         float lx, ly, lz;
         if (rawAccel) {
@@ -61,6 +61,7 @@ final class IslandShake implements SensorEventListener {
         } else {
             lx = x; ly = y; lz = z;
         }
+        if (e.timestamp < next) return;
         if (lx * lx + ly * ly + lz * lz < LINEAR_THRESHOLD_SQ) return;
         next = e.timestamp + 700_000_000L;
         scatter.run();

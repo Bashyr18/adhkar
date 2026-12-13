@@ -23,6 +23,7 @@
   var SET = 33;
   var el = null,
     hideT = 0,
+    islandOffT = 0,
     firstDue = 0,
     quietUntil = 0,
     lastShown = 0,
@@ -78,6 +79,8 @@
   }
   function hide() {
     clearTimeout(hideT);
+    clearTimeout(islandOffT);
+    islandOffT = 0;
     if (el) {
       var wasIsland = el.classList.contains('dn-island');
       if (el.dispose) el.dispose();
@@ -88,7 +91,8 @@
       /* Wait until the island has dissolved before restoring the status bar and removing the node,
          so neither the status bar nor the particle layer flashes during collapse. */
       if (wasIsland) {
-        setTimeout(function () {
+        islandOffT = setTimeout(function () {
+          islandOffT = 0;
           if (!el) A.N.call('island', false);
         }, 320);
       }
@@ -148,6 +152,8 @@
       n = 0;
     mine.light = A.weave(mine, true);
     if (island) {
+      clearTimeout(islandOffT);
+      islandOffT = 0;
       place();
       A.N.call('island', true);
     }

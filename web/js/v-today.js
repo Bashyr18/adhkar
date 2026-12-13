@@ -192,8 +192,18 @@
   }
   /* Gentle local backup reminder: appears only once a person has an established record (14+ days logged,
      30+ days since oldest log) and has not backed up or snoozed in the last 30 days. */
-  function backupCard() {
-    var days = Object.keys(S.days || {});
+  function backupCard(tot) {
+    var set = {};
+    var add = function (k) {
+      if (/^\d{4}-\d{2}-\d{2}/.test(k)) set[k.slice(0, 10)] = 1;
+    };
+    Object.keys((tot && tot.byDay) || {}).forEach(add);
+    Object.keys(S.prayed || {}).forEach(add);
+    Object.keys(S.done || {}).forEach(add);
+    Object.keys(S.duha || {}).forEach(add);
+    Object.keys(S.nights || {}).forEach(add);
+    Object.keys(S.fasts || {}).forEach(add);
+    var days = Object.keys(set);
     if (days.length < 14) return '';
     var now = Date.now(),
       month = 30 * 86400000;
@@ -765,7 +775,7 @@
     if (!rm.on && A.ramadanCard) h += A.ramadanCard();
     h += dash(k, n, st);
     h += overCard();
-    h += backupCard();
+    h += backupCard(tot);
     h += A.answeredCard ? A.answeredCard() : '';
     h += quick();
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);

@@ -105,6 +105,14 @@ final class Overlay {
         return b.toString();
     }
 
+    /** Visual window context for TYPE_APPLICATION_OVERLAY on API 30+, avoiding ApplicationContext window-metrics violations. */
+    private static Context overlayContext(Context app) {
+        if (Build.VERSION.SDK_INT < 30) return app;
+        DisplayManager displays = app.getSystemService(DisplayManager.class);
+        Display display = displays == null ? null : displays.getDisplay(Display.DEFAULT_DISPLAY);
+        return display == null ? null : app.createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+    }
+
     /** The dhikr island over other apps: Android keeps its status bar above every app's window, so the island drops
      *  from just beneath it, centred on the camera, opening from a bead to its full shape. Each tap on the words counts
      *  one more, up to a set of 33 (they join the Tracker); a tap on the ring counts the set at the dhikr's own pace, as
@@ -114,13 +122,8 @@ final class Overlay {
         if (!allowed(app) || shown != null) return;
         /* only on a screen someone is looking at: never on a dark or locked phone, where it would count a turn unseen */
         if (!onScreen(app)) { Scheduler.waitForUnlock(app); return; }
-        Context c = app;
-        if (Build.VERSION.SDK_INT >= 30) {
-            DisplayManager displays = app.getSystemService(DisplayManager.class);
-            Display display = displays == null ? null : displays.getDisplay(Display.DEFAULT_DISPLAY);
-            if (display == null) return;
-            c = app.createDisplayContext(display).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
-        }
+        Context c = overlayContext(app);
+        if (c == null) return;
         final Context ctx = c;
         WindowManager wm = c.getSystemService(WindowManager.class);
         if (wm == null) return;
@@ -281,7 +284,7 @@ final class Overlay {
             Metrics changed = metrics(ctx, wm);
             lp.width = Math.min(width, changed.width - dp(ctx, 16));
             lp.x = Math.max(dp(ctx, 8), Math.min(changed.width - lp.width - dp(ctx, 8), Math.round(changed.cameraX - lp.width / 2f)));
-            beadX[0] = Math.round(changed.cameraX - lp.x);
+            beadX[0] = Math.max(dp(ctx, 15), Math.min(lp.width - dp(ctx, 15), Math.round(changed.cameraX - lp.x)));
             ar.setMaxLines(3);
             line.setMaxLines(2);
             try { wm.updateViewLayout(pill, lp); } catch (RuntimeException e) { remove(); }
@@ -352,9 +355,11 @@ final class Overlay {
         ring.setOnLongClickListener(v -> {
             if (shown != pill) return false;
             h.removeCallbacks(gone);
-            remove();
+            /* Start activity while this authorised overlay is still visible (required for Android 14-16 BAL);
+               MainActivity.onResume() dismisses it immediately, with a short fallback if launch is cancelled. */
             try { app.startActivity(Scheduler.routeIntent(app, "#/tracker")); }
             catch (RuntimeException e) { android.util.Log.w("Adhkar", "open tracker", e); }
+            h.postDelayed(() -> { if (shown == pill) remove(); }, 300);
             return true;
         });
         /* every tap on the words counts one more, up to a set of 33: the ring fills and shows how many, the island
@@ -565,7 +570,7 @@ final class Overlay {
         }
         @Override public void onScreenStateChanged(int state) {
             super.onScreenStateChanged(state);
-            if (interactive && state == SCREEN_STATE_OFF) post(() -> { if (shown == this) remove(); });
+            if (state == SCREEN_STATE_OFF) post(() -> { if (shown == this) remove(); });
         }
         @Override protected void onDetachedFromWindow() {
             if (shake != null) shake.listen(false);
@@ -665,6 +670,10 @@ final class Overlay {
             run.addUpdateListener(v -> { done = (float) v.getAnimatedValue(); invalidate(); });
             run.start();
         }
+        @Override protected void onDetachedFromWindow() {
+            if (run != null) { run.cancel(); run = null; }
+            super.onDetachedFromWindow();
+        }
         @Override protected void onDraw(android.graphics.Canvas cv) {
             super.onDraw(cv);
             float r = getResources().getDisplayMetrics().density * 17f, cx = getWidth() / 2f, cy = getHeight() / 2f;
@@ -693,15 +702,18 @@ final class Overlay {
         });
     }
 
-    private static void addCountdown(Context c, String title, long end, String route) {
+    private static void addCountdown(Context app, String title, long end, String route) {
+        if (!onScreen(app)) return;
+        Context c = overlayContext(app);
+        if (c == null) return;
         WindowManager wm = c.getSystemService(WindowManager.class);
         if (wm == null) return;
-        android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+        android.app.NotificationManager nm = app.getSystemService(android.app.NotificationManager.class);
         if (nm != null && nm.getCurrentInterruptionFilter() != android.app.NotificationManager.INTERRUPTION_FILTER_ALL) return;
         if (countdownEnd > System.currentTimeMillis() && countdownEnd <= end) return;
         remove();
-        JSONObject nudge = Store.config(c).optJSONObject("nudge");
-        Dress colors = dress(c, nudge, System.currentTimeMillis());
+        JSONObject nudge = Store.config(app).optJSONObject("nudge");
+        Dress colors = dress(app, nudge, System.currentTimeMillis());
         Island pill = new Island(c, colors);
         if (nudge != null) pill.drift = pill.drift && nudge.optBoolean("motion", true);
         pill.setGravity(Gravity.CENTER_VERTICAL);
@@ -722,7 +734,7 @@ final class Overlay {
         label.setText(title);
         label.setTextSize(14);
         label.setTextColor(colors.acc);
-        label.setTypeface(c.getResources().getFont(R.font.quicksand_bold));
+        label.setTypeface(app.getResources().getFont(R.font.quicksand_bold));
         label.setPaddingRelative(dp(c, 10), dp(c, 4), dp(c, 6), dp(c, 4));
         TextView timer = new TextView(c);
         timer.setTextSize(16);
@@ -766,7 +778,7 @@ final class Overlay {
             @Override public void run() {
                 if (shown != pill) return;
                 long remaining = end - System.currentTimeMillis();
-                if (remaining <= 0 || !allowed(c) || MainActivity.visible) {
+                if (remaining <= 0 || !allowed(app) || !onScreen(app) || MainActivity.visible) {
                     remove();
                     return;
                 }
@@ -785,20 +797,24 @@ final class Overlay {
         close.setOnClickListener(v -> pill.onFlick.run());
         open.setOnClickListener(v -> {
             // Start from the user's tap while this authorised overlay is still visible.
-            try { c.startActivity(Scheduler.routeIntent(c, route)); }
+            try { app.startActivity(Scheduler.routeIntent(app, route)); }
             catch (RuntimeException e) { android.util.Log.w("Adhkar", "open countdown", e); }
         });
     }
 
     private static void remove() {
-        if (shown != null) {
-            shown.animate().cancel();
-            shown.setAlpha(0f);
-            shown.setVisibility(View.INVISIBLE);
-            try { owner.removeView(shown); } catch (IllegalArgumentException ignored) { }
-            shown = null;
-            owner = null;
-            countdownEnd = 0;
+        View v = shown;
+        WindowManager wm = owner;
+        shown = null;
+        owner = null;
+        countdownEnd = 0;
+        if (v != null) {
+            v.animate().cancel();
+            v.setAlpha(0f);
+            v.setVisibility(View.INVISIBLE);
+            if (wm != null) {
+                try { wm.removeView(v); } catch (IllegalArgumentException ignored) { }
+            }
         }
     }
 
