@@ -2065,6 +2065,39 @@
         flex-wrap: wrap;
         gap: 10px;
       }
+      .gc-play {
+        display: inline-block;
+        border-radius: 10px;
+        transition: transform 0.2s;
+      }
+      .gc-play:hover {
+        transform: translateY(-1px);
+      }
+      .gc-play img {
+        display: block;
+      }
+      .gc-qr {
+        display: none;
+        align-items: center;
+        gap: 14px;
+        margin: 14px 0 0;
+        font-size: 14px;
+        opacity: 0.85;
+      }
+      .gc-qr img {
+        border-radius: 12px;
+        flex: none;
+      }
+      @media (hover: hover) and (min-width: 900px) {
+        .gc-qr {
+          display: flex;
+        }
+      }
+      .gc-note {
+        margin-top: 10px;
+        font-size: 14px;
+        opacity: 0.75;
+      }
       .gc-steps {
         margin: 0;
         padding: 16px 0 0;
@@ -4332,7 +4365,7 @@
               d="M5.2 3.5a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM3.4 9.2h3.6V20.5H3.4zM9.3 9.2h3.45v1.55h.05c.48-.9 1.65-1.85 3.4-1.85 3.63 0 4.3 2.39 4.3 5.5v6.1h-3.58v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.08 1.4-2.08 2.86v5.49H9.3z"
             /></svg
         ></a>
-        <a class="tbtn ico dl" href="https://play.google.com/apps/testing/com.b3labs.adhkar" target="_blank" rel="noopener" aria-label="Get for Android on Google Play Beta" data-tip="Google Play Beta"
+        <a class="tbtn ico dl" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener" aria-label="Get it on Google Play" data-tip="Google Play"
           ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path
               d="M7.2 9.4h9.6v7.4c0 .62-.5 1.12-1.12 1.12h-.9v2.42a1.18 1.18 0 0 1-2.36 0v-2.42h-.84v2.42a1.18 1.18 0 0 1-2.36 0v-2.42h-.9c-.62 0-1.12-.5-1.12-1.12zM4.8 9.3c.65 0 1.18.53 1.18 1.18v4.88a1.18 1.18 0 0 1-2.36 0v-4.88c0-.65.53-1.18 1.18-1.18zm14.4 0c.65 0 1.18.53 1.18 1.18v4.88a1.18 1.18 0 0 1-2.36 0v-4.88c0-.65.53-1.18 1.18-1.18zM15.3 4.2l1.1-1.6a.25.25 0 0 0-.41-.28l-1.13 1.65a6 6 0 0 0-5.72 0L8.01 2.32a.25.25 0 0 0-.41.28l1.1 1.6A4.9 4.9 0 0 0 7.2 8.6h9.6a4.9 4.9 0 0 0-1.5-4.4zM9.8 7a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2zm4.4 0a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2z"
@@ -4386,14 +4419,14 @@
                 ><span class="dlp-v"><span id="dlpVer">Version 14.7.2</span> · free<span id="dlpCount"></span></span>
               </div>
               <div class="dlp-grid">
-                <a class="dlp-card and" href="https://play.google.com/apps/testing/com.b3labs.adhkar" target="_blank" rel="noopener">
+                <a class="dlp-card and" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener">
                   <span class="dlp-ic"
                     ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path
                         d="M7.2 9.4h9.6v7.4c0 .62-.5 1.12-1.12 1.12h-.9v2.42a1.18 1.18 0 0 1-2.36 0v-2.42h-.84v2.42a1.18 1.18 0 0 1-2.36 0v-2.42h-.9c-.62 0-1.12-.5-1.12-1.12zM4.8 9.3c.65 0 1.18.53 1.18 1.18v4.88a1.18 1.18 0 0 1-2.36 0v-4.88c0-.65.53-1.18 1.18-1.18zm14.4 0c.65 0 1.18.53 1.18 1.18v4.88a1.18 1.18 0 0 1-2.36 0v-4.88c0-.65.53-1.18 1.18-1.18zM15.3 4.2l1.1-1.6a.25.25 0 0 0-.41-.28l-1.13 1.65a6 6 0 0 0-5.72 0L8.01 2.32a.25.25 0 0 0-.41.28l1.1 1.6A4.9 4.9 0 0 0 7.2 8.6h9.6a4.9 4.9 0 0 0-1.5-4.4zM9.8 7a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2zm4.4 0a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2z"
                       /></svg
                   ></span>
-                  <span class="dlp-t"><b>Android</b><small>Google Play Beta · Android 8+ · 3.6 MB</small></span>
+                  <span class="dlp-t"><b>Android</b><small>Google Play · Android 8+ · 3.6 MB</small></span>
                   <span class="dlp-go"
                     ><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                       <path
@@ -4496,7 +4529,7 @@
                 ></span>
                 <div>
                   <h3>Adhkār for Android</h3>
-                  <p>Google Play Beta · Android 8 and newer · phones, tablets, foldables</p>
+                  <p>Google Play · Android 8 and newer · phones, tablets, foldables</p>
                 </div>
               </div>
               <ul class="gc-list">
@@ -4506,43 +4539,15 @@
                 <li>Print or save the adhkār and the timetable as PDF</li>
               </ul>
               <div class="gc-acts">
-                <a
-                  class="btn pri gc-btn"
-                  href="https://groups.google.com/g/adhkar-testers"
-                  target="_blank"
-                  rel="noopener"
-                  >1. Join testers group <span class="arr" aria-hidden="true">→</span></a
-                >
-                <a
-                  class="btn gc-btn"
-                  href="https://play.google.com/apps/testing/com.b3labs.adhkar"
-                  target="_blank"
-                  rel="noopener"
-                  >2. Install on Google Play <span class="arr" aria-hidden="true">→</span></a
-                >
+                <a class="gc-play" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener"
+                  ><img src="google-play-badge.webp" width="188" height="56" alt="Get it on Google Play"
+                /></a>
               </div>
-              <ol class="gc-steps">
-                <li>
-                  <b>Join the group</b> at
-                  <a href="https://groups.google.com/g/adhkar-testers" target="_blank" rel="noopener">Adhkar Testers</a>
-                  (one tap, instant access).
-                </li>
-                <li>
-                  <b>Open the test link</b> on
-                  <a href="https://play.google.com/apps/testing/com.b3labs.adhkar" target="_blank" rel="noopener"
-                    >Google Play</a
-                  >
-                  and tap <b>Become a tester</b>.
-                </li>
-                <li>
-                  <b>Install from Google Play</b> (<a
-                    href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar"
-                    target="_blank"
-                    rel="noopener"
-                    >Play listing</a
-                  >): updates arrive automatically through Play.
-                </li>
-              </ol>
+              <p class="gc-note">Free, with no ads. Play keeps it up to date.</p>
+              <figure class="gc-qr">
+                <img src="qr-play.webp" width="132" height="132" alt="QR code for Adhkār on Google Play" loading="lazy" />
+                <figcaption>On a computer? Scan with your phone to open it on Google Play.</figcaption>
+              </figure>
               <div class="gc-links">
                 <a class="gc-more" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk"
                   >Or download Adhkar.apk directly <span aria-hidden="true">→</span></a
@@ -4704,7 +4709,7 @@
           <div class="kicker rv">Installing, step by step</div>
           <h2 class="rv">Safe to install. Here is how.</h2>
           <p class="i-dek rv">
-            Adhkār is available through Google Play testing and the GitHub release page. When installing directly from
+            Adhkār is on Google Play, and on the GitHub release page for Windows and direct installs. When installing directly from
             GitHub, your phone or computer asks you to confirm. That warning is the same for every app from outside a
             store. These are the screens you will see, taken from a real phone.
           </p>
