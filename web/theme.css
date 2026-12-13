@@ -6787,8 +6787,9 @@ html:not(.has-rail) .view > .back {
   color: var(--t3);
   text-align: center;
 }
-/* a phone-width card: the name keeps the full line, the hours sit under it, the state stays on the right */
-@container dial (max-width: 440px) {
+/* a phone-width card, or a wide card whose side column is still narrow (an opened foldable, a small tablet): the
+   name keeps the full line, the hours sit under it, the state stays on the right */
+@container dial (max-width: 440px) or ((min-width: 640px) and (max-width: 960px)) {
   .dl-row {
     grid-template-columns: 8px minmax(0, 1fr) auto;
     row-gap: 2px;
@@ -6801,6 +6802,7 @@ html:not(.has-rail) .view > .back {
   .dl-row .m {
     grid-column: 2 / 4;
     grid-row: 2;
+    white-space: normal;
   }
 }
 /* a wide card: the dial on one side, the time in full and today's times on the other */

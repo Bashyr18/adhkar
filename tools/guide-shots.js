@@ -145,6 +145,47 @@ const GROUPS = {
     dir: 'desk',
     suffix: '-ar',
     shots: { today: '#/', tracker: '#/tracker' }
+  },
+  /* Google Play's tablet and foldable cards (tools/play_shots.js): the Android tablet layout, as a tablet or an
+     opened foldable shows it (no ?desk, so none of the computer's parts), into build/play-raw */
+  'play-tab-light': {
+    theme: 'light',
+    play: [1280, 800, 1.5],
+    dir: 'tab',
+    suffix: '-light',
+    shots: { today: '#/', reader: '#/r/morning/0' }
+  },
+  'play-tab': {
+    theme: 'dark',
+    play: [1280, 800, 1.5],
+    dir: 'tab',
+    shots: { answered: '#/answered', salah: '#/salah' }
+  },
+  'play-tab-ar': { theme: 'dark', ar: true, play: [1280, 800, 1.5], dir: 'tab', suffix: '-ar', shots: { today: '#/' } },
+  'play-tab-ramadan': {
+    theme: 'dark',
+    play: [1280, 800, 1.5],
+    at: '2027-02-18T15:20:00',
+    month: true,
+    dir: 'tab',
+    suffix: '-ramadan',
+    shots: { month: '#/ramadan' }
+  },
+  'play-fold': { theme: 'dark', play: [860, 820, 2], dir: 'fold', shots: { today: '#/' } },
+  'play-fold-light': {
+    theme: 'light',
+    play: [860, 820, 2],
+    dir: 'fold',
+    suffix: '-light',
+    shots: { answered: '#/answered', learn: '#/learn/fajr' }
+  },
+  'play-fold-ar': {
+    theme: 'dark',
+    ar: true,
+    play: [860, 820, 2],
+    dir: 'fold',
+    suffix: '-ar',
+    shots: { salah: '#/salah' }
   }
 };
 
@@ -226,7 +267,9 @@ function sample(now, g) {
 async function run(page) {
   const name = process.env.GS_GROUP,
     g = GROUPS[name];
-  const dir = path.join(ROOT, 'docs', 'guide', 'shots', g.dir || name);
+  const dir = g.play
+    ? path.join(ROOT, 'build', 'play-raw', g.dir || name)
+    : path.join(ROOT, 'docs', 'guide', 'shots', g.dir || name);
   fs.mkdirSync(dir, { recursive: true });
   /* without a date of its own, a group is taken this morning after Fajr, while the morning adhkār are open
      (taken on the real clock in the evening, the guide would show them closed) */
@@ -236,7 +279,8 @@ async function run(page) {
     : '';
   const seed = `localStorage.clear();localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(sample(at, g)))});`;
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clock + seed });
-  if (g.desk) await page.size(1600, 1000, 1);
+  if (g.play) await page.size(g.play[0], g.play[1], g.play[2]);
+  else if (g.desk) await page.size(1600, 1000, 1);
   else await page.size(360, 746, 2);
   if (g.touch) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await page.send('Page.navigate', { url: ORIGIN + (g.desk ? '?desk' : '') });

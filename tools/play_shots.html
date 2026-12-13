@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Adhkār · Google Play Store Cards (v14.7)</title>
+<title>Adhkār · Google Play Store Cards</title>
 <style>
 @font-face { font-family: 'Quicksand'; font-weight: 400 700; src: url(../docs/guide/fonts/Quicksand-400-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
 @font-face { font-family: 'Quicksand'; font-weight: 400 700; src: url(../docs/guide/fonts/Quicksand-400-700-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02FF, U+1E00-1EFF; }
@@ -17,7 +17,10 @@ html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sa
   background: radial-gradient(120% 85% at 50% 10%, #131c33 0%, #090e1c 48%, #050811 100%);
 }
 #card.phone { width: 1080px; height: 1920px; }
-#card.tablet { width: 1920px; height: 1200px; }
+#card.tablet { width: 1920px; height: 1080px; }
+#card.fsq { width: 1800px; height: 1800px; }
+#card.f43 { width: 2048px; height: 1536px; }
+#card.fout { width: 1200px; height: 1920px; }
 
 /* Warm Daylight / Parchment theme variant */
 #card.day {
@@ -62,7 +65,13 @@ html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sa
   display: flex; flex-direction: column; align-items: center;
 }
 #card.phone .copy { padding: 56px 54px 0; gap: 14px; }
-#card.tablet .copy { padding: 38px 90px 0; gap: 10px; }
+#card.tablet .copy { padding: 34px 90px 0; gap: 10px; }
+#card.fsq .copy { padding: 64px 110px 0; gap: 16px; }
+#card.fout .copy { padding: 60px 70px 0; gap: 14px; }
+#card.f43 .copy {
+  position: absolute; left: 110px; top: 0; bottom: 0; width: 760px;
+  justify-content: center; align-items: flex-start; text-align: left; gap: 22px;
+}
 
 .kicker {
   display: inline-flex; align-items: center; gap: 10px;
@@ -73,12 +82,16 @@ html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sa
   color: #f4d9a2;
 }
 #card.tablet .kicker { font-size: 18px; padding: 7px 18px; }
+#card.fsq .kicker, #card.f43 .kicker { font-size: 24px; padding: 9px 24px; }
 
 .headline {
   font: 700 68px/1.07 'Quicksand'; letter-spacing: -.03em; color: #fbf7ef;
   text-shadow: 0 10px 28px rgba(0,0,0,.42);
 }
 #card.tablet .headline { font-size: 54px; line-height: 1.08; }
+#card.fsq .headline { font-size: 78px; }
+#card.f43 .headline { font-size: 86px; line-height: 1.05; }
+#card.fout .headline { font-size: 72px; }
 .headline em {
   font-style: normal;
   background: linear-gradient(100deg, #d7a652 0%, #f8e2b2 35%, #fff6e0 55%, #e4be73 100%);
@@ -89,6 +102,9 @@ html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sa
   font: 500 29px/1.34 'Quicksand'; color: rgba(235,229,218,.84); max-width: 880px; text-wrap: balance;
 }
 #card.tablet .sub { font-size: 24px; max-width: 1120px; }
+#card.fsq .sub { font-size: 34px; max-width: 1300px; }
+#card.f43 .sub { font-size: 36px; text-wrap: pretty; }
+#card.fout .sub { font-size: 31px; max-width: 980px; }
 
 .pills {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 2px;
@@ -106,7 +122,11 @@ html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sa
   display: flex; align-items: center; justify-content: center;
 }
 #card.phone .stage { top: 416px; bottom: 34px; }
-#card.tablet .stage { top: 215px; bottom: 32px; }
+#card.tablet .stage { top: 200px; bottom: 26px; }
+#card.fsq .stage { top: 330px; bottom: 56px; }
+#card.fout .stage { top: 420px; bottom: 40px; }
+#card.f43 .stage { top: 70px; bottom: 70px; left: 900px; right: 60px; }
+#card.f43 .dev-fold { height: auto; width: 100%; }
 
 .dev-phone {
   position: relative;
@@ -177,10 +197,22 @@ html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sa
 .layout-everywhere .p-left { transform: rotate(-1.5deg); }
 .layout-everywhere .p-right { transform: rotate(1.5deg); }
 
-/* 4. Tablet frame (exact 16:10 desk capture — 100% whole!) */
+/* 5. An opened foldable (an 860 x 820 capture, whole) */
+.dev-fold {
+  position: relative; height: 100%; aspect-ratio: 890 / 850;
+  border-radius: 48px; padding: 15px;
+  background: linear-gradient(155deg, #3c4252 0%, #10131c 35%, #1d2230 78%, #343948 100%);
+  box-shadow: 0 46px 100px -24px rgba(0,0,0,.92), 0 0 0 2px rgba(246,223,170,.24) inset, 0 1px 0 rgba(255,255,255,.22) inset;
+}
+#card.day .dev-fold { background: linear-gradient(155deg, #3a352c 0%, #171410 40%, #2a251f 85%, #463f35 100%); box-shadow: 0 38px 80px -22px rgba(48,35,16,.38), 0 0 0 2px rgba(215,176,108,.35) inset; }
+.dev-fold .scr { position: relative; width: 100%; height: 100%; border-radius: 34px; overflow: hidden; background: #070a12; }
+.dev-fold .scr::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: linear-gradient(transparent, rgba(255,255,255,.07) 20%, rgba(255,255,255,.07) 80%, transparent); }
+.dev-fold img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+
+/* 4. Tablet frame (a 16:10 capture of the Android tablet layout, whole) */
 .dev-tablet {
   position: relative;
-  width: 1460px; height: 916px;
+  width: 1360px; height: 854px;
   border-radius: 42px; padding: 15px;
   background: linear-gradient(155deg, #3c4252 0%, #10131c 35%, #1d2230 78%, #343948 100%);
   box-shadow:
@@ -227,6 +259,8 @@ window.renderCard = function (cfg) {
         <div class="dev-phone p-right"><div class="scr"><img src="${cfg.img2}" alt=""><div class="glare"></div></div></div>
       </div>
     </div>`;
+  } else if (cfg.layout === 'fold') {
+    stageHtml = `<div class="dev-fold"><div class="scr"><img src="${cfg.img}" alt=""></div></div>`;
   } else if (cfg.layout === 'tablet') {
     stageHtml = `<div class="dev-tablet"><div class="scr"><img src="${cfg.img}" alt=""></div></div>`;
   }
@@ -246,8 +280,8 @@ window.renderCard = function (cfg) {
   `;
 
   const c = document.getElementById('sc');
-  c.width = cfg.kind === 'tablet' ? 1920 : 1080;
-  c.height = cfg.kind === 'tablet' ? 1200 : 1920;
+  c.width = el.offsetWidth;
+  c.height = el.offsetHeight;
   if (!cfg.day) {
     const ctx = c.getContext('2d');
     let seed = cfg.seed || 1448;
