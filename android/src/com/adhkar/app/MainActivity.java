@@ -173,8 +173,8 @@ public class MainActivity extends Activity implements SensorEventListener {
             @Override
             public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
                 // Keep the private notebook out of screenshots and the recent-apps thumbnail.
-                String route = Uri.parse(url).getFragment();
-                if (route != null && route.startsWith("/notebook")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                String route = url == null ? null : Uri.parse(url).getFragment();
+                if (route != null && route.matches("/*notebook(/.*)?")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
             }
             @Override

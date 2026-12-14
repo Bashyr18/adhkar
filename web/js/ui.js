@@ -556,7 +556,7 @@
       title,
       '<p class="muted" style="line-height:1.6">' +
         esc(msg) +
-        '</p><div class="grid2" style="margin-top:6px"><button type="button" class="btn sec" data-a="sheet-close">Cancel</button><button type="button" class="btn ' +
+        '</p><div class="grid2 confirm-actions"><button type="button" class="btn sec" data-a="sheet-close">Cancel</button><button type="button" class="btn ' +
         (danger ? 'warn' : 'pri') +
         '" data-ok>' +
         esc(okLabel) +

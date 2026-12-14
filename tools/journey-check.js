@@ -52,6 +52,24 @@ module.exports = async (p) => {
   );
   await click('[data-trip]');
   assert.ok(await e('!A.travelToday() && A.S.prayed[day].asr'));
+  // Friday at a small width, including the stale-confirmation path at midnight.
+  await p.size(280, 560, 1);
+  await e(`window.fri=A.shift(day,(5-A.dow(day)+7)%7+7);
+    window.fr=A.pday(fri); Date.now=()=>fr.dhuhr+3000;
+    A.S.travel.day=fri; A.S.loc.name='مدينة طويلة الاسم على شاشة صغيرة جدا لاختبار التفاف النص';
+    A.rerender();true`);
+  await p.wait(600);
+  assert.ok(await e("document.documentElement.scrollWidth<=280 && A.pAr('dhuhr',fri).includes('الظهر')"));
+  await click('[data-a=travel-pair]');
+  assert.ok(
+    await e(
+      "document.querySelector('.sheet').innerText.includes('الجمعة') && document.querySelector('.sheet').scrollWidth<=280"
+    )
+  );
+  await p.shot('friday');
+  await e('Date.now=()=>fr.nextFajr+60000;true');
+  await click('[data-ok]');
+  assert.ok(await e('!A.travelToday() && !A.S.prayed[fri]'));
   assert.deepEqual(p.errs, []);
   console.log('Journey checks passed');
 };

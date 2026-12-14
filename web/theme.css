@@ -2674,6 +2674,15 @@ textarea.input {
   }
 }
 
+.sheet .confirm-actions {
+  margin-top: 6px;
+}
+.sheet .confirm-actions .btn {
+  align-self: stretch;
+  padding-inline: clamp(8px, 3vw, 22px);
+  overflow-wrap: anywhere;
+}
+
 /* ---------- travel ---------- */
 .trv-card {
   padding: 0;
@@ -9399,6 +9408,24 @@ body:has(.rem-hub) #toast.on {
   }
   .hf-phone .rd-dock {
     padding: 2px 6px;
+  }
+}
+
+/* The full-size reader dock needs 296px. Centre the counter between two
+   complete touch targets even on a narrow foldable cover. */
+@media (max-width: 304px) {
+  .reader:not(.hf-phone) .rd-dock {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .reader:not(.hf-phone) .rd-dock .ib {
+    width: 48px;
+    height: 48px;
+  }
+  .reader:not(.hf-phone) .rd-dock .counter {
+    width: min(100px, 38vw);
+    height: min(100px, 38vw);
   }
 }
 
