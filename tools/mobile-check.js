@@ -141,6 +141,7 @@ module.exports = async function (p) {
       { jump: false, sections: true, centered: true, fits: true },
       width + ' reader ' + JSON.stringify(reader)
     );
+    if (width === 800) assert.ok(await ev("document.querySelector('#rdB').clientHeight>145"));
     if (width === 360) await p.shot('reader-top');
     await ev("document.querySelector('.reader .au').scrollIntoView({block:'center'});true");
     await frame();
