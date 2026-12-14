@@ -31,7 +31,7 @@ data to anyone. It grew into a full app:
 • Home-screen widgets, a Wear OS app, and a Windows edition that syncs over your own Wi-Fi
 • English and Arabic throughout
 
-It's free, with no ads, no account and no tracking, and the code is open source.
+The code is open source.
 
 If it benefits you, please leave a review on Play, share it with someone who would use it, and keep me in your duʿāʾ.
 
@@ -48,7 +48,7 @@ Adhkār is now on Google Play 🌙
 Your morning and evening adhkār, prayer times, Qibla and widgets, in one calm app. A gentle reminder can appear over
 any app, count a set of 33 with you, then settle out of the way.
 
-Free. No ads. No account. English and Arabic.
+Read or listen in Arabic, with English translations.
 
 Scan the code in the picture, or search "Adhkar" on Google Play. (On Instagram, the link is in the bio.)
 
@@ -63,7 +63,7 @@ Allāh.
 
 Adhkār is now on Google Play: morning and evening adhkār, prayer times, Qibla, widgets and a floating dhikr reminder.
 
-Free, no ads, no account, open source. English and Arabic.
+English and Arabic.
 
 https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 
@@ -76,7 +76,7 @@ Assalāmu ʿalaykum 🤍
 Alḥamdulillāh, my app Adhkār is now on Google Play. It has your daily adhkār with their sources, prayer times, Qibla,
 widgets, and a gentle reminder that counts dhikr with you over any app.
 
-It's completely free, with no ads and no sign-up.
+You can follow along hands-free, with pauses to repeat.
 
 https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 
@@ -91,7 +91,7 @@ Please try it, leave a review, and share it with anyone who would benefit. Jazā
 أذكار الصباح والمساء وأذكار بعد الصلاة، كل ذكر بمصدره ودرجته، مع مواقيت الصلاة دون إنترنت، والقبلة، وودجت للشاشة
 الرئيسية، وتذكير عائم يظهر فوق التطبيقات ويعدّ معك ثلاثًا وثلاثين ثم يعود بهدوء.
 
-مجاني، بلا إعلانات ولا حساب، بالعربية والإنجليزية.
+بالعربية والإنجليزية.
 
 https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 
@@ -108,4 +108,4 @@ https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 - **02:** "Two phones showing Adhkār's Today screen and the times to make duʿāʾ, with a QR code to Google Play."
 - **03:** "A phone with the floating dhikr reminder over the home screen, and a QR code to install Adhkār."
 - **04:** "Adhkār's Today screen and duʿāʾ dial, with a QR code to Google Play."
-- **05:** "A QR code that opens Adhkār on Google Play. Free, no ads, no account."
+- **05:** "A QR code that opens Adhkār on Google Play."

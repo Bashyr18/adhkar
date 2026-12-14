@@ -94,11 +94,15 @@
     return S.profile && S.profile.gender === 'f';
   };
   A.pName = function (k, key, short) {
-    if (k === 'dhuhr' && key && A.dow(key) === 5) return sister() && !short ? 'Jumuʿah or Ẓuhr' : 'Jumuʿah';
+    if (k === 'dhuhr' && key && A.dow(key) === 5)
+      return (sister() || (A.travelToday && A.travelToday() && key === A.today())) && !short
+        ? 'Jumuʿah or Ẓuhr'
+        : 'Jumuʿah';
     return window.Prayer.NAMES[k];
   };
   A.pAr = function (k, key) {
-    if (k === 'dhuhr' && key && A.dow(key) === 5) return sister() ? 'الجمعة أو الظهر' : 'الجمعة';
+    if (k === 'dhuhr' && key && A.dow(key) === 5)
+      return sister() || (A.travelToday && A.travelToday() && key === A.today()) ? 'الجمعة أو الظهر' : 'الجمعة';
     return window.Prayer.AR[k];
   };
   /* the look of the day, beside Ramaḍān's (Ramaḍān's own dress wins in its month) */

@@ -1251,7 +1251,7 @@
           A.rosette(88) +
           '<div class="serif" style="font-size:30px">Adhkār</div><div class="faint" style="font-size:12px;font-weight:700">Version ' +
           esc(A.N.has ? A.N.version() : (window.APP_VERSION || 'dev') + ' · web') +
-          '</div><p class="muted" style="font-size:13.5px;line-height:1.6">Morning and evening adhkār, remembrance after prayer and before sleep, prayer times, qibla, the night and Ḍuḥā, beautifully, privately, offline.</p></div>' +
+          '</div><p class="muted" style="font-size:13.5px;line-height:1.6">Daily adhkār, prayer times and qibla, offline.</p></div>' +
           (A.upd ? A.upd.settings() : '') +
           group('Adhkār on your devices', [
             '<a class="set" href="' +

@@ -100,7 +100,7 @@
 
   /* K · the beads of her usual days; P · the promises */
   $('Kbeads').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<i style="flex:1;height:14px;border-radius:7px;display:block;background:' + (i < 2 ? '#ec8eab' : i === 2 ? '#ec8eab;box-shadow:0 0 18px #ec8eab' : 'rgba(236,142,171,.16)') + '"></i>'; }).join('');
-  $('Pfree').innerHTML = ['Free', 'No ads', 'No account', 'Offline'].map(function (s) { return '<span class="kf" style="display:inline-block;padding:14px 26px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.25)">' + s + '</span>'; }).join('');
+  $('Pfree').innerHTML = ['Dhikr', 'Qibla', 'Prayer times'].map(function (s) { return '<span class="kf" style="display:inline-block;padding:14px 26px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.25)">' + s + '</span>'; }).join('');
 
   function phoneIn(id, lt, ry0, ry1, sc) {
     var a = o5(seg(lt, 0, 1.3));

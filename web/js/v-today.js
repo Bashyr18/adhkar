@@ -723,7 +723,11 @@
         ic('compass', 's') +
         '</div><div class="grow"><div class="t">' +
         (A.travelToday() ? 'Travelling today' : 'Travelling?') +
-        '</div><div class="d">Travel guide</div></div>' +
+        '</div><div class="d">' +
+        (A.travelToday()
+          ? '<bdi class="no-tr">' + esc(S.loc.name) + '</bdi> · ' + A.T('Until midnight')
+          : 'Travel guide') +
+        '</div></div>' +
         ic('right', 's') +
         '</a>';
     var nx = sug ? null : upNext(n);

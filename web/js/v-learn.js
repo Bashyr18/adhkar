@@ -409,7 +409,7 @@
       (g === 'f' ? 'For sisters' : 'For brothers') +
       '</b><span>' +
       A.plural(nt.length, 'note', 'notes') +
-      ' with the evidence</span></span></summary><div class="gd-list">' +
+      '</span></span></summary><div class="gd-list">' +
       nt.join('') +
       '</div></details>';
     h +=
@@ -445,7 +445,7 @@
           '</div><div class="s">' +
           A.fmtN(all.total) +
           ' ' +
-          A.T('questions, each with its evidence. About three minutes a round.') +
+          A.T('questions · about 3 minutes') +
           '</div></div></div>' +
           '<div class="qz-acts"><button type="button" class="btn pri sm" data-a="qz-start" data-t="sahw">' +
           A.T('Start with sujūd as-sahw') +

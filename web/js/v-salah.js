@@ -81,7 +81,7 @@
           A.asset('img/pose/' + (S.profile.gender === 'f' ? 'f' : 'm') + '/ruku.webp') +
           '" alt="" aria-hidden="true">',
         'Pray',
-        'As the Prophet ﷺ prayed, with the evidence'
+        'As the Prophet ﷺ prayed'
       ) +
       step(
         4,
@@ -1503,6 +1503,8 @@
       S.travel.day = active ? '' : day;
       A.save(true);
       A.rerender();
+      var control = document.querySelector('[data-a="journey"]');
+      if (control) control.scrollIntoView({ block: 'nearest' });
     };
     sh.el.querySelectorAll('a,[data-a="travel-home"]').forEach(function (b) {
       b.addEventListener('click', function () {

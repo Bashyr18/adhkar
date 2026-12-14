@@ -207,7 +207,7 @@
   })();
 
   /* L · Finale Pills */
-  $('Lfree').innerHTML = ['Free', 'No ads', 'No account', 'Offline', 'Open source'].map(function (s) {
+  $('Lfree').innerHTML = ['Dhikr', 'Qibla', 'Widgets', 'Prayer times'].map(function (s) {
     return '<span class="kf" style="display:inline-block;padding:14px 28px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.28)">' + s + '</span>';
   }).join('');
 

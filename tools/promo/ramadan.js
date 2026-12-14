@@ -138,7 +138,7 @@
   })();
 
   /* ---------- K · the promises ---------- */
-  $('Kfree').innerHTML = ['Free', 'No ads', 'No account', 'Offline'].map(function (s) { return '<span class="kf" style="padding:14px 26px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.25)">' + s + '</span>'; }).join('');
+  $('Kfree').innerHTML = ['Suḥūr', 'Fasting', 'Ifṭār'].map(function (s) { return '<span class="kf" style="padding:14px 26px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.25)">' + s + '</span>'; }).join('');
 
   Film({
     dur: 50,

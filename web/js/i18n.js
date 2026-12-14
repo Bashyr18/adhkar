@@ -1002,8 +1002,7 @@
     'Help others discover Adhkār': 'ساعد الآخرين في اكتشاف أذكار',
     'Home-screen widgets, quick-settings tile, app shortcuts, volume-key counting and native reminders come with the installed app.':
       'الأدوات والاختصارات والتنبيهات تأتي مع التطبيق المثبّت.',
-    'Morning and evening adhkār, remembrance after prayer and before sleep, prayer times, qibla, the night and Ḍuḥā, beautifully, privately, offline.':
-      'أذكار الصباح والمساء، وأذكار الصلاة والنوم، ومواقيت الصلاة والقبلة، والليل والضحى.',
+    'Daily adhkār, prayer times and qibla, offline.': 'أذكار اليوم ومواقيت الصلاة والقبلة دون إنترنت.',
     'Tick a deed when you do it. Beloved deeds are those done consistently, even if small.':
       'علّم العمل إذا فعلته، وأحبّ الأعمال أدومها وإن قلّ.',
     'Remind me with a notification': 'ذكّرني بإشعار',
@@ -1111,7 +1110,6 @@
     Aṣr: 'عصر',
     'Shift by a day to match your local moon sighting': 'قدّم أو أخّر يومًا ليوافق رؤية الهلال عندك',
     'Learn the prayer': 'تعلّم الصلاة',
-    'As the Prophet ﷺ prayed': 'كما صلّى النبي ﷺ',
     'Choose a prayer': 'اختر صلاة',
     'Behind an imam': 'خلف إمام',
     'Alone, or leading': 'منفردًا أو إمامًا',
@@ -1146,7 +1144,7 @@
     'Practise the words': 'تدرّب على الأذكار',
     'Listen and memorise': 'استمع واحفظ',
     'Step by step': 'خطوة بخطوة',
-    'As the Prophet ﷺ prayed, with the evidence': 'كما صلّى النبي ﷺ، مع الدليل',
+    'As the Prophet ﷺ prayed': 'كما صلّى النبي ﷺ',
     'Within Ṣalāh': 'أذكار الصلاة',
     'Opening takbīr': 'تكبيرة الإحرام',
     Rukūʿ: 'الركوع',
@@ -1402,7 +1400,7 @@
     round: 'الجولة',
     'Three rounds. Mā shāʾ Allāh': 'ثلاث جولات، ما شاء الله',
     'How well do you know the prayer?': 'ما مدى معرفتك بالصلاة؟',
-    'questions, each with its evidence. About three minutes a round.': 'سؤالًا، لكلٍّ دليله. نحو ثلاث دقائق للجولة.',
+    'questions · about 3 minutes': 'سؤالًا · نحو ٣ دقائق',
     'Start with sujūd as-sahw': 'ابدأ بسجود السهو',
     'Last round': 'آخر جولة',
     'work on this': 'يحتاج مراجعة',

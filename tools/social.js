@@ -48,16 +48,16 @@ const square = (ar) => {
     ? {
         k: 'متوفر الآن على Google Play',
         h: 'أذكار ومواقيت الصلاة والقبلة<br><em>في تطبيق واحد هادئ</em>',
-        s: 'أذكار صحيحة بمصادرها، وتذكير عائم بالذكر، وودجت. مجاني، بلا إعلانات ولا حساب.',
+        s: 'استمع إلى الأذكار، وتابع الصلاة القادمة من شاشتك الرئيسية.',
         l: 'امسح للتثبيت',
-        f: 'مجاني، بلا إعلانات'
+        f: 'بالعربية والإنجليزية'
       }
     : {
         k: 'Now on Google Play',
         h: 'Adhkār, prayer times and Qibla, <em>in one calm app</em>',
-        s: 'Authentic adhkār with their sources, a floating dhikr reminder and widgets. Free, with no ads and no account.',
+        s: 'Listen and repeat at your own pace. See the next prayer on your home screen.',
         l: 'Scan to install',
-        f: 'Free, with no ads'
+        f: 'English · العربية'
       };
   return `
     <div class="abs col" style="${s}:72px;top:84px;width:470px">
@@ -86,7 +86,7 @@ const CARDS = [
     aura2: 'rgba(164,141,242,.16)',
     html: `
     <div class="abs col center" style="left:80px;right:80px;top:64px">
-      <div class="kicker">Free on Google Play</div>
+      <div class="kicker">On Google Play</div>
       <div class="headline" style="font-size:60px">Remember Allah <em>throughout your day</em></div>
       <div class="sub" style="max-width:860px">Morning and evening adhkār, prayer times, Qibla, and a gentle reminder over any app</div>
     </div>
@@ -95,7 +95,7 @@ const CARDS = [
       <div style="transform:translateY(14px) rotate(1.5deg)">${dev('../docs/guide/shots/dark/answered.webp', 640, G)}</div>
     </div>
     <div class="abs row" style="left:80px;right:80px;bottom:56px;justify-content:space-between">
-      <div class="brand"><img src="${ICON}" alt=""><div><b>Adhkār</b><small>Free · no ads · no account</small></div></div>
+      <div class="brand"><img src="${ICON}" alt=""><div><b>Adhkār</b><small>Morning · Evening · After prayer</small></div></div>
       <div class="row" style="gap:24px"><div class="col" style="gap:18px;align-items:flex-end"><div class="lbl">Scan to install</div>${badge(58)}</div>${qrc(190)}</div>
     </div>`
   },
@@ -115,7 +115,7 @@ const CARDS = [
     <div class="abs" style="left:0;right:0;top:580px;display:flex;justify-content:center">${dev('../build/notch-qa/running.png', 700, R)}</div>
     <div class="abs col center" style="left:0;right:0;top:1316px;gap:16px">
       ${qrc(250)}
-      <div class="lbl">Scan to install · free, no ads</div>
+      <div class="lbl">Scan to install</div>
       <div style="margin-top:14px">${badge(78)}</div>
     </div>`
   },
@@ -127,14 +127,14 @@ const CARDS = [
     html: `
     <div class="abs col" style="left:60px;top:54px;width:470px;gap:16px">
       <div class="kicker" style="font-size:15px;padding:7px 16px">Now on Google Play</div>
-      <div class="headline" style="font-size:44px">Daily adhkār and prayer times, <em>free and private</em></div>
+      <div class="headline" style="font-size:44px">Daily adhkār and <em>prayer times</em></div>
     </div>
     <div class="abs row" style="left:60px;bottom:46px;gap:20px">
       ${qrc(150)}
       <div class="col" style="gap:14px">
         <div class="lbl" style="font-size:16px">Scan to install</div>
         ${badge(50)}
-        <div class="brand"><div><small style="font-size:16px">No ads · no account · open source</small></div></div>
+        <div class="brand"><div><small style="font-size:16px">English · العربية</small></div></div>
       </div>
     </div>
     <div class="abs row" style="right:60px;top:36px;gap:22px">
@@ -154,7 +154,7 @@ const CARDS = [
       ${qrc(520)}
       <div class="lbl" style="font-size:22px">Scan to install · امسح للتثبيت</div>
       <div class="row" style="gap:24px;margin:4px 0">${badge(70)}${badge(70, true)}</div>
-      <div class="chips"><span class="chip">Free</span><span class="chip">No ads</span><span class="chip">No account</span><span class="chip">English · العربية</span></div>
+      <div class="chips"><span class="chip">Prayer times</span><span class="chip">Dhikr</span><span class="chip">English · العربية</span></div>
     </div>`
   },
   { file: '06-launch-square-ar.png', w: 1080, h: 1080, seed: 66, rtl: true, html: square(true) },
