@@ -88,6 +88,7 @@
           ic('right', 's') +
           '</span></a>'
         : '';
+    h += A.notebookLink();
     if (!j.items.length)
       h +=
         '<div class="empty card col" style="align-items:center;text-align:center;padding:26px 18px"><div class="badge h-gold" style="width:56px;height:56px">' +

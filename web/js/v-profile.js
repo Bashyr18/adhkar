@@ -121,6 +121,7 @@
       spark(tot) +
       '</a>';
     h += cycleCard();
+    h += A.notebookLink();
     h +=
       '<div class="sec"><h2>Achievements</h2><span class="aside">' +
       earned +
@@ -1603,6 +1604,7 @@
         try {
           localStorage.removeItem(RECOVERY_KEY);
         } catch (e) {}
+        A.eraseNotebook();
         A.reset();
         if (A.applyLang) A.applyLang();
         A.applyTheme();

@@ -171,6 +171,13 @@ public class MainActivity extends Activity implements SensorEventListener {
                 return true;
             }
             @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean reload) {
+                // Keep the private notebook out of screenshots and the recent-apps thumbnail.
+                String route = Uri.parse(url).getFragment();
+                if (route != null && route.startsWith("/notebook")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+            @Override
             public void onPageFinished(WebView v, String url) {
                 loaded = true;
                 pushInsets();
@@ -304,7 +311,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* ---------- lifecycle ---------- */
     @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
-    @Override protected void onPause() { visible = false; if (island) setIsland(false); super.onPause(); stopCompass(); setKeepAwake(false); stopPreview(); }
+    @Override protected void onPause() { visible = false; js("if(window.__native && __native.lockNotebook)__native.lockNotebook()"); if (island) setIsland(false); super.onPause(); stopCompass(); setKeepAwake(false); stopPreview(); }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
     @Override protected void onDestroy() { stopCompass(); if (audio != null) audio.stop(); if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 
