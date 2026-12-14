@@ -45,8 +45,9 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, and the Hijri calendar with its Sunnah fasts.
 - **Counting, even in other apps.** On Android the dhikr island rises over whatever you are using, from Fajr until an hour after ʿIshāʾ: it counts 33 at the dhikr's own pace as it opens. Tap to pause or continue, or switch off automatic counting to count one tap at a time. The island fills with light as you count. Tap or shake to scatter the particles, and your count joins the Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
-- **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The hands-free recitation bar shows the time left, lets you change the pace and signals when it is your turn to repeat.
-- **Private.** Prayer times are worked out on the device. Nothing needs an account, and nothing leaves the device unless you choose to download a recitation.
+- **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The reader opens directly on the remembrance with centred hands-free recitation controls showing the time left, playback pace and when it is your turn to repeat.
+- **Travel and private notebook.** Explicit Travel mode for today shows shortening and joining guidance with confirmed pair logging. Under **You** and **My duʿāʾs**, a **Private notebook** keeps daily journal and personal waṣiyyah notes encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff using a different password (6–12 characters for new passwords, no password recovery; personal notes, not a legal document).
+- **Private.** Prayer times are worked out on the device, and nothing leaves it unless you choose to download a recitation or run an update check.
 
 ## Download
 
@@ -64,7 +65,7 @@ Every file, with its SHA-256 checksum, is on the [releases page](https://github.
 Adhkār comes from this page, not an app store, so Android and Windows ask you to confirm before installing it. That warning appears for **every** app from outside a store, and for every new Windows program without a paid signing certificate. It is not a finding about Adhkār.
 
 - **Open source:** every line is here to read.
-- **Nothing taken:** no ads, no analytics, no account. It never reads your contacts, messages or files.
+- **Nothing taken:** no analytics or tracking; it never reads your contacts, messages or files.
 - **Check it yourself:** compare the file's SHA-256 with the one on the release page, let Google Play Protect scan it, or upload it to [VirusTotal](https://www.virustotal.com/).
 - **On Android:** Android asks once to allow your browser to install apps, then **Install**. If Play Protect offers to scan it, let it; if it says it doesn't recognise the developer, choose **Install anyway**.
 - **On Windows:** if Windows says it protected your PC, click **More info**, check the name reads `Adhkar-Setup.exe`, then **Run anyway**.
@@ -149,7 +150,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <tr>
 <td><b>The dhikr island</b><br>A small island that rises over other apps now and then and counts 33 at your pace by itself; tap to pause or continue, or shake to scatter the particles.</td>
 <td><b>Dressed for the day</b><br>On Jumuʿah and through Ramaḍān the island wears the day's colours, and Friday's reminders follow its two hours of response.</td>
-<td><b>On the home screen</b><br>The next prayer, the adhkār that are due, a daily remembrance with links to active duʿāʾ windows, and a compact pill counting down to the next prayer.</td>
+<td><b>On the home screen</b><br>The full prayer timetable, the adhkār that are due, a daily remembrance with links to active duʿāʾ windows, and a slim two-row Now and next widget showing the current prayer (or sunrise and the night midpoint) and the next prayer with a live countdown.</td>
 </tr>
 </table>
 
@@ -185,11 +186,11 @@ Also on Windows: **the pill**, a small capsule at the top of the screen like a n
 A simple path for the first week. The [illustrated guide](https://bashyr18.github.io/adhkar/guide/) shows every step on every screen.
 
 1. **Install it** on your phone, your computer, or both ([Download](#download)).
-2. **Begin.** Choose English or العربية, tell it your name, and choose your city or use your location. Prayer times are worked out on the device from then on.
+2. **Begin.** Choose English or العربية, tell it your name and Brother or Sister, and choose your city or use your location. Prayer times are worked out on the device from then on.
 3. **Learn to count on your fingers.** A practice of under a minute teaches the three gestures: tap to begin, tap to move on, hold to pause.
 4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session. The bell at the top shows the reminders still to come and can pause the on-screen dhikr for an hour.
 5. **Log your prayers** by tapping each circle once you have prayed.
-6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish.
+6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. For encrypted daily journal and personal waṣiyyah notes on this device, open **Private notebook** from **You** or **My duʿāʾs**.
 7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
 
 ## Sources and privacy
@@ -198,7 +199,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 - **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. Sūrat al-Kahf's page layout and fonts from the Quran.com API and the King Fahd Complex (QCF v2).
 - **Hadith:** Arabic and the sunnah.com English from fawazahmed0/hadith-api, with grades as given on sunnah.com; only authentic narrations are used.
 - **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), and for Sūrat al-Kahf fifteen reciters to choose from (everyayah.com), downloaded only when you ask.
-- **Privacy:** no adverts, no analytics, no account. The only internet use is a recitation you choose to download, optional GPS place-name lookup via Android or iOS, and manual or automatic checks for updates on direct-download builds. You can turn automatic checks off in About.
+- **Privacy:** prayer times, counts, logs and preferences stay on the device. The **Private notebook** is encrypted on-device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry sharing using a different password (6–12 characters for new passwords, no password recovery; personal notes, not a legal document). The only internet use is a recitation you choose to download, optional GPS place-name lookup via Android or iOS, and manual or automatic checks for updates on direct-download builds (turn automatic checks off in About). See the [privacy policy](https://bashyr18.github.io/adhkar/privacy.html).
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md).
 
@@ -302,7 +303,7 @@ Made by **Bashir Badmus** as ṣadaqah jāriyah. Questions, ideas and correction
 
 ## Buy me a coffee
 
-Adhkār is free and will stay free: no ads, no subscriptions, nothing to unlock. If it has been of benefit to you, [**Buy me a coffee**](https://b3templates.gumroad.com/coffee).
+Adhkār is open source and has no subscriptions or locked features. If it has been of benefit to you, [**Buy me a coffee**](https://b3templates.gumroad.com/coffee).
 
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-on%20Gumroad-ff90e8?style=for-the-badge&logo=gumroad&logoColor=black)](https://b3templates.gumroad.com/coffee)
 
