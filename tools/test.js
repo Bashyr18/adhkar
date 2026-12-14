@@ -99,8 +99,14 @@ globalThis.CITIES.filter((c, i) => i % 9 === 0).forEach((c, i) =>
 );
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'adhkar-parity-'));
 try {
-  const src = [path.join(ROOT, 'android/src/com/adhkar/app/PrayerCalc.java'), path.join(__dirname, 'ParityTest.java')];
+  const src = [
+    path.join(ROOT, 'android/src/com/adhkar/app/PrayerCalc.java'),
+    path.join(ROOT, 'android/src/com/adhkar/app/PrayerPair.java'),
+    path.join(__dirname, 'PrayerPairTest.java'),
+    path.join(__dirname, 'ParityTest.java')
+  ];
   cp.execFileSync('javac', ['-nowarn', '-encoding', 'UTF-8', '-d', tmp].concat(src), { stdio: 'pipe' });
+  cp.execFileSync('java', ['-cp', tmp, 'com.adhkar.app.PrayerPairTest'], { stdio: 'pipe' });
   const input = cases
     .map((c) => [c.lat, c.lng, c.method, c.asr, c.highLat].concat(c.key.split('-').map(Number)).join('\t'))
     .join('\n');

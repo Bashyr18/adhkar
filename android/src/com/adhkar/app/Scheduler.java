@@ -334,7 +334,7 @@ final class Scheduler {
         JSONObject cfg = Store.config(c);   /* read first: it sets the language for the channel names */
         channels(c);
         PrayerCalc.Opts o = Store.opts(cfg);
-        Widgets.updateAll(c);
+        long pillRefresh = Widgets.updateAll(c);
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent tick = PendingIntent.getBroadcast(c, 1, new Intent(c, AlarmReceiver.class).setAction(ACTION_TICK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (o == null) {
@@ -388,6 +388,7 @@ final class Scheduler {
         }
         sp.edit().putString("reminderPlan", plan.toString()).remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
                 .putLong("nextReminderAt", next == Long.MAX_VALUE || nm == null || !nm.areNotificationsEnabled() ? 0 : next).apply();
+        next = Math.min(next, pillRefresh);
         long previousIsha = PrayerCalc.dayAt(now, -1, o).isha;
         if (previousIsha > now) next = Math.min(next, previousIsha);
         for (int off = 0; off <= 1; off++) {

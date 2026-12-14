@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Adhkār</string>
-    <string name="w_prayer_pill">1. Next prayer</string>
-    <string name="w_prayer_pill_d">A compact pill with the next prayer and a live countdown</string>
+    <string name="w_prayer_pill">1. Now and next</string>
+    <string name="w_prayer_pill_d">Two prayer times and a live countdown</string>
+    <string name="w_pill_current">Current prayer</string>
+    <string name="w_pill_preview">Next prayer</string>
+    <string name="w_pill_countdown">NEXT IN</string>
     <string name="w_prayer">2. Prayer timetable</string>
     <string name="w_tasbih">Dhikr tracker</string>
     <string name="w_adhkar">Adhkār now</string>

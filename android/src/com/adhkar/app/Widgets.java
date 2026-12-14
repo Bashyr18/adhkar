@@ -24,8 +24,11 @@ final class Widgets {
     private static final int[] COL_N = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4};
     private static final int[] COL_T = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
 
-    static void updateAll(Context c) {
-        try { updateAllUnsafe(c); } catch (Throwable t) { android.util.Log.w("Adhkar", "widgets", t); }
+    /** The existing alarm can refresh the upper row even between prayer times.
+     * Return no deadline when the pill is absent, paused or has no location. */
+    static long updateAll(Context c) {
+        try { return updateAllUnsafe(c); }
+        catch (Throwable t) { android.util.Log.w("Adhkar", "widgets", t); return Long.MAX_VALUE; }
     }
 
     static boolean enabled(Context c) { return Store.config(c).optBoolean("widgets", true); }
@@ -44,6 +47,13 @@ final class Widgets {
         final JSONObject cfg;
         final PrayerCalc.Opts opts;
         final long now = System.currentTimeMillis();
+        final long elapsed = SystemClock.elapsedRealtime();
+        private PrayerPair pair;
+        PrayerPair pair() {
+            if (pair == null) pair = PrayerPair.at(day(-1), day(0), day(1), now);
+            return pair;
+        }
+
         private final PrayerCalc.Day[] days = new PrayerCalc.Day[3];
 
         Schedule(Context c) {
@@ -58,31 +68,29 @@ final class Widgets {
         }
     }
 
-    private static void updateAllUnsafe(Context c) {
+    private static long updateAllUnsafe(Context c) {
         Schedule schedule = new Schedule(c);
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         ComponentName pill = new ComponentName(c, PrayerPillWidget.class);
         if (!schedule.cfg.optBoolean("widgets", true)) {
-            if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, prayerPill(c, schedule, false, false));
+            if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, prayerPill(c, schedule, 110));
             RemoteViews v = paused(c);
             for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
                 m.updateAppWidget(new ComponentName(c, widget), v);
-            return;
+            return Long.MAX_VALUE;
         }
         int[] pillIds = m.getAppWidgetIds(pill);
         if (pillIds.length > 0) {
-            // Reserve space for the countdown first. The clock time and badge need extra cells.
-            float scale = Math.max(1f, c.getResources().getConfiguration().fontScale);
-            int badge = Math.round(224 * scale), time = Math.round(300 * scale);
+            // Every width keeps both rows. Spend extra room on the full clock,
+            // the orbit, then bilingual names. The launcher picks again on rotation.
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 java.util.Map<android.util.SizeF, RemoteViews> sizes = new java.util.HashMap<>();
-                sizes.put(new android.util.SizeF(110, 40), prayerPill(c, schedule, false, false));
-                sizes.put(new android.util.SizeF(badge, 40), prayerPill(c, schedule, true, false));
-                sizes.put(new android.util.SizeF(time, 40), prayerPill(c, schedule, true, true));
+                for (int width : new int[]{110, 212, 268, 330})
+                    sizes.put(new android.util.SizeF(width, 40), prayerPill(c, schedule, width));
                 m.updateAppWidget(pill, new RemoteViews(sizes));
             } else for (int id : pillIds) {
                 int width = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
-                m.updateAppWidget(id, prayerPill(c, schedule, width >= badge, width >= time));
+                m.updateAppWidget(id, prayerPill(c, schedule, width));
             }
         }
         int[] p = m.getAppWidgetIds(new ComponentName(c, PrayerWidget.class));
@@ -122,6 +130,7 @@ final class Widgets {
         }
         int[] t = m.getAppWidgetIds(new ComponentName(c, TasbihWidget.class));
         if (t.length > 0) { RemoteViews v = tasbih(c); for (int id : t) m.updateAppWidget(id, v); }
+        return schedule.pair == null ? Long.MAX_VALUE : schedule.pair.refreshAt;
     }
 
     /** live state: a widget toggle not yet synced wins, otherwise what the app last reported */
@@ -261,7 +270,7 @@ final class Widgets {
         return new NextPrayer("fajr", tomorrow.fajr);
     }
 
-    // The compact orbit and the full timetable share the same interval, even across midnight.
+    // Timetable progress includes sunrise as a boundary. The pill spans prayer to prayer.
     private static int intervalProgress(PrayerCalc.Day yesterday, PrayerCalc.Day today, long now, long target) {
         long start = yesterday.isha > now ? yesterday.maghrib : yesterday.isha;
         for (String key : PrayerCalc.ORDER) {
@@ -272,43 +281,76 @@ final class Widgets {
         return (int) Math.min(1000, (now - start) * 1000 / (target - start));
     }
 
-    private static RemoteViews prayerPill(Context c, Schedule schedule, boolean badge, boolean time) {
+    private static String pillName(String key, long at, Schedule schedule, boolean wide) {
+        if ("fajrEnd".equals(key)) return L.t("Fajr ends", "ينتهي الفجر");
+        if ("midnight".equals(key)) return L.t("Midnight", "منتصف الليل");
+        if ("sunrise".equals(key)) return Store.name(key);
+        if ("dhuhr".equals(key)) {
+            java.util.Calendar day = java.util.Calendar.getInstance(PrayerCalc.zone(schedule.opts));
+            day.setTimeInMillis(at);
+            if (day.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY) {
+                if ("f".equals(schedule.cfg.optString("gender")))
+                    return wide ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : Store.name(key);
+                return L.t("Jumuʿah", "الجمعة");
+            }
+        }
+        return wide && !L.ar ? Store.name(key) + "  " + L.prayer(key, true) : Store.name(key);
+    }
+
+    private static String pillClock(String clock, boolean small) {
+        int space = clock.indexOf(' ');
+        return small && space > 0 ? clock.substring(0, space) : clock;
+    }
+
+    private static RemoteViews prayerPill(Context c, Schedule schedule, int width) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer_pill);
         JSONObject cfg = schedule.cfg;
         boolean on = cfg.optBoolean("widgets", true);
         PrayerCalc.Opts o = schedule.opts;
-        v.setViewVisibility(R.id.pill_badge, badge ? android.view.View.VISIBLE : android.view.View.GONE);
-        v.setViewVisibility(R.id.at, android.view.View.GONE);
+        boolean small = width < 212, wide = width >= 330;
+        PrayerPair pair = on && o != null ? schedule.pair() : null;
+        boolean ready = pair != null && pair.current != null && pair.next != null;
+        final int show = android.view.View.VISIBLE, hide = android.view.View.GONE;
         v.setOnClickPendingIntent(R.id.root, Scheduler.open(c, !on ? "#/settings/device" : o == null ? "#/location" : "#/salah", 102));
-        if (!on || o == null) {
-            v.setTextViewText(R.id.name, on ? L.t("Set location", "حدّد الموقع") : L.t("Widgets paused", "الأدوات متوقفة"));
-            v.setViewVisibility(R.id.countdown, android.view.View.GONE);
+        v.setViewVisibility(R.id.pill_badge, ready && width >= 268 ? show : hide);
+        v.setViewVisibility(R.id.pill_divider, ready && !small ? show : hide);
+        v.setViewVisibility(R.id.pill_times, ready ? show : hide);
+        v.setViewVisibility(R.id.pill_timer, ready ? show : hide);
+        v.setViewVisibility(R.id.name, ready ? show : hide);
+        if (!ready) {
+            String prompt = !on ? L.t("Widgets paused", "الأدوات متوقفة")
+                    : o == null ? L.t("Set location", "حدّد الموقع") : L.t("Prayer times", "مواقيت الصلاة");
+            v.setTextViewText(R.id.pill_now, prompt);
+            v.setContentDescription(R.id.root, prompt);
+            v.setChronometer(R.id.countdown, 0, null, false);
             return v;
         }
-        long now = schedule.now;
-        PrayerCalc.Day yesterday = schedule.day(-1), today = schedule.day(0);
-        NextPrayer next = nextPrayer(today, schedule.day(1), yesterday.isha, now);
-        v.setProgressBar(R.id.pill_arc, 1000, intervalProgress(yesterday, today, now, next.at), false);
-        java.util.Calendar when = java.util.Calendar.getInstance(PrayerCalc.zone(o));
-        when.setTimeInMillis(next.at);
-        boolean friday = when.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY;
-        String name = "sunrise".equals(next.key) ? L.t("Fajr ends", "ينتهي الفجر")
-                : "dhuhr".equals(next.key) && friday
-                    ? ("f".equals(cfg.optString("gender")) ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة"))
-                    : Store.name(next.key);
-        String at = Store.fmtTime(cfg, o, next.at);
-        // Pair short prayer names with their Arabic on the wider English pill.
-        boolean pair = badge && !L.ar && !"sunrise".equals(next.key) && !(friday && "dhuhr".equals(next.key));
-        v.setTextViewText(R.id.name, pair ? name + "  " + L.prayer(next.key, true) : name);
-        v.setTextViewText(R.id.at, at);
-        if (time) v.setViewVisibility(R.id.at, android.view.View.VISIBLE);
-        v.setContentDescription(R.id.root, name + " · " + at);
-        v.setViewVisibility(R.id.countdown, next.at > now ? android.view.View.VISIBLE : android.view.View.GONE);
-        if (next.at > now) {
-            v.setChronometerCountDown(R.id.countdown, true);
-            v.setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + (next.at - now), null, true);
-        }
+        String current = pillName(pair.current, pair.at, schedule, wide);
+        String next = pillName(pair.next, pair.nextAt, schedule, wide);
+        String start = Store.fmtTime(cfg, o, pair.at), end = Store.fmtTime(cfg, o, pair.nextAt);
+        v.setTextViewText(R.id.pill_now, current);
+        v.setTextViewText(R.id.name, next);
+        v.setTextViewText(R.id.pill_now_at, pillClock(start, small));
+        v.setTextViewText(R.id.at, pillClock(end, small));
+        v.setTextViewText(R.id.pill_caption, L.t("NEXT IN", "المتبقي"));
+        // Provide room inside the curved ends when there is no mosque badge.
+        int pad = dp(c, small ? 11 : width < 268 ? 14 : 12);
+        v.setViewPadding(R.id.root, pad, 0, pad, 0);
+        int gap = small ? dp(c, 4) : 0;
+        v.setViewPadding(R.id.pill_timer, gap, 0, gap, 0);
+        int clockSize = L.ar || small ? 11 : 12;
+        v.setTextViewTextSize(R.id.pill_now_at, android.util.TypedValue.COMPLEX_UNIT_DIP, clockSize);
+        v.setTextViewTextSize(R.id.at, android.util.TypedValue.COMPLEX_UNIT_DIP, clockSize);
+        v.setTextViewTextSize(R.id.countdown, android.util.TypedValue.COMPLEX_UNIT_DIP, small ? 12 : wide ? 17 : 15);
+        v.setProgressBar(R.id.pill_arc, 1000, pair.progress, false);
+        v.setContentDescription(R.id.root, current + " · " + start + L.t(". Next: ", ". التالية: ") + next + " · " + end);
+        v.setChronometerCountDown(R.id.countdown, true);
+        v.setChronometer(R.id.countdown, schedule.elapsed + (pair.nextAt - schedule.now), null, true);
         return v;
+    }
+
+    private static int dp(Context c, int value) {
+        return Math.round(c.getResources().getDisplayMetrics().density * value);
     }
 
     private static final int[] DOTS = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4};

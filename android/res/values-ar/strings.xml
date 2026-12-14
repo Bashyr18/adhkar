@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">الأذكار</string>
-    <string name="w_prayer_pill">١. الصلاة القادمة</string>
-    <string name="w_prayer_pill_d">الصلاة القادمة في شريط صغير بعدّ تنازلي مباشر</string>
+    <string name="w_prayer_pill">١. الآن والتالية</string>
+    <string name="w_prayer_pill_d">وقتا الصلاة والعدّ التنازلي للصلاة التالية</string>
+    <string name="w_pill_current">الصلاة الحالية</string>
+    <string name="w_pill_preview">الصلاة التالية</string>
+    <string name="w_pill_countdown">المتبقي</string>
     <string name="w_prayer">٢. جدول الصلاة</string>
     <string name="w_tasbih">عدّاد الذكر</string>
     <string name="w_adhkar">أذكار الآن</string>

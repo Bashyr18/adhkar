@@ -1155,9 +1155,9 @@
                   '<button type="button" class="set" data-a="pin-widget" data-w="prayer-pill"><span class="badge h-jade">' +
                     ic('mosque', 's') +
                     '</span><div class="grow"><div class="t">' +
-                    (A.ar() ? '١. الصلاة القادمة' : '1. Next prayer') +
+                    (A.ar() ? '١. الآن والتالية' : '1. Now and next') +
                     '</div><div class="s">' +
-                    (A.ar() ? 'شريط صغير بعدّ تنازلي مباشر' : 'Compact pill with a live countdown') +
+                    (A.ar() ? 'وقتا الصلاة والعدّ التنازلي للصلاة التالية' : 'Two prayer times and a live countdown') +
                     '</div></div>' +
                     ic('plus', 's') +
                     '</button>',
