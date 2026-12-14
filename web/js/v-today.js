@@ -717,13 +717,13 @@
     h += A.skyHTML(n);
     /* on a journey, shortening and combining matter before anything else: the strip sits right under the sky */
     var trv = A.travelling && A.travelling();
-    if (trv)
+    if (trv || A.travelToday())
       h +=
         '<a class="occ slim press h-teal trv-strip" href="#/salah"><div class="badge s" style="--h:var(--teal)">' +
         ic('compass', 's') +
-        '</div><div class="grow"><div class="t">Travelling · ' +
-        A.fmtN(trv.km) +
-        ' km</div><div class="d">Shorten and combine your prayers</div></div>' +
+        '</div><div class="grow"><div class="t">' +
+        (A.travelToday() ? 'Travelling today' : 'Travelling?') +
+        '</div><div class="d">Travel guide</div></div>' +
         ic('right', 's') +
         '</a>';
     var nx = sug ? null : upNext(n);

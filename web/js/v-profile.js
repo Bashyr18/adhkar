@@ -2132,6 +2132,7 @@
   };
   A.acts['travel-home'] = function () {
     if (!S.loc) return;
+    S.travel.day = '';
     S.travel.home = { name: S.loc.name, lat: S.loc.lat, lng: S.loc.lng };
     A.save();
     A.N.haptic('success');

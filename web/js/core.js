@@ -319,7 +319,7 @@
       silence: { on: false, min: 20, jumuah: 50 },
       journal: { items: [], nudge: { night: true, friday: true, adhan: '' } },
       memo: {},
-      travel: { on: true, km: 80, home: null },
+      travel: { on: true, km: 80, home: null, day: '' },
       hints: {},
       learn: { last: null, done: {}, quiz: {}, qlog: [] },
       recent: [],

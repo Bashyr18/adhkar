@@ -168,22 +168,9 @@
     }
     var pr = S.prayed[key] || {},
       exc = A.isExcused(key) && !A.breakEndedOn(key),
-      trv = A.travelling();
-    if (trv)
-      h +=
-        '<div class="card col trv-card"><div class="row"><span class="badge s h-teal">' +
-        ic('compass', 's') +
-        '</span><div class="grow"><div style="font-weight:700">Travelling</div><div class="faint small">' +
-        A.fmtN(trv.km) +
-        ' km from ' +
-        esc(trv.from) +
-        '</div></div><button type="button" class="chip" data-a="travel-home">I live here now</button></div><div class="trv-rules"><span>' +
-        ic('check', 'xs') +
-        'Dhuhr, ʿAṣr, ʿIshāʾ: 2 rakʿahs</span><span>' +
-        ic('check', 'xs') +
-        'Combining is allowed</span><span>' +
-        ic('check', 'xs') +
-        'Keep Fajr’s sunnah and witr</span></div></div>';
+      trv = isToday && A.travelToday(),
+      away = isToday && A.travelling();
+    if (trv || away) h += journeyLink(trv, away) + (trv ? pairButton(key) : '');
     if (exc)
       h +=
         '<div class="occ h-rose"><div class="badge s" style="--h:var(--rose)">' +
@@ -219,7 +206,7 @@
           cur = curK === k,
           notif = isP && A.N.has && S.notif.enabled && !exc && !osBlocked && S.notif.prayers[k];
         var chk =
-          isP && S.prefs.trackPrayers && !A.prayerExcused(key, k) && (past || cur)
+          isP && S.prefs.trackPrayers && !A.prayerExcused(key, k) && (past || cur || pr[k])
             ? '<button type="button" class="chk' +
               (pr[k] ? ' on' : '') +
               '" data-a="prayed" data-k="' +
@@ -248,7 +235,7 @@
           (isP && S.iqama.on
             ? '<div class="iqm">' + A.T('Iqāmah') + ' ' + A.fmtT(A.iqamaTime(key, k, t)) + '</div>'
             : '') +
-          (trv && A.SHORT[k] ? '<div class="iqm trv">2 rakʿahs</div>' : '') +
+          (trv && A.SHORT[k] && !(k === 'dhuhr' && A.dow(key) === 5) ? '<div class="iqm trv">2 rakʿahs</div>' : '') +
           '</div><div class="tm">' +
           A.fmtT(t[k]) +
           '</div>' +
@@ -269,6 +256,7 @@
         );
       }).join('') +
       '</div>';
+    if (isToday && !trv && !away) h += journeyLink(false, false);
     h += prayerFlow();
     h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2">';
     h +=
@@ -355,7 +343,7 @@
         var nn = A.now(),
           cd = $('[data-cd]', el),
           b = $('[data-bar]', el);
-        if (nn.next.at !== n.next.at) {
+        if (nn.next.at !== n.next.at || today !== A.today()) {
           A.rerender();
           return;
         }
@@ -386,6 +374,7 @@
     A.N.haptic(on ? 'success' : 'tick');
     el.classList.toggle('on', on);
     el.setAttribute('aria-pressed', on);
+    if (A.travelToday()) A.rerender();
     if (on && d === A.today() && !A.progress(d, 'salah', k).complete)
       A.toast('Next: the adhkār after ' + A.pName(k, d), 'mosque');
   };
@@ -1369,7 +1358,157 @@
     A.save(true);
     if (!quiet) A.toast('Location set to ' + loc.name, 'pin');
   };
-  /* travel: far enough from home that ẓuhr, ʿaṣr and ʿishāʾ are shortened (the distance is the user's choice; scholars differ) */
+  // Distance can suggest the guide. Only an explicit choice for this local day
+  // changes the lesson or allows a combined entry. Never widen A.canLog.
+  A.travelToday = function () {
+    return !!S.loc && S.travel.day === A.today();
+  };
+  function journeyLink(active, away) {
+    return (
+      '<button type="button" class="card row press trv-card" data-a="journey"><span class="badge s h-teal">' +
+      ic('compass', 's') +
+      '</span><span class="grow">' +
+      (active ? 'Travelling today' : away ? 'Travelling?' : 'Travel guide') +
+      '</span>' +
+      ic('right', 's') +
+      '</button>'
+    );
+  }
+  var pairs = { dhuhr: 'asr', maghrib: 'isha' };
+  function canPair(day, first) {
+    if (
+      !Object.prototype.hasOwnProperty.call(pairs, first) ||
+      day !== A.today() ||
+      !A.travelToday() ||
+      !S.prefs.trackPrayers ||
+      !A.canLog(day, first)
+    )
+      return false;
+    var t = A.pday(day),
+      second = pairs[first],
+      done = S.prayed[day] || {},
+      end = first === 'dhuhr' ? t.maghrib : t.nextFajr;
+    return (
+      !done[second] &&
+      !A.prayerExcused(day, second) &&
+      Number.isFinite(t[first]) &&
+      t[first] < t[second] &&
+      t[second] < end &&
+      Date.now() < end
+    );
+  }
+  function pairName(first) {
+    return first === 'dhuhr' ? 'Ẓuhr + ʿAṣr' : 'Maghrib + ʿIshāʾ';
+  }
+  function pairButton(day) {
+    var key = Object.keys(pairs).find(function (first) {
+      return canPair(day, first);
+    });
+    return key
+      ? '<button class="btn sec wide" type="button" data-a="travel-pair" data-k="' +
+          key +
+          '" data-d="' +
+          day +
+          '">' +
+          ic('check', 's') +
+          '<span>' +
+          pairName(key) +
+          '</span></button>'
+      : '';
+  }
+  A.acts['travel-pair'] = function (el) {
+    var day = el.dataset.d,
+      first = el.dataset.k;
+    if (!canPair(day, first)) return A.rerender();
+    var friday = first === 'dhuhr' && A.dow(day) === 5;
+    A.confirm(
+      pairName(first),
+      friday
+        ? 'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.'
+        : 'Did you pray both together? You can undo each check separately.',
+      'I prayed both',
+      function () {
+        if (!canPair(day, first)) return A.rerender();
+        var log = S.prayed[day] || (S.prayed[day] = {}),
+          now = Date.now();
+        if (!log[first]) log[first] = now;
+        log[pairs[first]] = now;
+        A.save(true);
+        A.N.haptic('success');
+        A.rerender();
+      }
+    );
+  };
+  A.acts.journey = function () {
+    if (!S.loc) return;
+    var active = A.travelToday(),
+      day = A.today(),
+      away = A.travelling();
+    var sh = A.sheet(
+      'Travel guide',
+      '<div class="col"><a class="row card press" href="#/location">' +
+        ic('pin', 's') +
+        '<b class="grow no-tr">' +
+        esc(S.loc.name) +
+        '</b>' +
+        ic('right', 's') +
+        '</a>' +
+        '<p class="muted small">Check your current town and follow the travel ruling you trust. Distance alone cannot decide it.</p>' +
+        '<p class="muted small">Travel mode ends at local midnight. Prayer alerts keep their usual times.</p>' +
+        '<button class="btn pri wide" type="button" data-trip>' +
+        (active ? 'End travel mode' : 'Travelling today') +
+        '</button>' +
+        '<div class="card col trv-card"><b>Shortening</b><p>When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.</p>' +
+        '<b>Joining</b><p>When permitted, pray Ẓuhr then ʿAṣr, or Maghrib then ʿIshāʾ, separately in either prayer’s time. Fajr stands alone.</p>' +
+        '<small class="muted">Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220</small></div>' +
+        '<a class="row press" href="#/qibla">' +
+        ic('compass', 's') +
+        '<span class="grow">Find the qibla</span>' +
+        ic('right', 's') +
+        '</a>' +
+        (away ? '<button class="btn ghost" data-a="travel-home" type="button">I live here now</button>' : '') +
+        '</div>'
+    );
+    $('[data-trip]', sh.el).onclick = function () {
+      sh.close(true);
+      if (day !== A.today()) return A.rerender();
+      S.travel.day = active ? '' : day;
+      A.save(true);
+      A.rerender();
+    };
+    sh.el.querySelectorAll('a,[data-a="travel-home"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sh.close(true);
+      });
+    });
+  };
+  if (A.addAr)
+    A.addAr({
+      'Travel guide': 'دليل السفر',
+      'Travelling today': 'أنا مسافر اليوم',
+      'Travelling?': 'هل أنت على سفر؟',
+      'End travel mode': 'إنهاء وضع السفر',
+      'Ẓuhr + ʿAṣr': 'الظهر والعصر',
+      'Maghrib + ʿIshāʾ': 'المغرب والعشاء',
+      'I prayed both': 'صلّيت الصلاتين',
+      'Did you pray both together? You can undo each check separately.':
+        'هل جمعت بين الصلاتين؟ يمكنك إلغاء تسجيل كل صلاة على حدة.',
+      'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.':
+        'هل صلّيت الظهر والعصر جمعًا؟ هذا التسجيل للظهر فقط دون صلاة الجمعة.',
+      'Check your current town and follow the travel ruling you trust. Distance alone cannot decide it.':
+        'تأكد من مدينتك الحالية واتّبع فتوى من تثق بعلمه في السفر. لا تكفي المسافة وحدها.',
+      Shortening: 'القصر',
+      Joining: 'الجمع',
+      'When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.':
+        'عند القصر تصلّي الظهر والعصر والعشاء ركعتين لكل صلاة. ويبقى الفجر ركعتين والمغرب ثلاثًا. وأتمّ خلف الإمام المقيم.',
+      'When permitted, pray Ẓuhr then ʿAṣr, or Maghrib then ʿIshāʾ, separately in either prayer’s time. Fajr stands alone.':
+        'عند جواز الجمع صلِّ الظهر ثم العصر، أو المغرب ثم العشاء، كل صلاة على حدة في وقت إحداهما. ولا يُجمع الفجر.',
+      'Find the qibla': 'اتجاه القبلة',
+      'Travel mode ends at local midnight. Prayer alerts keep their usual times.':
+        'ينتهي وضع السفر عند منتصف الليل المحلي. تبقى تنبيهات الصلاة في أوقاتها.',
+      'Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220': 'البخاري ١٠٨١، ١١٠٧ · أبو داود ١٢٢٠'
+    });
+
   A.travelling = function () {
     var t = S.travel,
       h = t && t.home;

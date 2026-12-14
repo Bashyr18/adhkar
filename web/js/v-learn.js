@@ -267,7 +267,7 @@
     return n.cur && PR[n.cur] ? n.cur : n.next && PR[n.next.k] ? n.next.k : 'dhuhr';
   }
   function shortDefault(p) {
-    return !!(PR[p].short && A.travelling && A.travelling());
+    return !!(PR[p].short && A.travelToday && A.travelToday());
   }
   function img(pose) {
     return A.asset('img/pose/' + gender() + '/' + pose + '.webp');
