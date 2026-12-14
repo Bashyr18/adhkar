@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Adhkār</string>
+    <string name="app_name">Adhkar</string>
     <string name="w_prayer_pill">1. Now and next</string>
     <string name="w_prayer_pill_d">Two prayer times and a live countdown</string>
     <string name="w_pill_current">Current prayer</string>

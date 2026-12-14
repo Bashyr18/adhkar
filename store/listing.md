@@ -1,18 +1,18 @@
-# Google Play Listing: Adhkār (v14.8.0 · build 64)
+# Google Play Listing: Adhkar (next release)
 
-## App name (30 chars max — 29 chars)
-Adhkār: Prayer & Remembrance
+## App name (30 chars max)
+Adhkar
 
-## Short description (80 chars max — 77 chars)
-Authentic adhkār, prayer times, Qibla, widgets and a floating dhikr reminder.
+## Short description (80 chars max)
+Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
 ## What's new in v14.8.0 (500 chars max)
 • Compact headers stay in view as you scroll on Today, in Search, on your profile and in collections. Your name and theme control stay within reach on Today.
 • The smaller hands-free recitation bar shows the time left, playback pace and when it is your turn to repeat.
 • Saving a bookmark keeps your place, and interrupted recitation stays paused until you resume.
 
-## Full description (4000 chars max — 2,788 chars)
-Adhkār brings the day's remembrance and prayer together in one calm app. Every text comes from verified sources, it works offline, and it is free: no ads, no account and no tracking. We built it as ṣadaqah jāriyah.
+## Full description (4000 chars max)
+Adhkar brings daily remembrance and prayer together. Read morning and evening adhkār offline, follow a recitation or find the next prayer at a glance.
 
 FLOATING REMINDER
 • A small reminder appears by your camera, inside the app or over other apps
@@ -20,14 +20,14 @@ FLOATING REMINDER
 • Tap to pause, swipe up to close
 
 WIDGETS
-• Next prayer, with a live countdown
+• Current and next prayer, with a live countdown
 • The full prayer timetable for the day
 • Dhikr of the day, Adhkār now and a dhikr tracker, plus a Quick Settings tile
 
-ADHKĀR YOU CAN TRUST
+DAILY ADHKĀR
 • Morning, evening, after prayer, before sleep, on waking, at night, at the adhān, in worry and distress, and through the day
 • Arabic from Ḥiṣn al-Muslim and the Qurʾān in Madinah Muṣḥaf style, with transliteration, translation (sunnah.com and The Clear Quran) and the grade of each hadith
-• Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr, and reminders never arrive late
+• Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr
 • Listen hands-free, with pauses to repeat after the reciter
 • A memorisation mode that hides the words a few at a time
 
