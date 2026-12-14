@@ -36,10 +36,17 @@ module.exports = async function (page) {
   assert.ok(await ev("!!document.querySelector('[data-a=ob-done]')&&!A.S.profile.onboarded"));
   await open();
   await ev('window.__native.onInsets(28,48,0,0);true');
-  for (const action of ['next', 'name', 'gender', 'next', 'notif', 'next', 'done']) {
+  for (const action of ['next', 'name', 'gender', 'next', 'next', 'notif', 'next', 'done']) {
     await settle();
     assert.equal(await ev('document.documentElement.dataset.theme'), 'dark');
-    const sel = '[data-a="ob-' + action + '"]' + (action === 'gender' ? '[data-v=x]' : '');
+    if (action === 'gender') {
+      assert.equal(
+        await ev("Array.from(document.querySelectorAll('[data-a=ob-gender]'),b=>b.dataset.v).join(',')"),
+        'm,f'
+      );
+      assert.ok(await ev("document.querySelector('[data-a=ob-next]').disabled"));
+    }
+    const sel = '[data-a="ob-' + action + '"]' + (action === 'gender' ? '[data-v=f]' : '');
     const pos = await ev(
       '(()=>{let b=document.querySelector(' +
         JSON.stringify(sel) +
@@ -105,11 +112,10 @@ module.exports = async function (page) {
   await ev(
     "window.__before=document.querySelector('.dn-island canvas').toDataURL();window.dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{x:23,y:2,z:1}}));true"
   );
-  await page.wait(180);
-  assert.ok(
-    await ev("window.__before!==document.querySelector('.dn-island canvas').toDataURL()"),
-    'shake scatters the resting particles'
-  );
+  const changed = "window.__before!==document.querySelector('.dn-island canvas').toDataURL()";
+  const paintBy = Date.now() + 1800;
+  while (!(await ev(changed)) && Date.now() < paintBy) await page.wait(60);
+  assert.ok(await ev(changed), 'shake scatters the resting particles');
   await page.shot('shake');
   assert.equal(await ev('A.S.tasbih.total||0'), total, 'no credits while paused or shaking');
   await tap('.dn-go');

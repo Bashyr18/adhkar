@@ -236,8 +236,7 @@
         '</div></div><div class="field"><label>About you</label><div class="seg" id="epG">' +
         [
           ['m', 'Brother'],
-          ['f', 'Sister'],
-          ['', 'Not set']
+          ['f', 'Sister']
         ]
           .map(function (x) {
             return (
@@ -1755,7 +1754,7 @@
       h =
         '<div class="ob ob-step">' +
         bg +
-        obHead(2, 'A little <em>about you</em>', 'You can change this later.') +
+        obHead(2, 'A little <em>about you</em>', '') +
         '<div class="col" style="gap:12px">' +
         '<div class="grid2"><button type="button" class="choice' +
         (g === 'm' ? ' on' : '') +
@@ -1777,19 +1776,11 @@
         (g === 'f'
           ? '<div class="card col h-rose glowcard ob-reveal"><div class="row"><span class="badge s">' +
             ic('moonstar', 's') +
-            '</span><div class="grow"><div style="font-weight:700">Break from ṣalāh</div><div class="muted small">For the days you are not praying. Switch it on from Today or the Ṣalāh tab.</div></div></div><div class="ob-list"><div>' +
-            ic('check', 'xs') +
-            'Prayer tracking and prayer reminders pause</div><div>' +
-            ic('check', 'xs') +
-            'Your streak is protected, never broken</div><div>' +
-            ic('check', 'xs') +
-            'Adhkār, duʿāʾ and dhikr continue as normal</div><div>' +
-            ic('check', 'xs') +
-            'Missed Ramaḍān fasts are counted for making up</div></div></div>'
+            '</span><div class="grow"><div style="font-weight:700">Break from ṣalāh</div><div class="muted small">Prayer tracking and reminders pause. Your streak is protected.</div></div></div></div>'
           : '') +
         '</div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-next"' +
-        (g ? '' : ' disabled') +
-        '>Continue</button><button type="button" class="btn ghost" data-a="ob-gender" data-v="x">Prefer not to say</button></div></div>';
+        (g === 'm' || g === 'f' ? '' : ' disabled') +
+        '>Continue</button></div></div>';
     } else if (st === 3) {
       var t = S.loc ? A.pday(A.today()) : null;
       h =
@@ -1830,7 +1821,7 @@
       h =
         '<div class="ob ob-step">' +
         bg +
-        obHead(4, 'Gentle <em>reminders</em>', 'Choose what helps you remember.') +
+        obHead(4, 'Gentle <em>reminders</em>', '') +
         '<div class="col" style="gap:12px">' +
         (A.N.has && N.enabled && S.loc
           ? '<div class="ob-notif" aria-hidden="true"><span class="badge s h-gold">' +
@@ -2091,11 +2082,11 @@
     A.obNext();
   };
   A.acts['ob-gender'] = function (el) {
-    S.profile.gender = el.dataset.v === 'x' ? '' : el.dataset.v;
+    if (!['m', 'f'].includes(el.dataset.v)) return;
+    S.profile.gender = el.dataset.v;
     A.save();
     A.N.haptic('tick');
-    if (el.dataset.v === 'x') A.obNext();
-    else A.rerender();
+    A.rerender();
   };
   A.acts['ob-locate'] = function (el) {
     el.innerHTML = '<span class="spin"></span>Locating…';
