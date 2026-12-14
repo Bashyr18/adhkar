@@ -1,0 +1,292 @@
+/* Private notebook & personal habit tracker (scoped to #notebook). */
+#notebook {
+  gap: 14px;
+}
+#notebook .btn.sec {
+  margin: 0;
+  align-items: center;
+  justify-content: center;
+}
+#notebook .nb-error {
+  margin: 0 2px;
+}
+#notebook .nb-error:empty {
+  display: none;
+}
+#notebook .nb-bar {
+  gap: 8px;
+}
+#notebook .nb-lock {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  flex: none;
+}
+#notebook .nb-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+#notebook .nb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+#notebook .nb-head-t {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#notebook .nb-head h2 {
+  font: 700 clamp(17px, 5vw, 19px)/1.25 var(--f-ui);
+  color: var(--t1);
+}
+#notebook .nb-add-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  gap: 6px;
+  flex: none;
+  white-space: nowrap;
+}
+#notebook .nb-undo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 6px 14px;
+  border-radius: var(--r-md);
+  background: var(--s2);
+  border: 1px solid var(--gold-line);
+  min-width: 0;
+}
+[dir='rtl'] #notebook .nb-undo {
+  padding: 6px 14px 6px 8px;
+}
+#notebook .nb-undo-msg {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--t1);
+  overflow-wrap: anywhere;
+}
+#notebook .nb-undo-act {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 99px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  color: var(--gold2);
+  font: 700 13px/1 var(--f-ui);
+  flex: none;
+  transition: transform 0.16s var(--ease), background 0.2s;
+}
+#notebook .nb-undo-act:active {
+  transform: scale(0.95);
+}
+#notebook .nb-undo-x {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--t3);
+  flex: none;
+}
+#notebook .nb-form-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#notebook .nb-form-acts .btn {
+  min-height: 44px;
+  flex: 1 1 110px;
+}
+#notebook .nb-empty {
+  padding: 16px;
+  gap: 10px;
+}
+#notebook .nb-habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+#notebook .nb-habit {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.2s var(--ease);
+}
+#notebook .nb-habit.is-done {
+  border-color: var(--gold-line);
+}
+#notebook .nb-habit-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#notebook .nb-check {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--s2);
+  border: 1.5px solid var(--line2);
+  color: var(--t3);
+  transition:
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    transform 0.16s var(--ease);
+}
+#notebook .nb-check:active {
+  transform: scale(0.93);
+}
+#notebook .nb-check .ic {
+  opacity: 0.32;
+  transition: opacity 0.18s, transform 0.2s var(--spring);
+}
+#notebook .nb-check.is-done {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+#notebook .nb-check.is-done .ic {
+  opacity: 1;
+  transform: scale(1.06);
+}
+#notebook .nb-habit-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#notebook .nb-habit-name {
+  font: 700 15px/1.3 var(--f-ui);
+  color: var(--t1);
+  overflow-wrap: anywhere;
+}
+[dir='ltr'] #notebook .nb-habit-name {
+  text-align: left;
+}
+[dir='rtl'] #notebook .nb-habit-name {
+  text-align: right;
+}
+#notebook .nb-habit-sub {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--t3);
+}
+#notebook .nb-habit.is-done .nb-habit-sub {
+  color: var(--gold2);
+}
+#notebook .nb-icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--t2);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.16s var(--ease);
+}
+#notebook .nb-icon-btn:hover,
+#notebook .nb-icon-btn:focus-visible {
+  background: var(--s2);
+  border-color: var(--line);
+  color: var(--t1);
+}
+#notebook .nb-icon-btn:active {
+  transform: scale(0.93);
+}
+#notebook .nb-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+#notebook .nb-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+#notebook .nb-day-lbl {
+  font: 700 10.5px/1.1 var(--f-ui);
+  color: var(--t3);
+  white-space: nowrap;
+}
+[lang='ar'] #notebook .nb-day-lbl {
+  font-size: 11px;
+}
+#notebook .nb-day.is-today .nb-day-lbl {
+  color: var(--gold2);
+}
+#notebook .nb-day-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--s2);
+  border: 1.5px solid var(--line2);
+  color: transparent;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+#notebook .nb-day.is-today .nb-day-dot {
+  border-color: var(--gold-line);
+}
+#notebook .nb-day.is-done .nb-day-dot {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold2);
+}
+#notebook .nb-day.is-today.is-done .nb-day-dot {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
+}
+#notebook .nb-day-dot .ic {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.5;
+}
+#notebook .nb-entry {
+  text-align: start;
+  gap: 6px;
+  padding: 14px 16px;
+}
+#notebook .nb-entry-title {
+  max-width: 100%;
+}
+#notebook .nb-actions {
+  gap: 10px;
+  align-items: stretch;
+}
+#notebook .nb-actions .btn {
+  min-height: 48px;
+  padding: 8px 14px;
+  margin: 0;
+}
+#notebook .nb-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 2px;
+}

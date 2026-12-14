@@ -1,13 +1,23 @@
 /* Separate from A.S, sync, search, reminders, and the plain JSON backup.
-   Each shared copy has a fresh salt, independent password and purpose. */
+   Each shared copy has a fresh salt, independent password and purpose.
+   Personal habits stay inside the encrypted vault only and are never shared. */
 (function () {
   'use strict';
   var A = window.A,
     slot = 'adhkar.private.v1',
     vault = 'ADK1',
-    shared = 'ADKITEM1';
+    shared = 'ADKITEM1',
+    DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+    DOW_AR = ['أح', 'اث', 'ثل', 'أر', 'خم', 'جم', 'سب'];
   // Keep unfinished writing across a screen lock, encrypted in memory only.
   var draft;
+  function ensureCss() {
+    if (document.querySelector('link[href$="notebook.css"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'notebook.css';
+    document.head.appendChild(link);
+  }
   function txt(en, ar) {
     return A.ar() ? ar : en;
   }
@@ -22,6 +32,11 @@
   }
   function random(n) {
     return crypto.getRandomValues(new Uint8Array(n));
+  }
+  function uid() {
+    return Array.from(random(8), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
   }
   function pack(data) {
     var u = new Uint8Array(data),
@@ -67,17 +82,84 @@
     );
     return { key: key, salt: salt, value: JSON.parse(new TextDecoder().decode(plain)) };
   }
-  function valid(x) {
+  function validDay(d) {
+    return typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+  }
+  function validNote(x) {
     return (
       x &&
+      typeof x === 'object' &&
+      !Array.isArray(x) &&
       (x.kind === 'day' || x.kind === 'will') &&
       typeof x.text === 'string' &&
       x.text.length <= 12000 &&
-      /^\d{4}-\d\d-\d\d$/.test(x.day)
+      validDay(x.day)
     );
   }
-  function btn(action, name, style) {
-    return '<button type="button" class="btn ' + (style || 'sec') + '" data-nb="' + action + '">' + name + '</button>';
+  function validHabit(h) {
+    return (
+      h &&
+      typeof h === 'object' &&
+      !Array.isArray(h) &&
+      typeof h.id === 'string' &&
+      h.id.length > 0 &&
+      h.id.length <= 48 &&
+      typeof h.name === 'string' &&
+      h.name.trim().length > 0 &&
+      h.name.length <= 80 &&
+      validDay(h.created) &&
+      Array.isArray(h.days) &&
+      h.days.length <= 2000 &&
+      h.days.every(validDay)
+    );
+  }
+  function parseVault(raw) {
+    if (Array.isArray(raw) && raw.every(validNote)) return { entries: raw, habits: [] };
+    if (
+      raw &&
+      typeof raw === 'object' &&
+      !Array.isArray(raw) &&
+      Array.isArray(raw.entries) &&
+      raw.entries.every(validNote) &&
+      Array.isArray(raw.habits) &&
+      raw.habits.every(validHabit)
+    )
+      return { entries: raw.entries, habits: raw.habits };
+    throw Error();
+  }
+  function serializeVault(v) {
+    return v.habits.length ? { v: 2, entries: v.entries, habits: v.habits } : v.entries;
+  }
+  function cloneHabits(list) {
+    return list.map(function (h) {
+      return { id: h.id, name: h.name, created: h.created, days: h.days.slice() };
+    });
+  }
+  function weekDays(today) {
+    var out = [];
+    for (var i = 6; i >= 0; i--) out.push(A.shift(today, -i));
+    return out;
+  }
+  function dayShort(day) {
+    return (A.ar() ? DOW_AR : DOW_EN)[A.dow(day)];
+  }
+  function dayMap(days) {
+    var m = {};
+    for (var i = 0; i < days.length; i++) m[days[i]] = true;
+    return m;
+  }
+  function btn(action, name, style, extra) {
+    return (
+      '<button type="button" class="btn ' +
+      (style || 'sec') +
+      '" data-nb="' +
+      action +
+      '"' +
+      (extra || '') +
+      '>' +
+      name +
+      '</button>'
+    );
   }
   function small(t) {
     return '<p class="muted small">' + t + '</p>';
@@ -90,6 +172,19 @@
       id +
       '" type="password" maxlength="256" autocomplete="' +
       (again ? 'new-password' : 'current-password') +
+      '"></label>'
+    );
+  }
+  function textInput(id, name, value, placeholder) {
+    return (
+      '<label class="field">' +
+      name +
+      '<input class="input" dir="auto" id="' +
+      id +
+      '" type="text" maxlength="80" autocomplete="off" placeholder="' +
+      A.esc(placeholder || '') +
+      '" value="' +
+      A.esc(value || '') +
       '"></label>'
     );
   }
@@ -127,6 +222,8 @@
       label('day') +
       ' · ' +
       label('will') +
+      ' · ' +
+      txt('Habits', 'عاداتي') +
       '</span></span>' +
       A.icon('right', 's') +
       '</a>'
@@ -145,18 +242,35 @@
       busy = false,
       current = -1,
       kind,
+      addingHabit = false,
+      editingHabit = null,
+      undo = null,
       live = false;
     var cancel = btn('home', txt('Cancel', 'إلغاء'), 'ghost'),
-      lock = btn('lock', txt('Lock', 'قفل'), 'ghost');
+      lock = btn('lock', txt('Lock', 'قفل'), 'ghost nb-lock');
     function get(id) {
       return root.querySelector('#' + id);
     }
-    function render(body) {
-      root.innerHTML = body + '<p role="alert" class="small gold" id="nbError"></p>';
-      window.scrollTo(0, 0);
+    function render(body, opts) {
+      opts = opts || {};
+      var y = opts.keepScroll ? window.scrollY : 0;
+      root.innerHTML = '<p role="alert" class="small gold nb-error" id="nbError"></p>' + body;
+      if (opts.keepScroll) window.scrollTo(0, y);
+      else window.scrollTo(0, 0);
+      if (opts.focus) {
+        var el = root.querySelector(opts.focus);
+        if (el) {
+          el.focus({ preventScroll: !!opts.keepScroll });
+          if (opts.selectEnd && el.setSelectionRange) {
+            var len = el.value.length;
+            el.setSelectionRange(len, len);
+          }
+        }
+      }
     }
     function error(msg) {
-      get('nbError').textContent = msg;
+      var el = get('nbError');
+      if (el) el.textContent = msg;
     }
     function touch() {
       clearTimeout(timer);
@@ -165,7 +279,7 @@
     function close() {
       if (session && get('note')) {
         var text = get('note').value,
-          original = session.value[current];
+          original = session.value.entries[current];
         draft =
           text && (!original || text !== original.text)
             ? {
@@ -180,8 +294,10 @@
       }
       ++epoch;
       clearTimeout(timer);
-      session = snapshot = null;
+      session = snapshot = undo = null;
       current = -1;
+      addingHabit = false;
+      editingHabit = null;
       busy = false;
       if (!live) return;
       root.replaceChildren();
@@ -209,23 +325,157 @@
           (snapshot === null ? btn('restore', txt('Restore an encrypted backup', 'استعادة نسخة مشفّرة'), 'ghost') : '')
       );
     }
-    function home() {
-      var items = session.value,
+    function habitCard(h, days, today) {
+      var done = dayMap(h.days),
+        doneToday = !!done[today],
+        safeName = A.esc(h.name),
+        toggleLabel = doneToday
+          ? txt('Unmark ' + h.name + ' for today', 'إلغاء تحديد ' + h.name + ' لليوم')
+          : txt('Mark ' + h.name + ' for today', 'تحديد ' + h.name + ' لليوم'),
+        editLabel = txt('Edit ' + h.name, 'تعديل ' + h.name),
+        weekHtml = days
+          .map(function (d, i) {
+            var isToday = i === 6,
+              marked = !!done[d],
+              dayLabel =
+                (isToday ? txt('Today, ', 'اليوم، ') : '') +
+                A.fmtDate(d, 'short') +
+                ' · ' +
+                (marked ? txt('Done', 'تم') : txt('Not marked', 'غير محدّد'));
+            return (
+              '<div class="nb-day' +
+              (isToday ? ' is-today' : '') +
+              (marked ? ' is-done' : '') +
+              '" role="listitem" aria-label="' +
+              A.esc(dayLabel) +
+              '"><span class="nb-day-lbl" aria-hidden="true">' +
+              A.esc(dayShort(d)) +
+              '</span><span class="nb-day-dot" aria-hidden="true">' +
+              (marked ? A.icon('check', 'xs') : '') +
+              '</span></div>'
+            );
+          })
+          .join('');
+      return (
+        '<article class="card nb-habit' +
+        (doneToday ? ' is-done' : '') +
+        '" data-habit="' +
+        A.esc(h.id) +
+        '"><div class="nb-habit-top"><button type="button" class="nb-check' +
+        (doneToday ? ' is-done' : '') +
+        '" data-nb="habit-toggle" data-id="' +
+        A.esc(h.id) +
+        '" aria-pressed="' +
+        doneToday +
+        '" aria-label="' +
+        A.esc(toggleLabel) +
+        '">' +
+        A.icon('check', 's') +
+        '</button><div class="nb-habit-meta"><div class="nb-habit-name" dir="auto">' +
+        safeName +
+        '</div><div class="nb-habit-sub">' +
+        (doneToday ? txt('Done today', 'تم اليوم') : txt('Not yet today', 'لم يُحدّد اليوم')) +
+        '</div></div><button type="button" class="nb-icon-btn" data-nb="habit-edit" data-id="' +
+        A.esc(h.id) +
+        '" aria-label="' +
+        A.esc(editLabel) +
+        '">' +
+        A.icon('edit', 's') +
+        '</button></div><div class="nb-week" role="list" aria-label="' +
+        A.esc(txt('Last 7 days', 'آخر ٧ أيام')) +
+        '">' +
+        weekHtml +
+        '</div></article>'
+      );
+    }
+    function habitsSection() {
+      var today = A.today(),
+        days = weekDays(today),
+        habits = session.value.habits,
+        undoHtml = undo
+          ? '<div class="nb-undo" role="status" aria-live="polite"><span class="nb-undo-msg" dir="auto">' +
+            A.esc(undo.msg) +
+            '</span><button type="button" class="nb-undo-act" data-nb="habit-undo">' +
+            txt('Undo', 'تراجع') +
+            '</button><button type="button" class="nb-undo-x" data-nb="habit-undo-dismiss" aria-label="' +
+            A.esc(txt('Dismiss', 'إغلاق')) +
+            '">' +
+            A.icon('close', 'xs') +
+            '</button></div>'
+          : '',
+        addFormHtml = addingHabit
+          ? '<div class="card col nb-habit-form">' +
+            textInput(
+              'habitName',
+              txt('Habit name', 'اسم العادة'),
+              '',
+              txt('e.g. Read two pages quietly', 'مثال: قراءة صفحتين بهدوء')
+            ) +
+            '<div class="nb-form-acts">' +
+            btn('habit-add', txt('Add habit', 'إضافة العادة'), 'pri sm') +
+            btn('habit-cancel', txt('Cancel', 'إلغاء'), 'ghost sm') +
+            '</div></div>'
+          : '',
+        listHtml = habits.length
+          ? '<div class="nb-habit-list">' +
+            habits
+              .map(function (h) {
+                return habitCard(h, days, today);
+              })
+              .join('') +
+            '</div>'
+          : !addingHabit
+            ? '<div class="card col nb-empty">' +
+              small(
+                txt(
+                  'Keep quiet daily habits here, encrypted on this device only.',
+                  'تابع عاداتك اليومية بهدوء هنا، مشفّرة على هذا الجهاز فقط.'
+                )
+              ) +
+              '</div>'
+            : '';
+      return (
+        '<section class="nb-sec" aria-label="' +
+        A.esc(txt('Personal habits', 'عاداتي الخاصة')) +
+        '"><div class="nb-head"><div class="nb-head-t"><h2>' +
+        txt('Personal habits', 'عاداتي الخاصة') +
+        '</h2><span class="muted small">' +
+        txt('Private · one day at a time', 'خاصة · يومًا بيوم') +
+        '</span></div>' +
+        (addingHabit
+          ? ''
+          : btn('habit-new', A.icon('plus', 'xs') + '<span>' + txt('Add', 'إضافة') + '</span>', 'sec sm nb-add-btn')) +
+        '</div>' +
+        undoHtml +
+        addFormHtml +
+        listHtml +
+        '</section>'
+      );
+    }
+    function home(opts) {
+      editingHabit = null;
+      var items = session.value.entries,
         a = items
           .map(function (x, i) {
             return { entry: x, index: i };
           })
           .reverse()
-          .sort(function (a, b) {
-            return b.entry.day.localeCompare(a.entry.day);
+          .sort(function (x, y) {
+            return y.entry.day.localeCompare(x.entry.day);
           });
       render(
-        '<div class="spread"><span class="eyebrow">' +
-          A.esc(A.today()) +
+        '<div class="spread nb-bar"><span class="eyebrow">' +
+          A.esc(A.fmtDate(A.today(), 'short')) +
           '</span>' +
           lock +
           '</div>' +
-          '<div class="grid2">' +
+          habitsSection() +
+          '<section class="nb-sec" aria-label="' +
+          A.esc(txt('Journal and waṣiyyah', 'اليوميات والوصية')) +
+          '"><div class="nb-head"><div class="nb-head-t"><h2>' +
+          txt('Journal & waṣiyyah', 'اليوميات والوصية') +
+          '</h2></div></div>' +
+          '<div class="grid2 nb-actions">' +
           btn('day', label('day'), 'pri') +
           btn('will', label('will')) +
           '</div>' +
@@ -234,29 +484,62 @@
                 .map(function (row) {
                   var x = row.entry;
                   return (
-                    '<button type="button" class="card col press" style="text-align:start;gap:6px" data-nb="edit" data-index="' +
+                    '<button type="button" class="card col press nb-entry" data-nb="edit" data-index="' +
                     row.index +
                     '"><span class="muted small">' +
                     label(x.kind) +
                     ' · ' +
-                    x.day +
-                    '</span><b dir="auto" class="clamp1" style="max-width:100%">' +
+                    A.esc(A.fmtDate(x.day, 'short')) +
+                    '</span><b dir="auto" class="clamp1 nb-entry-title">' +
                     A.esc(x.text.slice(0, 96)) +
                     '</b></button>'
                   );
                 })
                 .join('')
             : small(txt('Choose a journal entry or a waṣiyyah note to begin.', 'ابدأ بتدوين يومياتك أو وصيتك.'))) +
-          btn('backup', txt('Back up my notebook', 'نسخ الدفتر احتياطيًا'), 'ghost')
+          '</section>' +
+          '<div class="nb-foot">' +
+          btn('backup', txt('Back up my notebook', 'نسخ الدفتر احتياطيًا'), 'ghost') +
+          '</div>',
+        opts
+      );
+    }
+    function editHabit(hid) {
+      var h = session.value.habits.find(function (x) {
+        return x.id === hid;
+      });
+      if (!h) return home();
+      editingHabit = hid;
+      addingHabit = false;
+      render(
+        '<div class="spread nb-bar"><b>' +
+          txt('Edit habit', 'تعديل العادة') +
+          '</b>' +
+          lock +
+          '</div><div class="card col">' +
+          textInput('habitName', txt('Habit name', 'اسم العادة'), h.name, '') +
+          small(
+            txt(
+              'Private to your notebook. Habits are never included in shared entries.',
+              'خاصة بدفترك فقط. لا تُدرج العادات في التدوينات المشتركة.'
+            )
+          ) +
+          btn('habit-save', txt('Save', 'حفظ'), 'pri') +
+          cancel +
+          '</div>' +
+          btn('habit-remove', txt('Remove habit', 'حذف العادة'), 'warn'),
+        { focus: '#habitName', selectEnd: true }
       );
     }
     function edit(index, type) {
       current = index;
       kind = type;
-      var x = session.value[index],
+      addingHabit = false;
+      editingHabit = null;
+      var x = session.value.entries[index],
         will = kind === 'will';
       render(
-        '<div class="spread"><b>' +
+        '<div class="spread nb-bar"><b>' +
           label(kind) +
           '</b>' +
           lock +
@@ -305,8 +588,8 @@
           btn('home', txt('Done', 'تم'), 'ghost')
       );
     }
-    async function save(value, key, salt, id) {
-      var next = await seal(vault, value, key, salt);
+    async function save(value, key, salt, id, opts) {
+      var next = await seal(vault, serializeVault(value), key, salt);
       if (id !== epoch) return;
       if (next.length > 1500000) throw new DOMException('Full', 'QuotaExceededError');
       if (localStorage.getItem(slot) !== snapshot) {
@@ -317,7 +600,8 @@
       localStorage.setItem(slot, next);
       session = { key: key, salt: salt, value: value };
       snapshot = next;
-      home();
+      if (opts && 'undo' in opts) undo = opts.undo;
+      home(opts);
     }
     async function act(b, id) {
       var a = b.dataset.nb,
@@ -343,7 +627,7 @@
         if (a === 'unlock' && snapshot === null) {
           var salt = random(16),
             key = await derive(pass, salt);
-          if (id === epoch) await save([], key, salt, id);
+          if (id === epoch) await save({ entries: [], habits: [] }, key, salt, id);
           return;
         }
         var result = await open(
@@ -353,13 +637,13 @@
         );
         if (id !== epoch) return;
         if (a === 'read') {
-          if (!valid(result.value)) throw Error();
+          if (!validNote(result.value)) throw Error();
           return render(
             area('single', label(result.value.kind) + ' · ' + result.value.day, result.value.text, true) + lock
           );
         }
-        if (!Array.isArray(result.value) || !result.value.every(valid)) throw Error();
-        if (a === 'import' && snapshot === null) return save(result.value, result.key, result.salt, id);
+        var parsed = parseVault(result.value);
+        if (a === 'import' && snapshot === null) return save(parsed, result.key, result.salt, id);
 
         if (draft && draft.version === snapshot) {
           var data = await draft.data;
@@ -367,7 +651,7 @@
           if (data) {
             var d = (await open('ADKDRAFT1', data, pass)).value;
             if (id !== epoch) return;
-            session = result;
+            session = { key: result.key, salt: result.salt, value: parsed };
             draft = null;
             edit(d.index, d.kind);
             get('note').value = d.text;
@@ -375,11 +659,134 @@
           }
         }
         draft = null;
-        session = result;
+        session = { key: result.key, salt: result.salt, value: parsed };
         return home();
       }
       if (!session) return close();
-      var list = session.value.slice(),
+      if (a === 'habit-new') {
+        addingHabit = true;
+        return home({ keepScroll: true, focus: '#habitName' });
+      }
+      if (a === 'habit-cancel') {
+        addingHabit = false;
+        return home({ keepScroll: true, focus: '[data-nb="habit-new"]' });
+      }
+      if (a === 'habit-add') {
+        var rawName = get('habitName') ? get('habitName').value.trim() : '';
+        if (!rawName) {
+          error(txt('Enter a habit name.', 'أدخل اسم العادة.'));
+          if (get('habitName')) get('habitName').focus();
+          return;
+        }
+        var nextName = rawName.slice(0, 80),
+          newId = uid(),
+          added = cloneHabits(session.value.habits).concat([
+            { id: newId, name: nextName, created: A.today(), days: [] }
+          ]);
+        addingHabit = false;
+        return save(
+          { entries: session.value.entries, habits: added },
+          session.key,
+          session.salt,
+          id,
+          { keepScroll: true, undo: null, focus: '[data-nb="habit-toggle"][data-id="' + newId + '"]' }
+        );
+      }
+      if (a === 'habit-toggle') {
+        var hid = b.dataset.id,
+          today = A.today(),
+          prev = cloneHabits(session.value.habits),
+          nextHabits = cloneHabits(session.value.habits),
+          target = nextHabits.find(function (x) {
+            return x.id === hid;
+          });
+        if (!target) return;
+        var seen = dayMap(target.days),
+          wasDone = !!seen[today];
+        if (wasDone) delete seen[today];
+        else seen[today] = true;
+        target.days = Object.keys(seen).sort().slice(-2000);
+        return save(
+          { entries: session.value.entries, habits: nextHabits },
+          session.key,
+          session.salt,
+          id,
+          {
+            keepScroll: true,
+            undo: {
+              habits: prev,
+              msg: wasDone
+                ? txt('Unmarked “' + target.name + '” for today.', 'أُلغي تحديد «' + target.name + '» لليوم.')
+                : txt('Marked “' + target.name + '” for today.', 'تم تحديد «' + target.name + '» لليوم.')
+            },
+            focus: '[data-nb="habit-toggle"][data-id="' + hid + '"]'
+          }
+        );
+      }
+      if (a === 'habit-edit') return editHabit(b.dataset.id);
+      if (a === 'habit-save') {
+        var renamed = get('habitName') ? get('habitName').value.trim() : '';
+        if (!renamed) {
+          error(txt('Enter a habit name.', 'أدخل اسم العادة.'));
+          if (get('habitName')) get('habitName').focus();
+          return;
+        }
+        var editedList = cloneHabits(session.value.habits),
+          found = editedList.find(function (x) {
+            return x.id === editingHabit;
+          });
+        if (!found) return home();
+        found.name = renamed.slice(0, 80);
+        editingHabit = null;
+        return save(
+          { entries: session.value.entries, habits: editedList },
+          session.key,
+          session.salt,
+          id,
+          { undo: null }
+        );
+      }
+      if (a === 'habit-remove') {
+        var beforeRemove = cloneHabits(session.value.habits),
+          removing = beforeRemove.find(function (x) {
+            return x.id === editingHabit;
+          });
+        if (!removing) return home();
+        var kept = beforeRemove.filter(function (x) {
+          return x.id !== editingHabit;
+        });
+        editingHabit = null;
+        return save(
+          { entries: session.value.entries, habits: kept },
+          session.key,
+          session.salt,
+          id,
+          {
+            undo: {
+              habits: beforeRemove,
+              msg: txt('Removed “' + removing.name + '”.', 'حُذفت «' + removing.name + '».')
+            },
+            focus: '[data-nb="habit-undo"]'
+          }
+        );
+      }
+      if (a === 'habit-undo') {
+        if (!undo) return;
+        var restored = cloneHabits(undo.habits);
+        return save(
+          { entries: session.value.entries, habits: restored },
+          session.key,
+          session.salt,
+          id,
+          { keepScroll: true, undo: null }
+        );
+      }
+      if (a === 'habit-undo-dismiss') {
+        undo = null;
+        return home({ keepScroll: true });
+      }
+
+      var list = session.value.entries.slice(),
         item = list[current];
       if (a === 'home') {
         if (
@@ -388,6 +795,7 @@
           !window.confirm(txt('Discard your changes?', 'تجاهل التغييرات؟'))
         )
           return;
+        editingHabit = null;
         return home();
       }
       if (a === 'edit') return edit(+b.dataset.index, list[+b.dataset.index].kind);
@@ -401,9 +809,9 @@
         var note = get('note').value;
         if (!note.trim()) return error(txt('Write something first.', 'اكتب شيئًا أولًا.'));
         list[current < 0 ? list.length : current] = { kind: kind, day: item ? item.day : A.today(), text: note };
-        return save(list, session.key, session.salt, id);
+        return save({ entries: list, habits: session.value.habits }, session.key, session.salt, id, { undo: null });
       }
-      if (!item) return;
+      if (!item || !validNote(item)) return;
       if (a === 'delete' && get('note').value !== item.text)
         return error(txt('Save your edits first.', 'احفظ تعديلاتك أولًا.'));
       if (a === 'delete')
@@ -414,7 +822,7 @@
         );
       if (a === 'remove') {
         list.splice(current, 1);
-        return save(list, session.key, session.salt, id);
+        return save({ entries: list, habits: session.value.habits }, session.key, session.salt, id, { undo: null });
       }
       if (a === 'share') {
         if (get('note').value !== item.text) return error(txt('Save your edits first.', 'احفظ تعديلاتك أولًا.'));
@@ -422,7 +830,7 @@
           '<b>' +
             label(kind) +
             ' · ' +
-            item.day +
+            A.esc(item.day) +
             '</b>' +
             small(
               txt(
@@ -464,10 +872,55 @@
         title() +
         '</h1></div></header><div id="notebook" class="col no-tr"></div>',
       mount: function (el) {
+        ensureCss();
         root = el.querySelector('#notebook');
         live = true;
         close();
         root.oninput = touch;
+        root.onkeydown = function (e) {
+          if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
+            var id = e.target.id;
+            if (id === 'pass') {
+              var ag = get('again');
+              if (ag && !ag.value) {
+                e.preventDefault();
+                ag.focus();
+                return;
+              }
+              var submit = root.querySelector('[data-nb="unlock"],[data-nb="import"],[data-nb="read"],[data-nb="seal"]');
+              if (submit) {
+                e.preventDefault();
+                submit.click();
+              }
+            } else if (id === 'again') {
+              var createBtn = root.querySelector('[data-nb="unlock"],[data-nb="seal"]');
+              if (createBtn) {
+                e.preventDefault();
+                createBtn.click();
+              }
+            } else if (id === 'habitName') {
+              var habitBtn = root.querySelector('[data-nb="habit-add"],[data-nb="habit-save"]');
+              if (habitBtn) {
+                e.preventDefault();
+                habitBtn.click();
+              }
+            }
+          } else if (e.key === 'Escape') {
+            if (addingHabit) {
+              var cancelAdd = root.querySelector('[data-nb="habit-cancel"]');
+              if (cancelAdd) {
+                e.preventDefault();
+                cancelAdd.click();
+              }
+            } else if (editingHabit) {
+              var cancelEdit = root.querySelector('[data-nb="home"]');
+              if (cancelEdit) {
+                e.preventDefault();
+                cancelEdit.click();
+              }
+            }
+          }
+        };
         root.onclick = async function (e) {
           var b = e.target.closest('[data-nb]');
           if (!b) return;
