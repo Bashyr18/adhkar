@@ -17,6 +17,13 @@ module.exports = async (p) => {
   await p.shot('guide');
   await click('[data-trip]');
   assert.ok(await e("A.travelToday() && !A.canLog(day,'asr')"));
+  await p.wait(500);
+  await p.shot('pair');
+  await p.size(390, 810, 1);
+  await e("A.S.prefs.theme='light';A.applyTheme();true");
+  await p.wait(500);
+  await p.shot('light');
+  await p.size(320, 650, 1);
   await click('[data-a=travel-pair]');
   assert.ok(await e('!A.S.prayed[day]'));
   await click('[data-ok]');

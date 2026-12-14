@@ -170,7 +170,7 @@
       exc = A.isExcused(key) && !A.breakEndedOn(key),
       trv = isToday && A.travelToday(),
       away = isToday && A.travelling();
-    if (trv || away) h += journeyLink(trv, away) + (trv ? pairButton(key) : '');
+    if (trv || away) h += journeyLink(trv, away);
     if (exc)
       h +=
         '<div class="occ h-rose"><div class="badge s" style="--h:var(--rose)">' +
@@ -1364,15 +1364,42 @@
     return !!S.loc && S.travel.day === A.today();
   };
   function journeyLink(active, away) {
+    if (!active && !away)
+      return (
+        '<button class="trv-quiet press" data-a="journey">' +
+        ic('compass', 's') +
+        '<span>Travel guide</span>' +
+        ic('right', 'xs') +
+        '</button>'
+      );
+    var town = '<bdi class="no-tr clamp1">' + esc(S.loc.name) + '</bdi>';
     return (
-      '<button type="button" class="card row press trv-card" data-a="journey"><span class="badge s h-teal">' +
-      ic('compass', 's') +
-      '</span><span class="grow">' +
-      (active ? 'Travelling today' : away ? 'Travelling?' : 'Travel guide') +
+      '<div class="card trv-card"><button class="trv-head press" type="button" data-a="journey"><span class="trv-dial">' +
+      ic('compass') +
       '</span>' +
+      '<span class="grow"><b>' +
+      (active ? 'Travelling today' : 'Travelling?') +
+      '</b><span class="trv-town">' +
+      town +
+      (active ? '<span>Until midnight</span>' : '<span>' + A.fmtN(away.km) + (A.ar() ? ' كم' : ' km') + '</span>') +
+      '</span></span>' +
       ic('right', 's') +
-      '</button>'
+      '</button>' +
+      (active ? pairButton(A.today()) : '') +
+      '</div>'
     );
+  }
+  function pairRoute(first, t) {
+    function stop(k) {
+      return (
+        '<span class="trv-stop"><strong>' +
+        A.T(P.NAMES[k]) +
+        '</strong><bdi class="num">' +
+        A.fmtT(t[k]) +
+        '</bdi></span>'
+      );
+    }
+    return '<div class="trv-route">' + stop(first) + '<i aria-hidden="true"></i>' + stop(pairs[first]) + '</div>';
   }
   var pairs = { dhuhr: 'asr', maghrib: 'isha' };
   function canPair(day, first) {
@@ -1405,15 +1432,13 @@
       return canPair(day, first);
     });
     return key
-      ? '<button class="btn sec wide" type="button" data-a="travel-pair" data-k="' +
+      ? '<button class="trv-pair press" type="button" data-a="travel-pair" data-k="' +
           key +
           '" data-d="' +
           day +
           '">' +
-          ic('check', 's') +
-          '<span>' +
-          pairName(key) +
-          '</span></button>'
+          pairRoute(key, A.pday(day)) +
+          '<span class="trv-log">Log together</span></button>'
       : '';
   }
   A.acts['travel-pair'] = function (el) {
@@ -1446,26 +1471,29 @@
       away = A.travelling();
     var sh = A.sheet(
       'Travel guide',
-      '<div class="col"><a class="row card press" href="#/location">' +
+      '<div class="col trv-guide"><a class="row trv-place press" href="#/location">' +
         ic('pin', 's') +
         '<b class="grow no-tr">' +
         esc(S.loc.name) +
         '</b>' +
         ic('right', 's') +
         '</a>' +
-        '<p class="muted small">Check your current town and follow the travel ruling you trust. Distance alone cannot decide it.</p>' +
-        '<p class="muted small">Travel mode ends at local midnight. Prayer alerts keep their usual times.</p>' +
-        '<button class="btn pri wide" type="button" data-trip>' +
+        '<button class="btn ' +
+        (active ? 'sec' : 'pri') +
+        ' wide" type="button" data-trip>' +
         (active ? 'End travel mode' : 'Travelling today') +
-        '</button>' +
-        '<div class="card col trv-card"><b>Shortening</b><p>When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.</p>' +
-        '<b>Joining</b><p>When permitted, pray Ẓuhr then ʿAṣr, or Maghrib then ʿIshāʾ, separately in either prayer’s time. Fajr stands alone.</p>' +
+        '</button><p class="muted small">Travel mode ends at local midnight. Prayer alerts keep their usual times.</p>' +
+        '<div class="card col trv-card"><div class="trv-rule"><b>Joining</b><span>When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.</span></div>' +
+        pairRoute('dhuhr', A.pday(day)) +
+        pairRoute('maghrib', A.pday(day)) +
+        '<div class="trv-rule"><b>Shortening</b><span>When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.</span></div>' +
         '<small class="muted">Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220</small></div>' +
-        '<a class="row press" href="#/qibla">' +
+        '<a class="row trv-place press" href="#/qibla">' +
         ic('compass', 's') +
         '<span class="grow">Find the qibla</span>' +
         ic('right', 's') +
         '</a>' +
+        '<p class="muted small">Check your current town and follow the travel ruling you trust. Distance alone cannot decide it.</p>' +
         (away ? '<button class="btn ghost" data-a="travel-home" type="button">I live here now</button>' : '') +
         '</div>'
     );
@@ -1485,7 +1513,11 @@
   if (A.addAr)
     A.addAr({
       'Travel guide': 'دليل السفر',
-      'Travelling today': 'أنا مسافر اليوم',
+      'Until midnight': 'حتى منتصف الليل',
+      'Log together': 'تسجيل الجمع',
+      'When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.':
+        'عند جواز الجمع صلِّ الصلاتين بالترتيب في وقت إحداهما. ولا يُجمع الفجر.',
+      'Travelling today': 'على سفر اليوم',
       'Travelling?': 'هل أنت على سفر؟',
       'End travel mode': 'إنهاء وضع السفر',
       'Ẓuhr + ʿAṣr': 'الظهر والعصر',
@@ -1501,8 +1533,6 @@
       Joining: 'الجمع',
       'When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.':
         'عند القصر تصلّي الظهر والعصر والعشاء ركعتين لكل صلاة. ويبقى الفجر ركعتين والمغرب ثلاثًا. وأتمّ خلف الإمام المقيم.',
-      'When permitted, pray Ẓuhr then ʿAṣr, or Maghrib then ʿIshāʾ, separately in either prayer’s time. Fajr stands alone.':
-        'عند جواز الجمع صلِّ الظهر ثم العصر، أو المغرب ثم العشاء، كل صلاة على حدة في وقت إحداهما. ولا يُجمع الفجر.',
       'Find the qibla': 'اتجاه القبلة',
       'Travel mode ends at local midnight. Prayer alerts keep their usual times.':
         'ينتهي وضع السفر عند منتصف الليل المحلي. تبقى تنبيهات الصلاة في أوقاتها.',

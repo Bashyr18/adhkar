@@ -2676,28 +2676,153 @@ textarea.input {
 
 /* ---------- travel ---------- */
 .trv-card {
-  gap: 12px;
-  border-color: color-mix(in srgb, var(--teal) 35%, transparent);
-  background: linear-gradient(160deg, color-mix(in srgb, var(--teal) 10%, var(--s1)), var(--s1) 70%);
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--teal) 10%, var(--s1)), var(--s1) 82%);
+  border-color: color-mix(in srgb, var(--teal) 28%, transparent);
 }
-.trv-rules {
+.trv-quiet,
+.trv-head,
+.trv-pair,
+.trv-town,
+.trv-route {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.trv-rules span {
-  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--teal) 12%, transparent);
+  gap: 10px;
+}
+.trv-quiet,
+.trv-head,
+.trv-pair {
+  width: 100%;
+  min-height: 48px;
+  text-align: start;
+  padding: 10px 14px;
   color: var(--t1);
 }
-.trv-rules .ic {
-  color: var(--teal);
+.trv-quiet {
+  justify-content: center;
+  font-weight: 700;
+  color: var(--t2);
+  font-size: 14px;
+}
+.trv-dial {
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--teal) 38%, transparent);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  color: var(--t1);
+  background: color-mix(in srgb, var(--teal) 12%, transparent);
+}
+.trv-head b {
+  font-weight: 750;
+  font-size: 15px;
+}
+.trv-town {
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--t2);
+  font-size: 12px;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+.trv-town span:before {
+  content: '·';
+  margin-inline-end: 6px;
+}
+.trv-pair {
+  justify-content: space-between;
+  border-top: 1px solid color-mix(in srgb, var(--teal) 18%, transparent);
+  flex-wrap: wrap;
+}
+.trv-pair .trv-route {
+  flex: 1 1 135px;
+}
+.trv-route i {
+  display: block;
+  position: relative;
+  border-top: 1px dashed color-mix(in srgb, var(--teal) 64%, transparent);
+  flex: auto;
+  min-width: 12px;
+}
+.trv-route i:before,
+.trv-route i:after {
+  content: '';
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--teal);
+  top: -3px;
+  left: -2px;
+}
+.trv-route i:after {
+  left: auto;
+  right: -2px;
+}
+.trv-stop {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.trv-stop:last-child {
+  text-align: end;
+}
+.trv-stop bdi {
+  font-size: 12px;
+  color: var(--t2);
+}
+.trv-log {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--t1);
+  background: color-mix(in srgb, var(--teal) 15%, transparent);
+  border-radius: 24px;
+  padding: 8px 12px;
+  text-align: center;
+  flex: 0 1 auto;
+}
+.trv-guide {
+  gap: 14px;
+}
+.trv-guide .trv-card {
+  padding: 14px;
+  gap: 12px;
+}
+.trv-guide .trv-route {
+  padding: 2px 0;
+}
+.trv-guide .trv-rule {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--t2);
+}
+.trv-guide .trv-rule b {
+  display: block;
+  color: var(--t1);
+  margin-bottom: 4px;
+}
+.trv-guide .trv-rule + .trv-rule {
+  border-top: 1px solid color-mix(in srgb, var(--t2) 15%, transparent);
+  padding-top: 10px;
+}
+.trv-guide .trv-place {
+  min-height: 46px;
+  overflow-wrap: anywhere;
+}
+.trv-guide .trv-place .ic:first-child {
+  color: var(--gold);
+}
+@media (max-width: 350px) {
+  .trv-log {
+    flex: 1 0 100%;
+  }
+  .trv-head,
+  .trv-pair {
+    padding: 10px 12px;
+  }
 }
 .pt .iqm.trv {
   color: var(--teal);
