@@ -8849,3 +8849,443 @@ body:has(.rem-hub) #toast.on {
 .dn-island .dn-go {
   transition: transform 0.2s var(--out);
 }
+
+/* Handset headers. Keep the original actions and their focus targets. The
+   reserved space under a folded title belongs to the page, not the toolbar. */
+@media screen {
+  html:has(.view[data-cap]) {
+    scroll-padding-top: calc(var(--sat) + 66px);
+    scroll-padding-bottom: calc(var(--sab) + var(--nav-h) + 22px);
+  }
+  .view[data-cap] {
+    --cap-h: 48px;
+    --cap-y: calc(var(--sat) + 4px);
+  }
+  /* Even a 1ms global reduced-motion transition can interpolate layout for one frame. */
+  .view[data-cap] > :is(.top, .back, .cap-summary, .sr-bar) {
+    transition-property: color, background-color, box-shadow;
+  }
+  .view[data-cap] > :is(.top, .cap-summary, .sr-bar) {
+    position: sticky;
+    top: var(--cap-y);
+    z-index: 24;
+    isolation: isolate;
+  }
+  html:not(.has-rail) .view[data-cap] > .back {
+    top: calc(var(--cap-y) + (var(--cap-h) - 44px) / 2);
+    min-height: 44px;
+    margin: 0;
+    flex: none;
+    gap: 4px;
+    padding-inline: 6px 13px;
+  }
+  html:not(.has-rail) .view[data-cap]:is(.compact, [data-cap='search']) > .back {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    box-shadow: none;
+    background: var(--s2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .view[data-cap]:is(.compact, [data-cap='search']) > .back .back-t {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .view[data-cap]:is(.compact, [data-cap='search']) > .back .back-ic {
+    background: transparent;
+  }
+  .view[data-cap] > .back .back-ic {
+    flex: none;
+  }
+  .view[data-cap] > .top .cap-extra {
+    display: none;
+  }
+  .view[data-cap] > .cap-summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--cap-h);
+    margin-bottom: calc(-1 * (var(--cap-h) + var(--gap)));
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .view[data-cap].compact > .cap-summary {
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .view[data-cap].compact > .top {
+    height: var(--cap-h);
+    min-height: 0;
+    margin-bottom: calc(var(--cap-rest) - var(--cap-h));
+    padding-block: 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .view[data-cap].compact > .back ~ :is(.top, .cap-summary) {
+    padding-inline-start: 53px;
+  }
+  .view[data-cap].compact > .back + .top {
+    margin-top: calc(-44px - var(--gap));
+    margin-bottom: calc(var(--cap-rest) + 44px + var(--gap) - var(--cap-h));
+  }
+  .view[data-cap].compact > .top .tt {
+    min-width: 0;
+  }
+  .view[data-cap].compact > .top .eyebrow {
+    display: none;
+  }
+  .view[data-cap].compact > .top h1,
+  .view[data-cap] .cap-name {
+    font: 750 18px/1.45 var(--f-ui);
+    letter-spacing: normal;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: start;
+  }
+  .view[data-cap] .cap-name {
+    text-align: match-parent;
+    flex: 1;
+    min-width: 0;
+  }
+  .view[data-cap] .cap-summary .avatar {
+    margin-inline-end: 4px;
+  }
+  .view[data-cap].compact > .top .acts {
+    align-items: center;
+    gap: 0;
+  }
+  .view[data-cap].compact > :is(.top, .cap-summary) .ib {
+    width: 44px;
+    height: 44px;
+    display: inline-grid;
+    background: transparent;
+    border-color: transparent;
+    color: var(--t1);
+  }
+  .view[data-cap].compact > .top .rem-bell,
+  .view[data-cap].compact > :is(.top, .cap-summary) .cap-extra,
+  .view[data-cap='c'] .cap-summary a {
+    color: var(--page, var(--gold2));
+  }
+  .view[data-cap='today'] .up-chip {
+    padding: 0;
+    width: 40px;
+    height: 40px;
+    justify-content: center;
+  }
+  .view[data-cap='today'] .up-chip span {
+    display: none;
+  }
+  .view[data-cap='today'].compact .acts a[href='#/profile'] {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .view[data-cap='today'].compact .acts .avatar {
+    transform: scale(0.78);
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 4px var(--line2);
+  }
+  .view[data-cap='search'] > .sr-bar {
+    margin-top: calc(-46px - var(--gap));
+    padding-block: 3px 8px;
+    background: none;
+  }
+  .view[data-cap='search'] .sr-field {
+    margin-inline-start: 52px;
+    min-height: 46px;
+    height: 46px;
+  }
+  .view[data-cap='search'] .sr-chips {
+    margin-top: 6px;
+  }
+  .view[data-cap='month'] .mt thead th,
+  .view[data-cap='location'] .lhead {
+    top: calc(var(--cap-y) + var(--cap-h) + 3px);
+  }
+  .view[data-cap='month'] .mt thead th {
+    box-shadow:
+      0 1px var(--line),
+      0 -5px var(--s1);
+  }
+  html:has(.view[data-cap='month']),
+  html:has(.view[data-cap='search']) {
+    scroll-padding-top: calc(var(--sat) + 114px);
+  }
+  .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
+    content: '';
+    position: absolute;
+    inset: calc(-4px - var(--sat)) calc(-1 * var(--g)) -3px;
+    pointer-events: none;
+    z-index: -1;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(110deg, var(--gold-soft), transparent 58%), var(--bg);
+    box-shadow: 0 8px 18px -14px rgba(0, 0, 0, 0.55);
+  }
+  .view[data-cap='search'].compact > .sr-bar::before {
+    inset-inline: 0;
+  }
+  .view[data-cap] > .top .ib:focus-visible,
+  .cap-summary .ib:focus-visible {
+    outline: 2px solid var(--page, var(--gold2));
+    outline-offset: -2px;
+  }
+  .view[data-cap='search'] .sr-chips .chip {
+    padding-inline: clamp(8px, 3vw, 14px);
+  }
+  @media (max-width: 355px) {
+    .view[data-cap].compact > .top h1 {
+      font-size: 16px;
+    }
+    .view[data-cap='today'].compact > .top .acts {
+      gap: 0;
+    }
+    .view[data-cap='today'].compact > .top .acts .ib {
+      width: 40px;
+    }
+  }
+  @media (max-height: 500px) {
+    .view[data-cap] {
+      --cap-h: 46px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.calm) .view[data-cap].compact > :is(.top, .cap-summary) :is(h1, .cap-name, .cap-extra),
+    html:not(.calm) .view[data-cap].compact > .cap-summary {
+      animation: cap-settle 0.26s var(--out) both;
+    }
+    html:not(.calm) .view[data-cap].compact > :is(.top, .sr-bar)::before {
+      animation: cap-glass 0.2s ease-out;
+    }
+    @supports (animation-timeline: scroll()) {
+      html:not(.calm) .view[data-cap].compact > :is(.top, .cap-summary)::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -4px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--page, var(--gold2));
+        transform-origin: left;
+        animation: cap-read linear both;
+        animation-timeline: scroll(root block);
+        pointer-events: none;
+      }
+      html:not(.calm)[dir='rtl'] .view[data-cap].compact > :is(.top, .cap-summary)::after {
+        transform-origin: right;
+      }
+    }
+  }
+}
+@keyframes cap-settle {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cap-glass {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cap-read {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Recitation remains legible when a chapter, reciter and time share a narrow card. */
+.au[data-state='paused'] .au-lbl,
+.au[data-state='play'] .au-time {
+  color: var(--gold2);
+}
+.au[data-state='paused'] .au-ring circle.v {
+  stroke: var(--t2);
+}
+.au .au-time:not(:empty) {
+  display: block;
+  margin-inline-start: 0;
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+@media (max-width: 480px) {
+  .au[data-state] {
+    gap: 8px;
+  }
+  .au[data-state] .chip {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  .au[data-state] .au-rate {
+    min-width: 48px;
+    padding-inline: 4px;
+  }
+  .au[data-state] .au-learn {
+    min-width: 48px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px;
+    font-size: 11px;
+    border-radius: 15px;
+  }
+  .au[data-state] .au-s {
+    line-height: 1.4;
+  }
+
+  .au[data-state] .au-lbl {
+    line-height: 1.3;
+  }
+  .au[data-state] .au-play {
+    margin-inline-end: 3px;
+  }
+  .au[data-state] .au-ring {
+    width: calc(100% + 10px);
+    height: calc(100% + 10px);
+  }
+}
+@media (max-width: 310px) {
+  .au[data-state]:not([data-state='dl'], .rd-guided-bar) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .au[data-state] .grow {
+    grid-column: 2 / -1;
+  }
+  .au[data-state] .au-rate {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+/* The hands-free transport stays in reach while the text scrolls independently. */
+.reader.hf-phone {
+  padding-left: var(--sal);
+  padding-right: var(--sar);
+}
+.hf-phone .rd-top {
+  padding-block: 2px;
+}
+.hf-phone .stories {
+  padding-block: 2px 5px;
+}
+.hf-phone .rd-body {
+  padding-block: 6px 16px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
+}
+.hf-phone > .rd-guided-bar {
+  flex: none;
+  margin: 0 10px;
+  gap: 6px;
+  padding: 7px 6px;
+  padding-inline-start: 11px;
+  border-radius: 24px;
+  background: linear-gradient(115deg, var(--gold-soft), transparent 64%), var(--s1);
+  border-color: var(--line2);
+}
+.hf-phone .au-play {
+  margin-inline-end: 6px;
+}
+.hf-phone .au-play,
+.hf-phone .rd-guided-bar .ib {
+  width: 44px;
+  height: 44px;
+}
+.hf-phone .rd-guided-bar .ib {
+  color: var(--t2);
+}
+.hf-phone .rd-guided-bar .au-rate {
+  min-height: 44px;
+  padding-inline: 7px;
+}
+.hf-phone .gb-n {
+  display: none;
+}
+.hf-phone .gb-t {
+  line-height: 1.45;
+}
+.hf-phone .gb-t small {
+  display: flex;
+  gap: 5px;
+}
+.hf-phone .gb-t [data-gb-st] {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.hf-phone [data-au-time] {
+  flex: none;
+  color: var(--gold2);
+}
+.hf-phone .gb-l {
+  min-height: 44px;
+}
+.hf-phone .rd-dock {
+  padding: 4px 22px calc(var(--sab) + 6px);
+  grid-template-columns: 44px 1fr 44px;
+  gap: 5px;
+}
+.hf-phone .rd-dock .ib {
+  width: 44px;
+  height: 44px;
+}
+.hf-phone .counter {
+  width: 62px;
+  height: 62px;
+}
+.hf-phone .counter .c {
+  font-size: 21px;
+  line-height: 1;
+}
+.hf-phone .pace[data-state='idle'] .pace-label {
+  font: 700 12px/1.4 var(--f-ui);
+}
+.hf-phone .counter .of {
+  font-size: 10px;
+  max-width: 55px;
+}
+.hf-phone .counter .pc-ic,
+.hf-phone .counter .c .ic {
+  width: 21px;
+  height: 21px;
+}
+.au .au-next,
+.au[data-state='turn'] .pi {
+  display: none;
+}
+.au[data-state='turn'] .au-next {
+  display: inline-flex;
+}
+@media (orientation: landscape) and (min-width: 570px) {
+  .reader.hf-phone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(184px, 32%);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    padding-bottom: var(--sab);
+  }
+  .hf-phone > :is(.rd-top, .stories, .rd-body) {
+    grid-column: 1 / -1;
+  }
+  .hf-phone > .rd-guided-bar {
+    align-self: center;
+  }
+  .hf-phone .rd-dock {
+    padding: 2px 6px;
+  }
+}

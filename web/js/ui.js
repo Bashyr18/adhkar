@@ -60,6 +60,16 @@
   A.keptTabs = function () {
     return Object.keys(kept);
   };
+  /* Keep a rotated handset in the same layout. Opening the keyboard on a tablet
+     changes the viewport height, so use the physical screen's short side. */
+  A.phoneLayout = function () {
+    return (
+      !window.ADHKAR_DESKTOP &&
+      !/[?&]desk(=|&|$)/.test(location.search) &&
+      (innerWidth < 600 ||
+        (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600 && innerWidth < 1000))
+    );
+  };
   A.V = {}; /* views: name → function(params) → { html, title, tab, bare, mount(el), tick(el) } */
   A.acts = {}; /* delegated actions: data-a="name" */
 
@@ -1115,6 +1125,97 @@
     paint(r, opts);
     A.syncBack();
   };
+  /* The real header stays in the document. Only the two large cover pages need
+     a separate summary. Never clone a live button, an input or an SVG id. */
+  var mast = null;
+  function mobileHeader(name, view, y) {
+    mast = null;
+    var top = view.querySelector(':scope > .top'),
+      cover = view.querySelector(':scope > .phead, :scope > .chead'),
+      back = view.querySelector(':scope > .back');
+    if (!top && !cover && name !== 'search') return;
+    view.dataset.cap = name;
+    if (cover && !view.querySelector('.cap-summary')) {
+      var profile = name === 'profile',
+        link = view.querySelector('a[href^="#/r/"]'),
+        title = cover.querySelector('h1'),
+        summary =
+          '<div class="cap-summary">' +
+          (profile ? A.avatar(32) : '') +
+          '<b dir="auto" class="cap-name' +
+          (title.classList.contains('no-tr') ? ' no-tr' : '') +
+          '">' +
+          esc(title.textContent) +
+          '</b>';
+      if (profile)
+        summary +=
+          '<button class="ib ghost" data-a="edit-profile" aria-label="Edit profile">' +
+          ic('edit', 's') +
+          '</button><button class="ib ghost" data-a="theme" aria-label="Theme">' +
+          ic('palette', 's') +
+          '</button>';
+      else if (link)
+        summary +=
+          '<a class="ib" href="' +
+          esc(link.getAttribute('href')) +
+          '" aria-label="' +
+          esc(link.textContent.trim()) +
+          '">' +
+          ic('book', 's') +
+          '</a>';
+      cover.insertAdjacentHTML('beforebegin', summary + '</div>');
+    }
+    if (top && !top.querySelector('.cap-extra')) {
+      var extra =
+        name === 'adhkar' ? ['search', 'Search', 'search'] : name === 'salah' ? ['qibla', 'Qibla', 'compass'] : null;
+      var actions = top.querySelector('.acts');
+      if (extra && actions)
+        actions.insertAdjacentHTML(
+          'afterbegin',
+          '<a class="ib ghost cap-extra" href="#/' +
+            extra[0] +
+            '" aria-label="' +
+            extra[1] +
+            '">' +
+            ic(extra[2], 's') +
+            '</a>'
+        );
+      else if (!actions || name === 'tracker')
+        (actions || top).insertAdjacentHTML(
+          'beforeend',
+          '<button class="ib ghost cap-extra" data-a="page-top" aria-label="' +
+            (A.ar() ? 'العودة إلى أعلى الصفحة' : 'Back to top') +
+            '">' +
+            ic('up', 's') +
+            '</button>'
+        );
+    }
+    mast = { view: view, top: top, at: cover ? (back ? 152 : 196) : back ? 18 : 14 };
+    view.classList.remove('compact');
+    foldHeader(y);
+  }
+  function foldHeader(y) {
+    if (!mast) return;
+    var v = mast.view,
+      folded = v.classList.contains('compact');
+    if (folded ? y > mast.at - 10 : y < mast.at) return;
+    /* Preserve the exact footprint, including wrapped titles, so the viewport
+       never jumps or oscillates at the threshold on a short page. */
+    if (!folded && mast.top) mast.top.style.setProperty('--cap-rest', getComputedStyle(mast.top).height);
+    v.classList.toggle('compact', !folded);
+  }
+  A.acts['page-top'] = function () {
+    var h = app.querySelector('h1');
+    if (h) {
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+    }
+    window.scrollTo({
+      top: 0,
+      behavior:
+        S.prefs.motion && !S.prefs.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'
+    });
+  };
   function paint(r, opts) {
     var fn = Object.prototype.hasOwnProperty.call(A.V, r.name) ? A.V[r.name] : A.V.today,
       key = r.name + '/' + r.a.join('/');
@@ -1128,7 +1229,12 @@
         kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day, phase: built.phase };
     }
     var hit = !same && !opts.keep && KEEP[key] && kept[key],
-      reuse = hit && hit.rev === A.rev && hit.day === A.today() && Date.now() - hit.at < KEEP_MS;
+      reuse =
+        hit &&
+        hit.node.hasAttribute('data-cap') === A.phoneLayout() &&
+        hit.rev === A.rev &&
+        hit.day === A.today() &&
+        Date.now() - hit.at < KEEP_MS;
     delete kept[key];
     var v;
     try {
@@ -1213,6 +1319,8 @@
     $('.pill', nav).style.opacity = tab < 0 ? 0 : 1;
     /* keep scroll only when re-painting the same view; every new page starts cleanly at the top */
     var back = same ? y : 0;
+    mast = null;
+    if (!v.bare && A.phoneLayout()) mobileHeader(r.name, app.querySelector('.view'), back);
     function resetScroll(pos) {
       window.scrollTo(0, pos);
       if (document.documentElement) document.documentElement.scrollTop = pos;
@@ -1661,6 +1769,10 @@
     window.addEventListener(
       'scroll',
       function () {
+        if (mast) {
+          foldHeader(window.scrollY);
+          return;
+        }
         var y = window.scrollY,
           d = y - lastY;
         if (Math.abs(d) < 6) return;

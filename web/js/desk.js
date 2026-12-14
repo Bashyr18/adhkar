@@ -19,7 +19,7 @@
   /* a tablet or foldable: the wide layout while the screen is wide enough, nothing of the computer's */
   var tab = !window.ADHKAR_DESKTOP && !dev;
   function roomy() {
-    return !tab || innerWidth >= 600;
+    return !tab || !A.phoneLayout();
   }
   var A = window.A,
     S = A.S,

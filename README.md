@@ -45,6 +45,7 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, and the Hijri calendar with its Sunnah fasts.
 - **Counting, even in other apps.** On Android the dhikr island rises over whatever you are using, from Fajr until an hour after ʿIshāʾ: it counts 33 at the dhikr's own pace as it opens. Tap to pause or continue, or switch off automatic counting to count one tap at a time. The island fills with light as you count. Tap or shake to scatter the particles, and your count joins the Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
+- **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The hands-free recitation bar shows the time left, lets you change the pace and signals when it is your turn to repeat.
 - **Private.** Prayer times are worked out on the device. Nothing needs an account, and nothing leaves the device unless you choose to download a recitation.
 
 ## Download

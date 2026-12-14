@@ -177,6 +177,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.au[data-au-id], #aubar'), function (b) {
       var it = (b.dataset.auId && items[b.dataset.auId]) || P.it;
       if (!it) return;
+      if (b.classList.contains('rd-guided-bar')) return;
       if (b === activeBar() && (P.playing || P.round || b.dataset.state === 'paused')) return;
       b.outerHTML = AU.bar(it, b.dataset.cid || '', !b.id);
     });
@@ -250,12 +251,34 @@
     playIt();
     return true;
   };
-  function setBar(state, frac) {
+  function setTime(b, value) {
+    var time = b && b.querySelector('[data-au-time]');
+    if (time && time.textContent !== value) time.textContent = value;
+  }
+  function setBar(state, frac, refresh) {
     var b = activeBar();
     if (!b) return;
-    b.dataset.state = state;
     var r = b.querySelector('.au-ring circle.v');
-    if (r) r.style.strokeDashoffset = (1 - (frac || 0)) * 100.5;
+    /* Pausing (including from a headset) has no new position. Keep the ring
+       where it is. A position tick should not rewrite the accessible label. */
+    if (r && frac != null) r.style.strokeDashoffset = (1 - A.clamp(frac, 0, 1)) * 100.5;
+    if (state === 'idle') setTime(b, '');
+    if (b.dataset.state === state && !refresh) return;
+    b.dataset.state = state;
+    var toggle = b.querySelector('[data-a="au-toggle"]');
+    if (toggle)
+      toggle.setAttribute(
+        'aria-label',
+        A.T(
+          state === 'play'
+            ? 'Pause recitation'
+            : state === 'paused'
+              ? 'Resume recitation'
+              : state === 'turn'
+                ? 'Your turn · tap when you have said it'
+                : 'Play recitation'
+        )
+      );
     var l = b.querySelector('.au-lbl');
     if (l)
       l.textContent =
@@ -265,7 +288,9 @@
             ? P.learn
               ? A.T('Listen') + ' · ' + A.T('round') + ' ' + A.fmtN(P.round + 1) + ' / ' + A.fmtN(3)
               : A.T('Reciting')
-            : A.T('Listen to the recitation');
+            : state === 'paused'
+              ? A.T('Paused')
+              : A.T('Listen to the recitation');
     b.classList.toggle('turn', state === 'turn');
     if (G.on && state !== 'turn') guidedStatus(state);
   }
@@ -278,13 +303,18 @@
       sx = g.querySelector('[data-gb-s]'),
       txt =
         state === 'turn'
-          ? A.T('Your turn · recite it')
+          ? g.classList.contains('au')
+            ? A.T('Your turn')
+            : A.T('Your turn · recite it')
           : state === 'play'
             ? A.T('Listening')
-            : A.T('Listen, then recite in the pause'),
-      sec = state === 'turn' && left ? ' · ' + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s') : '';
+            : state === 'paused'
+              ? A.T('Paused')
+              : A.T('Listen, then recite in the pause'),
+      sec = state === 'turn' && left ? (sx ? ' · ' : '') + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s') : '';
     if (e && e.textContent !== txt) e.textContent = txt;
     if (sx && sx.textContent !== sec) sx.textContent = sec;
+    if (!sx && state === 'turn') setTime(g, sec);
   }
   AU.guidedStatus = guidedStatus;
   /* hands-free: you have said it, so the pause ends now */
@@ -331,17 +361,20 @@
       hold(false);
       setBar('idle', 0);
     };
-    a.play().catch(function () {
-      webStop();
-      P.playing = false;
-      hold(false);
-      setBar('idle', 0);
-    });
+    startWebAudio(a);
     clearInterval(W.t);
     W.t = setInterval(function () {
       if (W.el && W.el.duration)
         window.__native.onAudioPos(W.i, W.list.length, W.el.currentTime * 1000, W.el.duration * 1000, !W.el.paused);
     }, 200);
+  }
+  function startWebAudio(a) {
+    a.play().catch(function (error) {
+      /* A quick pause rejects a pending play(), as does replacing the item. */
+      if (W.el !== a || !P.playing || (error && error.name === 'AbortError' && !a.paused)) return;
+      webStop();
+      window.__native.onAudioError();
+    });
   }
   function webStop() {
     clearInterval(W.t);
@@ -360,6 +393,7 @@
     A.pace.pause();
     hold(true);
     P.playing = true;
+    P.bar = activeBar();
     setBar('play', 0);
     if (A.N.audioMeta && P.it)
       A.N.audioMeta(A.T(P.it.title || 'Adhkār'), G.on ? A.T('Hands-free session') : A.T('Recitation'));
@@ -388,17 +422,24 @@
   var lastDur = 0,
     lastQ = [0, 1];
   window.__native.onAudioPos = function (qi, qn, pos, dur, playing) {
-    if (!P.playing || !dur) return;
+    if (!P.playing || P.turnEnd || !dur) return;
     lastDur = dur;
     lastQ = [qi, qn];
     setBar('play', (qi + pos / dur) / qn);
-    var b = activeBar(),
-      t = b && b.querySelector('[data-au-time]');
-    if (t)
-      t.textContent = qn > 1 ? A.T('Āyah') + ' ' + A.fmtN(qi + 1) + ' / ' + A.fmtN(qn) : mmss(pos) + ' / ' + mmss(dur);
+    var bar = activeBar();
+    setTime(
+      bar,
+      bar && bar.classList.contains('rd-guided-bar')
+        ? qn > 1
+          ? A.fmtN(qi + 1) + '/' + A.fmtN(qn)
+          : '\u2212' + mmss(dur - pos)
+        : qn > 1
+          ? A.T('Āyah') + ' ' + A.fmtN(qi + 1) + ' / ' + A.fmtN(qn)
+          : mmss(pos) + ' / ' + mmss(dur)
+    );
   };
   window.__native.onAudioEnd = function () {
-    if (!P.playing) return;
+    if (!P.playing || P.turnEnd) return;
     if (G.on) {
       /* hands-free guided listening: brief calm pause to repeat aloud, then advance WITHOUT fabricating unrecited counts */
       var waitG = Math.max(2800, Math.min(30000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)),
@@ -406,6 +447,7 @@
       A.N.haptic('tick');
       setBar('turn', 1);
       P.turnEnd = gt0 + waitG;
+      guidedStatus('turn', waitG);
       clearInterval(P.timer);
       P.timer = setInterval(function () {
         var left = P.turnEnd - Date.now(),
@@ -414,17 +456,11 @@
           clearInterval(P.timer);
           P.playing = false;
           setBar('idle', 0);
-          var tb = activeBar(),
-            tt = tb && tb.querySelector('[data-au-time]');
-          if (tt) tt.textContent = '';
           if (G.onStepDone) G.onStepDone();
           return;
         }
         setBar('turn', f);
         guidedStatus('turn', left);
-        var tb = activeBar(),
-          tt = tb && tb.querySelector('[data-au-time]');
-        if (tt) tt.textContent = A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s');
       }, 100);
       return;
     }
@@ -444,9 +480,7 @@
           return;
         }
         setBar('turn', f);
-        var b = activeBar(),
-          t = b && b.querySelector('[data-au-time]');
-        if (t) t.textContent = A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s');
+        setTime(activeBar(), A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s'));
       }, 100);
       return;
     }
@@ -458,9 +492,6 @@
     P.round = 0;
     hold(false);
     setBar('idle', 0);
-    var b = activeBar(),
-      t = b && b.querySelector('[data-au-time]');
-    if (t) t.textContent = '';
   };
   window.__native.onAudioError = function () {
     clearInterval(P.timer);
@@ -468,9 +499,6 @@
     P.round = 0;
     hold(false);
     setBar('idle', 0);
-    var b = activeBar(),
-      t = b && b.querySelector('[data-au-time]');
-    if (t) t.textContent = '';
     if (A.kahfMedia) A.kahfMedia('sync-stopped');
     if (A.toast) A.toast(A.T('Playback interrupted'), 'info');
   };
@@ -483,7 +511,7 @@
       }
       if (A.kahfMedia) A.kahfMedia('sync-paused');
     } else if (st === 'playing') {
-      if (P.it) {
+      if (P.it && activeBar()) {
         P.playing = true;
         setBar('play');
       }
@@ -498,9 +526,7 @@
   function nextRound() {
     clearInterval(P.timer);
     P.round++;
-    var b = activeBar(),
-      t = b && b.querySelector('[data-au-time]');
-    if (t) t.textContent = '';
+    setTime(activeBar(), '');
     A.N.haptic('tick');
     playIt();
   }
@@ -510,7 +536,7 @@
     return A.fmtN(Math.floor(s / 60)) + ':' + (s % 60 < 10 ? (A.ar() ? '٠' : '0') : '') + A.fmtN(s % 60);
   }
   /* ---------- the bar in the reader ---------- */
-  AU.bar = function (it, cid, multi) {
+  AU.bar = function (it, cid, multi, knownReady) {
     if (!AU.ok()) return '';
     var k = itemKey(it);
     if (k) items[k] = it;
@@ -526,7 +552,7 @@
             '</span><span>' +
             A.T('No separate recording of these exact words') +
             '</span></div>';
-    var ready = AU.ready(it);
+    var ready = knownReady || AU.ready(it);
     var ring =
       '<svg class="au-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="v" cx="18" cy="18" r="16"/></svg>';
     if (!ready)
@@ -557,16 +583,22 @@
       esc(k) +
       '" data-cid="' +
       esc(cid || '') +
-      '" data-state="idle"><button type="button" class="au-play" data-a="au-toggle" aria-label="Play or pause the recitation">' +
+      '" data-state="idle"><button type="button" class="au-play" data-a="au-toggle" aria-label="Play recitation">' +
       ring +
       '<span class="pi">' +
       ic('play', 's') +
       '</span><span class="pa">' +
       ic('pause', 's') +
+      '</span><span class="au-next">' +
+      ic('check', 's') +
       '</span></button><div class="grow"><div class="au-lbl">Listen to the recitation</div><div class="au-s">' +
       (it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own ? 'Recitation' : 'Ḥiṣn al-Muslim recording') +
-      ' <span class="au-time" data-au-time></span></div></div>' +
-      '<button type="button" class="chip au-rate" data-a="au-rate">' +
+      ' <span class="au-time" dir="auto" data-au-time></span></div></div>' +
+      '<button type="button" class="chip au-rate" data-a="au-rate" aria-label="' +
+      A.T('Playback speed') +
+      ' ' +
+      A.fmtN(P.rate) +
+      '×">' +
       P.rate +
       '×</button><button type="button" class="chip au-learn' +
       (P.learn ? ' on' : '') +
@@ -598,22 +630,16 @@
       } else A.N.call('audioPause');
       P.playing = false;
       hold(false);
-      b.dataset.state = 'paused';
+      setBar('paused');
       return;
     }
     if (st === 'paused') {
       A.pace.pause();
       hold(true);
       P.playing = true;
-      b.dataset.state = 'play';
+      setBar('play');
       if (WEB) {
-        if (W.el)
-          W.el.play().catch(function () {
-            webStop();
-            P.playing = false;
-            hold(false);
-            setBar('idle', 0);
-          });
+        if (W.el) startWebAudio(W.el);
       } else A.N.call('audioResume');
       return;
     }
@@ -628,7 +654,8 @@
   A.acts['au-rate'] = function () {
     P.rate = P.rate === 1 ? 0.75 : P.rate === 0.75 ? 0.5 : 1;
     Array.prototype.forEach.call(document.querySelectorAll('.au .au-rate'), function (x) {
-      x.textContent = P.rate + '×';
+      x.textContent = A.fmtN(P.rate) + '×';
+      x.setAttribute('aria-label', A.T('Playback speed') + ' ' + x.textContent);
     });
     if (WEB) {
       if (W.el) W.el.playbackRate = P.rate;
@@ -637,6 +664,7 @@
   };
   A.acts['au-learn'] = function () {
     P.learn = !P.learn;
+    if (P.playing && !P.turnEnd) setBar('play', null, true);
     Array.prototype.forEach.call(document.querySelectorAll('.au .au-learn'), function (x) {
       x.classList.toggle('on', P.learn);
       x.setAttribute('aria-pressed', P.learn);

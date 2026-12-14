@@ -1219,7 +1219,9 @@
           })
           .join('') +
         '</div></div>';
-    if (R.guided)
+    var docked = R.guided && A.phoneLayout(),
+      listening = docked && A.audio.ok() && A.audio.ready(it);
+    if (R.guided && !listening)
       h +=
         '<div class="rd-guided-bar" data-state="idle"><button type="button" class="gb-l" data-a="rd-guided-skip" aria-label="' +
         esc(A.T('Hands-free') + ' · ' + A.T('Tap to go on when you have said it')) +
@@ -1239,7 +1241,8 @@
     /* what this page holds beyond the Arabic, named above it and one tap away: listening, the transliteration, the
        translation, the sources */
     var below = [];
-    if (A.audio && A.audio.ok() && it.kind !== 'flag' && A.audio.files(it).length) below.push(['au', 'Listen']);
+    if (!docked && A.audio && A.audio.ok() && it.kind !== 'flag' && A.audio.files(it).length)
+      below.push(['au', 'Listen']);
     if (S.prefs.tr && it.tr) below.push(['tx-tr', 'Transliteration']);
     if (S.prefs.en && it.en) below.push(['tx-en', 'Translation']);
     if (it.refs && it.refs.length) below.push(['rd-src', 'Sources']);
@@ -1271,7 +1274,7 @@
             '</div>';
     if (A.audio) {
       A.audio.attach(it);
-      h += A.audio.bar(it, R.cid);
+      if (!docked || listening) h += A.audio.bar(it, R.cid, false, listening);
     }
 
     if (it.note) h += '<div class="rd-note">' + ic('info', 's') + '<div>' + esc(it.note) + '</div></div>';
@@ -1286,9 +1289,50 @@
           .join('') +
         '</div></div>';
     h += '<div style="height:12px"></div></div>';
-    var body = $('#rdB');
+    var body = $('#rdB'),
+      oldPlayer = R.el.querySelector('.au[data-au-id]'),
+      oldStrip = R.el.querySelector(':scope > .rd-guided-bar'),
+      gk = R.idx + ':' + R.visit,
+      redraw = R.pageKey === gk;
+    var offset = redraw ? body.scrollTop : 0;
+    R.pageKey = gk;
     body.innerHTML = h;
-    body.scrollTop = 0;
+    /* Repainting a saved bookmark must not replace the paused player with a
+       fresh Play button. Move the actual control, including its progress. */
+    var player = body.querySelector('.au[data-au-id]');
+    if (
+      redraw &&
+      player &&
+      oldPlayer &&
+      oldPlayer.dataset.auId === player.dataset.auId &&
+      oldPlayer.classList.contains('rd-guided-bar') === !!listening &&
+      /^(play|paused|turn)$/.test(oldPlayer.dataset.state)
+    ) {
+      player.replaceWith(oldPlayer);
+      player = oldPlayer;
+    }
+    if (oldStrip && oldStrip !== player) oldStrip.remove();
+    R.el.classList.toggle('hf-phone', !!docked);
+    if (docked) {
+      var strip = listening ? player : body.querySelector('.rd-guided-bar');
+      if (listening && !strip.classList.contains('rd-guided-bar')) {
+        strip.classList.add('rd-guided-bar');
+        strip.querySelector('.grow').innerHTML =
+          '<span class="gb-t"><b>' +
+          A.T('Hands-free') +
+          '</b><small><span data-gb-st role="status">' +
+          A.T('Listen') +
+          '</span> <span data-au-time dir="auto"></span></small></span>';
+        strip.querySelector('.au-learn').outerHTML =
+          '<button type="button" class="ib ghost" data-a="rd-guided-stop" aria-label="' +
+          A.T('Stop') +
+          '">' +
+          ic('stop', 's fill') +
+          '</button>';
+      }
+      R.el.insertBefore(strip, $('#rdD', R.el));
+    }
+    body.scrollTop = offset;
     paintDock(it, n);
     if (R.guided && shut()) {
       A.acts['rd-guided-stop']();
@@ -1297,13 +1341,14 @@
     }
     /* each page starts once per visit: a redraw of the same page (a bookmark, the reading options) leaves the
        recitation or the pause running as it is */
-    var gk = R.idx + ':' + R.visit;
     if (R.guided && A.audio && R.gKey !== gk) {
       R.gKey = gk;
+      R.gEnd = 0;
       clearInterval(R.gT);
-      if (A.audio.ready(it)) {
+      if (docked ? listening : A.audio.ready(it)) {
         setTimeout(function () {
-          if (R && R.guided && R.items[R.idx] === it) A.audio.playCurrent();
+          if (R && R.guided && R.gKey === gk && R.items[R.idx] === it && (!player || player.dataset.state === 'idle'))
+            A.audio.playCurrent();
         }, 260);
       } else guidedRead(it);
     }
@@ -1707,6 +1752,11 @@
     d.innerHTML = h;
     var pb = $('.pace', d);
     if (pb) {
+      var paceLabel = R.guided && R.el.classList.contains('hf-phone') && pb.querySelector('[data-pc]');
+      if (paceLabel && paceLabel.querySelector('svg')) {
+        paceLabel.textContent = A.T('Pace');
+        paceLabel.classList.add('pace-label');
+      }
       A.pace.bind(pb, {
         it: it,
         n: it.target || 1,
@@ -1974,6 +2024,7 @@
 
   function finish() {
     if (!R || R.finished) return;
+    if (R.guided) A.acts['rd-guided-stop']();
     R.finished = true;
     var mins = Math.max(1, Math.round((Date.now() - R.t0) / 60000)),
       st = A.streaks(),

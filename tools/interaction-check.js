@@ -145,7 +145,9 @@ module.exports = async function (page) {
   );
   await ev("for(let i=0;i<31;i++)document.querySelector('.dnudge.in .dn-main').click();true");
   assert.equal(await ev('A.S.tasbih.total'), total + 34);
-  await page.wait(1900);
+  // Manual completion holds for 1.4s, then the island settles for another 780ms.
+  const closeBy = Date.now() + 3500;
+  while ((await ev("!!document.querySelector('.dnudge')")) && Date.now() < closeBy) await page.wait(80);
   assert.ok(await ev("!document.querySelector('.dnudge')"), 'folds away');
   // A paused round must stay put, even when the phone shakes. Reduced motion keeps a static fill.
   await ev("A.S.prefs.lang='ar';A.applyLang();A.S.prefs.nudge.auto=true;A.S.prefs.calm=true;A.nudgeNow();true");
