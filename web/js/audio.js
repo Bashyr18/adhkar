@@ -290,7 +290,7 @@
               : A.T('Reciting')
             : state === 'paused'
               ? A.T('Paused')
-              : A.T('Listen to the recitation');
+              : A.T('Listen');
     b.classList.toggle('turn', state === 'turn');
     if (G.on && state !== 'turn') guidedStatus(state);
   }
@@ -552,7 +552,8 @@
             '</span><span>' +
             A.T('No separate recording of these exact words') +
             '</span></div>';
-    var ready = knownReady || AU.ready(it);
+    var ready = knownReady || AU.ready(it),
+      credit = it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own ? 'Recitation' : 'Ḥiṣn al-Muslim recording';
     var ring =
       '<svg class="au-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="v" cx="18" cy="18" r="16"/></svg>';
     if (!ready)
@@ -568,13 +569,11 @@
         '"><button type="button" class="au-play" data-a="au-get" aria-label="Download and play the recitation">' +
         ring +
         ic('download', 's') +
-        '</button><div class="grow"><div class="au-lbl au-dl-t">Listen to the recitation</div><div class="au-s">' +
-        A.T('This one now, or All') +
-        ' · ' +
-        AU.mb(AU.bytes(AU.missing())) +
+        '</button><div class="grow"><div class="au-lbl au-dl-t">Download</div><div class="au-s">' +
+        credit +
         '</div><div class="au-dl"><i></i></div></div><button type="button" class="chip" data-a="au-get-all" data-c="' +
         esc(cid) +
-        '">All</button></div>'
+        '">Download all</button></div>'
       );
     return (
       '<div class="au"' +
@@ -591,15 +590,15 @@
       ic('pause', 's') +
       '</span><span class="au-next">' +
       ic('check', 's') +
-      '</span></button><div class="grow"><div class="au-lbl">Listen to the recitation</div><div class="au-s">' +
-      (it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own ? 'Recitation' : 'Ḥiṣn al-Muslim recording') +
+      '</span></button><div class="grow"><div class="au-lbl">Listen</div><div class="au-s">' +
+      credit +
       ' <span class="au-time" dir="auto" data-au-time></span></div></div>' +
       '<button type="button" class="chip au-rate" data-a="au-rate" aria-label="' +
       A.T('Playback speed') +
       ' ' +
       A.fmtN(P.rate) +
       '×">' +
-      P.rate +
+      A.fmtN(P.rate) +
       '×</button><button type="button" class="chip au-learn' +
       (P.learn ? ' on' : '') +
       '" data-a="au-learn" aria-pressed="' +

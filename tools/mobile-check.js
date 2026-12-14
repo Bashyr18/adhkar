@@ -115,6 +115,38 @@ module.exports = async function (p) {
     }
     console.log('passed', w, routes.length);
   }
+  // The actual translation, recording and references stay below the Arabic.
+  for (const [width, height, lang] of [
+    [320, 640, 'ar'],
+    [360, 740, 'en'],
+    [800, 360, 'en'],
+    [280, 620, 'en']
+  ]) {
+    await resize(width, height);
+    await ev("A.S.prefs.lang='" + lang + "';A.applyLang();A.S.prefs.tr=true;A.S.prefs.en=true;true");
+    await p.go('c/evening', 200);
+    await p.go('r/evening/0', 380);
+    const reader = await ev(`(()=>{
+      const page=document.querySelector('.rd-page');
+      const buttons=[...page.querySelectorAll('.au-rate,.au-learn')];
+      const rate=buttons[0], rect=rate.getBoundingClientRect(), range=document.createRange();
+      range.selectNodeContents(rate);
+      const label=range.getBoundingClientRect();
+      return {jump:!!page.querySelector('.rd-jump'),sections: ['.tx-tr','.tx-en','.rd-src','.au'].every(k=>page.querySelector(k)),
+        centered:Math.abs(rect.left+rect.width/2-label.left-label.width/2)<2,
+        fits:page.scrollWidth<=page.clientWidth+1 && buttons.length===2 && buttons.every(b=>b.offsetWidth>=44 && b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)};
+    })()`);
+    assert.deepEqual(
+      reader,
+      { jump: false, sections: true, centered: true, fits: true },
+      width + ' reader ' + JSON.stringify(reader)
+    );
+    if (width === 360) await p.shot('reader-top');
+    await ev("document.querySelector('.reader .au').scrollIntoView({block:'center'});true");
+    await frame();
+    await p.shot('reader-' + width);
+  }
+  await p.go('c/morning', 300);
   // Exercise the transport with motion enabled, after the reduced-motion layout matrix.
   await ev("A.S.prefs.lang='en';A.applyLang();A.S.prefs.motion=true;A.S.prefs.theme='dark';A.applyTheme();true");
   await resize(320, 640);

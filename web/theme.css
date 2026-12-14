@@ -2504,6 +2504,24 @@ a,
 }
 .au .chip {
   flex: none;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+}
+.au .au-rate {
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.reader .rd-page > .au {
+  margin-block: 2px;
+}
+.reader .au .au-lbl,
+.reader .au .au-s {
+  overflow-wrap: anywhere;
+}
+.au .au-learn .ic {
+  flex: none;
 }
 .au-learn.on {
   background: var(--gold-soft);
@@ -6160,7 +6178,7 @@ button.ob-batt {
 }
 /* the recitation bar's speed and Learn buttons */
 .au .chip {
-  min-height: 40px;
+  min-height: 44px;
 }
 
 /* ---------- Morning / Evening, re-laid: the scene is a band across the top, as tall as the card is wide needs to
@@ -7398,26 +7416,6 @@ html.rest .compass .kb-glow {
   animation-delay: 0.18s;
 }
 
-/* ---------- the reader: what lies below the Arabic, one tap away (web/js/v-adhkar.js) ---------- */
-.rd-jump {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin: 6px 0 14px;
-}
-.rd-jump button {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 8px 13px;
-  border-radius: 99px;
-  font: 700 11.5px/1 var(--f-ui);
-  color: var(--t2);
-  background: var(--s2);
-  box-shadow: inset 0 0 0 1px var(--line2);
-}
 .rm-daily-cta .btn {
   flex: none;
   white-space: nowrap;
@@ -7451,18 +7449,6 @@ html.rest .compass .kb-glow {
     line-height: 1.35;
   }
 }
-.rd-jump .ic {
-  width: 12px;
-  height: 12px;
-  opacity: 0.7;
-}
-
-.tx-b:focus,
-.rd-src:focus,
-.au:focus {
-  outline: none;
-}
-
 /* Today's prayers on the narrowest phones: a smaller ring and tighter dots, so every name fits whole */
 @media (max-width: 370px) {
   .dash {
@@ -9129,16 +9115,17 @@ body:has(.rem-hub) #toast.on {
     gap: 8px;
   }
   .au[data-state] .chip {
-    min-height: 44px;
     padding-inline: 8px;
   }
 
   .au[data-state] .au-rate {
-    min-width: 48px;
-    padding-inline: 4px;
+    width: 48px;
+    min-width: 44px;
+    padding-inline: 2px;
   }
   .au[data-state] .au-learn {
     min-width: 48px;
+    white-space: normal;
     flex-direction: column;
     gap: 2px;
     padding: 4px;
@@ -9163,7 +9150,7 @@ body:has(.rem-hub) #toast.on {
 @media (max-width: 310px) {
   .au[data-state]:not([data-state='dl'], .rd-guided-bar) {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .au[data-state] .grow {
     grid-column: 2 / -1;

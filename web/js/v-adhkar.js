@@ -977,6 +977,10 @@
       document.activeElement && document.activeElement.closest && document.activeElement.closest('a[href],button');
     var openerHref = actEl && actEl.getAttribute ? actEl.getAttribute('href') : null;
     if (R) A.closeReader(true);
+    // A quick reopen can beat the 280ms exit. Retire the old IDs before
+    // painting, so the new text and player cannot land in a closing reader.
+    var leaving = document.querySelector('body > .reader.out');
+    if (leaving) leaving.remove();
     var items = A.items(cid, prayer);
     R = {
       cid: cid,
@@ -1238,27 +1242,6 @@
         'Stop</button><i class="gb-prog" aria-hidden="true" style="--p:' +
         ((R.idx + 1) / R.items.length).toFixed(3) +
         '"></i></div>';
-    /* what this page holds beyond the Arabic, named above it and one tap away: listening, the transliteration, the
-       translation, the sources */
-    var below = [];
-    if (!docked && A.audio && A.audio.ok() && it.kind !== 'flag' && A.audio.files(it).length)
-      below.push(['au', 'Listen']);
-    if (S.prefs.tr && it.tr) below.push(['tx-tr', 'Transliteration']);
-    if (S.prefs.en && it.en) below.push(['tx-en', 'Translation']);
-    if (it.refs && it.refs.length) below.push(['rd-src', 'Sources']);
-    var jump = '';
-    if (below.length && !(R.memo && learnable))
-      jump =
-        '<nav class="rd-jump" aria-label="On this page">' +
-        below
-          .map(function (b) {
-            return (
-              '<button type="button" data-a="rd-jump" data-t="' + b[0] + '">' + b[1] + ic('down', 'xs') + '</button>'
-            );
-          })
-          .join('') +
-        '</nav>';
-    h += jump;
     h +=
       R.memo && learnable
         ? memoText(it, R.memo)
@@ -1347,7 +1330,14 @@
       clearInterval(R.gT);
       if (docked ? listening : A.audio.ready(it)) {
         setTimeout(function () {
-          if (R && R.guided && R.gKey === gk && R.items[R.idx] === it && (!player || player.dataset.state === 'idle'))
+          if (
+            R &&
+            R.el.contains(body) &&
+            R.guided &&
+            R.gKey === gk &&
+            R.items[R.idx] === it &&
+            (!player || player.dataset.state === 'idle')
+          )
             A.audio.playCurrent();
         }, 260);
       } else guidedRead(it);
@@ -1444,17 +1434,6 @@
         : '')
     );
   }
-  A.acts['rd-jump'] = function (el) {
-    var body = $('#rdB'),
-      t = body && body.querySelector('.' + el.dataset.t);
-    if (!t) return;
-    var top = t.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 10,
-      calm = !S.prefs.motion || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    body.scrollTo({ top: top, behavior: calm ? 'auto' : 'smooth' });
-    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
-    t.focus({ preventScroll: true });
-    A.N.haptic('tick');
-  };
   A.acts.memo = function (el) {
     R.memo = +el.dataset.v;
     if (!R.memo) R.memoOpen = false;
