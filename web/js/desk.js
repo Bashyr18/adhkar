@@ -126,7 +126,7 @@
       ['salah', 'learn', 'purity', 'qibla', 'month', 'night', 'duha', 'qada', 'calendar', 'ramadan', 'location']
     ],
     ['journal', 'Duʿāʾ', 'الدعاء', null, '#/journal', ['journal', 'answered', 'deeds', 'modesty']],
-    ['profile', 'You', 'أنت', 'user', '#/profile', ['profile', 'settings']]
+    ['profile', 'You', 'أنت', 'user', '#/profile', ['profile', 'notebook', 'settings']]
   ];
   var rail = document.createElement('aside');
   rail.id = 'rail';
@@ -977,6 +977,7 @@
     [
       ['Morning adhkār', 'أذكار الصباح', '#/c/morning', 'sunrise'],
       ['Evening adhkār', 'أذكار المساء', '#/c/evening', 'moon'],
+      ['Private notebook', 'دفتري الخاص', '#/notebook', 'shield'],
       ['Print and PDF', 'الطباعة وPDF', '#/desk/print', null],
       ['This computer', 'هذا الحاسوب', '#/desk/pc', null]
     ].forEach(function (p) {

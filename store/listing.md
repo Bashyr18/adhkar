@@ -6,11 +6,11 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.9.0 (500 chars max — 483 chars)
+## What's new in v14.9.0 (500 chars max — 494 chars)
 • Slim two-row Now and next widget showing the current prayer (or sunrise and the night midpoint) and the next prayer with a live countdown.
 • Cleaner reader opening directly on the remembrance, with centred recitation controls.
 • Simpler Brother/Sister setup and explicit Travel mode for today with guidance and confirmed pair logging.
-• Encrypted private notebook in You and My duʿāʾs for journal and personal waṣiyyah notes, with its own encrypted backup and single-entry handoff.
+• Encrypted Private notebook in You and My duʿāʾs for reflections, private notes, waṣiyyah and personal habits, with encrypted backup and single-entry handoff.
 
 ## Full description (4000 chars max — 3,324 chars)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -37,8 +37,8 @@ TIMES TO MAKE DUʿĀʾ
 • A private duʿāʾ journal, with an optional reminder as each time begins
 
 PRIVATE NOTEBOOK
-• Daily journal and personal waṣiyyah notes in You and My duʿāʾs, encrypted on this device only
-• Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry encrypted handoff using a different password
+• Reflections (daily thoughts, gratitude and lessons), private notes, personal waṣiyyah notes and quiet personal habits in You and My duʿāʾs, encrypted on this device only
+• Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry encrypted handoff for saved notes using a different password (habits stay private on your device)
 • New passwords use 6–12 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
 PRAYER TIMES AND QIBLA
@@ -78,11 +78,11 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.9.0 (500 chars max — 384 chars)
+### What's new in v14.9.0 (500 chars max — 412 chars)
 • ودجت «الآن والتالية» بصفّين يعرض الصلاة الحالية (أو الشروق ومنتصف الليل) والصلاة التالية مع عدّ تنازلي مباشر.
 • قارئ أهدأ يفتح مباشرةً على الذكر مع أزرار تلاوة متوسّطة.
 • إعداد أبسط (أخ/أخت) ووضع سفر صريح لليوم مع إرشادات القصر والجمع وتسجيل الجمع بعد التأكيد.
-• دفتر خاص مشفّر في «أنت» و«أدعيتي» لليوميات وملاحظات الوصية الشخصية، بنسخة احتياطية مشفّرة ومشاركة مشفّرة لتدوينة واحدة.
+• دفتر خاص مشفّر في «أنت» و«أدعيتي» للتأملات اليومية والملاحظات الخاصة والوصية وعاداتك الخاصة، بنسخة مشفّرة ومشاركة مشفّرة لتدوينة واحدة.
 
 ### Full description (4000 chars max — 2,593 chars)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -109,8 +109,8 @@ Open source (GPL-3.0).
 • دفتر أدعية خاص على جهازك، مع تذكير اختياري عند دخول كل وقت
 
 دفتري الخاص
-• يوميات وملاحظات وصية شخصية في «أنت» و«أدعيتي»، مشفّرة على هذا الجهاز فقط وخارج النسخ العادية والمزامنة
-• نسخة احتياطية مشفّرة مستقلة ومشاركة مشفّرة لتدوينة واحدة بكلمة مرور مختلفة
+• تأملات يومية وملاحظات خاصة وملاحظات وصية شخصية وعادات يومية خاصة في «أنت» و«أدعيتي»، مشفّرة على هذا الجهاز فقط وخارج النسخ العادية والمزامنة
+• نسخة احتياطية مشفّرة مستقلة ومشاركة مشفّرة لتدوينة واحدة بكلمة مرور مختلفة (وتبقى العادات خاصة على جهازك)
 • كلمات المرور الجديدة من ٦ إلى ١٢ حرفًا ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
 
 مواقيت الصلاة والقبلة
@@ -152,7 +152,7 @@ Open source (GPL-3.0).
 - **Does the app collect or share user data?** No.
   - Location is used strictly on-device to calculate prayer times and Qibla direction. It is never sent to our servers.
   - Counts, prayer logs, duʿāʾ journal entries, break history, and preferences remain on the device.
-  - The private notebook (daily journal and personal waṣiyyah notes) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff using a separate password (6–12 characters for new passwords; passwords cannot be recovered).
+  - The private notebook (daily journal, personal waṣiyyah notes and personal habits) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a separate password (6–12 characters for new passwords; passwords cannot be recovered).
 - **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted regular backup (excluding the private notebook) directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral pairing code (authenticated ECDH + AES-GCM). No internet server or cloud relay is involved.
 - **Network use:** Only when requested by the user:
   - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.

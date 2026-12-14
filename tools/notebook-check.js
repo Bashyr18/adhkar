@@ -75,8 +75,9 @@ module.exports = async (p) => {
   const actHeights = await ev(
     "Array.from(document.querySelectorAll('.nb-actions .btn')).map(b=>Math.round(b.getBoundingClientRect().height))"
   );
-  assert.equal(actHeights.length, 2);
+  assert.equal(actHeights.length, 3);
   assert.ok(Math.abs(actHeights[0] - actHeights[1]) <= 2, `Action heights mismatch: ${actHeights.join(' vs ')}`);
+  for (const h of actHeights) assert.ok(h >= 44, `Action height too small: ${h}`);
   await p.shot('habits-undo-en');
 
   // No streak pressure wording.
@@ -128,12 +129,23 @@ module.exports = async (p) => {
   await click('habit-undo-dismiss');
   assert.equal(await ev("document.querySelectorAll('[data-habit]').length"), 2);
 
-  // Journal and wasiyyah entries.
+  // Journal sections: Reflections (day), Private notes (note), and Waṣiyyah (will) + section filter tabs.
   await click('day');
   await p.shot('daily');
   await click('save', { note });
+  await click('note');
+  await click('save', { note: 'Private personal matter note' });
   await click('will');
   await click('save', { note: 'separate private item' });
+  await click('filter', {}, '[data-nb="filter"][data-kind="note"]');
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
+  assert.ok(await ev("document.querySelector('.nb-entry-title').textContent.includes('Private personal matter note')"));
+  await click('filter', {}, '[data-nb="filter"][data-kind="day"]');
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
+  await click('filter', {}, '[data-nb="filter"][data-kind="will"]');
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
+  await click('filter', {}, '[data-nb="filter"][data-kind="all"]');
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 3);
 
   // Privacy: neither entries nor habits appear in plaintext storage or A.S / A.S.deeds.
   assert.ok(
@@ -202,14 +214,17 @@ module.exports = async (p) => {
   await click('restore');
   assert.ok(await click('import', { packet: one, pass: other }));
   assert.equal(await click('import', { packet: backup, pass }), '');
-  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 2);
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 3);
   assert.equal(await ev("document.querySelectorAll('[data-habit]').length"), 2);
   assert.equal(
     await ev(`document.querySelector('[data-nb="habit-toggle"][data-id="${firstId}"]').getAttribute('aria-pressed')`),
     'true'
   );
 
-  // Delete entry, keep draft across lock, lock on pagehide.
+  // Delete entries (will + note), keep draft across lock, lock on pagehide.
+  await click('edit');
+  await click('delete');
+  await click('remove');
   await click('edit');
   await click('delete');
   await click('remove');
@@ -228,6 +243,7 @@ module.exports = async (p) => {
         v:2,
         entries:[
           {kind:'day',day:t,text:'Quiet gratitude after Fajr and a calm morning.'},
+          {kind:'note',day:s(-1),text:'Personal matters and quiet notes for the week.'},
           {kind:'will',day:s(-2),text:'Personal note on family trusts and records.'}
         ],
         habits:[
@@ -246,8 +262,8 @@ module.exports = async (p) => {
     return true;
   })()`);
   assert.equal(await click('unlock', { pass }), '');
-  assert.equal(await ev("document.querySelectorAll('[data-habit=\"h1\"] .nb-day.is-done').length"), 5);
-  assert.equal(await ev("document.querySelectorAll('[data-habit=\"h2\"] .nb-day.is-done').length"), 2);
+  assert.equal(await ev('document.querySelectorAll(\'[data-habit="h1"] .nb-day.is-done\').length'), 5);
+  assert.equal(await ev('document.querySelectorAll(\'[data-habit="h2"] .nb-day.is-done\').length'), 2);
   await p.wait(300);
   await p.shot('habits-en', true);
 

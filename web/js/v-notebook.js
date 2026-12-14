@@ -11,13 +11,6 @@
     DOW_AR = ['أح', 'اث', 'ثل', 'أر', 'خم', 'جم', 'سب'];
   // Keep unfinished writing across a screen lock, encrypted in memory only.
   var draft;
-  function ensureCss() {
-    if (document.querySelector('link[href$="notebook.css"]')) return;
-    var link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'notebook.css';
-    document.head.appendChild(link);
-  }
   function txt(en, ar) {
     return A.ar() ? ar : en;
   }
@@ -25,7 +18,11 @@
     return txt('Private notebook', 'دفتري الخاص');
   }
   function label(kind) {
-    return kind === 'will' ? txt('Waṣiyyah', 'الوصية') : txt('Daily journal', 'يومياتي');
+    return kind === 'will'
+      ? txt('Waṣiyyah', 'الوصية')
+      : kind === 'note'
+        ? txt('Private notes', 'ملاحظات خاصة')
+        : txt('Reflections', 'تأملات يومية');
   }
   function bytes(str) {
     return new TextEncoder().encode(str);
@@ -90,7 +87,7 @@
       x &&
       typeof x === 'object' &&
       !Array.isArray(x) &&
-      (x.kind === 'day' || x.kind === 'will') &&
+      (x.kind === 'day' || x.kind === 'note' || x.kind === 'will') &&
       typeof x.text === 'string' &&
       x.text.length <= 12000 &&
       validDay(x.day)
@@ -221,6 +218,8 @@
       '</b><span class="muted small" style="display:block">' +
       label('day') +
       ' · ' +
+      label('note') +
+      ' · ' +
       label('will') +
       ' · ' +
       txt('Habits', 'عاداتي') +
@@ -242,6 +241,7 @@
       busy = false,
       current = -1,
       kind,
+      filter = 'all',
       addingHabit = false,
       editingHabit = null,
       undo = null,
@@ -296,6 +296,7 @@
       clearTimeout(timer);
       session = snapshot = undo = null;
       current = -1;
+      filter = 'all';
       addingHabit = false;
       editingHabit = null;
       busy = false;
@@ -455,30 +456,67 @@
     function home(opts) {
       editingHabit = null;
       var items = session.value.entries,
-        a = items
+        all = items
           .map(function (x, i) {
             return { entry: x, index: i };
           })
           .reverse()
           .sort(function (x, y) {
             return y.entry.day.localeCompare(x.entry.day);
-          });
+          }),
+        a =
+          filter === 'all'
+            ? all
+            : all.filter(function (row) {
+                return row.entry.kind === filter;
+              }),
+        tabsHtml = all.length
+          ? '<div class="nb-tabs" role="tablist" aria-label="' +
+            A.esc(txt('Filter entries', 'تصفية التدوينات')) +
+            '">' +
+            [
+              ['all', txt('All', 'الكل')],
+              ['day', label('day')],
+              ['note', label('note')],
+              ['will', label('will')]
+            ]
+              .map(function (t) {
+                var active = filter === t[0];
+                return (
+                  '<button type="button" class="chip nb-tab' +
+                  (active ? ' on' : '') +
+                  '" role="tab" aria-selected="' +
+                  active +
+                  '" data-nb="filter" data-kind="' +
+                  t[0] +
+                  '">' +
+                  t[1] +
+                  '</button>'
+                );
+              })
+              .join('') +
+            '</div>'
+          : '';
       render(
         '<div class="spread nb-bar"><span class="eyebrow">' +
           A.esc(A.fmtDate(A.today(), 'short')) +
           '</span>' +
           lock +
-          '</div>' +
+          '</div><div class="nb-cols">' +
           habitsSection() +
           '<section class="nb-sec" aria-label="' +
-          A.esc(txt('Journal and waṣiyyah', 'اليوميات والوصية')) +
+          A.esc(txt('Reflections, private notes and waṣiyyah', 'التأملات والملاحظات الخاصة والوصية')) +
           '"><div class="nb-head"><div class="nb-head-t"><h2>' +
-          txt('Journal & waṣiyyah', 'اليوميات والوصية') +
-          '</h2></div></div>' +
-          '<div class="grid2 nb-actions">' +
+          txt('Journal & private notes', 'اليوميات والملاحظات الخاصة') +
+          '</h2><span class="muted small">' +
+          txt('Daily thoughts, gratitude, personal matters & waṣiyyah', 'تأملات وامتنان وشؤون خاصة ووصية') +
+          '</span></div></div>' +
+          '<div class="nb-actions">' +
           btn('day', label('day'), 'pri') +
-          btn('will', label('will')) +
+          btn('note', label('note')) +
+          btn('will', label('will'), 'sec nb-act-wide') +
           '</div>' +
+          tabsHtml +
           (a.length
             ? a
                 .map(function (row) {
@@ -496,9 +534,19 @@
                   );
                 })
                 .join('')
-            : small(txt('Choose a journal entry or a waṣiyyah note to begin.', 'ابدأ بتدوين يومياتك أو وصيتك.'))) +
-          '</section>' +
+            : all.length
+              ? small(txt('No entries in this section yet.', 'لا توجد تدوينات في هذا القسم بعد.'))
+              : small(
+                  txt(
+                    'Start a daily reflection, a private note or a waṣiyyah note.',
+                    'ابدأ بتأمل يومي أو ملاحظة خاصة أو وصية.'
+                  )
+                )) +
+          '</section></div>' +
           '<div class="nb-foot">' +
+          '<a class="btn ghost" href="#/journal">' +
+          txt('My duʿāʾs · supplications & answered requests', 'أدعيتي · الدعاء والاستجابة') +
+          '</a>' +
           btn('backup', txt('Back up my notebook', 'نسخ الدفتر احتياطيًا'), 'ghost') +
           '</div>',
         opts
@@ -552,10 +600,15 @@
                 ) +
                   ' · ' +
                   txt('Bukhārī 2738', 'البخاري ٢٧٣٨')
-              : txt(
-                  'What did I send ahead today? What could I do better tomorrow?',
-                  'ماذا قدّمت اليوم؟ وما الذي يمكن أن أحسّنه غدًا؟'
-                ) +
+              : kind === 'note'
+                ? txt(
+                    'Personal matters and private reflections kept encrypted on this device only.',
+                    'شؤون شخصية وتأملات خاصة محفوظة ومشفّرة على هذا الجهاز فقط.'
+                  )
+                : txt(
+                    'Daily thoughts, gratitude and lessons. What did I send ahead today, and what can I do better tomorrow?',
+                    'أفكار يومية وامتنان ودروس. ماذا قدّمت اليوم، وما الذي يمكن أن أحسّنه غدًا؟'
+                  ) +
                   ' · ' +
                   txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨')
           ) +
@@ -684,13 +737,11 @@
             { id: newId, name: nextName, created: A.today(), days: [] }
           ]);
         addingHabit = false;
-        return save(
-          { entries: session.value.entries, habits: added },
-          session.key,
-          session.salt,
-          id,
-          { keepScroll: true, undo: null, focus: '[data-nb="habit-toggle"][data-id="' + newId + '"]' }
-        );
+        return save({ entries: session.value.entries, habits: added }, session.key, session.salt, id, {
+          keepScroll: true,
+          undo: null,
+          focus: '[data-nb="habit-toggle"][data-id="' + newId + '"]'
+        });
       }
       if (a === 'habit-toggle') {
         var hid = b.dataset.id,
@@ -706,22 +757,16 @@
         if (wasDone) delete seen[today];
         else seen[today] = true;
         target.days = Object.keys(seen).sort().slice(-2000);
-        return save(
-          { entries: session.value.entries, habits: nextHabits },
-          session.key,
-          session.salt,
-          id,
-          {
-            keepScroll: true,
-            undo: {
-              habits: prev,
-              msg: wasDone
-                ? txt('Unmarked “' + target.name + '” for today.', 'أُلغي تحديد «' + target.name + '» لليوم.')
-                : txt('Marked “' + target.name + '” for today.', 'تم تحديد «' + target.name + '» لليوم.')
-            },
-            focus: '[data-nb="habit-toggle"][data-id="' + hid + '"]'
-          }
-        );
+        return save({ entries: session.value.entries, habits: nextHabits }, session.key, session.salt, id, {
+          keepScroll: true,
+          undo: {
+            habits: prev,
+            msg: wasDone
+              ? txt('Unmarked “' + target.name + '” for today.', 'أُلغي تحديد «' + target.name + '» لليوم.')
+              : txt('Marked “' + target.name + '” for today.', 'تم تحديد «' + target.name + '» لليوم.')
+          },
+          focus: '[data-nb="habit-toggle"][data-id="' + hid + '"]'
+        });
       }
       if (a === 'habit-edit') return editHabit(b.dataset.id);
       if (a === 'habit-save') {
@@ -738,13 +783,9 @@
         if (!found) return home();
         found.name = renamed.slice(0, 80);
         editingHabit = null;
-        return save(
-          { entries: session.value.entries, habits: editedList },
-          session.key,
-          session.salt,
-          id,
-          { undo: null }
-        );
+        return save({ entries: session.value.entries, habits: editedList }, session.key, session.salt, id, {
+          undo: null
+        });
       }
       if (a === 'habit-remove') {
         var beforeRemove = cloneHabits(session.value.habits),
@@ -756,30 +797,21 @@
           return x.id !== editingHabit;
         });
         editingHabit = null;
-        return save(
-          { entries: session.value.entries, habits: kept },
-          session.key,
-          session.salt,
-          id,
-          {
-            undo: {
-              habits: beforeRemove,
-              msg: txt('Removed “' + removing.name + '”.', 'حُذفت «' + removing.name + '».')
-            },
-            focus: '[data-nb="habit-undo"]'
-          }
-        );
+        return save({ entries: session.value.entries, habits: kept }, session.key, session.salt, id, {
+          undo: {
+            habits: beforeRemove,
+            msg: txt('Removed “' + removing.name + '”.', 'حُذفت «' + removing.name + '».')
+          },
+          focus: '[data-nb="habit-undo"]'
+        });
       }
       if (a === 'habit-undo') {
         if (!undo) return;
         var restored = cloneHabits(undo.habits);
-        return save(
-          { entries: session.value.entries, habits: restored },
-          session.key,
-          session.salt,
-          id,
-          { keepScroll: true, undo: null }
-        );
+        return save({ entries: session.value.entries, habits: restored }, session.key, session.salt, id, {
+          keepScroll: true,
+          undo: null
+        });
       }
       if (a === 'habit-undo-dismiss') {
         undo = null;
@@ -798,8 +830,12 @@
         editingHabit = null;
         return home();
       }
+      if (a === 'filter') {
+        filter = b.dataset.kind || 'all';
+        return home({ keepScroll: true });
+      }
       if (a === 'edit') return edit(+b.dataset.index, list[+b.dataset.index].kind);
-      if (a === 'day' || a === 'will') return edit(-1, a);
+      if (a === 'day' || a === 'note' || a === 'will') return edit(-1, a);
       if (a === 'backup') return output(snapshot, true);
       if (a === 'copy') {
         get('out').select();
@@ -872,7 +908,6 @@
         title() +
         '</h1></div></header><div id="notebook" class="col no-tr"></div>',
       mount: function (el) {
-        ensureCss();
         root = el.querySelector('#notebook');
         live = true;
         close();
@@ -887,7 +922,9 @@
                 ag.focus();
                 return;
               }
-              var submit = root.querySelector('[data-nb="unlock"],[data-nb="import"],[data-nb="read"],[data-nb="seal"]');
+              var submit = root.querySelector(
+                '[data-nb="unlock"],[data-nb="import"],[data-nb="read"],[data-nb="seal"]'
+              );
               if (submit) {
                 e.preventDefault();
                 submit.click();

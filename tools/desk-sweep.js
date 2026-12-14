@@ -28,6 +28,7 @@ const ROUTES = [
   '#/deeds',
   '#/modesty',
   '#/profile',
+  '#/notebook',
   '#/calendar',
   '#/ramadan',
   '#/jumuah',

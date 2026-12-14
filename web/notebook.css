@@ -85,7 +85,9 @@
   color: var(--gold2);
   font: 700 13px/1 var(--f-ui);
   flex: none;
-  transition: transform 0.16s var(--ease), background 0.2s;
+  transition:
+    transform 0.16s var(--ease),
+    background 0.2s;
 }
 #notebook .nb-undo-act:active {
   transform: scale(0.95);
@@ -155,7 +157,9 @@
 }
 #notebook .nb-check .ic {
   opacity: 0.32;
-  transition: opacity 0.18s, transform 0.2s var(--spring);
+  transition:
+    opacity 0.18s,
+    transform 0.2s var(--spring);
 }
 #notebook .nb-check.is-done {
   background: var(--gold-soft);
@@ -202,7 +206,11 @@
   color: var(--t2);
   background: transparent;
   border: 1px solid transparent;
-  transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.16s var(--ease);
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.16s var(--ease);
 }
 #notebook .nb-icon-btn:hover,
 #notebook .nb-icon-btn:focus-visible {
@@ -247,7 +255,10 @@
   background: var(--s2);
   border: 1.5px solid var(--line2);
   color: transparent;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
 }
 #notebook .nb-day.is-today .nb-day-dot {
   border-color: var(--gold-line);
@@ -276,17 +287,65 @@
   max-width: 100%;
 }
 #notebook .nb-actions {
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
   align-items: stretch;
 }
 #notebook .nb-actions .btn {
   min-height: 48px;
-  padding: 8px 14px;
+  padding: 8px 12px;
   margin: 0;
+  font-size: 14px;
+  line-height: 1.25;
+}
+#notebook .nb-actions .nb-act-wide {
+  grid-column: 1 / -1;
+}
+@media (min-width: 440px) {
+  #notebook .nb-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #notebook .nb-actions .nb-act-wide {
+    grid-column: auto;
+  }
+}
+#notebook .nb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#notebook .nb-tab {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
 }
 #notebook .nb-foot {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding-top: 2px;
+}
+#notebook .nb-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+@media (min-width: 860px) {
+  body.is-desk .view:has(#notebook .nb-cols),
+  body.is-tab .view:has(#notebook .nb-cols) {
+    max-width: 1060px;
+  }
+  body.is-desk #notebook .nb-cols,
+  body.is-tab #notebook .nb-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  body.is-desk #notebook .nb-foot,
+  body.is-tab #notebook .nb-foot {
+    align-items: flex-start;
+  }
 }
