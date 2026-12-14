@@ -113,7 +113,7 @@
       input('pass', txt('Password', 'كلمة المرور'), creating) +
       (creating
         ? input('again', txt('Repeat password', 'أعد كلمة المرور'), true) +
-          small(txt('Use at least 12 characters.', 'استخدم ١٢ حرفًا على الأقل.'))
+          small(txt('Use 6–12 characters.', 'استخدم من ٦ إلى ١٢ حرفًا.'))
         : '')
     );
   }
@@ -334,10 +334,11 @@
             btn(a === 'restore' ? 'import' : 'read', txt('Open', 'فتح'), 'pri') +
             btn('lock', txt('Back', 'رجوع'), 'ghost')
         );
-      if (get('again') && (pass.trim().length < 12 || pass !== get('again').value))
-        return error(
-          txt('Match both passwords using at least 12 characters.', 'أدخل كلمتَي مرور متطابقتين من ١٢ حرفًا على الأقل.')
-        );
+      if (
+        get('again') &&
+        (Array.from(pass.trim()).length < 6 || Array.from(pass).length > 12 || pass !== get('again').value)
+      )
+        return error(txt('Enter the same 6–12 characters twice.', 'أدخل كلمة مرور متطابقة من ٦ إلى ١٢ حرفًا.'));
       if (a === 'read' || a === 'import' || a === 'unlock') {
         if (a === 'unlock' && snapshot === null) {
           var salt = random(16),
