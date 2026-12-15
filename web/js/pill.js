@@ -183,9 +183,26 @@
       base = compact ? cy + 6 : cy + 13,
       nf = compact ? '700 15.5px Quicksand' : '700 18px Quicksand';
     if (!compact) {
-      c.letterSpacing = '1.4px';
-      txt(c, live ? fr.kicker : info.kicker, x0, cy - 9, '700 9.5px Quicksand', live ? T.gold2 : T.gold, false, ar);
-      c.letterSpacing = '0px';
+      if (live) {
+        c.letterSpacing = '1.4px';
+        txt(c, fr.kicker, x0, cy - 9, '700 9.5px Quicksand', T.gold2, false, ar);
+        c.letterSpacing = '0px';
+      } else if (info.nowLine) {
+        txt(
+          c,
+          fit(c, info.nowLine, '600 11px Quicksand', right - x0 - 78),
+          x0,
+          cy - 9,
+          '600 11px Quicksand',
+          T.t2,
+          false,
+          ar
+        );
+      } else {
+        c.letterSpacing = '1.4px';
+        txt(c, info.kicker, x0, cy - 9, '700 9.5px Quicksand', T.gold, false, ar);
+        c.letterSpacing = '0px';
+      }
       /* under the kicker's line, at the end, the time */
       txt(c, live ? info.untilLabel : info.time, right, cy - 9, '600 11px Quicksand', T.t3, true, ar);
     }

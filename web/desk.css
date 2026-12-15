@@ -232,11 +232,15 @@ html.rail-mini .rl-fold {
 .rl-nx .grow {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1.2;
 }
 .rl-nx small {
   font-size: 11px;
   color: var(--t3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .rl-nx b {
   font-size: 15px;

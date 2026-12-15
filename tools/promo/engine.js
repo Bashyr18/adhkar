@@ -39,10 +39,11 @@
     var FITS = {};
     BEATS.forEach(function (b) { FITS[b[0]] = fit(b[0]); });
 
-    /* a star texture, drawn once */
+    /* a star texture, drawn once at 2x so 4K frames stay pin-sharp */
     (function () {
-      var c = document.createElement('canvas'); c.width = 640; c.height = 1060;
+      var c = document.createElement('canvas'); c.width = 1280; c.height = 2120;
       var x = c.getContext('2d');
+      x.scale(2, 2);
       for (var i = 0; i < 240; i++) {
         var r = rnd() < .9 ? .5 + rnd() * .9 : 1.4 + rnd() * 1.2, a = .25 + rnd() * .75;
         x.fillStyle = 'rgba(255,' + (230 + rnd() * 25 | 0) + ',' + (190 + rnd() * 60 | 0) + ',' + a + ')';
@@ -52,9 +53,10 @@
       $$('.stars').forEach(function (s) { s.style.backgroundImage = 'url(' + u + ')'; });
     })();
 
-    /* grain and motes, at half the frame's resolution */
+    /* grain at half res for organic texture; motes at full logical res so bokeh stays smooth at 4K */
     var MW = SW / 2, MH = SH / 2;
-    ['motes', 'grain'].forEach(function (id) { $(id).width = MW; $(id).height = MH; });
+    $('grain').width = MW; $('grain').height = MH;
+    $('motes').width = SW; $('motes').height = SH;
     var gc = $('grain').getContext('2d'), gimg = gc.createImageData(MW, MH);
     function grain(t) {
       var s = (Math.floor(t * 24) * 9301 + 49297) % 233280;
@@ -62,6 +64,7 @@
       gc.putImageData(gimg, 0, 0);
     }
     var mc = $('motes').getContext('2d'), MOTES = [];
+    mc.scale(2, 2);
     for (var i = 0; i < 50; i++) MOTES.push({ x: rnd() * MW, y: rnd() * MH, r: 1 + rnd() * 3.5, v: 6 + rnd() * 16, p: rnd() * 6.28, a: .15 + rnd() * .45 });
     function motes(t, tint) {
       mc.clearRect(0, 0, MW, MH);

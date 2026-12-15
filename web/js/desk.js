@@ -1188,38 +1188,98 @@
     var n = PN[k] || [k, k];
     return L(n[0], n[1]);
   }
+  function prayerPair(now) {
+    var k = A.today(),
+      days = [A.pday(A.shift(k, -1)), A.pday(k), A.pday(A.shift(k, 1))].filter(Boolean),
+      cur = null,
+      start = 0,
+      active = null,
+      next = null,
+      nextAt = Infinity;
+    days.forEach(function (d) {
+      A.PRAYERS.forEach(function (p) {
+        var t = d[p];
+        if (!isFinite(t)) return;
+        if (t <= now && t >= start) {
+          cur = p;
+          start = t;
+          active = d;
+        } else if (t > now && t < nextAt) {
+          next = p;
+          nextAt = t;
+        }
+      });
+    });
+    if (!next || !isFinite(nextAt)) return null;
+    var at = start;
+    if (cur === 'fajr' && active && isFinite(active.sunrise) && active.sunrise > start && active.sunrise < nextAt) {
+      at = active.sunrise;
+      cur = now < at ? 'fajrEnd' : 'sunrise';
+    } else if (
+      cur === 'isha' &&
+      active &&
+      isFinite(active.midnight) &&
+      active.midnight > start &&
+      active.midnight < (active.nextFajr || nextAt) &&
+      now >= active.midnight
+    ) {
+      cur = 'midnight';
+      at = active.midnight;
+    }
+    return { cur: cur, at: at, next: next, nextAt: nextAt };
+  }
+  function pairNowLabel(pair) {
+    if (!pair || !pair.cur || !pair.at) return '';
+    var lbl =
+      pair.cur === 'fajrEnd'
+        ? L('Fajr ends', 'ينتهي الفجر')
+        : pair.cur === 'sunrise'
+          ? L('Sunrise', 'الشروق')
+          : pair.cur === 'midnight'
+            ? L('Midnight', 'منتصف الليل')
+            : pname(pair.cur, pair.at);
+    return lbl + ' · ' + A.fmtTxt(pair.at);
+  }
   function paintNext() {
     var box = $('#rl-next');
     if (!box) return;
-    var n = A.now();
-    if (!n.next || !n.next.at) {
+    var pair = prayerPair(Date.now()),
+      n = A.now(),
+      nk = pair ? pair.next : n.next && n.next.k,
+      nat = pair ? pair.nextAt : n.next && n.next.at;
+    if (!nk || !nat) {
       box.innerHTML = '';
       return;
     }
+    var top = pairNowLabel(pair) || L('Next', 'القادمة');
     box.innerHTML =
       '<a href="#/salah" class="rl-nx">' +
       ic('clock', 18) +
       '<span class="grow"><small>' +
-      esc(L('Next', 'القادمة')) +
+      esc(top) +
       '</small><b>' +
-      esc(pname(n.next.k, n.next.at)) +
+      esc(pname(nk, nat)) +
       '</b></span><span class="rl-nx-t">' +
-      A.fmtT(n.next.at) +
+      A.fmtT(nat) +
       '</span></a>';
   }
   function nextToHost() {
     if (tab) return; /* the tray, the pill and the reminders are the Windows app's */
-    var n = A.now();
-    if (!S.profile.onboarded || !n.next || !n.next.at) {
+    var now = Date.now(),
+      pair = prayerPair(now),
+      n = A.now(),
+      nk = pair ? pair.next : n.next && n.next.k,
+      nat = pair ? pair.nextAt : n.next && n.next.at;
+    if (!S.profile.onboarded || !nk || !nat) {
       if (B.deskNext) B.deskNext('', 0, '');
       Desk._pillSig = '';
       return;
     }
     try {
-      B.deskNext(pname(n.next.k, n.next.at), n.next.at, A.fmtTxt(n.next.at));
+      B.deskNext(pname(nk, nat), nat, A.fmtTxt(nat));
     } catch (e) {}
     if (B.deskPill && A.paintPill) {
-      var info = pillInfo(n),
+      var info = pillInfo(n, pair),
         sig = JSON.stringify(info) + document.documentElement.dataset.theme + '|' + (S.prefs.accent || '');
       /* repaint only when something on it changes (the countdown ticks in the Windows app) */
       if (sig === Desk._pillSig) return;
@@ -1234,17 +1294,21 @@
   }
   /* the pill's lines, in the app's language: the next prayer, the Friday hour, the adhkār of the day, a planned fast */
   var PAR = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
-  function pillInfo(n) {
+  function pillInfo(n, pair) {
+    pair = pair || prayerPair(Date.now());
     var k = A.today(),
-      nk = n.next.k,
+      nk = pair ? pair.next : n.next.k,
+      nat = pair ? pair.nextAt : n.next.at,
+      nowLine = pairNowLabel(pair),
       sess = A.sessionNow && A.sessionNow(),
       o = {
         lang: A.ar() ? 'ar' : 'en',
         kicker: nk === 'sunrise' ? L('FAJR ENDS', 'ينتهي الفجر') : L('NEXT PRAYER', 'الصلاة القادمة'),
-        name: pname(nk, n.next.at),
-        nameAr: nk === 'dhuhr' && A.dow(A.keyAt(n.next.at)) === 5 ? 'الجمعة' : PAR[nk] || '',
-        time: L('at ', '') + A.fmtTxt(n.next.at),
-        at: n.next.at,
+        nowLine: nowLine,
+        name: pname(nk, nat),
+        nameAr: nk === 'dhuhr' && A.dow(A.keyAt(nat)) === 5 ? 'الجمعة' : PAR[nk] || '',
+        time: L('at ', '') + A.fmtTxt(nat),
+        at: nat,
         icon: nk === 'sunrise' ? 'sunrise' : 'mosque',
         motion:
           !!S.prefs.motion &&

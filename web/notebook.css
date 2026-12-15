@@ -333,19 +333,19 @@
   min-width: 0;
 }
 @media (min-width: 860px) {
-  body.is-desk .view:has(#notebook .nb-cols),
-  body.is-tab .view:has(#notebook .nb-cols) {
+  html.is-desk .view:has(#notebook .nb-cols),
+  html.is-tab .view:has(#notebook .nb-cols) {
     max-width: 1060px;
   }
-  body.is-desk #notebook .nb-cols,
-  body.is-tab #notebook .nb-cols {
+  html.is-desk #notebook .nb-cols,
+  html.is-tab #notebook .nb-cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
     align-items: start;
   }
-  body.is-desk #notebook .nb-foot,
-  body.is-tab #notebook .nb-foot {
+  html.is-desk #notebook .nb-foot,
+  html.is-tab #notebook .nb-foot {
     align-items: flex-start;
   }
 }

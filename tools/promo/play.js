@@ -1,13 +1,14 @@
-/* Adhkār Google Play Store Flagship 16:9 Demo Film (48s, 1920x1080)
+/* Adhkar Official 4K UHD Launch Film (52s, 3840x2160 at DPR=2)
    Runs on tools/promo/engine.js & tools/promo/render.js.
-   100% Android / Wear OS / Windows pure — showcases v14.6.2 Interactive Particle Dhikr Island,
-   Next-Gen Android Home-Screen Widgets, 24-Hour Celestial Dial, Muṣḥaf Reader + Hands-Free Audio,
-   Haptic Qibla Lock, Learn Prayer + Sisters' Mode, Jumuʿah + Ramaḍān, Wear OS + Encrypted LAN Sync. */
+   Showcases all v14.9.0 upgrades: Floating Particle Dhikr Island, Two-Row "Now & Next" Home-Screen Widgets,
+   24-Hour Celestial Dial, Redesigned Reader + Centred Audio, Explicit Travel Mode + Haptic Qibla Lock,
+   Encrypted Private Notebook (Reflections, Private notes, Wasiyyah & Personal habits), Learn Prayer & Sisters' Mode,
+   Jumuah + Day Mode Surat al-Kahf + Ramadan Companion, Windows Desktop 2-column layouts + Wear OS + Local Wi-Fi Sync. */
 (function () {
   'use strict';
-  var $ = F.$, $$ = F.$$, seg = F.seg, o3 = F.o3, o5 = F.o5, io = F.io, back = F.back, L = F.L, clamp = F.clamp;
+  var $ = F.$, $$ = F.$$, seg = F.seg, o3 = F.o3, o5 = F.o5, io = F.io, back = F.back, L = F.L;
 
-  /* C · Interactive Particle Dhikr Island (240 deterministic gold & turquoise starlight particles) */
+  /* C · Interactive Particle Dhikr Island (240 deterministic gold & jade starlight particles, HiDPI 2x) */
   var PARTS = [];
   (function () {
     var s = 4602;
@@ -27,12 +28,6 @@
   })();
 
   function drawIsland(lt) {
-    /* Timeline inside Beat C (4.8s total):
-       0.0 - 1.5s: Auto-counting 1 -> 14, gentle golden starlight drift
-       1.5 - 2.2s: Touch ripple at (680,112) -> PAUSED at 14 (particles scatter from touch!)
-       2.2 - 3.1s: Resumed -> counting 14 -> 24
-       3.1 - 3.9s: PHONE SHAKE burst! All 240 particles scatter wildly & island tilts subtly, count keeps going 24 -> 32
-       3.9 - 4.8s: Hits 33! Luminous wave fills 100%, golden ring bursts */
     var paused = lt >= 1.5 && lt < 2.2;
     var countProgress;
     if (lt < 1.5) countProgress = seg(lt, .2, 1.5) * (13 / 32);
@@ -49,7 +44,6 @@
       ? 'linear-gradient(160deg,#7fe0bb,#3ba882)'
       : 'linear-gradient(160deg,#f6dfaa,#c99a4a)';
 
-    /* Status pill narrative */
     var stat = $('Cstat');
     if (lt < 1.5) {
       stat.textContent = 'Auto-counting 33 at natural pace';
@@ -68,7 +62,6 @@
       stat.style.color = '#f6dfaa'; stat.style.borderColor = 'rgba(246,223,170,.42)';
     }
 
-    /* Smooth weighted cinema-dolly entrance + gentle shake impulse */
     var ent = o5(seg(lt, .04, .95));
     var shakeU = seg(lt, 3.05, 3.75);
     var shakeRot = shakeU > 0 && shakeU < 1 ? Math.sin(shakeU * Math.PI * 5) * (1 - shakeU) * 3.0 : 0;
@@ -82,15 +75,14 @@
     $('Cph').style.transform = 'translateX(' + L(-22, 22, dolly).toFixed(1) + 'px) translateY(' + L(160, 0, phIn).toFixed(1) + 'px) rotateX(' + L(14, 5, phIn).toFixed(2) + 'deg) rotateY(' + L(-7, 5, dolly).toFixed(2) + 'deg) scale(' + L(.84, .88, dolly).toFixed(3) + ')';
     $('Cgl').style.backgroundPosition = (100 - seg(lt, .3, 3.6) * 100) + '% 0';
 
-    /* Draw 240 live particles on #Ccanvas */
+    /* HiDPI 4K canvas rendering (2000x448 backing store, 1000x224 logical space) */
     var ctx = $('Ccanvas').getContext('2d');
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 1000, 224);
 
-    /* Touch scatter impulse at 1.5s & shake impulse at 3.08s */
     var tImp = lt >= 1.5 ? Math.exp(-(lt - 1.5) * 3.4) * Math.sin(Math.min(1, (lt - 1.5) * 6) * Math.PI * .5) : 0;
     var sImp = lt >= 3.08 ? Math.exp(-(lt - 3.08) * 2.4) * Math.sin(Math.min(1, (lt - 3.08) * 7) * Math.PI * .5) : 0;
 
-    /* Touch ring ripple */
     if (lt >= 1.5 && lt < 2.2) {
       var ru = seg(lt, 1.5, 2.15);
       ctx.strokeStyle = 'rgba(127,224,187,' + ((1 - ru) * .75).toFixed(3) + ')';
@@ -102,19 +94,15 @@
       var p = PARTS[i];
       var x = p.bx + Math.sin(lt * 1.4 + p.phase) * p.drift;
       var y = p.by + Math.cos(lt * 1.1 + p.phase * 1.3) * (p.drift * .45);
-
-      /* Radial push away from touch point (872, 112) */
       if (tImp > .01) {
         var dx = x - 872, dy = y - 112, dist = Math.max(40, Math.sqrt(dx * dx + dy * dy));
         var push = (220 / dist) * 65 * tImp;
         x += (dx / dist) * push; y += (dy / dist) * push;
       }
-      /* Omnidirectional shake burst */
       if (sImp > .01) {
         x += p.vx * .58 * sImp;
         y += p.vy * .42 * sImp;
       }
-      /* Brighten inside illuminated fill zone */
       var filled = x <= frac * 1000;
       var alpha = (filled ? .75 : .28) + .22 * Math.sin(lt * 3.5 + p.phase);
       if (sImp > .05) alpha = Math.min(1, alpha + sImp * .45);
@@ -156,7 +144,7 @@
 
   /* G · Haptic Qibla Compass */
   var QB = 63;
-  function heading(lt) { var u = Math.max(0, lt - .22); return QB - 120 * Math.exp(-2.25 * u) * Math.cos(3.4 * u); }
+  function heading(lt) { var u = Math.max(0, lt - .22); return QB - 120 * Math.exp(-2.35 * u) * Math.cos(3.4 * u); }
   (function () {
     var s = '<circle cx="400" cy="400" r="364" fill="none" stroke="url(#gold)" stroke-width="7"/><circle cx="400" cy="400" r="358" fill="rgba(8,14,22,.9)"/>';
     s += '<path id="Garc" fill="none" stroke="#f1d59e" stroke-width="14" stroke-linecap="round" opacity=".9" style="filter:drop-shadow(0 0 8px #f1d59e)"/>';
@@ -186,32 +174,32 @@
       if (b !== prev) { QTICKS.push(u); prev = b; }
       if (!QLOCK && u > .5) { var ok = true; for (var w = u; w < 3.6; w += .05) if (Math.abs(heading(w) - QB) > 2.5) { ok = false; break; } if (ok) QLOCK = u; }
     }
-    if (!QLOCK) QLOCK = 2.15;
+    if (!QLOCK) QLOCK = 2.05;
   })();
 
-  /* K · 6-Column 3D Diagonal Screen Wall */
+  /* L · 6-Column 3D Diagonal Screen Wall (with v14.9.0 Travel, Notebook, Reader & Arabic screens) */
   (function () {
     var cols = [
-      ['dark/profile', 'dark/calendar', 'dark/s-appearance', 'dark/night', 'dark/today'],
-      ['dark/today', 'dark/salah', 'dark/answered', 'dark/learn-fajr', 'dark/insights'],
-      ['dark/adhkar', 'ar/reader', 'dark/tracker', 'dark/journal', 'friday/kahf'],
-      ['dark/qibla', 'dark/night', 'dark/duha', 'dark/wudu', 'ramadan/today'],
-      ['light/today', 'dark/deeds', 'dark/quiz', 'dark/calendar', 'dark/profile'],
-      ['ramadan/month', 'friday/jumuah', 'dark/saved', 'dark/collection', 'light/salah']
+      ['dark/profile', 'dark/notebook', 'dark/s-appearance', 'dark/night', 'dark/today'],
+      ['dark/today', 'dark/travel', 'dark/answered', 'dark/learn-fajr', 'dark/insights'],
+      ['dark/adhkar', 'light/reader', 'dark/tracker', 'ar/notebook', 'friday/kahf-light'],
+      ['dark/qibla', 'light/notebook', 'dark/duha', 'dark/wudu', 'ramadan/today'],
+      ['light/today', 'dark/deeds', 'dark/quiz', 'dark/calendar', 'ar/reader'],
+      ['ramadan/month', 'friday/jumuah-light', 'dark/journal', 'dark/collection', 'light/travel']
     ];
-    $('Kgrid').innerHTML = cols.map(function (col, ci) {
+    $('Lgrid').innerHTML = cols.map(function (col, ci) {
       return '<div class="wall-col" data-ci="' + ci + '">' + col.map(function (src) {
         return '<div class="wall-card"><img src="../../docs/guide/shots/' + src + '.webp" alt=""></div>';
       }).join('') + '</div>';
     }).join('');
   })();
 
-  /* L · Finale Pills */
-  $('Lfree').innerHTML = ['Dhikr', 'Qibla', 'Widgets', 'Prayer times'].map(function (s) {
-    return '<span class="kf" style="display:inline-block;padding:14px 28px;border-radius:99px;font:700 26px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.28)">' + s + '</span>';
+  /* M · Finale Pills */
+  $('Mfree').innerHTML = ['Adhkār', 'Ṣalāh &amp; Travel', 'Widgets', 'Private Notebook'].map(function (s) {
+    return '<span class="kf" style="display:inline-block;padding:14px 28px;border-radius:99px;font:700 25px Quicksand;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(246,223,170,.30)">' + s + '</span>';
   }).join('');
 
-  /* Helper: crisp animated touch dot + tap ripple / swipe glide inside a device screen */
+  /* Interactive touch cursor + swipe helpers */
   function showTap(dotId, ringId, lt, at, x, y) {
     var dot = $(dotId), ring = $(ringId);
     if (!dot) return;
@@ -267,11 +255,12 @@
   }
 
   Film({
-    dur: 48,
+    dur: 52,
     beats: [
       ['A', 0, 'fade'], ['B', 3.0, 'iris'], ['C', 6.2, 'zoom'], ['D', 11.0, 'diag'],
-      ['E', 15.0, 'window'], ['F', 19.0, 'shutter'], ['G', 23.0, 'iris2'], ['H', 26.8, 'slide'],
-      ['I', 30.6, 'flip'], ['J', 34.8, 'push'], ['K', 39.2, 'diag'], ['L', 43.6, 'flash']
+      ['E', 15.0, 'window'], ['F', 19.0, 'shutter'], ['G', 23.0, 'iris2'], ['H', 27.0, 'slide'],
+      ['I', 31.0, 'slide'], ['J', 35.0, 'flip'], ['K', 39.2, 'push'], ['L', 43.6, 'diag'],
+      ['M', 47.6, 'flash']
     ],
     focus: {
       _: [40, 340, 1040, 1620],
@@ -279,32 +268,35 @@
         A: [120, 480, 960, 1340],
         B: [180, 330, 900, 1640],
         C: [20, 320, 1060, 1680],
-        D: [-65, 330, 1150, 1555],
+        D: [-65, 250, 1145, 1755],
         E: [120, 460, 960, 1360],
         F: [-140, 290, 1220, 1680],
-        G: [120, 460, 960, 1360],
-        H: [-60, 280, 1160, 1680],
-        I: [-60, 310, 1160, 1690],
-        J: [-80, 330, 1140, 1600]
+        G: [-85, 255, 1190, 1560],
+        H: [-60, 280, 1160, 1685],
+        I: [-60, 280, 1160, 1685],
+        J: [-60, 310, 1160, 1690],
+        K: [-80, 330, 1140, 1600]
       }
     },
     area: {
       land: {
-        _: [800, 36, 1870, 1044],
+        _: [795, 34, 1875, 1046],
         A: [860, 60, 1840, 1020],
         C: [780, 30, 1885, 1050],
-        D: [780, 30, 1885, 1050],
+        D: [770, 28, 1888, 1052],
         F: [760, 30, 1890, 1050],
-        J: [740, 30, 1890, 1050]
+        G: [750, 30, 1890, 1050],
+        K: [740, 30, 1890, 1050]
       }
     },
     tint: function (t, AT) {
       return t >= AT.C && t < AT.D ? '150,235,210'
         : t >= AT.G && t < AT.H ? '127,224,187'
-        : t >= AT.H && t < AT.I ? '243,184,208'
+        : t >= AT.H && t < AT.I ? '196,178,246'
+        : t >= AT.I && t < AT.J ? '243,184,208'
         : '246,214,150';
     },
-    flashes: [['C', .85], ['J', .4], ['K', .45], ['L', .9]],
+    flashes: [['C', .85], ['H', .35], ['K', .4], ['L', .45], ['M', .9]],
     cues: function (cue, AT) {
       cue('shimmer', .25, { d: 2.0, g: .65 }); cue('impact', 1.4, { g: .42 });
       cue('pop', AT.B + 1.0, { p: .85, g: .58 }); cue('swipe', AT.B + 1.65, { g: .38 });
@@ -317,13 +309,14 @@
       cue('pop', AT.D + .35, { p: 1.0, g: .58 }); cue('pop', AT.D + 1.95, { p: 1.15, g: .48 });
       HITS.forEach(function (h, i) { cue('pop', AT.E + .48 + i * .48, { p: i ? 1.2 : .9, g: .58 }); });
       cue('swipe', AT.F + .45, { g: .44 }); cue('pop', AT.F + 1.45, { p: 1.1, g: .50 }); cue('swipe', AT.F + 1.55, { g: .40 });
-      QTICKS.forEach(function (u) { if (u < 2.8) cue('ratchet', AT.G + u, { g: .72 }); });
+      QTICKS.forEach(function (u) { if (u < 2.8) cue('ratchet', AT.G + u, { g: .70 }); });
       cue('lock', AT.G + QLOCK, { g: .75 }); cue('impact', AT.G + QLOCK, { g: .42 });
-      cue('swipe', AT.H + 1.15, { g: .42 }); cue('pop', AT.H + 1.90, { p: 1.08, g: .48 });
-      cue('pop', AT.I + 1.15, { p: 1.05, g: .46 }); cue('rustle', AT.I + 1.22, { d: .65, g: .55 }); cue('swipe', AT.I + 2.55, { g: .42 });
-      cue('pop', AT.J + 1.25, { p: 1.0, g: .48 }); cue('pop', AT.J + 2.60, { p: 1.12, g: .48 }); cue('shimmer', AT.J + 1.5, { d: 1.0, g: .60 });
-      cue('riser', AT.K + 2.6, { d: 1.5, g: .72 }); cue('shimmer', AT.K + .25, { d: 1.6, g: .65 });
-      cue('shimmer', AT.L + .2, { d: 2.4, g: .72 }); cue('impact', AT.L + .55, { g: .68 });
+      cue('pop', AT.H + 1.45, { p: 1.15, g: .58 }); cue('shimmer', AT.H + 1.55, { d: .9, g: .48 });
+      cue('swipe', AT.I + 1.15, { g: .42 }); cue('pop', AT.I + 1.90, { p: 1.08, g: .48 });
+      cue('pop', AT.J + 1.15, { p: 1.05, g: .46 }); cue('rustle', AT.J + 1.22, { d: .65, g: .55 }); cue('swipe', AT.J + 2.55, { g: .42 });
+      cue('pop', AT.K + 1.25, { p: 1.0, g: .48 }); cue('pop', AT.K + 2.60, { p: 1.12, g: .48 }); cue('shimmer', AT.K + 1.5, { d: 1.0, g: .60 });
+      cue('riser', AT.L + 2.6, { d: 1.5, g: .72 }); cue('shimmer', AT.L + .25, { d: 1.6, g: .65 });
+      cue('shimmer', AT.M + .2, { d: 2.4, g: .72 }); cue('impact', AT.M + .55, { g: .68 });
     },
     draw: {
       A: function (lt) {
@@ -348,16 +341,16 @@
       C: function (lt) { drawIsland(lt); },
       D: function (lt) {
         var a = o5(seg(lt, 0, 1.15)), d = io(seg(lt, 0, 4.0));
-        $('D1').style.transform = 'translateX(' + L(-115, 8, a) + 'px) translateY(' + L(80, -8, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.8deg) scale(' + L(.70, .73, d) + ')';
-        $('D2').style.transform = 'translateX(' + L(115, -8, a) + 'px) translateY(' + L(105, 8, d) + 'px) rotateY(' + L(-12, -4, d) + 'deg) rotateZ(1.8deg) scale(' + L(.70, .73, d) + ')';
-        var pe = o5(seg(lt, .15, 1.0));
-        $('Dpill').style.transform = 'translateY(' + (L(-75, 0, pe) + Math.sin(lt * 1.4) * 3.5) + 'px) translateZ(110px) scale(' + L(.91, 1, pe) + ')';
-        $('Dpill').style.opacity = o3(seg(lt, .12, .45));
+        $('D1').style.transform = 'translateX(' + L(-115, 6, a) + 'px) translateY(' + L(80, -8, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.6deg) scale(' + L(.68, .71, d) + ')';
+        $('D2').style.transform = 'translateX(' + L(115, -6, a) + 'px) translateY(' + L(105, 8, d) + 'px) rotateY(' + L(-12, -4, d) + 'deg) rotateZ(1.6deg) scale(' + L(.68, .71, d) + ')';
+        var pe = o5(seg(lt, .12, .95));
+        $('Dpill').style.transform = 'translateY(' + (L(-60, 0, pe) + Math.sin(lt * 1.4) * 3.5) + 'px) translateZ(36px) scale(' + L(.92, 1, pe) + ')';
+        $('Dpill').style.opacity = o3(seg(lt, .10, .42));
         showTap('Ddot', 'Dring', lt, 1.95, 310, 415);
-        var secs = 8 * 3600 + 48 * 60 + 23 - Math.floor(lt);
+        var secs = 6 * 3600 + 23 * 60 + 18 - Math.floor(lt);
         var hh = ('0' + Math.floor(secs / 3600)).slice(-2), mm = ('0' + Math.floor((secs % 3600) / 60)).slice(-2), ss = ('0' + (secs % 60)).slice(-2);
         $('Dcd').textContent = hh + ':' + mm + ':' + ss;
-        $('Darc').setAttribute('stroke-dashoffset', L(110, 62, io(seg(lt, .2, 3.6))).toFixed(1));
+        $('Darc').setAttribute('stroke-dashoffset', L(115, 68, io(seg(lt, .2, 3.6))).toFixed(1));
       },
       E: function (lt) {
         var e = o5(seg(lt, 0, 1.35)), d = io(seg(lt, 0, 4.0));
@@ -386,7 +379,6 @@
         $('F3').style.transform = 'translateX(' + (w * f) + 'px) translateY(' + (55 - 20 * f) + 'px) translateZ(' + (-220 * f) + 'px) rotateY(' + (-20 * f) + 'deg) scale(.72)';
         $('F1').style.filter = $('F3').style.filter = 'brightness(' + L(1, .68, f) + ')';
         $('Fgl').style.backgroundPosition = (100 - seg(lt, .5, 2.8) * 100) + '% 0';
-        /* Interactive tap on Next (>) button -> swipes smoothly from Day Āyat al-Kursī to Sūrah Al-Ikhlāṣ */
         showTap('Fdot', 'Fring', lt, 1.45, 502, 1120);
         slidePair('Fimg1', 'Fimg2', seg(lt, 1.56, 2.16));
         var b = o5(seg(lt, .85, 1.55));
@@ -397,8 +389,8 @@
         $('Fhfc').textContent = (lt < 1.65 ? 1 : lt < 2.85 ? 2 : 3) + ' / 16';
       },
       G: function (lt) {
-        var h = heading(lt), a = o5(seg(lt, 0, 1.15)), d = io(seg(lt, 0, 3.8));
-        $('Gc').style.transform = 'scale(' + L(.82, 1.0, d) + ') rotateX(' + L(24, 2, a) + 'deg) rotateY(' + L(-8, 6, d) + 'deg)';
+        var h = heading(lt), a = o5(seg(lt, 0, 1.15)), d = io(seg(lt, 0, 4.0));
+        $('Gc').style.transform = 'scale(' + L(.84, 1.0, d) + ') rotateX(' + L(20, 2, a) + 'deg) rotateY(' + L(-6, 5, d) + 'deg)';
         $('Gdial').setAttribute('transform', 'rotate(' + -h + ' 400 400)');
         var off = ((QB - h) % 360 + 540) % 360 - 180, r = 384, a1 = -90 + off;
         var p1 = [400 + r * Math.cos(a1 * Math.PI / 180), 400 + r * Math.sin(a1 * Math.PI / 180)];
@@ -411,77 +403,92 @@
         $('Glab').style.color = locked ? '#7fe0bb' : '#a99e88';
         $('Ghub').setAttribute('fill', locked ? '#13463a' : '#0f2a24');
         $('Ghub').setAttribute('stroke', locked ? 'rgba(127,224,187,.72)' : 'rgba(127,224,187,0)');
-        $('Gmid').style.transform = 'scale(' + (locked ? 1 + .10 * Math.sin(lk * Math.PI) : 1) + ')';
+        $('Gmid').style.transform = 'translateZ(80px) scale(' + (locked ? 1 + .10 * Math.sin(lk * Math.PI) : 1) + ')';
         $('Glock').setAttribute('opacity', locked ? (1 - lk) * .95 : 0);
         $('Glock').setAttribute('r', 360 + o5(lk) * 90);
         $('Gglow').style.opacity = locked ? o3(lk) * (.82 + .18 * Math.sin(lt * 3)) : 0;
         $('Gkg').setAttribute('opacity', .35 + .25 * Math.sin(lt * 4));
+        /* Travel Mode phone beside compass */
+        $('Gtrv').style.transform = 'translateX(' + L(130, 0, a) + 'px) translateY(' + L(90, -10, d) + 'px) rotateY(' + L(-14, -5, d) + 'deg) rotateZ(1.5deg) scale(' + L(.78, .82, d) + ')';
+        $('Ggl').style.backgroundPosition = (100 - seg(lt, .4, 3.0) * 100) + '% 0';
+        showTap('Gdot', 'Gring', lt, 2.45, 300, 620);
+        var gc = o5(seg(lt, .65, 1.45));
+        $('Gchip').style.transform = 'translateY(' + L(55, 0, gc) + 'px) scale(' + L(.93, 1, gc) + ')';
+        $('Gchip').style.opacity = o3(seg(lt, .65, 1.05));
       },
       H: function (lt) {
-        var a = o5(seg(lt, 0, 1.2)), d = io(seg(lt, 0, 3.8));
-        $('H1').style.transform = 'translateX(' + L(-130, 8, a) + 'px) translateY(' + L(80, -14, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.5deg) scale(' + L(.72, .75, d) + ')';
+        var a = o5(seg(lt, 0, 1.2)), d = io(seg(lt, 0, 4.0));
+        $('H1').style.transform = 'translateX(' + L(-130, 8, a) + 'px) translateY(' + L(80, -14, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.5deg) scale(' + L(.73, .76, d) + ')';
         $('H2').style.transform = 'translateX(' + L(130, -8, a) + 'px) translateY(' + L(110, 14, d) + 'px) rotateY(' + L(-12, -4, d) + 'deg) rotateZ(1.5deg) scale(' + L(.72, .75, d) + ')';
-        /* Interactive click-through: Right phone swipes Wuḍūʾ -> Ghusl; Left phone taps Begin -> Sujūd as-Sahw Quiz */
-        showSwipe('H2dot', 'H2ring', lt, 1.08, .50, 470, 680, 125, 680);
-        slidePair('H2a', 'H2b', seg(lt, 1.15, 1.72));
-        showTap('H1dot', 'H1ring', lt, 1.90, 310, 1155);
-        slidePair('H1a', 'H1b', seg(lt, 2.02, 2.60));
-        var c = o5(seg(lt, .95, 1.7));
+        $('Hgl').style.backgroundPosition = (100 - seg(lt, .4, 3.2) * 100) + '% 0';
+        /* Interactive tap on 2nd Personal Habit checkbox -> checks today & reveals calm Undo banner */
+        showTap('H1dot', 'H1ring', lt, 1.45, 92, 745);
+        var chk = o3(seg(lt, 1.50, 1.82));
+        $('H1b').style.opacity = chk.toFixed(3);
+        var c = o5(seg(lt, .85, 1.6));
         $('Hchip').style.transform = 'translateY(' + L(70, 0, c) + 'px) translateZ(120px) scale(' + L(.92, 1, c) + ')';
-        $('Hchip').style.opacity = o3(seg(lt, .95, 1.3));
+        $('Hchip').style.opacity = o3(seg(lt, .85, 1.2));
       },
       I: function (lt) {
-        var a = o5(seg(lt, 0, 1.2)), d = io(seg(lt, 0, 4.2));
-        $('I1').style.transform = 'translateX(' + L(-130, 8, a) + 'px) translateY(' + L(90, -10, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.5deg) scale(' + L(.72, .75, d) + ')';
-        $('I2').style.transform = 'translateX(' + L(130, -8, a) + 'px) translateY(' + L(110, 10, d) + 'px) rotateY(' + L(-12, -4, d) + 'deg) rotateZ(1.5deg) scale(' + L(.72, .75, d) + ')';
-        /* Interactive click-through on Day Mode Sūrat al-Kahf:
-           1) Tap "Translation" pill at top-right (485, 84) -> slides into verse-by-verse translation
-           2) Swipe across screen -> slides into Day Mode Jumuʿah Sunnahs & blessed hours */
-        if (lt < 2.25) showTap('I1dot', 'I1ring', lt, 1.15, 485, 84);
-        else showSwipe('I1dot', 'I1ring', lt, 2.48, .52, 475, 650, 120, 650);
-        slideTriple('I1a', 'I1b', 'I1c', seg(lt, 1.26, 1.84), seg(lt, 2.58, 3.16));
-        /* Right phone: vertical touch scroll down Ramaḍān companion */
-        $('Iram').style.transform = 'translateY(' + (-io(seg(lt, .60, 3.75)) * 1820) + 'px)';
-        showSwipe('I2dot', null, lt, .62, 1.25, 315, 920, 315, 430);
+        var a = o5(seg(lt, 0, 1.2)), d = io(seg(lt, 0, 4.0));
+        $('I1').style.transform = 'translateX(' + L(-130, 8, a) + 'px) translateY(' + L(80, -14, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.5deg) scale(' + L(.72, .75, d) + ')';
+        $('I2').style.transform = 'translateX(' + L(130, -8, a) + 'px) translateY(' + L(110, 14, d) + 'px) rotateY(' + L(-12, -4, d) + 'deg) rotateZ(1.5deg) scale(' + L(.72, .75, d) + ')';
+        showSwipe('I2dot', 'I2ring', lt, 1.08, .50, 470, 680, 125, 680);
+        slidePair('I2a', 'I2b', seg(lt, 1.15, 1.72));
+        showTap('I1dot', 'I1ring', lt, 1.90, 310, 1155);
+        slidePair('I1a', 'I1b', seg(lt, 2.02, 2.60));
+        var c = o5(seg(lt, .95, 1.7));
+        $('Ichip').style.transform = 'translateY(' + L(70, 0, c) + 'px) translateZ(120px) scale(' + L(.92, 1, c) + ')';
+        $('Ichip').style.opacity = o3(seg(lt, .95, 1.3));
       },
       J: function (lt) {
-        var e = o5(seg(lt, 0, 1.15)), d = io(seg(lt, 0, 4.4));
-        $('Jdesk').style.transform = 'translateY(' + L(200, 0, e) + 'px) rotateX(' + L(18, 5, e) + 'deg) rotateY(' + L(-8, 6, d) + 'deg) scale(' + L(.84, .88, d) + ')';
-        /* Interactive tablet click-through: Day Today -> 24h Celestial Dial -> Arabic RTL */
-        if (lt < 2.2) showTap('Jdot', 'Jring', lt, 1.25, 115, 295);
-        else showTap('Jdot', 'Jring', lt, 2.60, 115, 480);
-        slideTriple('Jd1', 'Jd2', 'Jd3', seg(lt, 1.35, 1.92), seg(lt, 2.70, 3.26));
-        var w = o5(seg(lt, .22, 1.15));
-        $('Jwear').style.transform = 'translateY(' + (L(-90, 0, w) + Math.sin(lt * 1.2) * 4) + 'px) translateZ(120px) scale(' + L(.92, 1, w) + ')';
-        $('Jwear').style.opacity = o3(seg(lt, .2, .55));
-        var s = o5(seg(lt, 1.0, 1.75));
-        $('Jsync').style.transform = 'translateY(' + L(70, 0, s) + 'px) translateZ(140px) scale(' + L(.92, 1, s) + ')';
-        $('Jsync').style.opacity = o3(seg(lt, 1.0, 1.35));
+        var a = o5(seg(lt, 0, 1.2)), d = io(seg(lt, 0, 4.2));
+        $('J1').style.transform = 'translateX(' + L(-130, 8, a) + 'px) translateY(' + L(90, -10, d) + 'px) rotateY(' + L(12, 4, d) + 'deg) rotateZ(-1.5deg) scale(' + L(.72, .75, d) + ')';
+        $('J2').style.transform = 'translateX(' + L(130, -8, a) + 'px) translateY(' + L(110, 10, d) + 'px) rotateY(' + L(-12, -4, d) + 'deg) rotateZ(1.5deg) scale(' + L(.72, .75, d) + ')';
+        if (lt < 2.25) showTap('J1dot', 'J1ring', lt, 1.15, 485, 84);
+        else showSwipe('J1dot', 'J1ring', lt, 2.48, .52, 475, 650, 120, 650);
+        slideTriple('J1a', 'J1b', 'J1c', seg(lt, 1.26, 1.84), seg(lt, 2.58, 3.16));
+        $('Jram').style.transform = 'translateY(' + (-io(seg(lt, .60, 3.75)) * 1820) + 'px)';
+        showSwipe('J2dot', null, lt, .62, 1.25, 315, 920, 315, 430);
       },
-      K: function (lt, len) {
+      K: function (lt) {
+        var e = o5(seg(lt, 0, 1.15)), d = io(seg(lt, 0, 4.4));
+        $('Kdesk').style.transform = 'translateY(' + L(200, 0, e) + 'px) rotateX(' + L(18, 5, e) + 'deg) rotateY(' + L(-8, 6, d) + 'deg) scale(' + L(.84, .88, d) + ')';
+        /* Interactive Desktop/Tablet click-through: Day Today -> 2-column Private Notebook -> Arabic RTL */
+        if (lt < 2.2) showTap('Kdot', 'Kring', lt, 1.25, 115, 430);
+        else showTap('Kdot', 'Kring', lt, 2.60, 115, 480);
+        slideTriple('Kd1', 'Kd2', 'Kd3', seg(lt, 1.35, 1.92), seg(lt, 2.70, 3.26));
+        var w = o5(seg(lt, .22, 1.15));
+        $('Kwear').style.transform = 'translateY(' + (L(-90, 0, w) + Math.sin(lt * 1.2) * 4) + 'px) translateZ(120px) scale(' + L(.92, 1, w) + ')';
+        $('Kwear').style.opacity = o3(seg(lt, .2, .55));
+        var s = o5(seg(lt, 1.0, 1.75));
+        $('Ksync').style.transform = 'translateY(' + L(70, 0, s) + 'px) translateZ(140px) scale(' + L(.92, 1, s) + ')';
+        $('Ksync').style.opacity = o3(seg(lt, 1.0, 1.35));
+      },
+      L: function (lt, len) {
         var p = seg(lt, 0, len + .4), zoom = L(1.24, 1.10, o3(p));
         var rx = L(26, 18, io(p)), rz = L(-16, -12, io(p)), ry = L(-6, 5, io(p));
-        $('Kgrid').style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) scale(' + zoom + ')';
-        $$('#Kgrid .wall-col').forEach(function (col, ci) {
+        $('Lgrid').style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg) scale(' + zoom + ')';
+        $$('#Lgrid .wall-col').forEach(function (col, ci) {
           var base = ci % 2 === 0 ? -740 : -520;
           var travel = (ci % 2 === 0 ? 920 : 760) + ci * 35;
           col.style.transform = 'translateY(' + (base + p * travel) + 'px)';
         });
         var mid = len * .5, half = lt >= mid;
         var op = Math.abs(lt - mid) < .24 ? Math.abs(lt - mid) / .24 : 1;
-        $('Ktag').textContent = half ? 'Android · Wear OS · Tablets · Windows Sync' : 'Dhikr Island · Widgets · 24-Hour Dial';
-        $('Ktag').style.opacity = op;
+        $('Ltag').textContent = half ? 'Android · Wear OS · Tablets · Windows' : 'Dhikr Island · Now & Next · Private Notebook';
+        $('Ltag').style.opacity = op;
       },
-      L: function (lt) {
+      M: function (lt) {
         var sp = back(seg(lt, .08, 1.0));
-        $('Licon').style.transform = 'scale(' + L(.68, 1, sp) + ') translateY(' + (Math.sin(lt * 1.6) * 5) + 'px)';
-        $('Lglow').style.opacity = o3(seg(lt, .2, 1.4)) * (.82 + .18 * Math.sin(lt * 2.5));
-        [['Lname', .3], ['Ltag', .6], ['Lfree', .9], ['Lcta', 1.2]].forEach(function (q) {
+        $('Micon').style.transform = 'scale(' + L(.68, 1, sp) + ') translateY(' + (Math.sin(lt * 1.6) * 5) + 'px)';
+        $('Mglow').style.opacity = o3(seg(lt, .2, 1.4)) * (.82 + .18 * Math.sin(lt * 2.5));
+        [['Mname', .3], ['Mtag', .6], ['Mfree', .9], ['Mcta', 1.2]].forEach(function (q) {
           var k = o5(seg(lt, q[1], q[1] + .65));
           $(q[0]).style.opacity = k;
           $(q[0]).style.transform = 'translateY(' + ((1 - k) * 44) + 'px)';
         });
-        $$('#Lfree .kf').forEach(function (s, i) { s.style.transform = 'scale(' + back(seg(lt, .9 + i * .08, 1.4 + i * .08)) + ')'; });
+        $$('#Mfree .kf').forEach(function (s, i) { s.style.transform = 'scale(' + back(seg(lt, .9 + i * .08, 1.4 + i * .08)) + ')'; });
       }
     }
   });

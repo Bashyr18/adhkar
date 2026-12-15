@@ -15,16 +15,17 @@ module.exports = async (page) => {
     await page.wait(250);
     try { if (await page.eval('!!window.render')) break; } catch (e) {}
   }
-  /* the film's own size: portrait or landscape */
+  /* the film's own size: portrait or landscape; DPR=2 renders native 4K UHD (3840x2160) from a 1920x1080 stage */
+  const DPR = Math.max(1, Number(process.env.DPR || 1));
   const dim = await page.eval('[document.getElementById("stage").offsetWidth, document.getElementById("stage").offsetHeight]');
-  await page.size(dim[0], dim[1], 1);
+  await page.size(dim[0], dim[1], DPR);
   await page.wait(300);
   /* every font and image ready before the first frame */
   await page.eval(`(async function(){await document.fonts.ready;await Promise.all([].map.call(document.images,function(i){return i.decode().catch(function(){})}));
     await Promise.all(['700 30px Quicksand','400 40px Amiri','400 40px "Amiri Quran"'].map(function(f){return document.fonts.load(f,'أبج abc')}));return 1})()`);
   const shot = async (t, q) => {
     await page.eval(`window.render(${t});1`);
-    const r = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: q, optimizeForSpeed: false });
+    const r = await page.send('Page.captureScreenshot', { format: 'jpeg', quality: q, optimizeForSpeed: DPR > 1 });
     return Buffer.from(r.result.data, 'base64');
   };
   if (process.env.STILLS) {
@@ -33,18 +34,25 @@ module.exports = async (page) => {
   }
   const FPS = 30,
     dur = await page.eval('window.DUR'),
-    n = Math.round(dur * FPS);
+    total = Math.round(dur * FPS),
+    seg = (process.env.SEG || '').split(':').map(Number),
+    f0 = Number.isFinite(seg[0]) && process.env.SEG ? seg[0] : 0,
+    f1 = Number.isFinite(seg[1]) && process.env.SEG ? Math.min(total, seg[1]) : total,
+    outFile = process.env.OUT_FILE || 'video.mp4',
+    preset = DPR > 1 ? 'fast' : 'slow',
+    crf = DPR > 1 ? '17' : '15',
+    jq = DPR > 1 ? 90 : 95;
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, 'video.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-c:v', 'libx264', '-preset', preset, '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(out, outFile)], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
-  for (let f = 0; f < n; f++) {
-    const buf = await shot(f / FPS, 95);
+  for (let f = f0; f < f1; f++) {
+    const buf = await shot(f / FPS, jq);
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
-    if (f % 150 === 0) console.log('frame', f, '/', n, Math.round((Date.now() - t0) / 1000) + 's');
+    if ((f - f0) % 30 === 0) console.log(outFile, 'frame', f, '/', f1, Math.round((Date.now() - t0) / 1000) + 's');
   }
   ff.stdin.end();
   await new Promise((r) => ff.on('close', r));
-  console.log('video:', n, 'frames in', Math.round((Date.now() - t0) / 1000) + 's');
+  console.log(outFile + ':', f1 - f0, 'frames in', Math.round((Date.now() - t0) / 1000) + 's');
   /* the sound cues the film publishes (window.SFX), for tools/promo/sfx.py */
-  fs.writeFileSync(path.join(out, 'sfx.json'), (await page.eval('JSON.stringify(window.SFX||[])')) || '[]');
+  if (f0 === 0) fs.writeFileSync(path.join(out, 'sfx.json'), (await page.eval('JSON.stringify(window.SFX||[])')) || '[]');
 };

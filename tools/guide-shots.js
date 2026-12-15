@@ -23,6 +23,7 @@ const PHONE = {
   tracker: '#/tracker',
   insights: '#/insights',
   salah: '#/salah',
+  travel: 'travel',
   qibla: '#/qibla',
   month: '#/month',
   night: '#/night',
@@ -35,6 +36,7 @@ const PHONE = {
   ghusl: '#/purity/ghusl',
   quiz: '#/learn/quiz',
   journal: '#/journal',
+  notebook: 'notebook',
   answered: '#/answered',
   deeds: '#/deeds',
   modesty: '#/modesty',
@@ -90,7 +92,11 @@ const GROUPS = {
   'ramadan-ar': { theme: 'dark', ar: true, at: '2027-02-18T15:20:00', dir: 'ramadan', suffix: '-ar', shots: RAMADAN },
   /* the promo films' own screens (tools/promo): the reader with its recitation, al-Kahf with its translation,
      and the Ramaḍān page from top to foot, which the general film scrolls through */
-  'promo-extra': { theme: 'dark', dir: 'extra', shots: { 'reader-audio': '#/r/morning/1' } },
+  'promo-extra': {
+    theme: 'dark',
+    dir: 'extra',
+    shots: { 'reader-audio': '#/r/morning/1', 'notebook-checked': 'notebook-checked' }
+  },
   'promo-friday': {
     theme: 'dark',
     at: '2026-11-20T09:30:00',
@@ -124,6 +130,7 @@ const GROUPS = {
       answered: '#/answered',
       learn: '#/learn/fajr',
       journal: '#/journal',
+      notebook: 'notebook',
       profile: '#/profile',
       calendar: '#/calendar',
       print: 'rail:Print and PDF',
@@ -136,7 +143,7 @@ const GROUPS = {
     desk: true,
     dir: 'desk',
     suffix: '-light',
-    shots: { today: '#/', tracker: '#/tracker', salah: '#/salah' }
+    shots: { today: '#/', tracker: '#/tracker', salah: '#/salah', notebook: 'notebook' }
   },
   'desk-ar': {
     theme: 'dark',
@@ -144,7 +151,7 @@ const GROUPS = {
     desk: true,
     dir: 'desk',
     suffix: '-ar',
-    shots: { today: '#/', tracker: '#/tracker' }
+    shots: { today: '#/', tracker: '#/tracker', notebook: 'notebook' }
   },
   /* Google Play's tablet and foldable cards (tools/play_shots.js): the Android tablet layout, as a tablet or an
      opened foldable shows it (no ?desk, so none of the computer's parts), into build/play-raw */
@@ -320,6 +327,87 @@ async function run(page) {
         await page.wait(260);
       }
       await page.wait(900);
+    } else if (route === 'travel') {
+      await page.eval(
+        '(function(){A.S.travel=A.S.travel||{};A.S.travel.day=A.today();A.save(true);if(location.hash==="#/salah")A.rerender();else location.hash="#/salah";return 1})()'
+      );
+      await page.wait(1500);
+    } else if (route === 'notebook' || route === 'notebook-checked') {
+      const ar = !!g.ar;
+      const nbData = ar
+        ? {
+            v: 2,
+            habits: [
+              { id: 'h1', name: 'قراءة صفحتين من القرآن بعد الفجر', daysBack: [6, 5, 3, 2, 1, 0] },
+              { id: 'h2', name: 'صلة الوالدين قبل المساء', daysBack: [5, 4, 2, 1] }
+            ],
+            entries: [
+              { kind: 'day', daysBack: 0, text: 'الحمد لله على صباحٍ هادئ بعد الفجر ووقتٍ مطمئن مع كتاب الله.' },
+              { kind: 'note', daysBack: 1, text: 'تخصيص عصر الجمعة لصلة الرحم وقراءة سورة الكهف.' },
+              { kind: 'will', daysBack: 2, text: 'ملاحظات شخصية حول الأمانات العائلية والصدقات الجارية.' }
+            ]
+          }
+        : {
+            v: 2,
+            habits: [
+              { id: 'h1', name: 'Read two pages of Qurʾān after Fajr', daysBack: [6, 5, 3, 2, 1, 0] },
+              { id: 'h2', name: 'Call parents before evening', daysBack: [5, 4, 2, 1] }
+            ],
+            entries: [
+              {
+                kind: 'day',
+                daysBack: 0,
+                text: 'Grateful for a quiet morning after Fajr and unhurried time with the Qurʾān.'
+              },
+              {
+                kind: 'note',
+                daysBack: 1,
+                text: 'Keep Friday afternoons clear for family visits and reading Sūrat al-Kahf.'
+              },
+              {
+                kind: 'will',
+                daysBack: 2,
+                text: 'Personal notes on family trusts, charity wishes, and commitments to honour.'
+              }
+            ]
+          };
+      await page.eval(
+        `(async function(){
+          var today=A.today(), spec=${JSON.stringify(nbData)};
+          var payload={
+            v:2,
+            habits:spec.habits.map(function(h){
+              return {id:h.id,name:h.name,created:A.shift(today,-14),days:h.daysBack.map(function(d){return A.shift(today,-d)}).sort()};
+            }),
+            entries:spec.entries.map(function(e){
+              return {kind:e.kind,day:A.shift(today,-e.daysBack),text:e.text};
+            })
+          };
+          var enc=new TextEncoder(), salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+          var seed=await crypto.subtle.importKey('raw',enc.encode('sakinah9'),'PBKDF2',false,['deriveKey']);
+          var key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:salt,iterations:600000},seed,{name:'AES-GCM',length:256},false,['encrypt']);
+          var buf=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv,additionalData:enc.encode('ADK1')},key,enc.encode(JSON.stringify(payload)));
+          var pack=function(d){var u=new Uint8Array(d),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+          localStorage.setItem('adhkar.private.v1',['ADK1',pack(salt),pack(iv),pack(buf)].join('.'));
+          return 1;
+        })()`
+      );
+      if (route === 'notebook-checked') {
+        await page.eval("location.hash='#/journal';1");
+        await page.wait(500);
+      }
+      await page.eval("location.hash='#/notebook';1");
+      await page.wait(1000);
+      await page.eval(
+        "(function(){var p=document.getElementById('pass');if(p)p.value='sakinah9';var b=document.querySelector('[data-nb=\"unlock\"]');if(b)b.click();return 1})()"
+      );
+      await page.wait(1600);
+      if (route === 'notebook-checked') {
+        await page.eval(
+          '(function(){var b=document.querySelector(\'[data-nb="habit-toggle"][data-id="h2"]\');if(b)b.click();return 1})()'
+        );
+        await page.wait(900);
+      }
     } else if (route.indexOf('rail:') === 0) {
       await page.eval(
         `[].slice.call(document.querySelectorAll('#rail a,#rail button')).filter(function(e){return e.textContent.indexOf(${JSON.stringify(route.slice(5))})>=0})[0].click();1`
@@ -360,6 +448,7 @@ async function run(page) {
     const png = path.join(dir, shot + (g.suffix || '') + '.png');
     fs.writeFileSync(png, Buffer.from(r.result.data, 'base64'));
     if (route === 'pal') await page.eval('Desk.palette();1');
+    if (route === 'travel') await page.eval('(function(){if(A.S.travel)A.S.travel.day="";A.save(true);return 1})()');
     console.log(name, shot);
   }
   if (page.errs.length) console.log('page errors:', page.errs.slice(0, 5).join(' | '));
