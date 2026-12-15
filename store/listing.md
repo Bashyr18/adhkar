@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.9.0 · build 65)
+# Google Play Listing: Adhkar (v14.9.1 · build 66)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,11 +6,8 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.9.0 (500 chars max — 494 chars)
-• Slim two-row Now and next widget showing the current prayer (or sunrise and the night midpoint) and the next prayer with a live countdown.
-• Cleaner reader opening directly on the remembrance, with centred recitation controls.
-• Simpler Brother/Sister setup and explicit Travel mode for today with guidance and confirmed pair logging.
-• Encrypted Private notebook in You and My duʿāʾs for reflections, private notes, waṣiyyah and personal habits, with encrypted backup and single-entry handoff.
+## What's new in v14.9.1 (500 chars max)
+The private notebook now uses a two-column layout on larger tablets. Find your reflections, notes and habits alongside the entry you’re working on. The illustrated guide also has simpler navigation, better search and a prayer widget preview that fits smaller screens.
 
 ## Full description (4000 chars max — 3,324 chars)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -78,11 +75,8 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.9.0 (500 chars max — 412 chars)
-• ودجت «الآن والتالية» بصفّين يعرض الصلاة الحالية (أو الشروق ومنتصف الليل) والصلاة التالية مع عدّ تنازلي مباشر.
-• قارئ أهدأ يفتح مباشرةً على الذكر مع أزرار تلاوة متوسّطة.
-• إعداد أبسط (أخ/أخت) ووضع سفر صريح لليوم مع إرشادات القصر والجمع وتسجيل الجمع بعد التأكيد.
-• دفتر خاص مشفّر في «أنت» و«أدعيتي» للتأملات اليومية والملاحظات الخاصة والوصية وعاداتك الخاصة، بنسخة مشفّرة ومشاركة مشفّرة لتدوينة واحدة.
+### What's new in v14.9.1 (500 chars max)
+يعرض الدفتر الخاص الآن عمودين على الأجهزة اللوحية الكبيرة لتصفّح التأملات والملاحظات والعادات بجانب التدوينة المفتوحة. وأصبح التنقّل والبحث في الدليل المصوّر أسهل، مع معاينة لودجت الصلاة تناسب الشاشات الصغيرة.
 
 ### Full description (4000 chars max — 2,593 chars)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -169,8 +163,8 @@ Open source (GPL-3.0).
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.9.0 · build 65)
-- **App Bundle:** `dist/v14.9.0/Adhkar.aab` (versionName `14.9.0`, versionCode `65`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.9.1 · build 66)
+- **App Bundle:** `dist/v14.9.1/Adhkar.aab` (versionName `14.9.1`, versionCode `66`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-floating-reminder.png` … `08-arabic-watch.png`
