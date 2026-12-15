@@ -63,17 +63,26 @@
       for (var i = 0; i < gimg.data.length; i += 4) { s = (s * 9301 + 49297) % 233280; var v = (s / 233280) * 255; gimg.data[i] = gimg.data[i + 1] = gimg.data[i + 2] = v; gimg.data[i + 3] = 255; }
       gc.putImageData(gimg, 0, 0);
     }
-    var mc = $('motes').getContext('2d'), MOTES = [];
+    var mc = $('motes').getContext('2d'), MOTES = [], MSPR = {};
     mc.scale(2, 2);
     for (var i = 0; i < 50; i++) MOTES.push({ x: rnd() * MW, y: rnd() * MH, r: 1 + rnd() * 3.5, v: 6 + rnd() * 16, p: rnd() * 6.28, a: .15 + rnd() * .45 });
+    function moteSprite(tint) {
+      if (MSPR[tint]) return MSPR[tint];
+      var c = document.createElement('canvas'); c.width = 48; c.height = 48;
+      var g = c.getContext('2d'), rg = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      rg.addColorStop(0, 'rgba(' + tint + ',1)'); rg.addColorStop(1, 'rgba(' + tint + ',0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 48, 48);
+      return (MSPR[tint] = c);
+    }
     function motes(t, tint) {
       mc.clearRect(0, 0, MW, MH);
+      var sp = moteSprite(tint);
       MOTES.forEach(function (m) {
-        var y = ((m.y - t * m.v) % MH + MH) % MH, x = m.x + Math.sin(t * .5 + m.p) * 14, a = m.a * (.6 + .4 * Math.sin(t * 1.7 + m.p));
-        var g = mc.createRadialGradient(x, y, 0, x, y, m.r * 3);
-        g.addColorStop(0, 'rgba(' + tint + ',' + a + ')'); g.addColorStop(1, 'rgba(' + tint + ',0)');
-        mc.fillStyle = g; mc.beginPath(); mc.arc(x, y, m.r * 3, 0, 7); mc.fill();
+        var y = ((m.y - t * m.v) % MH + MH) % MH, x = m.x + Math.sin(t * .5 + m.p) * 14, a = m.a * (.6 + .4 * Math.sin(t * 1.7 + m.p)), rad = m.r * 3;
+        mc.globalAlpha = a;
+        mc.drawImage(sp, x - rad, y - rad, rad * 2, rad * 2);
       });
+      mc.globalAlpha = 1;
     }
     /* the words rise from behind a mask, one line after another; in landscape they also drift in from the left */
     function words(id, lt, len, d0) {

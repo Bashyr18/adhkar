@@ -27,6 +27,16 @@
     }
   })();
 
+  var PSPR = {};
+  function partSprite(col) {
+    if (PSPR[col]) return PSPR[col];
+    var c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    var g = c.getContext('2d'), rg = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+    rg.addColorStop(0, 'rgba(' + col + ',1)'); rg.addColorStop(1, 'rgba(' + col + ',0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 48, 48);
+    return (PSPR[col] = c);
+  }
+
   function drawIsland(lt) {
     var paused = lt >= 1.5 && lt < 2.2;
     var countProgress;
@@ -107,13 +117,11 @@
       var alpha = (filled ? .75 : .28) + .22 * Math.sin(lt * 3.5 + p.phase);
       if (sImp > .05) alpha = Math.min(1, alpha + sImp * .45);
       var col = p.jade ? '127,224,187' : (filled ? '255,241,200' : '241,213,158');
-      var rad = p.sz * (filled ? 1.25 : .95);
-      var g = ctx.createRadialGradient(x, y, 0, x, y, rad * 2.6);
-      g.addColorStop(0, 'rgba(' + col + ',' + alpha.toFixed(2) + ')');
-      g.addColorStop(1, 'rgba(' + col + ',0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(x, y, rad * 2.6, 0, Math.PI * 2); ctx.fill();
+      var rad = p.sz * (filled ? 1.25 : .95) * 2.6;
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.drawImage(partSprite(col), x - rad, y - rad, rad * 2, rad * 2);
     }
+    ctx.globalAlpha = 1;
   }
 
   /* E · 24-Hour Celestial Dial */
