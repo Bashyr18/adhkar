@@ -41,6 +41,13 @@ jobs:
       - name: Android, Windows and iOS bridges match
         run: node tools/bridge-check.js
 
+      - name: Compile Android resources and Java without release keys
+        env:
+          ADHKAR_ANDROID_COMPILE_ONLY: '1'
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          bash build.sh
+
   windows:
     runs-on: windows-latest
     steps:

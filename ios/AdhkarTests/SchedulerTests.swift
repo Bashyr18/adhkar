@@ -113,6 +113,19 @@ final class SchedulerTests: XCTestCase {
         XCTAssertTrue(planned.allSatisfy { $0.at > now })
     }
 
+    func testCustomNightWakeUsesFajrAndClampsToLastThird() throws {
+        var cfg = sampleConfig()
+        let opts = try XCTUnwrap(Store.opts(from: cfg))
+        let day = PrayerCalc.day(y: 2026, m: 11, d: 6, opts: opts)
+        for lead in [1, 37, 480] {
+            cfg["notif"] = ["enabled": true, "night": ["on": true, "off": -30, "beforeFajr": lead]] as [String: Any]
+            let events = Scheduler.events(cfg: cfg, opts: opts, nowMs: day.dhuhr, off: 0)
+            let event = try XCTUnwrap(events.first { $0.id == "n-2026-11-06" })
+            XCTAssertEqual(event.at, lead == 480 ? day.lastThird : day.nextFajr - Int64(lead) * 60_000)
+            XCTAssertEqual(event.expires, day.nextFajr)
+        }
+    }
+
     func testUpcomingRespectsAppleNotificationCap() {
         L.ar = false
         var cal = Calendar(identifier: .gregorian)

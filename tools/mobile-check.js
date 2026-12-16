@@ -36,7 +36,7 @@ module.exports = async function (p) {
     await frame();
   };
   const routes =
-    '|adhkar|tracker|tasbih|salah|profile|c/morning|saved|search|learn|learn/fajr|learn/quiz|purity/wudu/3|insights|qibla|month|night|duha|qada|location|journal|answered|deeds|modesty|calendar|print|settings|settings/notifications|ramadan|jumuah|kahf|counting|settings/reading|settings/data|settings/prayer|settings/device|settings/about|c/salah/fajr'.split(
+    '|adhkar|tracker|tasbih|salah|profile|c/morning|saved|search|learn|learn/fajr|learn/quiz|purity/wudu/3|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|journal|answered|deeds|modesty|calendar|print|settings|settings/notifications|ramadan|jumuah|kahf|counting|settings/reading|settings/data|settings/prayer|settings/device|settings/about|c/salah/fajr'.split(
       '|'
     );
   for (const [w, h, ar] of [

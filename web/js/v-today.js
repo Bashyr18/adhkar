@@ -166,8 +166,10 @@
       '">' +
       rings.join('') +
       '</div><div class="jt">' +
+      tog('#/fajr-sunnah', 'dawn', d.fajrSunnah, 'sunrise', A.T('Fajr Sunnah')) +
       tog('#/duha', 'gold', d.duha, 'sun', 'Ḍuḥā') +
-      tog('#/night', 'night', d.night, 'moon', 'Qiyām') +
+      tog('#/witr', 'indigo', A.dayDone(n.nightKey).witr, 'moonstar', A.T('Witr')) +
+      tog('#/night', 'night', A.dayDone(n.nightKey).night, 'moon', 'Qiyām') +
       tog('#/calendar', 'sand', !!S.fasts[k], 'fast', 'Fasting') +
       '</div></div>'
     );
@@ -200,6 +202,7 @@
     Object.keys((tot && tot.byDay) || {}).forEach(add);
     Object.keys(S.prayed || {}).forEach(add);
     Object.keys(S.done || {}).forEach(add);
+    Object.keys(S.fajrSunnah || {}).forEach(add);
     Object.keys(S.duha || {}).forEach(add);
     Object.keys(S.nights || {}).forEach(add);
     Object.keys(S.fasts || {}).forEach(add);
@@ -439,6 +442,8 @@
       ['#/tracker', 'tracker', 'teal', 'Tracker'],
       ['#/qibla', 'compass', 'jade', 'Qibla'],
       ['#/answered', 'hands', 'night', 'Duʿāʾ times'],
+      ['#/notebook', 'book', 'gold', A.ar() ? 'دفتري' : 'Notebook'],
+      [S.loc ? '' : '#/location', 'pin', 'sand', A.ar() ? 'السفر' : 'Travel'],
       ['#/deeds', 'heart', 'rose', 'Small deeds']
     ];
     return (
@@ -446,40 +451,23 @@
       items
         .map(function (x) {
           return (
-            '<a href="' + x[0] + '" class="h-' + x[2] + '"><span class="badge">' + ic(x[1]) + '</span>' + x[3] + '</a>'
+            (x[0] ? '<a href="' + x[0] + '"' : '<button type="button" data-a="journey"') +
+            ' class="h-' +
+            x[2] +
+            '"><span class="badge">' +
+            ic(x[1]) +
+            '</span><span>' +
+            x[3] +
+            '</span>' +
+            (x[0] ? '</a>' : '</button>')
           );
         })
         .join('') +
-      '</div><button type="button" class="card row press h-gold mom-bar" data-a="moments"><span class="badge s">' +
-      ic('hands', 's') +
-      '</span><div class="grow"><div style="font-weight:700">Daily Sunnah moments</div><div class="faint small">Waking, wuḍūʾ, home, masjid, distress</div></div><span class="faint">' +
-      ic('right', 's') +
-      '</span></button>'
+      '</div>'
     );
   }
 
-  function week(k) {
-    var h = '';
-    for (var i = 6; i >= 0; i--) {
-      var d = A.shift(k, -i),
-        dd = A.dayDone(d),
-        both = dd.morning && dd.evening,
-        one = dd.morning || dd.evening || dd.salahN || dd.sleep;
-      h +=
-        '<div class="' +
-        (i === 0 ? 'today' : '') +
-        '">' +
-        A.DOW[A.dow(d)].slice(0, 1) +
-        '<b class="' +
-        (both ? 'full' : one ? 'half' : '') +
-        '">' +
-        +d.slice(8) +
-        '</b></div>';
-    }
-    return '<div class="week">' + h + '</div>';
-  }
-
-  function dhikrOfDay(k) {
+  A.dailyCard = function (k) {
     var x = A.dailyDhikr(k);
     if (!x) return '';
     return (
@@ -504,7 +492,7 @@
       ic('right', 'xs') +
       '</a></div></div>'
     );
-  }
+  };
 
   /* A Ramaḍān lantern (fanous), drawn once with two finishes: lit brass and glowing glass by night, stained glass
      catching daylight by day. The theme shows one or the other. It hangs on a chain of links; the body sways from
@@ -778,10 +766,10 @@
         '</a>';
     if (!rm.on && A.ramadanCard) h += A.ramadanCard();
     h += dash(k, n, st);
+    h += quick();
+    h += A.answeredCard ? A.answeredCard() : '';
     h += overCard();
     h += backupCard(tot);
-    h += A.answeredCard ? A.answeredCard() : '';
-    h += quick();
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
@@ -800,13 +788,6 @@
         '</div></div><span class="faint">' +
         ic('right', 's') +
         '</span></a>';
-    h += dhikrOfDay(k);
-    h +=
-      '<div class="sec"><h2>This week</h2><a href="#/insights">' +
-      A.fmtN(tot.dhikr) +
-      ' remembrances</a></div><a class="card press" href="#/insights">' +
-      week(k) +
-      '</a>';
     return {
       html: h,
       title: 'Today',

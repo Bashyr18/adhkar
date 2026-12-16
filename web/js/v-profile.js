@@ -427,7 +427,16 @@
   function agenda(ns) {
     var now = Date.now(),
       tomorrow = A.shift(A.today(), 1);
-    if (!A.N.has) return '';
+    if (!A.N.has)
+      return (
+        '<div class="rem-empty no-tr">' +
+        ic('info', 's') +
+        '<span>' +
+        (A.ar()
+          ? 'يظهر الذكر هنا ما دامت الصفحة مفتوحة. للتذكيرات المجدولة استخدم التطبيق المثبّت.'
+          : 'On-screen dhikr works while this page is open. Use the installed app for scheduled reminders.') +
+        '</span></div>'
+      );
     var mute = (ns && ns.muted) || [],
       blocked = ns && ns.granted === false;
     var rows =
@@ -1111,7 +1120,12 @@
             row('Ḍuḥā window opens', '', A.sw(N.duha.on, 'notif-on', ' data-k="duha"')),
             row(
               'Last third of the night',
-              S.loc ? 'At ' + A.fmtTxt(A.thirdWake(A.pday(A.today()))) + ' · change on the Night page' : '',
+              S.loc
+                ? A.thirdWakeText(A.nextThirdWake()) +
+                    ' · <a class="gold" href="#/night">' +
+                    (A.ar() ? 'تعديل الوقت' : 'Change time') +
+                    '</a>'
+                : '',
               A.sw(N.night.on, 'notif-on', ' data-k="night"')
             ),
             row(

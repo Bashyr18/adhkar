@@ -53,6 +53,8 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Adhkār uses your location on this device to calculate accurate prayer times and the Qibla direction. Your location never leaves your phone.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Use Face ID to unlock your private notebook when you choose to enable it.</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.adhkar.app.refresh</string>

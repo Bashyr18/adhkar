@@ -225,7 +225,9 @@
     if (dd.evening) parts.push(A.T('Evening'));
     if (dd.salahN) parts.push(A.fmtN(dd.salahN) + '× ' + A.T('after ṣalāh'));
     if (dd.sleep) parts.push(A.T('Sleep'));
+    if (dd.fajrSunnah) parts.push(A.T('Fajr Sunnah'));
     if (dd.duha) parts.push(A.T('Ḍuḥā'));
+    if (dd.witr) parts.push(A.T('Witr'));
     if (dd.night) parts.push(A.T('Qiyām'));
     if (S.fasts[d]) parts.push(A.T('Fasted'));
     return (
@@ -238,6 +240,36 @@
     );
   }
 
+  function prayerRows() {
+    var rows = A.PRAYERS.map(function (p) {
+      return [
+        A.T(P.NAMES[p]),
+        function (d) {
+          return S.prayed[d] && S.prayed[d][p];
+        }
+      ];
+    });
+    return rows.concat([
+      [
+        A.T('Fajr Sunnah'),
+        function (d) {
+          return S.fajrSunnah[d];
+        }
+      ],
+      [
+        A.T('Ḍuḥā'),
+        function (d) {
+          return S.duha[d];
+        }
+      ],
+      [
+        A.T('Witr'),
+        function (d) {
+          return S.nights[d] && S.nights[d].witr;
+        }
+      ]
+    ]);
+  }
   function salahLog(end) {
     var ds = days(14, end),
       wd = A.ar() ? ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
@@ -248,22 +280,23 @@
             return '<span class="no-tr" style="text-align:center">' + wd[A.dow(d)] + '</span>';
           })
           .join('');
-    A.PRAYERS.forEach(function (p) {
+    prayerRows().forEach(function (row, idx) {
+      if (idx === A.PRAYERS.length) h += '<div class="divider" style="grid-column:1/-1;margin:4px 0"></div>';
       h +=
         '<span>' +
-        P.NAMES[p] +
+        row[0] +
         '</span>' +
         ds
           .map(function (d) {
-            var on = S.prayed[d] && S.prayed[d][p];
+            var on = row[1](d);
             return (
               '<i class="' +
               (on ? 'on' : A.isExcused(d) ? 'ex' : '') +
               '" title="' +
-              P.NAMES[p] +
+              row[0] +
               ' ' +
               d +
-              (on ? ' prayed' : '') +
+              (on ? ' · ' + A.T('Prayer recorded') : '') +
               '"></i>'
             );
           })
@@ -560,13 +593,8 @@
     );
     tables.salah = A.chart.table(
       ['Prayer', 'Prayed (14 days)'],
-      A.PRAYERS.map(function (p) {
-        return [
-          P.NAMES[p],
-          days(14, c.end).filter(function (d) {
-            return S.prayed[d] && S.prayed[d][p];
-          }).length
-        ];
+      prayerRows().map(function (row) {
+        return [row[0], days(14, c.end).filter(row[1]).length];
       })
     );
     tables.heat = A.chart.table(

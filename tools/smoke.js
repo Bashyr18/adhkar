@@ -350,6 +350,69 @@ ok(/Not perfumed/.test(visit(base, '#/modesty')), 'dress guide renders');
   S.notif.night.off = 0;
 }
 
+/* Night reminders use the preceding sunset after midnight. Each new night gets its own Fajr. */
+{
+  let synced;
+  const night = boot('2026-11-03T00:05:00Z', settled, (w) => {
+    w.AndroidBridge = { sync: (json) => (synced = JSON.parse(json)) };
+  });
+  const { w } = night,
+    a = w.A,
+    doc = w.document,
+    min = 60000;
+  const t = a.pday('2026-11-02'),
+    next = a.pday('2026-11-03');
+  a.S.notif.enabled = true;
+  a.S.notif.night.on = true;
+  ok(a.thirdWake(t, 1) === t.nextFajr - min, 'one minute before Fajr is allowed');
+  ok(a.thirdWake(t, 480) === t.lastThird, 'long custom lead clamps to the start of the last third');
+  ok(Number.isNaN(a.thirdWake({ lastThird: NaN, nextFajr: t.nextFajr }, 45)), 'no wake without a last third');
+  const now = a.now(),
+    at = t.nextFajr - 37 * min;
+  ok(a.nextThirdWake(now, 37).at === at, 'after midnight uses this morning before Fajr');
+  ok(a.nextThirdWake({ ...now, now: at }, 37).at === next.nextFajr - 37 * min, 'at wake rolls to the next night');
+  visit(night, '#/night');
+  doc.querySelector('[data-a="third-custom"]').click();
+  const input = doc.querySelector('#third-minutes'),
+    save = input.form.querySelector('button');
+  function enter(value) {
+    input.value = value;
+    input.dispatchEvent(new w.Event('input'));
+  }
+  for (const v of ['', '-1', '0', '1.5', '481']) {
+    enter(v);
+    ok(save.disabled, 'reject invalid wake lead ' + v);
+  }
+  enter('480');
+  ok(doc.querySelector('#third-preview').textContent.includes(a.fmtTxt(t.lastThird)), 'preview shows clamped time');
+  enter('٣٧');
+  save.click();
+  ok(synced.notif.night.beforeFajr === 37 && synced.notif.night.on, 'custom night lead reaches native sync');
+  ok(
+    doc.querySelector('[data-a="third-custom"][aria-pressed="true"]') &&
+      doc.querySelector('[data-a="alarm"]').textContent.includes(a.fmtTxt(at)),
+    'custom choice and alarm agree'
+  );
+  ok(
+    visit(night, '#/settings/notifications').includes(a.thirdWakeText(a.nextThirdWake())),
+    'settings show the same wake'
+  );
+  const backup = a.exportJSON();
+  ok(a.readBackup(backup).notif.night.beforeFajr === 37, 'backup retains the custom lead');
+  const old = JSON.parse(backup);
+  old.state.notif.night = { on: true, off: -30 };
+  a.importJSON(JSON.stringify(old));
+  ok(a.thirdWake(t) === t.lastThird - 30 * min, 'older backups keep the early preset');
+  a.importJSON(backup);
+  a.S.prefs.lang = 'ar';
+  ok(visit(night, '#/night').includes('قبل الفجر بـ ٣٧'), 'custom wake shown in Arabic');
+  a.S.prefs.lang = 'en';
+  doc.querySelector('[data-a="third-off"][data-v="30"]').click();
+  ok(!synced.notif.night.beforeFajr && a.thirdWake(t) === t.lastThird + 30 * min, 'preset clears custom lead');
+  ok(!night.errors.length, 'night editor ran cleanly: ' + night.errors.join(' '));
+  w.close();
+}
+
 const fresh = boot('2026-11-02T09:00:00Z');
 for (let i = 0; i < 6; i++) {
   const h = visit(fresh, '#/welcome');
@@ -1369,10 +1432,10 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'the translation opens with the basmalah alone, then the numbered āyāt'
   );
   A.dailyDhikr = () => ikh;
-  const today = visit(env, '#/');
+  const library = visit(env, '#/adhkar');
   ok(
-    /class="card dod[\s\S]*class="bsm"[\s\S]*bsm-l/.test(today),
-    "Today's dhikr of the day keeps the basmalah apart, in the Arabic and the translation"
+    /class="card dod[\s\S]*class="bsm"[\s\S]*bsm-l/.test(library),
+    'The library’s dhikr of the day keeps the basmalah apart, in the Arabic and the translation'
   );
   ok(!env.errors.length, 'basmalah views run cleanly ' + env.errors.join(' | '));
 }
@@ -1637,6 +1700,17 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
         (e) => e.t === tonight && e.route === 'answered/third:' + tonight && e.end === a.pday('2026-11-26').nextFajr
       ),
     'Windows keeps the current night after midnight'
+  );
+  a.S.notif.night.beforeFajr = 37;
+  w.Desk.schedule();
+  ok(
+    scheduled.some(
+      (e) =>
+        e.route === 'answered/third:' + tonight &&
+        e.t === a.pday('2026-11-26').nextFajr - 37 * 60000 &&
+        e.end === a.pday('2026-11-26').nextFajr
+    ),
+    'Windows follows a custom before-Fajr reminder and keeps the last-third route'
   );
   ok(
     scheduled.some(

@@ -36,6 +36,12 @@ module.exports = async (p) => {
   assert.ok(await click('unlock', { pass, again: 'short' }));
   assert.equal(await click('unlock', { pass, again: pass }), '');
 
+  const section = async (kind) => {
+    if (await ev("!!document.querySelector('[data-nb=overview]')")) await click('overview');
+    return click('section', {}, '[data-nb=section][data-kind=' + kind + ']');
+  };
+  await p.shot('overview');
+  await section('habits');
   // Habit tracker: validation, custom name via keyboard Enter, 7-day history, check today, undo, edit/remove.
   await click('habit-new');
   assert.ok(await click('habit-add', { habitName: '   ' }));
@@ -72,12 +78,14 @@ module.exports = async (p) => {
     });
   })()`);
   for (const t of minTargets) assert.ok(t.w >= 44 && t.h >= 44, `${t.s} too small: ${t.w}x${t.h}`);
+  await click('overview');
   const actHeights = await ev(
-    "Array.from(document.querySelectorAll('.nb-actions .btn')).map(b=>Math.round(b.getBoundingClientRect().height))"
+    "Array.from(document.querySelectorAll('.nb-actions .nb-dest')).map(b=>Math.round(b.getBoundingClientRect().height))"
   );
   assert.equal(actHeights.length, 3);
   assert.ok(Math.abs(actHeights[0] - actHeights[1]) <= 2, `Action heights mismatch: ${actHeights.join(' vs ')}`);
   for (const h of actHeights) assert.ok(h >= 44, `Action height too small: ${h}`);
+  await section('habits');
   await p.shot('habits-undo-en');
 
   // No streak pressure wording.
@@ -129,24 +137,27 @@ module.exports = async (p) => {
   await click('habit-undo-dismiss');
   assert.equal(await ev("document.querySelectorAll('[data-habit]').length"), 2);
 
-  // Journal sections: Reflections (day), Private notes (note), and Waṣiyyah (will) + section filter tabs.
+  // Dedicated workspaces, each with its own entry list.
+  await section('day');
   await click('day');
   await p.shot('daily');
   await click('save', { note });
-  await click('note');
+  await click('day');
   await click('save', { note: 'Private personal matter note' });
+  await section('will');
+  await click('starter');
+  assert.ok(await ev("document.getElementById('note').placeholder.includes('amount')"));
+  await click('home');
   await click('will');
+  await p.shot('waṣiyyah');
+  await click('prompt', { note: 'draft survives changing prompts' });
+  assert.equal(await ev("document.getElementById('note').value"), 'draft survives changing prompts');
   await click('save', { note: 'separate private item' });
-  await click('filter', {}, '[data-nb="filter"][data-kind="note"]');
   assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
+  await section('day');
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 2);
   assert.ok(await ev("document.querySelector('.nb-entry-title').textContent.includes('Private personal matter note')"));
-  await click('filter', {}, '[data-nb="filter"][data-kind="day"]');
-  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
-  await click('filter', {}, '[data-nb="filter"][data-kind="will"]');
-  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
-  await click('filter', {}, '[data-nb="filter"][data-kind="all"]');
-  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 3);
-
+  await click('overview');
   // Privacy: neither entries nor habits appear in plaintext storage or A.S / A.S.deeds.
   assert.ok(
     await ev(
@@ -158,6 +169,7 @@ module.exports = async (p) => {
   await click('backup');
   const backup = await ev('document.getElementById("out").value');
   await click('home');
+  await section('will');
   await click('edit');
   await click('share');
   for (const bad of ['short', '1234567890123']) assert.ok(await click('seal', { pass: bad, again: bad }));
@@ -214,17 +226,21 @@ module.exports = async (p) => {
   await click('restore');
   assert.ok(await click('import', { packet: one, pass: other }));
   assert.equal(await click('import', { packet: backup, pass }), '');
-  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 3);
+  await section('day');
+  assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 2);
+  await section('habits');
   assert.equal(await ev("document.querySelectorAll('[data-habit]').length"), 2);
   assert.equal(
     await ev(`document.querySelector('[data-nb="habit-toggle"][data-id="${firstId}"]').getAttribute('aria-pressed')`),
     'true'
   );
 
+  await section('will');
   // Delete entries (will + note), keep draft across lock, lock on pagehide.
   await click('edit');
   await click('delete');
   await click('remove');
+  await section('day');
   await click('edit');
   await click('delete');
   await click('remove');
@@ -262,6 +278,9 @@ module.exports = async (p) => {
     return true;
   })()`);
   assert.equal(await click('unlock', { pass }), '');
+  await section('day');
+  assert.ok(await ev("document.body.innerText.includes('Personal matters')"));
+  await section('habits');
   assert.equal(await ev('document.querySelectorAll(\'[data-habit="h1"] .nb-day.is-done\').length'), 5);
   assert.equal(await ev('document.querySelectorAll(\'[data-habit="h2"] .nb-day.is-done\').length'), 2);
   await p.wait(300);
@@ -275,6 +294,8 @@ module.exports = async (p) => {
   await p.shot('locked-ar-rtl');
   assert.equal(await click('unlock', { pass }), '');
   assert.ok(await ev('document.documentElement.scrollWidth<=320'), 'rtl unlocked width');
+  await p.shot('overview-ar');
+  await section('habits');
   const rtlTargets = await ev(`(() => {
     return ['.nb-check', '.nb-icon-btn', '.nb-add-btn', '.nb-lock'].map(s => {
       const r = document.querySelector(s).getBoundingClientRect();
@@ -292,6 +313,7 @@ module.exports = async (p) => {
     `(async()=>{const utf=x=>new TextEncoder().encode(x), enc=x=>btoa(String.fromCharCode(...new Uint8Array(x))), salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)), seed=await crypto.subtle.importKey("raw",utf("legacy password example"),"PBKDF2",false,["deriveKey"]),key=await crypto.subtle.deriveKey({name:"PBKDF2",iterations:600000,salt,hash:"SHA-256"},seed,{name:"AES-GCM",length:256},false,["encrypt"]),data=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf("ADK1")},key,utf('[{"kind":"day","day":"2026-01-01","text":"legacy note"}]'));localStorage.setItem("adhkar.private.v1",["ADK1",enc(salt),enc(iv),enc(data)].join("."));window.__native.lockNotebook();return true})()`
   );
   assert.equal(await click('unlock', { pass: 'legacy password example' }), '');
+  await section('day');
   assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 1);
   assert.equal(await ev("document.querySelectorAll('[data-habit]').length"), 0);
   assert.deepEqual(p.errs, []);

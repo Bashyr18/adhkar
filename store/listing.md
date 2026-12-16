@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.9.1 · build 66)
+# Google Play Listing: Adhkar (v14.10.0 · build 67)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,10 +6,10 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.9.1 (500 chars max)
-The private notebook now uses a two-column layout on larger tablets. Find your reflections, notes and habits alongside the entry you’re working on. The illustrated guide also has simpler navigation, better search and a prayer widget preview that fits smaller screens.
+## What's new in v14.10.0 (500 chars max)
+Track the two Sunnah rakʿahs before Fajr, Ḍuḥā and Witr. Pick a wake-up time in the last third of the night. Open Habit tracker, Waṣiyyah and Reflections from the redesigned private notebook, with optional biometric unlock on supported Android devices. Today has quicker access to Travel and Notebook. Print a weekly Sunnah prayer chart or the better-spaced family chart.
 
-## Full description (4000 chars max — 3,324 chars)
+## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
 
 FLOATING REMINDER
@@ -34,7 +34,7 @@ TIMES TO MAKE DUʿĀʾ
 • A private duʿāʾ journal, with an optional reminder as each time begins
 
 PRIVATE NOTEBOOK
-• Reflections (daily thoughts, gratitude and lessons), private notes, personal waṣiyyah notes and quiet personal habits in You and My duʿāʾs, encrypted on this device only
+• Habit tracker, Waṣiyyah and Reflections, encrypted on this device. Optional biometric unlock on supported Android devices.
 • Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry encrypted handoff for saved notes using a different password (habits stay private on your device)
 • New passwords use 6–12 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
@@ -75,10 +75,10 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.9.1 (500 chars max)
-يعرض الدفتر الخاص الآن عمودين على الأجهزة اللوحية الكبيرة لتصفّح التأملات والملاحظات والعادات بجانب التدوينة المفتوحة. وأصبح التنقّل والبحث في الدليل المصوّر أسهل، مع معاينة لودجت الصلاة تناسب الشاشات الصغيرة.
+### What's new in v14.10.0 (500 chars max)
+تابع ركعتي سنّة الفجر والضحى والوتر، واختر وقت الاستيقاظ في الثلث الأخير من الليل. يضمّ الدفتر الخاص الآن متتبّع العادات والوصيّة والتأمّلات، مع إمكانية فتحه بالبصمة على أجهزة أندرويد المدعومة. انتقل من صفحة اليوم مباشرة إلى السفر والدفتر، واطبع جدول السنن الأسبوعي أو جدول الأسرة بتنسيقه الجديد.
 
-### Full description (4000 chars max — 2,593 chars)
+### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
 
 التذكير العائم
@@ -103,7 +103,7 @@ Open source (GPL-3.0).
 • دفتر أدعية خاص على جهازك، مع تذكير اختياري عند دخول كل وقت
 
 دفتري الخاص
-• تأملات يومية وملاحظات خاصة وملاحظات وصية شخصية وعادات يومية خاصة في «أنت» و«أدعيتي»، مشفّرة على هذا الجهاز فقط وخارج النسخ العادية والمزامنة
+• متتبّع العادات والوصيّة والتأمّلات مشفّرة على هذا الجهاز فقط، مع فتح اختياري بالبصمة على أجهزة أندرويد المدعومة.
 • نسخة احتياطية مشفّرة مستقلة ومشاركة مشفّرة لتدوينة واحدة بكلمة مرور مختلفة (وتبقى العادات خاصة على جهازك)
 • كلمات المرور الجديدة من ٦ إلى ١٢ حرفًا ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
 
@@ -163,8 +163,8 @@ Open source (GPL-3.0).
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.9.1 · build 66)
-- **App Bundle:** `dist/v14.9.1/Adhkar.aab` (versionName `14.9.1`, versionCode `66`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.10.0 · build 67)
+- **App Bundle:** `dist/v14.10.0/Adhkar.aab` (versionName `14.10.0`, versionCode `67`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-floating-reminder.png` … `08-arabic-watch.png`

@@ -376,6 +376,13 @@
       '</span><div><div class="t">When duʿāʾ is answered</div><div class="s">Live times from the Sunnah</div></div></a><a class="card vcard press h-rose" href="#/deeds"><span class="badge">' +
       ic('heart') +
       '</span><div><div class="t">Small deeds</div><div class="s">Light acts, heavy rewards</div></div></a></div>';
+    h +=
+      '<button type="button" class="card row press h-gold mom-bar" data-a="moments"><span class="badge s">' +
+      ic('hands', 's') +
+      '</span><b class="grow">Daily Sunnah moments</b>' +
+      ic('right', 's') +
+      '</button>';
+    if (A.dailyCard) h += A.dailyCard(k);
     return { html: h, title: 'Adhkār', tab: 1 };
   };
 

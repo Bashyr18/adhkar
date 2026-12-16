@@ -177,9 +177,12 @@ final class Scheduler {
         String dua = jr == null ? "" : jr.optString("dua", "");
         boolean jNight = jn != null && jn.optBoolean("night") && !dua.isEmpty(), jFri = jn != null && jn.optBoolean("friday") && !dua.isEmpty();
         JSONObject ni = n.optJSONObject("night");
-        if (d.lastThird > 0 && ((ni != null && ni.optBoolean("on")) || jNight)) {
+        if (d.lastThird > 0 && d.nextFajr > d.lastThird && ((ni != null && ni.optBoolean("on")) || jNight)) {
             long offset = ni == null ? 0 : ni.optInt("off", 0) * MIN;
-            long at = Math.min(d.lastThird + offset, Math.max(d.lastThird, d.nextFajr - 15 * MIN));
+            int beforeFajr = ni == null ? 0 : Math.min(480, ni.optInt("beforeFajr", 0));
+            long at = beforeFajr > 0
+                    ? Math.max(d.lastThird, d.nextFajr - beforeFajr * MIN)
+                    : Math.min(d.lastThird + offset, Math.max(d.lastThird, d.nextFajr - 15 * MIN));
             String title = at < d.lastThird ? L.t("Last third starts soon", "يقترب الثلث الأخير") : L.t("The last third of the night", "ثلث الليل الآخر");
             Ev event = new Ev("n-" + key, at, CH_SUNNAH, title,
                     L.t("Until Fajr · ", "حتى الفجر · ") + Store.fmtTime(cfg, o, d.nextFajr),
@@ -350,6 +353,12 @@ final class Scheduler {
         JSONObject nObj = cfg.optJSONObject("notif");
         boolean isEnabled = nObj != null && nObj.optBoolean("enabled", false);
         boolean seedPastOnly = !hadFired || (!wasEnabled && isEnabled);
+        // Editing tonight's wake time can move it across "now". Re-arm a later choice,
+        // but do not immediately deliver a choice whose time already passed.
+        JSONObject night = nObj == null ? null : nObj.optJSONObject("night");
+        String wakeChoice = night == null ? "" : night.optBoolean("on") + ":" + night.optInt("off", 0)
+                + ":" + night.optInt("beforeFajr", 0);
+        boolean wakeChanged = !wakeChoice.equals(sp.getString("nightWakeChoice", wakeChoice));
         Set<String> fired = new HashSet<>(sp.getStringSet("firedReminders", java.util.Collections.emptySet()));
         String from = PrayerCalc.key(PrayerCalc.dayAt(now, -3, o));
         String through = PrayerCalc.key(PrayerCalc.dayAt(now, 3, o));
@@ -363,6 +372,10 @@ final class Scheduler {
         long next = Long.MAX_VALUE;
         Ev floating = null;
         for (Ev e : evs) {
+            if (wakeChanged && e.id.startsWith("n-")) {
+                if (e.at > now) fired.remove(e.id);
+                else fired.add(e.id);
+            }
             if (e.expires <= e.at) continue; /* its window closed before it was due: never armed, never shown as next */
             if (e.at > now) { if (!fired.contains(e.id)) next = Math.min(next, e.at); continue; }
             if (now >= e.expires || fired.contains(e.id)) continue;
@@ -386,7 +399,8 @@ final class Scheduler {
                     .put("route", e.route).put("ch", e.ch));
             } catch (org.json.JSONException ignored) { }
         }
-        sp.edit().putString("reminderPlan", plan.toString()).remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
+        sp.edit().putString("nightWakeChoice", wakeChoice)
+                .putString("reminderPlan", plan.toString()).remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
                 .putLong("nextReminderAt", next == Long.MAX_VALUE || nm == null || !nm.areNotificationsEnabled() ? 0 : next).apply();
         next = Math.min(next, pillRefresh);
         long previousIsha = PrayerCalc.dayAt(now, -1, o).isha;

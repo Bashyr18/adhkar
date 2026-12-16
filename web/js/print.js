@@ -1,5 +1,5 @@
-/* Paper: the morning and evening adhkār as an A4 booklet, and a month's prayer timetable, white to the edge with
-   every source. Shared by the phone (Print and PDF under You, printed through Android's own print service, which
+/* Paper: morning and evening adhkār as a booklet, a month's prayer timetable and blank weekly charts.
+   Shared by the phone (Print and PDF under You, printed through Android's own print service, which
    also saves a PDF) and the computer (its print page, through Windows' own print dialog or straight to a PDF). The
    paper is built into a block that only print shows (#paper), so the app stays on screen while it prints. */
 (function () {
@@ -18,69 +18,94 @@
   /* ---------- Print and PDF ---------- */
   function sheetsFor(what, month) {
     if (what === 'times') return timetable(month || 0);
-    if (what === 'family') return familyChart();
+    if (what === 'family' || what === 'sunnah') return weeklyChart(what === 'sunnah');
     var ids = what === 'both' ? ['morning', 'evening'] : [what];
     return ids.map(booklet).join('');
   }
-  function familyChart() {
-    var days = [
-      L('Saturday', 'السبت'),
-      L('Sunday', 'الأحد'),
-      L('Monday', 'الإثنين'),
-      L('Tuesday', 'الثلاثاء'),
-      L('Wednesday', 'الأربعاء'),
-      L('Thursday', 'الخميس'),
-      L('Friday', 'الجمعة')
-    ];
-    var cols = [
-      T('Fajr'),
-      T('Dhuhr'),
-      T('ʿAṣr'),
-      T('Maghrib'),
-      T('ʿIshāʾ'),
-      L('Morning', 'الصباح'),
-      L('Evening', 'المساء'),
-      L('Sleep', 'النوم')
-    ];
+  /* Both charts are blank by design. No profile, progress or journal data goes onto the paper. */
+  function weeklyChart(sunnah) {
+    var days = [6, 0, 1, 2, 3, 4, 5];
+    var cols = sunnah
+      ? [L('Sunnah before Fajr', 'سنّة الفجر القبلية'), T('Ḍuḥā'), T('Witr')]
+      : [
+          T('Fajr'),
+          T('Dhuhr'),
+          T('ʿAṣr'),
+          T('Maghrib'),
+          T('ʿIshāʾ'),
+          L('Morning', 'الصباح'),
+          L('Evening', 'المساء'),
+          L('Sleep', 'النوم')
+        ];
+    var title = sunnah ? L('My Sunnah Prayers', 'صلواتي المسنونة') : L('My Prayers & Adhkār', 'صلواتي وأذكاري');
+    var headings = sunnah
+      ? '<tr><th>' + esc(T('Day')) + '</th>'
+      : '<tr><th rowspan="2">' +
+        esc(T('Day')) +
+        '</th><th colspan="5">' +
+        esc(L('Daily prayers', 'الصلوات الخمس')) +
+        '</th><th colspan="3" class="fc-adhkar">' +
+        esc(T('Adhkār')) +
+        '</th></tr><tr>';
+    headings += cols
+      .map(function (c, i) {
+        return '<th' + (i === 5 ? ' class="fc-adhkar"' : '') + '>' + esc(c) + '</th>';
+      })
+      .join('');
+    if (sunnah) headings += '<th class="fc-notes">' + esc(L('Notes', 'ملاحظات')) + '</th>';
     var body = days
-      .map(function (d, i) {
+      .map(function (d) {
         return (
-          '<tr class="' +
-          (i === 6 ? 'fri' : '') +
-          '"><td class="fc-d">' +
-          esc(d) +
-          '</td>' +
+          '<tr' +
+          (d === 5 ? ' class="fri"' : '') +
+          '><th scope="row">' +
+          esc(T(A.DOW[d])) +
+          '<i></i></th>' +
           cols
-            .map(function () {
-              return '<td class="fc-c"><span class="fc-box"></span></td>';
+            .map(function (_, i) {
+              return '<td' + (i === 5 ? ' class="fc-adhkar"' : '') + '><span class="fc-box"></span></td>';
             })
             .join('') +
+          (sunnah ? '<td class="fc-notes"><i></i><i></i></td>' : '') +
           '</tr>'
         );
       })
       .join('');
     return (
-      '<div class="pp-page pp-fam"><header class="pp-h"><div><small>' +
+      '<div class="pp-page pp-week ' +
+      (sunnah ? 'pp-sunnah' : 'pp-fam') +
+      '"><header class="pp-h"><div><small>' +
       esc(T('Adhkār')) +
       ' · ' +
       esc(L('Weekly chart', 'جدول أسبوعي')) +
       '</small><h2>' +
-      esc(L('My Prayers & Adhkār', 'صلواتي وأذكاري')) +
-      '</h2></div><div class="fc-meta"><span class="fc-field">' +
+      esc(title) +
+      '</h2></div><div class="fc-meta"><span>' +
       esc(L('Name', 'الاسم')) +
-      '<i></i></span><span class="fc-field">' +
-      esc(L('Week of', 'أسبوع')) +
-      '<i></i></span></div></header><table class="pp-times pp-fc"><thead><tr><th>' +
-      esc(T('Day')) +
-      '</th>' +
-      cols
-        .map(function (c) {
-          return '<th>' + esc(c) + '</th>';
-        })
-        .join('') +
+      '</span><i></i><span>' +
+      esc(L('Week of', 'بداية الأسبوع')) +
+      '</span><i></i></div></header><table class="pp-fc"><colgroup><col class="fc-day"><col span="' +
+      cols.length +
+      '">' +
+      (sunnah ? '<col class="fc-notes">' : '') +
+      '</colgroup><thead>' +
+      headings +
       '</tr></thead><tbody>' +
       body +
-      '</tbody></table><div class="fc-note"><b>' +
+      '</tbody></table>' +
+      (sunnah
+        ? '<div class="fc-note"><b>' +
+          esc(L('What helped me this week', 'ما ساعدني هذا الأسبوع')) +
+          '</b><i></i><b>' +
+          esc(L('My plan for next week', 'خطتي للأسبوع المقبل')) +
+          '</b><i></i></div>'
+        : familyGoals()) +
+      '</div>'
+    );
+  }
+  function familyGoals() {
+    return (
+      '<div class="fc-note"><b>' +
       esc(L('Friday & Family Goals', 'أهداف الجمعة والعائلة')) +
       '</b><div class="fc-lines">' +
       [
@@ -90,17 +115,12 @@
         L('Helping parents and family', 'برّ الوالدين ومساعدة الأهل')
       ]
         .map(function (g) {
-          return '<span><span class="fc-box sm"></span>' + esc(g) + '</span>';
+          return '<span><span class="fc-box"></span>' + esc(g) + '</span>';
         })
         .join('') +
-      '</div></div><footer class="pp-f">' +
-      esc(
-        L(
-          'Print for the fridge or study wall. Free, from the Adhkār app.',
-          'للطباعة وتعليقه في البيت. مجانًا من تطبيق أذكار.'
-        )
-      ) +
-      '</footer></div>'
+      '</div><div class="fc-goal">' +
+      esc(L('Our goal this week', 'هدفنا هذا الأسبوع')) +
+      '<i></i></div></div>'
     );
   }
   function booklet(cid) {
@@ -242,6 +262,7 @@
   function fileName(what, month) {
     var parts = A.parts(Date.now()),
       base = new Date(Date.UTC(parts.y, parts.m - 1 + (month || 0), 15));
+    if (what === 'sunnah') return 'Weekly Sunnah prayer chart';
     return what === 'times'
       ? 'Prayer timetable ' +
           base.toLocaleDateString('en-GB', {
@@ -296,12 +317,17 @@
       ['evening', 'Evening', 'moon'],
       ['both', 'Both', 'book'],
       ['times', 'Timetable', 'mosque'],
-      ['family', 'Family chart', 'star']
+      ['family', 'Family chart', 'star'],
+      ['sunnah', 'Sunnah', 'sun']
     ];
     var h =
       A.back('Back', '#/profile') +
       '<header class="top"><div class="tt"><div class="eyebrow">' +
-      esc(T('On A4, with every source')) +
+      esc(
+        P.what === 'family' || P.what === 'sunnah'
+          ? L('Blank weekly chart · A4', 'جدول أسبوعي فارغ · A4')
+          : T('On A4, with every source')
+      ) +
       '</div><h1>' +
       esc(T('Print and PDF')) +
       '</h1></div></header>' +

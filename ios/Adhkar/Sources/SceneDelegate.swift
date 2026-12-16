@@ -36,6 +36,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         AppDelegate.scheduleBackgroundRefresh()
     }
 
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        rootController?.onDidBecomeActive()
+    }
+
     func openRoute(_ route: String) {
         rootController?.handleDeepLinkRoute(route)
     }

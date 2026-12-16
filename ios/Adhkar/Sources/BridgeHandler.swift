@@ -26,6 +26,7 @@ final class BridgeHandler {
     private let scheduler: Scheduler
     let audio: AudioManager
     let location: LocationCompass
+    let notebook = NotebookBiometrics()
 
     private let syncQueue = DispatchQueue(label: "com.adhkar.app.sync", qos: .utility)
 
@@ -74,6 +75,14 @@ final class BridgeHandler {
         }
 
         switch name {
+        case "notebookBioType":
+            return notebook.type()
+        case "notebookBio":
+            notebook.request(action: str(0), id: str(1), salt: str(2), key: str(3), arabic: bool(4)) {
+                [weak self] request, result in
+                self?.host?.evalJS("window.__native&&__native.onNotebookBio&&__native.onNotebookBio(\(AudioManager.jsQuote(request)),\(AudioManager.jsQuote(result)))")
+            }
+            return nil
         // Android-only platform controls: benign no-ops on iOS (UI guarded by window.ADHKAR_IOS)
         case "openOverlay", "openDndAccess", "openBattery", "volumeKeys", "audioHold", "updateCheck", "updateGet":
             return nil

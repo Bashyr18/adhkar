@@ -9,6 +9,19 @@
     ic = A.icon;
   if (A.addAr)
     A.addAr({
+      'Fajr Sunnah': 'سُنّة الفجر',
+      'Two short rakʿahs after dawn, before the obligatory Fajr prayer.':
+        'ركعتان خفيفتان بعد طلوع الفجر وقبل فريضة الفجر.',
+      'After praying ʿIshāʾ and before dawn. If you may sleep through the night, pray Witr before bed.':
+        'بعد صلاة العشاء وقبل طلوع الفجر. إن خشيت ألّا تستيقظ آخر الليل فأوتر قبل النوم.',
+      'I prayed the two Sunnah rakʿahs': 'صلّيت ركعتي سُنّة الفجر',
+      'I prayed Witr': 'صلّيت الوتر',
+      'Log obligatory Fajr separately on the Ṣalāh tab.': 'سجّل فريضة الفجر على حدة في تبويب الصلاة.',
+      'Witr stays with the night that began at Maghrib, even after midnight.':
+        'يُسجّل الوتر مع الليلة التي بدأت عند المغرب، حتى بعد منتصف الليل.',
+      'Tap to undo': 'اضغط للتراجع',
+      'Prayer recorded': 'سُجّلت الصلاة',
+      'Witr timing and virtue': 'وقت الوتر وفضله',
       'Prayed in sets of two. Two suffice; the Prophet ﷺ is reported to have prayed four, and eight on the day of the Conquest.':
         'تُصلّى ركعتين ركعتين. وأقلها ركعتان، وقد ورد عن النبي ﷺ أنه صلاها أربعًا، وثمانيًا يوم الفتح.',
       'The waking dhikr of Bukhārī 1154': 'ذكر الاستيقاظ · البخاري ١١٥٤',
@@ -259,19 +272,31 @@
     if (isToday && !trv && !away) h += journeyLink(false, false);
     h += prayerFlow();
     h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2">';
-    h +=
-      '<a class="card tile press h-gold" href="#/duha"><div class="badge s">' +
-      ic('sun', 's') +
-      '</div><div><div class="k">Ḍuḥā window</div><div style="font-weight:800;margin-top:3px;font-size:14px">' +
-      A.fmtTxt(t.duhaStart) +
-      '<span class="faint"> → </span>' +
-      A.fmtTxt(t.duhaEnd) +
-      '</div></div></a>';
+    var wk = isToday ? n.nightKey : key,
+      wt = isToday ? n.night : t,
+      suffix = isToday ? '' : '/' + key;
+    h += prayerTile('fajr-sunnah' + suffix, 'sunrise', 'gold', 'Fajr Sunnah', A.fmtTxt(t.fajr), !!S.fajrSunnah[key]);
+    h += prayerTile(
+      'duha' + suffix,
+      'sun',
+      'gold',
+      'Ḍuḥā window',
+      A.fmtTxt(t.duhaStart) + ' → ' + A.fmtTxt(t.duhaEnd),
+      !!S.duha[key]
+    );
+    h += prayerTile(
+      'witr' + suffix,
+      'moonstar',
+      'night',
+      'Witr',
+      A.fmtTxt(wt.isha) + ' → ' + A.fmtTxt(wt.nextFajr),
+      !!(S.nights[wk] && S.nights[wk].witr)
+    );
     h +=
       '<a class="card tile press h-night" href="#/night"><div class="badge s">' +
       ic('moon', 's') +
       '</div><div><div class="k">The last third</div><div style="font-weight:800;margin-top:3px;font-size:14px">' +
-      A.thirdRange(t) +
+      A.thirdRange(wt) +
       '</div></div></a>';
     h += '</div><div class="sec"><h2>Tools</h2></div><div class="grid2">';
     h +=
@@ -353,10 +378,58 @@
     };
   };
   A.acts['third-off'] = function (el) {
+    S.notif.night.beforeFajr = 0;
     S.notif.night.off = +el.dataset.v;
-    A.save();
+    A.save(true);
     A.N.haptic('tick');
     A.rerender();
+  };
+  A.acts['third-custom'] = function () {
+    A.sheet(
+      A.ar() ? 'الاستيقاظ قبل الفجر' : 'Wake before Fajr',
+      '<form><div class="field"><label for="third-minutes">' +
+        (A.ar() ? 'عدد الدقائق قبل الفجر (١–٤٨٠)' : 'Minutes before Fajr (1–480)') +
+        '</label><input class="input" id="third-minutes" inputmode="numeric" autocomplete="off" aria-describedby="third-preview" value="' +
+        A.fmtN(S.notif.night.beforeFajr || 45) +
+        '"></div><p class="muted small">' +
+        (A.ar()
+          ? 'إذا كان الوقت أبكر من بداية الثلث الأخير، فسيكون الاستيقاظ عند بدايته.'
+          : 'If this falls before the last third, your wake time moves to its start.') +
+        '</p><p id="third-preview" role="status"></p><button type="submit" class="btn pri wide">' +
+        A.T('Save') +
+        '</button></form>',
+      {
+        mount: function (el, sheet) {
+          var input = $('#third-minutes', el);
+          function preview() {
+            var digits = input.value.trim().replace(/[٠-٩۰-۹]/g, function (c) {
+                return String(c.charCodeAt(0) & 15);
+              }),
+              valid = /^\d{1,3}$/.test(digits) && +digits >= 1 && +digits <= 480;
+            input.setAttribute('aria-invalid', String(!valid));
+            $('button[type="submit"]', el).disabled = !valid;
+            $('#third-preview', el).textContent = valid
+              ? A.thirdWakeText(A.nextThirdWake(null, +digits))
+              : A.ar()
+                ? 'أدخل عددًا صحيحًا من ١ إلى ٤٨٠.'
+                : 'Enter a whole number from 1 to 480.';
+            return valid ? +digits : 0;
+          }
+          preview();
+          input.addEventListener('input', preview);
+          $('form', el).addEventListener('submit', function (e) {
+            e.preventDefault();
+            var minutes = preview();
+            if (!minutes) return;
+            S.notif.night.beforeFajr = minutes;
+            A.save(true);
+            sheet.close();
+            A.N.haptic('tick');
+            A.rerender();
+          });
+        }
+      }
+    );
   };
   A.acts.prayed = function (el) {
     var d = el.dataset.d,
@@ -1038,8 +1111,9 @@
           ? '<span>' + A.T('Until Fajr') + ' <b class="num">' + A.fmtDur(t.nextFajr - now, true) + '</b></span>'
           : '') +
       '</div></div>';
-    var wake = A.thirdWake(t),
-      lp = A.parts(wake),
+    var wake = A.nextThirdWake(n),
+      lp = wake && A.parts(wake.at),
+      lead = S.notif.night.beforeFajr,
       off = S.notif.night.off || 0;
     h +=
       '<div class="card col h-night third-card"><div class="row" style="align-items:flex-start"><div class="badge">' +
@@ -1059,23 +1133,38 @@
             '<button type="button" data-a="third-off" data-v="' +
             x[0] +
             '" aria-pressed="' +
-            (off === x[0]) +
+            (!lead && off === x[0]) +
             '">' +
             x[1] +
             '</button>'
           );
         })
         .join('') +
-      '</div>' +
-      '<div class="third-act"><button type="button" class="btn pri sm" data-a="alarm" data-h="' +
-      lp.h +
-      '" data-m="' +
-      lp.min +
+      '<button type="button" data-a="third-custom" style="grid-column:1/-1" aria-pressed="' +
+      !!lead +
       '">' +
-      ic('alarm', 's') +
-      'Alarm ' +
-      A.fmtTxt(wake) +
-      '</button>' +
+      (lead
+        ? A.ar()
+          ? 'قبل الفجر بـ ' + A.fmtN(lead) + ' د'
+          : lead + ' min before Fajr'
+        : A.ar()
+          ? 'وقت مخصّص قبل الفجر'
+          : 'Custom time before Fajr') +
+      ic('right', 'xs') +
+      '</button></div><div class="small" role="status">' +
+      A.thirdWakeText(wake) +
+      '</div><div class="third-act">' +
+      (lp
+        ? '<button type="button" class="btn pri sm" data-a="alarm" data-h="' +
+          lp.h +
+          '" data-m="' +
+          lp.min +
+          '">' +
+          ic('alarm', 's') +
+          (A.ar() ? 'منبّه ' : 'Alarm ') +
+          A.fmtTxt(wake.at) +
+          '</button>'
+        : '') +
       '<label class="third-notif"><span>Remind me</span>' +
       A.sw(A.remindersOn() && S.notif.night.on, 'notif-toggle', ' data-k="night"') +
       '</label></div></div>';
@@ -1105,11 +1194,13 @@
         .join('') +
       '</div>';
     h +=
-      '<button type="button" class="set" style="padding:4px 0 0" data-a="night-flag" data-k="witr" aria-pressed="' +
+      '<button type="button" class="set" style="padding:4px 0 0" data-a="night-flag" data-k="witr" data-d="' +
+      nk +
+      '" aria-pressed="' +
       !!rec.witr +
       '"><div class="grow"><div class="t">Witr</div><div class="s">Make witr the last of your night prayer</div></div><span class="sw" aria-checked="' +
       !!rec.witr +
-      '" aria-hidden="true"></span></button>';
+      '" aria-hidden="true"></span></button><a class="gold small" href="#/witr">Witr timing and virtue</a>';
     h += '</div>';
     h +=
       '<a class="card coll press h-indigo" href="#/r/night/0"><div class="badge">' +
@@ -1130,6 +1221,10 @@
       html: h,
       title: 'The Night',
       tab: 3,
+      tick: function () {
+        if (document.querySelector('.sheet:not(.out) #third-minutes')) return;
+        if ((wake && Date.now() >= wake.at) || (now < t.nextFajr && Date.now() >= t.nextFajr)) A.rerender();
+      },
       mount: function (el) {
         /* place the "now" marker between the two stations it falls between */
         var dot = $('#nnow', el);
@@ -1149,13 +1244,11 @@
       }
     };
   };
-  function nightRec() {
-    var nk = A.now().nightKey;
+  function nightRec(nk) {
     return (S.nights[nk] = S.nights[nk] || { dhikr: false, pray: false, rak: 0, witr: false });
   }
-  function nightClean() {
-    var nk = A.now().nightKey,
-      r = S.nights[nk];
+  function nightClean(nk) {
+    var r = S.nights[nk];
     if (r && !r.dhikr && !r.pray && !r.witr) delete S.nights[nk];
   }
   /* as with the five prayers, the night is logged only once it has come: after ʿIshāʾ (taking one back is always fine) */
@@ -1169,21 +1262,24 @@
     return true;
   }
   A.acts['night-flag'] = function (el) {
-    var cur = S.nights[A.now().nightKey];
+    var nk = A.now().nightKey;
+    if (el.dataset.k === 'witr') return togglePrayer('witr', el.dataset.d || nk);
+    var cur = S.nights[nk];
     if (!(cur && cur[el.dataset.k]) && nightNotYet()) return;
-    var r = nightRec(),
+    var r = nightRec(nk),
       k = el.dataset.k;
     r[k] = !r[k];
-    nightClean();
+    nightClean(nk);
     A.save();
     A.N.haptic(r[k] ? 'success' : 'tick');
     A.checkBadges();
     A.rerender();
   };
   A.acts['night-rak'] = function (el) {
-    var cur = S.nights[A.now().nightKey];
+    var nk = A.now().nightKey,
+      cur = S.nights[nk];
     if (!(cur && cur.rak === +el.dataset.v) && nightNotYet()) return;
-    var r = nightRec(),
+    var r = nightRec(nk),
       v = +el.dataset.v;
     if (r.rak === v) {
       r.rak = 0;
@@ -1192,7 +1288,7 @@
       r.rak = v;
       r.pray = true;
     }
-    nightClean();
+    nightClean(nk);
     A.save();
     A.N.haptic('success');
     var f = A.checkBadges();
@@ -1200,19 +1296,166 @@
     A.rerender();
   };
   A.acts.alarm = function (el) {
-    var ok = A.N.alarm(+el.dataset.h, +el.dataset.m, 'Qiyām · the last third');
+    var ok = A.N.alarm(+el.dataset.h, +el.dataset.m, A.ar() ? 'القيام · الثلث الأخير' : 'Qiyām · the last third');
     A.toast(
       ok
-        ? 'Alarm set for ' + String(el.dataset.h).padStart(2, '0') + ':' + String(el.dataset.m).padStart(2, '0')
-        : 'Open your clock app to set this alarm',
+        ? (A.ar() ? 'ضُبط المنبّه على ' : 'Alarm set for ') +
+            String(el.dataset.h).padStart(2, '0') +
+            ':' +
+            String(el.dataset.m).padStart(2, '0')
+        : A.ar()
+          ? 'افتح تطبيق الساعة لضبط هذا المنبّه'
+          : 'Open your clock app to set this alarm',
       'alarm'
     );
   };
 
+  /* Witr shares its evening date and record with the night screen. Never touch S.prayed. */
+  function prayerTile(route, icon, hue, title, times, done) {
+    return (
+      '<a class="card tile press h-' +
+      hue +
+      '" href="#/' +
+      route +
+      '"><div class="badge s">' +
+      ic(done ? 'check' : icon, 's') +
+      '</div><div><div class="k">' +
+      A.T(title) +
+      (done ? '<span class="sr"> · ' + A.T('Prayer recorded') + '</span>' : '') +
+      '</div><div style="font-weight:800;margin-top:3px;font-size:14px">' +
+      times +
+      '</div></div></a>'
+    );
+  }
+  function validDay(k) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(k) && A.shift(k, 0) === k;
+  }
+  function logDay(a, current) {
+    return a && validDay(a[0]) ? a[0] : current;
+  }
+  function togglePrayer(kind, k) {
+    if (!S.loc || !validDay(k)) return;
+    var witr = kind === 'witr',
+      on = A.dayDone(k)[kind],
+      p = witr ? 'isha' : 'fajr';
+    if (!on && !A.canLog(k, p)) return A.notYet(k, p);
+    if (witr) {
+      nightRec(k).witr = !on;
+      nightClean(k);
+    } else if (on) delete S.fajrSunnah[k];
+    else S.fajrSunnah[k] = true;
+    A.save();
+    A.N.haptic(on ? 'tick' : 'success');
+    A.checkBadges();
+    A.rerender();
+  }
+  A.acts['sunnah-prayed'] = function (el) {
+    if (el.dataset.k === 'witr' || el.dataset.k === 'fajrSunnah') togglePrayer(el.dataset.k, el.dataset.d);
+  };
+  function muslimRef(id) {
+    return (
+      '<a href="https://sunnah.com/muslim:' +
+      id +
+      '" data-a="ext">' +
+      ic('link', 'xs') +
+      (A.ar() ? 'صحيح مسلم ' + A.arDigits(id.replace('a', 'أ').replace('b', 'ب')) : 'Ṣaḥīḥ Muslim ' + id) +
+      '</a>'
+    );
+  }
+  function prayerLog(a, witr) {
+    var title = witr ? 'Witr' : 'Fajr Sunnah';
+    if (!S.loc) return needLoc(title, 3);
+    var current = witr ? A.now().nightKey : A.today(),
+      k = logDay(a, current),
+      route = witr ? 'witr' : 'fajr-sunnah',
+      kind = witr ? 'witr' : 'fajrSunnah',
+      t = A.pday(k),
+      on = A.dayDone(k)[kind],
+      timing = witr ? A.fmtTxt(t.isha) + ' → ' + A.fmtTxt(t.nextFajr) : A.T('Fajr') + ' · ' + A.fmtTxt(t.fajr),
+      dates = A.fmtDate(k, 'short') + (witr ? ' → ' + A.fmtDate(A.shift(k, 1), 'short') : ''),
+      h =
+        A.back('Ṣalāh', '#/salah' + (k === current ? '' : '/' + k)) +
+        '<header class="top"><div class="tt"><div class="eyebrow">' +
+        timing +
+        '</div><h1>' +
+        A.T(title) +
+        '</h1></div></header>';
+    h +=
+      '<div class="card row" style="padding:8px"><a class="ib ghost" href="#/' +
+      route +
+      '/' +
+      A.shift(k, -1) +
+      '" aria-label="Previous day">' +
+      ic('left', 's') +
+      '</a><b class="grow small" style="text-align:center">' +
+      esc(dates) +
+      '</b>' +
+      (k < current
+        ? '<a class="ib ghost" href="#/' +
+          route +
+          '/' +
+          A.shift(k, 1) +
+          '" aria-label="Next day">' +
+          ic('right', 's') +
+          '</a>'
+        : '<span class="ib" style="visibility:hidden" aria-hidden="true"></span>') +
+      '</div>';
+    h +=
+      '<div class="card col h-' +
+      (witr ? 'night' : 'gold') +
+      '"><p>' +
+      A.T(
+        witr
+          ? 'After praying ʿIshāʾ and before dawn. If you may sleep through the night, pray Witr before bed.'
+          : 'Two short rakʿahs after dawn, before the obligatory Fajr prayer.'
+      ) +
+      '</p><div class="divider"></div><button type="button" class="set" data-a="sunnah-prayed" data-k="' +
+      kind +
+      '" data-d="' +
+      k +
+      '" aria-pressed="' +
+      on +
+      '"><span class="chk' +
+      (on ? ' on' : '') +
+      '" aria-hidden="true">' +
+      ic('check', 'xs') +
+      '</span><div class="grow"><div class="t">' +
+      A.T(witr ? 'I prayed Witr' : 'I prayed the two Sunnah rakʿahs') +
+      '</div>' +
+      (on ? '<div class="s">' + A.T('Tap to undo') + '</div>' : '') +
+      '</div></button><p class="small muted">' +
+      A.T(
+        witr
+          ? 'Witr stays with the night that began at Maghrib, even after midnight.'
+          : 'Log obligatory Fajr separately on the Ṣalāh tab.'
+      ) +
+      '</p></div>';
+    h +=
+      '<div class="card col hd-card">' +
+      A.saidFold(witr ? 'muslim:755' : 'muslim:725') +
+      '<div class="refs">' +
+      (witr ? muslimRef('755a') + muslimRef('736b') : muslimRef('725a') + muslimRef('723a')) +
+      '</div></div>';
+    return {
+      html: h,
+      title: title,
+      tab: 3,
+      tick: function () {
+        if (witr && k === current && Date.now() >= t.nextFajr && A.now().nightKey !== k) A.rerender();
+      }
+    };
+  }
+  A.V['fajr-sunnah'] = function (a) {
+    return prayerLog(a, false);
+  };
+  A.V.witr = function (a) {
+    return prayerLog(a, true);
+  };
+
   /* ================= ḍuḥā ================= */
-  A.V.duha = function () {
+  A.V.duha = function (a) {
     if (!S.loc) return needLoc('Ḍuḥā', 3);
-    var k = A.today(),
+    var k = logDay(a, A.today()),
       t = A.pday(k),
       now = Date.now(),
       rak = S.duha[k] || 0;
@@ -1221,11 +1464,13 @@
         return A.clamp(((ms - t.sunrise) / span) * 100, 0, 100).toFixed(2);
       };
     var state =
-      now < t.duhaStart
-        ? (A.ar() ? 'يبدأ بعد ' : 'Opens in ') + A.fmtDur(t.duhaStart - now, true)
-        : now < t.duhaEnd
-          ? 'Open now · ' + A.fmtDur(t.duhaEnd - now, true) + ' left'
-          : A.T('Opens tomorrow at') + ' ' + A.fmtTxt(A.pday(A.shift(k, 1)).duhaStart);
+      k !== A.today()
+        ? A.fmtDate(k, 'short')
+        : now < t.duhaStart
+          ? (A.ar() ? 'يبدأ بعد ' : 'Opens in ') + A.fmtDur(t.duhaStart - now, true)
+          : now < t.duhaEnd
+            ? 'Open now · ' + A.fmtDur(t.duhaEnd - now, true) + ' left'
+            : A.T('Opens tomorrow at') + ' ' + A.fmtTxt(A.pday(A.shift(k, 1)).duhaStart);
     var h =
       A.back('Ṣalāh', '#/salah') +
       '<header class="top"><div class="tt"><div class="eyebrow">The forenoon prayer</div><h1 class="no-tr">' +
@@ -1266,11 +1511,15 @@
       A.fmtTxt(t.duhaEnd) +
       '</dd></dl></div>';
     h +=
-      '<div class="sec"><h2>Today</h2></div><div class="card col"><div class="eyebrow">Rakʿahs prayed</div><div class="rak h-gold">' +
+      '<div class="sec"><h2>' +
+      (k === A.today() ? A.T('Today') : A.fmtDate(k, 'short')) +
+      '</h2></div><div class="card col"><div class="eyebrow">Rakʿahs prayed</div><div class="rak h-gold">' +
       [2, 4, 6, 8]
         .map(function (r) {
           return (
-            '<button type="button" data-a="duha-rak" data-v="' +
+            '<button type="button" data-a="duha-rak" data-d="' +
+            k +
+            '" data-v="' +
             r +
             '" aria-pressed="' +
             (rak === r) +
@@ -1303,12 +1552,13 @@
     return { html: h, title: 'Ḍuḥā', tab: 3 };
   };
   A.acts['duha-rak'] = function (el) {
-    var k = A.today(),
+    var k = el.dataset.d || A.today(),
       v = +el.dataset.v;
+    if (!validDay(k) || [2, 4, 6, 8].indexOf(v) < 0) return;
     /* Ḍuḥā is logged once its time has opened, as a prayer is (taking one back is always fine) */
     if (S.loc && S.duha[k] !== v) {
       var td = A.pday(k);
-      if (isFinite(td.duhaStart) && Date.now() < td.duhaStart) {
+      if (k > A.today() || (isFinite(td.duhaStart) && Date.now() < td.duhaStart)) {
         A.N.haptic('tick');
         A.toast(A.T('Ḍuḥā opens at') + ' ' + A.fmtTxt(td.duhaStart), 'clock');
         return;

@@ -1668,6 +1668,8 @@
     modesty: '#/salah',
     month: '#/salah',
     night: '#/salah',
+    'fajr-sunnah': '#/salah',
+    witr: '#/salah',
     duha: '#/salah',
     location: '#/salah',
     settings: '#/profile'

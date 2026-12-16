@@ -118,7 +118,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <td width="33%"><img src="docs/guide/shots/dark/learn-fajr.webp" alt="Learn the prayer"></td>
 </tr>
 <tr>
-<td><b>Ṣalāh</b><br>Prayer times anywhere, offline; Ḍuḥā and the last third; make-up prayers and iqāmah.</td>
+<td><b>Ṣalāh</b><br>Offline prayer times, Fajr Sunnah, Ḍuḥā and Witr tracking, a custom wake-up reminder in the last third, make-up prayers and iqāmah.</td>
 <td><b>The qibla</b><br>A compass that turns to the Kaʿbah, or the sun's direction when the compass can't be trusted.</td>
 <td><b>Learn the prayer</b><br>Step by step, as the Prophet ﷺ prayed, with the words and the evidence for each posture.</td>
 </tr>
@@ -190,7 +190,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 3. **Learn to count on your fingers.** A practice of under a minute teaches the three gestures: tap to begin, tap to move on, hold to pause.
 4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session. The bell at the top shows the reminders still to come and can pause the on-screen dhikr for an hour.
 5. **Log your prayers** by tapping each circle once you have prayed.
-6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. For encrypted reflections, private notes, personal waṣiyyah notes and quiet personal habits on this device, open **Private notebook** from **You** or **My duʿāʾs**.
+6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. Open **Today → Notebook** for **Habit tracker**, **Waṣiyyah** and **Reflections**. Earlier private notes appear in Reflections. Supported Android devices offer optional biometric unlock. Keep your password for encrypted backups.
 7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
 
 ## Sources and privacy

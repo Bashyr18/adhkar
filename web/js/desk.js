@@ -123,7 +123,21 @@
       'الصلاة',
       'mosque',
       '#/salah',
-      ['salah', 'learn', 'purity', 'qibla', 'month', 'night', 'duha', 'qada', 'calendar', 'ramadan', 'location']
+      [
+        'salah',
+        'learn',
+        'purity',
+        'qibla',
+        'month',
+        'night',
+        'fajr-sunnah',
+        'witr',
+        'duha',
+        'qada',
+        'calendar',
+        'ramadan',
+        'location'
+      ]
     ],
     ['journal', 'Duʿāʾ', 'الدعاء', null, '#/journal', ['journal', 'answered', 'deeds', 'modesty']],
     ['profile', 'You', 'أنت', 'user', '#/profile', ['profile', 'notebook', 'settings']]
@@ -322,6 +336,8 @@
     learn: 1,
     answered: 1,
     night: 1,
+    'fajr-sunnah': 1,
+    witr: 1,
     duha: 1,
     qada: 1,
     ramadan: 1,
@@ -376,6 +392,8 @@
     learn: auto,
     answered: auto,
     night: auto,
+    'fajr-sunnah': auto,
+    witr: auto,
     duha: auto,
     qada: auto,
     ramadan: auto,
@@ -2190,34 +2208,48 @@
         L('Weekly family chart', 'جدول الأسرة الأسبوعي'),
         'star',
         L('7-day prayer & adhkār sheet', 'ورقة الصلوات والأذكار لسبعة أيام')
+      ],
+      [
+        'sunnah',
+        L('Weekly Sunnah chart', 'جدول السنن الأسبوعي'),
+        'sun',
+        L('Sunnah before Fajr, Ḍuḥā and Witr', 'سنّة الفجر القبلية والضحى والوتر')
       ]
     ];
     var incl =
       printWhat === 'family'
         ? [
             L('Five daily prayers + Morning, Evening and Sleep boxes', 'خانات الصلوات الخمس والصباح والمساء والنوم'),
-            L('Friday Sunnah checklist at the foot of the sheet', 'قائمة سنن الجمعة في أسفل الورقة'),
+            L('Friday checklist and a family goal', 'قائمة أعمال الجمعة وهدف للأسرة'),
             L('Ready to print for children or the household', 'جاهز للطباعة للأطفال أو للبيت')
           ]
-        : printWhat === 'times'
+        : printWhat === 'sunnah'
           ? [
-              L(
-                'Fajr, sunrise, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ for each day',
-                'الفجر والشروق والظهر والعصر والمغرب والعشاء لكل يوم'
-              ),
-              L('Hijri and calendar dates side by side', 'التاريخ الهجري والميلادي معًا'),
-              L('Your place and calculation method', 'مدينتك وطريقة الحساب')
+              L('Three boxes for each day of the week', 'ثلاث خانات لكل يوم من الأسبوع'),
+              L('Room for daily notes and a plan for next week', 'مساحة للملاحظات اليومية وخطة الأسبوع المقبل'),
+              L('Blank, with no personal data', 'ورقة فارغة بلا بيانات شخصية')
             ]
-          : [
-              L('The Arabic, set as in the app', 'النص العربي كما في التطبيق'),
-              L('Transliteration and translation', 'النطق والترجمة'),
-              L('How many times, and every source', 'عدد المرات والمصادر كلها')
-            ];
+          : printWhat === 'times'
+            ? [
+                L(
+                  'Fajr, sunrise, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ for each day',
+                  'الفجر والشروق والظهر والعصر والمغرب والعشاء لكل يوم'
+                ),
+                L('Hijri and calendar dates side by side', 'التاريخ الهجري والميلادي معًا'),
+                L('Your place and calculation method', 'مدينتك وطريقة الحساب')
+              ]
+            : [
+                L('The Arabic, set as in the app', 'النص العربي كما في التطبيق'),
+                L('Transliteration and translation', 'النطق والترجمة'),
+                L('How many times, and every source', 'عدد المرات والمصادر كلها')
+              ];
     var html =
       '<div class="view dk-page dk-print">' +
       head(
         L('Print and PDF', 'الطباعة وPDF'),
-        L('On A4, white to the edge, with every source.', 'على ورق A4 أبيض حتى الحافة، مع المصادر.')
+        printWhat === 'family' || printWhat === 'sunnah'
+          ? L('A blank weekly chart to fill in by hand.', 'جدول أسبوعي فارغ لتعبئته بخط اليد.')
+          : L('On A4, white to the edge, with every source.', 'على ورق A4 أبيض حتى الحافة، مع المصادر.')
       ) +
       '<div class="dk-pp"><aside class="card dk-card dk-pp-side"><h3>' +
       esc(L('What to print', 'ماذا تطبع')) +

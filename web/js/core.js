@@ -258,7 +258,7 @@
         morning: { on: true, after: 20, from: 'fajr' },
         evening: { on: true, after: 30, from: 'asr' },
         sleep: { on: false, at: '22:30' },
-        night: { on: false, off: 0 },
+        night: { on: false, off: 0, beforeFajr: 0 },
         duha: { on: false },
         friday: { on: true },
         ramadan: { suhoor: true, suhoorMin: 45, iftar: true },
@@ -270,6 +270,7 @@
       done: {},
       prayed: {},
       nights: {},
+      fajrSunnah: {},
       duha: {},
       tasbih: {
         cur: 'subhanallah',
@@ -399,6 +400,9 @@
     }
     if (!ISO_RE.test(s.profile.since)) s.profile.since = todayISO();
     if (!HM_RE.test(s.notif.sleep.at)) s.notif.sleep.at = '22:30';
+    var night = s.notif.night;
+    if ([-30, 0, 30, 60].indexOf(night.off) < 0) night.off = 0;
+    night.beforeFajr = A.clamp(Math.round(night.beforeFajr), 0, 480);
     if (
       s.learn.last &&
       (typeof s.learn.last !== 'object' || typeof s.learn.last.p !== 'string' || !/^[a-z]+$/.test(s.learn.last.p))
@@ -453,7 +457,12 @@
       if (!s.prayed[k] || typeof s.prayed[k] !== 'object' || Array.isArray(s.prayed[k])) delete s.prayed[k];
     });
     Object.keys(s.nights).forEach(function (k) {
-      if (!s.nights[k] || typeof s.nights[k] !== 'object' || Array.isArray(s.nights[k])) delete s.nights[k];
+      var n = s.nights[k];
+      if (!ISO_RE.test(k) || !n || typeof n !== 'object' || Array.isArray(n)) delete s.nights[k];
+      else n.witr = n.witr === true;
+    });
+    Object.keys(s.fajrSunnah).forEach(function (k) {
+      if (!ISO_RE.test(k) || s.fajrSunnah[k] !== true) delete s.fajrSunnah[k];
     });
     Object.keys(s.tasbih.days).forEach(function (k) {
       if (!num(s.tasbih.days[k]) || s.tasbih.days[k] < 0) delete s.tasbih.days[k];
@@ -580,7 +589,7 @@
     });
     Object.keys(r.nights || {}).forEach(function (k) {
       var x = r.nights[k];
-      if (re.test(k) && x) s.nights[k] = { dhikr: !!x.dhikr, pray: !!x.pray, rak: x.rak | 0, witr: false };
+      if (re.test(k) && x) s.nights[k] = { dhikr: !!x.dhikr, pray: !!x.pray, rak: x.rak | 0, witr: x.witr === true };
     });
     Object.keys(r.duha || {}).forEach(function (k) {
       if (re.test(k)) s.duha[k] = r.duha[k] | 0 || 2;
@@ -744,6 +753,7 @@
       };
     });
     maxMap(cur.duha, inc.duha);
+    unionMap(cur.fajrSunnah, inc.fajrSunnah);
     unionMap(cur.fasts, inc.fasts);
     unionMap(cur.fastPlan, inc.fastPlan);
     Object.keys(inc.deeds).forEach(function (d) {
@@ -1596,7 +1606,9 @@
     o.salahN = A.PRAYERS.filter(function (p) {
       return o.salah[p];
     }).length;
+    o.fajrSunnah = !!S.fajrSunnah[date];
     o.duha = !!S.duha[date];
+    o.witr = !!(S.nights[date] && S.nights[date].witr);
     o.night = !!(S.nights[date] && (S.nights[date].pray || S.nights[date].dhikr));
     o.score =
       (o.morning ? 1 : 0) +
@@ -1604,7 +1616,9 @@
       (o.sleep ? 1 : 0) +
       (o.waking ? 1 : 0) +
       o.salahN * 0.4 +
+      (o.fajrSunnah ? 1 : 0) +
       (o.duha ? 1 : 0) +
+      (o.witr ? 1 : 0) +
       (o.night ? 1 : 0);
     return o;
   };
@@ -1613,12 +1627,15 @@
     Object.keys(S.done).forEach(function (k) {
       set[k.slice(0, 10)] = 1;
     });
+    Object.keys(S.fajrSunnah).forEach(function (k) {
+      set[k] = 1;
+    });
     Object.keys(S.duha).forEach(function (k) {
       set[k] = 1;
     });
     Object.keys(S.nights).forEach(function (k) {
       var n = S.nights[k];
-      if (n && (n.pray || n.dhikr)) set[k] = 1;
+      if (n && (n.pray || n.dhikr || n.witr)) set[k] = 1;
     });
     Object.keys(S.fasts || {}).forEach(function (k) {
       set[k] = 1;
@@ -1887,6 +1904,10 @@
       byDay: byDay,
       prayed: prayed,
       nights: nights,
+      fajrSunnah: Object.keys(S.fajrSunnah).length,
+      witr: Object.keys(S.nights).filter(function (k) {
+        return S.nights[k].witr;
+      }).length,
       duha: Object.keys(S.duha).length,
       fasts: Object.keys(S.fasts || {}).length
     };
@@ -2108,10 +2129,34 @@
     }
     A.toast(P.NAMES[p] + ' begins at ' + A.fmtTxt(A.pday(day)[p]), 'clock');
   };
-  /* the last third is a span, from its start until Fajr; the wake time can sit a little before or inside it */
-  A.thirdWake = function (t) {
-    var off = (S.notif.night && S.notif.night.off) || 0;
+  /* A positive lead counts back from Fajr. Zero keeps the original start-relative presets. */
+  A.thirdWake = function (t, beforeFajr) {
+    if (!t || !isFinite(t.lastThird) || !isFinite(t.nextFajr) || t.nextFajr <= t.lastThird) return NaN;
+    var night = S.notif.night,
+      off = night.off || 0;
+    if (beforeFajr == null) beforeFajr = night.beforeFajr;
+    if (beforeFajr > 0) return Math.max(t.lastThird, t.nextFajr - beforeFajr * 60000);
     return Math.min(t.lastThird + off * 60000, Math.max(t.lastThird, t.nextFajr - 15 * 60000));
+  };
+  A.nextThirdWake = function (n, beforeFajr) {
+    n = n || A.now();
+    if (beforeFajr == null) beforeFajr = S.notif.night.beforeFajr;
+    for (var i = 0; i < 2; i++) {
+      var t = i ? A.pday(A.shift(n.nightKey, 1)) : n.night,
+        at = A.thirdWake(t, beforeFajr);
+      if (at > n.now) return { at: at, clamped: t.nextFajr - beforeFajr * 60000 < t.lastThird };
+    }
+    return null;
+  };
+  A.thirdWakeText = function (wake) {
+    if (!wake) return A.ar() ? 'وقت الاستيقاظ غير متاح' : 'Wake time unavailable';
+    return (
+      (A.ar() ? 'الاستيقاظ القادم · ' : 'Next wake · ') +
+      A.fmtDate(A.keyAt(wake.at), 'short') +
+      ' · ' +
+      A.fmtTxt(wake.at) +
+      (wake.clamped ? (A.ar() ? ' · عند بداية الثلث الأخير' : ' · at the start of the last third') : '')
+    );
   };
   A.thirdRange = function (t) {
     return A.fmtTxt(t.lastThird) + ' → ' + A.fmtTxt(t.nextFajr);

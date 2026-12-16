@@ -202,12 +202,18 @@ final class MainViewController: UIViewController,
     }
 
     func onDidEnterBackground() {
+        bridge.notebook.cancel()
+        evalJS("window.__native&&__native.lockNotebook&&__native.lockNotebook()")
         bridge.location.stopCompass()
         bridge.audio.stopPreview()
         UIApplication.shared.isIdleTimerDisabled = false
         if loaded {
             evalJS("window.__adhkarFlush&&window.__adhkarFlush()")
         }
+    }
+
+    func onDidBecomeActive() {
+        bridge?.notebook.resume()
     }
 
     // MARK: - Interactive edge-swipe back

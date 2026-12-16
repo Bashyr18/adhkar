@@ -4741,7 +4741,7 @@
         <svg class="orn" id="orn" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
         <div class="wrap">
           <div class="rv">
-            <div class="issue"><span>The Guide</span><span>Edition 14.9.1</span><span>December 2026</span></div>
+            <div class="issue"><span>The Guide</span><span>Edition 14.10.0</span><span>December 2026</span></div>
             <h1 class="mast">Adh<em>kār</em><small>Remembrance for every moment</small></h1>
             <p class="dek">
               Every screen, gesture and feature, step by step. Crafted as ṣadaqah jāriyah.
@@ -4749,7 +4749,7 @@
             <div class="dlp" role="region" aria-label="Download Adhkār">
               <div class="dlp-h">
                 <span class="dlp-k">Download Adhkar</span
-                ><span class="dlp-v"><span id="dlpVer">Version 14.9.1</span><span id="dlpCount"></span></span>
+                ><span class="dlp-v"><span id="dlpVer">Version 14.10.0</span><span id="dlpCount"></span></span>
               </div>
               <div class="dlp-grid">
                 <a class="dlp-card and" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener">
@@ -4890,7 +4890,7 @@
                 <li>Phones, tablets &amp; foldables with adaptive wide layouts</li>
                 <li>Two-row Now &amp; next widget, Dhikr Island &amp; Madinah takbīr</li>
                 <li>Redesigned Muṣḥaf reader, Sūrat al-Kahf &amp; explicit Travel mode</li>
-                <li>Encrypted Private notebook with reflections, notes, waṣiyyah &amp; habits</li>
+                <li>Encrypted Private notebook with Habit tracker, Waṣiyyah &amp; Reflections</li>
               </ul>
               <div class="gc-acts">
                 <a class="gc-play" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener"
@@ -5475,7 +5475,7 @@
           <a href="../privacy.html">Privacy</a>
         </nav>
         <p>
-          Adhkār · The Guide · Edition 14.9.1 · Phone and desktop screens are captured from the app itself; watch and iOS
+          Adhkār · The Guide · Edition 14.10.0 · Phone and desktop screens are captured from the app itself; watch and iOS
           widget previews are rendered from the companion layouts. Free and open source under GPL-3.0.
         </p>
       </footer>
@@ -5563,7 +5563,7 @@
           [
             'desk/today',
             'Your whole day, in one line',
-            'The day band runs from Fajr to the next Fajr: the morning adhkār until Dhuhr, the evening from ʿAṣr, Ḍuḥā and the last third, with now marked. Remembrance and the dhikr of the day sit beside the sky.'
+            'The day band runs from Fajr to the next Fajr: the morning adhkār until Dhuhr, the evening from ʿAṣr, Ḍuḥā and the last third, with now marked.'
           ]
         ],
         adhkar: [
@@ -5621,7 +5621,7 @@
           [
             'desk/notebook',
             'Private notebook in two columns',
-            'Personal habits with 7-day dots on the left; Reflections, Private notes and Waṣiyyah on the right, encrypted on this computer only.'
+            'Choose Habit tracker, Waṣiyyah or Reflections and work alongside the navigation. Your notebook stays encrypted on this computer.'
           ]
         ],
         settings: [
@@ -5633,7 +5633,7 @@
           [
             'desk/print',
             'Print and PDF',
-            'A4 adhkār booklets with sources, the month’s prayer timetable, and a printable weekly family chart.'
+            'A4 adhkār booklets with sources, the month’s prayer timetable, and weekly family and Sunnah prayer charts.'
           ]
         ]
       };
@@ -5728,8 +5728,8 @@
                   70
                 ],
                 [
-                  'The next time of acceptance',
-                  'Times to make duʿāʾ, from the Sunnah, live over the next 24 hours: the last third of the night, the last hour of Friday, and between the adhān and iqāmah with your iqāmah times.',
+                  'Shortcuts',
+                  'Open Tracker, Qibla, Duʿāʾ times, Notebook, Travel or Small deeds.',
                   50,
                   85
                 ],
@@ -6086,7 +6086,7 @@
             ['dark/learn', 'Choose a prayer', 'Fajr to Witr, behind an imam or alone, shortened for travel.'],
             ['dark/ghusl', 'Wuḍūʾ or ghusl', 'When each is needed, the notes and evidence, and every step to jump to.'],
             ['dark/month', 'The month’s timetable', 'Every time for the month; the headings stay in view.'],
-            ['dark/night', 'Qiyām al-Layl', 'The night as a timeline, with the last third marked.'],
+            ['dark/night', 'Qiyām al-Layl', 'Set a wake-up reminder 1–480 minutes before Fajr. It stays within the last third. Track Witr and the two Sunnah rakʿahs before Fajr separately.'],
             ['dark/duha', 'Ṣalāt al-Ḍuḥā', 'Its window today and when it opens next.'],
             ['dark/qada', 'Make-up prayers', 'A private count of prayers owed, made up one by one.']
           ]
@@ -6125,28 +6125,13 @@
               shot: 'notebook',
               vars: ['dark', 'light', 'ar'],
               flip: true,
-              h: 'Private notebook & habits',
-              p: 'AES-256 encrypted on this device only, excluded from sync and regular backups. Holds Reflections, Private notes, personal Waṣiyyah notes and quiet 7-day habits.',
+              h: 'Private notebook',
+              p: 'Open Notebook from Today. Your entries stay encrypted on this device, outside regular backups and Wi-Fi sync.',
               steps: [
-                [
-                  'Personal habits',
-                  'Check off daily habits with a calm 7-day dot strip and instant Undo, with no streak pressure.',
-                  50,
-                  42
-                ],
-                ['Add or edit', 'Add any custom habit or tap the pencil to rename or remove it.', 84, 28],
-                [
-                  'Reflections, private notes & waṣiyyah',
-                  'Three dedicated sections with filter tabs, separate encrypted backup, and optional single-entry encrypted sharing (6–12 character password).',
-                  50,
-                  82
-                ],
-                [
-                  'Lock anytime',
-                  'Tap Lock to seal the vault immediately. Auto-locks after inactivity; passwords cannot be reset.',
-                  87,
-                  21
-                ]
+                ['Habit tracker', 'Mark today, undo a tap or review the past seven days.', 50, 31],
+                ['Waṣiyyah', 'Keep personal notes on debts, trusts and documents. These notes are not a legal will.', 50, 48],
+                ['Reflections', 'Write from a prompt or return to earlier notes here.', 50, 65],
+                ['Unlock and backup', 'On supported Android phones you can enable biometric unlock. Keep your password for your separate encrypted backup. To share one entry, give the copy its own password.', 50, 80]
               ]
             },
             {
@@ -6348,7 +6333,7 @@
               h: 'Print and PDF, on the phone',
               p: 'Under You, Print and PDF: the morning and evening adhkār as an A4 booklet with every source, or the month’s prayer timetable.',
               steps: [
-                ['What to print', 'Morning, evening, both, or the timetable.', 50, 25],
+                ['What to print', 'Choose adhkār, the timetable, a family chart or a weekly Sunnah prayer chart.', 50, 25],
                 ['The paper itself', 'Exactly what will print, white to the edge.', 50, 55],
                 [
                   'Print or save',
@@ -6660,7 +6645,7 @@
             '<div class="comp-card rv"><div class="kicker">Smartwatch · watchOS</div><h4>Adhkār for Apple Watch</h4><p>The same three calm faces crafted for Apple Watch: Prayer Arc with one-tap prayer logging, Digital Crown Tasbīḥ with spring animation, and Wrist Qibla.</p><img src="shots/watch/apple-watch-trio.webp" alt="Adhkār for Apple Watch: Prayer, Digital Crown Tasbīḥ and Wrist Qibla" loading="lazy" decoding="async"><div class="comp-tags"><span>watchOS 9+</span><span>Digital Crown Tasbīḥ</span><span>Prayer Logging</span><span>Wrist Qibla</span></div></div>' +
             '<div class="comp-card rv"><div class="kicker">iPhone &amp; iPad · iOS 16+</div><h4>iOS Widgets &amp; Dynamic Island</h4><p>Home Screen and Lock Screen prayer widgets stay in step with your masjid iqāmah, while Dynamic Island keeps a calm live countdown between the adhān and the iqāmah.</p><img src="shots/watch/ios-widgets.webp" alt="Adhkār iOS Home Screen widgets, Lock Screen gauges and Dynamic Island iqāmah countdown" loading="lazy" decoding="async"><div class="comp-tags"><span>Dynamic Island</span><span>Lock Screen Gauges</span><span>Home Widgets</span><span>Fixed Masjid Iqāmah</span></div></div>' +
             '</div>' +
-            '<div class="strip rv winsoon"><h4>Adhkār for Windows</h4><p>The same app and the same record on the computer, laid out for a large screen, a keyboard and a printer, with encrypted local Wi-Fi sync to your phone.</p><img class="winshot" src="shots/desk/today.webp" alt="Adhkār for Windows: Today, beside the rail" loading="lazy" decoding="async"><ul><li><b>Two-row Now &amp; next</b> in the side rail and floating top-of-screen pill</li><li><b>Balanced 2-column views</b> for Today, Tracker, 24-hour dial &amp; Private notebook</li><li><b>Five-light on-screen dhikr</b> growing out of the pill: click or pace through 33</li><li><b>Ctrl K &amp; keyboard counting</b> Space to count, arrows in the reader, Esc to step back</li><li><b>Encrypted local Wi-Fi sync</b> transfers backups directly between phone and PC</li><li><b>Print &amp; PDF</b> A4 adhkār booklets, prayer timetables and the weekly family chart</li></ul><a class="btn pri" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe">Download for Windows <span class="arr" aria-hidden="true">→</span></a><p class="winnote">Installs for your user account in Start and Settings › Apps. If SmartScreen prompts, choose More info, then Run anyway.</p></div>'
+            '<div class="strip rv winsoon"><h4>Adhkār for Windows</h4><p>The same app and the same record on the computer, laid out for a large screen, a keyboard and a printer, with encrypted local Wi-Fi sync to your phone.</p><img class="winshot" src="shots/desk/today.webp" alt="Adhkār for Windows: Today, beside the rail" loading="lazy" decoding="async"><ul><li><b>Two-row Now &amp; next</b> in the side rail and floating top-of-screen pill</li><li><b>Balanced 2-column views</b> for Today, Tracker, 24-hour dial &amp; Private notebook</li><li><b>Five-light on-screen dhikr</b> growing out of the pill: click or pace through 33</li><li><b>Ctrl K &amp; keyboard counting</b> Space to count, arrows in the reader, Esc to step back</li><li><b>Encrypted local Wi-Fi sync</b> transfers backups directly between phone and PC</li><li><b>Print &amp; PDF</b> A4 adhkār booklets, prayer timetables and weekly family and Sunnah prayer charts</li></ul><a class="btn pri" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe">Download for Windows <span class="arr" aria-hidden="true">→</span></a><p class="winnote">Installs for your user account in Start and Settings › Apps. If SmartScreen prompts, choose More info, then Run anyway.</p></div>'
         },
         {
           id: 'gestures',

@@ -401,7 +401,14 @@ async function run(page) {
       await page.eval(
         "(function(){var p=document.getElementById('pass');if(p)p.value='sakinah9';var b=document.querySelector('[data-nb=\"unlock\"]');if(b)b.click();return 1})()"
       );
-      await page.wait(1600);
+      for (let i = 0; i < 60 && !(await page.eval("!!document.querySelector('[data-nb=section]')")); i++)
+        await page.wait(100);
+      if (!(await page.eval("!!document.querySelector('[data-nb=section]')")))
+        throw Error('Sample notebook did not unlock');
+      if (route === 'notebook-checked' || g.desk) {
+        await page.eval("document.querySelector('[data-nb=section][data-kind=habits]').click();true");
+      }
+      await page.wait(600);
       if (route === 'notebook-checked') {
         await page.eval(
           '(function(){var b=document.querySelector(\'[data-nb="habit-toggle"][data-id="h2"]\');if(b)b.click();return 1})()'

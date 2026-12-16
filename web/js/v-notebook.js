@@ -5,6 +5,7 @@
   'use strict';
   var A = window.A,
     slot = 'adhkar.private.v1',
+    biometricSlot = 'adhkar.private.bio.v1', // only the public salt of the opted-in notebook
     vault = 'ADK1',
     shared = 'ADKITEM1',
     DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
@@ -46,15 +47,17 @@
       return c.charCodeAt(0);
     });
   }
-  async function derive(pass, salt) {
-    var seed = await crypto.subtle.importKey('raw', bytes(pass), 'PBKDF2', false, ['deriveKey']);
-    return crypto.subtle.deriveKey(
-      { name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: 600000 },
-      seed,
-      { name: 'AES-GCM', length: 256 },
-      false,
-      ['encrypt', 'decrypt']
-    );
+  async function derive(pass, salt, forEnrollment) {
+    var seed = await crypto.subtle.importKey('raw', bytes(pass), 'PBKDF2', false, [
+      forEnrollment ? 'deriveBits' : 'deriveKey'
+    ]);
+    var spec = { name: 'PBKDF2', hash: 'SHA-256', salt: salt, iterations: 600000 };
+    if (forEnrollment) return new Uint8Array(await crypto.subtle.deriveBits(spec, seed, 256));
+    return crypto.subtle.deriveKey(spec, seed, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+  function importKey(raw) {
+    if (raw.length !== 32) throw Error();
+    return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   }
   async function seal(type, value, key, salt) {
     var iv = random(12),
@@ -65,13 +68,13 @@
       );
     return [type, pack(salt), pack(iv), pack(data)].join('.');
   }
-  async function open(type, raw, pass) {
+  async function open(type, raw, pass, existingKey) {
     var parts = raw.split('.');
     if (parts.length !== 4 || parts[0] !== type || parts[1].length !== 24 || parts[2].length !== 16) throw Error();
     var salt = unpack(parts[1]),
       iv = unpack(parts[2]);
     if (salt.length !== 16 || iv.length !== 12) throw Error();
-    var key = await derive(pass, salt);
+    var key = existingKey || (await derive(pass, salt));
     var plain = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: iv, additionalData: bytes(type) },
       key,
@@ -228,20 +231,45 @@
       '</a>'
     );
   };
+  function biometricType() {
+    try {
+      var bridge = window.AndroidBridge;
+      if (bridge && bridge.notebookBio && bridge.notebookBioType) {
+        var type = bridge.notebookBioType();
+        if (type === 'face' || type === 'touch' || type === 'strong') return type;
+      }
+    } catch (e) {}
+    return '';
+  }
+  function biometricName(type) {
+    return type === 'face' ? 'Face ID' : type === 'touch' ? 'Touch ID' : txt('biometrics', 'البصمة');
+  }
+  function forgetBiometrics() {
+    try {
+      if (window.AndroidBridge && window.AndroidBridge.notebookBio)
+        window.AndroidBridge.notebookBio('clear', '', '', '', false);
+    } catch (e) {}
+    localStorage.removeItem(biometricSlot);
+  }
   A.eraseNotebook = function () {
-    draft = null;
     localStorage.removeItem(slot);
+    if (window.__native && window.__native.lockNotebook) window.__native.lockNotebook();
+    draft = null;
+    forgetBiometrics();
   };
   A.V.notebook = function () {
     var root,
       session,
       snapshot,
+      pendingBio,
+      bioType,
+      bioEnabled,
       timer,
       epoch = 0,
       busy = false,
       current = -1,
       kind,
-      filter = 'all',
+      section = '',
       addingHabit = false,
       editingHabit = null,
       undo = null,
@@ -276,7 +304,47 @@
       clearTimeout(timer);
       timer = setTimeout(close, 180000);
     }
+    function biometricSettings() {
+      if (!bioEnabled && !bioType) return '';
+      var name = biometricName(bioType);
+      return btn(
+        'bio-settings',
+        bioEnabled ? txt('Turn off ' + name, 'إيقاف ' + name) : txt('Set up ' + name, 'إعداد ' + name),
+        'ghost'
+      );
+    }
+    function cancelBiometric() {
+      if (!pendingBio) return;
+      var pending = pendingBio;
+      pendingBio = null;
+      clearTimeout(pending.timer);
+      try {
+        // A late setup result might already have reached secure storage.
+        if (pending.action === 'enable') forgetBiometrics();
+        else window.AndroidBridge.notebookBio('cancel', pending.id, '', '', false);
+      } catch (e) {}
+      pending.resolve('');
+    }
+    function requestBiometric(action, secret) {
+      return new Promise(function (resolve) {
+        var request = uid();
+        pendingBio = { id: request, action: action, resolve: resolve, timer: setTimeout(cancelBiometric, 60000) };
+        try {
+          window.AndroidBridge.notebookBio(action, request, snapshot.split('.')[1], secret || '', A.ar());
+        } catch (e) {
+          cancelBiometric();
+        }
+      });
+    }
+    function biometricResult(request, result) {
+      if (!pendingBio || pendingBio.id !== request) return;
+      var pending = pendingBio;
+      pendingBio = null;
+      clearTimeout(pending.timer);
+      pending.resolve(document.hidden || !live ? '' : result);
+    }
     function close() {
+      cancelBiometric();
       if (session && get('note')) {
         var text = get('note').value,
           original = session.value.entries[current];
@@ -296,7 +364,7 @@
       clearTimeout(timer);
       session = snapshot = undo = null;
       current = -1;
-      filter = 'all';
+      section = '';
       addingHabit = false;
       editingHabit = null;
       busy = false;
@@ -306,11 +374,16 @@
         return render(small(txt('Secure storage is unavailable here.', 'التخزين الآمن غير متاح هنا.')));
       try {
         snapshot = localStorage.getItem(slot);
+        bioType = biometricType();
+        bioEnabled = !!snapshot && localStorage.getItem(biometricSlot) === snapshot.split('.')[1];
       } catch (e) {
         return render(small(txt('Device storage is unavailable.', 'تعذّر فتح مساحة التخزين.')));
       }
       render(
-        '<div class="card col">' +
+        '<div class="card col nb-gate">' +
+          '<span class="badge h-gold">' +
+          A.icon('shield') +
+          '</span>' +
           small(
             snapshot
               ? txt('Unlock on this device.', 'افتح الدفتر على هذا الجهاز.')
@@ -319,6 +392,9 @@
                   'مشفّر على هذا الجهاز فقط، ولا يدخل في المزامنة أو النسخ العادية. احفظ كلمة المرور، فلا يمكن استعادتها.'
                 )
           ) +
+          (bioType && bioEnabled
+            ? btn('bio-open', txt('Unlock with ', 'فتح باستخدام ') + biometricName(bioType), 'sec')
+            : '') +
           passwords(snapshot === null) +
           btn('unlock', snapshot === null ? txt('Create notebook', 'إنشاء الدفتر') : txt('Unlock', 'فتح'), 'pri') +
           '</div>' +
@@ -425,129 +501,270 @@
               })
               .join('') +
             '</div>'
-          : !addingHabit
-            ? '<div class="card col nb-empty">' +
-              small(
-                txt(
-                  'Keep quiet daily habits here, encrypted on this device only.',
-                  'تابع عاداتك اليومية بهدوء هنا، مشفّرة على هذا الجهاز فقط.'
-                )
-              ) +
-              '</div>'
-            : '';
+          : '';
       return (
-        '<section class="nb-sec" aria-label="' +
+        '<section class="nb-sec nb-habits" aria-label="' +
         A.esc(txt('Personal habits', 'عاداتي الخاصة')) +
         '"><div class="nb-head"><div class="nb-head-t"><h2>' +
-        txt('Personal habits', 'عاداتي الخاصة') +
-        '</h2><span class="muted small">' +
-        txt('Private · one day at a time', 'خاصة · يومًا بيوم') +
-        '</span></div>' +
+        sectionName('habits') +
+        '</h2></div>' +
         (addingHabit
           ? ''
           : btn('habit-new', A.icon('plus', 'xs') + '<span>' + txt('Add', 'إضافة') + '</span>', 'sec sm nb-add-btn')) +
         '</div>' +
+        (habits.length
+          ? '<div class="nb-progress" aria-label="' +
+            txt('Today', 'اليوم') +
+            '">' +
+            habits
+              .map(function (h) {
+                return '<i class="' + (h.days.includes(today) ? 'filled' : '') + '"></i>';
+              })
+              .join('') +
+            '</div><span class="small muted">' +
+            A.fmtN(
+              habits.filter(function (h) {
+                return h.days.includes(today);
+              }).length
+            ) +
+            ' / ' +
+            A.fmtN(habits.length) +
+            txt(' today', ' اليوم') +
+            '</span>'
+          : '') +
         undoHtml +
         addFormHtml +
+        (!habits.length && !addingHabit
+          ? '<p class="muted small">' +
+            txt('Choose one small action you can repeat each day.', 'اختر عملاً يسيرًا تكرّره كل يوم.') +
+            '</p>'
+          : '') +
         listHtml +
         '</section>'
       );
     }
+    // Each vignette uses the active palette and follows the trailing edge in RTL.
+    function vignette(type) {
+      var art;
+      if (type === 'will') {
+        art =
+          '<g transform="rotate(-13 110 66)" stroke-linejoin="round">' +
+          '<path fill="#191623" opacity=".35" d="M47 25h111v87H47z"/>' +
+          '<path fill="url(#nb-paper)" d="M50 12h96l9 10v80H50Z"/>' +
+          '<path fill="none" stroke="#886032" d="M54 16h89l8 8v74H54zM75 29h52m-60 7h68m-68 6h60m-60 6h64"/>' +
+          '<path fill="var(--folio)" stroke="var(--trim)" d="M38 37l64 38 65-38v72H38Z"/>' +
+          '<path fill="none" stroke="var(--trim)" d="M38 109l49-43m80 43-50-43M44 46l58 35 59-35v57H44z"/>' +
+          '<path fill="#963b32" d="M93 73l-5 25 12-8 9 10 3-27z"/>' +
+          '<circle cx="102" cy="73" r="15" fill="#7c3027" stroke="#f1bd71"/>' +
+          '<path fill="none" stroke="#ffdd9e" d="M94 65h16v16H94zm8-3 11 11-11 11-11-11z"/>' +
+          '<circle cx="102" cy="73" r="4" fill="#f1bd71"/></g>';
+      } else if (type === 'habits') {
+        art =
+          '<g fill="none" stroke="var(--trim)" opacity=".55"><circle cx="115" cy="62" r="47"/><circle cx="115" cy="62" r="51" stroke-dasharray="1 5"/></g>' +
+          '<path d="M5 120Q66 88 164 91L200 120Z" fill="var(--ridge)"/>' +
+          '<path d="M106 112Q91 68 121 21" fill="none" stroke="var(--trim)" stroke-width="2"/>' +
+          [
+            [103, 100, -60],
+            [103, 87, 56],
+            [104, 78, -45],
+            [107, 66, 51],
+            [110, 54, -38],
+            [115, 41, 48],
+            [119, 29, 22]
+          ]
+            .map(function (a, i) {
+              return (
+                '<g transform="translate(' +
+                a[0] +
+                ' ' +
+                a[1] +
+                ') rotate(' +
+                a[2] +
+                ') scale(' +
+                (1.1 - i * 0.077) +
+                ')"><path d="M0 0Q-21-19 0-40Q20-18 0 0" fill="url(#nb-leaf)" stroke="var(--trim)" stroke-width=".7"/><path d="M0 0v-34M0-12l-7-9M0-18l6-8" stroke="var(--trim)" opacity=".8" fill="none"/></g>'
+              );
+            })
+            .join('') +
+          '<path d="M0 120Q144 79 190 102V120Z" fill="var(--bank)"/>';
+      } else {
+        art =
+          '<circle cx="111" cy="43" r="25" fill="var(--trim)" opacity=".09"/><circle cx="111" cy="43" r="17" fill="var(--trim)"/>' +
+          '<path fill="var(--ridge)" d="M0 85L55 55 90 70 133 48 164 57 190 24V94H0Z"/>' +
+          '<path fill="var(--bank)" d="M0 64Q43 55 89 78Q145 73 190 43V120H0Z"/>' +
+          '<path fill="var(--ridge)" d="M0 81H190V120H0Z" opacity=".56"/>' +
+          '<path stroke="var(--trim)" opacity=".8" stroke-linecap="round" stroke-width="1.5" d="M96 82h28m-21 3h15m-22 4h21m5 0h5m-26 4h21m-14 5h9m-20 5h15m-6 6h11m25-21h19m-89 4h9"/>' +
+          '<path fill="var(--bank)" d="M130 120Q150 97 190 91V120ZM0 85L82 120H0Z"/>';
+      }
+      return (
+        '<svg class="nb-scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 190 120" aria-hidden="true" focusable="false">' +
+        (type === 'will'
+          ? '<defs><linearGradient id="nb-paper" x2=".9" y2=".8"><stop stop-color="#fff3cf"/><stop offset="1" stop-color="#cc9557"/></linearGradient></defs>'
+          : type === 'habits'
+            ? '<defs><linearGradient id="nb-leaf" x2=".8" y2="1"><stop stop-color="var(--trim)"/><stop offset=".55" stop-color="var(--ridge)"/><stop offset="1" stop-color="var(--bank)"/></linearGradient></defs>'
+            : '') +
+        '<path fill="var(--trim)" d="M56 21l1.2 4.8L62 27l-4.8 1.2L56 33l-1-5-5-1 5-1zm96-11 1.1 4.8L158 16l-5 1-1 5-1-5-5-1 5-1z"/>' +
+        '<g fill="var(--trim)"><circle cx="75" cy="13" r="1.5"/><circle cx="139" cy="30" r="1.2"/><circle cx="33" cy="50" r="1.3"/><circle cx="172" cy="24" r="1.6"/></g>' +
+        art +
+        '</svg>'
+      );
+    }
+    function sectionName(type) {
+      return type === 'habits' ? txt('Habit tracker', 'متابعة العادات') : label(type);
+    }
+    function destination(type, sub) {
+      return (
+        '<button type="button" class="nb-dest press nb-' +
+        type +
+        '-art" data-nb="section" data-kind="' +
+        type +
+        '" aria-pressed="' +
+        (section === type) +
+        '">' +
+        vignette(type) +
+        '<span class="nb-copy"><b>' +
+        sectionName(type) +
+        '</b><small>' +
+        A.esc(sub) +
+        '</small></span></button>'
+      );
+    }
+    function prompts(type) {
+      return type === 'will'
+        ? [
+            [
+              txt('Debts', 'الديون'),
+              txt('Who should be repaid, how much and where is the record?', 'لمن الدَّين؟ وما المبلغ وأين الوثيقة؟')
+            ],
+            [
+              txt('Trusts', 'الأمانات'),
+              txt('What am I holding, and who should receive it?', 'ما الأمانة التي عندي ولمن أُعيدها؟')
+            ],
+            [
+              txt('Documents', 'الوثائق'),
+              txt('Where is my signed will and whom should my family contact?', 'أين وصيتي الموقّعة وبمن تتصل أسرتي؟')
+            ]
+          ]
+        : [
+            [txt('Gratitude', 'شكر'), txt('Which blessing did I notice today?', 'ما النعمة التي انتبهت لها اليوم؟')],
+            [txt('A lesson', 'درس'), txt('What would I do differently?', 'ما الذي سأفعله بطريقة مختلفة؟')],
+            [
+              txt('Tomorrow', 'غدًا'),
+              txt('What small good deed can I plan for tomorrow?', 'ما العمل الصالح اليسير الذي أنويه لغد؟')
+            ]
+          ];
+    }
     function home(opts) {
       editingHabit = null;
-      var items = session.value.entries,
-        all = items
-          .map(function (x, i) {
-            return { entry: x, index: i };
-          })
-          .reverse()
-          .sort(function (x, y) {
-            return y.entry.day.localeCompare(x.entry.day);
-          }),
-        a =
-          filter === 'all'
-            ? all
-            : all.filter(function (row) {
-                return row.entry.kind === filter;
-              }),
-        tabsHtml = all.length
-          ? '<div class="nb-tabs" role="tablist" aria-label="' +
-            A.esc(txt('Filter entries', 'تصفية التدوينات')) +
-            '">' +
-            [
-              ['all', txt('All', 'الكل')],
-              ['day', label('day')],
-              ['note', label('note')],
-              ['will', label('will')]
-            ]
-              .map(function (t) {
-                var active = filter === t[0];
-                return (
-                  '<button type="button" class="chip nb-tab' +
-                  (active ? ' on' : '') +
-                  '" role="tab" aria-selected="' +
-                  active +
-                  '" data-nb="filter" data-kind="' +
-                  t[0] +
-                  '">' +
-                  t[1] +
-                  '</button>'
-                );
-              })
-              .join('') +
-            '</div>'
-          : '';
-      render(
-        '<div class="spread nb-bar"><span class="eyebrow">' +
-          A.esc(A.fmtDate(A.today(), 'short')) +
-          '</span>' +
-          lock +
-          '</div><div class="nb-cols">' +
-          habitsSection() +
-          '<section class="nb-sec" aria-label="' +
-          A.esc(txt('Reflections, private notes and waṣiyyah', 'التأملات والملاحظات الخاصة والوصية')) +
-          '"><div class="nb-head"><div class="nb-head-t"><h2>' +
-          txt('Journal & private notes', 'اليوميات والملاحظات الخاصة') +
-          '</h2><span class="muted small">' +
-          txt('Daily thoughts, gratitude, personal matters & waṣiyyah', 'تأملات وامتنان وشؤون خاصة ووصية') +
-          '</span></div></div>' +
-          '<div class="nb-actions">' +
-          btn('day', label('day'), 'pri') +
-          btn('note', label('note')) +
-          btn('will', label('will'), 'sec nb-act-wide') +
+      var entries = session.value.entries,
+        habits = session.value.habits,
+        today = A.today();
+      var done = habits.filter(function (h) {
+        return h.days.includes(today);
+      }).length;
+      var rows = [];
+      entries.forEach(function (x, i) {
+        var type = x.kind === 'will' ? 'will' : 'day';
+        if (type === section) rows.push({ entry: x, index: i });
+      });
+      rows.sort(function (a, b) {
+        return b.entry.day.localeCompare(a.entry.day) || b.index - a.index;
+      });
+      var nav =
+        '<div class="nb-actions">' +
+        destination(
+          'habits',
+          habits.length
+            ? A.fmtN(done) + ' / ' + A.fmtN(habits.length) + txt(' today', ' اليوم')
+            : txt('A week at a glance', 'أسبوع بنظرة')
+        ) +
+        destination('will', txt('Debts, trusts & records', 'ديون وأمانات ووثائق')) +
+        destination('day', txt('A moment to look back', 'وقفة مع النفس')) +
+        '</div>';
+      var content = '';
+      if (section === 'habits') content = habitsSection();
+      else if (section) {
+        var will = section === 'will';
+        content =
+          '<section class="nb-sec nb-archive"><div class="nb-head"><h2>' +
+          label(section) +
+          '</h2>' +
+          (rows.length ? btn(section, A.icon('plus', 'xs') + txt('New', 'جديد'), 'sec sm nb-add-btn') : '') +
           '</div>' +
-          tabsHtml +
-          (a.length
-            ? a
+          (will
+            ? '<div class="nb-hint">' +
+              A.icon('shield', 's') +
+              '<span>' +
+              txt(
+                'Keep a record of what is owed and where your signed will is held.',
+                'دوّن الحقوق ومكان حفظ وصيتك الموقّعة.'
+              ) +
+              '</span></div>'
+            : '<p class="small muted">' +
+              txt('What would you like to remember about today?', 'ما الذي تودّ تذكّره من يومك؟') +
+              '</p>') +
+          (will
+            ? '<div class="nb-templates">' +
+              prompts('will')
+                .map(function (p, i) {
+                  return (
+                    '<button class="press" type="button" data-nb="starter" data-template="' +
+                    i +
+                    '">' +
+                    A.icon(['table', 'shield', 'book'][i], 's') +
+                    '<span>' +
+                    p[0] +
+                    '</span></button>'
+                  );
+                })
+                .join('') +
+              '</div>'
+            : '') +
+          (rows.length
+            ? rows
                 .map(function (row) {
                   var x = row.entry;
                   return (
-                    '<button type="button" class="card col press nb-entry" data-nb="edit" data-index="' +
+                    '<button type="button" class="card press nb-entry nb-' +
+                    section +
+                    '-entry" data-nb="edit" data-index="' +
                     row.index +
-                    '"><span class="muted small">' +
-                    label(x.kind) +
-                    ' · ' +
+                    '">' +
+                    (will ? '<span class="nb-seal">' + A.icon('mail', 's') + '</span>' : '') +
+                    '<span class="grow"><small class="muted">' +
                     A.esc(A.fmtDate(x.day, 'short')) +
-                    '</span><b dir="auto" class="clamp1 nb-entry-title">' +
-                    A.esc(x.text.slice(0, 96)) +
-                    '</b></button>'
+                    '</small>' +
+                    '<b class="clamp1 nb-entry-title" dir="auto">' +
+                    A.esc(x.text.trim().split('\n')[0].slice(0, 96)) +
+                    '</b></span>' +
+                    A.icon('right', 's') +
+                    '</button>'
                   );
                 })
                 .join('')
-            : all.length
-              ? small(txt('No entries in this section yet.', 'لا توجد تدوينات في هذا القسم بعد.'))
-              : small(
-                  txt(
-                    'Start a daily reflection, a private note or a waṣiyyah note.',
-                    'ابدأ بتأمل يومي أو ملاحظة خاصة أو وصية.'
-                  )
-                )) +
-          '</section></div>' +
-          '<div class="nb-foot">' +
-          '<a class="btn ghost" href="#/journal">' +
-          txt('My duʿāʾs · supplications & answered requests', 'أدعيتي · الدعاء والاستجابة') +
-          '</a>' +
-          btn('backup', txt('Back up my notebook', 'نسخ الدفتر احتياطيًا'), 'ghost') +
+            : btn(
+                section,
+                will ? txt('Start a waṣiyyah note', 'ابدأ بتدوين وصيتك') : txt('Write a reflection', 'اكتب تأملاً'),
+                'pri'
+              )) +
+          '</section>';
+      }
+      render(
+        '<div class="spread nb-bar">' +
+          (section
+            ? btn('overview', A.icon('left', 's') + txt('Notebook', 'دفتري'), 'ghost sm')
+            : '<span class="eyebrow">' + A.esc(A.fmtDate(today, 'short')) + '</span>') +
+          lock +
+          '</div><div class="nb-cols' +
+          (section ? ' nb-inside' : '') +
+          '"><div class="nb-menu">' +
+          nav +
+          '</div>' +
+          (content ||
+            '<div class="nb-foot">' +
+              biometricSettings() +
+              btn('backup', A.icon('download', 's') + txt('Encrypted backup', 'نسخة مشفّرة'), 'ghost') +
+              '</div>') +
           '</div>',
         opts
       );
@@ -582,6 +799,7 @@
     function edit(index, type) {
       current = index;
       kind = type;
+      section = kind === 'will' ? 'will' : 'day';
       addingHabit = false;
       editingHabit = null;
       var x = session.value.entries[index],
@@ -591,31 +809,30 @@
           label(kind) +
           '</b>' +
           lock +
-          '</div><div class="card col">' +
-          small(
-            will
-              ? txt(
-                  'Who is owed something? Record debts, entrusted belongings and where to find your signed will. These are personal notes.',
-                  'مَن له حقّ عليك؟ دوّن ديونك والأمانات ومكان وصيتك الموقّعة. هذه ملاحظات شخصية.'
-                ) +
-                  ' · ' +
-                  txt('Bukhārī 2738', 'البخاري ٢٧٣٨')
-              : kind === 'note'
-                ? txt(
-                    'Personal matters and private reflections kept encrypted on this device only.',
-                    'شؤون شخصية وتأملات خاصة محفوظة ومشفّرة على هذا الجهاز فقط.'
-                  )
-                : txt(
-                    'Daily thoughts, gratitude and lessons. What did I send ahead today, and what can I do better tomorrow?',
-                    'أفكار يومية وامتنان ودروس. ماذا قدّمت اليوم، وما الذي يمكن أن أحسّنه غدًا؟'
-                  ) +
-                  ' · ' +
-                  txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨')
-          ) +
-          area('note', x ? x.day : A.today(), x ? x.text : '') +
+          '</div><div class="card col nb-editor">' +
+          (kind === 'note'
+            ? ''
+            : '<div class="nb-prompts">' +
+              prompts(kind)
+                .map(function (p, i) {
+                  return btn('prompt', p[0], 'sec sm', ' data-prompt="' + i + '" aria-pressed="false"');
+                })
+                .join('') +
+              '</div><p class="muted small" id="nbQuestion" aria-live="polite">' +
+              (will
+                ? txt('What should my family know?', 'ماذا أريد أن تعرف أسرتي؟')
+                : txt('What did I send ahead today?', 'ماذا قدّمت اليوم؟')) +
+              '</p>') +
+          area('note', A.fmtDate(x ? x.day : A.today(), 'short'), x ? x.text : '') +
+          (will
+            ? small(txt('Personal notes only · Bukhārī 2738', 'ملاحظات شخصية فقط · البخاري ٢٧٣٨'))
+            : kind === 'day'
+              ? small(txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨'))
+              : '') +
+          '<div class="nb-editor-actions">' +
           btn('save', txt('Save', 'حفظ'), 'pri') +
           cancel +
-          '</div>' +
+          '</div></div>' +
           (x
             ? btn('share', txt('Share this saved entry', 'مشاركة هذه التدوينة المحفوظة')) +
               btn('delete', txt('Delete entry', 'حذف التدوينة'), 'ghost')
@@ -650,6 +867,8 @@
         error(txt('Notebook changed. Unlock again.', 'تغيّر الدفتر. افتحه من جديد.'));
         return;
       }
+      // Creation or restore always needs a new, explicit opt-in on this installation.
+      if (snapshot === null) forgetBiometrics();
       localStorage.setItem(slot, next);
       session = { key: key, salt: salt, value: value };
       snapshot = next;
@@ -676,19 +895,35 @@
         (Array.from(pass.trim()).length < 6 || Array.from(pass).length > 12 || pass !== get('again').value)
       )
         return error(txt('Enter the same 6–12 characters twice.', 'أدخل كلمة مرور متطابقة من ٦ إلى ١٢ حرفًا.'));
-      if (a === 'read' || a === 'import' || a === 'unlock') {
+      if (a === 'read' || a === 'import' || a === 'unlock' || a === 'bio-open') {
         if (a === 'unlock' && snapshot === null) {
           var salt = random(16),
             key = await derive(pass, salt);
           if (id === epoch) await save({ entries: [], habits: [] }, key, salt, id);
           return;
         }
+        var biometricKey;
+        if (a === 'bio-open') {
+          if (!bioEnabled || !bioType || !snapshot || document.hidden) return close();
+          var response = await requestBiometric('unlock');
+          if (id !== epoch) return;
+          if (!response || response.length !== 44) throw Error();
+          var raw = unpack(response);
+          try {
+            biometricKey = await importKey(raw);
+          } finally {
+            raw.fill(0);
+          }
+          if (id !== epoch) return;
+        }
         var result = await open(
           a === 'read' ? shared : vault,
-          a === 'unlock' ? snapshot : get('packet').value.trim(),
-          pass
+          a === 'unlock' || a === 'bio-open' ? snapshot : get('packet').value.trim(),
+          pass,
+          biometricKey
         );
         if (id !== epoch) return;
+        if (document.hidden || localStorage.getItem(slot) !== snapshot) return close();
         if (a === 'read') {
           if (!validNote(result.value)) throw Error();
           return render(
@@ -702,7 +937,7 @@
           var data = await draft.data;
           if (id !== epoch) return;
           if (data) {
-            var d = (await open('ADKDRAFT1', data, pass)).value;
+            var d = (await open('ADKDRAFT1', data, null, result.key)).value;
             if (id !== epoch) return;
             session = { key: result.key, salt: result.salt, value: parsed };
             draft = null;
@@ -716,6 +951,90 @@
         return home();
       }
       if (!session) return close();
+      if (a === 'bio-settings') {
+        var name = biometricName(bioType);
+        return render(
+          '<div class="card col nb-gate"><b>' +
+            name +
+            '</b>' +
+            (bioEnabled
+              ? small(
+                  txt(
+                    'You’ll need your notebook password to unlock it next time.',
+                    'ستحتاج إلى كلمة مرور الدفتر لفتحه في المرة القادمة.'
+                  )
+                ) + btn('bio-off', txt('Turn off', 'إيقاف'), 'warn')
+              : small(
+                  txt(
+                    'Anyone enrolled in biometrics on this device can open your notebook. Keep your password for backups and changes to your biometrics.',
+                    'كل من سجّل بصمته على هذا الجهاز يمكنه فتح دفترك. احتفظ بكلمة المرور للنسخ الاحتياطية وعند تغيير البصمة.'
+                  )
+                ) +
+                input('pass', txt('Confirm notebook password', 'أكّد كلمة مرور الدفتر'), false) +
+                btn('bio-enable', txt('Enable ', 'تفعيل ') + name, 'pri')) +
+            cancel +
+            lock +
+            '</div>'
+        );
+      }
+      if (a === 'bio-enable' || a === 'bio-off') {
+        var enabling = a === 'bio-enable';
+        if (enabling === bioEnabled || document.hidden) return close();
+        var reply;
+        if (enabling) {
+          // Derive a short-lived copy only after explicit opt-in. Authenticate it against
+          // the current ciphertext before passing the key (never the password) to native.
+          get('pass').value = '';
+          var secret = await derive(pass, session.salt, true);
+          try {
+            if (id !== epoch) return;
+            await open(vault, snapshot, null, await importKey(secret));
+            if (id !== epoch) return;
+            if (document.hidden || localStorage.getItem(slot) !== snapshot) return close();
+            reply = requestBiometric('enable', pack(secret));
+          } finally {
+            secret.fill(0);
+          }
+        } else reply = requestBiometric('clear');
+        var status = await reply;
+        if (id !== epoch) return;
+        if (document.hidden || localStorage.getItem(slot) !== snapshot) return close();
+        if (status !== 'ok') {
+          if (enabling) forgetBiometrics();
+          return error(txt('Couldn’t change biometric unlock. Try again.', 'تعذّر تغيير الفتح بالبصمة. حاول مرة أخرى.'));
+        }
+        if (enabling) {
+          try {
+            localStorage.setItem(biometricSlot, pack(session.salt));
+          } catch (err) {
+            forgetBiometrics();
+            throw err;
+          }
+        } else localStorage.removeItem(biometricSlot);
+        bioEnabled = enabling;
+        return home({ focus: '[data-nb="bio-settings"]' });
+      }
+      if (a === 'starter') {
+        var sample = +b.dataset.template;
+        edit(-1, 'will');
+        b = root.querySelector('[data-prompt="' + sample + '"]');
+        a = 'prompt';
+      }
+      if (a === 'prompt') {
+        var prompt = prompts(kind)[+b.dataset.prompt];
+        root.querySelectorAll('[data-nb="prompt"]').forEach(function (el) {
+          el.setAttribute('aria-pressed', String(el === b));
+        });
+        get('nbQuestion').textContent = prompt[1];
+        if (kind === 'will')
+          get('note').placeholder = [
+            txt('Name · amount · due date · payment record', 'الاسم · المبلغ · الموعد · إثبات السداد'),
+            txt('Item · owner · where it is kept · how to return it', 'الأمانة · صاحبها · مكانها · كيفية ردّها'),
+            txt('Document · location · person to contact', 'الوثيقة · مكانها · مَن يُتواصل معه')
+          ][+b.dataset.prompt];
+        get('note').focus();
+        return;
+      }
       if (a === 'habit-new') {
         addingHabit = true;
         return home({ keepScroll: true, focus: '#habitName' });
@@ -830,12 +1149,13 @@
         editingHabit = null;
         return home();
       }
-      if (a === 'filter') {
-        filter = b.dataset.kind || 'all';
-        return home({ keepScroll: true });
+      if (a === 'overview' || a === 'section') {
+        section = a === 'section' ? b.dataset.kind : '';
+        addingHabit = false;
+        return home();
       }
       if (a === 'edit') return edit(+b.dataset.index, list[+b.dataset.index].kind);
-      if (a === 'day' || a === 'note' || a === 'will') return edit(-1, a);
+      if (a === 'day' || a === 'will') return edit(-1, a);
       if (a === 'backup') return output(snapshot, true);
       if (a === 'copy') {
         get('out').select();
@@ -844,6 +1164,7 @@
       if (a === 'save') {
         var note = get('note').value;
         if (!note.trim()) return error(txt('Write something first.', 'اكتب شيئًا أولًا.'));
+        section = kind === 'will' ? 'will' : 'day';
         list[current < 0 ? list.length : current] = { kind: kind, day: item ? item.day : A.today(), text: note };
         return save({ entries: list, habits: session.value.habits }, session.key, session.salt, id, { undo: null });
       }
@@ -897,7 +1218,7 @@
       if (document.hidden) close();
     }
     function changed(e) {
-      if (e.key === slot || e.key === null) close();
+      if (e.key === slot || e.key === biometricSlot || e.key === null) close();
     }
     return {
       title: title(),
@@ -923,7 +1244,7 @@
                 return;
               }
               var submit = root.querySelector(
-                '[data-nb="unlock"],[data-nb="import"],[data-nb="read"],[data-nb="seal"]'
+                '[data-nb="unlock"],[data-nb="import"],[data-nb="read"],[data-nb="seal"],[data-nb="bio-enable"]'
               );
               if (submit) {
                 e.preventDefault();
@@ -973,9 +1294,14 @@
           } catch (err) {
             if (id === epoch)
               error(
-                err.name === 'QuotaExceededError'
-                  ? txt('Storage full. Nothing was saved.', 'مساحة التخزين ممتلئة. لم يُحفظ شيء.')
-                  : txt('Check the password and encrypted text.', 'تحقق من كلمة المرور والنص المشفّر.')
+                b.dataset.nb === 'bio-open'
+                  ? txt(
+                      'Notebook locked. Try again or use your password.',
+                      'الدفتر مقفل. حاول مجددًا أو استخدم كلمة المرور.'
+                    )
+                  : err.name === 'QuotaExceededError'
+                    ? txt('Storage full. Nothing was saved.', 'مساحة التخزين ممتلئة. لم يُحفظ شيء.')
+                    : txt('Check the password and encrypted text.', 'تحقق من كلمة المرور والنص المشفّر.')
               );
           } finally {
             if (id === epoch) {
@@ -988,12 +1314,14 @@
         window.addEventListener('pagehide', close);
         window.addEventListener('storage', changed);
         window.__native.lockNotebook = close;
+        window.__native.onNotebookBio = biometricResult;
       },
       unmount: function () {
         live = false;
         close();
         root.replaceChildren();
         delete window.__native.lockNotebook;
+        delete window.__native.onNotebookBio;
         document.removeEventListener('visibilitychange', background);
         window.removeEventListener('pagehide', close);
         window.removeEventListener('storage', changed);

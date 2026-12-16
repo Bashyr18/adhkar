@@ -154,6 +154,11 @@
   ];
   var B = {},
     D = {};
+  // No mobile biometric provider here. The notebook remains password-only.
+  B.notebookBioType = function () {
+    return '';
+  };
+  B.notebookBio = function () {};
   names.concat(desk).forEach(function (n) {
     D[n] = B[n] = function () {
       return call(n, Array.prototype.slice.call(arguments));

@@ -37,6 +37,8 @@ SPEC = {
     'muslim:728': ('q1', ('A house will be built in Paradise', "twelve rak'ahs")),
     'muslim:656': ('q1', ('He who observed the', None)),
     'muslim:720': ('q1', ('In the morning charity is due', None)),
+    'muslim:725': ('q1', ('The two rak', None)),
+    'muslim:755': ('q1', ('If anyone is afraid', None)),
     'bukhari:614': ('q1', ('Whoever after listening to the Adhan', None)),
     'bukhari:1981': (('أَوْصَانِي', None), ('My friend (the Prophet', None)),
     'tirmidhi:1956': (('تَبَسُّمُكَ', 'لَكَ صَدَقَةٌ', '+'), ('Your smiling in the face of your brother is charity', 'is charity', '+')),

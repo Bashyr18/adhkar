@@ -90,6 +90,14 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final java.util.concurrent.ExecutorService syncExec = java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile boolean ready;
     static volatile boolean visible;
+    private NotebookBiometrics notebook;
+
+    private boolean onNotebookPage() {
+        if (!visible || web == null || isFinishing() || isDestroyed()) return false;
+        String url = web.getUrl();
+        return url != null && url.startsWith(URL + "#/notebook")
+                && "/notebook".equals(Uri.parse(url).getFragment());
+    }
     private Audio audio;
     private synchronized Audio audio() { if (audio == null) audio = new Audio(this, this::js); return audio; }
     private String pendingRoute, pendingExport;
@@ -311,7 +319,13 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* ---------- lifecycle ---------- */
     @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
-    @Override protected void onPause() { visible = false; js("if(window.__native && __native.lockNotebook)__native.lockNotebook()"); if (island) setIsland(false); super.onPause(); stopCompass(); setKeepAwake(false); stopPreview(); }
+    @Override protected void onPause() {
+        visible = false;
+        if (notebook != null) notebook.cancel();
+        js("if(window.__native && __native.lockNotebook)__native.lockNotebook()");
+        if (island) setIsland(false);
+        super.onPause(); stopCompass(); setKeepAwake(false); stopPreview();
+    }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
     @Override protected void onDestroy() { stopCompass(); if (audio != null) audio.stop(); if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 
@@ -487,6 +501,23 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* ---------- the bridge ---------- */
     private class Bridge {
+        @JavascriptInterface public String notebookBioType() {
+            return Build.VERSION.SDK_INT >= 30 && NotebookBiometrics.available(MainActivity.this) ? "strong" : "";
+        }
+
+        @JavascriptInterface public void notebookBio(String action, String id, String salt, String key, boolean ar) {
+            if (Build.VERSION.SDK_INT < 30) return;
+            ui.post(() -> {
+                if (notebook == null) notebook = new NotebookBiometrics(MainActivity.this, (request, result) -> {
+                    if (onNotebookPage()) web.evaluateJavascript(
+                        "window.__native&&__native.onNotebookBio&&__native.onNotebookBio("
+                        + JSONObject.quote(request) + "," + JSONObject.quote(result) + ")", null);
+                });
+                if ("cancel".equals(action)) notebook.cancel();
+                else if ("clear".equals(action)) notebook.clear(id);
+                else if (onNotebookPage()) notebook.request(action, id, salt, key, ar);
+            });
+        }
         /** the web app says whether Back has somewhere to go inside the app */
         @JavascriptInterface public void setCanBack(final boolean can) { ui.post(() -> back.set(can)); }
         /* recited audio (optional downloads) */

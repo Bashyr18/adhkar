@@ -432,9 +432,12 @@ final class Scheduler {
         let jNight = Store.boolVal(jn?["night"], default: false) && !dua.isEmpty
         let jFri = Store.boolVal(jn?["friday"], default: false) && !dua.isEmpty
         let ni = n["night"] as? [String: Any]
-        if d.lastThird > 0 && (Store.boolVal(ni?["on"], default: false) || jNight) {
+        if d.lastThird > 0 && d.nextFajr > d.lastThird && (Store.boolVal(ni?["on"], default: false) || jNight) {
             let offset = Int64(Store.intVal(ni?["off"], default: 0)) * minMs
-            let at = min(d.lastThird + offset, max(d.lastThird, d.nextFajr - 15 * minMs))
+            let beforeFajr = Int64(min(480, Store.intVal(ni?["beforeFajr"], default: 0)))
+            let at = beforeFajr > 0
+                ? max(d.lastThird, d.nextFajr - beforeFajr * minMs)
+                : min(d.lastThird + offset, max(d.lastThird, d.nextFajr - 15 * minMs))
             out.append(Ev(
                 id: "n-\(key)", at: at, ch: chSunnah,
                 title: at < d.lastThird ? L.t("Last third starts soon", "يقترب الثلث الأخير")

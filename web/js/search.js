@@ -205,7 +205,15 @@
     ['A mistake in prayer', null, 'info', 'Learn the prayer', 'sujud as sahw forgot doubt extra rakah', 'lp-sahw'],
     ['Timetable', '#/month', 'cal', 'Ṣalāh', 'month prayer times table'],
     ['Hijri calendar', '#/calendar', 'moonstar', 'Ṣalāh', 'islamic dates eid ramadan arafah ashura white days fasting'],
-    ['The last third of the night', '#/night', 'moon', 'Ṣalāh', 'tahajjud qiyam witr night prayer'],
+    ['The last third of the night', '#/night', 'moon', 'Ṣalāh', 'tahajjud qiyam night prayer'],
+    [
+      'Fajr Sunnah',
+      '#/fajr-sunnah',
+      'sunrise',
+      'Ṣalāh',
+      'two rakahs before fajr dawn سنتا الفجر سنة الفجر ركعتا الفجر'
+    ],
+    ['Witr', '#/witr', 'moonstar', 'Ṣalāh', 'witr night prayer after isha الوتر'],
     ['Ḍuḥā', '#/duha', 'sun', 'Ṣalāh', 'forenoon duha prayer'],
     ['Location', '#/location', 'pin', 'Ṣalāh', 'city place travel'],
     ['My duʿāʾs', '#/journal', 'hands', 'Ṣalāh', 'journal dua requests answered'],

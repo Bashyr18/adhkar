@@ -19,6 +19,7 @@
      value is needed synchronously go over WKUIDelegate's prompt channel (verified against scheme + main frame).
      Immutable capabilities are cached after the first call. */
   var NOWAIT = {
+    notebookBio: 1,
     setCanBack: 1,
     audioDownload: 1,
     audioCancel: 1,
@@ -99,6 +100,8 @@
   };
 
   var names = [
+    'notebookBioType',
+    'notebookBio',
     'setCanBack',
     'audioHave',
     'audioUsage',
