@@ -312,7 +312,7 @@ async function run(page) {
       );
       await page.wait(900);
     } else if (route === 'island') {
-      /* the island over Today, five taps into a set of 33 */
+      /* the floating reminder over Today, a few counts into a set of 33 (it counts by itself; a tap would pause it) */
       await page.eval("location.hash='#/';1");
       await page.wait(1500);
       /* headless Edge reports the page hidden; the island waits for a page someone is looking at */
@@ -322,11 +322,14 @@ async function run(page) {
       /* its entrance waits for a frame, which a hidden page never paints */
       await page.eval("(function(){var e=document.querySelector('.dnudge');if(e)e.classList.add('in');return 1})()");
       await page.wait(1400);
-      for (let i = 0; i < 5; i++) {
-        await page.eval("(function(){var b=document.querySelector('.dnudge .dn-main');if(b)b.click();return 1})()");
-        await page.wait(260);
+      for (let i = 0; i < 60; i++) {
+        const n = await page.eval(
+          "parseInt(((document.querySelector('.dnudge .dn-n')||{}).textContent||'0').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632),10)||0"
+        );
+        if (n >= 5) break;
+        await page.wait(400);
       }
-      await page.wait(900);
+      await page.wait(300);
     } else if (route === 'travel') {
       await page.eval(
         '(function(){A.S.travel=A.S.travel||{};A.S.travel.day=A.today();A.save(true);if(location.hash==="#/salah")A.rerender();else location.hash="#/salah";return 1})()'

@@ -306,6 +306,9 @@
       '</span></div><div class="grid2"><a class="btn sec sm" href="#/answered">Times of duʿāʾ</a><button type="button" class="btn pri sm" data-a="break-off">End break</button></div></div>'
     );
   }
+  function stat(href, icon, text) {
+    return '<a class="st" href="' + href + '">' + ic(icon, 's') + '<span>' + text + '</span></a>';
+  }
   /* One panel: today's progress ring, tap-to-log prayers, and the day's key numbers. */
   function dash(k, n, st) {
     var d = A.dayDone(k),
@@ -326,7 +329,9 @@
         return pr[p];
       }).length;
     var h =
-      '<section class="card" id="dash"><div class="dash">' +
+      '<section class="card pday' +
+      (track && np === activeP.length ? ' full' : '') +
+      '" id="dash"><div class="dash">' +
       (track
         ? A.ring(
             np / activeP.length,
@@ -342,10 +347,10 @@
             'var(--gold)',
             5
           )) +
-      '<div>';
+      '<div class="pd-main">';
     if (track) {
       h +=
-        '<div class="eyebrow" style="margin-bottom:10px">Today’s prayers</div><div class="pdots">' +
+        '<div class="eyebrow">Today’s prayers</div><div class="pdots">' +
         activeP
           .map(function (p) {
             var due = n.t && n.t[p] <= n.now,
@@ -391,18 +396,20 @@
         '</div>';
     }
     /* only figures that mean something yet */
-    h +=
-      '<div class="meta">' +
-      (trk ? '<span><b>' + A.fmtN(trk) + '</b> counted</span>' : '') +
-      (st.cur ? '<span><b>' + st.cur + '</b> day streak</span>' : '') +
-      (S.loc
-        ? '<span>Qibla <b dir="ltr">' +
-          (A.ar()
-            ? A.arDigits(String(Math.round(P.qibla(S.loc.lat, S.loc.lng))))
-            : Math.round(P.qibla(S.loc.lat, S.loc.lng))) +
-          '°</b></span>'
-        : '') +
-      '</div></div></div></section>';
+    var stats = [
+      trk ? stat('#/tracker', 'bars', '<b>' + A.fmtN(trk) + '</b> counted') : '',
+      st.cur ? stat('#/insights', 'flame', '<b>' + A.fmtN(st.cur) + '</b> day streak') : '',
+      S.loc
+        ? stat(
+            '#/qibla',
+            'compass',
+            'Qibla <b dir="ltr">' + A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) + '°</b>'
+          )
+        : ''
+    ]
+      .filter(Boolean)
+      .join('<i class="sep"></i>');
+    h += '</div>' + (stats ? '<div class="meta">' + stats + '</div>' : '') + '</div></section>';
     return h;
   }
   A.acts['dod-share'] = function () {
@@ -437,33 +444,44 @@
       el.setAttribute('aria-pressed', on);
     }
   };
-  function quick() {
+  /* the notebook on its desk, and beside it the four places Today opens that the tabs below do not */
+  function quick(n) {
     var items = [
-      ['#/tracker', 'tracker', 'teal', 'Tracker'],
       ['#/qibla', 'compass', 'jade', 'Qibla'],
-      ['#/answered', 'hands', 'night', 'Duʿāʾ times'],
-      ['#/notebook', 'book', 'gold', A.ar() ? 'دفتري' : 'Notebook'],
+      ['#/answered', 'cupped', 'night', 'Duʿāʾ times'],
       [S.loc ? '' : '#/location', 'pin', 'sand', A.ar() ? 'السفر' : 'Travel'],
       ['#/deeds', 'heart', 'rose', 'Small deeds']
     ];
     return (
-      '<div class="qa">' +
+      '<div class="desk-wrap"><div class="desk-row"><a class="nk press no-tr" href="#/notebook"><img src="' +
+      A.notebookArt(n) +
+      '" alt="" decoding="async" draggable="false"><span class="nk-t">' +
+      ic('book') +
+      '<b>' +
+      (A.ar() ? 'دفتري' : 'Notebook') +
+      '</b><small>' +
+      (A.ar() ? 'الوصية · العادات' : 'Waṣiyyah · Habits') +
+      '<i>' +
+      (A.ar() ? ' · التأملات' : ' · Reflections') +
+      '</i></small></span><span class="nk-go" aria-hidden="true">' +
+      ic('right', 's') +
+      '</span></a><div class="qa">' +
       items
         .map(function (x) {
           return (
             (x[0] ? '<a href="' + x[0] + '"' : '<button type="button" data-a="journey"') +
             ' class="h-' +
             x[2] +
-            '"><span class="badge">' +
-            ic(x[1]) +
-            '</span><span>' +
+            '">' +
+            ic(x[1], x[1] === 'cupped' ? 'cup' : '') +
+            '<span>' +
             x[3] +
             '</span>' +
             (x[0] ? '</a>' : '</button>')
           );
         })
         .join('') +
-      '</div>'
+      '</div></div></div>'
     );
   }
 
@@ -659,9 +677,9 @@
     var h =
       '<header class="top"><div class="tt"><div class="eyebrow">' +
       (rm.on
-        ? 'Ramaḍān Mubārak · day ' + rm.day
-        : eid
-          ? 'ʿĪd Mubārak · 1 Shawwāl'
+        ? 'Ramaḍān Mubārak'
+        : A.season(k) === 'eid'
+          ? 'ʿĪd Mubārak'
           : fr.on
             ? fr.phase === 'night'
               ? 'The night of Jumuʿah'
@@ -766,7 +784,7 @@
         '</a>';
     if (!rm.on && A.ramadanCard) h += A.ramadanCard();
     h += dash(k, n, st);
-    h += quick();
+    h += quick(n);
     h += A.answeredCard ? A.answeredCard() : '';
     h += overCard();
     h += backupCard(tot);

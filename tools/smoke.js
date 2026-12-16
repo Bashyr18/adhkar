@@ -855,6 +855,12 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     doc.querySelector('#app .view') !== first && /Probe/.test(doc.querySelector('#app').textContent),
     'a saved change rebuilds the page'
   );
+  ok(
+    !!doc.querySelector('.desk-row .nk[href="#/notebook"]') &&
+      doc.querySelectorAll('.desk-row .qa > *').length === 4 &&
+      !doc.querySelector('.desk-row a[href="#/tracker"]'),
+    'Today has the notebook and four shortcuts, none of them already in the bar'
+  );
   go('#/tracker');
   const t1 = doc.querySelector('#app .view');
   go('#/salah');

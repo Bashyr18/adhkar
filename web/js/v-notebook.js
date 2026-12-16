@@ -6,6 +6,7 @@
   var A = window.A,
     slot = 'adhkar.private.v1',
     biometricSlot = 'adhkar.private.bio.v1', // only the public salt of the opted-in notebook
+    biometricNo = 'adhkar.private.nobio', // they said no once: the offer is no longer ticked for them
     vault = 'ADK1',
     shared = 'ADKITEM1',
     DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
@@ -253,6 +254,7 @@
   }
   A.eraseNotebook = function () {
     localStorage.removeItem(slot);
+    localStorage.removeItem(biometricNo);
     if (window.__native && window.__native.lockNotebook) window.__native.lockNotebook();
     draft = null;
     forgetBiometrics();
@@ -273,7 +275,10 @@
       addingHabit = false,
       editingHabit = null,
       undo = null,
-      live = false;
+      live = false,
+      /* a prompt was shown since the notebook was last open: it is not raised again by itself */
+      asked = false,
+      askTimer = 0;
     var cancel = btn('home', txt('Cancel', 'إلغاء'), 'ghost'),
       lock = btn('lock', txt('Lock', 'قفل'), 'ghost nb-lock');
     function get(id) {
@@ -328,6 +333,7 @@
     function requestBiometric(action, secret) {
       return new Promise(function (resolve) {
         var request = uid();
+        asked = true;
         pendingBio = { id: request, action: action, resolve: resolve, timer: setTimeout(cancelBiometric, 60000) };
         try {
           window.AndroidBridge.notebookBio(action, request, snapshot.split('.')[1], secret || '', A.ar());
@@ -343,8 +349,68 @@
       clearTimeout(pending.timer);
       pending.resolve(document.hidden || !live ? '' : result);
     }
+    /* Biometrics come first: the prompt opens with the page, and on coming back to it. Cancelled once, it waits for
+       a tap, so the system sheet can never call itself up again. */
+    function ask(wait) {
+      clearTimeout(askTimer);
+      if (!live || asked || !bioEnabled || !bioType) return;
+      askTimer = setTimeout(function () {
+        var b = live && !busy && !asked && !session && !document.hidden && root.querySelector('[data-nb="bio-open"]');
+        if (b) b.click();
+      }, wait);
+    }
+    function showPassword() {
+      var form = get('nbPass'),
+        more = root.querySelector('[data-nb="use-pass"]');
+      if (!form || !form.hidden) return;
+      form.hidden = false;
+      if (more) more.remove();
+    }
+    function bioIcon() {
+      return A.icon(bioType === 'face' ? 'face' : 'finger', 's');
+    }
+    /* with the password in hand, the same step can turn biometrics on: offered wherever the device has them */
+    function bioNext() {
+      if (!bioType || bioEnabled) return '';
+      var on = !localStorage.getItem(biometricNo);
+      return (
+        '<label class="nb-next"><input type="checkbox" id="bioNext"' +
+        (on ? ' checked' : '') +
+        '><span class="nb-tick" aria-hidden="true">' +
+        A.icon('check', 'xs') +
+        '</span><span class="grow"><b>' +
+        (bioType === 'strong'
+          ? txt('Open with biometrics next time', 'افتحه بالبصمة في المرة القادمة')
+          : txt('Open with ', 'افتحه باستخدام ') + biometricName(bioType) + txt(' next time', ' في المرة القادمة')) +
+        '</b><small>' +
+        txt(
+          'Anyone enrolled on this device can open it. Your password still works.',
+          'يمكن لكل من سُجّل على هذا الجهاز فتحه، وتبقى كلمة المرور صالحة.'
+        ) +
+        '</small></span></label>'
+      );
+    }
+    async function enrol(secret, id) {
+      try {
+        if (id !== epoch || document.hidden) return;
+        var status = await requestBiometric('enable', pack(secret));
+        if (id !== epoch) return;
+        if (document.hidden || localStorage.getItem(slot) !== snapshot) return close();
+        if (status !== 'ok') {
+          forgetBiometrics();
+          localStorage.setItem(biometricNo, '1');
+          return;
+        }
+        localStorage.setItem(biometricSlot, snapshot.split('.')[1]);
+        localStorage.removeItem(biometricNo);
+        bioEnabled = true;
+      } finally {
+        secret.fill(0);
+      }
+    }
     function close() {
       cancelBiometric();
+      clearTimeout(askTimer);
       if (session && get('note')) {
         var text = get('note').value,
           original = session.value.entries[current];
@@ -379,27 +445,34 @@
       } catch (e) {
         return render(small(txt('Device storage is unavailable.', 'تعذّر فتح مساحة التخزين.')));
       }
+      var first = snapshot === null,
+        bio = !!(bioType && bioEnabled);
       render(
         '<div class="card col nb-gate">' +
           '<span class="badge h-gold">' +
-          A.icon('shield') +
+          (bio ? bioIcon() : A.icon('shield')) +
           '</span>' +
-          small(
-            snapshot
-              ? txt('Unlock on this device.', 'افتح الدفتر على هذا الجهاز.')
-              : txt(
+          (first
+            ? small(
+                txt(
                   'Encrypted on this device only. Excluded from sync and regular backups. Keep your password safe. It cannot be reset.',
                   'مشفّر على هذا الجهاز فقط، ولا يدخل في المزامنة أو النسخ العادية. احفظ كلمة المرور، فلا يمكن استعادتها.'
                 )
-          ) +
-          (bioType && bioEnabled
-            ? btn('bio-open', txt('Unlock with ', 'فتح باستخدام ') + biometricName(bioType), 'sec')
+              )
+            : '<b class="nb-gate-t">' + txt('Your notebook is locked', 'دفترك مقفل') + '</b>') +
+          (bio
+            ? btn('bio-open', bioIcon() + txt('Unlock with ', 'فتح باستخدام ') + biometricName(bioType), 'pri') +
+              btn('use-pass', txt('Use password instead', 'استخدام كلمة المرور'), 'ghost')
             : '') +
-          passwords(snapshot === null) +
-          btn('unlock', snapshot === null ? txt('Create notebook', 'إنشاء الدفتر') : txt('Unlock', 'فتح'), 'pri') +
-          '</div>' +
+          '<div class="col nb-pass" id="nbPass"' +
+          (bio ? ' hidden' : '') +
+          '>' +
+          passwords(first) +
+          bioNext() +
+          btn('unlock', first ? txt('Create notebook', 'إنشاء الدفتر') : txt('Unlock', 'فتح'), bio ? 'sec' : 'pri') +
+          '</div></div>' +
           btn('receive', txt('Open a shared entry', 'فتح تدوينة مشتركة'), 'ghost') +
-          (snapshot === null ? btn('restore', txt('Restore an encrypted backup', 'استعادة نسخة مشفّرة'), 'ghost') : '')
+          (first ? btn('restore', txt('Restore an encrypted backup', 'استعادة نسخة مشفّرة'), 'ghost') : '')
       );
     }
     function habitCard(h, days, today) {
@@ -672,13 +745,14 @@
       });
       var nav =
         '<div class="nb-actions">' +
+        /* the waṣiyyah first: it is what the notebook is for */
+        destination('will', txt('Debts, trusts & records', 'ديون وأمانات ووثائق')) +
         destination(
           'habits',
           habits.length
             ? A.fmtN(done) + ' / ' + A.fmtN(habits.length) + txt(' today', ' اليوم')
             : txt('A week at a glance', 'أسبوع بنظرة')
         ) +
-        destination('will', txt('Debts, trusts & records', 'ديون وأمانات ووثائق')) +
         destination('day', txt('A moment to look back', 'وقفة مع النفس')) +
         '</div>';
       var content = '';
@@ -879,6 +953,11 @@
       var a = b.dataset.nb,
         pass = get('pass') && get('pass').value;
       if (a === 'lock') return close();
+      if (a === 'use-pass') {
+        showPassword();
+        get('pass').focus();
+        return;
+      }
       if (a === 'restore' || a === 'receive')
         return render(
           area(
@@ -896,13 +975,31 @@
       )
         return error(txt('Enter the same 6–12 characters twice.', 'أدخل كلمة مرور متطابقة من ٦ إلى ١٢ حرفًا.'));
       if (a === 'read' || a === 'import' || a === 'unlock' || a === 'bio-open') {
+        /* one derivation serves both: the notebook's key, and the copy the device keeps behind biometrics */
+        var enrolling = a === 'unlock' && bioType && !bioEnabled && get('bioNext') && get('bioNext').checked,
+          secret = null;
+        if (a === 'unlock' && bioType && !bioEnabled && !enrolling) localStorage.setItem(biometricNo, '1');
         if (a === 'unlock' && snapshot === null) {
           var salt = random(16),
-            key = await derive(pass, salt);
+            key;
+          if (enrolling) {
+            secret = await derive(pass, salt, true);
+            key = await importKey(secret);
+          } else key = await derive(pass, salt);
           if (id === epoch) await save({ entries: [], habits: [] }, key, salt, id);
+          if (secret && id === epoch && session) {
+            await enrol(secret, id);
+            if (id === epoch && session) home();
+          }
+          if (secret) secret.fill(0);
           return;
         }
         var biometricKey;
+        if (enrolling) {
+          secret = await derive(pass, unpack(snapshot.split('.')[1]), true);
+          if (id !== epoch) return secret.fill(0);
+          biometricKey = await importKey(secret);
+        }
         if (a === 'bio-open') {
           if (!bioEnabled || !bioType || !snapshot || document.hidden) return close();
           var response = await requestBiometric('unlock');
@@ -916,14 +1013,25 @@
           }
           if (id !== epoch) return;
         }
-        var result = await open(
-          a === 'read' ? shared : vault,
-          a === 'unlock' || a === 'bio-open' ? snapshot : get('packet').value.trim(),
-          pass,
-          biometricKey
-        );
+        var result;
+        try {
+          result = await open(
+            a === 'read' ? shared : vault,
+            a === 'unlock' || a === 'bio-open' ? snapshot : get('packet').value.trim(),
+            pass,
+            biometricKey
+          );
+        } catch (err) {
+          if (secret) secret.fill(0);
+          throw err;
+        }
         if (id !== epoch) return;
         if (document.hidden || localStorage.getItem(slot) !== snapshot) return close();
+        if (a === 'bio-open') asked = false;
+        if (secret) {
+          await enrol(secret, id);
+          if (id !== epoch) return;
+        }
         if (a === 'read') {
           if (!validNote(result.value)) throw Error();
           return render(
@@ -1012,6 +1120,8 @@
           }
         } else localStorage.removeItem(biometricSlot);
         bioEnabled = enabling;
+        if (enabling) localStorage.removeItem(biometricNo);
+        else localStorage.setItem(biometricNo, '1');
         return home({ focus: '[data-nb="bio-settings"]' });
       }
       if (a === 'starter') {
@@ -1216,6 +1326,7 @@
     }
     function background() {
       if (document.hidden) close();
+      else if (!session) ask(250);
     }
     function changed(e) {
       if (e.key === slot || e.key === biometricSlot || e.key === null) close();
@@ -1232,6 +1343,7 @@
         root = el.querySelector('#notebook');
         live = true;
         close();
+        ask(420);
         root.oninput = touch;
         root.onkeydown = function (e) {
           if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
@@ -1292,7 +1404,8 @@
           try {
             await act(b, id);
           } catch (err) {
-            if (id === epoch)
+            if (id === epoch) {
+              if (b.dataset.nb === 'bio-open') showPassword();
               error(
                 b.dataset.nb === 'bio-open'
                   ? txt(
@@ -1301,8 +1414,11 @@
                     )
                   : err.name === 'QuotaExceededError'
                     ? txt('Storage full. Nothing was saved.', 'مساحة التخزين ممتلئة. لم يُحفظ شيء.')
-                    : txt('Check the password and encrypted text.', 'تحقق من كلمة المرور والنص المشفّر.')
+                    : get('packet')
+                      ? txt('Check the password and encrypted text.', 'تحقق من كلمة المرور والنص المشفّر.')
+                      : txt('That password didn’t match. Try again.', 'كلمة المرور غير صحيحة. حاول مرة أخرى.')
               );
+            }
           } finally {
             if (id === epoch) {
               busy = false;

@@ -51,7 +51,35 @@ module.exports = async (p) => {
     };true`);
   await lock();
   assert.ok(!(await has('bio-open')));
+  /* where the device has biometrics the password step offers them, ticked; unticked, it is a plain unlock */
+  assert.ok(await ev("document.getElementById('bioNext').checked"));
+  await ev("document.getElementById('bioNext').checked=false;true");
   await click('unlock', { pass });
+  assert.deepEqual(await ev('bioMock.calls'), []);
+  await lock();
+  assert.ok(!(await ev("document.getElementById('bioNext').checked")), 'no is remembered');
+  await ev("document.getElementById('bioNext').checked=true;true");
+  assert.equal(await click('unlock', { pass }), '');
+  assert.ok(await ev("bioMock.calls.at(-1)==='enable' && !!localStorage.getItem('adhkar.private.bio.v1')"));
+  /* biometrics lead: the password waits behind its own button, and the page asks by itself once */
+  await lock();
+  assert.ok(await ev("document.getElementById('nbPass').hidden"));
+  await p.shot('bio-first');
+  const asks = () => ev("bioMock.calls.filter(x=>x==='unlock').length");
+  await ev("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});bioMock.mode='cancel';true");
+  await p.go('profile');
+  await p.go('notebook');
+  await p.wait(900);
+  assert.equal(await asks(), 1, 'asked on opening');
+  assert.ok(!(await ev("document.getElementById('nbPass').hidden")), 'password offered after a cancel');
+  await ev("document.dispatchEvent(new Event('visibilitychange'));true");
+  await p.wait(500);
+  assert.equal(await asks(), 1, 'never asks itself again after a cancel');
+  await ev("bioMock.mode='normal';true");
+  assert.equal(await click('bio-open'), '');
+  await click('bio-settings');
+  await click('bio-off');
+  await ev('bioMock.calls=[];true');
   await click('bio-settings');
   assert.ok(await click('bio-enable', { pass: 'incorrect' }));
   assert.deepEqual(await ev('bioMock.calls'), []);
@@ -103,6 +131,7 @@ module.exports = async (p) => {
   await p.go('notebook');
   assert.equal(await ev('document.documentElement.dir'), 'rtl');
   assert.ok(!(await has('bio-open')));
+  assert.ok(!(await ev("document.getElementById('bioNext').checked")));
   await click('unlock', { pass });
   await click('bio-settings');
   await p.shot('touch-setup-ar');
@@ -118,6 +147,7 @@ module.exports = async (p) => {
   await click('import', { packet: encrypted, pass });
   await lock();
   assert.ok(!(await has('bio-open')));
+  await ev("document.getElementById('bioNext') && (document.getElementById('bioNext').checked=false);true");
   assert.equal(await click('unlock', { pass }), '');
   await reflections();
   assert.ok(await has('edit'));

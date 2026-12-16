@@ -116,6 +116,8 @@ module.exports = async function (p) {
     console.log('passed', w, routes.length);
   }
   // The actual translation, recording and references stay below the Arabic.
+  // Count at any hour: outside its window the reader rightly shows "reading only" in place of the counter.
+  await ev('window.__gate=A.adhkarGate;A.adhkarGate=()=>({open:true});true');
   for (const [width, height, lang] of [
     [320, 640, 'ar'],
     [360, 740, 'en'],

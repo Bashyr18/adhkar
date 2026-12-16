@@ -31,6 +31,66 @@
   margin: 0;
   white-space: normal;
 }
+#notebook .nb-gate .btn.ghost {
+  min-height: 44px;
+}
+#notebook .nb-gate-t {
+  text-align: center;
+  font: 400 22px/1.2 var(--f-serif);
+}
+#notebook .nb-pass[hidden] {
+  display: none;
+}
+#notebook .nb-next {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  cursor: pointer;
+}
+#notebook .nb-next input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#notebook .nb-next b {
+  display: block;
+  font-size: 14px;
+}
+#notebook .nb-next small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--t2);
+}
+#notebook .nb-tick {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1.5px solid var(--gold);
+  color: transparent;
+  transition: background 0.2s;
+}
+#notebook .nb-next input:checked + .nb-tick {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+#notebook .nb-next input:focus-visible + .nb-tick {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
 #notebook .nb-bar {
   gap: 8px;
 }

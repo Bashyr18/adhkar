@@ -1384,7 +1384,10 @@ body::before {
   mask-composite: intersect;
 }
 :root[data-season='ramadan'] .sky {
-  background: linear-gradient(170deg, #070a2a, #1a1650 60%, #3b2a5e);
+  /* the month's indigo laid over the hour's own sky: the day still turns */
+  --k1b: color-mix(in srgb, #070a2a 58%, var(--k1));
+  --k2b: color-mix(in srgb, #1a1650 52%, var(--k2));
+  --k3b: color-mix(in srgb, #5a3a6e 42%, var(--k3));
 }
 :root[data-season='ramadan'] .nav .pill {
   background: rgba(233, 182, 90, 0.16);

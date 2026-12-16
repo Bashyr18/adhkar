@@ -784,7 +784,8 @@
   })();
   /* arc geometry (true proportions): horizon y=64, sunrise x=18 → sunset x=302 */
   function arcPt(f, night) {
-    var x = 18 + 284 * f,
+    /* the day runs the way the page reads: in Arabic the sun rises on the right */
+    var x = A.ar() ? 302 - 284 * f : 18 + 284 * f,
       y = 64 - (night ? 34 : 50) * Math.sin(Math.PI * f);
     return [x, y];
   }
@@ -809,7 +810,9 @@
     };
     var warm = day ? '#ffe2a6' : '#dfe3ff';
     s +=
-      '<defs><linearGradient id="arcg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="' +
+      '<defs><linearGradient id="arcg" ' +
+      (A.ar() ? 'x1="1" x2="0"' : 'x1="0" x2="1"') +
+      '><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="' +
       warm +
       '"/></linearGradient>' +
       '<linearGradient id="hzn" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
@@ -825,13 +828,14 @@
       [18, day ? 'Sunrise' : 'Maghrib'],
       [302, day ? 'Maghrib' : 'Fajr']
     ].forEach(function (e, n) {
+      if (A.ar()) e[0] = 320 - e[0];
+      /* the sun or moon resting on an end of the arc stands in for its dot */
       s +=
-        '<circle cx="' +
+        (Math.abs(f - n) < 0.06 ? '' : '<circle cx="' + e[0] + '" cy="64" r="2.2" fill="#fff" fill-opacity=".7"/>') +
+        '<text x="' +
         e[0] +
-        '" cy="64" r="2.2" fill="#fff" fill-opacity=".7"/><text x="' +
-        e[0] +
-        '" y="76" text-anchor="' +
-        (n ? 'end' : 'start') +
+        '" y="79.5" text-anchor="' +
+        (n > 0 !== A.ar() ? 'end' : 'start') +
         '" font-size="7" font-weight="700" font-family="Quicksand" fill="#fff" fill-opacity=".55">' +
         e[1] +
         '</text>';
@@ -860,7 +864,7 @@
           return [m[0], (m[1] - t.sunrise) / (t.maghrib - t.sunrise)];
         })
       : [
-          ['Middle', 1 / 2],
+          [A.ar() ? 'المنتصف' : 'Middle', 1 / 2],
           ['Last third', 2 / 3]
         ];
     /* on Friday the two hours of response are light falling from the sky: a soft curtain of gold from the arc down to
@@ -932,20 +936,31 @@
     s += '<circle class="halo" cx="' + cx + '" cy="' + cy + '" r="15" fill="' + warm + '" fill-opacity=".22"/>';
     s += day
       ? '<circle cx="' + cx + '" cy="' + cy + '" r="7.5" fill="url(#orb)"/>'
-      : '<circle cx="' +
+      : /* tonight's moon, as full as it is */
+        '<g transform="translate(' +
         cx +
-        '" cy="' +
+        ' ' +
         cy +
-        '" r="7.5" fill="url(#orb)"/><circle cx="' +
-        (o[0] + 3.4).toFixed(1) +
-        '" cy="' +
-        (o[1] - 2.2).toFixed(1) +
-        '" r="6.4" fill="#1a1d48" fill-opacity=".92"/>';
+        ')"><circle r="7.5" fill="#1a1d48"/><circle r="7.5" fill="#fff" fill-opacity=".14"/>' +
+        A.moonPath(n, 7.5) +
+        '</g>';
     return '<svg viewBox="0 0 320 80" aria-hidden="true">' + s + '</svg>';
   };
   A.skyHTML = function (n, compact) {
     var cols = A.skyColors(n),
-      style = '--k1:' + cols[0] + ';--k2:' + cols[1] + ';--k3:' + cols[2] + ';--k4:' + cols[3];
+      style =
+        '--k1:' +
+        cols[0] +
+        ';--k2:' +
+        cols[1] +
+        ';--k3:' +
+        cols[2] +
+        ';--k4:' +
+        cols[3] +
+        ';--lit:' +
+        A.lampLight(n) +
+        ';--sx:' +
+        sunSide(n);
     var isNight = n.t ? n.now < n.t.fajr || n.now >= n.t.isha + 1800000 : true;
     var loc = S.loc ? S.loc.name : 'Set location';
     var h = '<section class="sky' + (n.t ? '' : ' empty') + '" style="' + style + '" data-sky>';
@@ -971,7 +986,8 @@
       h +=
         '<div class="next"><div class="lbl">Prayer times</div><div class="nm"><b>Set your location</b></div><div class="cd">For accurate times, reminders, qibla and the night thirds.</div></div><div style="margin-top:16px"><a class="btn pri sm" href="#/location">' +
         ic('locate', 's') +
-        'Choose location</a></div>';
+        'Choose location</a></div>' +
+        A.skyScene(n);
     } else {
       h +=
         '<div class="next"><div class="lbl" data-sky-lbl>' +
@@ -988,7 +1004,8 @@
         '</b></span> · ' +
         A.fmtTxt(n.next.at) +
         '</div></div>';
-      if (!compact) h += '<div class="arc" data-sky-arc>' + A.skyArc(n) + '</div>';
+      if (!compact)
+        h += '<div class="sk-land">' + A.skyScene(n) + '<div class="arc" data-sky-arc>' + A.skyArc(n) + '</div></div>';
       h +=
         '<div class="times">' +
         P.ORDER.map(function (k) {
@@ -1000,13 +1017,26 @@
             (k === 'sunrise' ? 'Shurūq' : A.pName(k, n.key, true)) +
             '<b>' +
             A.fmtT(n.t[k], 'bare') +
-            '</b></div>'
+            '</b>' +
+            (c ? '<i data-sky-run style="--run:' + sunRun(n) + '"></i>' : '') +
+            '</div>'
           );
         }).join('') +
         '</div>';
     }
     return h + '</section>';
   };
+  /* where along the ground the sky is warmest: under the sun by day, towards where it set or will rise by night */
+  function sunSide(n) {
+    if (!n.t) return '80%';
+    var t = n.t,
+      f = n.now < t.sunrise ? 0.06 : n.now >= t.maghrib ? 0.94 : (n.now - t.sunrise) / (t.maghrib - t.sunrise);
+    return Math.round(6 + 88 * (A.ar() ? 1 - f : f)) + '%';
+  }
+  /* how much of the present prayer's time has passed */
+  function sunRun(n) {
+    return Math.round(A.clamp((n.now - n.prev.at) / (n.next.at - n.prev.at), 0, 1) * 100) + '%';
+  }
   function glowPos(n) {
     if (!n.t) return 'left:50%;top:-60px';
     var t = n.t,
@@ -1014,6 +1044,7 @@
       f;
     if (day) f = (n.now - t.sunrise) / (t.maghrib - t.sunrise);
     else f = 0.5;
+    if (A.ar()) f = 1 - f;
     return (
       'left:calc(' +
       (8 + f * 70).toFixed(1) +
@@ -1033,11 +1064,19 @@
       ['--k1', '--k2', '--k3', '--k4'].forEach(function (v, i) {
         sky.style.setProperty(v, cols[i]);
       });
+      var lit = A.lampLight(n);
+      sky.style.setProperty('--lit', lit);
+      sky.style.setProperty('--sx', sunSide(n));
+      var desk = $('.nk', el);
+      var art = desk && $('img', desk);
+      if (art && art.getAttribute('src') !== A.notebookArt(n)) art.src = A.notebookArt(n);
       var arc = $('[data-sky-arc]', sky);
       if (arc) {
         arc.classList.add('static');
         arc.innerHTML = A.skyArc(n);
       }
+      var run = $('[data-sky-run]', sky);
+      if (run) run.style.setProperty('--run', sunRun(n));
       var g = $('.glow', sky);
       if (g) g.setAttribute('style', glowPos(n));
     }

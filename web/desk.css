@@ -710,6 +710,12 @@ html.is-desk.dropping body::after {
   background: color-mix(in srgb, #ffd98e 16%, var(--s2));
   color: #ffe7b3;
 }
+/* pale gold is lost on paper: by day the chip is written in deep gold */
+:root[data-theme='light'] .db-w.h {
+  border-color: #c9a352;
+  background: color-mix(in srgb, #ffd98e 34%, var(--s1));
+  color: #6b4a10;
+}
 .db-w.n {
   border-style: dashed;
 }

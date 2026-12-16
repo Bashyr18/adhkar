@@ -16,9 +16,6 @@
         'بعد صلاة العشاء وقبل طلوع الفجر. إن خشيت ألّا تستيقظ آخر الليل فأوتر قبل النوم.',
       'I prayed the two Sunnah rakʿahs': 'صلّيت ركعتي سُنّة الفجر',
       'I prayed Witr': 'صلّيت الوتر',
-      'Log obligatory Fajr separately on the Ṣalāh tab.': 'سجّل فريضة الفجر على حدة في تبويب الصلاة.',
-      'Witr stays with the night that began at Maghrib, even after midnight.':
-        'يُسجّل الوتر مع الليلة التي بدأت عند المغرب، حتى بعد منتصف الليل.',
       'Tap to undo': 'اضغط للتراجع',
       'Prayer recorded': 'سُجّلت الصلاة',
       'Witr timing and virtue': 'وقت الوتر وفضله',
@@ -1423,13 +1420,7 @@
       A.T(witr ? 'I prayed Witr' : 'I prayed the two Sunnah rakʿahs') +
       '</div>' +
       (on ? '<div class="s">' + A.T('Tap to undo') + '</div>' : '') +
-      '</div></button><p class="small muted">' +
-      A.T(
-        witr
-          ? 'Witr stays with the night that began at Maghrib, even after midnight.'
-          : 'Log obligatory Fajr separately on the Ṣalāh tab.'
-      ) +
-      '</p></div>';
+      '</div></button></div>';
     h +=
       '<div class="card col hd-card">' +
       A.saidFold(witr ? 'muslim:755' : 'muslim:725') +

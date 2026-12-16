@@ -1,0 +1,822 @@
+/* Today: the skyline under the arc of the day, the day's prayers, and the notebook on its desk.
+   The colours come from three places at once: the hour (--k1…--k4, --lit), the season (data-season, data-friday), and
+   the theme and accent (--gold and the surfaces). Drawn in js/scene.js. */
+
+/* ---------- the sky ---------- */
+.sky {
+  /* the hour's colour overhead, and its warmth gathered round the sun where it meets the ground */
+  background:
+    /* a little shade at the foot, so the times read on a bright noon sky */
+    linear-gradient(transparent 62%, color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 34%, transparent)),
+    radial-gradient(70% 66% at var(--sx, 80%) 94%, var(--k3b, var(--k3, #2a2a5a)), transparent 94%),
+    linear-gradient(
+      174deg,
+      var(--k1b, var(--k1, #0b1030)),
+      var(--k2b, var(--k2, #1d2350)) 66%,
+      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 30%, var(--k2b, var(--k2, #1d2350)))
+    );
+}
+/* a thin line of light round the edge, strongest where the light comes from */
+.sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    205deg,
+    color-mix(in srgb, var(--gold2) 85%, transparent),
+    color-mix(in srgb, var(--gold) 22%, transparent) 34%,
+    color-mix(in srgb, var(--gold) 12%, transparent) 62%,
+    color-mix(in srgb, var(--gold2) 62%, transparent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+:root[data-theme='light'] .sky {
+  box-shadow: 0 22px 44px -30px rgba(60, 40, 20, 0.6);
+}
+/* the stars keep clear of the words */
+.sky .stars {
+  -webkit-mask: radial-gradient(64% 40% at 0 34%, transparent 78%, #000);
+  mask: radial-gradient(64% 40% at 0 34%, transparent 78%, #000);
+}
+[dir='rtl'] .sky .stars {
+  -webkit-mask: radial-gradient(64% 40% at 100% 34%, transparent 78%, #000);
+  mask: radial-gradient(64% 40% at 100% 34%, transparent 78%, #000);
+}
+.sky::after {
+  opacity: 0.13;
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.3 7.2 8.4-1.8-1.8 8.4L39 21l-7.2 5.3 1.8 8.4-8.4-1.8L20 40l-5.3-7.1-8.4 1.8 1.8-8.4L1 21l7.1-5.2-1.8-8.4 8.4 1.8z' fill='none' stroke='%23000' stroke-width='.7'/%3E%3C/svg%3E"),
+    linear-gradient(190deg, #000, transparent 46%);
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.3 7.2 8.4-1.8-1.8 8.4L39 21l-7.2 5.3 1.8 8.4-8.4-1.8L20 40l-5.3-7.1-8.4 1.8 1.8-8.4L1 21l7.1-5.2-1.8-8.4 8.4 1.8z' fill='none' stroke='%23000' stroke-width='.7'/%3E%3C/svg%3E"),
+    linear-gradient(190deg, #000, transparent 46%);
+}
+.sky .next .lbl {
+  color: color-mix(in srgb, #ffe2a6 78%, #fff);
+  letter-spacing: 0.22em;
+}
+[dir='rtl'] .sky .next .lbl {
+  letter-spacing: 0;
+}
+.sky .next {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.32);
+}
+.sky .next .nm {
+  margin-top: 3px;
+}
+/* the prayer's name in the app's own hand, as every heading is */
+.sky .next .nm b {
+  font: 700 clamp(34px, 11.6cqi, 48px)/1.08 var(--f-ui);
+  letter-spacing: -0.03em;
+  color: #fffaf0;
+}
+.sky .next .nm .ar {
+  opacity: 0.74;
+}
+.sky .next .cd {
+  margin-top: 2px;
+}
+@media (max-width: 340px) {
+  .top .tt > .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+.sky .arc text {
+  font-family: var(--f-ui);
+  font-size: 9.2px;
+  fill-opacity: 0.86;
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--k1, #0b1030) 40%, transparent);
+  stroke-width: 1.6px;
+  stroke-linejoin: round;
+}
+.sk-land {
+  position: relative;
+  display: flow-root;
+  margin: 5px -2px 0;
+}
+.sky .sk-land .arc {
+  margin: 0;
+}
+/* it stands above the falling side of the arc, its foot lost in the haze */
+.sk-scene {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -5%;
+  bottom: 62%;
+  width: min(52%, 300px);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  --near: color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 46%, #07060d);
+  --far: color-mix(in srgb, var(--k2b, var(--k2, #1d2350)) 70%, #0a0a18);
+}
+[dir='rtl'] .sk-scene {
+  transform: scaleX(-1);
+}
+@container (min-width: 520px) {
+  .sk-scene {
+    width: 250px;
+    bottom: 56%;
+    inset-inline-end: 1%;
+  }
+  .sky .arc text {
+    font-size: 5.4px;
+    stroke-width: 1px;
+  }
+}
+.sky.empty {
+  display: block;
+  padding: 18px 16px 20px;
+  text-align: start;
+}
+.sky.empty .next .nm {
+  justify-content: flex-start;
+}
+.sky.empty .stars {
+  -webkit-mask: linear-gradient(to left, #000 26%, transparent 42%);
+  mask: linear-gradient(to left, #000 26%, transparent 42%);
+}
+[dir='rtl'] .sky.empty .stars {
+  -webkit-mask: linear-gradient(to right, #000 26%, transparent 42%);
+  mask: linear-gradient(to right, #000 26%, transparent 42%);
+}
+.sky.empty .sk-scene {
+  bottom: 8px;
+  opacity: 0.85;
+}
+.sky.empty .next .nm,
+.sky.empty .next .cd {
+  max-width: 62%;
+}
+.sk-scene .s0 {
+  stop-color: color-mix(in srgb, var(--k3, #2a2a5a) 60%, #ffd9a0);
+  stop-opacity: 0.85;
+}
+.sk-scene .s1 {
+  stop-color: var(--k3, #2a2a5a);
+  stop-opacity: 0.42;
+}
+.sk-scene .s2 {
+  stop-color: var(--k3, #2a2a5a);
+  stop-opacity: 0;
+}
+.sk-scene .d0 {
+  stop-color: var(--k3, #2a2a5a);
+  stop-opacity: 0.36;
+}
+.sk-scene .d1 {
+  stop-color: var(--k3, #2a2a5a);
+  stop-opacity: 0;
+}
+.sc-near {
+  fill: var(--near);
+}
+.sc-back {
+  fill: var(--far);
+  opacity: 0.72;
+}
+.sc-gold {
+  fill: #f6d79b;
+}
+.sc-rim {
+  fill: none;
+  stroke: var(--k4, #ffd58a);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+.sc-rib {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.06;
+  stroke-width: 0.8;
+}
+.sc-cloud {
+  fill: color-mix(in srgb, var(--k3, #2a2a5a) 55%, #fff);
+  opacity: 0.3;
+}
+/* windows: a cool recess by day, lit from within as the light goes */
+.sc-win {
+  fill: color-mix(in srgb, #ffcf7a calc(var(--lit, 0) * 100%), color-mix(in srgb, var(--far) 72%, #fff 12%));
+  transition: fill 1.2s;
+}
+.sc-spill {
+  fill: #ff9f3d;
+  opacity: calc(var(--lit, 0) * 0.75);
+}
+.sc-open .sc-win {
+  fill: #ffd68a;
+}
+.sc-open .sc-spill {
+  opacity: 0.6;
+}
+.sc-lamp {
+  fill: #ffe0a0;
+  opacity: calc(0.45 + var(--lit, 0) * 0.55);
+}
+.sc-halo {
+  fill: #ffc766;
+  opacity: calc(var(--lit, 0) * 0.26);
+}
+.sc-birds {
+  opacity: 0.6;
+  stroke-width: 1.2;
+}
+/* the six times, set apart by hairlines; the one we are in sits in glass */
+.sky .times {
+  gap: 0;
+  margin-top: 11px;
+}
+.sky .times div {
+  position: relative;
+  overflow: visible;
+}
+.sky .times div + div:not(.cur)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 24%;
+  bottom: 24%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.sky .times div.cur + div::before {
+  display: none;
+}
+.sky .times div.cur {
+  background: linear-gradient(rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.1));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #ffe2a6 46%, transparent),
+    0 8px 18px -12px rgba(0, 0, 0, 0.6);
+}
+/* how far the present prayer's time has run: a hairline along the foot of its glass */
+.sky .times div > i {
+  position: absolute;
+  inset-inline: 11px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+.sky .times div > i::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--run, 0%);
+  border-radius: inherit;
+  background: #ffe2a6;
+}
+.sky .times div.cur {
+  padding-bottom: 9px;
+}
+
+/* ---------- today's prayers ---------- */
+:root {
+  --orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.3 7.2 8.4-1.8-1.8 8.4L39 21l-7.2 5.3 1.8 8.4-8.4-1.8L20 40l-5.3-7.1-8.4 1.8 1.8-8.4L1 21l7.1-5.2-1.8-8.4 8.4 1.8z' fill='none' stroke='%23000' stroke-width='.8'/%3E%3C/svg%3E");
+}
+:root[data-friday] {
+  --orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M4 40V22C4 12 12 7 20 2c8 5 16 10 16 20v18M11 40V24c0-7 4-10 9-13 5 3 9 6 9 13v16' fill='none' stroke='%23000' stroke-width='.9'/%3E%3C/svg%3E");
+}
+:root[data-season='ramadan'] {
+  --orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M22 8a9 9 0 1 0 7 15 7.5 7.5 0 1 1-7-15z' fill='none' stroke='%23000' stroke-width='.9'/%3E%3Cpath d='M31 9l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z' fill='%23000'/%3E%3C/svg%3E");
+}
+.pday {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.pday::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 118px;
+  height: 62px;
+  pointer-events: none;
+  opacity: 0.26;
+  background: var(--gold);
+  -webkit-mask:
+    var(--orn) 0 0/28px 28px repeat,
+    radial-gradient(circle at 100% 0, #000, transparent 72%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+[dir='rtl'] .pday::after {
+  -webkit-mask:
+    var(--orn) 0 0/28px 28px repeat,
+    radial-gradient(circle at 0 0, #000, transparent 72%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.pday {
+  padding: 16px 16px 5px;
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, var(--s2), var(--s1) 46%, var(--s1b)) padding-box,
+    linear-gradient(
+        168deg,
+        color-mix(in srgb, var(--gold2) 72%, transparent),
+        var(--line) 34%,
+        var(--line) 66%,
+        color-mix(in srgb, var(--gold) 46%, transparent)
+      )
+      border-box;
+}
+.pday .dash {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 12px;
+}
+.pday .dash > .ring {
+  width: 78px !important;
+  height: 78px !important;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--gold) 30%, transparent));
+}
+.pday .dash .ring .in b {
+  font-size: 21px;
+}
+.pday .dash .ring .in small {
+  font-size: 8.5px;
+}
+.pday .pd-main {
+  position: relative;
+  padding-inline-start: 13px;
+}
+.pday .pd-main::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 4px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(transparent, var(--line2) 22% 78%, transparent);
+}
+.pday .pd-main > .eyebrow {
+  margin-bottom: 9px;
+  color: var(--gold2);
+}
+.pday.full {
+  box-shadow: 0 0 34px -14px var(--gold);
+}
+/* the five sit in equal columns, the first under the title's first letter */
+.pday .pdots {
+  gap: 0;
+  margin-inline-start: -4px;
+}
+.pday .pdot {
+  font-size: 10px;
+  letter-spacing: -0.02em;
+}
+/* a long name may lean into the space beside it, never cut */
+.pday .pdot span {
+  max-width: none;
+  overflow: visible;
+}
+.pday .pdot b {
+  width: 31px;
+  height: 31px;
+}
+.pdot.on b {
+  border-color: transparent;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 80%, #fff), var(--gold));
+  box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--gold) 80%, transparent);
+}
+/* the day's figures: one line, one baseline, hairlines between */
+.pday .meta {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 0;
+  margin: 12px 0 0;
+  padding-top: 3px;
+  border-top: 1px solid var(--line);
+}
+.pday .st {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  font: 600 clamp(10.6px, 3.25vw, 12px)/1 var(--f-ui);
+  white-space: nowrap;
+  color: var(--t2);
+}
+.pday .st b {
+  font-size: 1.06em;
+}
+.pday .sep {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 15px;
+  background: var(--line2);
+}
+.pday .st > .ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--gold2);
+}
+.pday .st:not([href='#/qibla']) > .ic .f {
+  opacity: 1;
+}
+.pday .st:active {
+  opacity: 0.7;
+}
+@media (hover: hover) {
+  .pday .st:hover {
+    color: var(--t1);
+  }
+}
+/* with room, the ring stands the full height and the figures keep to its side, as on the tablet, the unfolded phone
+   and the desktop */
+@container (min-width: 430px) {
+  .pday .dash {
+    gap: 0 22px;
+    padding: 0 6px 8px 0;
+  }
+  [dir='rtl'] .pday .dash {
+    padding: 0 0 8px 6px;
+  }
+  .pday .dash > .ring {
+    grid-row: 1 / span 2;
+    width: 112px !important;
+    height: 112px !important;
+  }
+  .pday .dash .ring .in b {
+    font-size: 27px;
+  }
+  .pday .dash .ring .in small {
+    font-size: 9.5px;
+  }
+  .pday .pd-main {
+    padding-inline-start: 22px;
+  }
+  .pday .pdot b {
+    width: 38px;
+    height: 38px;
+  }
+  .pday .pdot {
+    font-size: 11.5px;
+  }
+  .pday .meta {
+    grid-column: 2;
+    margin-inline-start: 22px;
+  }
+  .pday .st {
+    font-size: 12.5px;
+  }
+}
+/* the narrowest phones */
+@container (max-width: 280px) {
+  .nk > .nk-go {
+    display: none;
+  }
+  .pday .dash {
+    gap: 0 9px;
+  }
+  .pday .dash > .ring {
+    width: 62px !important;
+    height: 62px !important;
+  }
+  .pday .dash .ring .in small {
+    display: none;
+  }
+  .pday .pd-main {
+    padding-inline-start: 10px;
+  }
+  .pday .pdot {
+    font-size: 9.4px;
+  }
+  .pday .pdot b {
+    width: 28px;
+    height: 28px;
+  }
+  .pday .st {
+    gap: 4px;
+  }
+  .pday .st > .ic {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* remembrance: every name whole, on one line where it can be */
+.journey2 .jp {
+  gap: 6px;
+  padding-inline: 4px;
+  font-size: clamp(11px, 3.15vw, 12.5px);
+  letter-spacing: -0.015em;
+}
+.journey2 .jp {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .journey2 .jp {
+    gap: 4px;
+  }
+  .journey2 .jp .ic {
+    width: 16px;
+    height: 16px;
+  }
+}
+.journey2 .jr > span {
+  white-space: normal;
+  text-align: center;
+}
+
+/* ---------- the notebook on its desk, and four places beside it ---------- */
+.desk-wrap {
+  container-type: inline-size;
+}
+.desk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.nk {
+  /* the picture is dark in either theme, so its marks take the accent in a pale tint */
+  --nk-ink: color-mix(in srgb, var(--gold) 52%, #fff);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 134px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: #120c0c;
+  transition: transform 0.25s var(--ease);
+}
+.nk img {
+  position: absolute;
+  z-index: -2;
+  top: -9px;
+  inset-inline-end: -6%;
+  width: 118%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 640/533;
+  -webkit-mask: linear-gradient(#000 70%, transparent);
+  mask: linear-gradient(#000 70%, transparent);
+}
+[dir='rtl'] .nk img {
+  transform: scaleX(-1);
+}
+.nk::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(192deg, transparent 38%, rgba(14, 8, 9, 0.6) 66%, rgba(14, 8, 9, 0.8));
+}
+[dir='rtl'] .nk::after {
+  background: linear-gradient(168deg, transparent 38%, rgba(14, 8, 9, 0.6) 66%, rgba(14, 8, 9, 0.8));
+}
+.nk::before,
+.desk-row .qa > :is(a, button)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    200deg,
+    color-mix(in srgb, var(--gold) 26%, transparent),
+    color-mix(in srgb, var(--gold) 20%, transparent) 50%,
+    color-mix(in srgb, var(--gold2) 92%, transparent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.nk::before {
+  background: linear-gradient(
+    200deg,
+    color-mix(in srgb, var(--nk-ink) 30%, transparent),
+    color-mix(in srgb, var(--nk-ink) 22%, transparent) 50%,
+    color-mix(in srgb, var(--nk-ink) 88%, transparent)
+  );
+}
+.nk:active {
+  transform: scale(0.985);
+}
+.nk-t {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+.nk-t > .ic {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: -1px;
+  stroke-width: 1.5;
+  color: var(--nk-ink);
+}
+.nk-t b {
+  display: block;
+  margin-top: 1px;
+  font: 700 18px/1.2 var(--f-ui);
+  letter-spacing: -0.02em;
+  color: #fffaf0;
+}
+.nk-t small {
+  display: block;
+  margin-top: 0;
+  font: 600 10.5px/1.4 var(--f-ui);
+  color: rgba(255, 255, 255, 0.82);
+}
+.nk-t small i {
+  display: none;
+  font-style: normal;
+}
+.nk-go {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--nk-ink);
+  border: 1px solid color-mix(in srgb, var(--nk-ink) 40%, transparent);
+  background: rgba(16, 12, 14, 0.46);
+}
+.desk-row .qa {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  container-type: normal;
+}
+.desk-row .qa > :is(a, button) {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 5px;
+  min-height: 0;
+  padding: 6px 3px;
+  border-radius: 18px;
+  overflow: hidden;
+  font: 600 clamp(10.2px, 3.1vw, 12.5px)/1.2 var(--f-ui);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--t1);
+  background: linear-gradient(155deg, var(--s2), var(--s1) 55%, var(--s1b));
+}
+:root[lang='ar'] .desk-row .qa > :is(a, button) {
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+.desk-row .qa > :is(a, button)::before {
+  background: linear-gradient(
+    190deg,
+    color-mix(in srgb, var(--gold) 34%, transparent),
+    var(--line) 40%,
+    var(--line) 70%,
+    color-mix(in srgb, var(--gold) 26%, transparent)
+  );
+}
+.desk-row .qa > :is(a, button)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: 72px;
+  height: 44px;
+  opacity: 0.2;
+  background: var(--gold);
+  -webkit-mask:
+    var(--orn) 0 0/22px 22px repeat,
+    radial-gradient(circle at 80% 0, #000, transparent 74%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.desk-row .qa .ic {
+  width: 25px;
+  height: 25px;
+  color: var(--gold2);
+  stroke-width: 1.25;
+}
+/* the raised hands carry finer lines, so they are drawn a little larger and lighter */
+.desk-row .qa .ic.cup {
+  width: 29px;
+  height: 29px;
+  margin: -2px 0;
+  stroke-width: 1.05;
+}
+/* drawn in line alone: a tinted fill makes so small an icon look heavy */
+.desk-row .ic .f {
+  display: none;
+}
+/* tablet, unfolded phone, desktop: the desk opens out and the notebook is seen whole */
+@container (min-width: 430px) {
+  .desk-row {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .desk-row .qa {
+    gap: 12px;
+  }
+  .nk {
+    min-height: 164px;
+    padding: 13px 16px;
+  }
+  .nk img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 36%;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .nk-t b {
+    font-size: 22px;
+  }
+  .nk-t small {
+    font-size: 12px;
+  }
+  .nk-t {
+    padding-inline-end: 34px;
+  }
+  .nk-go {
+    width: 30px;
+    height: 30px;
+    top: auto;
+    bottom: 14px;
+    inset-inline-end: 14px;
+  }
+  .desk-row .qa > :is(a, button) {
+    font-size: 13.5px;
+  }
+  :root[lang='ar'] .desk-row .qa > :is(a, button) {
+    font-size: 13.5px;
+  }
+  .desk-row .qa .ic {
+    width: 28px;
+    height: 28px;
+  }
+  .desk-row .qa .ic.cup {
+    width: 33px;
+    height: 33px;
+  }
+}
+@container (min-width: 560px) {
+  .nk-t small i {
+    display: inline;
+  }
+}
+@container (min-width: 640px) {
+  .nk {
+    min-height: 190px;
+  }
+}
+@media (hover: hover) {
+  .desk-row .qa > :is(a, button):hover {
+    background: linear-gradient(155deg, var(--s3), var(--s1) 70%);
+  }
+  .nk img {
+    transition: scale 0.6s var(--out);
+  }
+  .nk:hover img {
+    scale: 1.03;
+  }
+}
+html.calm .nk,
+html.calm .nk img {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nk,
+  .nk img {
+    transition: none;
+  }
+}

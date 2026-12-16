@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.10.0 · build 67)
+# Google Play Listing: Adhkar (v14.11.0 · build 68)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,8 +6,8 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.10.0 (500 chars max)
-Track the two Sunnah rakʿahs before Fajr, Ḍuḥā and Witr. Pick a wake-up time in the last third of the night. Open Habit tracker, Waṣiyyah and Reflections from the redesigned private notebook, with optional biometric unlock on supported Android devices. Today has quicker access to Travel and Notebook. Print a weekly Sunnah prayer chart or the better-spaced family chart.
+## What's new in v14.11.0 (500 chars max)
+Today has a new look. The sky card follows the hour over a mosque skyline, with tonight's moon and a line showing how far the current prayer time has run. Friday, Ramaḍān and ʿĪd each change its look. Prayers, count and streak now share one clear card. Your notebook opens with fingerprint or face first on supported devices, with your password as the fallback. Shortcuts are easier to read, Arabic is more complete, and small phones, tablets and foldables are better fitted.
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -34,7 +34,7 @@ TIMES TO MAKE DUʿĀʾ
 • A private duʿāʾ journal, with an optional reminder as each time begins
 
 PRIVATE NOTEBOOK
-• Habit tracker, Waṣiyyah and Reflections, encrypted on this device. Optional biometric unlock on supported Android devices.
+• Waṣiyyah, Habit tracker and Reflections, encrypted on this device. Optional biometric unlock on supported Android devices.
 • Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry encrypted handoff for saved notes using a different password (habits stay private on your device)
 • New passwords use 6–12 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
@@ -75,8 +75,8 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.10.0 (500 chars max)
-تابع ركعتي سنّة الفجر والضحى والوتر، واختر وقت الاستيقاظ في الثلث الأخير من الليل. يضمّ الدفتر الخاص الآن متتبّع العادات والوصيّة والتأمّلات، مع إمكانية فتحه بالبصمة على أجهزة أندرويد المدعومة. انتقل من صفحة اليوم مباشرة إلى السفر والدفتر، واطبع جدول السنن الأسبوعي أو جدول الأسرة بتنسيقه الجديد.
+### What's new in v14.11.0 (500 chars max)
+حلّة جديدة لصفحة اليوم: بطاقة السماء تتغيّر مع الوقت فوق أفق المسجد، ومعها قمر الليلة وخطّ يبيّن ما مضى من وقت الصلاة، ويتبدّل مظهرها في الجمعة ورمضان والعيد. الصلوات وعدد الأذكار والأيام المتتالية في بطاقة واحدة واضحة. يُفتح الدفتر بالبصمة أو الوجه أولًا على الأجهزة المدعومة، وتبقى كلمة المرور بديلًا. اختصارات أوضح، وتعريب أكمل، وتنسيق أفضل للهواتف الصغيرة والأجهزة اللوحية والقابلة للطي.
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -163,8 +163,8 @@ Open source (GPL-3.0).
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.10.0 · build 67)
-- **App Bundle:** `dist/v14.10.0/Adhkar.aab` (versionName `14.10.0`, versionCode `67`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.11.0 · build 68)
+- **App Bundle:** `dist/v14.11.0/Adhkar.aab` (versionName `14.11.0`, versionCode `68`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-floating-reminder.png` … `08-arabic-watch.png`

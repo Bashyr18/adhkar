@@ -1291,9 +1291,10 @@
       '<section class="card col h-gold rm-daily' +
       cls +
       '"><div class="spread rm-daily-hd"><span class="eyebrow rm-pill">' +
-      esc(rmBadge(e, info.on ? info.len : 30)) +
-      '</span><span class="faint small">' +
-      esc(d.title) +
+      /* on Today the Ramaḍān card just above already gives the day */
+      (!inPage && !cls
+        ? esc(d.title)
+        : esc(rmBadge(e, info.on ? info.len : 30)) + '</span><span class="faint small">' + esc(d.title)) +
       '</span></div><p class="ar rm-daily-ar" lang="ar">' +
       esc(d.ar) +
       '</p>' +

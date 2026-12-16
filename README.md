@@ -190,7 +190,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 3. **Learn to count on your fingers.** A practice of under a minute teaches the three gestures: tap to begin, tap to move on, hold to pause.
 4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session. The bell at the top shows the reminders still to come and can pause the on-screen dhikr for an hour.
 5. **Log your prayers** by tapping each circle once you have prayed.
-6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. Open **Today → Notebook** for **Habit tracker**, **Waṣiyyah** and **Reflections**. Earlier private notes appear in Reflections. Supported Android devices offer optional biometric unlock. Keep your password for encrypted backups.
+6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. Open **Today → Notebook** for **Waṣiyyah**, **Habit tracker** and **Reflections**. Earlier private notes appear in Reflections. Supported Android devices offer optional biometric unlock. Keep your password for encrypted backups.
 7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
 
 ## Sources and privacy
