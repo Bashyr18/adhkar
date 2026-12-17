@@ -172,7 +172,7 @@ Open source (GPL-3.0).
 - **Notifications:** User-selected prayer, iqāmah, adhkār, and answered-duʿāʾ reminders.
 - **Schedule exact alarms (user-granted):** Firing prayer reminders at the exact calculated minute.
 - **Do Not Disturb access (optional, user-granted):** Silencing the phone automatically during ṣalāh and restoring afterwards.
-- **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
+- **Display over other apps (optional, user-granted):** Interactive floating reminder over other apps.
 - **Foreground service, media playback:** Keeps a hands-free recitation the user started going while the screen is off, with a notification to pause, skip or stop it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
@@ -180,8 +180,9 @@ Open source (GPL-3.0).
 - **App Bundle:** `dist/v14.13.0/Adhkar.aab` (versionName `14.13.0`, versionCode `70`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
-- **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
-- **Tablet screenshots, 7-inch and 10-inch (6 × 1920×1080, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
-- **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (1800×1800), opened 4:3 (2048×1536), closed 10:16 (1200×1920), plus one more 1:1 and 4:3
-- **Rebuild them:** `node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
+- **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
+- **Tablet screenshots, 7-inch and 10-inch (6 × 3840×2160, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
+- **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880), closed 10:16 (2400×3840), plus one more 1:1 and 4:3
+- **Rebuild them:** `GS_4K=1 node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
 - **Promo video:** https://www.youtube.com/watch?v=xX-qvbGIKVA (Sunnah Tidings), from `dist/Adhkar-GooglePlay-16x9.mp4` (master with music + SFX) and `dist/Adhkar-GooglePlay-16x9-sfx.mp4` (SFX-only cut)
+- **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4
