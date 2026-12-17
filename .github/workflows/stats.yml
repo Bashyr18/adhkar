@@ -35,8 +35,8 @@ jobs:
       - name: Keep them
         run: |
           if git diff --quiet -- docs/guide/stats.json; then echo "No change"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Bashyr18"
+          git config user.email "67509763+Bashyr18@users.noreply.github.com"
           git add docs/guide/stats.json
           git commit -m "Download stats for $(date -u +%Y-%m-%d)"
           git pull --rebase -q origin main
