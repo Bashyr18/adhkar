@@ -408,7 +408,7 @@ async function run(page) {
         await page.wait(100);
       if (!(await page.eval("!!document.querySelector('[data-nb=section]')")))
         throw Error('Sample notebook did not unlock');
-      if (route === 'notebook-checked' || g.desk) {
+      if (route === 'notebook-checked' || (g.desk && g.theme === 'light')) {
         await page.eval("document.querySelector('[data-nb=section][data-kind=habits]').click();true");
       }
       await page.wait(600);
@@ -474,7 +474,7 @@ else {
       try {
         execFileSync(
           process.execPath,
-          /* each group and try on a port of its own, so a browser that outlives its run never blocks the next */
+          /* each group and try on a port and a profile of its own, so a browser that outlives its run never blocks the next */
           [
             path.join(__dirname, 'cdp.js'),
             __filename,
@@ -485,7 +485,11 @@ else {
             stdio: 'inherit',
             timeout: 6 * 60 * 1000,
             killSignal: 'SIGKILL',
-            env: Object.assign({}, process.env, { GS_GROUP: name, CDP_ORIGIN: ORIGIN })
+            env: Object.assign({}, process.env, {
+              GS_GROUP: name,
+              CDP_ORIGIN: ORIGIN,
+              CDP_PROFILE: path.join(process.env.TEMP, 'adhkar-shots', process.pid + '-' + gi + '-' + attempt)
+            })
           }
         );
         break;

@@ -1,7 +1,7 @@
-/* The scenes drawn for Today: the skyline under the arc of the day, and the notebook on its desk by the window.
-   Nothing here is a picture file. Each is drawn from the sky's own colours at this hour, so it is never quite the same
-   twice: the windows are lit at Maghrib, the birds keep to daylight, the moon is tonight's moon, and the month brings
-   its own (lanterns in Ramaḍān, lights at ʿĪd, the Kaʿbah in the first days of Dhul-Ḥijjah). */
+/* The scenes: the masjid under the arc of the day, the notebook on its desk by the window, and the two hours of light
+   that open the Adhkār library. Their pictures are modelled and rendered by tools/art; what changes by the minute is
+   drawn here: the light on the stone, the lamps at Maghrib, the cloud, the birds, tonight's moon, and what each season
+   brings (lanterns in Ramaḍān, lights at ʿĪd, the Kaʿbah in the first days of Dhul-Ḥijjah). */
 (function () {
   'use strict';
   var A = window.A,
@@ -56,102 +56,6 @@
     );
   };
 
-  function crescent(x, y, r) {
-    return (
-      '<path class="sc-gold" d="M' +
-      (x + r * 0.35) +
-      ' ' +
-      (y - r) +
-      'a' +
-      r +
-      ' ' +
-      r +
-      ' 0 1 0 ' +
-      r * 0.75 +
-      ' ' +
-      r * 1.5 +
-      'a' +
-      r * 0.8 +
-      ' ' +
-      r * 0.8 +
-      ' 0 1 1 ' +
-      -r * 0.75 +
-      ' ' +
-      -r * 1.5 +
-      'z"/>'
-    );
-  }
-  function arch(x, y, w, h) {
-    /* a pointed arch standing on y */
-    var a = w / 2;
-    return (
-      'M' +
-      (x - a) +
-      ' ' +
-      y +
-      'v' +
-      -(h - w * 0.8) +
-      'q0 ' +
-      -w * 0.5 +
-      ' ' +
-      a +
-      ' ' +
-      -w * 0.8 +
-      'q' +
-      a +
-      ' ' +
-      w * 0.3 +
-      ' ' +
-      a +
-      ' ' +
-      w * 0.8 +
-      'v' +
-      (h - w * 0.8) +
-      'z'
-    );
-  }
-  function palm(x, y, s, lean) {
-    var f = '';
-    [-168, -146, -118, -88, -60, -32, -10].forEach(function (d, i) {
-      var r = (d * Math.PI) / 180,
-        L = 15 - Math.abs(i - 3),
-        ex = Math.cos(r) * L,
-        ey = Math.sin(r) * L * 0.75 + (i === 0 || i === 6 ? 5 : 2);
-      f +=
-        'M0 0Q' +
-        (ex * 0.5).toFixed(1) +
-        ' ' +
-        (ey * 0.5 - 5).toFixed(1) +
-        ' ' +
-        ex.toFixed(1) +
-        ' ' +
-        ey.toFixed(1) +
-        'Q' +
-        (ex * 0.5 + 1).toFixed(1) +
-        ' ' +
-        (ey * 0.5 - 2).toFixed(1) +
-        ' 0 0';
-    });
-    return (
-      '<g transform="translate(' +
-      x +
-      ' ' +
-      y +
-      ') scale(' +
-      s +
-      ')"><path d="M' +
-      -lean +
-      ' 34Q' +
-      (1 - lean / 3) +
-      ' 16 -.8 0h1.8Q' +
-      (3.4 - lean / 3) +
-      ' 16 ' +
-      (2.6 - lean) +
-      ' 34z"/><path d="' +
-      f +
-      '"/></g>'
-    );
-  }
   /* a line of lamps hung between two points, sagging as a cord does */
   function cord(x1, y1, x2, y2, sag, count, lantern) {
     var s =
@@ -191,189 +95,119 @@
     }
     return s;
   }
-  function minaret(x, top, w) {
-    /* drawn down from its crescent: cap, gallery, shaft, gallery, base */
-    var h = 150 - top,
-      a = w / 2;
-    return (
-      '<path d="M' +
-      x +
-      ' ' +
-      (top + 5) +
-      'q' +
-      a * 0.35 +
-      ' ' +
-      h * 0.05 +
-      ' ' +
-      a * 0.85 +
-      ' ' +
-      h * 0.1 +
-      'h' +
-      -a * 1.7 +
-      'q' +
-      a * 0.5 +
-      ' ' +
-      -h * 0.05 +
-      ' ' +
-      a * 0.85 +
-      ' ' +
-      -h * 0.1 +
-      'z"/>' +
-      '<path d="M' +
-      (x - a * 0.62) +
-      ' ' +
-      (top + 5 + h * 0.1) +
-      'h' +
-      a * 1.24 +
-      'v' +
-      h * 0.1 +
-      'h' +
-      a * 0.62 +
-      'v2.2h' +
-      -a * 0.4 +
-      'v' +
-      h * 0.28 +
-      'h' +
-      a * 0.6 +
-      'v2.6h' +
-      -a * 0.4 +
-      'V150h' +
-      -a * 2.08 +
-      'V' +
-      (top + 9.8 + h * 0.48) +
-      'h' +
-      -a * 0.4 +
-      'v-2.6h' +
-      a * 0.6 +
-      'v' +
-      -h * 0.28 +
-      'h' +
-      -a * 0.4 +
-      'v-2.2h' +
-      a * 0.62 +
-      'z"/>' +
-      crescent(x, top + 2, 2.1)
-    );
+  /* The light on the masjid: which two of its five pictures the hour lies between, and how far it has gone from one to
+     the other. They are laid one over the other, so the stone turns from blue to gold as slowly as the sky does. */
+  function stoneLight(n) {
+    if (!n.t) return ['night', 'night', 0];
+    var t = n.t,
+      steps = [
+        [t.fajr - 20 * MIN, 'night'],
+        [t.fajr + 10 * MIN, 'blue'],
+        [t.sunrise, 'rise'],
+        [t.sunrise + 90 * MIN, 'noon'],
+        [t.dhuhr + (t.asr - t.dhuhr) / 2, 'noon'],
+        [t.maghrib - 25 * MIN, 'set'],
+        [t.maghrib + 8 * MIN, 'set'],
+        [t.isha - 15 * MIN, 'blue'],
+        [t.isha + 30 * MIN, 'night']
+      ],
+      i = 0;
+    if (n.now < steps[0][0] || n.now >= steps[8][0]) return ['night', 'night', 0];
+    while (steps[i + 1][0] <= n.now) i++;
+    var a = steps[i],
+      b = steps[i + 1];
+    return [a[1], b[1], a[1] === b[1] ? 0 : +((n.now - a[0]) / (b[0] - a[0])).toFixed(2)];
   }
-  function windows(list) {
-    return (
-      '<path class="sc-win" d="' +
-      list
-        .map(function (w) {
-          return arch(w[0], w[1], w[2], w[3]);
-        })
-        .join('') +
-      '"/>'
-    );
+  function stoneSrc(season, light) {
+    return 'img/today/' + (season === 'hajj' ? 'haram' : 'masjid') + '-' + light + '.webp';
   }
-  function lit(list) {
-    /* tall windows with the light of the hall spilling round them */
-    return (
-      '<g class="sc-spill" filter="url(#sc-b)"><path d="' +
-      list
-        .map(function (w) {
-          return arch(w[0], w[1] + 1, w[2] + 3, w[3] + 3);
-        })
-        .join('') +
-      '"/></g>' +
-      windows(list)
-    );
+  /* 0 while the sun is well up, 1 from shortly before it sets until it has risen again */
+  function evening(n) {
+    if (!n.t) return 1;
+    var t = n.t;
+    return +A.clamp(
+      n.now < t.dhuhr ? (t.sunrise + 60 * MIN - n.now) / (50 * MIN) : (n.now - t.maghrib + 75 * MIN) / (60 * MIN),
+      0,
+      1
+    ).toFixed(2);
   }
-  function mosque(season) {
-    return (
-      '<g class="sc-back">' +
-      palm(40, 122, 0.82, 3) +
-      minaret(62, 86, 6.5) +
-      '<path d="M28 150v-9h10v-6h14v6h6v-11h9v11h9v-7h12v16z"/></g>' +
-      '<g class="sc-near">' +
-      palm(92, 112, 1.12, 4) +
-      palm(218, 110, 1.15, -4) +
-      minaret(196, 8, 12.5) +
-      /* the hall, its parapet, the drum and the dome */
-      '<path d="M102 150v-35h3v-3.500h4.500v3.500h4.500v-3.500h4.500v3.500h57v-3.500h4.500v3.500h4.500v-3.500h4.500v3.500h3V150z"/>' +
-      '<path d="M120 112v-10h54v10z"/><path d="M117.500 103c-5-21 8-36 29.500-45 21.500 9 34.500 24 29.500 45z"/>' +
-      '<path d="M146.300 47h1.400v12h-1.400z"/><circle cx="147" cy="52.500" r="1.700"/></g>' +
-      '<path d="M117.500 103c-5-21 8-36 29.500-45 21.500 9 34.500 24 29.500 45z" fill="url(#sc-dome)"/>' +
-      '<path d="M120 112v-10h54v10zM102 150v-35h90v35z" fill="url(#sc-wall)"/>' +
-      crescent(147, 42, 3.4) +
-      '<path class="sc-rim" d="M147 58c21.500 9 34.500 24 29.500 45M192 115v35"/>' +
-      '<path class="sc-rib" d="M147 58c-9 12-14 27-14 45M147 58c9 12 14 27 14 45M147 58v45M117 101h60"/>' +
-      windows([
-        [127, 111, 3.2, 7],
-        [135, 111, 3.2, 7],
-        [143, 111, 3.2, 7],
-        [151, 111, 3.2, 7],
-        [159, 111, 3.2, 7],
-        [167, 111, 3.2, 7],
-        [196, 62, 2.8, 8],
-        [196, 106, 3.2, 10],
-        [62, 116, 1.8, 5]
-      ]) +
-      lit([
-        [112, 146, 7, 18],
-        [129.5, 147, 9.5, 23],
-        [164.5, 147, 9.5, 23],
-        [182, 146, 7, 18]
-      ]) +
-      '<g class="' +
-      (season === 'friday' ? 'sc-open' : '') +
-      '">' +
-      lit([[147, 150, 13, 31]]) +
-      '</g>' +
-      (season === 'ramadan'
-        ? cord(62, 100, 147, 58, 14, 6, true) + cord(147, 58, 196, 44, 8, 4, true)
-        : season === 'eid'
-          ? cord(62, 100, 147, 58, 14, 11) + cord(147, 58, 196, 44, 8, 8)
-          : '')
-    );
-  }
-  /* the first days of Dhul-Ḥijjah: the Kaʿbah in its kiswah, the arcade of the Ḥaram behind it */
-  function haram() {
-    var arcade = [],
-      x;
-    for (x = 66; x <= 218; x += 9.5) arcade.push([x, 148, 6, 17]);
-    return (
-      '<g class="sc-back">' +
-      minaret(96, 62, 7) +
-      minaret(188, 62, 7) +
-      '</g><g class="sc-near">' +
-      minaret(74, 34, 9.5) +
-      minaret(210, 34, 9.5) +
-      '<path d="M60 150v-25h164v25z"/><path d="M60 125v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3zM196 125v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3z"/></g>' +
-      windows(arcade) +
-      '<path d="M116 91l28-4.500 25 5.500v58h-53z" fill="#0b0a0c"/><path d="M144 86.500l25 5.500v58h-25z" fill="#1b181e"/>' +
-      '<path d="M116 103.500l28-4.500 25 5.500v5.300l-25-5.500-28 4.500z" fill="#d9b26f"/><path d="M119.500 106l21-3.400M147.500 103l17.500 3.800" stroke="#7a5418" stroke-width=".9" stroke-dasharray="1.500 1.100"/>' +
-      '<path d="M150 150v-26l8.500 1.500V150z" fill="#e6c485"/><path d="M154.300 125.500V150" stroke="#8a6420" stroke-width=".7"/>'
-    );
-  }
+  var BIRDS = (function () {
+    var b =
+      '<svg viewBox="0 0 16 8"><path d="M0 2.2Q4.200 .4 8 5.200 11.800 .4 16 2.200 11.600 2.400 8 7.400 4.400 2.400 0 2.200z"/></svg>';
+    return '<div class="sn-birds">' + b + b + b + '</div>';
+  })();
 
-  A.skyScene = function (n) {
-    var season = A.season(n.key),
-      day = n.t && n.now >= n.t.sunrise && n.now < n.t.maghrib;
+  /* cloud high in the sky, in two depths: the farther drifts more slowly. Its two lights, day's and evening's, give way
+     to each other as the sun goes down */
+  A.skyAir = function (n) {
     return (
-      '<svg class="sk-scene" viewBox="0 0 224 160" aria-hidden="true" focusable="false"><defs>' +
-      '<radialGradient id="sc-sun"><stop offset="0" class="s0"/><stop offset=".45" class="s1"/><stop offset="1" class="s2"/></radialGradient>' +
-      '<radialGradient id="sc-dome" cx=".86" cy=".5" r=".95"><stop offset="0" class="d0"/><stop offset="1" class="d1"/></radialGradient>' +
-      '<linearGradient id="sc-wall" x1="1" x2="0"><stop offset="0" class="d0"/><stop offset="1" class="d1"/></linearGradient>' +
-      '<linearGradient id="sc-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".76" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<mask id="sc-m" maskUnits="userSpaceOnUse" x="-20" y="-10" width="264" height="162"><path d="M-20-10h264v162H-20z" fill="url(#sc-fade)"/></mask>' +
-      '<filter id="sc-b" x="-60%" y="-40%" width="220%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>' +
-      '<filter id="sc-c" x="-30%" y="-200%" width="160%" height="500%"><feGaussianBlur stdDeviation="4 1.200"/></filter></defs>' +
-      /* the light behind it, and thin cloud catching it */
-      '<circle cx="150" cy="112" r="150" fill="url(#sc-sun)"/>' +
-      (day || season === ''
-        ? '<g class="sc-cloud" filter="url(#sc-c)"><path d="M10 62q40-9 78-4 22 2 40-3-18 10-46 9-36-2-72-2zM150 34q24-7 58-3-20 6-58 3zM36 88q26-5 52-2-22 5-52 2z"/></g>'
-        : '') +
-      (day
-        ? '<g class="sc-birds" fill="none" stroke="#fff" stroke-linecap="round"><path d="M74 52q3-3.500 5 0 2-3.500 5 0M90 43q2.300-2.700 4 0 1.700-2.700 4 0M66 66q2-2.300 3.400 0 1.400-2.300 3.400 0"/></g>'
-        : '') +
-      '<g mask="url(#sc-m)">' +
-      (season === 'hajj' ? haram() : mosque(season)) +
-      '</g></svg>'
+      '<div class="sk-air" aria-hidden="true" style="--eve:' +
+      evening(n) +
+      '"><i class="dusk"></i><i class="day"></i><i class="day far"></i></div>'
     );
   };
+  A.skyScene = function (n) {
+    var season = A.season(n.key),
+      l = stoneLight(n),
+      day = n.t && n.now >= n.t.sunrise && n.now < n.t.maghrib,
+      img = function (light, on) {
+        return (
+          '<img class="sk-stone" alt="" decoding="async" draggable="false" style="opacity:' +
+          on +
+          '" src="' +
+          stoneSrc(season, light) +
+          '">'
+        );
+      },
+      hung =
+        season === 'ramadan' || season === 'eid'
+          ? cord(50, 119, 86, 76, 7, season === 'eid' ? 9 : 5, season !== 'eid') +
+            cord(86, 76, 141, 60, 13, season === 'eid' ? 12 : 6, season !== 'eid')
+          : '',
+      door =
+        season === 'friday'
+          ? /* on Friday the great door stands open and the hall is lit, by day too */
+            '<defs><radialGradient id="sk-d"><stop stop-color="#ffc46b"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient></defs>' +
+            '<path d="M91 162v-15q0-5 4.600-7.500 4.600 2.500 4.600 7.500v15z" fill="#ffdf9c" opacity=".9"/><ellipse cx="95.600" cy="152" rx="13" ry="18" fill="url(#sk-d)" opacity=".55"/>'
+          : '';
+    return (
+      '<div class="sk-ground" aria-hidden="true"></div><div class="sk-scene" data-season="' +
+      season +
+      '" aria-hidden="true">' +
+      (day ? BIRDS : '') +
+      img(l[0], 1) +
+      (l[2] ? img(l[1], l[2]) : '') +
+      (hung || door ? '<svg class="sk-hung" viewBox="0 0 160 166" focusable="false">' + hung + door + '</svg>' : '') +
+      '<i class="sk-lamps"></i></div>'
+    );
+  };
+  /* the hour moves on: the upper picture clears by a little more, and where one light gives way to the next the new one
+     is decoded before it is shown */
+  A.dressSky = function (sky, n) {
+    var box = sky.querySelector('.sk-scene'),
+      air = sky.querySelector('.sk-air');
+    if (air) air.style.setProperty('--eve', evening(n));
+    if (!box) return;
+    var l = stoneLight(n),
+      imgs = box.querySelectorAll('.sk-stone'),
+      a = stoneSrc(box.dataset.season, l[0]),
+      b = stoneSrc(box.dataset.season, l[1]),
+      over = imgs[1];
+    swapArt(imgs[0], a);
+    if (l[2] && !over) {
+      over = imgs[0].cloneNode();
+      over.removeAttribute('data-want');
+      over.style.opacity = 0;
+      over.src = b;
+      imgs[0].after(over);
+    }
+    if (!over) return;
+    if (l[2]) swapArt(over, b);
+    over.style.opacity = l[2];
+  };
 
-  /* The journal on its desk: the same leather book seen in four lights, rendered by tools/art/notebook.html */
+  /* The journal on its desk, rendered by tools/art/notebook.html. In the dark theme the same leather book is seen in
+     the four lights of the day; in the light theme it lies on pale oak, in full day or in the gold of the evening. */
   function hourLight(n) {
     if (!n.t) return 'night';
     var t = n.t,
@@ -382,18 +216,93 @@
     if (now >= t.maghrib - 75 * MIN && now < t.maghrib + 30 * MIN) return 'sunset';
     return now >= t.sunrise && now < t.maghrib ? 'day' : 'night';
   }
+  var HIDES = { emerald: 'green', sapphire: 'indigo', rose: 'rose', pearl: 'pearl' };
+  function hide(n) {
+    /* the season binds it first, then the chosen accent */
+    var s = A.season(n.key);
+    if (s === 'ramadan') return 'indigo';
+    if (s === 'friday') return 'green';
+    return HIDES[S.prefs.accent] || 'brown';
+  }
+  function art(light, n, leather) {
+    var h = hourLight(n);
+    return 'img/desk/' + (light ? (h === 'day' || h === 'dawn' ? 'bright' : 'glow') : h) + '-' + leather + '.webp';
+  }
   A.notebookArt = function (n) {
-    /* the season binds it first, then the chosen accent: green for emerald, indigo for sapphire, else tan leather */
-    var s = A.season(n.key),
-      c = A.S.prefs.accent,
-      hide =
-        s === 'ramadan'
-          ? 'indigo'
-          : s === 'friday' || c === 'emerald'
-            ? 'green'
-            : c === 'sapphire'
-              ? 'indigo'
-              : 'brown';
-    return 'img/desk/' + hourLight(n) + '-' + hide + '.webp';
+    return art(A.isLight(), n, hide(n));
+  };
+  /* the notebook changes with the theme, the accent and the hour. The new picture is decoded before it is shown, so the
+     old one stays until that moment and the card is never seen empty */
+  A.dressNotebook = function (n) {
+    var cover = document.querySelector('#app .nk img');
+    if (cover) swapArt(cover, A.notebookArt(n || A.now()));
+    document.querySelectorAll('#notebook [data-pic]').forEach(function (img) {
+      swapArt(img, 'img/desk/' + img.dataset.pic + '-' + (A.isLight() ? 'light' : 'dark') + '.webp');
+    });
+  };
+  function swapArt(img, want) {
+    if (img.dataset.want === want || (!img.dataset.want && img.getAttribute('src') === want)) return;
+    img.dataset.want = want;
+    var next = new Image(),
+      show = function () {
+        if (img.dataset.want === want) img.src = want;
+      };
+    next.src = want;
+    if (next.decode) next.decode().then(show, show);
+    else show();
+  }
+  /* with the theme sheet open, every picture it could ask for is fetched, so the choice shows at once */
+  var ready = {};
+  A.readyNotebook = function () {
+    if (!document.querySelector('#app .nk img')) return;
+    var n = A.now();
+    [true, false].forEach(function (light) {
+      ['brown', 'green', 'indigo', 'rose', 'pearl'].forEach(function (l) {
+        var src = art(light, n, l);
+        if (!ready[src]) (ready[src] = new Image()).src = src;
+      });
+    });
+  };
+
+  /* The Adhkār library's two scenes, rendered in layers by tools/art/sky.html: a still sky, the sun or the moon, cloud
+     and mist that drift across it, and the mosque in front. Only whole layers move, so nothing is painted again as they
+     do, and all of it rests with the rest of the app's ambient motion. */
+  A.libraryScene = function (dawn) {
+    var t = dawn ? 'dawn' : 'dusk',
+      img = function (layer) {
+        return (
+          '<img class="sn-' +
+          layer +
+          '" src="img/sky/' +
+          t +
+          '-' +
+          layer +
+          '.webp" alt="" decoding="async" draggable="false">'
+        );
+      },
+      drift = function (layer) {
+        return (
+          '<div class="sn-' +
+          layer +
+          '"><i style="background-image:url(img/sky/' +
+          t +
+          '-' +
+          layer +
+          '.webp)"></i></div>'
+        );
+      };
+    return (
+      '<div class="scene" aria-hidden="true">' +
+      img('sky') +
+      (dawn
+        ? '<i class="sn-sun"></i>'
+        : '<i class="sn-stars"></i><i class="sn-stars two"></i><svg class="sn-moon" viewBox="0 0 24 24"><path d="M15.500 3.200A9.200 9.200 0 1 0 20.900 16 7.900 7.900 0 1 1 15.500 3.200z"/></svg>') +
+      drift('clouds') +
+      (dawn ? BIRDS : '') +
+      img('land') +
+      (dawn ? '' : '<i class="sn-lamps"></i>') +
+      drift('mist') +
+      '</div>'
+    );
   };
 })();

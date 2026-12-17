@@ -1917,12 +1917,23 @@
   };
 
   /* Complete list grouped by country (sticky headers); search folds accents ("malmo" → Malmö). */
-  var SORTED = null;
+  var SORTED = null,
+    LANDS = null;
+  /* a country's name in the reader's own language, from the device itself */
+  function landOf(c) {
+    if (!A.ar() || !c.cc) return c.country;
+    try {
+      LANDS = LANDS || new Intl.DisplayNames(['ar'], { type: 'region' });
+      return LANDS.of(c.cc) || c.country;
+    } catch (e) {
+      return c.country;
+    }
+  }
   function sorted() {
     if (!SORTED)
       SORTED = window.CITIES.map(function (c, i) {
         c.i = i;
-        c.f = A.fold(c.name + ' ' + c.country);
+        c.f = A.fold(c.name + ' ' + c.country + (A.ar() ? ' ' + landOf(c) : ''));
         return c;
       })
         .slice()
@@ -1942,7 +1953,7 @@
       '</span><div class="grow"><div class="t">' +
       esc(c.name) +
       '</div><div class="s">' +
-      esc(extra || c.country) +
+      esc(extra || landOf(c)) +
       '</div></div></button>'
     );
   }
@@ -1969,7 +1980,7 @@
         '<div class="lhead">Nearby</div>' +
         near
           .map(function (x) {
-            return row(x[0], onboarding, x[0].country + ' · ' + A.fmtN(Math.round(x[1])) + ' km');
+            return row(x[0], onboarding, landOf(x[0]) + ' · ' + A.fmtN(Math.round(x[1])) + ' km');
           })
           .join('');
     }
@@ -1979,7 +1990,7 @@
     list.forEach(function (c) {
       var x = '';
       if (c.country !== last) {
-        x += '<div class="lhead">' + esc(c.country) + '</div>';
+        x += '<div class="lhead">' + esc(landOf(c)) + '</div>';
         last = c.country;
       }
       x += row(c, onboarding);
@@ -2007,7 +2018,7 @@
         '</div><div class="grow"><div style="font-weight:800">' +
         esc(S.loc.name) +
         '</div><div class="faint small">' +
-        (S.loc.country ? esc(S.loc.country) + ' · ' : '') +
+        (S.loc.country ? esc(landOf(S.loc)) + ' · ' : '') +
         S.loc.lat.toFixed(3) +
         ', ' +
         S.loc.lng.toFixed(3) +

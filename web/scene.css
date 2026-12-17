@@ -1,0 +1,246 @@
+/* The Adhkār library's two scenes (js/scene.js: libraryScene; rendered by tools/art/sky.html).
+   Every moving part is a whole layer moved or faded, never repainted. */
+.feature {
+  --scene-h: max(calc(100cqi * 0.72), 122px);
+}
+.scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  height: max(calc(100cqi * 0.72), 122px);
+  overflow: hidden;
+}
+.scene > * {
+  position: absolute;
+  pointer-events: none;
+}
+/* the ground of the scene runs into the ground of the card */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 70% 0 0;
+  background: linear-gradient(transparent, #17233e 88%);
+}
+.feature.dusk .scene::after {
+  background: linear-gradient(transparent, #140e29 88%);
+}
+.sn-sky,
+.sn-land {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+/* the sun stands behind the dome, its light swelling and settling like breath */
+.sn-sun {
+  left: 63%;
+  top: 38%;
+  width: 30cqi;
+  height: 30cqi;
+  margin: -15cqi 0 0 -15cqi;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fffdf4 0 11%,
+    rgba(255, 244, 210, 0.9) 15%,
+    rgba(255, 226, 160, 0.42) 30%,
+    rgba(255, 214, 140, 0.14) 50%,
+    transparent 70%
+  );
+  animation: sn-breathe 7s ease-in-out infinite;
+}
+.feature.intro .sn-sun {
+  animation:
+    sn-rise 2.2s var(--out) both,
+    sn-breathe 7s ease-in-out 2.2s infinite;
+}
+@keyframes sn-breathe {
+  50% {
+    opacity: 0.82;
+    transform: scale(1.1);
+  }
+}
+@keyframes sn-rise {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+/* two fields of stars, one brightening as the other dims */
+.sn-stars {
+  inset: 0 0 48%;
+  --d: rgba(255, 255, 255, 0.95);
+  --s: rgba(255, 244, 226, 0.6);
+  background:
+    radial-gradient(1.1px 1.1px at 58% 22%, var(--d), transparent),
+    radial-gradient(0.8px 0.8px at 71% 58%, var(--s), transparent),
+    radial-gradient(1px 1px at 93% 34%, var(--d), transparent),
+    radial-gradient(0.8px 0.8px at 49% 46%, var(--s), transparent),
+    radial-gradient(0.9px 0.9px at 83% 76%, var(--s), transparent),
+    radial-gradient(0.8px 0.8px at 35% 14%, var(--s), transparent);
+  animation: sn-star 5.2s ease-in-out infinite;
+}
+.sn-stars.two {
+  background:
+    radial-gradient(1px 1px at 64% 42%, var(--d), transparent),
+    radial-gradient(0.8px 0.8px at 88% 12%, var(--s), transparent),
+    radial-gradient(1.1px 1.1px at 78% 30%, var(--d), transparent),
+    radial-gradient(0.8px 0.8px at 97% 62%, var(--s), transparent),
+    radial-gradient(0.8px 0.8px at 44% 28%, var(--s), transparent),
+    radial-gradient(0.9px 0.9px at 24% 34%, var(--s), transparent);
+  animation-delay: -2.6s;
+}
+@keyframes sn-star {
+  50% {
+    opacity: 0.25;
+  }
+}
+.sn-moon {
+  left: 60%;
+  top: 25%;
+  width: max(11cqi, 18px);
+  height: max(11cqi, 18px);
+  overflow: visible;
+  fill: #fff3d6;
+  filter: drop-shadow(0 0 7px rgba(255, 236, 200, 0.75));
+}
+/* cloud and mist: a strip whose end joins its beginning, drawn twice and moved by half */
+.sn-clouds,
+.sn-mist {
+  inset: 0 0 34%;
+  overflow: hidden;
+}
+.sn-mist {
+  inset: 64% 0 6%;
+  opacity: 0.6;
+}
+.feature.dusk .sn-mist {
+  opacity: 0.75;
+}
+.sn-clouds i,
+.sn-mist i {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  aspect-ratio: 8;
+  background-size: 50% 100%;
+  animation: sn-drift 110s linear infinite;
+}
+.sn-mist i {
+  aspect-ratio: 12;
+  animation-duration: 64s;
+  animation-direction: reverse;
+}
+@keyframes sn-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* a few birds crossing, each with its own beat */
+.sn-birds {
+  top: 30%;
+  left: 0;
+  width: 100%;
+  height: 20%;
+  animation: sn-cross 38s linear infinite;
+}
+.sn-birds svg {
+  position: absolute;
+  width: max(4.6cqi, 8px);
+  fill: #22344f;
+  animation: sn-wing 0.62s ease-in-out infinite alternate;
+}
+.sn-birds svg:nth-child(2) {
+  left: 7cqi;
+  top: 46%;
+  width: max(3.6cqi, 6.5px);
+  animation-duration: 0.54s;
+  animation-delay: -0.3s;
+}
+.sn-birds svg:nth-child(3) {
+  left: 11cqi;
+  top: 8%;
+  width: max(3cqi, 5.5px);
+  animation-duration: 0.7s;
+  animation-delay: -0.5s;
+}
+@keyframes sn-wing {
+  from {
+    transform: scaleY(1.15);
+  }
+  to {
+    transform: scaleY(-0.35);
+  }
+}
+@keyframes sn-cross {
+  from {
+    transform: translate(-22%, 40%);
+  }
+  60%,
+  to {
+    transform: translate(110%, -70%);
+  }
+}
+/* the lamps of the hall on the courtyard: a flame's small unrest, not a pulse */
+.sn-lamps {
+  left: 10%;
+  right: 6%;
+  bottom: 14%;
+  height: 34%;
+  background: radial-gradient(50% 60% at 50% 52%, rgba(255, 176, 84, 0.42), transparent);
+  animation: sn-lamp 5.4s ease-in-out infinite;
+}
+@keyframes sn-lamp {
+  18% {
+    opacity: 0.72;
+  }
+  31% {
+    opacity: 0.95;
+  }
+  52% {
+    opacity: 0.62;
+  }
+  77% {
+    opacity: 1;
+  }
+}
+@media (hover: hover) {
+  .sn-land,
+  .sn-sky {
+    transition: transform 0.9s var(--out);
+  }
+  .feature:hover .sn-land {
+    transform: scale(1.025);
+  }
+}
+/* with the room of a computer, the scene fills the card and the words stand at its foot, shaded only where they are */
+html.has-rail .view.dk-lib .scene {
+  top: -9%;
+  height: 100%;
+}
+html.has-rail .view.dk-lib .feature::after {
+  --to: 0;
+  background:
+    linear-gradient(0deg, var(--foot) 9%, transparent 34%),
+    radial-gradient(64% 96% at var(--to) 100%, color-mix(in srgb, var(--foot) 92%, transparent) 34%, transparent);
+}
+html.has-rail[dir='rtl'] .view.dk-lib .feature::after {
+  --to: 100%;
+}
+.feature {
+  --foot: #0d1830;
+}
+.feature.dusk {
+  --foot: #0e0a1e;
+}
+html.calm .scene *,
+html.calm .feature .scene * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .feature .scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -144,6 +144,12 @@
   function dayShort(day) {
     return (A.ar() ? DOW_AR : DOW_EN)[A.dow(day)];
   }
+  function monthShort(day) {
+    /* as the app writes the date, without the weekday and the number */
+    return A.fmtDate(day, 'short')
+      .replace(/^[^,،]*[,،]\s*/, '')
+      .replace(/[\d٠-٩]+\s*/, '');
+  }
   function dayMap(days) {
     var m = {};
     for (var i = 0; i < days.length; i++) m[days[i]] = true;
@@ -275,6 +281,7 @@
       addingHabit = false,
       editingHabit = null,
       undo = null,
+      undoTimer = 0,
       live = false,
       /* a prompt was shown since the notebook was last open: it is not raised again by itself */
       asked = false,
@@ -290,16 +297,13 @@
       root.innerHTML = '<p role="alert" class="small gold nb-error" id="nbError"></p>' + body;
       if (opts.keepScroll) window.scrollTo(0, y);
       else window.scrollTo(0, 0);
-      if (opts.focus) {
-        var el = root.querySelector(opts.focus);
-        if (el) {
-          el.focus({ preventScroll: !!opts.keepScroll });
-          if (opts.selectEnd && el.setSelectionRange) {
-            var len = el.value.length;
-            el.setSelectionRange(len, len);
-          }
-        }
-      }
+      focusOn(opts);
+    }
+    function focusOn(opts) {
+      var el = opts.focus && root.querySelector(opts.focus);
+      if (!el) return;
+      el.focus({ preventScroll: !!opts.keepScroll });
+      if (opts.selectEnd && el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length);
     }
     function error(msg) {
       var el = get('nbError');
@@ -428,6 +432,7 @@
       }
       ++epoch;
       clearTimeout(timer);
+      clearTimeout(undoTimer);
       session = snapshot = undo = null;
       current = -1;
       section = '';
@@ -435,6 +440,7 @@
       editingHabit = null;
       busy = false;
       if (!live) return;
+      root.closest('.view').classList.remove('nb-in');
       root.replaceChildren();
       if (!window.crypto || !crypto.subtle)
         return render(small(txt('Secure storage is unavailable here.', 'التخزين الآمن غير متاح هنا.')));
@@ -448,15 +454,17 @@
       var first = snapshot === null,
         bio = !!(bioType && bioEnabled);
       render(
-        '<div class="card col nb-gate">' +
-          '<span class="badge h-gold">' +
+        '<div class="card col nb-gate nb-locked">' +
+          '<div class="nk nb-cover"><img src="' +
+          A.notebookArt(A.now()) +
+          '" alt=""></div><span class="badge h-gold">' +
           (bio ? bioIcon() : A.icon('shield')) +
           '</span>' +
           (first
             ? small(
                 txt(
-                  'Encrypted on this device only. Excluded from sync and regular backups. Keep your password safe. It cannot be reset.',
-                  'مشفّر على هذا الجهاز فقط، ولا يدخل في المزامنة أو النسخ العادية. احفظ كلمة المرور، فلا يمكن استعادتها.'
+                  'Encrypted on this device only. Your password cannot be reset.',
+                  'مشفّر على هذا الجهاز فقط. لا يمكن استعادة كلمة المرور.'
                 )
               )
             : '<b class="nb-gate-t">' + txt('Your notebook is locked', 'دفترك مقفل') + '</b>') +
@@ -475,85 +483,230 @@
           (first ? btn('restore', txt('Restore an encrypted backup', 'استعادة نسخة مشفّرة'), 'ghost') : '')
       );
     }
-    function habitCard(h, days, today) {
-      var done = dayMap(h.days),
-        doneToday = !!done[today],
-        safeName = A.esc(h.name),
-        toggleLabel = doneToday
-          ? txt('Unmark ' + h.name + ' for today', 'إلغاء تحديد ' + h.name + ' لليوم')
-          : txt('Mark ' + h.name + ' for today', 'تحديد ' + h.name + ' لليوم'),
-        editLabel = txt('Edit ' + h.name, 'تعديل ' + h.name),
-        weekHtml = days
-          .map(function (d, i) {
-            var isToday = i === 6,
-              marked = !!done[d],
-              dayLabel =
-                (isToday ? txt('Today, ', 'اليوم، ') : '') +
-                A.fmtDate(d, 'short') +
-                ' · ' +
-                (marked ? txt('Done', 'تم') : txt('Not marked', 'غير محدّد'));
-            return (
-              '<div class="nb-day' +
-              (isToday ? ' is-today' : '') +
-              (marked ? ' is-done' : '') +
-              '" role="listitem" aria-label="' +
-              A.esc(dayLabel) +
-              '"><span class="nb-day-lbl" aria-hidden="true">' +
-              A.esc(dayShort(d)) +
-              '</span><span class="nb-day-dot" aria-hidden="true">' +
-              (marked ? A.icon('check', 'xs') : '') +
-              '</span></div>'
-            );
-          })
-          .join('');
+    var SECTIONS = ['will', 'habits', 'day'],
+      ICONS = { will: 'mail', habits: 'leaf', day: 'book' };
+    function sectionName(type) {
+      return type === 'habits' ? txt('Habit tracker', 'متابعة العادات') : label(type);
+    }
+    /* the sections as still lifes on the same desk: a sealed letter, a sprig with seven leaves, an open journal */
+    function picture(type) {
+      return 'img/desk/' + type + '-' + (A.isLight() ? 'light' : 'dark') + '.webp';
+    }
+    function marks(list, day) {
+      return list.filter(function (h) {
+        return h.days.includes(day);
+      }).length;
+    }
+    function rowsOf(type) {
+      var rows = [];
+      session.value.entries.forEach(function (x, i) {
+        if ((x.kind === 'will' ? 'will' : 'day') === type) rows.push({ entry: x, index: i });
+      });
+      return rows.sort(function (a, b) {
+        return b.entry.day.localeCompare(a.entry.day) || b.index - a.index;
+      });
+    }
+    function summary(type) {
+      var today = A.today();
+      if (type === 'habits') {
+        var habits = session.value.habits;
+        return habits.length
+          ? A.fmtN(marks(habits, today)) + txt(' of ', ' من ') + A.fmtN(habits.length) + txt(' today', ' اليوم')
+          : txt('Small deeds, kept up', 'عمل يسير كل يوم');
+      }
+      var rows = rowsOf(type);
+      if (!rows.length)
+        return type === 'will'
+          ? txt('Debts, trusts & records', 'ديون وأمانات ووثائق')
+          : txt('A moment to look back', 'وقفة مع النفس');
+      var last = rows[0].entry.day,
+        when = last === today ? txt('today', 'اليوم') : A.fmtDate(last, 'short');
+      return type === 'will'
+        ? A.plural(rows.length, 'note') + ' · ' + when
+        : last === today
+          ? txt('Written today', 'كتبت اليوم')
+          : txt('Last written ', 'آخر تدوين: ') + when;
+    }
+    /* the week in seven leaves, each as full as its day */
+    function week() {
+      var habits = session.value.habits;
       return (
-        '<article class="card nb-habit' +
-        (doneToday ? ' is-done' : '') +
-        '" data-habit="' +
-        A.esc(h.id) +
-        '"><div class="nb-habit-top"><button type="button" class="nb-check' +
-        (doneToday ? ' is-done' : '') +
+        '<span class="nb-leaves" data-live="week" aria-hidden="true">' +
+        (habits.length
+          ? weekDays(A.today())
+              .map(function (d) {
+                return '<i style="--f:' + (marks(habits, d) / habits.length).toFixed(2) + '"></i>';
+              })
+              .join('')
+          : '') +
+        '</span>'
+      );
+    }
+    function count(type) {
+      return '<small' + (type === 'habits' ? ' data-live="count"' : '') + '>' + A.esc(summary(type)) + '</small>';
+    }
+    function face(type) {
+      return '<img src="' + picture(type) + '" data-pic="' + type + '" alt="" decoding="async" draggable="false">';
+    }
+    function destination(type) {
+      return (
+        '<button type="button" class="nb-dest nb-pic nb-pic-' +
+        type +
+        '" data-nb="section" data-kind="' +
+        type +
+        '">' +
+        face(type) +
+        '<span class="nb-copy">' +
+        (type === 'habits' ? week() : '') +
+        '<b>' +
+        sectionName(type) +
+        '</b>' +
+        count(type) +
+        '</span></button>'
+      );
+    }
+    function tabs() {
+      return (
+        '<div class="nb-tabs" role="tablist" aria-label="' +
+        title() +
+        '" style="--i:' +
+        SECTIONS.indexOf(section) +
+        '"><i aria-hidden="true"></i>' +
+        SECTIONS.map(function (type) {
+          var on = type === section;
+          return (
+            '<button type="button" role="tab" data-nb="section" data-kind="' +
+            type +
+            '" aria-selected="' +
+            on +
+            '" tabindex="' +
+            (on ? 0 : -1) +
+            '">' +
+            A.icon(ICONS[type], 's') +
+            '<span>' +
+            (type === 'habits'
+              ? txt('Habits', 'العادات')
+              : type === 'day'
+                ? txt('Reflections', 'التأملات')
+                : label(type)) +
+            '</span></button>'
+          );
+        }).join('') +
+        '</div>'
+      );
+    }
+    /* each section opens under its own picture, with what it holds and the one thing to do there */
+    function banner(type, action) {
+      return (
+        '<header class="nb-pic nb-banner nb-pic-' +
+        type +
+        '">' +
+        face(type) +
+        '<span class="nb-copy"><h2>' +
+        sectionName(type) +
+        '</h2>' +
+        count(type) +
+        '</span>' +
+        action +
+        '</header>'
+      );
+    }
+    function addButton(action, name) {
+      return btn(action, A.icon('plus', 'xs') + '<span>' + name + '</span>', 'pri sm nb-add-btn');
+    }
+    function checkButton(h, done) {
+      return (
+        '<button type="button" class="nb-check' +
+        (done ? ' is-done' : '') +
         '" data-nb="habit-toggle" data-id="' +
         A.esc(h.id) +
         '" aria-pressed="' +
-        doneToday +
+        done +
         '" aria-label="' +
-        A.esc(toggleLabel) +
+        A.esc(
+          done
+            ? txt('Unmark ' + h.name + ' for today', 'إلغاء تحديد ' + h.name + ' لليوم')
+            : txt('Mark ' + h.name + ' for today', 'تحديد ' + h.name + ' لليوم')
+        ) +
         '">' +
         A.icon('check', 's') +
-        '</button><div class="nb-habit-meta"><div class="nb-habit-name" dir="auto">' +
-        safeName +
+        '</button>'
+      );
+    }
+    function habitRow(h) {
+      var done = h.days.includes(A.today());
+      return (
+        '<div class="nb-line' +
+        (done ? ' is-done' : '') +
+        '" data-row="' +
+        A.esc(h.id) +
+        '">' +
+        checkButton(h, done) +
+        '<span class="nb-habit-name" dir="auto">' +
+        A.esc(h.name) +
+        '</span></div>'
+      );
+    }
+    function habitCard(h) {
+      var today = A.today(),
+        days = weekDays(today),
+        done = dayMap(h.days),
+        kept = days.filter(function (d) {
+          return done[d];
+        }).length;
+      return (
+        '<article class="card nb-habit' +
+        (done[today] ? ' is-done' : '') +
+        '" data-habit="' +
+        A.esc(h.id) +
+        '"><div class="nb-habit-top">' +
+        checkButton(h, !!done[today]) +
+        '<div class="nb-habit-meta"><div class="nb-habit-name" dir="auto">' +
+        A.esc(h.name) +
         '</div><div class="nb-habit-sub">' +
-        (doneToday ? txt('Done today', 'تم اليوم') : txt('Not yet today', 'لم يُحدّد اليوم')) +
+        (kept
+          ? A.fmtN(kept) + txt(' of the last 7 days', ' من آخر ٧ أيام')
+          : txt('Not marked this week', 'لم يُحدّد هذا الأسبوع')) +
         '</div></div><button type="button" class="nb-icon-btn" data-nb="habit-edit" data-id="' +
         A.esc(h.id) +
         '" aria-label="' +
-        A.esc(editLabel) +
+        A.esc(txt('Edit ' + h.name, 'تعديل ' + h.name)) +
         '">' +
         A.icon('edit', 's') +
-        '</button></div><div class="nb-week" role="list" aria-label="' +
-        A.esc(txt('Last 7 days', 'آخر ٧ أيام')) +
+        '</button></div><div class="nb-week" role="group" aria-label="' +
+        txt('Last 7 days. Tap a day to mark it', 'آخر ٧ أيام. اضغط على اليوم لتحديده') +
         '">' +
-        weekHtml +
+        days
+          .map(function (d) {
+            var marked = !!done[d];
+            return (
+              '<button type="button" class="nb-day' +
+              (d === today ? ' is-today' : '') +
+              (marked ? ' is-done' : '') +
+              '" data-nb="habit-day" data-id="' +
+              A.esc(h.id) +
+              '" data-day="' +
+              d +
+              '" aria-pressed="' +
+              marked +
+              '" aria-label="' +
+              A.esc((d === today ? txt('Today, ', 'اليوم، ') : '') + A.fmtDate(d, 'short')) +
+              '"><span class="nb-day-lbl" aria-hidden="true">' +
+              dayShort(d) +
+              '</span><span class="nb-day-dot" aria-hidden="true">' +
+              (marked ? A.icon('check', 'xs') : '') +
+              '</span></button>'
+            );
+          })
+          .join('') +
         '</div></article>'
       );
     }
     function habitsSection() {
-      var today = A.today(),
-        days = weekDays(today),
-        habits = session.value.habits,
-        undoHtml = undo
-          ? '<div class="nb-undo" role="status" aria-live="polite"><span class="nb-undo-msg" dir="auto">' +
-            A.esc(undo.msg) +
-            '</span><button type="button" class="nb-undo-act" data-nb="habit-undo">' +
-            txt('Undo', 'تراجع') +
-            '</button><button type="button" class="nb-undo-x" data-nb="habit-undo-dismiss" aria-label="' +
-            A.esc(txt('Dismiss', 'إغلاق')) +
-            '">' +
-            A.icon('close', 'xs') +
-            '</button></div>'
-          : '',
-        addFormHtml = addingHabit
+      var habits = session.value.habits;
+      return (
+        banner('habits', addingHabit ? '' : addButton('habit-new', txt('Add', 'إضافة'))) +
+        (addingHabit
           ? '<div class="card col nb-habit-form">' +
             textInput(
               'habitName',
@@ -565,142 +718,107 @@
             btn('habit-add', txt('Add habit', 'إضافة العادة'), 'pri sm') +
             btn('habit-cancel', txt('Cancel', 'إلغاء'), 'ghost sm') +
             '</div></div>'
-          : '',
-        listHtml = habits.length
-          ? '<div class="nb-habit-list">' +
-            habits
-              .map(function (h) {
-                return habitCard(h, days, today);
+          : '') +
+        (habits.length
+          ? '<div class="nb-list">' + habits.map(habitCard).join('') + '</div>'
+          : addingHabit
+            ? ''
+            : '<p class="nb-none">' +
+              txt('Choose one small action you can repeat each day.', 'اختر عملاً يسيرًا تكرّره كل يوم.') +
+              '</p>')
+      );
+    }
+    function entryCard(row) {
+      var x = row.entry,
+        parts = x.text.trim().split('\n'),
+        rest = parts.slice(1).join(' ').trim(),
+        d = x.day.split('-');
+      return (
+        '<button type="button" class="card nb-entry nb-' +
+        section +
+        '-entry" data-nb="edit" data-index="' +
+        row.index +
+        '"><span class="nb-date"><b>' +
+        A.fmtN(+d[2]) +
+        '</b><small>' +
+        A.esc(monthShort(x.day)) +
+        '</small></span><span class="grow"><b class="clamp1 nb-entry-title" dir="auto">' +
+        A.esc(parts[0].slice(0, 96)) +
+        '</b>' +
+        (rest ? '<small class="clamp1" dir="auto">' + A.esc(rest.slice(0, 140)) + '</small>' : '') +
+        '</span>' +
+        A.icon('right', 's') +
+        '</button>'
+      );
+    }
+    function entriesSection() {
+      var will = section === 'will',
+        rows = rowsOf(section),
+        list = prompts(section),
+        ask = A.dow(A.today()) % list.length;
+      return (
+        banner(section, addButton(section, will ? txt('New', 'جديد') : txt('Write', 'اكتب'))) +
+        (will
+          ? '<div class="nb-templates">' +
+            list
+              .map(function (p, i) {
+                return (
+                  '<button type="button" data-nb="starter" data-template="' +
+                  i +
+                  '">' +
+                  A.icon(['table', 'shield', 'book'][i], 's') +
+                  '<span>' +
+                  p[0] +
+                  '</span></button>'
+                );
               })
               .join('') +
             '</div>'
-          : '';
-      return (
-        '<section class="nb-sec nb-habits" aria-label="' +
-        A.esc(txt('Personal habits', 'عاداتي الخاصة')) +
-        '"><div class="nb-head"><div class="nb-head-t"><h2>' +
-        sectionName('habits') +
-        '</h2></div>' +
-        (addingHabit
-          ? ''
-          : btn('habit-new', A.icon('plus', 'xs') + '<span>' + txt('Add', 'إضافة') + '</span>', 'sec sm nb-add-btn')) +
-        '</div>' +
-        (habits.length
-          ? '<div class="nb-progress" aria-label="' +
-            txt('Today', 'اليوم') +
+          : '<button type="button" class="card nb-ask" data-nb="starter" data-template="' +
+            ask +
+            '"><span class="grow"><small>' +
+            txt('A question for today', 'سؤال اليوم') +
+            '</small><b>' +
+            list[ask][1] +
+            '</b></span>' +
+            A.icon('edit', 's') +
+            '</button>') +
+        (rows.length
+          ? '<div class="nb-list">' + rows.map(entryCard).join('') + '</div>'
+          : will
+            ? '<p class="nb-none">' +
+              txt(
+                'Keep a record of what is owed and where your signed will is held.',
+                'دوّن الحقوق ومكان حفظ وصيتك الموقّعة.'
+              ) +
+              '</p>'
+            : '')
+      );
+    }
+    function undoBar() {
+      return undo
+        ? '<div class="nb-undo" role="status" aria-live="polite"><span class="nb-undo-msg" dir="auto">' +
+            A.esc(undo.msg) +
+            '</span><button type="button" class="nb-undo-act" data-nb="habit-undo">' +
+            txt('Undo', 'تراجع') +
+            '</button><button type="button" class="nb-undo-x" data-nb="habit-undo-dismiss" aria-label="' +
+            txt('Dismiss', 'إغلاق') +
             '">' +
-            habits
-              .map(function (h) {
-                return '<i class="' + (h.days.includes(today) ? 'filled' : '') + '"></i>';
-              })
-              .join('') +
-            '</div><span class="small muted">' +
-            A.fmtN(
-              habits.filter(function (h) {
-                return h.days.includes(today);
-              }).length
-            ) +
-            ' / ' +
-            A.fmtN(habits.length) +
-            txt(' today', ' اليوم') +
-            '</span>'
-          : '') +
-        undoHtml +
-        addFormHtml +
-        (!habits.length && !addingHabit
-          ? '<p class="muted small">' +
-            txt('Choose one small action you can repeat each day.', 'اختر عملاً يسيرًا تكرّره كل يوم.') +
-            '</p>'
-          : '') +
-        listHtml +
-        '</section>'
-      );
+            A.icon('close', 'xs') +
+            '</button></div>'
+        : '';
     }
-    // Each vignette uses the active palette and follows the trailing edge in RTL.
-    function vignette(type) {
-      var art;
-      if (type === 'will') {
-        art =
-          '<g transform="rotate(-13 110 66)" stroke-linejoin="round">' +
-          '<path fill="#191623" opacity=".35" d="M47 25h111v87H47z"/>' +
-          '<path fill="url(#nb-paper)" d="M50 12h96l9 10v80H50Z"/>' +
-          '<path fill="none" stroke="#886032" d="M54 16h89l8 8v74H54zM75 29h52m-60 7h68m-68 6h60m-60 6h64"/>' +
-          '<path fill="var(--folio)" stroke="var(--trim)" d="M38 37l64 38 65-38v72H38Z"/>' +
-          '<path fill="none" stroke="var(--trim)" d="M38 109l49-43m80 43-50-43M44 46l58 35 59-35v57H44z"/>' +
-          '<path fill="#963b32" d="M93 73l-5 25 12-8 9 10 3-27z"/>' +
-          '<circle cx="102" cy="73" r="15" fill="#7c3027" stroke="#f1bd71"/>' +
-          '<path fill="none" stroke="#ffdd9e" d="M94 65h16v16H94zm8-3 11 11-11 11-11-11z"/>' +
-          '<circle cx="102" cy="73" r="4" fill="#f1bd71"/></g>';
-      } else if (type === 'habits') {
-        art =
-          '<g fill="none" stroke="var(--trim)" opacity=".55"><circle cx="115" cy="62" r="47"/><circle cx="115" cy="62" r="51" stroke-dasharray="1 5"/></g>' +
-          '<path d="M5 120Q66 88 164 91L200 120Z" fill="var(--ridge)"/>' +
-          '<path d="M106 112Q91 68 121 21" fill="none" stroke="var(--trim)" stroke-width="2"/>' +
-          [
-            [103, 100, -60],
-            [103, 87, 56],
-            [104, 78, -45],
-            [107, 66, 51],
-            [110, 54, -38],
-            [115, 41, 48],
-            [119, 29, 22]
-          ]
-            .map(function (a, i) {
-              return (
-                '<g transform="translate(' +
-                a[0] +
-                ' ' +
-                a[1] +
-                ') rotate(' +
-                a[2] +
-                ') scale(' +
-                (1.1 - i * 0.077) +
-                ')"><path d="M0 0Q-21-19 0-40Q20-18 0 0" fill="url(#nb-leaf)" stroke="var(--trim)" stroke-width=".7"/><path d="M0 0v-34M0-12l-7-9M0-18l6-8" stroke="var(--trim)" opacity=".8" fill="none"/></g>'
-              );
-            })
-            .join('') +
-          '<path d="M0 120Q144 79 190 102V120Z" fill="var(--bank)"/>';
-      } else {
-        art =
-          '<circle cx="111" cy="43" r="25" fill="var(--trim)" opacity=".09"/><circle cx="111" cy="43" r="17" fill="var(--trim)"/>' +
-          '<path fill="var(--ridge)" d="M0 85L55 55 90 70 133 48 164 57 190 24V94H0Z"/>' +
-          '<path fill="var(--bank)" d="M0 64Q43 55 89 78Q145 73 190 43V120H0Z"/>' +
-          '<path fill="var(--ridge)" d="M0 81H190V120H0Z" opacity=".56"/>' +
-          '<path stroke="var(--trim)" opacity=".8" stroke-linecap="round" stroke-width="1.5" d="M96 82h28m-21 3h15m-22 4h21m5 0h5m-26 4h21m-14 5h9m-20 5h15m-6 6h11m25-21h19m-89 4h9"/>' +
-          '<path fill="var(--bank)" d="M130 120Q150 97 190 91V120ZM0 85L82 120H0Z"/>';
-      }
-      return (
-        '<svg class="nb-scene" preserveAspectRatio="xMidYMid slice" viewBox="0 0 190 120" aria-hidden="true" focusable="false">' +
-        (type === 'will'
-          ? '<defs><linearGradient id="nb-paper" x2=".9" y2=".8"><stop stop-color="#fff3cf"/><stop offset="1" stop-color="#cc9557"/></linearGradient></defs>'
-          : type === 'habits'
-            ? '<defs><linearGradient id="nb-leaf" x2=".8" y2="1"><stop stop-color="var(--trim)"/><stop offset=".55" stop-color="var(--ridge)"/><stop offset="1" stop-color="var(--bank)"/></linearGradient></defs>'
-            : '') +
-        '<path fill="var(--trim)" d="M56 21l1.2 4.8L62 27l-4.8 1.2L56 33l-1-5-5-1 5-1zm96-11 1.1 4.8L158 16l-5 1-1 5-1-5-5-1 5-1z"/>' +
-        '<g fill="var(--trim)"><circle cx="75" cy="13" r="1.5"/><circle cx="139" cy="30" r="1.2"/><circle cx="33" cy="50" r="1.3"/><circle cx="172" cy="24" r="1.6"/></g>' +
-        art +
-        '</svg>'
-      );
-    }
-    function sectionName(type) {
-      return type === 'habits' ? txt('Habit tracker', 'متابعة العادات') : label(type);
-    }
-    function destination(type, sub) {
-      return (
-        '<button type="button" class="nb-dest press nb-' +
-        type +
-        '-art" data-nb="section" data-kind="' +
-        type +
-        '" aria-pressed="' +
-        (section === type) +
-        '">' +
-        vignette(type) +
-        '<span class="nb-copy"><b>' +
-        sectionName(type) +
-        '</b><small>' +
-        A.esc(sub) +
-        '</small></span></button>'
-      );
+    /* the way back stays for ten seconds, over the page instead of pushing it down */
+    function showUndo() {
+      var old = root.querySelector('.nb-undo');
+      if (old) old.remove();
+      clearTimeout(undoTimer);
+      if (!undo) return;
+      root.insertAdjacentHTML('beforeend', undoBar());
+      undoTimer = setTimeout(function () {
+        undo = null;
+        showUndo();
+      }, 10000);
     }
     function prompts(type) {
       return type === 'will'
@@ -727,121 +845,91 @@
             ]
           ];
     }
-    function home(opts) {
-      editingHabit = null;
-      var entries = session.value.entries,
-        habits = session.value.habits,
-        today = A.today();
-      var done = habits.filter(function (h) {
-        return h.days.includes(today);
-      }).length;
-      var rows = [];
-      entries.forEach(function (x, i) {
-        var type = x.kind === 'will' ? 'will' : 'day';
-        if (type === section) rows.push({ entry: x, index: i });
-      });
-      rows.sort(function (a, b) {
-        return b.entry.day.localeCompare(a.entry.day) || b.index - a.index;
-      });
-      var nav =
+    function overview() {
+      var habits = session.value.habits;
+      return (
         '<div class="nb-actions">' +
         /* the waṣiyyah first: it is what the notebook is for */
-        destination('will', txt('Debts, trusts & records', 'ديون وأمانات ووثائق')) +
-        destination(
-          'habits',
-          habits.length
-            ? A.fmtN(done) + ' / ' + A.fmtN(habits.length) + txt(' today', ' اليوم')
-            : txt('A week at a glance', 'أسبوع بنظرة')
-        ) +
-        destination('day', txt('A moment to look back', 'وقفة مع النفس')) +
-        '</div>';
-      var content = '';
-      if (section === 'habits') content = habitsSection();
-      else if (section) {
-        var will = section === 'will';
-        content =
-          '<section class="nb-sec nb-archive"><div class="nb-head"><h2>' +
-          label(section) +
-          '</h2>' +
-          (rows.length ? btn(section, A.icon('plus', 'xs') + txt('New', 'جديد'), 'sec sm nb-add-btn') : '') +
-          '</div>' +
-          (will
-            ? '<div class="nb-hint">' +
-              A.icon('shield', 's') +
-              '<span>' +
-              txt(
-                'Keep a record of what is owed and where your signed will is held.',
-                'دوّن الحقوق ومكان حفظ وصيتك الموقّعة.'
-              ) +
-              '</span></div>'
-            : '<p class="small muted">' +
-              txt('What would you like to remember about today?', 'ما الذي تودّ تذكّره من يومك؟') +
-              '</p>') +
-          (will
-            ? '<div class="nb-templates">' +
-              prompts('will')
-                .map(function (p, i) {
-                  return (
-                    '<button class="press" type="button" data-nb="starter" data-template="' +
-                    i +
-                    '">' +
-                    A.icon(['table', 'shield', 'book'][i], 's') +
-                    '<span>' +
-                    p[0] +
-                    '</span></button>'
-                  );
-                })
-                .join('') +
-              '</div>'
-            : '') +
-          (rows.length
-            ? rows
-                .map(function (row) {
-                  var x = row.entry;
-                  return (
-                    '<button type="button" class="card press nb-entry nb-' +
-                    section +
-                    '-entry" data-nb="edit" data-index="' +
-                    row.index +
-                    '">' +
-                    (will ? '<span class="nb-seal">' + A.icon('mail', 's') + '</span>' : '') +
-                    '<span class="grow"><small class="muted">' +
-                    A.esc(A.fmtDate(x.day, 'short')) +
-                    '</small>' +
-                    '<b class="clamp1 nb-entry-title" dir="auto">' +
-                    A.esc(x.text.trim().split('\n')[0].slice(0, 96)) +
-                    '</b></span>' +
-                    A.icon('right', 's') +
-                    '</button>'
-                  );
-                })
-                .join('')
-            : btn(
-                section,
-                will ? txt('Start a waṣiyyah note', 'ابدأ بتدوين وصيتك') : txt('Write a reflection', 'اكتب تأملاً'),
-                'pri'
-              )) +
-          '</section>';
-      }
-      render(
-        '<div class="spread nb-bar">' +
-          (section
-            ? btn('overview', A.icon('left', 's') + txt('Notebook', 'دفتري'), 'ghost sm')
-            : '<span class="eyebrow">' + A.esc(A.fmtDate(today, 'short')) + '</span>') +
-          lock +
-          '</div><div class="nb-cols' +
-          (section ? ' nb-inside' : '') +
-          '"><div class="nb-menu">' +
-          nav +
-          '</div>' +
-          (content ||
-            '<div class="nb-foot">' +
-              biometricSettings() +
-              btn('backup', A.icon('download', 's') + txt('Encrypted backup', 'نسخة مشفّرة'), 'ghost') +
-              '</div>') +
-          '</div>',
-        opts
+        SECTIONS.map(destination).join('') +
+        '</div>' +
+        (habits.length
+          ? '<section class="card nb-today" aria-label="' +
+            txt('Today’s habits', 'عادات اليوم') +
+            '"><h2 class="eyebrow">' +
+            txt('Today’s habits', 'عادات اليوم') +
+            '</h2>' +
+            habits.map(habitRow).join('') +
+            '</section>'
+          : '') +
+        '<div class="nb-foot">' +
+        biometricSettings() +
+        btn('backup', A.icon('download', 's') + txt('Encrypted backup', 'نسخة مشفّرة'), 'ghost') +
+        '</div>'
       );
+    }
+    /* Opens the overview or a section. From one section to the next only the page below the tabs changes, so the tabs
+       slide and nothing above them moves. */
+    function home(opts) {
+      opts = opts || {};
+      editingHabit = null;
+      var body = !section ? overview() : section === 'habits' ? habitsSection() : entriesSection(),
+        shell = section && root.querySelector('.nb-shell:not([data-in="home"])'),
+        from = shell ? SECTIONS.indexOf(shell.dataset.in) : -1,
+        to = SECTIONS.indexOf(section);
+      root.closest('.view').classList.toggle('nb-in', !!section);
+      if (shell) {
+        var page = shell.querySelector('.nb-body');
+        shell.dataset.in = section;
+        shell.querySelector('.nb-tabs').style.setProperty('--i', to);
+        shell.querySelectorAll('[role="tab"]').forEach(function (t) {
+          var on = t.dataset.kind === section;
+          t.setAttribute('aria-selected', on);
+          t.tabIndex = on ? 0 : -1;
+        });
+        page.innerHTML = body;
+        page.className = 'nb-body' + (from === to ? '' : to > from ? ' nb-next-in' : ' nb-prev-in');
+        error('');
+        focusOn(opts);
+        if (from !== to && !opts.keepScroll) window.scrollTo(0, 0);
+      } else
+        render(
+          '<div class="spread nb-bar">' +
+            (section
+              ? btn('overview', A.icon('left', 's') + txt('Notebook', 'دفتري'), 'ghost sm')
+              : '<span class="eyebrow">' + A.esc(A.fmtDate(A.today(), 'short')) + '</span>') +
+            lock +
+            '</div><div class="nb-shell" data-in="' +
+            (section || 'home') +
+            '">' +
+            (section ? tabs() : '') +
+            '<div class="nb-body' +
+            (opts.keepScroll ? '' : ' nb-rise') +
+            '">' +
+            body +
+            '</div></div>',
+          opts
+        );
+      showUndo();
+    }
+    /* a mark changes one habit and the figures beside it: nothing else on the page is drawn again */
+    function marked(hid, focus) {
+      var h = session.value.habits.find(function (x) {
+          return x.id === hid;
+        }),
+        old = Array.from(root.querySelectorAll(section ? '[data-habit]' : '[data-row]')).find(function (el) {
+          return (el.dataset.habit || el.dataset.row) === hid;
+        });
+      if (!h || !old) return home({ keepScroll: true });
+      old.outerHTML = section ? habitCard(h) : habitRow(h);
+      root.querySelectorAll('[data-live]').forEach(function (el) {
+        el.outerHTML = el.dataset.live === 'week' ? week() : count('habits');
+      });
+      showUndo();
+      var b = root.querySelector(focus);
+      if (b) {
+        b.classList.add('pop');
+        b.focus({ preventScroll: true });
+      }
     }
     function editHabit(hid) {
       var h = session.value.habits.find(function (x) {
@@ -923,8 +1011,8 @@
                 'نسخة كاملة مشفّرة لك فقط. احفظها بعيدًا عن كلمة المرور.'
               )
             : txt(
-                'Send this single copy to your trusted person. Give the separate password another way. A sent copy cannot be recalled.',
-                'أرسل هذه النسخة المنفردة لشخص تثق به، وبلّغه كلمة مرورها بطريقة أخرى. لا يمكن سحب النسخة المرسلة.'
+                'Send this to your trusted person, and its password another way. It cannot be recalled.',
+                'أرسلها لشخص تثق به، وكلمة مرورها بطريقة أخرى. لا يمكن سحبها بعد الإرسال.'
               )
         ) +
           area('out', personal ? title() : label(kind), data, true) +
@@ -947,7 +1035,8 @@
       session = { key: key, salt: salt, value: value };
       snapshot = next;
       if (opts && 'undo' in opts) undo = opts.undo;
-      home(opts);
+      if (opts && opts.mark) marked(opts.mark, opts.focus);
+      else home(opts);
     }
     async function act(b, id) {
       var a = b.dataset.nb,
@@ -1074,8 +1163,8 @@
                 ) + btn('bio-off', txt('Turn off', 'إيقاف'), 'warn')
               : small(
                   txt(
-                    'Anyone enrolled in biometrics on this device can open your notebook. Keep your password for backups and changes to your biometrics.',
-                    'كل من سجّل بصمته على هذا الجهاز يمكنه فتح دفترك. احتفظ بكلمة المرور للنسخ الاحتياطية وعند تغيير البصمة.'
+                    'Anyone enrolled in biometrics on this device can open your notebook. Keep your password too.',
+                    'كل من سجّل بصمته على هذا الجهاز يمكنه فتح دفترك. احتفظ بكلمة المرور أيضًا.'
                   )
                 ) +
                 input('pass', txt('Confirm notebook password', 'أكّد كلمة مرور الدفتر'), false) +
@@ -1126,7 +1215,7 @@
       }
       if (a === 'starter') {
         var sample = +b.dataset.template;
-        edit(-1, 'will');
+        edit(-1, section);
         b = root.querySelector('[data-prompt="' + sample + '"]');
         a = 'prompt';
       }
@@ -1172,9 +1261,10 @@
           focus: '[data-nb="habit-toggle"][data-id="' + newId + '"]'
         });
       }
-      if (a === 'habit-toggle') {
+      if (a === 'habit-toggle' || a === 'habit-day') {
         var hid = b.dataset.id,
           today = A.today(),
+          day = b.dataset.day || today,
           prev = cloneHabits(session.value.habits),
           nextHabits = cloneHabits(session.value.habits),
           target = nextHabits.find(function (x) {
@@ -1182,19 +1272,21 @@
           });
         if (!target) return;
         var seen = dayMap(target.days),
-          wasDone = !!seen[today];
-        if (wasDone) delete seen[today];
-        else seen[today] = true;
+          wasDone = !!seen[day],
+          when = day === today ? txt('today', 'اليوم') : A.fmtDate(day, 'short');
+        if (wasDone) delete seen[day];
+        else seen[day] = true;
         target.days = Object.keys(seen).sort().slice(-2000);
+        A.N.haptic('tick');
         return save({ entries: session.value.entries, habits: nextHabits }, session.key, session.salt, id, {
-          keepScroll: true,
+          mark: hid,
           undo: {
             habits: prev,
             msg: wasDone
-              ? txt('Unmarked “' + target.name + '” for today.', 'أُلغي تحديد «' + target.name + '» لليوم.')
-              : txt('Marked “' + target.name + '” for today.', 'تم تحديد «' + target.name + '» لليوم.')
+              ? txt('Unmarked “' + target.name + '” · ', 'أُلغي تحديد «' + target.name + '» · ') + when
+              : txt('Marked “' + target.name + '” · ', 'حُدّدت «' + target.name + '» · ') + when
           },
-          focus: '[data-nb="habit-toggle"][data-id="' + hid + '"]'
+          focus: '[data-nb="' + a + '"][data-id="' + hid + '"]' + (a === 'habit-day' ? '[data-day="' + day + '"]' : '')
         });
       }
       if (a === 'habit-edit') return editHabit(b.dataset.id);
@@ -1244,7 +1336,7 @@
       }
       if (a === 'habit-undo-dismiss') {
         undo = null;
-        return home({ keepScroll: true });
+        return showUndo();
       }
 
       var list = session.value.entries.slice(),
@@ -1324,6 +1416,12 @@
         if (id === epoch) output(one, false);
       }
     }
+    /* back leaves a section, an entry or a form before it leaves the notebook */
+    function stepBack() {
+      var b = root.querySelector(session ? '[data-nb="home"],[data-nb="overview"]' : '[data-nb="lock"]');
+      if (b) b.click();
+      return !!b;
+    }
     function background() {
       if (document.hidden) close();
       else if (!session) ask(250);
@@ -1344,6 +1442,10 @@
         live = true;
         close();
         ask(420);
+        A.stepBack = stepBack;
+        SECTIONS.forEach(function (type) {
+          new Image().src = picture(type);
+        });
         root.oninput = touch;
         root.onkeydown = function (e) {
           if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
@@ -1375,6 +1477,12 @@
                 habitBtn.click();
               }
             }
+          } else if (/^Arrow(Left|Right)$/.test(e.key) && e.target.getAttribute('role') === 'tab') {
+            var step = (e.key === 'ArrowRight') === (document.documentElement.dir !== 'rtl') ? 1 : 2,
+              tab = root.querySelectorAll('[role="tab"]')[(SECTIONS.indexOf(section) + step) % 3];
+            e.preventDefault();
+            tab.focus();
+            tab.click();
           } else if (e.key === 'Escape') {
             if (addingHabit) {
               var cancelAdd = root.querySelector('[data-nb="habit-cancel"]');
@@ -1416,7 +1524,9 @@
                     ? txt('Storage full. Nothing was saved.', 'مساحة التخزين ممتلئة. لم يُحفظ شيء.')
                     : get('packet')
                       ? txt('Check the password and encrypted text.', 'تحقق من كلمة المرور والنص المشفّر.')
-                      : txt('That password didn’t match. Try again.', 'كلمة المرور غير صحيحة. حاول مرة أخرى.')
+                      : session
+                        ? txt('That didn’t work. Nothing was changed.', 'تعذّر ذلك. لم يتغيّر شيء.')
+                        : txt('That password didn’t match. Try again.', 'كلمة المرور غير صحيحة. حاول مرة أخرى.')
               );
             }
           } finally {
@@ -1434,6 +1544,7 @@
       },
       unmount: function () {
         live = false;
+        A.stepBack = null;
         close();
         root.replaceChildren();
         delete window.__native.lockNotebook;

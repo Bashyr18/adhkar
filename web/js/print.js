@@ -369,9 +369,9 @@
           .join('') +
         '</div>';
     h +=
-      '<div class="pr-prev" aria-hidden="true"><div class="pr-wrap">' +
-      sheetsFor(P.what, P.month) +
-      '</div></div>' +
+      '<div class="pr-prev" aria-hidden="true" style="height:' +
+      (P.high || 480) +
+      'px"><div class="pr-wrap"></div></div>' +
       '<div class="pr-go"><button type="button" class="btn pri" data-a="pr-go">' +
       ic('download', 's') +
       '<span>' +
@@ -392,9 +392,20 @@
           var z = (box.clientWidth - 24) / 794;
           w.style.transform = 'scale(' + z.toFixed(4) + ')';
           w.style.height = '';
-          box.style.height = Math.ceil(w.scrollHeight * z + 24) + 'px';
+          box.style.height = (P.high = Math.ceil(w.scrollHeight * z + 24)) + 'px';
         };
-        fit();
+        /* the page opens first; the sheets, long to lay out, are set into it straight after */
+        var inked = new Promise(function (done) {
+          requestAnimationFrame(function () {
+            setTimeout(function () {
+              if (w && box.isConnected) {
+                w.innerHTML = sheetsFor(P.what, P.month);
+                fit();
+              }
+              done();
+            }, 0);
+          });
+        });
         if (window.ResizeObserver && box) {
           var width = box.clientWidth;
           observer = new ResizeObserver(function () {
@@ -408,7 +419,12 @@
           if (observer) observer.disconnect();
           else window.removeEventListener('resize', fit);
         };
-        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        if (document.fonts && document.fonts.ready)
+          inked
+            .then(function () {
+              return document.fonts.ready;
+            })
+            .then(fit);
       },
       unmount: function () {
         if (this.stopFit) this.stopFit();

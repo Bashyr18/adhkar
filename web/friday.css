@@ -74,27 +74,48 @@
   border-color: rgba(31, 90, 72, 0.22);
   color: var(--t1);
 }
-.fr-arch {
+/* the picture: the mihrab, its lamp and the minbar stand at the far side; the wall before them is left for the words */
+.fr-art {
   position: absolute;
-  inset-inline-end: 14px;
-  top: 10px;
-  width: 74px;
-  height: 92px;
-  color: #e7cf92;
-  opacity: 0.9;
+  inset: 0;
   z-index: -1;
+  background: url('img/today/friday-dark.webp') 100% 40% / cover no-repeat;
 }
-:root[data-theme='light'] .fr-arch {
-  color: #9a7428;
-  opacity: 0.75;
+.fr-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(6, 22, 18, 0.82) 8%, rgba(6, 22, 18, 0.4) 44%, transparent 60%),
+    linear-gradient(0deg, rgba(6, 22, 18, 0.78), transparent 38%);
 }
-.fr-flame {
-  transform-origin: 60px 70px;
-  animation: flicker 2.1s ease-in-out infinite;
+:root[data-theme='light'] .fr-art {
+  background-image: url('img/today/friday-light.webp');
+}
+:root[data-theme='light'] .fr-art::after {
+  background:
+    linear-gradient(90deg, rgba(240, 245, 236, 0.9) 8%, rgba(240, 245, 236, 0.68) 42%, transparent 62%),
+    linear-gradient(0deg, rgba(240, 245, 236, 0.86), transparent 40%);
+}
+:root[dir='rtl'] .fr-art {
+  transform: scaleX(-1);
+}
+/* the lamp's light, breathing */
+.fr-art i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 60%;
+  background: radial-gradient(circle at 42% 42%, rgba(255, 206, 128, 0.2), transparent 46%);
+  animation: fr-lamp 4.6s ease-in-out infinite;
+}
+@keyframes fr-lamp {
+  50% {
+    opacity: 0.45;
+  }
 }
 .fr-h {
   grid-column: 1 / -1;
-  padding-inline-end: 84px;
+  padding-inline-end: 44%;
 }
 .fr-h .eyebrow {
   color: #e7cf92;
@@ -114,6 +135,7 @@
   grid-column: 1 / -1;
   display: grid;
   gap: 4px;
+  max-width: 54%;
 }
 .fr-hero .muted {
   color: rgba(245, 240, 231, 0.72);
@@ -1017,7 +1039,7 @@ button.kf-orow {
 .kf-ri[aria-checked='true'] .kf-rc {
   visibility: visible;
 }
-:root.calm .fr-flame {
+:root.calm .fr-art i {
   animation: none;
 }
 

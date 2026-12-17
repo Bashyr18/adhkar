@@ -890,31 +890,40 @@
       CR = 2 * Math.PI * DR;
     if (!hand || !cEl) return { live: function () {} };
     /* the panel holds the height of its tallest time, so moving across the dial changes only its words, never the
-       page beneath it; measured on a hidden copy at the panel's own width, again whenever that width changes */
+       page beneath it; measured on hidden copies at the panel's own width, all in one layout, and again whenever that
+       width changes */
     var sideW = -1;
     function steady() {
       if (!det || !det.parentNode) return;
       var wd = det.parentNode.clientWidth;
       if (!wd || wd === sideW) return;
       sideW = wd;
-      var m = det.cloneNode(false),
+      var box = document.createElement('div'),
         now = Date.now(),
-        mx = 0,
         seen = {};
-      m.removeAttribute('data-dl-det');
-      m.hidden = false;
-      m.setAttribute('aria-hidden', 'true');
-      m.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;min-height:0;width:' + wd + 'px';
-      det.parentNode.appendChild(m);
+      box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;width:' + wd + 'px';
       ws.concat(ahead(now) || []).forEach(function (w) {
         var k = w.id + '|' + (w.p || '');
         if (seen[k]) return;
         seen[k] = 1;
+        var m = det.cloneNode(false);
+        m.removeAttribute('data-dl-det');
+        m.hidden = false;
+        m.style.cssText = 'min-height:0';
         m.className = 'dl-det h-' + A.answeredInfo(w.id).h;
         m.innerHTML = detHTML(w, now, true);
-        mx = Math.max(mx, m.offsetHeight);
+        box.appendChild(m);
       });
-      m.remove();
+      det.parentNode.appendChild(box);
+      var mx = [].reduce.call(
+        box.children,
+        function (n, m) {
+          return Math.max(n, m.offsetHeight);
+        },
+        0
+      );
+      box.remove();
       if (mx) det.style.minHeight = mx + 'px';
     }
     steady();

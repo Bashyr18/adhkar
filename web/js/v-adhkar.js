@@ -15,213 +15,6 @@
   }
 
   /* ================= library ================= */
-  /* Feature-card scene. viewBox 180×200, horizon at y=116; the card anchors it to the bottom (xMidYMax slice) */
-  var HZ = 116;
-  function mosque(cx, b) {
-    var d =
-      'M' + (cx - 40) + ' ' + b + 'v-9h10v-3a7 7 0 0 1 14 0v3h' + 2 + 'v-6h' + 28 + 'v6h2v-3a7 7 0 0 1 14 0v3h10v9z';
-    d += 'M' + (cx - 14) + ' ' + (b - 15) + 'c0-13 7-20 14-25 7 5 14 12 14 25z';
-    d += 'M' + (cx - 0.7) + ' ' + (b - 40) + 'v-6h1.4v6z';
-    [cx - 31, cx + 31].forEach(function (x) {
-      d +=
-        'M' + (x - 2.6) + ' ' + b + 'v-42h-1.4v-2.4h8v2.4h-1.4v42zM' + (x - 2.6) + ' ' + (b - 44.4) + 'l2.6-9 2.6 9z';
-    });
-    return d;
-  }
-  function roofs(seed, b) {
-    var d = 'M0 ' + b,
-      x = 0,
-      r = seed;
-    while (x < 180) {
-      r = (r * 9301 + 49297) % 233280;
-      var w = 7 + (r % 13),
-        ht = 4 + ((r >> 4) % 12);
-      d += 'V' + (b - ht) + 'H' + Math.min(180, x + w);
-      x += w;
-    }
-    return d + 'V' + b + 'z';
-  }
-  function scene(id, dawn) {
-    var g = 'fx' + id,
-      sx = dawn ? 132 : 44,
-      sy = dawn ? HZ - 60 : HZ + 6,
-      mx = dawn ? 70 : 112;
-    var sky = dawn
-      ? [
-          ['0', '#3f86cf'],
-          ['.5', '#86bfea'],
-          ['.84', '#f3e2bd'],
-          ['1', '#ffd79c']
-        ]
-      : [
-          ['0', '#060923'],
-          ['.5', '#211a52'],
-          ['.8', '#6a3064'],
-          ['1', '#e0715a']
-        ];
-    var disc = dawn ? ['#ffffff', '#fff3c9', '#ffd889'] : ['#ffeede', '#ffae86', '#e2654f'];
-    var s =
-      '<svg class="scene" viewBox="0 0 180 ' +
-      (HZ + 10) +
-      '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>' +
-      '<linearGradient id="' +
-      g +
-      's" x1="0" y1="0" x2="0" y2="1">' +
-      sky
-        .map(function (q) {
-          return '<stop offset="' + q[0] + '" stop-color="' + q[1] + '"/>';
-        })
-        .join('') +
-      '</linearGradient>' +
-      '<radialGradient id="' +
-      g +
-      'd"><stop offset="0" stop-color="' +
-      disc[0] +
-      '"/><stop offset=".6" stop-color="' +
-      disc[1] +
-      '"/><stop offset="1" stop-color="' +
-      disc[2] +
-      '"/></radialGradient>' +
-      '<radialGradient id="' +
-      g +
-      'h"><stop offset="0" stop-color="' +
-      disc[1] +
-      '" stop-opacity=".75"/><stop offset=".35" stop-color="' +
-      disc[2] +
-      '" stop-opacity=".28"/><stop offset="1" stop-color="' +
-      disc[2] +
-      '" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="' +
-      g +
-      'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' +
-      (dawn ? '#25395c' : '#1a1230') +
-      '"/><stop offset="1" stop-color="#09081a"/></linearGradient>' +
-      '<radialGradient id="' +
-      g +
-      'r" gradientUnits="userSpaceOnUse" cx="' +
-      sx +
-      '" cy="' +
-      sy +
-      '" r="92"><stop offset=".1" stop-color="#fff3da" stop-opacity=".55"/><stop offset="1" stop-color="#fff3da" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="' +
-      g +
-      'l" gradientUnits="userSpaceOnUse" x1="' +
-      (sx - 70) +
-      '" x2="' +
-      (sx + 70) +
-      '"><stop offset="0" stop-color="' +
-      disc[1] +
-      '" stop-opacity="0"/><stop offset=".5" stop-color="' +
-      disc[0] +
-      '"/><stop offset="1" stop-color="' +
-      disc[1] +
-      '" stop-opacity="0"/></linearGradient>' +
-      '<clipPath id="' +
-      g +
-      'c"><rect width="180" height="' +
-      HZ +
-      '"/></clipPath>' +
-      (dawn
-        ? ''
-        : '<radialGradient id="' +
-          g +
-          'n"><stop offset=".3" stop-color="#fde9c8" stop-opacity=".22"/><stop offset="1" stop-color="#fde9c8" stop-opacity="0"/></radialGradient><mask id="' +
-          g +
-          'm"><circle cx="112" cy="46" r="10" fill="#fff"/><circle cx="116.5" cy="42.5" r="8.6" fill="#000"/></mask>') +
-      '</defs>';
-    s += '<rect width="180" height="' + HZ + '" fill="url(#' + g + 's)"/>';
-    if (!dawn)
-      s +=
-        '<g class="stars">' +
-        [
-          [20, 58],
-          [48, 70],
-          [78, 52],
-          [30, 86],
-          [150, 64],
-          [64, 90],
-          [166, 88],
-          [138, 80],
-          [12, 74]
-        ]
-          .map(function (q, n) {
-            return (
-              '<circle cx="' +
-              q[0] +
-              '" cy="' +
-              q[1] +
-              '" r="' +
-              (n % 3 ? 0.7 : 1.1) +
-              '" style="animation-delay:' +
-              (-n * 0.7).toFixed(1) +
-              's"/>'
-            );
-          })
-          .join('') +
-        '</g>' +
-        '<g class="moon"><circle cx="112" cy="46" r="26" fill="url(#' +
-        g +
-        'n)"/><rect x="96" y="30" width="32" height="32" fill="#fdf0d4" mask="url(#' +
-        g +
-        'm)"/></g>';
-    else
-      s +=
-        '<g class="clouds" fill="#fff"><g class="cl1"><ellipse cx="26" cy="86" rx="18" ry="5"/><ellipse cx="35" cy="81" rx="11" ry="6"/><ellipse cx="18" cy="83" rx="8" ry="4.5"/></g><g class="cl2"><ellipse cx="160" cy="92" rx="15" ry="4"/><ellipse cx="166" cy="88" rx="8" ry="4.5"/></g></g><g class="birds" fill="none" stroke="#2f4466" stroke-width="1.1" stroke-linecap="round"><path d="M98 62q3-3 6 0q3-3 6 0"/><path d="M114 72q2-2 4 0q2-2 4 0"/></g>';
-    s +=
-      '<g clip-path="url(#' +
-      g +
-      'c)"><g class="orb"><g class="rise">' +
-      '<circle cx="' +
-      sx +
-      '" cy="' +
-      sy +
-      '" r="70" fill="url(#' +
-      g +
-      'h)"/>' +
-      (dawn
-        ? '<g class="rays" fill="url(#' +
-          g +
-          'r)" style="transform-origin:' +
-          sx +
-          'px ' +
-          sy +
-          'px">' +
-          Array.apply(null, Array(12))
-            .map(function (_, n) {
-              var a = (n * 30 * Math.PI) / 180,
-                a2 = a + 0.12;
-              return (
-                '<path d="M' +
-                sx +
-                ' ' +
-                sy +
-                'L' +
-                (sx + 90 * Math.cos(a)).toFixed(1) +
-                ' ' +
-                (sy + 90 * Math.sin(a)).toFixed(1) +
-                'L' +
-                (sx + 90 * Math.cos(a2)).toFixed(1) +
-                ' ' +
-                (sy + 90 * Math.sin(a2)).toFixed(1) +
-                'z"/>'
-              );
-            })
-            .join('') +
-          '</g>'
-        : '') +
-      '<circle cx="' +
-      sx +
-      '" cy="' +
-      sy +
-      '" r="16" fill="url(#' +
-      g +
-      'd)"/></g></g></g>';
-    s += '<path class="far" d="' + roofs(dawn ? 7 : 31, HZ) + '"/>';
-    s += '<rect y="' + HZ + '" width="180" height="' + (200 - HZ) + '" fill="url(#' + g + 'g)"/>';
-    s += '<rect class="glint" x="0" y="' + (HZ - 0.4) + '" width="180" height="1.2" fill="url(#' + g + 'l)"/>';
-    s += '<path class="near" d="' + mosque(mx, HZ + 0.5) + '"/>';
-    return s + '</svg>';
-  }
   var introDone = false; /* the sunrise and sunset play once a session, not on every visit */
   A.V.adhkar = function () {
     setTimeout(function () {
@@ -274,7 +67,7 @@
         ' ready for active recall</div></div><span class="faint">' +
         ic('right', 's') +
         '</span></a>';
-    /* Morning and Evening: an illustrated scene (sky, sun or moon, mosque skyline) above a dark ground the text sits on */
+    /* Morning and Evening: each opens with its own hour of light (scene.js, scene.css), the words on the ground beneath */
     h +=
       '<div class="grid2">' +
       ['morning', 'evening']
@@ -293,7 +86,7 @@
             '" href="#/c/' +
             id +
             '">' +
-            scene(id, dawn) +
+            A.libraryScene(dawn) +
             '<div class="top2">' +
             (A.sessionNow() === id && !p.complete
               ? '<span class="fnow"><i></i>Now</span>'
@@ -683,11 +476,9 @@
     g.fillRect(0, 0, W, H);
     g.strokeStyle = 'rgba(241,213,158,.05)';
     g.lineWidth = 1.4;
-    for (var y = -40; y < H + 60; y += 96)
-      for (var x = -40; x < W + 60; x += 96) {
-        star(g, x, y, 34, 25);
-        g.stroke();
-      }
+    g.beginPath();
+    for (var y = -40; y < H + 60; y += 96) for (var x = -40; x < W + 60; x += 96) starPath(g, x, y, 34, 25);
+    g.stroke();
     var M = 52;
     g.strokeStyle = hexA(c[0], 0.36);
     g.lineWidth = 2;
@@ -812,15 +603,24 @@
     g.moveTo(W / 2 + sw + 16, sigY - 8);
     g.lineTo(W / 2 + sw + 46, sigY - 8);
     g.stroke();
-    return cv.toDataURL('image/png');
+    return cv;
+  };
+  /* the drawn card is its own preview: it is only turned into a picture file when it is shared */
+  A.showCard = function (sh, cv, fmt, label) {
+    var box = $('.shareprev', sh);
+    cv.className = fmt;
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', A.T(label || ''));
+    if (box) box.replaceChildren(cv);
+    return cv;
   };
   /* the share sheet: status or post, image or text */
   A.openShare = function (it, c) {
     var fmt = 'status',
-      url = null;
+      card = null;
     A.sheet(
       'Share',
-      '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"><img id="shc" alt=""></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
+      '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
         ic('share', 's') +
         'Share image</button><button type="button" class="btn sec" data-sh="txt">' +
         ic('copy', 's') +
@@ -829,12 +629,7 @@
         mount: function (sh, o) {
           var draw = function () {
             document.fonts.ready.then(function () {
-              url = A.shareCard(it, c.title, c.hue, fmt);
-              var im = $('#shc', sh);
-              if (im) {
-                im.src = url;
-                im.className = fmt;
-              }
+              card = A.showCard(sh, A.shareCard(it, c.title, c.hue, fmt), fmt, it.title);
             });
           };
           draw();
@@ -852,7 +647,7 @@
             var b = e.target.closest('[data-sh]');
             if (!b) return;
             if (b.dataset.sh === 'img') {
-              if (url) A.N.shareImage(url, it.title);
+              if (card) A.N.shareImage(card, it.title);
             } else if (b.dataset.sh === 'txt') A.N.share(shareText([it], c.title));
             else {
               A.copy(it.ar);
@@ -872,6 +667,9 @@
   }
   function star(g, cx, cy, R, r) {
     g.beginPath();
+    starPath(g, cx, cy, R, r);
+  }
+  function starPath(g, cx, cy, R, r) {
     for (var i = 0; i < 16; i++) {
       var a = (Math.PI / 8) * i - Math.PI / 2,
         rr = i % 2 ? r : R;

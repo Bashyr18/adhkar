@@ -1322,6 +1322,9 @@
   }
   function rmStar(g, cx, cy, R, r) {
     g.beginPath();
+    rmStarPath(g, cx, cy, R, r);
+  }
+  function rmStarPath(g, cx, cy, R, r) {
     for (var i = 0; i < 16; i++) {
       var a = (Math.PI / 8) * i - Math.PI / 2,
         rr = i % 2 ? r : R;
@@ -1421,7 +1424,7 @@
 
   A.ramadanShareCard = function (idx, fmt) {
     var d = A.ramadanDayEntry(idx);
-    if (!d) return '';
+    if (!d) return null;
     var e = d.entry,
       isAr = A.ar(),
       W = 1080,
@@ -1430,7 +1433,7 @@
     cv.width = W;
     cv.height = H;
     var g = cv.getContext('2d');
-    if (!g) return '';
+    if (!g) return null;
 
     /* Phase-tailored celestial palette */
     var pal =
@@ -1487,11 +1490,9 @@
     /* Subtle geometric lattice */
     g.strokeStyle = 'rgba(244, 220, 164, 0.045)';
     g.lineWidth = 1.3;
-    for (var sy = -40; sy < H + 60; sy += 96)
-      for (var sx = -40; sx < W + 60; sx += 96) {
-        rmStar(g, sx, sy, 32, 23);
-        g.stroke();
-      }
+    g.beginPath();
+    for (var sy = -40; sy < H + 60; sy += 96) for (var sx = -40; sx < W + 60; sx += 96) rmStarPath(g, sx, sy, 32, 23);
+    g.stroke();
 
     /* Fine ambient stars near upper sky */
     var starPts = [
@@ -1710,7 +1711,7 @@
     g.lineTo(W / 2 + sw + 46, sigY - 8);
     g.stroke();
 
-    return cv.toDataURL('image/png');
+    return cv;
   };
 
   function rmShareText(idx) {
@@ -1729,7 +1730,7 @@
   A.openRamadanShare = function (initialIdx) {
     var curIdx = A.clamp(initialIdx != null ? Number(initialIdx) : A.ramadanTodayIdx(), 0, RM_CARDS.length - 1),
       fmt = 'status',
-      url = null;
+      card = null;
     var jumps = [
       [0, 'Day 1'],
       [20, 'Last 10'],
@@ -1748,7 +1749,7 @@
             return '<button type="button" class="chip sm" data-rm-jump="' + j[0] + '">' + esc(A.T(j[1])) + '</button>';
           })
           .join('') +
-        '</div><div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"><img id="rm-shc" alt=""></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
+        '</div><div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
         ic('share', 's') +
         'Share image</button><button type="button" class="btn sec" data-sh="txt">' +
         ic('copy', 's') +
@@ -1767,12 +1768,8 @@
             if (prev) prev.disabled = curIdx <= 0;
             if (next) next.disabled = curIdx >= RM_CARDS.length - 1;
             var run = function () {
-              url = A.ramadanShareCard(curIdx, fmt);
-              var im = $('#rm-shc', sh);
-              if (im) {
-                im.src = url;
-                im.className = fmt;
-              }
+              var cv = A.ramadanShareCard(curIdx, fmt);
+              card = cv && A.showCard(sh, cv, fmt, d && d.title);
             };
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
             else run();
@@ -1807,7 +1804,7 @@
             if (!b) return;
             var d = A.ramadanDayEntry(curIdx);
             if (b.dataset.sh === 'img') {
-              if (url) A.N.shareImage(url, d ? d.title : 'Ramaḍān');
+              if (card) A.N.shareImage(card, d ? d.title : 'Ramaḍān');
             } else if (b.dataset.sh === 'txt') {
               A.N.share(rmShareText(curIdx));
             } else if (d) {

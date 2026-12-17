@@ -1266,7 +1266,6 @@
           '<div class="serif" style="font-size:30px">Adhkār</div><div class="faint" style="font-size:12px;font-weight:700">Version ' +
           esc(A.N.has ? A.N.version() : (window.APP_VERSION || 'dev') + ' · web') +
           '</div><p class="muted" style="font-size:13.5px;line-height:1.6">Daily adhkār, prayer times and qibla, offline.</p></div>' +
-          (A.upd ? A.upd.settings() : '') +
           group('Adhkār on your devices', [
             '<a class="set" href="' +
               guide +
@@ -1305,7 +1304,19 @@
               ic('mail', 's') +
               '</span><div class="grow"><div class="t">Feedback and suggestions</div><div class="s no-tr" dir="ltr">bashyr18@gmail.com</div></div>' +
               ic('link', 's') +
-              '</a>'
+              '</a>',
+            /* Google Play and the App Store do not allow a link to a gift inside an app, so their copies leave it out */
+            window.ADHKAR_IOS || (A.upd && A.upd.can() === 'store')
+              ? ''
+              : '<a class="set" href="https://b3templates.gumroad.com/coffee" data-a="ext"><span class="badge h-sand">' +
+                ic('coffee', 's') +
+                '</span><div class="grow"><div class="t">' +
+                (A.ar() ? 'ادعمني بفنجان قهوة' : 'Buy me a coffee') +
+                '</div><div class="s">' +
+                (A.ar() ? 'شكر يسير إن أحببت' : 'A small thank you, if you wish') +
+                '</div></div>' +
+                ic('link', 's') +
+                '</a>'
           ]) +
           group('Sources', [
             '<a class="set" href="https://hisnmuslim.com" data-a="ext"><div class="grow"><div class="t">Ḥiṣn al-Muslim</div><div class="s">Saʿīd al-Qaḥṭānī</div></div>' +
@@ -1878,9 +1889,6 @@
             : 'A short remembrance while the app is open',
           A.sw(S.prefs.nudge.on, 'nudge-on')
         ) +
-        (A.upd && A.upd.can() === 'yes'
-          ? row('Check for updates', 'Checks after setup and then weekly', A.sw(S.upd.auto, 'upd-auto'))
-          : '') +
         '</div></div>' +
         (N.enabled && (A.N.notifState() || {}).granted ? batteryCard() : '') +
         (N.enabled && ob.denied

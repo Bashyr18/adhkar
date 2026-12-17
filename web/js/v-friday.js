@@ -257,18 +257,6 @@
     return st.k === 'last' ? A.fmtCountdown(Math.max(0, left)) : A.fmtTxt(st.at);
   }
 
-  /* the minbar, drawn: an arch with its lamp, the motif of the day */
-  var ARCH =
-    '<svg class="fr-arch" viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="frg"><stop offset="0" stop-color="#ffe7ad" stop-opacity=".95"/><stop offset="1" stop-color="#ffe7ad" stop-opacity="0"/></radialGradient></defs>' +
-    '<circle cx="60" cy="74" r="44" fill="url(#frg)" opacity=".55"/>' +
-    '<path d="M14 148V70C14 38 38 16 60 6c22 10 46 32 46 64v78" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
-    '<path d="M28 148V74c0-24 16-42 32-50 16 8 32 26 32 50v74" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>' +
-    '<path d="M60 26v22" stroke="currentColor" stroke-width="1"/><path d="M53 48h14l-2 6h-10z" fill="currentColor"/>' +
-    '<path d="M50 54h20l3 14-5 10H52l-5-10z" fill="rgba(255,214,140,.25)" stroke="currentColor" stroke-width="1.4"/>' +
-    '<ellipse class="fr-flame" cx="60" cy="65" rx="3.2" ry="5.5" fill="#ffe2a2"/>' +
-    '<path d="M60 0l2.3 3.1 3.8-.8-.8 3.8L68.4 8.4l-3.1 2.3.8 3.8-3.8-.8L60 16.8l-2.3-3.1-3.8.8.8-3.8-3.1-2.3 3.1-2.3-.8-3.8 3.8.8z" fill="currentColor"/>' +
-    '</svg>';
-
   /* ---------- Today: the card that leads the day ---------- */
   A.fridayCard = function () {
     var f = A.jumuah();
@@ -277,8 +265,7 @@
       dc = doneCount(f.rec),
       kp = J().kahf;
     return (
-      '<a class="card fr-hero press" href="#/jumuah">' +
-      ARCH +
+      '<a class="card fr-hero press" href="#/jumuah"><div class="fr-art" aria-hidden="true"><i></i></div>' +
       '<div class="fr-h"><div class="eyebrow">' +
       esc(A.T('Yawm al-Jumuʿah')) +
       '</div><div class="fr-ar" lang="ar">يوم الجمعة</div></div>' +

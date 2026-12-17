@@ -541,6 +541,10 @@
       }
     });
     run();
+    /* the index is made while nothing else is happening, so the first letter typed is answered at once */
+    (window.requestIdleCallback || setTimeout)(function () {
+      if (el.isConnected && (!IDX || IDXLANG !== S.prefs.lang)) build();
+    });
     setTimeout(function () {
       q.focus();
       try {

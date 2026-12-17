@@ -402,7 +402,7 @@ body::before {
   border-radius: var(--r-lg);
   background: var(--s1);
   border: 1.5px solid var(--line);
-  text-align: left;
+  text-align: start;
   transition:
     border-color 0.25s,
     background 0.25s,
@@ -423,21 +423,6 @@ body::before {
 }
 .choice:active {
   transform: scale(0.97);
-}
-.ob-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 13.5px;
-}
-.ob-list div {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-}
-.ob-list .ic {
-  color: var(--rose);
-  margin-top: 2px;
 }
 
 /* ---------- break days in charts ---------- */
@@ -631,9 +616,11 @@ body::before {
     0 0 0 5px var(--t1);
   transform: scale(1.06);
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.45s;
+/* a new theme takes hold at once: nothing eases to its new colour on its own while the rest has already changed */
+html.dressing *,
+html.dressing *::before,
+html.dressing *::after {
+  transition: none !important;
 }
 
 /* ---------- Today dashboard ---------- */
@@ -1614,17 +1601,6 @@ body::before {
   display: block;
   overflow: visible;
 }
-.sky .arc .halo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: orbpulse 3.6s ease-in-out infinite;
-}
-@keyframes orbpulse {
-  50% {
-    transform: scale(1.35);
-    opacity: 0.55;
-  }
-}
 .sky .arc .arcpast {
   stroke-dasharray: 600;
   stroke-dashoffset: 600;
@@ -1646,13 +1622,6 @@ body::before {
     transform 0.35s var(--out),
     box-shadow 0.35s var(--out);
 }
-.feature .scene {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-}
 .feature::after {
   content: '';
   position: absolute;
@@ -1663,107 +1632,12 @@ body::before {
     linear-gradient(0deg, rgba(9, 8, 26, 0.9) 0, rgba(9, 8, 26, 0.62) 30%, rgba(9, 8, 26, 0) 52%),
     linear-gradient(180deg, rgba(6, 8, 30, 0.45) 0, rgba(6, 8, 30, 0) 30%);
 }
-.feature .scene .far {
-  fill: #2b1f48;
-  opacity: 0.55;
-  transition: transform 0.7s var(--out);
-}
-.feature.dusk .scene .far {
-  fill: #1b1438;
-  opacity: 0.7;
-}
-.feature .scene .near {
-  fill: #0e0b22;
-  transition: transform 0.7s var(--out);
-}
-.feature .scene .rays {
-  opacity: 0.5;
-  animation: rays 70s linear infinite;
-}
-.feature .scene .orb,
-.feature .scene .moon,
-.feature .scene .birds {
-  transition:
-    transform 0.8s var(--out),
-    opacity 0.8s var(--out);
-}
-.feature .scene .glint {
-  opacity: 0.75;
-  transition: opacity 0.8s var(--out);
-}
-.feature.intro.dawn .scene .rise {
-  animation: sunrise 1.8s var(--out) both;
-}
-.feature.intro.dusk .scene .rise {
-  animation: sunset 1.8s var(--out) both;
-}
-@keyframes sunrise {
-  from {
-    transform: translateY(18px);
-    opacity: 0.3;
-  }
-}
-@keyframes sunset {
-  from {
-    transform: translateY(-14px);
-  }
-}
-@keyframes rays {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.feature .scene .stars circle {
-  fill: #fff;
-  animation: twinkle 3.6s ease-in-out infinite;
-}
-.feature .scene .moon {
-  filter: drop-shadow(0 0 4px rgba(253, 236, 204, 0.6));
-}
-.feature .scene .birds {
-  animation: glide 9s ease-in-out infinite;
-}
-@keyframes glide {
-  50% {
-    transform: translate(6px, -3px);
-  }
-}
 /* hover (pointer devices) and press (touch): the sun lifts, the moon brightens, the skyline drifts */
 @media (hover: hover) {
   .feature:hover {
     transform: translateY(-3px);
     box-shadow: 0 30px 46px -24px rgba(0, 0, 0, 0.85);
   }
-}
-.feature:hover .scene .near,
-.feature:active .scene .near {
-  transform: translateX(-4px);
-}
-.feature:hover .scene .far,
-.feature:active .scene .far {
-  transform: translateX(-1.5px);
-}
-.feature.dawn:hover .scene .orb,
-.feature.dawn:active .scene .orb {
-  transform: translateY(-9px);
-}
-.feature.dusk:hover .scene .orb,
-.feature.dusk:active .scene .orb {
-  transform: translateY(5px);
-}
-.feature:hover .scene .glint,
-.feature:active .scene .glint {
-  opacity: 1;
-}
-.feature:hover .scene .rays,
-.feature:active .scene .rays {
-  opacity: 0.8;
-  transition: opacity 0.8s var(--out);
-}
-.feature.dusk:hover .scene .moon,
-.feature.dusk:active .scene .moon {
-  transform: translateY(-3px);
-  opacity: 1;
 }
 .feature:active {
   transform: scale(0.975);
@@ -1817,13 +1691,6 @@ body::before {
 .feature.complete .fpct {
   background: #fff;
   color: #2a1c08;
-}
-@media (prefers-reduced-motion: reduce) {
-  .feature .scene *,
-  .feature .scene .rise {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 .sky .arc.static .arcpast {
   animation: none;
@@ -2260,6 +2127,24 @@ a,
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+@media (max-width: 345px) {
+  .ob-times {
+    gap: 2px;
+  }
+  .ob-times span {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .ob-times b {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 300px) {
+  .ob-times .ap {
+    display: none;
+  }
+}
 .ob-notif {
   display: flex;
   align-items: center;
@@ -2326,7 +2211,7 @@ a,
   background: var(--s1);
   border: 1px solid var(--line);
   font-size: 14px;
-  text-align: left;
+  text-align: start;
   animation: obin 0.6s var(--out) both;
   animation-delay: calc(0.35s + var(--i) * 0.08s);
 }
@@ -2350,19 +2235,6 @@ a,
 .feature.dawn::after {
   background: linear-gradient(0deg, rgba(10, 16, 34, 0.9) 0, rgba(10, 16, 34, 0.6) 30%, rgba(10, 16, 34, 0) 52%);
 }
-.feature.dawn .scene .far {
-  fill: #5f7fae;
-  opacity: 0.5;
-}
-.feature.dawn .scene .near {
-  fill: #1d2c4a;
-}
-.feature.dawn .scene .rays {
-  opacity: 0.35;
-}
-.feature.dawn .scene .glint {
-  opacity: 0.45;
-}
 .feature.dawn .arT {
   color: #12203c;
   text-shadow: 0 1px 10px rgba(255, 255, 255, 0.45);
@@ -2375,26 +2247,6 @@ a,
 .feature.dawn.complete .fpct {
   background: #12203c;
   color: #fff;
-}
-.feature .scene .clouds {
-  opacity: 0.85;
-}
-.feature .scene .cl1 {
-  animation: cloud 26s ease-in-out infinite alternate;
-}
-.feature .scene .cl2 {
-  opacity: 0.7;
-  animation: cloud 34s ease-in-out -8s infinite alternate-reverse;
-}
-@keyframes cloud {
-  to {
-    transform: translateX(14px);
-  }
-}
-.feature.dawn:hover .scene .clouds,
-.feature.dawn:active .scene .clouds {
-  transform: translateX(4px);
-  transition: transform 0.8s var(--out);
 }
 /* the session due now */
 .feature.now {
@@ -2633,17 +2485,6 @@ body:has(> .ob-bg) .pattern {
 .jr-note {
   font-size: 13px;
   color: var(--gold);
-}
-.ans-now {
-  border-color: color-mix(in srgb, var(--gold2) 40%, transparent);
-}
-.ans-now .badge {
-  animation: ansglow 2.6s ease-in-out infinite;
-}
-@keyframes ansglow {
-  50% {
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold2) 14%, transparent);
-  }
 }
 textarea.input {
   min-height: 110px;
@@ -3621,7 +3462,7 @@ html.calm .dnudge.dn-island.in {
   place-items: center;
   margin-bottom: 12px;
 }
-.shareprev img {
+.shareprev canvas {
   display: block;
   height: min(46vh, 420px);
   width: auto;
@@ -3629,7 +3470,7 @@ html.calm .dnudge.dn-island.in {
   box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.8);
   background: #0a0d1b;
 }
-.shareprev img.post {
+.shareprev canvas.post {
   height: min(38vh, 340px);
 }
 .finish .sh-status {
@@ -3969,11 +3810,6 @@ body.reading-down .back {
 .lp-tag.k-r {
   background: var(--gold);
   color: var(--on-gold);
-}
-.lp-tag.k-w {
-  background: transparent;
-  color: var(--gold2);
-  box-shadow: inset 0 0 0 1.5px var(--gold-line);
 }
 .lp-tag.k-s {
   background: color-mix(in srgb, var(--t1) 7%, transparent);
@@ -4885,10 +4721,10 @@ html[dir='rtl'] body :is(.rd-en, .rd-tr, .hd-en, .tr, .en, .dn-tr) {
 }
 
 /* a section header nested outside the page flow (search results, sheets) keeps its own breathing room */
-:not(.view) > .sec {
+:not(.view) > .sec:not(.btn) {
   margin: 20px 2px 10px;
 }
-:not(.view) > .sec:first-child {
+:not(.view) > .sec:not(.btn):first-child {
   margin-top: 6px;
 }
 .sr-out > .card + .sec {
@@ -6059,27 +5895,6 @@ html[dir='rtl'] body .tx-t {
   }
 }
 
-/* ---------- ambient motion rests ---------- */
-/* decorative loops only; anything that tells you something (a spinner, the pace circle asking, the qibla pulse) keeps running */
-.rest .sky .stars i,
-.rest .sky .arc .halo,
-.rest .feature .scene .rays,
-.rest .feature .scene .stars circle,
-.rest .feature .scene .birds,
-.rest .feature .scene .cl1,
-.rest .feature .scene .cl2,
-.rest .feature .fnow i,
-.rest .glowcard,
-.rest .lanterns svg,
-.rest .fanous .tassel,
-.rest .fanous .fl,
-.rest .fanous .halo,
-.rest .fanous .glint,
-.rest .pattern::after,
-.rest .ans-now .badge {
-  animation-play-state: paused;
-}
-
 /* ---------- first wave of interface fixes (November 2026 audit, U1 to U7) ---------- */
 /* U2: a figure that is still zero invites rather than reports */
 .stat.zero .v {
@@ -6355,12 +6170,6 @@ button.ob-batt {
 .feature.dawn {
   background: linear-gradient(180deg, #25395c 0, #1b2a48 50%, #0b1226 100%);
 }
-.feature .scene {
-  inset: 0 0 auto 0;
-  height: max(calc(100cqi * 0.58), 108px);
-  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
-  mask-image: linear-gradient(180deg, #000 80%, transparent);
-}
 .feature::after,
 .feature.dawn::after {
   background: linear-gradient(180deg, rgba(6, 8, 30, 0.38), rgba(6, 8, 30, 0) 44px);
@@ -6370,7 +6179,7 @@ button.ob-batt {
   min-height: 26px;
 }
 .feature .fbody {
-  padding-top: calc(max(calc(100cqi * 0.58), 108px) - 40px);
+  padding-top: calc(var(--scene-h) - 46px);
 }
 .feature .arT,
 .feature.dawn .arT {
@@ -6393,8 +6202,6 @@ button.ob-batt {
   background: rgba(9, 10, 28, 0.5);
   border-color: rgba(255, 255, 255, 0.28);
   color: #fff;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 .feature.complete .fpct,
 .feature.dawn.complete .fpct {
@@ -6403,8 +6210,6 @@ button.ob-batt {
 }
 .feature .fnow {
   background: rgba(9, 10, 28, 0.5);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 /* ---------- the times of answered duʿāʾ as a dial of the day (web/js/v-virtues.js) ---------- */

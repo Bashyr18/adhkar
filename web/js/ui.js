@@ -60,14 +60,26 @@
   A.keptTabs = function () {
     return Object.keys(kept);
   };
+  /* The width of the window, kept between changes. Asking the browser for it straight after a page is written makes it
+     lay the whole page out at once, only to do it again when the page is finished: the longest wait in opening one. */
+  var vw = 0;
+  A.vw = function () {
+    return vw || (vw = window.innerWidth);
+  };
+  ['resize', 'orientationchange', 'pageshow'].forEach(function (ev) {
+    window.addEventListener(ev, function () {
+      vw = 0;
+      A.vw();
+    });
+  });
   /* Keep a rotated handset in the same layout. Opening the keyboard on a tablet
      changes the viewport height, so use the physical screen's short side. */
   A.phoneLayout = function () {
+    var wide = A.vw();
     return (
       !window.ADHKAR_DESKTOP &&
       !/[?&]desk(=|&|$)/.test(location.search) &&
-      (innerWidth < 600 ||
-        (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600 && innerWidth < 1000))
+      (wide < 600 || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600 && wide < 1000))
     );
   };
   A.V = {}; /* views: name → function(params) → { html, title, tab, bare, mount(el), tick(el) } */
@@ -581,24 +593,32 @@
     }
     return !!(mq && mq.matches);
   };
+  /* the whole dress of the app hangs on these attributes. Only what has changed is written: each write restyles every
+     element on the page. */
   A.applyTheme = function () {
     var light = A.isLight(),
-      r = document.documentElement;
-    r.setAttribute('data-theme', light ? 'light' : 'dark');
-    r.setAttribute('data-accent', S.prefs.accent || 'gold');
-    if (S.prefs.calm) r.setAttribute('data-calm', '1');
-    else r.removeAttribute('data-calm');
+      r = document.documentElement,
+      before = r.dataset.theme,
+      set = function (name, v) {
+        if (v == null) r.removeAttribute(name);
+        else if (r.getAttribute(name) !== v) r.setAttribute(name, v);
+      },
+      size = (S.prefs.calm ? Math.max(28, S.prefs.ar) : S.prefs.ar) + 'px';
+    set('data-theme', light ? 'light' : 'dark');
+    set('data-accent', S.prefs.accent || 'gold');
+    set('data-calm', S.prefs.calm ? '1' : null);
     /* Ramaḍān dresses the whole app for the month, then quietly steps back */
-    if (A.isRamadan && A.isRamadan(A.today())) r.setAttribute('data-season', 'ramadan');
-    else r.removeAttribute('data-season');
-    r.style.setProperty('--ar', (S.prefs.calm ? Math.max(28, S.prefs.ar) : S.prefs.ar) + 'px');
+    set('data-season', A.isRamadan && A.isRamadan(A.today()) ? 'ramadan' : null);
+    if (r.style.getPropertyValue('--ar') !== size) r.style.setProperty('--ar', size);
     /* Large & Calm also stills the motion */
     r.classList.toggle('calm', !S.prefs.motion || !!S.prefs.calm);
-    var m = $('meta[name="theme-color"]');
-    if (m) m.content = light ? '#f5f1e9' : '#07080d';
-    A.N.statusBar(light);
+    if (before !== r.dataset.theme) {
+      var m = $('meta[name="theme-color"]');
+      if (m) m.content = light ? '#f5f1e9' : '#07080d';
+      A.N.statusBar(light);
+    }
   };
-  /* theme sheet: mode and accent, applied with a soft crossfade */
+  /* theme sheet: mode and accent */
   var ACCENTS = [
     ['gold', '#d9b26f'],
     ['emerald', '#4fbf96'],
@@ -606,10 +626,21 @@
     ['rose', '#e48aa6'],
     ['pearl', '#c9c4ba']
   ];
-  function smooth(fn) {
-    if (document.startViewTransition && S.prefs.motion) document.startViewTransition(fn);
-    else fn();
+  /* A change of theme or accent takes hold in one frame, everywhere at once. The page used to be photographed and
+     cross-faded, and every button, card and icon then eased to its new colour at its own pace; on a phone that read as
+     the app struggling to catch up. The notebook's picture changes with it (scene.js). */
+  function dress() {
+    var r = document.documentElement;
+    r.classList.add('dressing');
+    A.applyTheme();
+    if (A.dressNotebook) A.dressNotebook();
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        r.classList.remove('dressing');
+      });
+    });
   }
+  A.dress = dress;
   A.themeSheet = function () {
     var prev = function (bg, card, ink) {
       return (
@@ -660,6 +691,7 @@
         );
       }).join('') +
       '</div>';
+    if (A.readyNotebook) A.readyNotebook();
     A.sheet('Theme', h, {
       mount: function (el) {
         el.addEventListener('click', function (e) {
@@ -676,7 +708,7 @@
           A.$$('[data-acc]', el).forEach(function (b) {
             b.setAttribute('aria-pressed', b.dataset.acc === S.prefs.accent);
           });
-          smooth(A.applyTheme);
+          dress();
         });
       }
     });
@@ -687,7 +719,7 @@
 
   if (mq && mq.addEventListener)
     mq.addEventListener('change', function () {
-      if (S.prefs.theme === 'auto') A.applyTheme();
+      if (S.prefs.theme === 'auto') dress();
     });
 
   /* ================= sky (hero) ================= */
@@ -761,31 +793,41 @@
       return mix(ca[k], cb[k], f);
     });
   };
+  /* three fields of stars, each a single layer that brightens and dims in its own time */
   var STARS = (function () {
-    var s = '',
-      r = 7;
-    for (var i = 0; i < 34; i++) {
-      r = (r * 9301 + 49297) % 233280;
-      var x = r / 233280;
-      r = (r * 9301 + 49297) % 233280;
-      var y = r / 233280;
-      s +=
-        '<i style="left:' +
-        (x * 100).toFixed(1) +
-        '%;top:' +
-        (y * 62).toFixed(1) +
-        '%;animation-delay:' +
-        ((i * 0.37) % 4).toFixed(2) +
-        's;opacity:' +
-        (0.3 + (i % 5) / 8).toFixed(2) +
-        '"></i>';
+    var r = 7,
+      fields = ['', '', ''],
+      next = function () {
+        r = (r * 9301 + 49297) % 233280;
+        return r / 233280;
+      };
+    for (var i = 0; i < 42; i++) {
+      var x = (next() * 100).toFixed(1),
+        y = (next() * 62).toFixed(1),
+        big = i % 7 === 0;
+      fields[i % 3] +=
+        (fields[i % 3] ? ',' : '') +
+        'radial-gradient(' +
+        (big ? '1.5px 1.5px' : '1px 1px') +
+        ' at ' +
+        x +
+        '% ' +
+        y +
+        '%,rgba(255,255,255,' +
+        (big ? 1 : 0.5 + (i % 5) / 10) +
+        ') 35%,transparent)';
     }
-    return s;
+    return fields
+      .map(function (f) {
+        return '<i style="background:' + f + '"></i>';
+      })
+      .join('');
   })();
-  /* arc geometry (true proportions): horizon y=64, sunrise x=18 → sunset x=302 */
+  /* the sun's path, 210 by 80: it rises at x=14 and sets at x=196, both on the horizon at y=64. Beyond its setting, on
+     the same horizon, stands the masjid. */
   function arcPt(f, night) {
     /* the day runs the way the page reads: in Arabic the sun rises on the right */
-    var x = A.ar() ? 302 - 284 * f : 18 + 284 * f,
+    var x = A.ar() ? 196 - 182 * f : 14 + 182 * f,
       y = 64 - (night ? 34 : 50) * Math.sin(Math.PI * f);
     return [x, y];
   }
@@ -808,33 +850,33 @@
       }
       return 'M' + out.join('L');
     };
-    var warm = day ? '#ffe2a6' : '#dfe3ff';
+    /* low in the sky the sun is larger and redder, high up it is small and nearly white */
+    var high = Math.sin(Math.PI * f),
+      warm = day ? mix('#ffc27a', '#fff0c8', high) : '#dfe3ff',
+      size = day ? 7 + 2.4 * Math.pow(1 - high, 3) : 7.5;
     s +=
       '<defs><linearGradient id="arcg" ' +
       (A.ar() ? 'x1="1" x2="0"' : 'x1="0" x2="1"') +
       '><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="' +
       warm +
       '"/></linearGradient>' +
-      '<linearGradient id="hzn" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>' +
       '<radialGradient id="orb"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="' +
       warm +
       '"/><stop offset="1" stop-color="' +
-      (day ? '#ffb35c' : '#aab3ff') +
+      (day ? mix('#ff8246', '#ffd070', high) : '#aab3ff') +
       '"/></radialGradient>' +
-      '<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>';
-    s += '<line x1="6" y1="64" x2="314" y2="64" stroke="url(#hzn)" stroke-width="1" stroke-linecap="round"/>';
+      '</defs>';
     [
-      [18, day ? 'Sunrise' : 'Maghrib'],
-      [302, day ? 'Maghrib' : 'Fajr']
+      [14, day ? 'Sunrise' : 'Maghrib'],
+      [196, day ? 'Maghrib' : 'Fajr']
     ].forEach(function (e, n) {
-      if (A.ar()) e[0] = 320 - e[0];
+      if (A.ar()) e[0] = 210 - e[0];
       /* the sun or moon resting on an end of the arc stands in for its dot */
       s +=
         (Math.abs(f - n) < 0.06 ? '' : '<circle cx="' + e[0] + '" cy="64" r="2.2" fill="#fff" fill-opacity=".7"/>') +
         '<text x="' +
         e[0] +
-        '" y="79.5" text-anchor="' +
+        '" y="81" text-anchor="' +
         (n > 0 !== A.ar() ? 'end' : 'start') +
         '" font-size="7" font-weight="700" font-family="Quicksand" fill="#fff" fill-opacity=".55">' +
         e[1] +
@@ -850,7 +892,11 @@
         path(0, f) +
         '" fill="none" stroke="' +
         warm +
-        '" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" filter="url(#soft)"/>';
+        '" stroke-opacity=".16" stroke-width="9" stroke-linecap="round"/><path d="' +
+        path(0, f) +
+        '" fill="none" stroke="' +
+        warm +
+        '" stroke-opacity=".2" stroke-width="5" stroke-linecap="round"/>';
       s +=
         '<path class="arcpast" d="' +
         path(0, f) +
@@ -910,7 +956,7 @@
           '" fill="none" stroke="#ffe7b3" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 4.2"/></g>';
       });
     }
-    marks.forEach(function (m) {
+    marks.forEach(function (m, i) {
       var p = arcPt(m[1], night),
         passed = m[1] <= f;
       s +=
@@ -922,20 +968,32 @@
         (passed ? warm : 'none') +
         '" stroke="#fff" stroke-opacity=".75" stroke-width="1"/>';
       s +=
+        /* the first is named above its point; the second beside it, on the outer side of the curve */
         '<text x="' +
-        p[0].toFixed(1) +
+        (p[0] + (i ? (A.ar() ? -7 : 7) : 0)).toFixed(1) +
         '" y="' +
-        (p[1] - 7).toFixed(1) +
-        '" text-anchor="middle" font-size="7.5" font-weight="700" font-family="Quicksand" fill="#fff" fill-opacity=".7">' +
+        (p[1] - (i ? 1.5 : 7.5)).toFixed(1) +
+        '" text-anchor="' +
+        (i ? (A.ar() ? 'end' : 'start') : 'middle') +
+        '" font-size="7.5" font-weight="700" font-family="Quicksand" fill="#fff" fill-opacity=".7">' +
         m[0] +
         '</text>';
     });
     var o = arcPt(A.clamp(f, 0, 1), night),
       cx = o[0].toFixed(1),
       cy = o[1].toFixed(1);
-    s += '<circle class="halo" cx="' + cx + '" cy="' + cy + '" r="15" fill="' + warm + '" fill-opacity=".22"/>';
+    s +=
+      '<circle class="halo" cx="' +
+      cx +
+      '" cy="' +
+      cy +
+      '" r="' +
+      (size * 2).toFixed(1) +
+      '" fill="' +
+      warm +
+      '" fill-opacity=".22"/>';
     s += day
-      ? '<circle cx="' + cx + '" cy="' + cy + '" r="7.5" fill="url(#orb)"/>'
+      ? '<circle cx="' + cx + '" cy="' + cy + '" r="' + size.toFixed(1) + '" fill="url(#orb)"/>'
       : /* tonight's moon, as full as it is */
         '<g transform="translate(' +
         cx +
@@ -944,7 +1002,7 @@
         ')"><circle r="7.5" fill="#1a1d48"/><circle r="7.5" fill="#fff" fill-opacity=".14"/>' +
         A.moonPath(n, 7.5) +
         '</g>';
-    return '<svg viewBox="0 0 320 80" aria-hidden="true">' + s + '</svg>';
+    return '<svg viewBox="0 0 210 80" aria-hidden="true">' + s + '</svg>';
   };
   A.skyHTML = function (n, compact) {
     var cols = A.skyColors(n),
@@ -961,17 +1019,9 @@
         A.lampLight(n) +
         ';--sx:' +
         sunSide(n);
-    var isNight = n.t ? n.now < n.t.fajr || n.now >= n.t.isha + 1800000 : true;
     var loc = S.loc ? S.loc.name : 'Set location';
     var h = '<section class="sky' + (n.t ? '' : ' empty') + '" style="' + style + '" data-sky>';
-    h +=
-      '<div class="stars" style="opacity:' +
-      (isNight ? 1 : 0) +
-      '">' +
-      STARS +
-      '</div><div class="glow" style="' +
-      glowPos(n) +
-      '"></div>';
+    h += '<div class="stars" style="opacity:' + starLight(n) + '">' + STARS + '</div>' + A.skyAir(n);
     h +=
       '<div class="meta"><div><div>' +
       esc(A.hijriText(n.key)) +
@@ -984,7 +1034,7 @@
       '</span></a></div>';
     if (!n.t) {
       h +=
-        '<div class="next"><div class="lbl">Prayer times</div><div class="nm"><b>Set your location</b></div><div class="cd">For accurate times, reminders, qibla and the night thirds.</div></div><div style="margin-top:16px"><a class="btn pri sm" href="#/location">' +
+        '<div class="next"><div class="lbl">Prayer times</div><div class="nm"><b>Set your location</b></div><div class="cd">For prayer times and qibla.</div></div><div style="margin-top:16px"><a class="btn pri sm" href="#/location">' +
         ic('locate', 's') +
         'Choose location</a></div>' +
         A.skyScene(n);
@@ -1005,7 +1055,14 @@
         A.fmtTxt(n.next.at) +
         '</div></div>';
       if (!compact)
-        h += '<div class="sk-land">' + A.skyScene(n) + '<div class="arc" data-sky-arc>' + A.skyArc(n) + '</div></div>';
+        h +=
+          '<div class="sk-land"><div class="glow" style="' +
+          glowPos(n) +
+          '"></div>' +
+          A.skyScene(n) +
+          '<div class="arc" data-sky-arc>' +
+          A.skyArc(n) +
+          '</div></div>';
       h +=
         '<div class="times">' +
         P.ORDER.map(function (k) {
@@ -1026,32 +1083,42 @@
     }
     return h + '</section>';
   };
-  /* where along the ground the sky is warmest: under the sun by day, towards where it set or will rise by night */
+  /* how far the sun, or the moon after it, has gone along its path */
+  function pathAt(n) {
+    var t = n.t;
+    if (n.now >= t.sunrise && n.now < t.maghrib) return (n.now - t.sunrise) / (t.maghrib - t.sunrise);
+    var from = n.now >= t.maghrib ? t.maghrib : A.pday(A.shift(n.key, -1)).maghrib,
+      to = n.now >= t.maghrib ? t.nextFajr : t.fajr;
+    return A.clamp((n.now - from) / (to - from), 0, 1);
+  }
+  /* where along the horizon the sky is warmest: under the sun by day, towards where it set or will rise by night */
   function sunSide(n) {
     if (!n.t) return '80%';
     var t = n.t,
-      f = n.now < t.sunrise ? 0.06 : n.now >= t.maghrib ? 0.94 : (n.now - t.sunrise) / (t.maghrib - t.sunrise);
-    return Math.round(6 + 88 * (A.ar() ? 1 - f : f)) + '%';
+      x = 9 + 51 * (n.now < t.sunrise ? 0 : n.now >= t.maghrib ? 1 : pathAt(n));
+    return Math.round(A.ar() ? 100 - x : x) + '%';
+  }
+  /* the stars come out between Maghrib and ʿIshāʾ, and are gone again before sunrise */
+  function starLight(n) {
+    if (!n.t) return 1;
+    var t = n.t,
+      m = 60000,
+      f =
+        n.now < t.dhuhr
+          ? (t.sunrise - 25 * m - n.now) / (t.sunrise - 25 * m - t.fajr)
+          : (n.now - t.maghrib - 12 * m) / (t.isha - t.maghrib);
+    return +A.clamp(f, 0, 1).toFixed(2);
   }
   /* how much of the present prayer's time has passed */
   function sunRun(n) {
     return Math.round(A.clamp((n.now - n.prev.at) / (n.next.at - n.prev.at), 0, 1) * 100) + '%';
   }
+  /* the light in the sky has the sun at its centre, and the moon by night */
   function glowPos(n) {
-    if (!n.t) return 'left:50%;top:-60px';
     var t = n.t,
       day = n.now >= t.sunrise && n.now < t.maghrib,
-      f;
-    if (day) f = (n.now - t.sunrise) / (t.maghrib - t.sunrise);
-    else f = 0.5;
-    if (A.ar()) f = 1 - f;
-    return (
-      'left:calc(' +
-      (8 + f * 70).toFixed(1) +
-      '% - 130px);top:' +
-      (day ? (120 - Math.sin(Math.PI * f) * 150).toFixed(0) : 40) +
-      'px'
-    );
+      p = arcPt(pathAt(n), !day);
+    return 'left:' + (p[0] * 0.3 + (A.ar() ? 37 : 0)).toFixed(1) + '%;top:' + (p[1] / 0.8).toFixed(1) + '%';
   }
   A.skyTick = function (el, n) {
     var sky = $('[data-sky]', el);
@@ -1067,9 +1134,10 @@
       var lit = A.lampLight(n);
       sky.style.setProperty('--lit', lit);
       sky.style.setProperty('--sx', sunSide(n));
-      var desk = $('.nk', el);
-      var art = desk && $('img', desk);
-      if (art && art.getAttribute('src') !== A.notebookArt(n)) art.src = A.notebookArt(n);
+      A.dressSky(sky, n);
+      A.dressNotebook(n);
+      var stars = $('.stars', sky);
+      if (stars) stars.style.opacity = starLight(n);
       var arc = $('[data-sky-arc]', sky);
       if (arc) {
         arc.classList.add('static');
@@ -1124,6 +1192,8 @@
     return prev ? { href: prev, label: titles[prev] || null } : null;
   };
   A.goBack = function (fallback) {
+    /* a page may have steps of its own to go back through first */
+    if (A.stepBack && A.stepBack()) return;
     if (stack.length > 1) history.back();
     else A.go(fallback || '#/', true);
   };
@@ -1410,7 +1480,11 @@
       if (target) target.focus({ preventScroll: true });
     }
   }
+  /* a redraw the clock asks for (a prayer coming in, midnight) waits while a sheet is open: drawing the page closes it,
+     and would take it from under a finger. The clock asks again each second. */
+  var byClock = false;
   A.rerender = function () {
+    if (byClock && sheetStack.length) return;
     A.render({ keep: true });
   };
   /* coming back to the app (window restored, phone unlocked): redraw only when something has really changed, the
@@ -1885,39 +1959,37 @@
     track();
     window.addEventListener('hashchange', function () {
       track();
-      /* a calm cross-fade between pages, and a card that opens a collection grows into that collection's header
-         (and shrinks back into its card on the way back); only for taps inside the app, never allowed to stall */
+      /* a card that opens a collection grows into that collection's header, and shrinks back into its card on the way
+         back; only for taps inside the app, never allowed to stall. Every other page simply arrives. */
       var to = location.hash || '#/',
         from = shownHash;
       shownHash = to;
       var reader = /^#\/r\//.test(to) || /^#\/r\//.test(stack[stack.length - 2] || ''); /* the reader moves itself */
       var tab = A.tabSwitch;
       A.tabSwitch = false;
-      if (
+      var hero =
         document.startViewTransition &&
         S.prefs.motion &&
         !document.hidden &&
         !reader &&
         !tab &&
         Date.now() - lastTap < 900
-      ) {
-        var hero = heroPair(from, to),
-          done = false;
-        if (hero) hero.out.style.viewTransitionName = 'hero';
+          ? heroPair(from, to)
+          : null;
+      if (hero) {
+        var done = false;
+        hero.out.style.viewTransitionName = 'hero';
         var vt = document.startViewTransition(function () {
           if (done) return;
           done = true;
           A.render();
-          if (hero) {
-            hero.inn = hero.find();
-            if (hero.inn) hero.inn.style.viewTransitionName = 'hero';
-          }
+          hero.inn = hero.find();
+          if (hero.inn) hero.inn.style.viewTransitionName = 'hero';
         });
         var clear = function () {
-          if (hero)
-            [hero.out, hero.inn].forEach(function (e) {
-              if (e) e.style.viewTransitionName = '';
-            });
+          [hero.out, hero.inn].forEach(function (e) {
+            if (e) e.style.viewTransitionName = '';
+          });
         };
         if (vt.finished) vt.finished.then(clear, clear);
         setTimeout(function () {
@@ -1946,13 +2018,18 @@
     var day = A.today();
     setInterval(function () {
       var d = A.today();
-      if (d !== day) {
+      if (d !== day && !sheetStack.length) {
         day = d;
         A.applyTheme(); /* Ramaḍān's season comes and goes at midnight */
         A.rerender();
         return;
       }
-      if (cur && cur.tick && !document.hidden) cur.tick(app);
+      byClock = true;
+      try {
+        if (cur && cur.tick && !document.hidden) cur.tick(app);
+      } finally {
+        byClock = false;
+      }
       if (A.answerActivitySync) A.answerActivitySync();
     }, 1000);
     /* apply anything logged from the home-screen widgets before the first paint */

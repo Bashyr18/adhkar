@@ -474,7 +474,8 @@ for (let i = 0; i < 6; i++) {
   const doc = w.document;
   ok(
     doc.querySelector('[data-a="ob-reminders"]').getAttribute('aria-checked') === 'true' &&
-      doc.querySelector('[data-a="upd-auto"]').getAttribute('aria-checked') === 'true' &&
+      !doc.querySelector('[data-a="upd-auto"]') &&
+      A.S.upd.auto &&
       A.S.prefs.widgets &&
       A.S.prefs.nudge.on &&
       A.S.prefs.nudge.over,
@@ -482,7 +483,6 @@ for (let i = 0; i < 6; i++) {
   );
   A.upd.autoCheck();
   ok(checks === 0 && requests === 0, 'setup gives users a choice before asking or checking');
-  doc.querySelector('[data-a="upd-auto"]').click();
   doc.querySelector('[data-a="ob-notif"]').click();
   ok(doc.querySelector('[data-a="ob-notif"]').disabled, 'permission prompt stays on the reminder step');
   w.__native.onPermission('notifications', false);
@@ -491,11 +491,12 @@ for (let i = 0; i < 6; i++) {
   A.S.notif.enabled = false;
   A.S.prefs.widgets = false;
   A.S.prefs.nudge.on = false;
+  A.S.upd.auto = false;
   const restored = boot('2026-11-24T12:00:00Z', JSON.parse(A.exportJSON()).state);
   const p = restored.w.A.S;
   ok(!p.notif.enabled && !p.upd.auto && !p.prefs.widgets && !p.prefs.nudge.on, 'explicit opt-outs survive reload');
   const older = A.readBackup(JSON.stringify({ app: 'adhkar', state: { v: 10, profile: { onboarded: true } } }));
-  ok(!older.notif.enabled && !older.upd.auto, 'omitted legacy choices preserve earlier defaults');
+  ok(!older.notif.enabled && older.upd.auto, 'an older record asks before reminding, and hears of updates');
   ok(
     older.prefs.nudge.over && older.prefs.nudge.auto && older.prefs.nudgeV === 1,
     'older states move once to the island over other apps, counting on its own (Android still asks its permission)'
@@ -858,9 +859,26 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   ok(
     !!doc.querySelector('.desk-row .nk[href="#/notebook"]') &&
       doc.querySelectorAll('.desk-row .qa > *').length === 4 &&
-      !doc.querySelector('.desk-row a[href="#/tracker"]'),
-    'Today has the notebook and four shortcuts, none of them already in the bar'
+      [...doc.querySelectorAll('.desk-row .qa small')].every((s) => s.textContent) &&
+      !doc.querySelector('.desk-row a[href="#/tracker"], .desk-row a[href="#/qibla"]'),
+    'Today has the notebook and four shortcuts, none of them already on the page or in the bar'
   );
+  const art = () => doc.querySelector('.nk img').dataset.want || doc.querySelector('.nk img').getAttribute('src');
+  S.prefs.theme = 'light';
+  A.dress();
+  const day = art();
+  S.prefs.accent = 'sapphire';
+  A.dress();
+  const blue = art();
+  S.prefs.theme = 'dark';
+  A.dress();
+  ok(
+    /desk\/(bright|glow)-/.test(day) &&
+      /desk\/(bright|glow)-indigo/.test(blue) &&
+      /desk\/(dawn|day|sunset|night)-indigo/.test(art()),
+    'the notebook follows theme and accent without leaving the page'
+  );
+  S.prefs.accent = 'gold';
   go('#/tracker');
   const t1 = doc.querySelector('#app .view');
   go('#/salah');

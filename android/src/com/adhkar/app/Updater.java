@@ -28,11 +28,12 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Updates for the copy installed from the release page, only when the person asks (Check now, or the weekly check
- * they turned on). Ask GitHub for the latest release; download Adhkar.apk from github.com and GitHub's file hosts;
+ * Updates. Once a day the web side asks whether GitHub has a newer release. For a copy installed from the release page,
+ * and only when the person chooses to: download Adhkar.apk from github.com and GitHub's file hosts;
  * check it against the release's SHA256SUMS.txt, its package name, a higher version code and the same signing key as
- * this app; then hand it to Android's own installer, which asks the person to confirm. A copy from Google Play is
- * updated by Play: the bundle for Play leaves out the install permission, and this answers "store" there.
+ * this app; then hand it to Android's own installer, which asks the person to confirm. A copy from Google Play only
+ * learns the version number and is sent to its page on Play: the bundle for Play leaves out the install permission,
+ * and this answers "store" there.
  */
 final class Updater {
     static final String ACTION = "com.adhkar.app.UPDATE_STATUS";
@@ -46,7 +47,7 @@ final class Updater {
     private final Activity a;
     private final Sink sink;
     private volatile boolean busy;
-    private String apkUrl, sumsUrl, version;
+    private String apkUrl, sumsUrl, version, published;
     private long size;
 
     Updater(Activity a, Sink sink) { this.a = a; this.sink = sink; }
@@ -101,6 +102,7 @@ final class Updater {
     private String fetchLatest() throws Exception {
         JSONObject d = new JSONObject(text(API));
         version = d.optString("tag_name", "").replaceFirst("^[vV]", "");
+        published = d.optString("published_at", "");
         apkUrl = sumsUrl = null; size = 0;
         JSONArray as = d.optJSONArray("assets");
         if (as != null) for (int i = 0; i < as.length(); i++) {
@@ -119,7 +121,7 @@ final class Updater {
             try {
                 String notes = fetchLatest();
                 boolean found = apkUrl != null && sumsUrl != null && newer(version, current());
-                send(found ? new JSONObject().put("state", "found").put("v", version).put("size", size).put("notes", notes)
+                send(found ? new JSONObject().put("state", "found").put("v", version).put("size", size).put("notes", notes).put("at", published)
                            : new JSONObject().put("state", "none").put("v", version));
             } catch (Exception e) {
                 try { send(new JSONObject().put("state", "error").put("step", "check").put("why", String.valueOf(e.getMessage()))); } catch (Exception ignored) { }

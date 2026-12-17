@@ -6,6 +6,10 @@ module.exports = async (p) => {
   await p.open();
   const e = p.eval,
     click = async (sel) => {
+      /* a busy computer may still be opening the sheet */
+      for (let i = 0; i < 50 && !(await e('!!document.querySelector(' + JSON.stringify(sel) + ')')); i++)
+        await p.wait(80);
+      assert.ok(await e('!!document.querySelector(' + JSON.stringify(sel) + ')'), sel + ' is there');
       await e('document.querySelector(' + JSON.stringify(sel) + ').click();true');
       await p.wait(370);
     };

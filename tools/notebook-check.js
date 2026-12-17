@@ -83,7 +83,7 @@ module.exports = async (p) => {
     "Array.from(document.querySelectorAll('.nb-actions .nb-dest')).map(b=>Math.round(b.getBoundingClientRect().height))"
   );
   assert.equal(actHeights.length, 3);
-  assert.ok(Math.abs(actHeights[0] - actHeights[1]) <= 2, `Action heights mismatch: ${actHeights.join(' vs ')}`);
+  assert.ok(Math.abs(actHeights[1] - actHeights[2]) <= 2, `Action heights mismatch: ${actHeights.join(' vs ')}`);
   for (const h of actHeights) assert.ok(h >= 44, `Action height too small: ${h}`);
   await section('habits');
   await p.shot('habits-undo-en');
@@ -111,6 +111,15 @@ module.exports = async (p) => {
     'false'
   );
   await click('habit-toggle', {}, `[data-nb="habit-toggle"][data-id="${firstId}"]`);
+
+  // Another day of the week can be marked, in place, and taken back.
+  const past = `[data-nb="habit-day"][data-id="${firstId}"]:nth-child(3)`;
+  await ev('window.__banner=document.querySelector(".nb-banner");true');
+  await click('habit-day', {}, past);
+  assert.equal(await ev(`document.querySelector('${past}').getAttribute('aria-pressed')`), 'true');
+  assert.ok(await ev('window.__banner===document.querySelector(".nb-banner")'), 'only the habit is drawn again');
+  await click('habit-day', {}, past);
+  assert.equal(await ev(`document.querySelector('${past}').getAttribute('aria-pressed')`), 'false');
 
   // Edit habit name and remove + undo remove.
   await click('habit-edit', {}, `[data-nb="habit-edit"][data-id="${secondId}"]`);
@@ -144,7 +153,14 @@ module.exports = async (p) => {
   await click('save', { note });
   await click('day');
   await click('save', { note: 'Private personal matter note' });
-  await section('will');
+  /* from one section straight to the next, by its tab: the tabs stay and the page under them changes */
+  await ev("window.__tabs=document.querySelector('.nb-tabs');true");
+  await click('section', {}, '[role=tab][data-kind=will]');
+  assert.ok(
+    await ev(
+      "window.__tabs===document.querySelector('.nb-tabs') && document.querySelector('[role=tab][aria-selected=true]').dataset.kind==='will'"
+    )
+  );
   await click('starter');
   assert.ok(await ev("document.getElementById('note').placeholder.includes('amount')"));
   await click('home');
@@ -157,7 +173,9 @@ module.exports = async (p) => {
   await section('day');
   assert.equal(await ev("document.querySelectorAll('[data-nb=edit]').length"), 2);
   assert.ok(await ev("document.querySelector('.nb-entry-title').textContent.includes('Private personal matter note')"));
-  await click('overview');
+  // Back leaves the section first, and only then the notebook.
+  await ev('window.__native.onBack();true');
+  assert.ok(await ev("!!document.querySelector('.nb-actions') && location.hash==='#/notebook'"));
   // Privacy: neither entries nor habits appear in plaintext storage or A.S / A.S.deeds.
   assert.ok(
     await ev(

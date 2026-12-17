@@ -6,37 +6,13 @@
 .sky {
   /* the hour's colour overhead, and its warmth gathered round the sun where it meets the ground */
   background:
-    /* a little shade at the foot, so the times read on a bright noon sky */
-    linear-gradient(transparent 62%, color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 34%, transparent)),
-    radial-gradient(70% 66% at var(--sx, 80%) 94%, var(--k3b, var(--k3, #2a2a5a)), transparent 94%),
+    radial-gradient(62% 52% at var(--sx, 80%) 66%, var(--k3b, var(--k3, #2a2a5a)), transparent 94%),
     linear-gradient(
       174deg,
       var(--k1b, var(--k1, #0b1030)),
       var(--k2b, var(--k2, #1d2350)) 66%,
       color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 30%, var(--k2b, var(--k2, #1d2350)))
     );
-}
-/* a thin line of light round the edge, strongest where the light comes from */
-.sky::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    205deg,
-    color-mix(in srgb, var(--gold2) 85%, transparent),
-    color-mix(in srgb, var(--gold) 22%, transparent) 34%,
-    color-mix(in srgb, var(--gold) 12%, transparent) 62%,
-    color-mix(in srgb, var(--gold2) 62%, transparent)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
 }
 :root[data-theme='light'] .sky {
   box-shadow: 0 22px 44px -30px rgba(60, 40, 20, 0.6);
@@ -50,8 +26,10 @@
   -webkit-mask: radial-gradient(64% 40% at 100% 34%, transparent 78%, #000);
   mask: radial-gradient(64% 40% at 100% 34%, transparent 78%, #000);
 }
+/* the star lattice: felt more than seen, behind the cloud and the masjid, and gone before it reaches the land */
 .sky::after {
-  opacity: 0.13;
+  z-index: -2;
+  opacity: 0.085;
   -webkit-mask-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.3 7.2 8.4-1.8-1.8 8.4L39 21l-7.2 5.3 1.8 8.4-8.4-1.8L20 40l-5.3-7.1-8.4 1.8 1.8-8.4L1 21l7.1-5.2-1.8-8.4 8.4 1.8z' fill='none' stroke='%23000' stroke-width='.7'/%3E%3C/svg%3E"),
     linear-gradient(190deg, #000, transparent 46%);
@@ -105,31 +83,158 @@
 .sk-land {
   position: relative;
   display: flow-root;
-  margin: 5px -2px 0;
+  margin: 9px -2px 0;
 }
+/* the land: far hills along the horizon where the sun rises and sets, and the day's times upon the ground before them */
+.sk-ground {
+  position: absolute;
+  z-index: -1;
+  inset: 80% -22px auto;
+  height: 250px;
+  margin-top: -13px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 42%, transparent) 14px,
+    color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 62%, transparent) 120px
+  );
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 13' preserveAspectRatio='none'%3E%3Cpath d='M0 13V9q30-4 62-1 28 3 52 2 34-2 66-5 26-2 52 1 30-6 60-5 34 2 58 4 26 0 50-3v11z'/%3E%3C/svg%3E")
+      0 0/100% 13px no-repeat,
+    linear-gradient(#000, #000) 0 12.6px/100% 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 13' preserveAspectRatio='none'%3E%3Cpath d='M0 13V9q30-4 62-1 28 3 52 2 34-2 66-5 26-2 52 1 30-6 60-5 34 2 58 4 26 0 50-3v11z'/%3E%3C/svg%3E")
+      0 0/100% 13px no-repeat,
+    linear-gradient(#000, #000) 0 12.6px/100% 100% no-repeat;
+}
+/* the sun's path takes the side of the words; the masjid stands beyond it on the same horizon, so neither crosses the
+   other */
 .sky .sk-land .arc {
+  width: 63%;
   margin: 0;
 }
-/* it stands above the falling side of the arc, its foot lost in the haze */
 .sk-scene {
   position: absolute;
   z-index: -1;
-  inset-inline-end: -5%;
-  bottom: 62%;
-  width: min(52%, 300px);
-  height: auto;
-  overflow: visible;
+  inset-inline-end: -1%;
+  bottom: 19%;
+  width: 35%;
+  aspect-ratio: 560/581;
   pointer-events: none;
-  --near: color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 46%, #07060d);
-  --far: color-mix(in srgb, var(--k2b, var(--k2, #1d2350)) 70%, #0a0a18);
 }
-[dir='rtl'] .sk-scene {
+.sk-scene::before {
+  content: '';
+  position: absolute;
+  inset: -6% -24% 0;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--k3, #2a2a5a) 60%, #ffd9a0 calc(var(--lit, 0) * 14% + 8%)),
+    color-mix(in srgb, var(--k3, #2a2a5a) 34%, transparent) 50%,
+    transparent
+  );
+  opacity: 0.6;
+}
+.sk-stone,
+.sk-hung {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sk-stone {
+  -webkit-mask: linear-gradient(#000 95%, transparent 99.5%);
+  mask: linear-gradient(#000 95%, transparent 99.5%);
+  transition: opacity 1.2s linear;
+}
+/* its shade where it meets the ground */
+.sk-scene::after {
+  content: '';
+  position: absolute;
+  inset: 94% -4% -5%;
+  background: radial-gradient(closest-side, rgba(8, 10, 24, 0.42), transparent);
+}
+/* after dark the light of the hall falls on the ground before it, unsteady as a flame is */
+.sk-lamps {
+  position: absolute;
+  inset: 78% 2% -20%;
+  opacity: var(--lit, 0);
+}
+.sk-lamps::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(255, 184, 96, 0.42), transparent);
+  animation: sn-lamp 5.4s ease-in-out infinite;
+}
+/* birds cross the open sky beside the dome, clear of the words */
+.sk-scene .sn-birds {
+  top: -2%;
+  left: -22%;
+  width: 70%;
+  animation-name: sk-cross;
+}
+@keyframes sk-cross {
+  from {
+    opacity: 0;
+    transform: translate(0, 40%);
+  }
+  15%,
+  55% {
+    opacity: 0.8;
+  }
+  75%,
+  to {
+    opacity: 0;
+    transform: translate(90%, -40%);
+  }
+}
+.sk-scene .sn-birds svg {
+  width: 9px;
+  fill: #fff;
+}
+.sk-scene .sn-birds svg:nth-child(2) {
+  left: 20px;
+  width: 7px;
+}
+.sk-scene .sn-birds svg:nth-child(3) {
+  left: 33px;
+  width: 6px;
+}
+/* cloud, carried slowly across the top of the sky and thinning towards the words */
+.sk-air {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(150px, 42%);
+  overflow: hidden;
+  -webkit-mask: radial-gradient(76% 100% at 86% 24%, #000 34%, transparent);
+  mask: radial-gradient(76% 100% at 86% 24%, #000 34%, transparent);
+}
+.sk-air i {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  height: 76%;
+  aspect-ratio: 8;
+  background: 0 0/50% 100% url(img/sky/dawn-clouds.webp);
+  opacity: calc(0.42 * (1 - var(--eve, 0)));
+  animation: sn-drift 150s linear infinite;
+}
+.sk-air .far {
+  top: 0;
+  height: 46%;
+  opacity: calc(0.26 * (1 - var(--eve, 0)));
+  animation-duration: 190s;
+  animation-delay: -60s;
+}
+.sk-air .dusk {
+  background-image: url(img/sky/dusk-clouds.webp);
+  opacity: calc(var(--eve, 0) * (0.6 - var(--lit, 0) * 0.42));
+}
+[dir='rtl'] :is(.sk-air, .sk-scene) {
   transform: scaleX(-1);
 }
 @container (min-width: 520px) {
   .sk-scene {
-    width: 250px;
-    bottom: 56%;
+    width: 32%;
     inset-inline-end: 1%;
   }
   .sky .arc text {
@@ -161,67 +266,6 @@
 .sky.empty .next .cd {
   max-width: 62%;
 }
-.sk-scene .s0 {
-  stop-color: color-mix(in srgb, var(--k3, #2a2a5a) 60%, #ffd9a0);
-  stop-opacity: 0.85;
-}
-.sk-scene .s1 {
-  stop-color: var(--k3, #2a2a5a);
-  stop-opacity: 0.42;
-}
-.sk-scene .s2 {
-  stop-color: var(--k3, #2a2a5a);
-  stop-opacity: 0;
-}
-.sk-scene .d0 {
-  stop-color: var(--k3, #2a2a5a);
-  stop-opacity: 0.36;
-}
-.sk-scene .d1 {
-  stop-color: var(--k3, #2a2a5a);
-  stop-opacity: 0;
-}
-.sc-near {
-  fill: var(--near);
-}
-.sc-back {
-  fill: var(--far);
-  opacity: 0.72;
-}
-.sc-gold {
-  fill: #f6d79b;
-}
-.sc-rim {
-  fill: none;
-  stroke: var(--k4, #ffd58a);
-  stroke-width: 1;
-  stroke-linecap: round;
-}
-.sc-rib {
-  fill: none;
-  stroke: #fff;
-  stroke-opacity: 0.06;
-  stroke-width: 0.8;
-}
-.sc-cloud {
-  fill: color-mix(in srgb, var(--k3, #2a2a5a) 55%, #fff);
-  opacity: 0.3;
-}
-/* windows: a cool recess by day, lit from within as the light goes */
-.sc-win {
-  fill: color-mix(in srgb, #ffcf7a calc(var(--lit, 0) * 100%), color-mix(in srgb, var(--far) 72%, #fff 12%));
-  transition: fill 1.2s;
-}
-.sc-spill {
-  fill: #ff9f3d;
-  opacity: calc(var(--lit, 0) * 0.75);
-}
-.sc-open .sc-win {
-  fill: #ffd68a;
-}
-.sc-open .sc-spill {
-  opacity: 0.6;
-}
 .sc-lamp {
   fill: #ffe0a0;
   opacity: calc(0.45 + var(--lit, 0) * 0.55);
@@ -229,10 +273,6 @@
 .sc-halo {
   fill: #ffc766;
   opacity: calc(var(--lit, 0) * 0.26);
-}
-.sc-birds {
-  opacity: 0.6;
-  stroke-width: 1.2;
 }
 /* the six times, set apart by hairlines; the one we are in sits in glass */
 .sky .times {
@@ -323,18 +363,8 @@
   mask-composite: intersect;
 }
 .pday {
-  padding: 16px 16px 5px;
-  border-color: transparent;
-  background:
-    linear-gradient(160deg, var(--s2), var(--s1) 46%, var(--s1b)) padding-box,
-    linear-gradient(
-        168deg,
-        color-mix(in srgb, var(--gold2) 72%, transparent),
-        var(--line) 34%,
-        var(--line) 66%,
-        color-mix(in srgb, var(--gold) 46%, transparent)
-      )
-      border-box;
+  padding: 14px 16px 2px;
+  background: linear-gradient(160deg, var(--s2), var(--s1) 46%, var(--s1b));
 }
 .pday .dash {
   position: relative;
@@ -345,7 +375,6 @@
 .pday .dash > .ring {
   width: 78px !important;
   height: 78px !important;
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--gold) 30%, transparent));
 }
 .pday .dash .ring .in b {
   font-size: 21px;
@@ -367,11 +396,8 @@
   background: linear-gradient(transparent, var(--line2) 22% 78%, transparent);
 }
 .pday .pd-main > .eyebrow {
-  margin-bottom: 9px;
+  margin-bottom: 8px;
   color: var(--gold2);
-}
-.pday.full {
-  box-shadow: 0 0 34px -14px var(--gold);
 }
 /* the five sit in equal columns, the first under the title's first letter */
 .pday .pdots {
@@ -403,8 +429,7 @@
   flex-wrap: nowrap;
   justify-content: space-between;
   gap: 0;
-  margin: 12px 0 0;
-  padding-top: 3px;
+  margin: 8px 0 0;
   border-top: 1px solid var(--line);
 }
 .pday .st {
@@ -414,13 +439,28 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  min-height: 44px;
+  min-height: 36px;
   font: 600 clamp(10.6px, 3.25vw, 12px)/1 var(--f-ui);
   white-space: nowrap;
   color: var(--t2);
 }
 .pday .st b {
   font-size: 1.06em;
+}
+/* the row is slim; a finger still has the full height to land on */
+.pday .st::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px -2px;
+}
+/* for a while after a prayer is marked, its adhkār take the place of the figures, so the card keeps its height */
+.pday .meta.after {
+  justify-content: center;
+}
+.pday .meta.after .st {
+  flex: 1;
+  justify-content: center;
+  color: var(--gold2);
 }
 .pday .sep {
   flex: none;
@@ -451,7 +491,7 @@
 @container (min-width: 430px) {
   .pday .dash {
     gap: 0 22px;
-    padding: 0 6px 8px 0;
+    padding: 0 6px 6px 0;
   }
   [dir='rtl'] .pday .dash {
     padding: 0 0 8px 6px;
@@ -553,13 +593,13 @@
   gap: 10px;
 }
 .nk {
-  /* the picture is dark in either theme, so its marks take the accent in a pale tint */
+  /* in the dark theme its marks take the accent in a pale tint */
   --nk-ink: color-mix(in srgb, var(--gold) 52%, #fff);
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  min-height: 134px;
+  min-height: 138px;
   padding: 10px 12px;
   border-radius: 20px;
   overflow: hidden;
@@ -575,10 +615,8 @@
   inset-inline-end: -6%;
   width: 118%;
   max-width: none;
-  height: auto;
-  aspect-ratio: 640/533;
-  -webkit-mask: linear-gradient(#000 70%, transparent);
-  mask: linear-gradient(#000 70%, transparent);
+  height: calc(100% + 12px);
+  object-fit: cover;
 }
 [dir='rtl'] .nk img {
   transform: scaleX(-1);
@@ -588,11 +626,12 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(192deg, transparent 38%, rgba(14, 8, 9, 0.6) 66%, rgba(14, 8, 9, 0.8));
+  background: linear-gradient(192deg, transparent 38%, rgba(14, 8, 9, 0.66) 66%, rgba(14, 8, 9, 0.9));
 }
 [dir='rtl'] .nk::after {
-  background: linear-gradient(168deg, transparent 38%, rgba(14, 8, 9, 0.6) 66%, rgba(14, 8, 9, 0.8));
+  background: linear-gradient(168deg, transparent 38%, rgba(14, 8, 9, 0.66) 66%, rgba(14, 8, 9, 0.9));
 }
+/* one quiet hairline, the same on all five */
 .nk::before,
 .desk-row .qa > :is(a, button)::before {
   content: '';
@@ -600,27 +639,8 @@
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  padding: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    200deg,
-    color-mix(in srgb, var(--gold) 26%, transparent),
-    color-mix(in srgb, var(--gold) 20%, transparent) 50%,
-    color-mix(in srgb, var(--gold2) 92%, transparent)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-}
-.nk::before {
-  background: linear-gradient(
-    200deg,
-    color-mix(in srgb, var(--nk-ink) 30%, transparent),
-    color-mix(in srgb, var(--nk-ink) 22%, transparent) 50%,
-    color-mix(in srgb, var(--nk-ink) 88%, transparent)
-  );
+  box-shadow: inset 0 0 0 1px var(--line2);
 }
 .nk:active {
   transform: scale(0.985);
@@ -680,9 +700,9 @@
   flex-direction: column;
   justify-content: center;
   text-align: center;
-  gap: 5px;
+  gap: 3px;
   min-height: 0;
-  padding: 6px 3px;
+  padding: 5px 3px;
   border-radius: 18px;
   overflow: hidden;
   font: 600 clamp(10.2px, 3.1vw, 12.5px)/1.2 var(--f-ui);
@@ -694,15 +714,6 @@
 :root[lang='ar'] .desk-row .qa > :is(a, button) {
   font-size: 12.5px;
   letter-spacing: 0;
-}
-.desk-row .qa > :is(a, button)::before {
-  background: linear-gradient(
-    190deg,
-    color-mix(in srgb, var(--gold) 34%, transparent),
-    var(--line) 40%,
-    var(--line) 70%,
-    color-mix(in srgb, var(--gold) 26%, transparent)
-  );
 }
 .desk-row .qa > :is(a, button)::after {
   content: '';
@@ -719,22 +730,60 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+.desk-row .qa small {
+  max-width: 100%;
+  margin-top: -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 500 clamp(9.6px, 2.7vw, 11px)/1.25 var(--f-ui);
+  letter-spacing: 0;
+  color: var(--t2);
+}
 .desk-row .qa .ic {
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 22px;
   color: var(--gold2);
   stroke-width: 1.25;
 }
 /* the raised hands carry finer lines, so they are drawn a little larger and lighter */
 .desk-row .qa .ic.cup {
-  width: 29px;
-  height: 29px;
+  width: 26px;
+  height: 26px;
   margin: -2px 0;
   stroke-width: 1.05;
 }
 /* drawn in line alone: a tinted fill makes so small an icon look heavy */
 .desk-row .ic .f {
   display: none;
+}
+/* by day the same notebook lies in the light: pale oak, dark ink, and the accent at full strength */
+:root[data-theme='light'] .nk {
+  --nk-ink: color-mix(in srgb, var(--gold2) 78%, #2a1c08);
+  color: #2b2116;
+  background: #e9dcc6;
+  box-shadow: 0 14px 28px -22px rgba(80, 56, 24, 0.55);
+}
+:root[data-theme='light'] .nk::before {
+  box-shadow: inset 0 0 0 1px rgba(120, 88, 44, 0.16);
+}
+:root[data-theme='light'] .nk::after {
+  background: linear-gradient(190deg, transparent 44%, rgba(248, 239, 222, 0.8) 68%, rgba(250, 243, 230, 0.95));
+}
+:root[data-theme='light'][dir='rtl'] .nk::after {
+  background: linear-gradient(170deg, transparent 44%, rgba(248, 239, 222, 0.8) 68%, rgba(250, 243, 230, 0.95));
+}
+:root[data-theme='light'] .nk-t {
+  text-shadow: none;
+}
+:root[data-theme='light'] .nk-t b {
+  color: #241a0e;
+}
+:root[data-theme='light'] .nk-t small {
+  color: #5b4a34;
+}
+:root[data-theme='light'] .nk-go {
+  background: rgba(255, 250, 240, 0.82);
+  border-color: rgba(120, 88, 44, 0.22);
 }
 /* tablet, unfolded phone, desktop: the desk opens out and the notebook is seen whole */
 @container (min-width: 430px) {
@@ -755,8 +804,6 @@
     height: 100%;
     object-fit: cover;
     object-position: 50% 36%;
-    -webkit-mask: none;
-    mask: none;
   }
   .nk-t b {
     font-size: 22px;

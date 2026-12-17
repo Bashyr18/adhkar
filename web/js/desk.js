@@ -252,7 +252,7 @@
     if (!rail.parentNode) document.body.insertBefore(rail, document.body.firstChild);
     root.classList.toggle('has-rail', show);
     /* a tablet in portrait or a foldable opened out keeps the rail to its icons, leaving the page the room */
-    root.classList.toggle('rail-mini', show && (mini || (tab && innerWidth < 1000)));
+    root.classList.toggle('rail-mini', show && (mini || (tab && A.vw() < 1000)));
     if (show) drawRail();
   }
   rail.addEventListener('click', function (e) {
@@ -273,8 +273,7 @@
   function theme() {
     S.prefs.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     A.save(true);
-    A.applyTheme();
-    A.rerender();
+    A.dress();
   }
 
   /* ================= after every screen ================= */
@@ -289,7 +288,7 @@
   var lastDeskKey = '',
     laying = false;
   function after() {
-    if (laying) return;
+    if (laying || !window.document) return;
     laying = true;
     try {
       screens.disconnect();
@@ -2012,8 +2011,8 @@
       '</b><small>' +
       esc(
         L(
-          'The Android app, free from the same page. Open this on your phone, or download it here and send it across.',
-          'تطبيق أندرويد، مجانًا من الصفحة نفسها. افتح الرابط على هاتفك، أو نزّله هنا وأرسله إليه.'
+          'Open this on your phone, or download the app here and send it across.',
+          'افتح الرابط على هاتفك، أو نزّل التطبيق هنا وأرسله إليه.'
         )
       ) +
       '</small></div><a class="btn ghost sm" data-a="ext" href="https://github.com/Bashyr18/adhkar/releases/latest">' +
@@ -2593,7 +2592,7 @@
       win('m', ms, t.dhuhr, 'Morning adhkār', 'أذكار الصباح', '#/c/morning', done.morning) +
       win('d', t.duhaStart, t.duhaEnd, 'Ḍuḥā', 'الضحى', '#/duha', !!S.duha[k]) +
       win('e', es, t.isha + 90 * 60000, 'Evening adhkār', 'أذكار المساء', '#/c/evening', done.evening) +
-      win('n', t.lastThird, b, 'The last third', 'الثلث الأخير', '#/night', false) +
+      win('n', t.lastThird, b, 'Last third', 'الثلث الأخير', '#/night', false) +
       chips +
       '</div></section>'
     );
@@ -2740,6 +2739,9 @@
     /* the windows move on at midnight */
     setInterval(nudgeToHost, 30 * 60000);
   }
+  /* the watcher is at its post before the first page is drawn: a wide screen used to see Today in a single column
+     first, and its cards part into two a moment later */
+  if ($('#app')) screens.observe($('#app'), { childList: true });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else setTimeout(start, 0);
 })();

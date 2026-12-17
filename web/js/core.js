@@ -93,6 +93,8 @@
     star: 'M12 2.5l2.4 5.6 5.6-2.1-2.1 5.6 5.6 2.4-5.6 2.4 2.1 5.6-5.6-2.1L12 21.5l-2.4-5.6-5.6 2.1 2.1-5.6L.5 12l5.6-2.4L4 4l5.6 2.1z',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5v.5',
     mail: 'M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5zM3.5 6.5l8.5 6.5 8.5-6.5',
+    coffee:
+      'M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.4a2.6 2.6 0 0 1 0 5.2H16M8 3.5c-.7.8-.7 1.7 0 2.5M12 3.5c-.7.8-.7 1.7 0 2.5',
     link: 'M14 4h6v6M20 4l-9 9M18 14v5.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5H10',
     copy: 'M9 9h10.5v11.5H9zM5 15H4.5V3.5H16V4',
     text: 'M4 19 9 5l5 14M5.8 14.5h6.4M15 13.5h6M18 10.5v6',
@@ -336,8 +338,8 @@
       last: null,
       badges: {},
       goals: { tasbih: 100 },
-      /* updates for direct-download copies: checks after setup and weekly unless switched off in About */
-      upd: { auto: true, at: 0, attempt: 0, v: '', size: 0, notes: '' }
+      /* updates: asked for once a day; out is when the release came out, asked what was last offered, and when */
+      upd: { auto: true, at: 0, attempt: 0, v: '', size: 0, notes: '', out: 0, asked: '', askedAt: 0 }
     };
   }
   function cleanMap(v) {
@@ -532,7 +534,6 @@
   function storedDefaults() {
     var s = defaults();
     s.notif.enabled = false;
-    s.upd.auto = false;
     return s;
   }
   function load() {
@@ -2394,23 +2395,29 @@
       if (navigator.share) return navigator.share({ text: text }).catch(function () {});
       A.copy(text);
     },
-    shareImage: function (dataUrl, text) {
-      if (B) return call('shareImage', dataUrl.split(',')[1], text || '');
-      fetch(dataUrl)
-        .then(function (r) {
-          return r.blob();
-        })
-        .then(function (b) {
-          var f = new File([b], 'adhkar.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [f] }))
-            navigator.share({ files: [f], text: text }).catch(function () {});
-          else {
-            var a = document.createElement('a');
-            a.href = dataUrl;
-            a.download = 'adhkar.png';
-            a.click();
-          }
-        });
+    /* a drawn canvas, made into a PNG away from the main thread */
+    shareImage: function (cv, text) {
+      cv.toBlob(function (b) {
+        if (!b) return A.toast('Could not share the image');
+        if (B) {
+          var rd = new FileReader();
+          rd.onload = function () {
+            call('shareImage', rd.result.split(',')[1], text || '');
+          };
+          rd.readAsDataURL(b);
+          return;
+        }
+        var f = new File([b], 'adhkar.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [f] }))
+          return navigator.share({ files: [f], text: text }).catch(function () {});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'adhkar.png';
+        a.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(a.href);
+        }, 10000);
+      }, 'image/png');
     },
     open: function (url) {
       if (B) call('openUrl', url);

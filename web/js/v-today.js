@@ -327,7 +327,8 @@
     var track = S.loc && S.prefs.trackPrayers && !exc,
       np = activeP.filter(function (p) {
         return pr[p];
-      }).length;
+      }).length,
+      after = '';
     var h =
       '<section class="card pday' +
       (track && np === activeP.length ? ' full' : '') +
@@ -379,14 +380,11 @@
         return (pr[p] || 0) > (pr[latest] || 0) ? p : latest;
       }, '');
       if (recent && n.now >= pr[recent] && n.now - pr[recent] < 20 * MIN && !d.salah[recent])
-        h +=
-          '<a class="btn sec sm" style="margin-top:10px" href="#/r/salah/' +
-          A.firstOpen(k, 'salah', recent) +
-          '/' +
-          recent +
-          '">' +
-          esc(A.T('Start after-prayer adhkār')) +
-          '</a>';
+        after = stat(
+          '#/r/salah/' + A.firstOpen(k, 'salah', recent) + '/' + recent,
+          'beads',
+          esc(A.T('Start after-prayer adhkār'))
+        );
     } else {
       h +=
         '<div style="font-weight:700;font-size:16px">' +
@@ -409,7 +407,10 @@
     ]
       .filter(Boolean)
       .join('<i class="sep"></i>');
-    h += '</div>' + (stats ? '<div class="meta">' + stats + '</div>' : '') + '</div></section>';
+    h +=
+      '</div>' +
+      (after || stats ? '<div class="meta' + (after ? ' after' : '') + '">' + (after || stats) + '</div>' : '') +
+      '</div></section>';
     return h;
   }
   A.acts['dod-share'] = function () {
@@ -444,14 +445,105 @@
       el.setAttribute('aria-pressed', on);
     }
   };
-  /* the notebook on its desk, and beside it the four places Today opens that the tabs below do not */
+  /* The first of the four tiles follows the hour: what is open now and easily missed, and the lessons when nothing is.
+     Each is left once it has been done. */
+  function present(n) {
+    var L = function (en, ar) {
+        return A.ar() ? ar : en;
+      },
+      until = function (ms) {
+        return L('until ', 'حتى ') + A.fmtTxt(ms);
+      },
+      learn = ['#/learn', 'mosque', 'jade', L('Learn', 'تعلّم'), L('Lessons, quiz', 'دروس واختبار')];
+    if (!n.t) return learn;
+    var k = A.today(),
+      excused = A.isExcused(k),
+      night = n.now < n.t.fajr ? A.pday(A.shift(k, -1)) : n.t,
+      tomorrow = A.shift(k, 1),
+      j = A.jumuah ? A.jumuah() : { on: false };
+    if (!excused && n.now >= night.lastThird && n.now < night.nextFajr)
+      return ['#/night', 'moonstar', 'night', L('Night prayer', 'قيام الليل'), until(night.nextFajr)];
+    if (j.on && !(j.rec && j.rec.kahf)) return ['#/kahf', 'book', 'jade', L('Al-Kahf', 'الكهف'), L('Friday', 'الجمعة')];
+    if (!excused && !S.duha[k] && n.now >= n.t.duhaStart && n.now < n.t.duhaEnd)
+      return ['#/duha', 'sun', 'gold', 'Ḍuḥā', until(n.t.duhaEnd)];
+    if (!excused && n.now >= n.t.maghrib && sunnahFast(tomorrow))
+      return ['#/calendar', 'fast', 'sand', L('Fasting', 'الصيام'), L('tomorrow', 'غدًا')];
+    return learn;
+  }
+  /* a day whose fast is from the Sunnah, or one already planned */
+  function sunnahFast(k) {
+    if (A.hijri(k).m === 9) return false;
+    return (
+      !!(S.fastPlan || {})[k] ||
+      A.dayOcc(k).some(function (o) {
+        return !o.nofast && o.h !== 'jade';
+      })
+    );
+  }
+  function tiles(n) {
+    var ans = A.answered(n.now),
+      deeds = Object.keys((S.deeds || {})[A.today()] || {}).length,
+      ar = A.ar();
+    return [
+      present(n),
+      [
+        '#/answered',
+        'cupped',
+        'night',
+        'Duʿāʾ times',
+        ans.open.length
+          ? ar
+            ? 'الآن'
+            : 'open now'
+          : ans.next
+            ? (ar ? 'القادم ' : 'next ') + A.fmtTxt(ans.next.from)
+            : ''
+      ],
+      [
+        S.loc ? '' : '#/location',
+        'pin',
+        'sand',
+        ar ? 'السفر' : 'Travel',
+        A.travelToday() ? (ar ? 'حتى منتصف الليل' : 'until midnight') : ar ? 'القصر والجمع' : 'shorten, join'
+      ],
+      [
+        '#/deeds',
+        'heart',
+        'rose',
+        'Small deeds',
+        deeds ? A.fmtN(deeds) + (ar ? ' اليوم' : ' today') : ar ? 'ابدأ بواحد' : 'try one'
+      ]
+    ]
+      .map(function (x) {
+        return (
+          (x[0] ? '<a href="' + x[0] + '"' : '<button type="button" data-a="journey"') +
+          ' class="h-' +
+          x[2] +
+          '">' +
+          ic(x[1], x[1] === 'cupped' ? 'cup' : '') +
+          '<span>' +
+          x[3] +
+          '</span><small>' +
+          esc(x[4]) +
+          '</small>' +
+          (x[0] ? '</a>' : '</button>')
+        );
+      })
+      .join('');
+  }
+  /* looked at twice a minute, and drawn again only when one of them has changed */
+  var shown = '';
+  function tilesTick(el, n) {
+    var box = el.querySelector('.desk-row .qa'),
+      now = box && tiles(n);
+    if (!box || now === shown) return;
+    shown = now;
+    box.innerHTML = now;
+    if (A.localize) A.localize(box);
+  }
+  /* the notebook on its desk, and beside it four places that are not already on the page or in the bar below */
   function quick(n) {
-    var items = [
-      ['#/qibla', 'compass', 'jade', 'Qibla'],
-      ['#/answered', 'cupped', 'night', 'Duʿāʾ times'],
-      [S.loc ? '' : '#/location', 'pin', 'sand', A.ar() ? 'السفر' : 'Travel'],
-      ['#/deeds', 'heart', 'rose', 'Small deeds']
-    ];
+    shown = tiles(n);
     return (
       '<div class="desk-wrap"><div class="desk-row"><a class="nk press no-tr" href="#/notebook"><img src="' +
       A.notebookArt(n) +
@@ -466,21 +558,7 @@
       '</i></small></span><span class="nk-go" aria-hidden="true">' +
       ic('right', 's') +
       '</span></a><div class="qa">' +
-      items
-        .map(function (x) {
-          return (
-            (x[0] ? '<a href="' + x[0] + '"' : '<button type="button" data-a="journey"') +
-            ' class="h-' +
-            x[2] +
-            '">' +
-            ic(x[1], x[1] === 'cupped' ? 'cup' : '') +
-            '<span>' +
-            x[3] +
-            '</span>' +
-            (x[0] ? '</a>' : '</button>')
-          );
-        })
-        .join('') +
+      shown +
       '</div></div></div>'
     );
   }
@@ -495,9 +573,8 @@
       esc(x.c.id === 'morning' ? 'Morning & evening' : x.c.title) +
       '</span></div>' +
       (x.it.qs ? A.mushaf(x.it.qs, false) : '<div class="ar" lang="ar">' + esc(x.it.ar) + '</div>') +
-      '<div class="en tx-t">' +
-      A.txLines(x.it.en || '') +
-      '</div><div class="foot"><span class="faint small clamp1" style="flex:1">' +
+      (A.ar() && !S.prefs.en ? '' : '<div class="en tx-t">' + A.txLines(x.it.en || '') + '</div>') +
+      '<div class="foot"><span class="faint small clamp1" style="flex:1">' +
       esc(x.it.refs && x.it.refs[0] ? x.it.refs[0].l : '') +
       '</span><button type="button" class="ib ghost sm" data-a="dod-share" aria-label="Share">' +
       ic('share', 's') +
@@ -791,7 +868,8 @@
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
-    if (occ.length)
+    /* said already by the tile above */
+    if (occ.length && !(/^Tomorrow is/.test(occ[0].t) && present(n)[1] === 'fast'))
       h +=
         '<a class="occ slim press h-' +
         occ[0].h +
@@ -817,6 +895,7 @@
         A.skyTick(el, nn);
         if (A.ramadanTick) A.ramadanTick(el);
         if (A.fridayTick) A.fridayTick(el);
+        if (nn.now % 30000 < 1000) tilesTick(el, nn);
         if (n.t && nn.next.at !== n.next.at) A.rerender();
       }
     };

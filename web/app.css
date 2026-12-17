@@ -286,28 +286,15 @@ svg {
 .view > * {
   min-width: 0;
 }
-.view.in > * {
-  animation: rise 0.55s var(--out) both;
-}
-.view.in > *:nth-child(2) {
-  animation-delay: 0.04s;
-}
-.view.in > *:nth-child(3) {
-  animation-delay: 0.08s;
-}
-.view.in > *:nth-child(4) {
-  animation-delay: 0.12s;
-}
-.view.in > *:nth-child(5) {
-  animation-delay: 0.16s;
-}
-.view.in > *:nth-child(n + 6) {
-  animation-delay: 0.2s;
+/* the page arrives as one: every card starts from the same place at the same moment, so the gaps between them never
+   close up and open again on the way */
+.view.in > *:nth-child(-n + 9) {
+  animation: rise 0.28s var(--out) both;
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.985);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -316,7 +303,7 @@ svg {
 }
 /* a page's title rises from behind its own line, its eyebrow a moment before */
 .view.in .top h1 {
-  animation: titlein 0.7s var(--out) 0.06s both;
+  animation: titlein 0.45s var(--out) both;
 }
 .view.in .top .eyebrow {
   animation: fade 0.5s var(--out) both;
@@ -475,6 +462,10 @@ svg {
   margin: 10px 2px -2px;
   min-width: 0;
 }
+/* the secondary button shares the name, not the spacing */
+:where(.btn).sec {
+  margin: 0;
+}
 .sec h2 {
   font: 400 var(--fs-title)/1.2 var(--f-serif);
   min-width: 0;
@@ -512,7 +503,7 @@ svg {
 :where(a.card, button.card) {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 a.card,
 button.card {
@@ -887,11 +878,16 @@ button.card:active,
 }
 .sky .stars i {
   position: absolute;
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: #fff;
+  inset: 0;
   animation: twinkle 4s ease-in-out infinite;
+}
+.sky .stars i:nth-child(2) {
+  animation-duration: 5.3s;
+  animation-delay: -1.7s;
+}
+.sky .stars i:nth-child(3) {
+  animation-duration: 6.7s;
+  animation-delay: -4s;
 }
 @keyframes twinkle {
   0%,
@@ -907,11 +903,21 @@ button.card:active,
   z-index: -1;
   width: 260px;
   height: 260px;
-  border-radius: 50%;
-  filter: blur(30px);
-  opacity: 0.55;
-  background: radial-gradient(circle, var(--k4, rgba(255, 190, 120, 0.9)), transparent 65%);
-  transition: all 1.2s;
+  margin: -130px;
+  opacity: 0.6;
+  background: radial-gradient(
+    circle,
+    var(--k4, rgba(255, 190, 120, 0.9)),
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 46%, transparent) 30%,
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 12%, transparent) 54%,
+    transparent 70%
+  );
+  animation: sunbreath 4.6s ease-in-out infinite;
+}
+@keyframes sunbreath {
+  50% {
+    opacity: 0.46;
+  }
 }
 .sky .meta {
   display: flex;
@@ -928,13 +934,11 @@ button.card:active,
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 99px;
   height: 28px;
   padding: 0 11px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   max-width: 48%;
   flex: none;
 }
@@ -1332,7 +1336,7 @@ button.card:active,
   padding: 13px 16px;
   min-height: 64px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   transition: background 0.15s;
 }
 .li:active {
@@ -2702,7 +2706,7 @@ button.card:active,
 }
 .tview th:first-child,
 .tview td:first-child {
-  text-align: left;
+  text-align: start;
 }
 .tview th {
   font: 800 10px/1 var(--f-ui);
@@ -2833,7 +2837,7 @@ button.card:active,
   padding: 12px 16px;
   min-height: 60px;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 .set > .grow {
   flex: 1 1 150px;
@@ -3043,7 +3047,7 @@ button.card:active,
   background: var(--s2);
   border: 1px solid var(--line);
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 .opt[aria-pressed='true'] {
   border-color: var(--gold-line);
@@ -3201,17 +3205,6 @@ button.card:active,
   }
 }
 
-.shareprev {
-  border-radius: 20px;
-  overflow: hidden;
-  border: 1px solid var(--line2);
-}
-.shareprev canvas {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -3292,10 +3285,6 @@ button.card:active,
   font-weight: 700;
   color: var(--t2);
 }
-.up-safe {
-  margin: 0;
-  line-height: 1.5;
-}
 .up-notes li {
   overflow-wrap: anywhere;
 }
@@ -3304,14 +3293,17 @@ button.card:active,
    stars, the scene cards' clouds, birds and rays, lanterns, glows), so an app left open costs the device nothing; any
    input sets them going again. The counting cues, the pace and spinners are never held. (ui.js sets .rest) */
 html.rest .sky .stars i,
-html.rest .sky .arc .halo,
+html.rest .sky .glow,
+html.rest .sky .sk-air i,
+html.rest .sky .sn-birds,
+html.rest .sky .sn-birds svg,
+html.rest .sky .sk-lamps::before,
 html.rest .glowcard::after,
 html.rest .lanterns svg,
 html.rest .fanous *,
 html.rest .feature .scene *,
 html.rest .feature .fnow i,
-html.rest .ans-now .badge,
-html.rest .fr-flame,
+html.rest .fr-art i,
 html.rest .pattern::before,
 html.rest .pattern::after,
 html.rest .rmd.today::after,

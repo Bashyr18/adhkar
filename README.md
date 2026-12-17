@@ -74,7 +74,7 @@ Adhkār comes from this page, not an app store, so Android and Windows ask you t
 
 ### Updates
 
-Open **You › About** and tap **Check now**. New direct-download installs check after setup and weekly on subsequent launches unless you switch automatic checks off. When a new version is out, a small gold **Update** key appears on Today (and in the rail on a computer). The file comes from the release page and is checked against its SHA-256 before anything changes; on Android, Android itself refuses an update not signed with the same key. A copy from Google Play is updated by Play.
+You do not need to look for updates. Once a day the app asks GitHub for the number of the latest release, and when there is a newer one it offers it to you; a small gold **Update** key also stays on Today (and in the rail on a computer) until you take it. The file comes from the release page and is checked against its SHA-256 before anything changes; on Android, Android itself refuses an update not signed with the same key. A copy from Google Play is sent to its page there, and Play updates it.
 
 ## The illustrated guide
 

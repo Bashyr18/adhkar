@@ -3,13 +3,14 @@
   <canvas id="c"></canvas>
   <script>
     /* The journal on its desk, path traced: everything here is modelled in this file, no picture is used.
-   render(light, leather, width, height, samples) draws one; tools/art/notebook.js saves the set. */
+   render(light, leather, width, height, samples, camera, scene) draws one; tools/art/render.js saves the set.
+   Scenes: 0 the closed journal, 1 the sealed waṣiyyah, 2 a sprig with a leaf for each day of the week, 3 the open journal. */
     const VS = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
     const FS = `#version 300 es
 precision highp float;precision highp int;
 uniform vec2 R;uniform int frame;uniform sampler2D prev;
-uniform vec3 sunC,skyC,ambC,lampC,leaA,leaB;uniform vec3 sunD;uniform float desk;
+uniform vec3 sunC,skyC,ambC,lampC,leaA,leaB;uniform vec3 sunD;uniform float desk;uniform vec3 woodA,woodB,wallC;
 out vec4 o;uvec4 sd;
 uvec4 pcg(uvec4 v){v=v*1664525u+1013904223u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;v^=v>>16u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;return v;}
 float rnd(){sd=pcg(sd);return float(sd.x>>8u)/16777216.;}
@@ -30,6 +31,33 @@ float star8(vec2 p){
     d=min(d,seg(m,.212*vec2(cos(PI/8.),sin(PI/8.)),.40*vec2(cos(PI/8.),sin(PI/8.))));
     if(k==0&&r<.40)break;}
   return d;}
+#if SCENE==1
+vec3 toF(vec3 p){p-=vec3(.42,0.,.06);p.xz=rot(-.16)*p.xz;return p;}   /* the leather folder */
+vec3 toL(vec3 p){p-=vec3(.36,.135,.10);p.xz=rot(.20)*p.xz;return p;}  /* the letter on it */
+const vec2 LS=vec2(1.06,.68);
+float rim(vec2 q){float a=atan(q.y,q.x);return .205+.014*sin(a*3.+1.)+.010*sin(a*7.+2.)+.006*sin(a*13.);}
+#elif SCENE==2
+const vec3 PC=vec3(.40,0.,.10);
+/* the sprig: a gentle curve, and the seven leaves along it */
+vec3 stem(float t){return PC+vec3(.14*sin(t*2.1)-.05*t,.60+1.02*t,.10*sin(t*2.7));}
+vec4 leafAt(int i){ /* where on the stem, which way it turns, how long */
+  if(i==0)return vec4(.18,2.85,.70,.48);if(i==1)return vec4(.30,.10,.74,.40);if(i==2)return vec4(.46,3.75,.68,.55);
+  if(i==3)return vec4(.58,-.75,.66,.58);if(i==4)return vec4(.74,2.35,.58,.74);if(i==5)return vec4(.85,.30,.52,.86);
+  return vec4(1.,1.9,.48,1.25);}
+vec3 g_leaf;
+float leaf(vec3 w,int i){
+  vec4 a=leafAt(i);vec3 q=w-stem(a.x);q.xz=rot(a.y)*q.xz;q.xy=rot(a.w)*q.xy;float L=a.z;
+  q.y+=.30*q.x*q.x/L;                                   /* it bends over */
+  float u=clamp(q.x/L,0.,1.),wd=.185*pow(sin(PI*pow(u,.80)),.80)*(L/.6);
+  q.y-=abs(q.z)*.30;                                    /* folded on the midrib */
+  float d=length(vec2(max(abs(q.z)-wd,0.),max(max(-q.x,q.x-L),0.)));
+  g_leaf=vec3(u,q.z/max(wd,.01),float(i));
+  return (length(vec2(d,q.y))-.007)*.55;}
+#elif SCENE==3
+vec3 toJ(vec3 p){p-=vec3(.46,0.,.02);p.xz=rot(-.22)*p.xz;return p;}
+const vec2 JS=vec2(1.28,.98);
+float page(float a){return .050+.215*(1.-exp(-a*11.))*(1.-.42*pow(a/JS.x,1.6));}
+#endif
 /* the book lies in its own frame: x across, z along, y up */
 const float BA=-.34;const vec3 BC=vec3(.42,0.,.10);
 vec3 toB(vec3 p){p-=BC;p.xz=rot(BA)*p.xz;return p;}
@@ -41,6 +69,65 @@ float cover(vec3 p){ /* top board with its tooling */
 vec2 U(vec2 a,float d,float m){return d<a.x?vec2(d,m):a;}
 vec2 map(vec3 w){
   vec2 r=vec2(w.y,1.);
+#if SCENE==1
+  vec3 p=toF(w);
+  float bb=box(p-vec3(0,.1,0),vec3(1.7,.35,1.4),0.);
+  if(bb>.4)r=U(r,bb-.1,0.);
+  else{
+    r=U(r,box(p-vec3(0,.045,0),vec3(1.42,.045,1.06),.035),2.);
+    vec3 s=p-vec3(.10,.104,-.10);s.xz=rot(-.03)*s.xz;r=U(r,box(s,vec3(1.16,.005,.82),.003),7.);
+    s=p-vec3(-.06,.118,.03);s.xz=rot(.10)*s.xz;r=U(r,box(s,vec3(1.10,.005,.78),.003),7.);
+    vec3 q=toL(w);
+    r=U(r,box(q,vec3(LS.x,.016,LS.y),.012),8.);
+    /* the side folds, and the flap over them */
+    float lift=.018*smoothstep(-LS.y,.1,q.z);
+    float tri=dot(vec2(abs(q.x),q.z+LS.y),normalize(vec2(LS.y+.10,LS.x)))-LS.x*(LS.y+.10)/length(vec2(LS.y+.10,LS.x));
+    r=U(r,max(max(tri,-(q.z+LS.y-.008)),abs(q.y-.022-lift)-.005)*.7,8.1);
+    /* wax, pressed with the star */
+    vec3 k=q-vec3(0.,.052,.10);float rr=length(k.xz);
+    if(rr<.4){float e=rim(k.xz),st=rr<.15?smoothstep(.034,.012,star8(k.xz*3.1+.5)):0.;
+      float top=.030+.022*smoothstep(.150,.172,rr)*smoothstep(e,e-.05,rr)+.014*st;
+      vec2 c=vec2(rr-e+.020,abs(k.y)-top+.020);
+      r=U(r,(length(max(c,0.))+min(max(c.x,c.y),0.)-.020)*.55,9.);}
+  }
+#elif SCENE==2
+  vec3 p=w-PC;
+  float bb=box(p-vec3(0,1.1,0),vec3(1.0,1.2,1.0),0.);
+  if(bb>.4)r=U(r,bb-.1,0.);
+  else{
+    float rr=length(p.xz);
+    /* saucer, pot and soil */
+    vec2 c=vec2(rr-.50,abs(p.y-.035)-.030);r=U(r,length(max(c,0.))+min(max(c.x,c.y),0.)-.012,5.5);
+    float y=clamp(p.y,.06,.64),R0=mix(.30,.445,smoothstep(.0,.62,y))+.02*sin(y*5.);
+    float body=max((rr-R0)*.93,max(.06-p.y,p.y-.64));
+    body=max(body,-max((rr-R0+.045)*.93,.52-p.y));
+    float lip=length(vec2(rr-R0+.020,p.y-.64))-.034;
+    r=U(r,min(body,lip)*.9,10.);
+    r=U(r,max(rr-.40,abs(p.y-.555-.02*noise(p.xz*14.)-.012*noise(p.xz*45.))-.03)*.7,11.);
+    /* the stem */
+    float t=clamp((p.y-.60)/1.02,0.,1.);vec3 q=w-stem(t);
+    float sd2=length(vec3(q.xz,max(abs(p.y-1.09)-.53,0.)))-mix(.024,.009,t);r=U(r,sd2*.8,12.);
+    for(int i=0;i<7;i++){vec4 a=leafAt(i);if(length(w-stem(a.x))<a.z+.25)r=U(r,leaf(w,i),13.);}
+  }
+#elif SCENE==3
+  vec3 p=toJ(w);
+  float bb=box(p-vec3(0,.2,0),vec3(1.6,.4,1.5),0.);
+  if(bb>.4)r=U(r,bb-.1,0.);
+  else{
+    float a=abs(p.x);
+    r=U(r,box(p-vec3(0,.022,0),vec3(JS.x+.06,.022,JS.y+.06),.02),2.);
+    float h=page(a);
+    float pg=max((p.y-h)*.62,max(a-JS.x+.05*(h-p.y),abs(p.z)-JS.y));
+    r=U(r,max(pg,.03-p.y),14.);
+    /* one leaf not yet settled */
+    float hl=h+.16*pow(clamp(a/JS.x,0.,1.),1.4)*step(0.,p.x)*(1.-.35*p.z);
+    float sh=max(abs(p.y-hl)-.0035,max(a-JS.x+.07,abs(p.z)-JS.y+.004));if(p.x>.02)r=U(r,sh*.55,14.1);
+    /* the ribbon down the fold */
+    float hz=p.z<JS.y?page(.05)+.012:mix(page(.05),.012,smoothstep(JS.y,JS.y+.16,p.z));
+    float rb=max(abs(p.y-hz)-.005,max(abs(p.x-.05-.05*sin(p.z*2.6))-.040,max(p.z-JS.y-.36+abs(p.x-.05)*1.2,-p.z-JS.y)));
+    r=U(r,rb*.55,4.);
+  }
+#else
   vec3 p=toB(w);
   float bb=box(p-vec3(0,.2,0),vec3(1.5,.5,1.8),.0);
   if(bb>.4)r=U(r,bb-.1,0.);
@@ -57,8 +144,16 @@ vec2 map(vec3 w){
     float tail=max(rb,-(z-.54+abs(q.x-.05*z)*1.1));tail=max(rb,(z-.47-abs(q.x-.05*z)*1.1));
     r=U(r,tail*.6,4.);
   }
-  /* pen across the cover */
+#endif
+  /* the pen */
+#if SCENE==1
+  vec3 k=w-vec3(.62,.145,1.02);k.xz=rot(-.10)*k.xz;
+#elif SCENE==3
+  vec3 k=toJ(w)-vec3(-.60,.290,.20);k.xz=rot(.62)*k.xz;k.xy=rot(.045)*k.xy;
+#else
   vec3 k=w-vec3(.60,.435,.30);k.xz=rot(.66)*k.xz;
+#endif
+#if SCENE!=2
   if(length(k)<1.4){
     float x=k.x,rr=length(k.yz);
     float body=max(rr-(.060-.010*smoothstep(.1,.75,abs(x-.05))),abs(x)-.66);
@@ -67,9 +162,15 @@ vec2 map(vec3 w){
     float rings=min(abs(x+.60)-.018,min(abs(x-.10)-.016,abs(x-.645)-.02));r=U(r,max(rr-.064,rings),6.);
     r=U(r,box(k-vec3(.36,.068,0),vec3(.25,.007,.016),.006),6.);
   }
+#endif
   return r;}
 vec3 nrm(vec3 p){vec2 e=vec2(.0006,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
 /* the window: a tall opening in the wall to the right, filled with lattice */
+#if SCENE==2
+const float pane=.34;
+#else
+const float pane=1.;
+#endif
 const vec3 WN=vec3(-.80,0.,.60);const vec3 WO=vec3(2.55,0.,-2.35);
 float winHole(vec2 u){ /* u: along wall, height */
   if(abs(u.x)>1.35||u.y<.28||u.y>4.2)return 0.;
@@ -80,7 +181,19 @@ void mat(vec3 w,float m,inout vec3 n,out vec3 alb,out float rough,out vec3 f0){
   rough=.6;f0=vec3(.04);alb=vec3(.5);
   if(m<1.5){ /* dark walnut */
     vec2 q=rot(.35)*w.xz;float g=fbm(vec2(q.x*1.2,q.y*13.))*.6+fbm(q*vec2(3.,40.))*.4;
-    alb=mix(vec3(.030,.017,.012),vec3(.115,.060,.036),g)*desk;rough=.33+.25*g;
+    alb=mix(woodA,woodB,g)*desk;rough=.33+.25*g;
+#if SCENE==1||SCENE==3
+  }else if(m<2.5){
+#if SCENE==1
+    vec3 p=toF(w);vec2 ed=vec2(1.42,1.06)-.07-abs(p.xz);
+#else
+    vec3 p=toJ(w);vec2 ed=vec2(9.);
+#endif
+    float gr=fbm(p.xz*26.+p.y*30.);alb=mix(leaB,leaA,.35+.5*fbm(p.xz*2.3+3.)+.25*gr);rough=.44;
+    float e=min(ed.x,ed.y),g=smoothstep(.004,-.001,min(abs(e)-.005,abs(e-.030)-.0025))*step(.6,n.y);
+    alb=mix(alb,vec3(.80,.55,.24),g);f0=mix(f0,vec3(.80,.56,.26),g);rough=mix(rough,.28,g);
+    n=normalize(n+vec3(noise(p.xz*95.)-.5,0.,noise(p.zx*95.+9.)-.5)*.20);
+#endif
   }else if(m<2.5){
     vec3 p=toB(w);float gr=fbm(p.xz*26.+p.y*30.);
     alb=mix(leaB,leaA,.35+.5*fbm(p.xz*2.3+3.)+.25*gr);
@@ -103,7 +216,45 @@ void mat(vec3 w,float m,inout vec3 n,out vec3 alb,out float rough,out vec3 f0){
   }else if(m<3.5){vec3 p=toB(w);float l=noise(vec2(p.y*210.,(p.x+p.z)*2.));alb=mix(vec3(.46,.34,.20),vec3(.82,.68,.46),l);
     /* gilt page edges */f0=vec3(.36,.25,.11);rough=.38;n=normalize(n+vec3(0,(l-.5)*.5,0));
   }else if(m<4.5){alb=vec3(.70,.42,.15);f0=vec3(.2,.13,.05);rough=.45;
-  }else if(m<5.5){alb=vec3(.010,.008,.010);rough=.09;f0=vec3(.055);
+  }else if(m<5.3){alb=vec3(.010,.008,.010);rough=.09;f0=vec3(.055);
+  }else if(m<5.7){alb=vec3(.06,.04,.02);f0=vec3(.80,.56,.27);rough=.30;n=normalize(n+vec3(0.,0.,(noise(vec2(length(w.xz-.2)*160.,1.))-.5)*.1));
+#if SCENE==1
+  }else if(m>6.5&&m<9.5){
+    vec3 q=toL(w);float fb=fbm(q.xz*38.),cl=fbm(q.xz*2.1+4.);
+    if(m<8.9){ /* laid paper, a little aged towards its edges */
+      alb=m<7.5?vec3(.74,.61,.42):vec3(.80,.69,.51);alb*=.80+.22*cl+.10*fb;
+      vec2 ed=LS-abs(q.xz);if(m>7.5)alb*=mix(.80,1.,smoothstep(0.,.14,min(ed.x,ed.y)));
+      rough=.72;n=normalize(n+vec3(fb-.5,0.,fbm(q.zx*41.)-.5)*.10);
+    }else{alb=mix(vec3(.30,.020,.018),vec3(.42,.045,.030),fb);f0=vec3(.05);rough=.26;n=normalize(n+vec3(fbm(q.xz*14.)-.5,0.,fbm(q.zx*15.)-.5)*.16);}
+#elif SCENE==2
+  }else if(m<10.5&&m>9.5){ /* glazed clay: the star band in white on the glaze */
+    vec3 p=w-PC;float a=atan(p.z,p.x)/PI*5.;vec2 q=vec2(a,(p.y-.36)*3.6+.5);
+    float d=star8(q),in_=smoothstep(.16,.15,abs(p.y-.36)),h=smoothstep(.055,.035,d)*in_;
+    float li=smoothstep(.006,.003,min(abs(abs(p.y-.36)-.168),abs(abs(p.y-.36)-.188)));
+    vec3 gl=mix(leaB,leaA,.6+.5*fbm(vec2(a*1.5,p.y*9.)));
+    alb=mix(gl,vec3(.78,.70,.54),max(h,li));f0=vec3(.05);rough=.14;n=normalize(n+(vec3(noise(p.xy*9.),noise(p.yz*9.),noise(p.zx*9.))-.5)*.05);
+  }else if(m<11.5&&m>10.5){alb=vec3(.045,.028,.018)*(.5+noise(w.xz*60.));rough=.9;n=normalize(n+(vec3(noise(w.xz*50.),0.,noise(w.zx*47.))-.5)*1.1);
+  }else if(m<12.5&&m>11.5){alb=mix(vec3(.16,.13,.05),vec3(.16,.25,.07),clamp(w.y*.6-.3,0.,1.));rough=.6;
+  }else if(m<13.5&&m>12.5){
+    float bd=9.;vec3 lf=vec3(0);for(int i=0;i<7;i++){float d=leaf(w,i);if(d<bd){bd=d;lf=g_leaf;}}
+    float v=abs(lf.y),rib=smoothstep(.10,.02,v),vein=smoothstep(.09,.0,abs(fract(lf.x*7.-v*.9)-.5)*2.-.0)*(1.-v);
+    vec3 young=vec3(.34,.50,.12),old=vec3(.085,.235,.075);
+    alb=mix(old,young,clamp(lf.z/6.*.75+.25*lf.x,0.,1.))*(.85+.3*fbm(lf.xy*5.+lf.z));
+    alb=mix(alb,alb*1.5+.03,max(rib*.8,vein*.35));f0=vec3(.045);rough=.36;
+#elif SCENE==3
+  }else if(m>13.5&&m<14.5){
+    vec3 p=toJ(w);float a=abs(p.x),sd=sign(p.x);alb=vec3(.83,.75,.60)*(.93+.10*fbm(p.xz*4.));rough=.7;
+    if(n.y<.35){float l=noise(vec2((p.y+.2*a)*230.,(p.x+p.z)*2.));alb=mix(vec3(.46,.35,.22),vec3(.85,.74,.54),l);}
+    else{
+      vec2 q=vec2(a-.67,p.z);
+      /* ruled lines; on the first page, a headpiece in gold and the leather's colour */
+      float rl=smoothstep(.0060,.0025,abs(fract((q.y+.02)/.105+.5)-.5)*.105)*step(abs(q.x),.47)*step(abs(q.y),.76);
+      if(sd<0.)rl*=step(-.40,q.y);
+      alb=mix(alb,vec3(.42,.32,.22),rl*.75);
+      if(sd<0.){vec2 b=vec2(q.x,q.y+.62);vec2 e=vec2(.47,.135)-abs(b);float i=min(e.x,e.y);
+        if(i>0.){float h=smoothstep(.055,.030,star8(b*3.7+.5));vec3 ins=mix(leaA*.9,vec3(.74,.50,.20),h);ins=i<.016?vec3(.74,.50,.20):i<.026?leaB:ins;alb=ins;f0=mix(f0,vec3(.70,.48,.21),i<.016?1.:h);rough=.34;}}
+    }
+#endif
   }else{alb=vec3(.02);f0=vec3(1.,.72,.34);rough=.2;}
 }
 vec3 env(vec3 rd){ /* the room: a warm wall on the window side, dark elsewhere */
@@ -111,14 +262,17 @@ vec3 env(vec3 rd){ /* the room: a warm wall on the window side, dark elsewhere *
 vec3 ggx(vec3 n,float r){float a=r*r,u=rnd(),v=rnd();float c=sqrt((1.-u)/(1.+(a*a-1.)*u)),s=sqrt(max(0.,1.-c*c)),f=2.*PI*v;vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));return normalize(t*s*cos(f)+cross(n,t)*s*sin(f)+n*c);}
 vec3 cosd(vec3 n){float u=rnd(),f=2.*PI*rnd();vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));return normalize(t*sqrt(u)*cos(f)+cross(n,t)*sqrt(u)*sin(f)+n*sqrt(1.-u));}
 vec3 brdf(vec3 n,vec3 v,vec3 l,vec3 alb,float r,vec3 f0){vec3 h=normalize(v+l);float nl=max(dot(n,l),0.),nv=max(dot(n,v),.02),nh=max(dot(n,h),0.),a=r*r,a2=a*a,d=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)),k=a/2.,g=1./((nl*(1.-k)+k)*(nv*(1.-k)+k));vec3 f=f0+(1.-f0)*pow(1.-max(dot(h,v),0.),5.);return (alb/PI*(1.-f)+f*min(d*g*.25,60.))*nl;}
+float g_thin; /* a leaf lets some light through */
 vec3 direct(vec3 p,vec3 n,vec3 v,vec3 alb,float r,vec3 f0){
   vec3 L=vec3(0);vec2 u;float m;
   /* the sun (or moon) through the lattice, its edge softened by its own width */
   vec3 l=normalize(sunD+(vec3(rnd(),rnd(),rnd())-.5)*.045);
   if(dot(n,l)>0.){float t=winHit(p,l,u);if(t>0.){float h=winHole(u);if(h>0.&&march(p+n*.004,l,min(t,6.),m)<0.)L+=sunC*h*brdf(n,v,l,alb,r,f0);}}
+  else if(g_thin>0.){float t=winHit(p,l,u);if(t>0.){float h=winHole(u);if(h>0.&&march(p-n*.03,l,min(t,6.),m)<0.)L+=sunC*h*alb*vec3(1.15,1.25,.5)*g_thin/PI*-dot(n,l);}}
   /* the sky in the window */
   {vec2 s=vec2((rnd()-.5)*2.7,.28+rnd()*3.6);vec3 q=WO+vec3(.6,0.,.8)*s.x+vec3(0,s.y,0),d=q-p;float t=length(d);l=d/t;float c=-dot(l,-WN)*-1.;c=abs(dot(l,WN));
-   if(dot(n,l)>0.&&winHole(s)>0.&&march(p+n*.004,l,t-.01,m)<0.)L+=skyC*9.7*c/(t*t)*brdf(n,v,l,alb,r,f0);}
+   if(dot(n,l)>0.&&winHole(s)>0.&&march(p+n*.004,l,t-.01,m)<0.)L+=skyC*9.7*c/(t*t)*brdf(n,v,l,alb,r,f0);
+   else if(g_thin>0.&&dot(n,l)<0.&&winHole(s)>0.&&march(p-n*.03,l,t-.01,m)<0.)L+=skyC*9.7*c/(t*t)*alb*vec3(1.15,1.25,.5)*g_thin/PI*-dot(n,l);}
   /* the reading lamp, front left, above */
   {vec3 q=vec3(-2.2,3.1,1.3)+(vec3(rnd(),rnd(),rnd())-.5)*.7,d=q-p;float t=length(d);l=d/t;
    if(dot(n,l)>0.&&march(p+n*.004,l,t,m)<0.)L+=lampC/(t*t)*brdf(n,v,l,alb,r,f0);}
@@ -128,14 +282,14 @@ vec3 trace(vec3 ro,vec3 rd){
   for(int b=0;b<4;b++){
     float m;float t=march(ro,rd,12.,m);vec2 u;float tw=winHit(ro,rd,u);
     if(t<0.||(tw>0.&&tw<t)){
-      if(tw>0.&&u.y>0.){float h=winHole(u);vec3 wall=ambC*(.30+.25*fbm(u*3.))*smoothstep(4.,.6,abs(u.x))+sunC*.004;
+      if(tw>0.&&u.y>0.){float h=winHole(u);vec3 wall=ambC*wallC*(.30+.25*fbm(u*3.))*smoothstep(4.,.6,abs(u.x))+sunC*.004;
         float fr=max(abs(u.x)-1.35,max(.28-u.y,u.y-4.2));
         if(b==0||b>0){vec3 wood=vec3(.22,.12,.05)*(skyC*.5+sunC*.06+ambC);
-          L+=T*(fr>0.&&fr<.12?wood*1.3:fr>0.?wall:mix(wood,skyC*2.0+sunC*.10,h));}
+          L+=T*(fr>0.&&fr<.12?wood*1.3:fr>0.?wall:mix(wood,(skyC*2.0+sunC*.10)*pane,h));}
       }else L+=T*env(rd);
       break;}
     vec3 p=ro+rd*t,n=nrm(p),alb,f0;float r;mat(p,m,n,alb,r,f0);if(dot(n,rd)>0.)n=normalize(n-1.02*dot(n,rd)*rd);
-    L+=T*direct(p,n,-rd,alb,r,f0);
+    g_thin=m>12.5&&m<13.5?1.5:0.;L+=T*direct(p,n,-rd,alb,r,f0);
     float sp=max(f0.x,f0.y);sp=clamp(sp+.04,.08,.92);
     if(rnd()<sp){vec3 h=ggx(n,r);vec3 d=reflect(rd,h);if(dot(d,n)<=0.)break;vec3 f=f0+(1.-f0)*pow(1.-max(dot(h,-rd),0.),5.);T*=f/sp;rd=d;}
     else{T*=alb/(1.-sp);rd=cosd(n);}
@@ -143,13 +297,13 @@ vec3 trace(vec3 ro,vec3 rd){
     ro=p+n*.004;
   }
   return min(L,vec3(14.));}
-uniform vec3 camP,camT;uniform float fov,shiftX,shiftY;
+uniform vec3 camP,camT,focus;uniform float fov,shiftX,shiftY;
 void main(){
   sd=uvec4(uvec2(gl_FragCoord.xy),uint(frame),77u);
   vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5*R)/R.y*2.;uv+=vec2(shiftX,shiftY);
   vec3 f=normalize(camT-camP),s=normalize(cross(f,vec3(0,1,0))),u=cross(s,f);
   vec3 rd=normalize(f+fov*(uv.x*s+uv.y*u));
-  float fd=length(vec3(.35,.35,.35)-camP);vec3 fp=camP+rd*fd/dot(rd,f);
+  float fd=length(focus-camP);vec3 fp=camP+rd*fd/dot(rd,f);
   float a=2.*PI*rnd(),q=sqrt(rnd())*.045;vec3 ro=camP+(s*cos(a)+u*sin(a))*q;rd=normalize(fp-ro);
   vec3 c=trace(ro,rd);if(any(isnan(c)))c=vec3(0);
   o=vec4(texelFetch(prev,ivec2(gl_FragCoord.xy),0).rgb+c,1.);}`;
@@ -180,7 +334,8 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
       if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
       return p;
     }
-    let P, Q;
+    let Q;
+    const P = {};
     const LIGHT = {
       sunset: {
         sun: [14, 6.6, 2.7],
@@ -221,6 +376,33 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
         ex: 1.05
       }
     };
+    /* the light theme: the same journal on a pale oak desk, the room full of day; and late, the same desk in gold */
+    LIGHT.bright = {
+      sun: [13, 11.2, 8.8],
+      sky: [3.1, 3.2, 3.2],
+      amb: [0.78, 0.74, 0.68],
+      lamp: [9, 8.4, 7.4],
+      d: [0.74, 0.72, -0.6],
+      haze: [0.1, 0.095, 0.08],
+      ex: 0.98,
+      wood: [
+        [0.36, 0.265, 0.18],
+        [0.62, 0.5, 0.365]
+      ]
+    };
+    LIGHT.glow = {
+      sun: [15, 9.2, 4.6],
+      sky: [2.9, 2.0, 1.25],
+      amb: [0.66, 0.54, 0.43],
+      lamp: [9, 7.2, 5.2],
+      d: [0.8, 0.52, -0.62],
+      haze: [0.12, 0.07, 0.035],
+      ex: 0.96,
+      wood: [
+        [0.36, 0.255, 0.165],
+        [0.62, 0.475, 0.33]
+      ]
+    };
     const LEATHER = {
       brown: [
         [0.3, 0.135, 0.07],
@@ -233,10 +415,19 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
       indigo: [
         [0.105, 0.11, 0.3],
         [0.032, 0.034, 0.11]
+      ],
+      rose: [
+        [0.33, 0.075, 0.115],
+        [0.12, 0.022, 0.04]
+      ],
+      pearl: [
+        [0.5, 0.46, 0.4],
+        [0.24, 0.215, 0.185]
       ]
     };
-    async function render(light, leather, w, h, n, cam) {
-      P = P || prog(FS);
+    async function render(light, leather, w, h, n, cam, scene) {
+      scene = scene || 0;
+      P[scene] = P[scene] || prog(FS.replace('\n', '\n#define SCENE ' + scene + '\n'));
       Q = Q || prog(FSO);
       cv.width = w;
       cv.height = h;
@@ -262,11 +453,18 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.viewport(0, 0, w, h);
-      gl.useProgram(P);
-      const u = (k) => gl.getUniformLocation(P, k);
+      gl.useProgram(P[scene]);
+      const u = (k) => gl.getUniformLocation(P[scene], k);
       const nd = Math.hypot(...L.d);
       gl.uniform2f(u('R'), w, h);
       gl.uniform1f(u('desk'), L.desk || 1);
+      const wood = L.wood || [
+        [0.03, 0.017, 0.012],
+        [0.115, 0.06, 0.036]
+      ];
+      gl.uniform3fv(u('woodA'), wood[0]);
+      gl.uniform3fv(u('woodB'), wood[1]);
+      gl.uniform3fv(u('wallC'), L.wood ? [1.5, 1.45, 1.38] : [1, 1, 1]);
       gl.uniform3fv(u('sunC'), L.sun);
       gl.uniform3fv(u('skyC'), L.sky);
       gl.uniform3fv(u('ambC'), L.amb);
@@ -279,6 +477,7 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
       );
       gl.uniform3fv(u('camP'), cam.p || [-1.35, 4.0, 4.7]);
       gl.uniform3fv(u('camT'), cam.t || [0.35, 0.2, -0.05]);
+      gl.uniform3fv(u('focus'), cam.focus || [0.35, 0.35, 0.35]);
       gl.uniform1f(u('fov'), cam.f || 0.315);
       gl.uniform1f(u('shiftX'), cam.x || -0.2);
       gl.uniform1f(u('shiftY'), cam.y || -0.16);

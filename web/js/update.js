@@ -1,16 +1,20 @@
-/* Updates, for the copies installed from the release page (the Android APK and the Windows app). The weekly check is on by
-   default and can be turned off. The device asks GitHub for the latest
-   release, downloads the file for this device, checks it against the release's SHA-256 list, and installs it:
-   Android through its own installer (which refuses anything not signed with the app's key), Windows by swapping the
-   app's file and starting again. A copy from Google Play is updated by Play, so none of this shows there. */
+/* Updates. Nobody should have to go looking for one: once a day the app asks GitHub for the number of the latest
+   release, and when it is newer a sheet offers it, at a quiet moment and no more than once every three days.
+   A copy from the release page (the Android APK, the Windows app) then downloads the file for this device, checks it
+   against the release's SHA-256 list and installs it: Android through its own installer (which refuses anything not
+   signed with the app's key), Windows by swapping the app's file and starting again. A copy from Google Play is sent
+   to its page there; Play does the rest. */
 (function () {
   'use strict';
   var A = window.A,
     S = A.S,
     esc = A.esc,
     ic = A.icon;
-  var WEEK = 7 * 864e5,
-    RETRY = 6 * 36e5;
+  var DAY = 864e5,
+    RETRY = 6 * 36e5,
+    /* a release reaches Google Play after its review, so a copy from there waits before it is offered */
+    PLAY_LAG = 3 * DAY,
+    PLAY = 'https://play.google.com/store/apps/details?id=com.b3labs.adhkar';
   var L = function (en, ar) {
     return A.ar && A.ar() ? ar : en;
   };
@@ -45,10 +49,12 @@
     },
     /* a newer version is known */
     ready: function () {
-      return U.can() === 'yes' && !!S.upd.v && newer(S.upd.v, cur());
+      var c = U.can();
+      if (!S.upd.v || !newer(S.upd.v, cur())) return false;
+      return c === 'yes' || (c === 'store' && Date.now() - (S.upd.out || Infinity) >= PLAY_LAG);
     },
     check: function (manual) {
-      if (U.can() !== 'yes' || U.busy) return;
+      if (!/^(yes|store)$/.test(U.can()) || U.busy) return;
       U.manual = !!manual;
       S.upd.attempt = Date.now();
       A.save(true);
@@ -78,13 +84,13 @@
       U.busy = null;
       S.upd.at = Date.now();
       if (r.state === 'found') {
-        var fresh = S.upd.v !== r.v;
         S.upd.v = r.v;
+        S.upd.out = Date.parse(r.at) || S.upd.out || Date.now();
         S.upd.size = +r.size || 0;
         S.upd.notes = String(r.notes || '').slice(0, 600);
         A.save();
         if (manual) U.open();
-        else if (fresh) A.toast(L('Adhkār ', 'أذكار ') + r.v + L(' is ready to install', ' جاهز للتثبيت'), 'spark');
+        else U.offer();
       } else {
         S.upd.v = '';
         A.save();
@@ -142,6 +148,7 @@
     );
   }
   function sheetBody() {
+    var store = U.can() === 'store';
     var going = U.busy === 'get' || U.busy === 'verifying' || U.busy === 'installing' || U.busy === 'restart';
     /* the release notes as plain lines: links become their words, addresses and download lines are left out */
     var notes = (S.upd.notes || '')
@@ -156,7 +163,13 @@
           .trim();
       })
       .filter(function (l) {
-        return l.length > 2 && !/^(download|the guide|android|windows)\b/i.test(l) && !/^[\s·:()\-]+$/.test(l);
+        /* each language reads its own lines */
+        return (
+          l.length > 2 &&
+          /[\u0600-\u06ff]/.test(l) === !!(A.ar && A.ar()) &&
+          !/^(download|the guide|android|windows)\b/i.test(l) &&
+          !/^[\s·:()\-]+$/.test(l)
+        );
       })
       .slice(0, 4);
     return (
@@ -164,7 +177,8 @@
       A.rosette(56) +
       '<div><div class="eyebrow">' +
       esc(L('A new version', 'إصدار جديد')) +
-      '</div><div class="up-n">Adhkār ' +
+      '</div><div class="up-n">' +
+      esc(L('Adhkār ', 'أذكار ')) +
       esc(S.upd.v) +
       '</div><div class="faint small">' +
       esc(L('You have ', 'لديك ') + cur()) +
@@ -181,22 +195,25 @@
         : '') +
       (going
         ? bar()
-        : '<button type="button" class="btn pri wide" data-a="upd-get">' +
-          ic('download', 's') +
-          esc(
-            window.ADHKAR_DESKTOP
-              ? L('Download and restart', 'نزّل وأعد التشغيل')
-              : L('Download and install', 'نزّل وثبّت')
-          ) +
-          '</button>') +
-      '<p class="faint small up-safe">' +
-      esc(
-        L(
-          'From the official release page, checked against its SHA-256 list before it is installed. Your record stays as it is.',
-          'من صفحة الإصدارات الرسمية، ويُتحقّق منه بقائمة SHA-256 قبل التثبيت. سجلّك يبقى كما هو.'
-        )
-      ) +
-      '</p></div>'
+        : store
+          ? '<a class="btn pri wide" href="' +
+            PLAY +
+            '" data-a="ext">' +
+            ic('download', 's') +
+            esc(L('Update on Google Play', 'حدّث من Google Play')) +
+            '</a>'
+          : '<button type="button" class="btn pri wide" data-a="upd-get">' +
+            ic('download', 's') +
+            esc(
+              window.ADHKAR_DESKTOP
+                ? L('Download and restart', 'نزّل وأعد التشغيل')
+                : L('Download and install', 'نزّل وثبّت')
+            ) +
+            '</button>') +
+      (going
+        ? ''
+        : '<button type="button" class="btn ghost wide" data-a="upd-later">' + esc(L('Later', 'لاحقًا')) + '</button>') +
+      '</div>'
     );
   }
   U.open = function () {
@@ -217,55 +234,32 @@
       '</span></button>'
     );
   };
-  /* Settings › About: the version, Check now, and the weekly check */
-  U.settings = function () {
-    var c = U.can();
-    if (c === 'store')
-      return (
-        '<div class="card col up-set"><div class="eyebrow">' +
-        esc(L('Updates', 'التحديثات')) +
-        '</div><p class="muted small">' +
-        esc(L('Google Play keeps this copy up to date.', 'يحدّث Google Play هذه النسخة.')) +
-        '</p></div>'
-      );
-    if (c !== 'yes') return '';
-    var when = S.upd.at
-      ? L('Last checked ', 'آخر تحقق ') + A.fmtDate(A.keyAt(S.upd.at))
-      : L('Not checked yet', 'لم يتم التحقق بعد');
-    return (
-      '<div class="card pad0 up-set"><div class="list">' +
-      '<div class="set"><span class="badge h-gold">' +
-      ic('download', 's') +
-      '</span><div class="grow"><div class="t">' +
-      esc(U.ready() ? L('Adhkār ', 'أذكار ') + S.upd.v + L(' is ready', ' جاهز') : L('Updates', 'التحديثات')) +
-      '</div><div class="s">' +
-      esc(U.busy === 'check' ? L('Checking…', 'جارٍ التحقق…') : when) +
-      '</div></div><button type="button" class="btn sec sm" data-a="' +
-      (U.ready() ? 'upd-open' : 'upd-check') +
-      '"' +
-      (U.busy ? ' disabled' : '') +
-      '>' +
-      esc(U.ready() ? L('Install', 'ثبّت') : L('Check now', 'تحقق الآن')) +
-      '</button></div>' +
-      '<div class="set"><div class="grow"><div class="t">' +
-      esc(L('Check once a week', 'تحقق مرة كل أسبوع')) +
-      '</div><div class="s">' +
-      esc(L('Only asks GitHub for the latest version number', 'يسأل GitHub عن رقم أحدث إصدار فقط')) +
-      '</div></div>' +
-      A.sw(!!S.upd.auto, 'upd-auto') +
-      '</div></div></div>'
-    );
+  /* a new version offers itself: never over the reader, another sheet or someone typing, and not again for three days
+     once it has been seen */
+  U.offer = function () {
+    var f = document.activeElement;
+    if (
+      !U.ready() ||
+      U.busy ||
+      !S.profile.onboarded ||
+      document.hidden ||
+      A.readerOpen() ||
+      document.querySelector('.sheet') ||
+      (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) ||
+      /^(notebook|learn|kahf|welcome)$/.test(A.route().name) ||
+      (S.upd.asked === S.upd.v && Date.now() - (S.upd.askedAt || 0) < 3 * DAY)
+    )
+      return;
+    S.upd.asked = S.upd.v;
+    S.upd.askedAt = Date.now();
+    A.save();
+    U.open();
   };
   function repaint() {
     if (U.sh && !U.sh.closed) {
       var b = U.sh.el.querySelector('.sh-b');
       if (b) b.innerHTML = sheetBody();
     }
-    [].slice.call(document.querySelectorAll('.up-set')).forEach(function (el) {
-      var p = el.parentNode;
-      el.outerHTML = U.settings();
-      if (A.nameSwitches && p) A.nameSwitches(p);
-    });
     [].slice.call(document.querySelectorAll('.up-chip-slot')).forEach(function (el) {
       el.innerHTML = U.chip();
     });
@@ -281,26 +275,26 @@
   A.acts['upd-get'] = function () {
     U.get();
   };
-  A.acts['upd-auto'] = function (el) {
-    S.upd.auto = !S.upd.auto;
-    A.save();
-    if (el) el.setAttribute('aria-checked', S.upd.auto);
-    U.autoCheck();
-    repaint();
+  A.acts['upd-later'] = function () {
+    if (U.sh && !U.sh.closed) U.sh.close();
   };
 
-  /* Check on launch when a week has passed since the last successful check. */
+  /* Asked on launch, when the app is opened again, and through the day where it stays open */
   U.autoCheck = function () {
-    var now = Date.now();
-    if (
-      S.profile.onboarded &&
-      S.upd.auto &&
-      U.can() === 'yes' &&
-      (!S.upd.at || now < S.upd.at || now - S.upd.at >= WEEK) &&
-      (!S.upd.attempt || now < S.upd.attempt || now - S.upd.attempt >= RETRY)
-    )
-      U.check(false);
-    else repaint();
+    var now = Date.now(),
+      past = function (at, wait) {
+        return !at || now < at || now - at >= wait;
+      };
+    if (!S.profile.onboarded || !S.upd.auto) return;
+    if (/^(yes|store)$/.test(U.can()) && past(S.upd.at, DAY) && past(S.upd.attempt, RETRY)) U.check(false);
+    else {
+      repaint();
+      U.offer();
+    }
   };
   setTimeout(U.autoCheck, 8000);
+  setInterval(U.autoCheck, 36e5);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) setTimeout(U.autoCheck, 4000);
+  });
 })();

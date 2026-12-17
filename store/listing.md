@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.11.0 · build 68)
+# Google Play Listing: Adhkar (v14.12.0 · build 69)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,8 +6,15 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.11.0 (500 chars max)
-Today has a new look. The sky card follows the hour over a mosque skyline, with tonight's moon and a line showing how far the current prayer time has run. Friday, Ramaḍān and ʿĪd each change its look. Prayers, count and streak now share one clear card. Your notebook opens with fingerprint or face first on supported devices, with your password as the fallback. Shortcuts are easier to read, Arabic is more complete, and small phones, tablets and foldables are better fitted.
+## What's new in v14.12.0 (500 chars max)
+• Today: the sun now rises and sets beside the masjid, lit for the hour
+• One tile that changes with the time of day
+• A new Friday card, and new pictures in the private notebook
+• Moving morning and evening skies in Adhkār
+• Themes and colours change at once, and pages open faster
+• Better layouts on sideways phones, foldables and small screens
+• Arabic alignment and missing translations fixed
+• Open panels no longer close at prayer times
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -75,8 +82,15 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.11.0 (500 chars max)
-حلّة جديدة لصفحة اليوم: بطاقة السماء تتغيّر مع الوقت فوق أفق المسجد، ومعها قمر الليلة وخطّ يبيّن ما مضى من وقت الصلاة، ويتبدّل مظهرها في الجمعة ورمضان والعيد. الصلوات وعدد الأذكار والأيام المتتالية في بطاقة واحدة واضحة. يُفتح الدفتر بالبصمة أو الوجه أولًا على الأجهزة المدعومة، وتبقى كلمة المرور بديلًا. اختصارات أوضح، وتعريب أكمل، وتنسيق أفضل للهواتف الصغيرة والأجهزة اللوحية والقابلة للطي.
+### What's new in v14.12.0 (500 chars max)
+• اليوم: تشرق الشمس وتغرب بجوار المسجد، ويتغيّر ضوؤه مع الوقت
+• بلاطة واحدة تتغيّر بحسب وقت اليوم
+• بطاقة جديدة للجمعة، وصور جديدة في الدفتر الخاص
+• سماء متحركة لأذكار الصباح والمساء
+• يتغيّر المظهر واللون فورًا، وتُفتح الصفحات أسرع
+• تخطيط أفضل للهاتف بالعرض والأجهزة القابلة للطي والشاشات الصغيرة
+• إصلاح محاذاة العربية وإكمال الترجمة
+• لم تعد النوافذ المفتوحة تُغلق عند دخول وقت الصلاة
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -151,7 +165,7 @@ Open source (GPL-3.0).
 - **Network use:** Only when requested by the user:
   - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
   - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in 615-city list stays 100% offline).
-  - Play Store builds never make self-update network calls (Google Play manages updates).
+  - Once a day the app asks GitHub for the version number of the latest release, sending nothing about the user. A Play Store build never downloads or installs an update itself: it opens its page on Google Play.
 - **Is data encrypted in transit?** Not applicable (no user data is collected or transmitted to servers). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
 - **Can users request deletion?** Yes: Settings › Backup & data › Erase all data, or uninstall the app.
 
@@ -163,8 +177,8 @@ Open source (GPL-3.0).
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.11.0 · build 68)
-- **App Bundle:** `dist/v14.11.0/Adhkar.aab` (versionName `14.11.0`, versionCode `68`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.12.0 · build 69)
+- **App Bundle:** `dist/v14.12.0/Adhkar.aab` (versionName `14.12.0`, versionCode `69`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-floating-reminder.png` … `08-arabic-watch.png`

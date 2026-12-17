@@ -1,0 +1,320 @@
+<!doctype html><meta charset="utf-8" />
+<body style="margin: 0; background: #000">
+  <canvas id="c"></canvas>
+  <script>
+    /* Friday in the masjid, path traced: the mihrab, the lamp before it and the minbar beside it, all modelled in this
+   file; no picture is used. render(light, width, height, samples) draws one; tools/art/render.js saves the set. */
+    const VS = `#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+    const FS = `#version 300 es
+precision highp float;precision highp int;
+uniform vec2 R;uniform int frame;uniform sampler2D prev;
+uniform vec3 sunC,ambC,lampC,wallA,wallB,tileA,tileB,woodA,woodB,rugA;uniform vec3 sunD;uniform float glow;
+out vec4 o;uvec4 sd;
+uvec4 pcg(uvec4 v){v=v*1664525u+1013904223u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;v^=v>>16u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;return v;}
+float rnd(){sd=pcg(sd);return float(sd.x>>8u)/16777216.;}
+const float PI=3.14159265;
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*noise(p);p=p*2.03+7.1;a*=.5;}return s;}
+float box(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
+/* eight-fold star strapwork: distance to the nearest line of the lattice, period 1 */
+float star8(vec2 p){
+  vec2 q=p;float d=1e3;
+  for(int k=0;k<2;k++){vec2 c=fract(q+.5*float(k))-.5;
+    float a=atan(c.y,c.x),r=length(c);a=mod(a+PI/8.,PI/4.)-PI/8.;a=abs(a);vec2 m=r*vec2(cos(a),sin(a));
+    d=min(d,seg(m,vec2(.30,0.),.212*vec2(cos(PI/8.),sin(PI/8.))));
+    d=min(d,seg(m,vec2(.30,0.),vec2(.5,.0)));
+    d=min(d,seg(m,.212*vec2(cos(PI/8.),sin(PI/8.)),.40*vec2(cos(PI/8.),sin(PI/8.))));
+    if(k==0&&r<.40)break;}
+  return d;}
+vec2 U(vec2 a,float d,float m){return d<a.x?vec2(d,m):a;}
+/* a pointed arch: half-width w, springing at h, its two arcs struck from c beyond the centre */
+const float AW=.60,AH=1.62,AC=.42;
+float arch(vec2 p,float w,float h,float c){p.x=abs(p.x);return p.y<h?max(p.x-w,-1e3):length(vec2(p.x+c,p.y-h))-(w+c);}
+/* the minbar stands to the right of the mihrab, its steps coming out from the wall */
+const vec3 MB=vec3(1.78,0.,0.);const float MW=.40;
+const vec3 LP=vec3(0.,2.02,.42);
+float lampR(float y){ /* a glass mosque lamp: foot, belly, flared neck */
+  float b=.150*sqrt(max(0.,1.-pow((y+.02)/.155,2.)));
+  float n=mix(.070,.150,smoothstep(.07,.27,y));
+  return y>.075?n:y<-.135?.060+.02*smoothstep(-.135,-.19,y):max(b,.062);}
+vec2 map(vec3 p){
+  vec2 r=vec2(p.y,1.);
+  /* the wall and the niche in it: the arch turned about its own axis */
+  float ni=arch(vec2(length(p.xz),p.y),AW,AH,AC);
+  float fr=arch(p.xy,AW,AH,AC);
+  float wl=max(p.z,-ni);r=U(r,wl*.95,ni<.012&&p.z<.001?3.:2.);
+  if(p.z<.4&&p.z>-.1){
+    r=U(r,max(abs(fr-.085)-.050,abs(p.z)-.045),9.);
+    r=U(r,max(min(abs(fr-.018)-.012,abs(fr-.152)-.012),abs(p.z)-.060),4.);
+    vec2 q=vec2(abs(p.x),p.y);
+    float fm=max(q.x-1.02,q.y-3.02);
+    r=U(r,max(abs(fm+.045)-.045,abs(p.z)-.050),9.);
+    r=U(r,max(min(abs(fm)-.011,abs(fm+.095)-.011),abs(p.z)-.066),4.);
+    r=U(r,max(abs(p.y-1.02)-.016,abs(p.z)-.03+step(q.x,1.02)),4.);
+    /* a slim column each side */
+    vec3 c=vec3(q.x-.70,p.y,p.z-.075);float rr=length(c.xz);
+    r=U(r,max(rr-.048,abs(p.y-.86)-.70),6.);
+    r=U(r,max(rr-.050-.040*smoothstep(1.50,1.62,p.y)-.035*smoothstep(.18,.10,p.y),min(abs(p.y-1.57)-.06,abs(p.y-.08)-.10)),4.);
+  }
+  else if(p.z>=.4)r=U(r,p.z-.16,0.); /* never step over the mouldings and columns */
+  /* the lamp on its chain */
+  vec3 l=p-LP;float lr=length(l.xz);
+  if(lr<.45){
+    float y=clamp(l.y,-.20,.27);
+    float g=length(vec2(max(lr-lampR(y),0.),l.y-y));if(lr<lampR(y)&&abs(l.y-y)<1e-4)g=lr-lampR(y);
+    r=U(r,(g-.004)*.7,7.);
+    float bd=min(abs(l.y-.085),min(abs(l.y-.265),min(abs(l.y+.135),abs(l.y+.20))))-.007;
+    r=U(r,max(bd,lr-lampR(y)-.010)*.7,4.);
+    for(int i=0;i<3;i++){float a=float(i)*2.094+.4;vec3 A=vec3(.15*cos(a),.265,.15*sin(a)),B=vec3(0,.62,0),d=B-A,q=l-A;
+      r=U(r,length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.))-.0045,4.);}
+    r=U(r,max(lr-.006-.005*step(.5,fract(l.y*16.)),.62-l.y),4.);
+    r=U(r,length(l-vec3(0,.62,0))-.022,4.);
+  }else r=U(r,lr-.3,0.);
+  /* the minbar */
+  vec3 m=p-MB;float mx=abs(m.x);
+  float bb=box(m-vec3(0,2.1,1.5),vec3(.62,2.2,1.75),0.);
+  if(bb>.3)r=U(r,bb-.1,0.);
+  else{
+    vec2 nr=normalize(vec2(1.75,2.15)); /* the slope, as (y,z) normal */
+    float sl=dot(vec2(m.z-2.95,m.y-.28),vec2(nr.x,nr.y));      /* above the stair line > 0 */
+    float run=max(sl,m.z-2.95);run=max(run,max(m.y-1.98,-m.z));
+    float body=max(run,mx-MW+.035);
+    r=U(r,body,5.);
+    /* carved side panel and its frames */
+    float edge=max(abs(sl+.05)-.05,max(m.z-2.97,m.y-2.0));
+    float foot=max(abs(m.y-.07)-.07,max(m.z-2.97,-m.z));
+    float plat=max(max(abs(m.y-1.98)-.045,m.z-.93),-m.z);
+    float up=max(abs(m.z-.89)-.045,max(m.y-2.,-m.y));
+    r=U(r,max(min(min(edge,foot),min(plat,up)),mx-MW),5.1);
+    /* the rail: pierced panels between a top bar and the slope */
+    float rail=sl-.46;
+    float bar=max(length(vec2(rail,mx-MW+.02))-.030,max(m.z-2.97,.90-m.z));
+    float pl=max(max(sl-.46,-sl),max(m.z-2.97,.90-m.z));
+    float pan=max(pl,abs(mx-MW+.02)-.012);
+    if(pan<.06){float st=star8(vec2(m.z*.775+m.y*.63,-m.z*.63+m.y*.775)*4.2);pan=max(pan,(st-.075)*.2);}
+    r=U(r,min(bar,pan),5.1);
+    /* the gate at the foot and the seat's canopy */
+    vec2 gp=vec2(mx-MW+.03,m.z-2.95);
+    float post=max(max(abs(gp.x),abs(gp.y))-.045,m.y-2.16);
+    float lint=max(max(-arch(vec2(m.x,m.y),MW-.08,1.70,.22),mx-MW),max(abs(m.z-2.95)-.030,abs(m.y-1.93)-.23));
+    r=U(r,min(post,lint),5.1);
+    vec2 cz=vec2(mx-MW+.04,abs(m.z-.46)-.40);
+    float cp=max(max(abs(cz.x),abs(cz.y))-.035,max(m.y-3.16,1.9-m.y));
+    float ca=max(max(-arch(vec2(m.z-.46,m.y),.33,2.66,.20),abs(m.z-.46)-.43),max(abs(mx-MW+.04)-.022,abs(m.y-2.92)-.24));
+    float cb=max(max(-arch(vec2(m.x,m.y),.31,2.66,.20),mx-.40),max(abs(m.z-.86)-.022,abs(m.y-2.92)-.24));
+    float ro=box(m-vec3(0,3.20,.46),vec3(.46,.045,.49),.01);
+    r=U(r,min(min(cp,min(ca,cb)),ro),5.1);
+    /* a small ribbed dome and its finial */
+    vec3 d=m-vec3(0,3.25,.46);float dr=length(d.xz),t=clamp(d.y/.62,0.,1.);
+    float pr=.34*sqrt(max(0.,1.-t*t))*(1.-.38*t*t)+.03*smoothstep(.0,.18,t)*(1.-t);
+    float an=atan(d.z,d.x);pr+=.010*cos(an*16.)*(1.-t);
+    r=U(r,max(dr-pr,max(-d.y,d.y-.62))*.6,9.5);
+    r=U(r,min(length(d-vec3(0,.64,0))-.040,min(length(d-vec3(0,.72,0))-.026,max(dr-.008,abs(d.y-.74)-.14))),4.);
+  }
+  return r;}
+vec3 nrm(vec3 p){vec2 e=vec2(.0007,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
+float march(vec3 ro,vec3 rd,float mx,out float m){float t=.002;m=0.;for(int i=0;i<190;i++){vec2 h=map(ro+rd*t);if(h.x<.0005*(1.+t)){m=h.y;return t;}t+=h.x*.93;if(t>mx)break;}return -1.;}
+/* tall lattice windows in the side wall, two metres apart */
+float hole(vec3 p,vec3 l){if(l.x>-.05)return 0.;float t=(-4.2-p.x)/l.x;vec3 h=p+l*t;vec2 q=vec2(mod(h.z+.95,2.3)-1.15,h.y);
+  float a=arch(vec2(q.x,q.y-1.35),.62,1.5,.4);if(a>0.||q.y<1.35)return 0.;return smoothstep(.045,.062,star8(q*1.15+.5));}
+vec3 tile(vec2 q,out float g){float d=star8(q);g=smoothstep(.030,.016,d)*.8;float c=noise(floor(q*2.)*7.);vec3 a=mix(tileB,tileA,.35+.65*smoothstep(.06,.20,d)*(.7+.3*c));return a;}
+void mat(vec3 p,float m,inout vec3 n,out vec3 alb,out float rough,out vec3 f0){
+  rough=.7;f0=vec3(.04);alb=vec3(.5);vec3 gold=vec3(.83,.60,.28);
+  if(m<1.5){ /* the carpet: rows of prayer places */
+    vec2 q=vec2(mod(p.x+.35,.70)-.35,mod(p.z+.1,1.2));float e=abs(arch(q,.25,.72,.16)-.0);
+    float li=smoothstep(.022,.012,min(e,abs(q.y-.03)));alb=mix(rugA,rugA*.55+vec3(.16,.11,.045),li*.75)*(.8+.35*noise(p.xz*70.));rough=.95;
+    n=normalize(n+(vec3(noise(p.xz*90.),0.,noise(p.zx*90.))-.5)*.35);
+  }else if(m<2.5){
+    float f=fbm(p.xy*3.);alb=mix(wallB,wallA,f);rough=.62;
+    if(p.y<1.02&&p.z>-.01){float g;alb=tile(vec2(p.x,p.y-.02)*2.9,g);g*=.55;alb=mix(alb,gold*.5,g);f0=mix(f0,gold*.35,g);rough=mix(.18,.36,g);}
+    else{float e=.006;vec2 q=p.xy*1.5+vec2(.0,.1);float h=smoothstep(.055,.030,star8(q)),hx=smoothstep(.055,.030,star8(q+vec2(e,0))),hy=smoothstep(.055,.030,star8(q+vec2(0,e)));
+      n=normalize(n+vec3(h-hx,h-hy,0.)*.32+vec3(fbm(p.xy*30.)-.5,fbm(p.yx*30.)-.5,0.)*.08);alb*=.97+.05*h;}
+  }else if(m<3.5){ /* the niche: tiles below, a fluted half-dome above */
+    float a=atan(p.x,-p.z);
+    if(p.y<AH-.10){float g;alb=tile(vec2(a*.60,p.y)*3.5,g);alb=mix(alb,gold*.7,g);f0=mix(f0,gold*.6,g);rough=mix(.15,.30,g);}
+    else if(p.y<AH){alb=gold*.6;f0=gold*.8;rough=.3;}
+    else{float k=a*15.,c=cos(k);alb=mix(wallA*1.1,gold*.55,smoothstep(.90,1.,c)*.8);rough=.42;vec3 tg=normalize(vec3(-p.z,0.,p.x));n=normalize(n+tg*sin(k)*.50);}
+  }else if(m<4.5){alb=gold*.25;f0=gold;rough=.27;
+  }else if(m<5.8){ /* walnut; the great side panel is inlaid */
+    float g=fbm(vec2(p.z*2.+p.y*1.5,p.y*16.+p.x*9.))*.6+fbm(p.zy*vec2(30.,4.))*.4;alb=mix(woodA,woodB,g);rough=.36;
+    if(m<5.05&&abs(n.x)>.7){vec2 q=vec2(p.z,p.y)*3.0+.25;float e=.006,d=star8(q),h=smoothstep(.052,.034,d);
+      float hx=smoothstep(.052,.034,star8(q+vec2(e,0))),hy=smoothstep(.052,.034,star8(q+vec2(0,e)));
+      n=normalize(n+vec3(0.,h-hy,h-hx)*.8);alb=mix(alb*.62,mix(alb*1.5,vec3(.50,.34,.17),.40),h);float i=smoothstep(.17,.18,d);alb=mix(alb,vec3(.70,.60,.44)*.5,i*.45);f0=mix(f0,gold*.35,h);rough=mix(.42,.30,h);}
+  }else if(m<6.5){alb=vec3(.56,.52,.44);rough=.3;
+  }else if(m<8.5){alb=vec3(.6,.45,.25);rough=.12;
+  }else if(m<9.3){float g;vec2 q=abs(p.y-1.6)<3.?p.xy*3.1:p.xy;alb=tile(q,g);alb=mix(alb*1.1,gold*.7,g);f0=mix(f0,gold*.6,g);rough=.2;
+  }else{vec3 d=p-MB-vec3(0,3.25,.46);alb=mix(tileA,tileB,.3);f0=vec3(.06);rough=.16;float li=smoothstep(.90,.98,cos(atan(d.z,d.x)*16.));alb=mix(alb,gold*.5,li);f0=mix(f0,gold*.7,li);}
+}
+vec3 env(vec3 rd){return ambC*(.45+.75*max(rd.y,0.)+.9*max(-rd.x,0.)+.5*max(rd.z,0.));}
+vec3 ggx(vec3 n,float r){float a=r*r,u=rnd(),v=rnd();float c=sqrt((1.-u)/(1.+(a*a-1.)*u)),s=sqrt(max(0.,1.-c*c)),f=2.*PI*v;vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));return normalize(t*s*cos(f)+cross(n,t)*s*sin(f)+n*c);}
+vec3 cosd(vec3 n){float u=rnd(),f=2.*PI*rnd();vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));return normalize(t*sqrt(u)*cos(f)+cross(n,t)*sqrt(u)*sin(f)+n*sqrt(1.-u));}
+vec3 brdf(vec3 n,vec3 v,vec3 l,vec3 alb,float r,vec3 f0){vec3 h=normalize(v+l);float nl=max(dot(n,l),0.),nv=max(dot(n,v),.02),nh=max(dot(n,h),0.),a=r*r,a2=a*a,d=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)),k=a/2.,g=1./((nl*(1.-k)+k)*(nv*(1.-k)+k));vec3 f=f0+(1.-f0)*pow(1.-clamp(dot(h,v),0.,1.),5.);return (alb/PI*(1.-f)+f*min(d*g*.25,60.))*nl;}
+vec3 direct(vec3 p,vec3 n,vec3 v,vec3 alb,float r,vec3 f0){
+  vec3 L=vec3(0);float m;
+  vec3 l=normalize(sunD+(vec3(rnd(),rnd(),rnd())-.5)*.035);
+  if(dot(n,l)>0.){float h=hole(p,l);if(h>0.&&march(p+n*.004,l,7.,m)<0.)L+=sunC*h*brdf(n,v,l,alb,r,f0);}
+  /* the lamp: the light leaves from around the glass, so the glass itself casts no shadow */
+  {vec3 q=LP+normalize(vec3(rnd(),rnd(),rnd())-.5)*.12,d=q-p;float t=length(d);l=d/t;
+   if(dot(n,l)>0.&&(t<.34||march(p+n*.004,l,t-.30,m)<0.))L+=lampC/(t*t+.02)*brdf(n,v,l,alb,r,f0);}
+  /* two more lamps further back in the hall, unseen */
+  {float k=rnd()<.5?-1.:1.;vec3 q=vec3(k*1.9-.4,3.0,3.9)+(vec3(rnd(),rnd(),rnd())-.5)*.4,d=q-p;float t=length(d);l=d/t;
+   if(dot(n,l)>0.&&march(p+n*.004,l,t,m)<0.)L+=lampC*1.5/(t*t)*brdf(n,v,l,alb,r,f0);}
+  return L;}
+vec3 trace(vec3 ro,vec3 rd){
+  vec3 L=vec3(0),T=vec3(1);
+  for(int b=0;b<5;b++){
+    float m;float t=march(ro,rd,14.,m);
+    if(t<0.){L+=T*env(rd);break;}
+    vec3 p=ro+rd*t,n=nrm(p),alb,f0;float r;
+    if(m>6.5&&m<8.5){vec3 q=p-LP;float a=atan(q.z,q.x);float pt=smoothstep(.06,.10,star8(vec2(a*1.6,q.y*9.)));
+      float face=pow(clamp(dot(n,-rd),0.,1.),.7);if(b==0)L+=T*glow*mix(vec3(1.,.42,.10)*.55,vec3(1.,.74,.40)*1.5,face*(.45+.55*pt));break;}
+    mat(p,m,n,alb,r,f0);if(dot(n,rd)>0.)n=normalize(n-1.02*dot(n,rd)*rd);
+    L+=min(T*direct(p,n,-rd,alb,r,f0),vec3(b==0?10.:1.6));
+    float sp=clamp(max(f0.x,f0.y)+.04,.08,.92);
+    if(rnd()<sp){vec3 h=ggx(n,r);vec3 d=reflect(rd,h);if(dot(d,n)<=0.)break;T*=(f0+(1.-f0)*pow(1.-clamp(dot(h,-rd),0.,1.),5.))/sp;rd=d;}
+    else{T*=alb/(1.-sp);rd=cosd(n);}
+    if(max(T.x,max(T.y,T.z))<.01)break;
+    ro=p+n*.004;
+  }
+  return min(L,vec3(10.));}
+uniform vec3 camP,camT;uniform float fov,shiftX,shiftY;
+void main(){
+  sd=uvec4(uvec2(gl_FragCoord.xy),uint(frame),91u);
+  vec2 uv=(gl_FragCoord.xy+vec2(rnd(),rnd())-.5*R)/R.y*2.+vec2(shiftX,shiftY);
+  vec3 f=normalize(vec3(camT.x,camP.y,camT.z)-camP),s=normalize(cross(f,vec3(0,1,0))),u=cross(s,f); /* a level eye: uprights stay upright */
+  vec3 c=trace(camP,normalize(f+fov*(uv.x*s+uv.y*u)));if(any(isnan(c)))c=vec3(0);
+  o=vec4(texelFetch(prev,ivec2(gl_FragCoord.xy),0).rgb+c,1.);}`;
+    const FSO = `#version 300 es
+precision highp float;uniform sampler2D t;uniform float n,ex;uniform vec2 R;out vec4 o;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
+  /* the lamp blooms a little into the room */
+  vec3 b=vec3(0);float w=0.;for(int i=-9;i<=9;i++)for(int j=-9;j<=9;j++){vec2 d=vec2(i,j)*R.y*.011;ivec2 q=clamp(p+ivec2(d),ivec2(0),ivec2(R)-1);float g=exp(-float(i*i+j*j)/34.);b+=max(texelFetch(t,q,0).rgb/n-.55,0.)*g;w+=g;}
+  c+=b/w*.42;
+  c=aces(c*ex);c=pow(c,vec3(1./2.2));o=vec4(c,1.);}`;
+    const cv = document.getElementById('c'),
+      gl = cv.getContext('webgl2', { preserveDrawingBuffer: true });
+    gl.getExtension('EXT_color_buffer_float');
+    function prog(f) {
+      const p = gl.createProgram();
+      for (const [t, s] of [
+        [gl.VERTEX_SHADER, VS],
+        [gl.FRAGMENT_SHADER, f]
+      ]) {
+        const h = gl.createShader(t);
+        gl.shaderSource(h, s);
+        gl.compileShader(h);
+        if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(h));
+        gl.attachShader(p, h);
+      }
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+    const LIGHT = {
+      /* the dark theme: lamplight, and the last of the sun on the wall */
+      dark: {
+        sunC: [2.3, 1.05, 0.45],
+        sunD: [-0.86, 0.36, 0.42],
+        ambC: [0.028, 0.046, 0.044],
+        lampC: [1.5, 0.86, 0.4],
+        wallA: [0.12, 0.25, 0.2],
+        wallB: [0.07, 0.165, 0.135],
+        tileA: [0.035, 0.2, 0.15],
+        tileB: [0.012, 0.075, 0.06],
+        woodA: [0.07, 0.032, 0.016],
+        woodB: [0.24, 0.12, 0.055],
+        rugA: [0.03, 0.1, 0.075],
+        glow: 2.6,
+        ex: 1.15
+      },
+      /* the light theme: pale stone with the midday sun through the lattice */
+      light: {
+        sunC: [5.2, 4.5, 3.4],
+        sunD: [-0.78, 0.56, 0.42],
+        ambC: [0.66, 0.68, 0.62],
+        lampC: [0.9, 0.66, 0.4],
+        wallA: [0.82, 0.8, 0.7],
+        wallB: [0.72, 0.71, 0.61],
+        tileA: [0.1, 0.36, 0.27],
+        tileB: [0.035, 0.17, 0.13],
+        woodA: [0.17, 0.085, 0.04],
+        woodB: [0.42, 0.24, 0.12],
+        rugA: [0.1, 0.26, 0.19],
+        glow: 1.7,
+        ex: 0.95
+      }
+    };
+    let P, Q;
+    async function render(light, w, h, n, cam) {
+      P = P || prog(FS);
+      Q = Q || prog(FSO);
+      cv.width = w;
+      cv.height = h;
+      const L = LIGHT[light],
+        C = Object.assign({ p: [-2.5, 1.62, 5.6], t: [0.75, 0, 0], f: 0.5, x: -0.72, y: -0.08 }, cam);
+      const tx = [0, 1].map(() => {
+        const t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        const f = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        return { t, f };
+      });
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.viewport(0, 0, w, h);
+      gl.useProgram(P);
+      const u = (k) => gl.getUniformLocation(P, k),
+        nd = Math.hypot(...L.sunD);
+      gl.uniform2f(u('R'), w, h);
+      for (const k of ['sunC', 'ambC', 'lampC', 'wallA', 'wallB', 'tileA', 'tileB', 'woodA', 'woodB', 'rugA'])
+        gl.uniform3fv(u(k), L[k]);
+      gl.uniform3fv(
+        u('sunD'),
+        L.sunD.map((x) => x / nd)
+      );
+      gl.uniform1f(u('glow'), L.glow);
+      gl.uniform3fv(u('camP'), C.p);
+      gl.uniform3fv(u('camT'), C.t);
+      gl.uniform1f(u('fov'), C.f);
+      gl.uniform1f(u('shiftX'), C.x);
+      gl.uniform1f(u('shiftY'), C.y);
+      for (let i = 0; i < n; i++) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, tx[(i + 1) % 2].f);
+        gl.bindTexture(gl.TEXTURE_2D, tx[i % 2].t);
+        gl.uniform1i(u('frame'), i);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (i % 4 === 3) {
+          const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+          gl.flush();
+          while (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((r) => setTimeout(r, 2));
+        }
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(Q);
+      gl.bindTexture(gl.TEXTURE_2D, tx[n % 2].t);
+      gl.uniform1f(gl.getUniformLocation(Q, 'n'), n);
+      gl.uniform1f(gl.getUniformLocation(Q, 'ex'), L.ex);
+      gl.uniform2f(gl.getUniformLocation(Q, 'R'), w, h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.finish();
+      tx.forEach((x) => {
+        gl.deleteTexture(x.t);
+        gl.deleteFramebuffer(x.f);
+      });
+      return cv.toDataURL('image/png');
+    }
+  </script>
+</body>

@@ -603,14 +603,12 @@
     'iPhone & iPad preview': 'نسخة آيفون وآيباد التجريبية',
     'iPhone & iPad (coming soon)': 'آيفون وآيباد (قريبًا)',
     'Tap to count': 'اضغط للعدّ',
-    'Check for updates': 'التحقّق من التحديثات',
     'If bleeding continues, ask a trusted scholar when to resume prayer.':
       'إن استمرّ الدم فاسألي عالمًا موثوقًا متى تستأنفين الصلاة.',
     'Swipe down twice → edit tiles → add “Tracker”': 'اسحب لأسفل مرتين ← عدّل المربّعات ← أضف «المتابعة»',
     'This day is already recorded as a break day': 'هذا اليوم مسجّل بالفعل يوم عذر',
     'Scheduled reminders are available in the installed apps.': 'التذكيرات المجدولة متاحة في التطبيقات المثبّتة.',
     'On-screen dhikr in the web app': 'ذكر على الشاشة في تطبيق الويب',
-    'Checks after setup and then weekly': 'يتحقّق بعد الإعداد ثم أسبوعيًا',
     'Notifications are blocked. You can allow them in system settings.':
       'الإشعارات محجوبة. يمكنك السماح بها في إعدادات النظام.',
     'The sun is below the horizon. Switch to compass mode.': 'الشمس تحت الأفق. انتقل إلى وضع البوصلة.',
@@ -782,7 +780,7 @@
     'Wuḍūʾ, step by step': 'الوضوء خطوة بخطوة',
     'Face the qibla': 'استقبل القبلة',
     'Set your location': 'حدّد موقعك',
-    'For accurate times, reminders, qibla and the night thirds.': 'لمواقيت دقيقة وتنبيهات والقبلة وأثلاث الليل.',
+    'For prayer times and qibla.': 'لمواقيت الصلاة والقبلة.',
     'Set location': 'حدّد الموقع',
     'Choose location': 'اختر الموقع',
     Pray: 'صلِّ',
@@ -1106,6 +1104,52 @@
     Post: 'منشور',
     'Share as your status': 'شارك حالتك',
     'Arabic copied': 'نُسخ النص العربي',
+    Qatar: 'قطر',
+    Kuwait: 'الكويت',
+    Morocco: 'المغرب',
+    Algeria: 'الجزائر',
+    Tunisia: 'تونس',
+    Jordan: 'الأردن',
+    'Could not share the image': 'تعذّرت مشاركة الصورة',
+    'Name or transliteration': 'الاسم أو النطق',
+    'Arabic (optional)': 'النص العربي (اختياري)',
+    'Meaning (optional)': 'المعنى (اختياري)',
+    'Add phrase': 'أضف الذكر',
+    'e.g. Yā Ḥayyu yā Qayyūm': 'مثال: يا حي يا قيوم',
+    'A hundred times': 'مئة مرة',
+    '1 year': 'سنة',
+    '+ 1 year': '+ سنة',
+    Progress: 'التقدّم',
+    'Sunnah fast': 'صيام سنّة',
+    'Make-up (qaḍāʾ)': 'قضاء',
+    'Voluntary / vow': 'تطوّع أو نذر',
+    'ISNA · North America': 'الجمعية الإسلامية لأمريكا الشمالية',
+    'Egyptian General Authority': 'الهيئة المصرية العامة للمساحة',
+    'Umm al-Qurā · Makkah': 'أم القرى · مكة',
+    'University of Karachi': 'جامعة كراتشي',
+    'Dubai · UAE': 'دبي · الإمارات',
+    'MUIS · Singapore': 'المجلس الإسلامي · سنغافورة',
+    'JAKIM · Malaysia': 'جاكيم · ماليزيا',
+    'Kemenag · Indonesia': 'وزارة الشؤون الدينية · إندونيسيا',
+    'Diyanet · Türkiye': 'رئاسة الشؤون الدينية · تركيا',
+    'UOIF · France': 'اتحاد المنظمات الإسلامية · فرنسا',
+    'Spiritual Admin. · Russia': 'الإدارة الدينية · روسيا',
+    Standard: 'الجمهور',
+    'Shāfiʿī, Mālikī, Ḥanbalī: shadow equals the object': 'الشافعي والمالكي والحنبلي: ظل الشيء مثله',
+    Ḥanafī: 'الحنفي',
+    'Shadow twice the object': 'ظل الشيء مثلاه',
+    Recommended: 'موصى به',
+    'One-seventh of the night': 'سُبع الليل',
+    None: 'بدون',
+    Gold: 'ذهبي',
+    Dawn: 'فجري',
+    Dusk: 'غسقي',
+    Jade: 'يشمي',
+    Indigo: 'نيلي',
+    Teal: 'أزرق مخضر',
+    Rose: 'وردي',
+    Sand: 'رملي',
+    Goldh: 'ذهبي فاتح',
     'Today’s prayers': 'صلوات اليوم',
     prayed: 'صلّيت',
     today: 'اليوم',
@@ -1530,6 +1574,30 @@
     [/^Ḥiṣn al-Muslim (\d+)$/, 'حصن المسلم ']
   ];
   var PAT = [
+    [
+      /^Count to ([\d,]+)$/,
+      function (m) {
+        return 'العدّ إلى ' + m[1];
+      }
+    ],
+    [
+      /^Question (\d+) of (\d+)$/,
+      function (m) {
+        return 'السؤال ' + m[1] + ' من ' + m[2];
+      }
+    ],
+    [
+      /^A reminder when the adhān of (.+) is called$/,
+      function (m) {
+        return 'تذكير عند أذان ' + T(m[1]);
+      }
+    ],
+    [
+      /^Qur'an (\d+)$/,
+      function (m) {
+        return 'القرآن ' + m[1];
+      }
+    ],
     [
       /^(\d+) times$/,
       function (m) {

@@ -22,6 +22,35 @@
 #notebook .nb-gate > .badge {
   align-self: center;
 }
+#notebook .nb-cover {
+  min-height: 0;
+  height: clamp(96px, 19svh, 170px);
+  margin: calc(clamp(16px, 5vw, 26px) * -1) calc(clamp(16px, 5vw, 26px) * -1) 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#notebook .nb-cover::before {
+  display: none;
+}
+#notebook .nb-cover::after {
+  background: linear-gradient(transparent 45%, var(--s1));
+}
+#notebook .nb-cover img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+#notebook .nb-locked {
+  overflow: hidden;
+}
+#notebook .nb-locked > .badge {
+  margin-top: -42px;
+  z-index: 1;
+  box-shadow: 0 0 0 5px var(--s1);
+}
 #notebook .nb-gate > .muted {
   text-align: center;
   line-height: 1.55;
@@ -94,35 +123,26 @@
 #notebook .nb-bar {
   gap: 8px;
 }
-#notebook .nb-lock {
+#notebook .nb-bar .btn {
   min-width: 44px;
   min-height: 44px;
-  padding: 6px 14px;
+  margin: 0;
+  padding: 6px 16px;
   flex: none;
-}
-#notebook .nb-sec {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-#notebook .nb-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-#notebook .nb-head-t {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-#notebook .nb-head h2 {
-  font: 700 clamp(17px, 5vw, 19px)/1.25 var(--f-ui);
+  border-radius: 99px;
   color: var(--t1);
+  background: var(--s1);
+  border: 1px solid var(--line);
+}
+#notebook .nb-bar [data-nb='overview'] {
+  padding-inline-start: 10px;
+}
+#notebook .nb-shell,
+#notebook .nb-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 #notebook .nb-add-btn {
   min-width: 44px;
@@ -132,18 +152,31 @@
   flex: none;
   white-space: nowrap;
 }
+/* over the foot of the page, above the bar: the list it speaks of does not move */
 #notebook .nb-undo {
+  position: sticky;
+  bottom: calc(var(--sab) + var(--nav-h) + 22px);
+  z-index: 5;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 8px 6px 14px;
-  border-radius: var(--r-md);
-  background: var(--s2);
-  border: 1px solid var(--gold-line);
+  padding-block: 5px;
+  padding-inline: 16px 6px;
+  border-radius: 18px;
+  background: var(--s3);
+  border: 1px solid var(--line2);
+  box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.6);
   min-width: 0;
+  animation: nb-rise 0.26s var(--ease) both;
 }
-[dir='rtl'] #notebook .nb-undo {
-  padding: 6px 14px 6px 8px;
+html.is-desk #notebook .nb-undo {
+  bottom: 22px;
+  align-self: center;
+  min-width: min(420px, 100%);
+}
+:root[data-theme='light'] #notebook .nb-undo {
+  background: #fffdf9;
+  box-shadow: 0 18px 34px -18px rgba(80, 56, 24, 0.5);
 }
 #notebook .nb-undo-msg {
   flex: 1 1 auto;
@@ -188,25 +221,24 @@
   min-height: 44px;
   flex: 1 1 110px;
 }
-#notebook .nb-empty {
-  padding: 16px;
+#notebook .nb-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
-#notebook .nb-habit-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
+#notebook .nb-none {
+  padding: 10px 14px 4px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--t2);
 }
 #notebook .nb-habit {
-  padding: 14px;
+  padding: 12px 12px 8px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  transition: border-color 0.2s var(--ease);
-}
-#notebook .nb-habit.is-done {
-  border-color: var(--gold-line);
+  gap: 8px;
 }
 #notebook .nb-habit-top {
   display: flex;
@@ -215,38 +247,46 @@
   min-width: 0;
 }
 #notebook .nb-check {
+  position: relative;
   width: 44px;
   height: 44px;
   flex: none;
-  border-radius: 14px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--s2);
-  border: 1.5px solid var(--line2);
-  color: var(--t3);
-  transition:
-    background 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    color 0.2s var(--ease),
-    transform 0.16s var(--ease);
+  color: transparent;
+  transition: transform 0.16s var(--ease);
 }
-#notebook .nb-check:active {
-  transform: scale(0.93);
+#notebook .nb-check::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--t3);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
 }
 #notebook .nb-check .ic {
-  opacity: 0.32;
-  transition:
-    opacity 0.18s,
-    transform 0.2s var(--spring);
+  position: relative;
+  stroke-width: 2.4;
+}
+#notebook .nb-check:active {
+  transform: scale(0.9);
 }
 #notebook .nb-check.is-done {
-  background: var(--gold-soft);
-  border-color: var(--gold);
-  color: var(--gold2);
+  color: var(--on-gold);
 }
-#notebook .nb-check.is-done .ic {
-  opacity: 1;
-  transform: scale(1.06);
+#notebook .nb-check.is-done::before {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+#notebook .pop.is-done::before,
+#notebook .pop.is-done .nb-day-dot {
+  animation: nb-pop 0.34s var(--spring);
+}
+#notebook .pop.is-done .ic {
+  animation: nb-tick 0.3s 0.05s var(--ease) both;
 }
 #notebook .nb-habit-meta {
   flex: 1 1 auto;
@@ -270,9 +310,6 @@
   font-size: 12px;
   line-height: 1.3;
   color: var(--t3);
-}
-#notebook .nb-habit.is-done .nb-habit-sub {
-  color: var(--gold2);
 }
 #notebook .nb-icon-btn {
   width: 44px;
@@ -302,16 +339,22 @@
 #notebook .nb-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  padding-top: 10px;
   border-top: 1px solid var(--line);
 }
 #notebook .nb-day {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   min-width: 0;
+  min-height: 56px;
+  padding: 4px 0;
+  border-radius: 14px;
+  transition: transform 0.16s var(--ease);
+}
+#notebook .nb-day:active {
+  transform: scale(0.92);
 }
 #notebook .nb-day-lbl {
   font: 700 10.5px/1.1 var(--f-ui);
@@ -361,143 +404,343 @@
   align-items: center;
   text-align: start;
   gap: 12px;
-  padding: 14px;
+  padding: 10px 14px 10px 10px;
   min-width: 0;
+  min-height: 64px;
+}
+[dir='rtl'] #notebook .nb-entry {
+  padding: 10px 10px 10px 14px;
+}
+#notebook .nb-entry > .ic,
+#notebook .nb-ask > .ic {
+  flex: none;
+  color: var(--t3);
 }
 #notebook .nb-entry .grow {
   min-width: 0;
 }
+#notebook .nb-entry .grow small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--t2);
+}
 #notebook .nb-entry-title {
   display: block;
-  margin-top: 4px;
   max-width: 100%;
+  font-size: 15px;
+  line-height: 1.4;
 }
-#notebook .nb-day-entry {
-  border-inline-start: 3px solid var(--indigo);
-  border-radius: 4px 18px 18px 4px;
+#notebook .nb-date {
+  flex: none;
+  width: 46px;
+  padding: 7px 2px 6px;
+  text-align: center;
+  border-radius: 13px;
+  background: var(--s3);
 }
-[dir='rtl'] #notebook .nb-day-entry {
-  border-radius: 18px 4px 4px 18px;
+#notebook .nb-date b {
+  display: block;
+  font: 700 17px/1.1 var(--f-ui);
+  color: var(--t1);
 }
-#notebook .nb-hint {
-  display: flex;
-  gap: 10px;
-  align-items: start;
-  padding: 10px 0;
+#notebook .nb-date small {
+  display: block;
+  margin-top: 2px;
+  font: 600 10.5px/1.2 var(--f-ui);
   color: var(--t2);
-  font-size: 14px;
 }
-#notebook .nb-hint .ic,
-#notebook .nb-seal {
-  color: var(--gold2);
-  flex-shrink: 0;
+#notebook .nb-ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  text-align: start;
 }
-#notebook .nb-seal {
+#notebook .nb-ask small {
+  display: block;
+  font-size: 12px;
+  color: var(--t2);
+}
+#notebook .nb-ask b {
+  display: block;
+  margin-top: 3px;
+  font: 600 15px/1.45 var(--f-ui);
+  text-wrap: pretty;
+}
+/* ---------- the three sections, each under its own picture (tools/art/notebook.html) ---------- */
+#notebook .nb-pic {
+  --ink: #fffaf0;
+  --ink2: rgba(255, 250, 240, 0.8);
+  --mark: color-mix(in srgb, var(--gold) 55%, #fff);
+  --veil: 14, 8, 9;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  text-align: start;
+  padding: 14px 16px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: rgb(var(--veil));
+  transition: transform 0.25s var(--ease);
+}
+:root[data-theme='light'] #notebook .nb-pic {
+  --ink: #241a0e;
+  --ink2: #57462f;
+  --mark: color-mix(in srgb, var(--gold2) 80%, #2a1c08);
+  --veil: 250, 243, 230;
+  box-shadow: 0 14px 28px -22px rgba(80, 56, 24, 0.55);
+}
+#notebook .nb-pic::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+#notebook .nb-pic > img {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+[dir='rtl'] #notebook .nb-pic > img {
+  transform: scaleX(-1);
+}
+#notebook .nb-pic::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(transparent 46%, rgba(var(--veil), 0.62) 70%, rgba(var(--veil), 0.94));
+}
+#notebook .nb-copy {
   display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  background: var(--gold-soft);
-  border-radius: 50%;
+  gap: 2px;
+  min-width: 0;
+}
+#notebook .nb-copy :is(b, h2) {
+  font: 700 clamp(16px, 4.7vw, 19px)/1.25 var(--f-ui);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+:root[lang='ar'] #notebook .nb-copy :is(b, h2) {
+  letter-spacing: 0;
+}
+#notebook .nb-copy small {
+  font: 600 12.5px/1.4 var(--f-ui);
+  color: var(--ink2);
 }
 #notebook .nb-actions {
   display: grid;
-  gap: 12px;
-  grid-auto-rows: 1fr;
-}
-#notebook .nb-menu {
-  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 #notebook .nb-dest {
-  --trim: #f5d79c;
-  --sky: #66452b;
-  --folio: #563126;
-  --ridge: #9583ab;
-  --bank: #29223b;
-  isolation: isolate;
+  min-height: clamp(168px, 25svh, 206px);
+}
+#notebook .nb-dest:active {
+  transform: scale(0.98);
+}
+#notebook .nb-dest > img {
+  object-position: 50% 18%;
+}
+/* the letter lies to one side, so its words take the other */
+#notebook .nb-dest.nb-pic-will {
+  grid-column: 1 / -1;
+  min-height: clamp(148px, 22svh, 182px);
+}
+#notebook .nb-pic-will > img {
+  object-position: 100% 50%;
+}
+#notebook .nb-pic-will::after {
+  background: linear-gradient(78deg, rgba(var(--veil), 0.94) 8%, rgba(var(--veil), 0.66) 34%, rgba(var(--veil), 0) 62%);
+}
+[dir='rtl'] #notebook .nb-pic-will::after {
+  background: linear-gradient(
+    -78deg,
+    rgba(var(--veil), 0.94) 8%,
+    rgba(var(--veil), 0.66) 34%,
+    rgba(var(--veil), 0) 62%
+  );
+}
+#notebook .nb-pic-will.nb-dest .nb-copy {
+  max-width: 56%;
+}
+#notebook .nb-pic-will.nb-dest .nb-copy b {
+  font-size: clamp(20px, 6vw, 24px);
+}
+/* seven leaves, one for each day of the week */
+#notebook .nb-leaves {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+#notebook .nb-leaves i {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 1px 100%;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mark) 60%, transparent);
+}
+#notebook .nb-leaves i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mark);
+  opacity: var(--f);
+}
+#notebook .nb-banner {
+  min-height: 136px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  padding-inline-start: 16px;
+}
+#notebook .nb-banner::after {
+  background: linear-gradient(78deg, rgba(var(--veil), 0.92) 4%, rgba(var(--veil), 0.6) 36%, rgba(var(--veil), 0) 66%);
+}
+[dir='rtl'] #notebook .nb-banner::after {
+  background: linear-gradient(-78deg, rgba(var(--veil), 0.92) 4%, rgba(var(--veil), 0.6) 36%, rgba(var(--veil), 0) 66%);
+}
+#notebook .nb-banner h2 {
+  font-size: clamp(19px, 5.6vw, 23px);
+}
+/* the words keep the first third, and the picture has the rest */
+#notebook .nb-banner:not(.nb-pic-will) > img {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  width: 68%;
+  object-position: 50% 32%;
+}
+#notebook .nb-banner:not(.nb-pic-will)::after {
+  background: linear-gradient(90deg, rgb(var(--veil)) 32%, rgba(var(--veil), 0.5) 50%, rgba(var(--veil), 0) 74%);
+}
+[dir='rtl'] #notebook .nb-banner:not(.nb-pic-will)::after {
+  background: linear-gradient(-90deg, rgb(var(--veil)) 32%, rgba(var(--veil), 0.5) 50%, rgba(var(--veil), 0) 74%);
+}
+#notebook .nb-banner .btn {
+  margin: 0;
+}
+/* ---------- from one section to the next ---------- */
+#notebook .nb-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--s1);
+  border: 1px solid var(--line);
+}
+#notebook .nb-tabs > i {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 14px;
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.32s var(--ease);
+}
+[dir='rtl'] #notebook .nb-tabs > i {
+  transform: translateX(calc(var(--i) * -100%));
+}
+#notebook .nb-tabs button {
   position: relative;
   display: flex;
   align-items: center;
-  text-align: start;
-  min-height: 116px;
-  overflow: hidden;
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--sky) 44%, var(--line));
-  border-radius: 24px;
-  background:
-    radial-gradient(ellipse 73% 145% at 76% 55%, color-mix(in srgb, var(--sky) 82%, transparent), transparent 100%),
-    var(--s1);
-  transition:
-    transform 0.22s var(--ease),
-    border-color 0.22s;
-}
-#notebook .nb-habits-art {
-  --sky: #155754;
-  --trim: #c0e7b8;
-  --ridge: #45997f;
-  --bank: #0f3936;
-}
-#notebook .nb-day-art {
-  --sky: #473c70;
-  --trim: #ffe2b0;
-  --ridge: #8373a4;
-}
-#notebook .nb-scene {
-  width: 51%;
-  height: 100%;
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: 0;
-  z-index: -1;
-  mask-image: linear-gradient(90deg, transparent, #000 32%);
-}
-[dir='rtl'] #notebook .nb-scene {
-  transform: scaleX(-1);
-}
-[dir='rtl'] #notebook .nb-dest {
-  background:
-    radial-gradient(ellipse 73% 145% at 24% 55%, color-mix(in srgb, var(--sky) 82%, transparent), transparent 100%),
-    var(--s1);
-}
-#notebook .nb-copy {
-  width: 56%;
-  display: grid;
-  gap: 5px;
-}
-#notebook .nb-copy b {
-  color: var(--t1);
-  font: 700 clamp(18px, 5vw, 23px)/1.23 var(--f-ui);
-  letter-spacing: -0.02em;
-}
-#notebook .nb-copy small {
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 4px;
+  border-radius: 14px;
+  font: 700 13px/1.2 var(--f-ui);
   color: var(--t2);
-  font: 500 13px/1.4 var(--f-ui);
+  transition: color 0.2s;
 }
-#notebook .nb-dest:is(:focus-visible, :hover, [aria-pressed='true']) {
-  border-color: var(--gold);
+#notebook .nb-tabs button[aria-selected='true'] {
+  color: var(--gold2);
 }
-#notebook .nb-dest:active {
-  transform: scale(0.985);
-}
-:root[data-theme='light'] #notebook .nb-dest {
-  --sky: #f3cb8c;
-  --folio: #94562a;
-  --trim: #ffedbe;
-}
-:root[data-theme='light'] #notebook .nb-habits-art {
-  --sky: #99d3ba;
-  --ridge: #438b6d;
-  --bank: #21584e;
-  --trim: #f6f2b2;
-}
-:root[data-theme='light'] #notebook .nb-day-art {
-  --sky: #dfc4ed;
-  --trim: #fff8d5;
-  --ridge: #a58ec2;
-  --bank: #625981;
-}
-#notebook .nb-inside .nb-menu {
+/* inside a section its own bar leads, so the page's title steps aside */
+.view.nb-in > :is(.back, .top) {
   display: none;
+}
+/* ---------- today's habits on the overview ---------- */
+#notebook .nb-today {
+  padding: 12px 12px 6px;
+}
+#notebook .nb-today h2 {
+  margin: 0 4px 2px;
+}
+#notebook .nb-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+}
+#notebook .nb-line + .nb-line {
+  border-top: 1px solid var(--line);
+}
+#notebook .nb-line .nb-habit-name {
+  flex: 1;
+  min-width: 0;
+  transition: color 0.2s;
+}
+#notebook .nb-line.is-done .nb-habit-name {
+  color: var(--t2);
+}
+@keyframes nb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes nb-next {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+}
+@keyframes nb-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+}
+@keyframes nb-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+@keyframes nb-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-18deg);
+  }
+}
+#notebook .nb-rise {
+  animation: nb-rise 0.28s var(--ease);
+}
+#notebook .nb-next-in,
+[dir='rtl'] #notebook .nb-prev-in {
+  animation: nb-next 0.26s var(--ease);
+}
+#notebook .nb-prev-in,
+[dir='rtl'] #notebook .nb-next-in {
+  animation: nb-prev 0.26s var(--ease);
 }
 #notebook .nb-editor {
   gap: 12px;
@@ -506,18 +749,24 @@
   gap: 6px;
 }
 #notebook .nb-error:empty + .nb-bar {
-  margin-block: -6px;
+  margin-block: -6px -2px;
+}
+.nb-in #notebook .nb-error:empty + .nb-bar {
+  margin-top: 4px;
 }
 @media (max-width: 359px) {
-  #notebook .nb-dest {
-    min-height: 104px;
-    padding: 15px;
-  }
-  #notebook .nb-copy b {
-    font-size: 17px;
+  #notebook .nb-pic {
+    padding: 12px;
+    border-radius: 20px;
   }
   #notebook .nb-copy small {
+    font-size: 11.5px;
+  }
+  #notebook .nb-tabs button {
     font-size: 12px;
+  }
+  #notebook .nb-tabs .ic {
+    display: none;
   }
 }
 #notebook .nb-prompts {
@@ -535,9 +784,11 @@
   color: var(--gold2);
 }
 #notebook .nb-editor textarea {
-  resize: vertical;
+  resize: none;
   height: clamp(128px, 26svh, 360px);
   min-height: 128px;
+  max-height: 62svh;
+  field-sizing: content;
   line-height: 1.65;
 }
 #notebook .nb-editor-actions {
@@ -554,75 +805,87 @@
   gap: 4px;
   padding-top: 2px;
 }
-#notebook .nb-cols {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-@media (min-width: 860px) {
-  html.is-desk .view:has(#notebook .nb-cols),
-  html.is-tab .view:has(#notebook .nb-cols) {
-    max-width: 1060px;
-  }
-  #notebook .nb-inside .nb-menu {
-    display: block;
-  }
-  #notebook .nb-cols:not(.nb-inside) .nb-actions {
+@media (min-width: 620px) {
+  #notebook .nb-actions {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
   }
-  #notebook .nb-cols:not(.nb-inside) .nb-dest {
-    padding: 16px;
-    min-height: 140px;
+  #notebook .nb-dest,
+  #notebook .nb-dest.nb-pic-will {
+    grid-column: auto;
+    min-height: clamp(210px, 32svh, 268px);
+    padding: 18px;
   }
-  #notebook .nb-cols:not(.nb-inside) .nb-copy b {
-    font-size: 18px;
+  #notebook .nb-pic-will.nb-dest::after,
+  [dir='rtl'] #notebook .nb-pic-will.nb-dest::after {
+    background: linear-gradient(transparent 40%, rgba(var(--veil), 0.6) 68%, rgba(var(--veil), 0.92));
   }
-  #notebook .nb-cols:not(.nb-inside) .nb-foot {
+  #notebook .nb-pic-will.nb-dest > img {
+    object-position: 92% 50%;
+  }
+  #notebook .nb-pic-will.nb-dest .nb-copy {
+    max-width: none;
+  }
+  #notebook .nb-copy b,
+  #notebook .nb-pic-will.nb-dest .nb-copy b {
+    font-size: 20px;
+  }
+  #notebook .nb-banner {
+    min-height: 168px;
+    padding: 18px;
+  }
+  #notebook .nb-banner h2 {
+    font-size: 26px;
+  }
+  #notebook .nb-foot {
     flex-direction: row;
     justify-content: center;
   }
-  #notebook .nb-cols.nb-inside {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 24px;
-    align-items: start;
+}
+@media (min-width: 860px) {
+  html:is(.is-desk, .is-tab) .view:has(#notebook .nb-shell) {
+    max-width: 1060px;
   }
-  html.is-desk #notebook .nb-foot,
-  html.is-tab #notebook .nb-foot {
-    align-items: flex-start;
+  #notebook .nb-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) {
+  #notebook .nb-dest:hover > img {
+    transform: scale(1.035);
+  }
+  [dir='rtl'] #notebook .nb-dest:hover > img {
+    transform: scale(-1.035, 1.035);
   }
 }
 
 #notebook .nb-templates {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 #notebook .nb-templates button {
-  padding: 14px 2px;
+  position: relative;
+  min-height: 74px;
+  padding: 12px 4px;
   display: grid;
-  gap: 10px;
+  align-content: center;
+  gap: 7px;
   justify-items: center;
-  border-radius: 16px;
-  background: var(--gold-soft);
+  border-radius: 18px;
+  background: var(--s1);
+  border: 1px solid var(--line);
+  color: var(--t1);
+  font: 700 12.5px/1.2 var(--f-ui);
+  transition: transform 0.2s var(--ease);
+}
+#notebook .nb-templates button:active,
+#notebook .nb-ask:active,
+#notebook .nb-entry:active {
+  transform: scale(0.98);
+}
+#notebook .nb-templates .ic {
   color: var(--gold2);
-  border: 1px solid var(--gold-line);
-  font: 700 12px var(--f-ui);
-}
-#notebook .nb-progress {
-  display: flex;
-  gap: 3px;
-  overflow: hidden;
-  border-radius: 6px;
-}
-#notebook .nb-progress i {
-  flex: 1;
-  height: 6px;
-  background: var(--line2);
-}
-#notebook .nb-progress i.filled {
-  background: var(--jade);
 }
 @media (max-height: 690px) {
   #notebook .nb-editor {
@@ -633,16 +896,14 @@
     height: 20svh;
     min-height: 100px;
   }
-  #notebook .nb-actions {
-    gap: 9px;
-  }
-  #notebook .nb-dest {
-    padding-block: 10px;
-    min-height: 94px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  #notebook .nb-dest:active {
-    transform: none;
+  #notebook :is(.nb-body, .nb-undo, .pop, .pop *),
+  #notebook .pop::before {
+    animation: none !important;
+  }
+  #notebook .nb-tabs > i,
+  #notebook .nb-pic > img {
+    transition: none;
   }
 }
