@@ -310,7 +310,9 @@ final class Store {
         var islamic = Calendar(identifier: .islamicUmmAlQura)
         islamic.timeZone = TimeZone(secondsFromGMT: 0)!
         let comps = islamic.dateComponents([.year, .month, .day], from: shifted)
-        return (comps.year ?? 0, comps.month ?? 0, comps.day ?? 0)
+        // the day a month of 29 was corrected to have 30
+        let held = (cfg["hijriHold"] as? String) == String(format: "%04d-%02d-%02d", y, m, d)
+        return (comps.year ?? 0, comps.month ?? 0, (comps.day ?? 0) + (held ? 1 : 0))
     }
 
     static func hijriMonth(cfg: [String: Any], y: Int, m: Int, d: Int) -> Int {

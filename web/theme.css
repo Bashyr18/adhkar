@@ -764,9 +764,18 @@ html.dressing *::after {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 7px;
 }
-@media (max-width: 360px) {
+@media (max-width: 330px) {
   .rmgrid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* on a wide card ten to a row, the month in its three tens */
+.card:has(> .rmgrid) {
+  container-type: inline-size;
+}
+@container (min-width: 420px) {
+  .rmgrid {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
   }
 }
 .rmd {
@@ -792,6 +801,9 @@ html.dressing *::after {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.5),
     0 6px 14px -9px color-mix(in srgb, var(--goldh) 80%, transparent);
+}
+:root[data-theme='light'] .rmd.on {
+  background: linear-gradient(155deg, #fff0c9, #ecc974 48%, #d3a544);
 }
 .rmd.ex {
   background: var(--rose);
@@ -1128,53 +1140,14 @@ html.dressing *::after {
   letter-spacing: -0.01em;
   margin-bottom: 3px;
 }
-.rm-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.rm-dots i {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  box-shadow: inset 0 0 0 1.5px var(--line2);
-  color: #1a1206;
-}
-.rm-dots i.on {
-  background: linear-gradient(155deg, #ffe9b8, var(--goldh));
-  box-shadow: 0 4px 10px -6px var(--goldh);
-}
-.rm-dots .ic {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2.4;
-}
-.view.in .rm-dots i {
-  animation: rmpop 0.36s var(--spring) both;
-  animation-delay: calc(var(--i) * 25ms + 200ms);
-}
 .rm-tw .rak {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: 1.7fr repeat(5, minmax(0, 1fr));
   gap: 6px;
-}
-/* on narrow phones the rakʿahs move under the ring, so each is a full-size target */
-@media (max-width: 380px) {
-  .rm-twrow {
-    flex-wrap: wrap;
-  }
-  .rm-twrow > .grow {
-    flex: 1 1 100%;
-  }
-  .rm-tw .rak button {
-    min-height: 44px;
-  }
 }
 .rm-tw .rak button {
   flex: 1;
   min-width: 0;
-  height: 40px;
+  height: 44px;
   padding: 0;
   border-radius: 12px;
 }
@@ -1210,6 +1183,236 @@ html.dressing *::after {
 }
 .rm-pace.behind {
   color: color-mix(in srgb, var(--bad) 80%, var(--t1));
+}
+
+/* the day's three, under the card: one tap each, gold once done */
+.rm-now {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.rm-do {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 12px 6px 11px;
+  border-radius: 18px;
+  background: var(--s1);
+  border: 1px solid var(--line);
+  text-align: center;
+  transition:
+    background 0.3s var(--out),
+    border-color 0.3s,
+    transform 0.2s var(--spring);
+}
+.rm-do:active {
+  transform: scale(0.96);
+}
+.rm-do i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 3px;
+  border-radius: 50%;
+  color: var(--goldh);
+  background: color-mix(in srgb, var(--goldh) 12%, transparent);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.rm-do b {
+  font: 700 13.5px/1.2 var(--f-ui);
+  color: var(--t1);
+}
+.rm-do span {
+  font: 600 11px/1.25 var(--f-ui);
+  color: var(--t3);
+}
+.rm-do.on {
+  border-color: color-mix(in srgb, var(--goldh) 46%, transparent);
+  background: color-mix(in srgb, var(--goldh) 10%, var(--s1));
+}
+.rm-do.on i {
+  color: #1a1206;
+  background: linear-gradient(155deg, #ffe9b8, var(--goldh));
+}
+.rm-do.on span {
+  color: var(--t2);
+}
+.rm-do:disabled {
+  opacity: 0.6;
+}
+.occ.slim.rm-line .d {
+  display: block;
+}
+.rm-six .btn.sm,
+.rm-qada .btn.sm {
+  padding-inline: 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* one list for the season's lines: no card inside a card */
+.rm-rows {
+  overflow: hidden;
+}
+.rm-rows > .occ.slim {
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.rm-rows > .occ.slim + .occ.slim {
+  border-top: 1px solid var(--line);
+}
+.rm-rows > .occ .badge.s {
+  flex: none;
+}
+/* the six of Shawwāl: an evening sky with a star for each fast, alight once it is kept */
+.rm-six {
+  padding: 0;
+  overflow: hidden;
+}
+.rm-dusk {
+  position: relative;
+  padding: 20px 18px 18px;
+  color: #f7f1e6;
+  background:
+    radial-gradient(90% 70% at 50% 118%, rgba(244, 190, 112, 0.5), transparent 72%),
+    radial-gradient(70% 60% at 92% -6%, rgba(160, 150, 240, 0.28), transparent 70%),
+    linear-gradient(180deg, #14163c 0%, #2a2752 52%, #5a4260 100%);
+}
+.rm-dusk .eyebrow {
+  color: #f6dca6;
+}
+.rm-left {
+  font: 600 12.5px/1.3 var(--f-ui);
+  color: rgba(247, 241, 230, 0.82);
+  white-space: nowrap;
+}
+.rm-big {
+  margin-top: 12px;
+  font: 700 26px/1.1 var(--f-ui);
+  letter-spacing: -0.02em;
+}
+.rm-big b {
+  font-size: 44px;
+}
+.rm-line2 {
+  margin-top: 4px;
+  font: 600 13px/1.4 var(--f-ui);
+  color: rgba(247, 241, 230, 0.84);
+}
+.rm-stars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 20px -4px 0;
+}
+.rm-stars span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.rm-stars svg {
+  width: 34px;
+  height: 34px;
+  fill: rgba(255, 255, 255, 0.1);
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+.rm-stars .next svg {
+  stroke: #f6dca6;
+}
+.rm-stars .on svg {
+  fill: #ffe7b0;
+  stroke: none;
+  filter: drop-shadow(0 0 6px rgba(255, 214, 130, 0.9)) drop-shadow(0 0 14px rgba(255, 200, 110, 0.6));
+}
+.rm-stars b {
+  font: 700 11px/1 var(--f-ui);
+  color: rgba(247, 241, 230, 0.72);
+}
+.rm-stars .on b {
+  color: #ffe7b0;
+}
+.rm-foot {
+  display: grid;
+  gap: 4px;
+  padding: 16px 16px 6px;
+}
+button.occ.rm-line {
+  width: 100%;
+  color: var(--t2);
+  text-align: start;
+  font: inherit;
+}
+.rm-gaps .set {
+  flex-wrap: nowrap;
+}
+.rm-gaps .ctl {
+  flex: none;
+  gap: 8px;
+}
+.rm-gaps .btn {
+  padding-inline: 12px;
+}
+.rm-gaps .btn[aria-pressed='true'] {
+  border-color: var(--goldh);
+  color: var(--goldh);
+}
+.rm-folds {
+  display: flex;
+  flex-direction: column;
+}
+/* each a full line that opens to its narration */
+.rm-folds .hd-fold {
+  margin: 0;
+}
+.rm-folds .hd-fold + .hd-fold {
+  border-top: 1px solid var(--line);
+}
+.rm-folds .hd-fold summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 2px;
+  border-radius: 0;
+  background: none;
+  font: 600 14px/1.35 var(--f-ui);
+  color: var(--t1);
+}
+.rm-folds .hd-fold summary::after {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-inline: 12px 4px;
+  color: var(--t3);
+}
+.rm-folds .hd-fold[open] {
+  padding-bottom: 14px;
+}
+.card.col.rm-folds {
+  gap: 0;
+  padding-block: 4px;
+}
+.rm-owed {
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rm-qada > .rm-owed:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.rm-owed .t {
+  font: 600 14px/1.3 var(--f-ui);
 }
 
 /* the last ten nights: a row of nights, the odd ones as stars, tonight alight */
@@ -1382,6 +1585,7 @@ html.dressing *::after {
 }
 :root[data-season='ramadan'] .btn.pri {
   background: linear-gradient(180deg, #ffd98e, #e9b65a 55%, #b07a2a);
+  color: #2a1c08;
 }
 
 /* lanterns hanging from the Ramaḍān card; the card's words stay in front of their light */
@@ -6813,6 +7017,12 @@ html:not(.has-rail) .view > .back {
     gap: 20px 36px;
     align-items: center;
   }
+  /* beside a long list the dial stays at the top, not halfway down */
+  .dl-stage {
+    align-self: start;
+    position: sticky;
+    top: 84px;
+  }
   .dl-wrap {
     width: min(100%, 420px);
   }
@@ -7227,6 +7437,14 @@ html.rest .compass .kb-glow {
   gap: 12px;
   align-items: center;
 }
+@media (max-width: 520px) {
+  .rm-daily-cta {
+    flex-wrap: wrap;
+  }
+  .rm-daily-cta .btn {
+    flex: 1 1 100%;
+  }
+}
 .rm-daily-cta .t {
   font-weight: 700;
   font-size: 14.5px;
@@ -7590,6 +7808,24 @@ html.rest .compass .kb-glow {
 .rd-guided-bar[data-state='read'] .gb-dot {
   animation-duration: 1.2s;
 }
+/* the same start, in the reader's own header */
+.rd-hf {
+  flex: none;
+  gap: 5px;
+  min-height: 40px;
+}
+.hf-on .rd-hf {
+  display: none;
+}
+.rd-hf.busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+@media (max-width: 345px) {
+  .rd-hf span {
+    display: none;
+  }
+}
 .col-hf.busy {
   opacity: 0.6;
   pointer-events: none;
@@ -7662,33 +7898,76 @@ html.calm .hf-scrim {
   text-align: start;
   border-inline-start: 2px solid var(--gold-line);
 }
-/* the collection's hands-free button, on its own row under Begin */
-.col-hf {
-  width: 100%;
+/* hands-free: a row joined to the card it belongs to (Today's Now card), or a card of its own under Begin */
+.duo {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--s1), var(--s1b));
+  box-shadow: var(--hi), var(--shadow);
+}
+.duo.alone {
   margin-top: 10px;
-  min-width: 0;
 }
-.col-hf > span {
+.duo > .card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.col-hf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 9px 16px;
+  text-align: start;
+  color: var(--t1);
+  transition: background 0.2s;
+}
+.duo > .card + .col-hf {
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--h, var(--gold)) 7%, transparent);
+}
+.col-hf:active {
+  background: color-mix(in srgb, var(--h, var(--gold)) 14%, transparent);
+}
+.col-hf .hf-ic {
   flex: none;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--h, var(--gold2));
+  background: color-mix(in srgb, var(--h, var(--gold)) 15%, transparent);
 }
+.duo > .card + .col-hf .hf-ic {
+  margin-inline: 8px;
+}
+.col-hf b,
 .col-hf small {
-  min-width: 0;
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  font-weight: 600;
+}
+.col-hf b {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.col-hf small {
+  margin-top: 1px;
+  font-size: 12.5px;
   color: var(--t3);
 }
-.col-hf small::before {
-  content: '·';
-  margin-inline-end: 6px;
-}
-@media (max-width: 359px) {
-  .col-hf small {
-    display: none;
-  }
+.col-hf .hf-go {
+  flex: none;
+  display: grid;
+  color: var(--t3);
 }
 /* Ṣalāh: the masjid whose iqāmah the times follow */
 .masjid-row {

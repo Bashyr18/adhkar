@@ -1,10 +1,11 @@
-/* Renders the Google Play screenshots via tools/cdp.js: 8 phone (1080 x 1920), 6 tablet (1920 x 1080, 16:9) and
-   5 foldable (1800 x 1800 opened, 2048 x 1536 opened, 1200 x 1920 closed). Phone screens come from the guide's shots;
+/* Renders the Google Play screenshots via tools/cdp.js: all in 4K (3840 on the long side): 8 phone (9:16), 6 tablet (16:9) and
+   5 foldable (square and 4:3 opened, 10:16 closed). Phone screens come from the guide's shots;
    tablet and foldable screens from `node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan
-   play-fold play-fold-light play-fold-ar` (the Android tablet layout, into build/play-raw). Every device sits whole.
+   play-fold play-fold-light play-fold-ar` (with GS_4K=1; the Android tablet layout, into build/play-raw). Every device sits whole.
    Usage: node tools/cdp.js tools/play_shots.js dist/play-assets */
 const fs = require('fs');
 const path = require('path');
+const capture = require('./capture4k');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_PHONE = path.join(ROOT, 'dist', 'play-assets', 'phone');
@@ -12,63 +13,62 @@ const OUT_TABLET = path.join(ROOT, 'dist', 'play-assets', 'tablet');
 const OUT_FOLD = path.join(ROOT, 'dist', 'play-assets', 'fold');
 const SIZE = { phone: [1080, 1920], tablet: [1920, 1080], fsq: [1800, 1800], f43: [2048, 1536], fout: [1200, 1920] };
 
+/* the sharpest copy of each screen: the 4K still where there is one */
+const sharp = (card) => {
+  const c = { ...card };
+  for (const k of ['img', 'img2']) {
+    const m = /(?:guide\/shots|play-raw)\/(.+)\.(?:webp|png)$/.exec(c[k] || '');
+    if (m && fs.existsSync(path.join(ROOT, 'dist', 'stills-4k', m[1] + '.webp')))
+      c[k] = `../dist/stills-4k/${m[1]}.webp`;
+  }
+  return c;
+};
+
 const CARDS = [
   /* phone */
   {
-    file: path.join(OUT_PHONE, '01-floating-reminder.png'),
+    file: path.join(OUT_PHONE, '01-today.png'),
     kind: 'phone',
-    layout: 'single-tall',
+    layout: 'dual',
     seed: 101,
     aura1: 'rgba(241,213,158,.24)',
-    aura2: 'rgba(72,188,162,.18)',
-    kicker: 'FLOATING REMINDER',
-    headline: 'A gentle reminder<br><em>over any app</em>',
-    sub: 'A small dhikr reminder by the camera that counts a set of 33 with you',
-    pills: ['Counts at your pace', 'Tap to pause', 'Swipe up to close'],
-    img: '../build/notch-qa/running.png'
+    aura2: 'rgba(120,110,210,.20)',
+    kicker: 'YOUR DAY IN REMEMBRANCE',
+    headline: 'Your whole day,<br><em>prayer by prayer</em>',
+    sub: 'The sky follows your own sunrise and sunset, with the next prayer and what to say now',
+    pills: ['Works offline', 'No ads, no account', 'Dark and light'],
+    img: '../docs/guide/shots/dark/today.webp',
+    img2: '../docs/guide/shots/light/today.webp'
   },
   {
-    file: path.join(OUT_PHONE, '02-widgets.png'),
-    kind: 'phone',
-    layout: 'widgets',
-    seed: 202,
-    aura1: 'rgba(100,175,235,.22)',
-    aura2: 'rgba(241,213,158,.20)',
-    kicker: 'HOME-SCREEN WIDGETS',
-    headline: 'Prayer times<br><em>at a glance</em>',
-    sub: 'The next prayer with a live countdown, the day&rsquo;s times and a dhikr for today',
-    pills: ['Live countdown', 'Dhikr of the day'],
-    img: '../build/notch-qa/next-prayer.png',
-    img2: '../build/notch-qa/daily-widget.png'
-  },
-  {
-    file: path.join(OUT_PHONE, '03-adhkar-reader.png'),
+    file: path.join(OUT_PHONE, '02-adhkar-reader.png'),
     kind: 'phone',
     day: true,
     layout: 'dual',
     seed: 303,
     kicker: 'MORNING &amp; EVENING ADHKĀR',
     headline: 'Read, listen<br><em>and memorise</em>',
-    sub: 'Ḥiṣn al-Muslim in clear Arabic, with transliteration, translation and recitation',
-    pills: ['Day and night themes', 'Graded hadith', 'Repeat after the reciter'],
-    img: '../docs/guide/shots/light/today.webp',
-    img2: '../docs/guide/shots/light/reader.webp'
+    sub: 'Ḥiṣn al-Muslim in clear Arabic, and hands-free recitation that moves on by itself',
+    pills: ['Graded hadith', 'Hands-free', 'Count your own way'],
+    img: '../docs/guide/shots/extra/handsfree-light.webp',
+    img2: '../docs/guide/shots/light/collection.webp'
   },
   {
-    file: path.join(OUT_PHONE, '04-times-for-dua.png'),
+    file: path.join(OUT_PHONE, '03-reminder-widgets.png'),
     kind: 'phone',
-    layout: 'single',
-    seed: 404,
-    aura1: 'rgba(164,141,242,.26)',
+    layout: 'widgets',
+    seed: 202,
+    aura1: 'rgba(100,175,235,.22)',
     aura2: 'rgba(241,213,158,.20)',
-    kicker: 'TIMES TO MAKE DUʿĀʾ',
-    headline: 'Know when duʿāʾ<br><em>is answered</em>',
-    sub: 'The times named in authentic hadith, on a 24-hour dial for your city',
-    pills: ['Last third of the night', 'Between adhān and iqāmah', 'The hour on Friday'],
-    img: '../docs/guide/shots/dark/answered.webp'
+    kicker: 'REMINDERS &amp; WIDGETS',
+    headline: 'A gentle reminder<br><em>wherever you are</em>',
+    sub: 'A small dhikr over any app that counts with you, and widgets for your home screen',
+    pills: ['Floating reminder', 'Next prayer', 'Dhikr of the day'],
+    img: '../build/notch-qa/running.png',
+    img2: '../build/notch-qa/daily-widget.png'
   },
   {
-    file: path.join(OUT_PHONE, '05-salah-qibla.png'),
+    file: path.join(OUT_PHONE, '04-salah-qibla.png'),
     kind: 'phone',
     layout: 'dual',
     seed: 505,
@@ -80,6 +80,20 @@ const CARDS = [
     pills: ['14 calculation methods', 'Silent during prayer'],
     img: '../docs/guide/shots/light/salah.webp',
     img2: '../docs/guide/shots/dark/qibla.webp'
+  },
+  {
+    file: path.join(OUT_PHONE, '05-dua-notebook.png'),
+    kind: 'phone',
+    layout: 'dual',
+    seed: 404,
+    aura1: 'rgba(164,141,242,.26)',
+    aura2: 'rgba(241,213,158,.20)',
+    kicker: 'DUʿĀʾ &amp; NOTEBOOK',
+    headline: 'Know when to ask,<br><em>and keep it private</em>',
+    sub: 'The times duʿāʾ is answered, and a locked notebook for your waṣiyyah, habits and reflections',
+    pills: ['Fingerprint unlock', 'Stays on your phone'],
+    img: '../docs/guide/shots/dark/answered.webp',
+    img2: '../docs/guide/shots/dark/notebook.webp'
   },
   {
     file: path.join(OUT_PHONE, '06-learn-prayer.png'),
@@ -102,10 +116,10 @@ const CARDS = [
     layout: 'dual',
     seed: 707,
     kicker: 'FRIDAY &amp; RAMAḌĀN',
-    headline: 'Sūrat al-Kahf<br><em>and Ramaḍān</em>',
+    headline: 'Made for Friday<br><em>and Ramaḍān</em>',
     sub: 'Al-Kahf in Madinah Muṣḥaf script with recitation; suḥūr, ifṭār, tarāwīḥ and a khatm plan',
     pills: ['Mishary al-ʿAfāsī', '30-juzʾ khatm', 'The last ten nights'],
-    img: '../docs/guide/shots/friday/kahf-light.webp',
+    img: '../docs/guide/shots/friday/today-light.webp',
     img2: '../docs/guide/shots/ramadan/today-light.webp'
   },
   {
@@ -254,7 +268,7 @@ module.exports = async (page) => {
   fs.mkdirSync(OUT_TABLET, { recursive: true });
   fs.mkdirSync(OUT_FOLD, { recursive: true });
   const htmlUrl = 'file:///' + path.join(ROOT, 'tools', 'play_shots.html').replace(/\\/g, '/').replace(/ /g, '%20');
-  await page.size(1080, 1920, 1);
+  await page.size(1080, 1920, 2);
   await page.send('Page.navigate', { url: htmlUrl });
   await page.wait(400);
 
@@ -263,20 +277,19 @@ module.exports = async (page) => {
   for (const card of CARDS) {
     const [w, h] = SIZE[card.kind];
     if (w !== curW || h !== curH) {
-      await page.size(w, h, 1);
+      await page.size(w, h, 3840 / Math.max(w, h));
       curW = w;
       curH = h;
       await page.wait(150);
     }
-    await page.eval(`window.renderCard(${JSON.stringify(card)});1`);
+    await page.eval(`window.renderCard(${JSON.stringify(sharp(card))});1`);
     await page.eval(`(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map(i => i.complete ? i.decode().catch(()=>{}) : new Promise(r => { i.onload = i.onerror = r; })));
       return 1;
     })()`);
     await page.wait(120);
-    const shot = await page.send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(card.file, Buffer.from(shot.result.data, 'base64'));
+    await capture(page, card.file, w, h);
     console.log('wrote', path.relative(ROOT, card.file));
   }
 };

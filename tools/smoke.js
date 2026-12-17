@@ -2060,6 +2060,112 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   );
 }
 
+/* Ramaḍān: one tap for the day's three, the month as it is sighted, fasts owed from before, zakāt al-fiṭr, Shawwāl */
+{
+  const st = JSON.parse(JSON.stringify(settled));
+  const env = boot('2027-02-18T14:00:00Z', st),
+    A = env.w.A,
+    doc = env.w.document,
+    set = (by, w) => {
+      const b = w === 'eid' ? A.shift(A.ramadanInfo().start, A.ramadanInfo().len) : A.ramadanInfo().start,
+        m = A.monthMove(b, by, w !== 'eid');
+      if (m) Object.assign(A.S.prefs, { hijriAdj: m.adj, hijriFrom: m.from, hijriPrev: m.prev });
+      return !!m;
+    },
+    month = () => {
+      const i = A.ramadanInfo();
+      return i.start + '/' + i.len;
+    };
+  visit(env, '#/');
+  ok(doc.querySelectorAll('.rm-now .rm-do').length === 3, 'Today offers the fast, tarāwīḥ and the juzʾ in one row');
+  ['rm-fast', 'rm-tw-now', 'rm-juz-now'].forEach((a) => A.acts[a]());
+  ok(
+    A.S.fasts['2027-02-18'] === 'ramadan' && A.S.ramadan.taraweeh['2027-02-17'] === 1 && !!A.S.ramadan.khatm.juz[1],
+    'one tap logs today’s fast, last night’s tarāwīḥ and the next juzʾ'
+  );
+  ['rm-fast', 'rm-tw-now', 'rm-juz-now'].forEach((a) => A.acts[a]());
+  ok(
+    !A.S.fasts['2027-02-18'] && !A.S.ramadan.taraweeh['2027-02-17'] && !A.S.ramadan.khatm.juz[1],
+    'a second tap takes each back'
+  );
+  /* 1448 here: 8 February to 8 March, 29 days, after a Shaʿbān that ends on 7 February */
+  const was = month(),
+    sha = A.hijri('2027-02-07').d;
+  ok(was === '2027-02-08/29', 'Ramaḍān 1448 by Umm al-Qurā ' + was);
+  ok(set(1, 'eid') && month() === '2027-02-08/30', 'a thirtieth day is added and the first day stays ' + month());
+  ok(
+    A.hijri('2027-03-09').d === 30 && A.hijri('2027-03-09').m === 9 && A.hijri('2027-03-10').d === 1,
+    'the added day is the 30th and ʿĪd follows it'
+  );
+  ok(!A.monthMove('2027-03-10', 1), 'no month of 31 days');
+  ok(set(-1, 'eid') && month() === was && !A.S.prefs.hijriFrom && !A.S.prefs.hijriAdj, 'and it can be taken back');
+  ok(!A.monthMove('2027-03-09', -1), 'no month of 28 days');
+  ok(
+    set(1) && A.ramadanInfo().start === '2027-02-09' && A.hijri('2027-02-08').m === 8,
+    'Ramaḍān can begin a day later (Shaʿbān had ' + sha + ') ' + month()
+  );
+  ok(set(-1) && month() === was, 'and back ' + month());
+  env.w.close();
+
+  const owe = boot('2026-12-20T10:00:00Z', st),
+    O = owe.w.A;
+  O.S.fasts['2026-12-10'] = 'qada';
+  for (let i = 0; i < 3; i++) O.acts['rm-owed']({ dataset: { d: '1' } });
+  ok(O.qadaOwed().owed === 3, 'fasts owed from earlier years are counted from the day they are entered');
+  O.acts['rm-qada']();
+  ok(O.qadaOwed().owed === 2 && O.qadaOwed().made === 1, 'and a make-up fast answers one');
+  owe.w.close();
+
+  const last = boot('2027-03-07T15:00:00Z', st),
+    L = last.w.A;
+  visit(last, '#/');
+  ok(/Zakāt al-fiṭr/.test(last.w.document.getElementById('app').innerHTML), 'Today recalls zakāt al-fiṭr on the 28th');
+  L.acts['rm-fitr']();
+  visit(last, '#/ramadan');
+  visit(last, '#/');
+  ok(!L.fitrRow() && L.S.ramadan.fitr[1448] === 1, 'until it is given');
+  last.w.close();
+
+  /* days never logged are asked about after the month, and become make-up fasts only when you say so */
+  const gapFasts = {};
+  for (let i = 1; i <= 29; i++)
+    if (![4, 9].includes(i)) gapFasts[new Date(Date.UTC(2027, 1, 7 + i)).toISOString().slice(0, 10)] = 'ramadan';
+  const gap = boot('2027-03-10T10:00:00Z', { ...st, fasts: gapFasts }),
+    G = gap.w.A;
+  ok(G.lastRamadan().gaps.join() === '2027-02-11,2027-02-16' && G.qadaOwed().owed === 0, 'two days were never logged');
+  visit(gap, '#/');
+  ok(!!gap.w.document.querySelector('[data-a="rm-gaps"]'), 'Today asks about them in Shawwāl');
+  G.acts['rm-gaps']();
+  const tapGap = (d, v) => gap.w.document.querySelector('[data-gap="' + d + '"][data-v="' + v + '"]').click();
+  tapGap('2027-02-11', 'missed');
+  tapGap('2027-02-16', 'fasted');
+  ok(
+    G.qadaOwed().owed === 1 && G.S.fasts['2027-02-16'] === 'ramadan' && !G.lastRamadan().gaps.length && !G.gapsRow(),
+    'each is answered, and the one not fasted is owed'
+  );
+  visit(gap, '#/ramadan');
+  ok(gap.w.document.querySelectorAll('.rmgrid [data-a="rm-day"]').length === 29, 'the month can still be corrected');
+  gap.w.close();
+
+  const eid = boot('2027-03-09T07:00:00Z', st);
+  visit(eid, '#/ramadan');
+  ok(
+    /Mubārak/.test(eid.w.document.querySelector('h1').textContent) &&
+      eid.w.document.querySelector('[data-a="rm-six"]').getAttribute('aria-disabled') === 'true',
+    'ʿĪd has its own page and no fast is offered on it'
+  );
+  eid.w.close();
+
+  const sh = boot('2027-03-15T10:00:00Z', { ...st, fasts: { '2027-03-11': 'sunnah', '2027-03-12': 'qada' } }),
+    Q = sh.w.A;
+  visit(sh, '#/ramadan');
+  ok(sh.w.document.querySelectorAll('.rm-six .rm-stars .on').length === 1, 'a make-up fast is not one of the six');
+  Q.acts['rm-six']();
+  ok(sh.w.document.querySelectorAll('.rm-six .rm-stars .on').length === 2, 'today is logged as one of the six');
+  ok(![eid, sh, last, owe, env].some((e) => e.errors.length), 'the season’s pages run cleanly');
+  sh.w.close();
+}
+
 /* Duʿāʾ intervals link the live chip and reminders to the same actual window. */
 {
   const state = { ...settled, iqama: { ...settled.iqama, on: false } };

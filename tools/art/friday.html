@@ -197,7 +197,7 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
   c+=b/w*.42;
   c=aces(c*ex);c=pow(c,vec3(1./2.2));o=vec4(c,1.);}`;
     const cv = document.getElementById('c'),
-      gl = cv.getContext('webgl2', { preserveDrawingBuffer: true });
+      gl = cv.getContext('webgl2', { powerPreference: 'high-performance', preserveDrawingBuffer: true });
     gl.getExtension('EXT_color_buffer_float');
     function prog(f) {
       const p = gl.createProgram();
@@ -295,7 +295,14 @@ void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
         gl.bindFramebuffer(gl.FRAMEBUFFER, tx[(i + 1) % 2].f);
         gl.bindTexture(gl.TEXTURE_2D, tx[i % 2].t);
         gl.uniform1i(u('frame'), i);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        /* a large picture is drawn in strips, so no one draw holds the graphics card too long */
+        gl.enable(gl.SCISSOR_TEST);
+        for (let t = 0, T = Math.ceil((w * h) / 1e6); t < T; t++) {
+          gl.scissor(0, Math.floor((h * t) / T), w, Math.ceil(h / T) + 1);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.flush();
+        }
+        gl.disable(gl.SCISSOR_TEST);
         if (i % 4 === 3) {
           const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
           gl.flush();

@@ -1384,7 +1384,7 @@
       o.rows.push({
         icon: 'fast',
         title: L('Tomorrow you plan to fast', 'غدًا تنوي الصيام'),
-        sub: L('Intention tonight, suhūr before Fajr', 'النية الليلة، والسحور قبل الفجر'),
+        sub: L('Intention tonight, suḥūr before Fajr', 'النية الليلة، والسحور قبل الفجر'),
         route: 'calendar'
       });
     else if (pp.fast && S.fastPlan && S.fastPlan[k] && !S.fasts[k])
@@ -1434,7 +1434,7 @@
         out.push({
           t: t.maghrib,
           title: L('Tomorrow you plan to fast', 'غدًا تنوي الصيام'),
-          body: L('Make your intention tonight, and eat suhūr before Fajr', 'انوِ الليلة، وتسحّر قبل الفجر'),
+          body: L('Make your intention tonight, and eat suḥūr before Fajr', 'انوِ الليلة، وتسحّر قبل الفجر'),
           route: 'calendar'
         });
       var smart = N.smart !== false && key <= todayKey,
@@ -1584,8 +1584,54 @@
         if (N.ramadan.suhoor && !exc && isFinite(t.fajr))
           out.push({
             t: t.fajr - imsakMs - (N.ramadan.suhoorMin || 45) * 60000,
-            title: L('Suhūr', 'السحور'),
-            body: L('Suhūr ends at ', 'ينتهي السحور ') + A.fmtTxt(t.fajr - imsakMs),
+            title: L('Suḥūr', 'السحور'),
+            body: L('Suḥūr ends at ', 'ينتهي السحور ') + A.fmtTxt(t.fajr - imsakMs),
+            route: 'ramadan'
+          });
+      }
+      /* each of the last ten nights, after its Maghrib; and zakāt al-fiṭr on the 28th while it is not given */
+      if (N.ramadan && isFinite(t.maghrib)) {
+        var hd = A.hijri(key),
+          hn = A.hijri(A.shift(key, 1));
+        if (N.ramadan.ten !== false && hn.m === 9 && hn.d >= 21)
+          out.push({
+            t: t.maghrib + 45 * 60000,
+            title: L('Night ' + hn.d + ' of Ramaḍān', 'ليلة ' + A.arDigits(String(hn.d)) + ' من رمضان'),
+            body: L('Seek Laylat al-Qadr in the last ten nights', 'تحرَّ ليلة القدر في العشر الأواخر'),
+            route: 'ramadan'
+          });
+        if (N.ramadan.fitr !== false && hd.m === 9 && hd.d === 28 && !(S.ramadan.fitr || {})[hd.y])
+          out.push({
+            t: t.asr,
+            title: L('Zakāt al-fiṭr', 'زكاة الفطر'),
+            body: L('Give it before the ʿĪd prayer', 'تُؤدّى قبل صلاة العيد'),
+            route: 'ramadan'
+          });
+        /* after it: on the second of Shawwāl the days never logged, then once a week the fasts still owed (Tuesday
+           evening, and Saturday too in Shaʿbān) */
+        var left = N.ramadan.qada !== false && !exc && hd.m !== 9 && hn.m !== 9 ? A.fastsLeft() : { owed: 0, gaps: 0 },
+          wd = new Date(t.maghrib).getDay(),
+          off = A.dayOcc(A.shift(key, 1)).some(function (x) {
+            return x.nofast;
+          });
+        if (left.gaps && hd.m === 10 && hd.d === 2)
+          out.push({
+            t: t.maghrib + 45 * 60000,
+            title: L('Your Ramaḍān record', 'سجل رمضان'),
+            body: L(
+              'Days not logged: ' + left.gaps + '. Did you fast them?',
+              'أيام غير مسجّلة: ' + A.arDigits(String(left.gaps)) + '. هل صمتها؟'
+            ),
+            route: 'ramadan'
+          });
+        else if (left.owed && !off && !S.fastPlan[A.shift(key, 1)] && (wd === 2 || (wd === 6 && hd.m === 8)))
+          out.push({
+            t: t.maghrib + 45 * 60000,
+            title: L('Make-up fasts', 'قضاء الصيام'),
+            body: L(
+              'Still to make up: ' + left.owed + '. Would tomorrow suit you?',
+              'المتبقي: ' + A.arDigits(String(left.owed)) + '. هل يناسبك الغد؟'
+            ),
             route: 'ramadan'
           });
       }

@@ -100,7 +100,7 @@ final class Scheduler {
             for (int i = 0; i < plan.length(); i++)
                 if (tk.equals(plan.optString(i)) && !Store.noFastDay(cfg, tm.y, tm.m, tm.d))
                     out.add(new Ev("fp-" + key, d.maghrib, CH_SUNNAH, L.t("Tomorrow you plan to fast", "غدًا تنوي الصيام"),
-                            L.t("Make your intention tonight, and eat suhūr before Fajr at " + Store.fmtTime(cfg, o, tm.fajr) + ".", "انوِ الليلة، وتسحّر قبل الفجر " + Store.fmtTime(cfg, o, tm.fajr) + "."), "#/calendar", null, null, false));
+                            L.t("Make your intention tonight, and eat suḥūr before Fajr at " + Store.fmtTime(cfg, o, tm.fajr) + ".", "انوِ الليلة، وتسحّر قبل الفجر " + Store.fmtTime(cfg, o, tm.fajr) + "."), "#/calendar", null, null, false));
         }
         JSONObject today = cfg.optJSONObject("today");
         boolean smart = n.optBoolean("smart", true) && today != null && key.equals(today.optString("key"));
@@ -209,8 +209,31 @@ final class Scheduler {
             PrayerCalc.Day nx = PrayerCalc.dayAt(now, off + 1, o);
             long imsak = cfg.optInt("imsak", 0) * MIN;
             if (rm.optBoolean("suhoor", true) && !cfg.optBoolean("excused", false) && Store.hijriMonth(cfg, nx.y, nx.m, nx.d) == 9)
-                out.add(new Ev("rs-" + key, nx.fajr - imsak - rm.optInt("suhoorMin", 45) * MIN, CH_ADHKAR, L.t("Suhūr", "السحور"),
-                        L.t("Eat before " + Store.fmtTime(cfg, o, nx.fajr - imsak) + ". There is blessing in suhūr.", "تسحّر قبل " + Store.fmtTime(cfg, o, nx.fajr - imsak) + "، فإن في السحور بركة."), "#/ramadan", null, null, false));
+                out.add(new Ev("rs-" + key, nx.fajr - imsak - rm.optInt("suhoorMin", 45) * MIN, CH_ADHKAR, L.t("Suḥūr", "السحور"),
+                        L.t("Eat before " + Store.fmtTime(cfg, o, nx.fajr - imsak) + ". There is blessing in suḥūr.", "تسحّر قبل " + Store.fmtTime(cfg, o, nx.fajr - imsak) + "، فإن في السحور بركة."), "#/ramadan", null, null, false));
+            int tenth = Store.hijriMonth(cfg, nx.y, nx.m, nx.d) == 9 ? Store.hijriDay(cfg, nx.y, nx.m, nx.d) : 0;
+            if (rm.optBoolean("ten", true) && tenth >= 21)
+                out.add(new Ev("rt-" + key, d.maghrib + 45 * MIN, CH_SUNNAH, L.t("Night " + tenth + " of Ramaḍān", "ليلة " + L.n(tenth) + " من رمضان"),
+                        L.t("Seek Laylat al-Qadr in the last ten nights.", "تحرَّ ليلة القدر في العشر الأواخر."), "#/ramadan", L.t("The duʿāʾ", "الدعاء"), "#/r/ramadan/4", false).through(d.nextFajr));
+            if (rm.optBoolean("fitr", true) && !cfg.optBoolean("fitr") && isRamadanDay && Store.hijriDay(cfg, d.y, d.m, d.d) == 28)
+                out.add(new Ev("rz-" + key, d.asr, CH_SUNNAH, L.t("Zakāt al-fiṭr", "زكاة الفطر"),
+                        L.t("Give it before the ʿĪd prayer.", "تُؤدّى قبل صلاة العيد."), "#/ramadan", null, null, false));
+            /* after it: on the second of Shawwāl the days never logged, then once a week the fasts still owed (Tuesday
+               evening, and Saturday too in Shaʿbān) */
+            JSONObject left = cfg.optJSONObject("fasts");
+            int month = Store.hijriMonth(cfg, d.y, d.m, d.d);
+            if (left != null && rm.optBoolean("qada", true) && !cfg.optBoolean("excused", false) && month != 9 && Store.hijriMonth(cfg, nx.y, nx.m, nx.d) != 9) {
+                Calendar wd = Calendar.getInstance(PrayerCalc.zone(o)); wd.setTimeInMillis(d.dhuhr);
+                int w = wd.get(Calendar.DAY_OF_WEEK), owed = left.optInt("owed"), gaps = left.optInt("gaps");
+                boolean planned = false;
+                if (plan != null) for (int i = 0; i < plan.length(); i++) planned |= PrayerCalc.key(nx).equals(plan.optString(i));
+                if (gaps > 0 && month == 10 && Store.hijriDay(cfg, d.y, d.m, d.d) == 2)
+                    out.add(new Ev("rg-" + key, d.maghrib + 45 * MIN, CH_SUNNAH, L.t("Your Ramaḍān record", "سجل رمضان"),
+                            L.t("Days not logged: " + gaps + ". Did you fast them?", "أيام غير مسجّلة: " + L.n(gaps) + ". هل صمتها؟"), "#/ramadan", null, null, false));
+                else if (owed > 0 && !planned && !Store.noFastDay(cfg, nx.y, nx.m, nx.d) && (w == Calendar.TUESDAY || (w == Calendar.SATURDAY && month == 8)))
+                    out.add(new Ev("rq-" + key, d.maghrib + 45 * MIN, CH_SUNNAH, L.t("Make-up fasts", "قضاء الصيام"),
+                            L.t("Still to make up: " + owed + ". Would tomorrow suit you?", "المتبقي: " + L.n(owed) + ". هل يناسبك الغد؟"), "#/ramadan", null, null, false));
+            }
             if (!maghribMerged && ramIftar)
                 out.add(new Ev("ri-" + key, d.maghrib, CH_PRAYER, L.t("Ifṭār · ", "الإفطار · ") + Store.fmtTime(cfg, o, d.maghrib),
                         L.t("Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ"), "#/ramadan", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false));

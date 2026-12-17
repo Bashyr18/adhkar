@@ -3,6 +3,7 @@
 //! the second half is what only a computer can do. windows/shim.js sends each call here as JSON arguments; the answer
 //! goes back as JSON, `None` meaning nothing. Anything slow runs off the window's thread and answers later.
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde_json::{json, Value};
 
@@ -15,6 +16,29 @@ pub fn running_installed() -> bool { installer::same(Path::new(&ac::exe_path()),
 fn post(script: String) { ac::post(move || if let Some(a) = app() { a.post(&script) }); }
 fn toast(en: &'static str, ar: &'static str) { ac::post(move || if let Some(a) = app() { a.toast(en, ar) }); }
 
+/* a hands-free session: the page goes on working while the window is minimised or in the tray (its pauses are kept by
+   the page's own timers, which rest in a page that is not seen), and the computer does not fall asleep mid-way */
+static RECITING: AtomicBool = AtomicBool::new(false);
+static SCREEN: AtomicBool = AtomicBool::new(false);
+pub fn reciting() -> bool { RECITING.load(Ordering::Relaxed) }
+fn recite(hwnd: windows::Win32::Foundation::HWND, on: bool) {
+    use windows::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+    RECITING.store(on, Ordering::Relaxed);
+    awake();
+    if let Some(a) = app() {
+        if let Some(w) = a.web.borrow().as_ref() {
+            unsafe { let _ = w.controller.SetIsVisible(on || (IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool())); }
+        }
+    }
+}
+fn awake() {
+    use windows::Win32::System::Power::*;
+    let mut f = ES_CONTINUOUS;
+    if SCREEN.load(Ordering::Relaxed) { f |= ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED; }
+    if reciting() { f |= ES_SYSTEM_REQUIRED; }
+    unsafe { SetThreadExecutionState(f); }
+}
+
 pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     let args: Vec<Value> = serde_json::from_slice(body).unwrap_or_default();
     let s = |i: usize| -> String { args.get(i).and_then(|v| v.as_str()).map(String::from).unwrap_or_default() };
@@ -25,6 +49,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     match name {
         /* ---------- the same as the phone ---------- */
         "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
+        "audioSession" => { let on = b(0); ac::later(move || recite(hwnd, on)); None }
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }
         "loadState" => Some(store::load_state().map(Value::String).unwrap_or(Value::Null)),
@@ -221,8 +246,8 @@ fn in_documents(p: &str) -> Option<PathBuf> {
     if canon.starts_with(&root) && canon.is_file() { Some(canon) } else { None }
 }
 fn keep_awake(on: bool) {
-    use windows::Win32::System::Power::*;
-    unsafe { SetThreadExecutionState(if on { ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED } else { ES_CONTINUOUS }); }
+    SCREEN.store(on, Ordering::Relaxed);
+    awake();
 }
 fn print_ui() {
     use webview2_com::Microsoft::Web::WebView2::Win32::*;

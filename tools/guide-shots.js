@@ -3,13 +3,22 @@
                                                    promo-extra promo-friday promo-ramadan)
    Each group is one run of headless Edge (tools/cdp.js) with its own theme, language and, for Friday and Ramaḍān,
    a clock set to such a day, so those modes appear exactly as they do on that day. Phone screens are 360 x 746 at
-   2x (saved 720 x 1491), desktop screens 1600 x 1000. Output: docs/guide/shots/<group>/<name>.webp. */
+   2x (saved 720 x 1491), desktop screens 1600 x 1000. Output: docs/guide/shots/<group>/<name>.webp.
+   GS_4K=1 takes the same screens for adverts and films: phones at 2160 x 4476, desktops at 3840 x 2400, into
+   dist/stills-4k/<group>/<name>.webp. GS_WEB=<folder> then names a copy of web/ holding larger pictures. */
 const { execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..');
-const ORIGIN = 'file:///' + path.join(ROOT, 'web', 'index.html').replace(/\\/g, '/').replace(/ /g, '%20');
+const HI = !!process.env.GS_4K;
+const SHOTS = HI ? path.join(ROOT, 'dist', 'stills-4k') : path.join(ROOT, 'docs', 'guide', 'shots');
+const ORIGIN =
+  'file:///' +
+  path
+    .join(process.env.GS_WEB || path.join(ROOT, 'web'), 'index.html')
+    .replace(/\\/g, '/')
+    .replace(/ /g, '%20');
 
 /* name, route, and an optional step to run once the page is there */
 const PHONE = {
@@ -42,6 +51,7 @@ const PHONE = {
   modesty: '#/modesty',
   profile: '#/profile',
   calendar: '#/calendar',
+  ramadan: '#/ramadan',
   'plan-fast': '#/calendar',
   print: '#/print',
   's-appearance': '#/settings/appearance',
@@ -53,7 +63,16 @@ const PHONE = {
   'print-times': '#/print|[data-w="times"]'
 };
 /* Ramaḍān and Friday: the screens that change with them */
-const RAMADAN = { today: '#/', adhkar: '#/adhkar', salah: '#/salah', tracker: '#/tracker', month: '#/ramadan' };
+const RAMADAN = {
+  today: '#/',
+  adhkar: '#/adhkar',
+  salah: '#/salah',
+  tracker: '#/tracker',
+  month: '#/ramadan',
+  taraweeh: '#/ramadan',
+  fasts: '#/ramadan',
+  nights: '#/ramadan'
+};
 const FRIDAY = { today: '#/', jumuah: '#/jumuah', kahf: '#/kahf' };
 /* the theme sheet, opened from Today's palette button */
 const SHEET = { 'theme-sheet': '#/|[data-a="theme"]' };
@@ -88,14 +107,49 @@ const GROUPS = {
   friday: { theme: 'dark', at: '2026-11-20T09:30:00', shots: FRIDAY },
   'friday-light': { theme: 'light', at: '2026-11-20T09:30:00', dir: 'friday', suffix: '-light', shots: FRIDAY },
   'friday-ar': { theme: 'dark', ar: true, at: '2026-11-20T09:30:00', dir: 'friday', suffix: '-ar', shots: FRIDAY },
-  'ramadan-light': { theme: 'light', at: '2027-02-18T15:20:00', dir: 'ramadan', suffix: '-light', shots: RAMADAN },
-  'ramadan-ar': { theme: 'dark', ar: true, at: '2027-02-18T15:20:00', dir: 'ramadan', suffix: '-ar', shots: RAMADAN },
+  'ramadan-light': {
+    theme: 'light',
+    at: '2027-02-18T15:20:00',
+    month: true,
+    dir: 'ramadan',
+    suffix: '-light',
+    shots: RAMADAN
+  },
+  'ramadan-ar': {
+    theme: 'dark',
+    ar: true,
+    at: '2027-02-18T15:20:00',
+    month: true,
+    dir: 'ramadan',
+    suffix: '-ar',
+    shots: RAMADAN
+  },
   /* the promo films' own screens (tools/promo): the reader with its recitation, al-Kahf with its translation,
      and the Ramaḍān page from top to foot, which the general film scrolls through */
   'promo-extra': {
     theme: 'dark',
     dir: 'extra',
     shots: { 'reader-audio': '#/r/morning/1', 'notebook-checked': 'notebook-checked' }
+  },
+  /* a hands-free session in the reader, and Ramaḍān's last ten nights and ʿĪd */
+  handsfree: { theme: 'dark', dir: 'extra', shots: { handsfree: 'handsfree' } },
+  'handsfree-light': { theme: 'light', dir: 'extra', suffix: '-light', shots: { handsfree: 'handsfree' } },
+  'handsfree-ar': { theme: 'dark', ar: true, dir: 'extra', suffix: '-ar', shots: { handsfree: 'handsfree' } },
+  'ramadan-ten': {
+    theme: 'dark',
+    at: '2027-03-01T21:00:00',
+    dir: 'ramadan',
+    suffix: '-ten',
+    month: true,
+    shots: { today: '#/', month: '#/ramadan' }
+  },
+  'ramadan-eid': {
+    theme: 'light',
+    at: '2027-03-09T07:00:00',
+    dir: 'ramadan',
+    suffix: '-eid',
+    month: true,
+    shots: { today: '#/', month: '#/ramadan' }
   },
   'promo-friday': {
     theme: 'dark',
@@ -114,9 +168,16 @@ const GROUPS = {
   ramadan: {
     theme: 'dark',
     at: '2027-02-18T15:20:00',
+    month: true,
     shots: RAMADAN
   },
-  'ramadan-desktop': { theme: 'dark', desk: true, at: '2027-02-18T15:20:00', shots: { month: '#/ramadan' } },
+  'ramadan-desktop': {
+    theme: 'dark',
+    desk: true,
+    at: '2027-02-18T15:20:00',
+    month: true,
+    shots: { month: '#/ramadan' }
+  },
   desk: {
     theme: 'dark',
     desk: true,
@@ -229,20 +290,23 @@ function sample(now, g) {
   }
   const t = iso(new Date(now));
   prayed[t] = { fajr: 1 };
-  /* the promo's Ramaḍān (day 11 of 1448): nine fasts kept and one missed, ten nights of tarāwīḥ, eleven ajzāʾ read */
+  /* the sample Ramaḍān (1448, from 8 February 2027): every day so far kept but the fourth, tarāwīḥ on all nights but
+     one, and a juzʾ a day */
   const extra = {};
   if (g.month) {
-    const back = (n) => iso(new Date(now - n * 864e5));
+    const first = new Date(2027, 1, 8, 12).getTime(),
+      day = Math.round((new Date(now).setHours(12, 0, 0, 0) - first) / 864e5) + 1,
+      on = (n) => iso(new Date(first + (n - 1) * 864e5));
     const fasts = {},
       skip = {},
       taraweeh = {},
       juz = {};
-    for (let n = 1; n <= 10; n++) {
-      if (n === 4) skip[back(11 - n)] = 1;
-      else fasts[back(11 - n)] = 'ramadan';
+    for (let n = 1; n <= 29 && n < (new Date(now).getHours() > 18 ? day + 1 : day); n++) {
+      if (n === 4) skip[on(n)] = 1;
+      else fasts[on(n)] = 'ramadan';
     }
-    for (let n = 1; n <= 11; n++) if (n !== 6) taraweeh[back(12 - n)] = n % 3 ? 8 : 20;
-    for (let j = 1; j <= 11; j++) juz[j] = 1;
+    for (let n = 0; n < 29 && n < day - 1; n++) if (n !== 5) taraweeh[on(n)] = n % 3 ? 8 : 20;
+    for (let j = 1; j <= Math.min(30, day); j++) juz[j] = 1;
     extra.fasts = fasts;
     extra.ramadan = { skip, taraweeh, khatm: { juz, done: 0 } };
   }
@@ -270,13 +334,19 @@ function sample(now, g) {
   };
 }
 
+/* the pictures look as they do with the recordings on the phone, but nothing is fetched and nothing sounds */
+const SILENT =
+  'window.ADHKAR_WEB_AUDIO=true;window.Audio=class{play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}};';
+
+/* the Ramaḍān page's parts, each scrolled to the top of the screen, for the guide */
+const PARTS = { fasts: 'rm-fasts', taraweeh: 'rm-tw', khatm: 'rm-kh', nights: 'rm-ten', qada: 'rm-qada' };
+
 /* one group, inside headless Edge */
 async function run(page) {
   const name = process.env.GS_GROUP,
     g = GROUPS[name];
-  const dir = g.play
-    ? path.join(ROOT, 'build', 'play-raw', g.dir || name)
-    : path.join(ROOT, 'docs', 'guide', 'shots', g.dir || name);
+  const dir = g.play && !HI ? path.join(ROOT, 'build', 'play-raw', g.dir || name) : path.join(SHOTS, g.dir || name);
+  const dpr = HI ? 6 : 2;
   fs.mkdirSync(dir, { recursive: true });
   /* without a date of its own, a group is taken this morning after Fajr, while the morning adhkār are open
      (taken on the real clock in the evening, the guide would show them closed) */
@@ -285,10 +355,10 @@ async function run(page) {
     ? `(function(){var off=${at}-Date.now(),D=Date;function F(){return arguments.length?new(Function.prototype.bind.apply(D,[null].concat([].slice.call(arguments)))):new D(D.now()+off)}F.prototype=D.prototype;F.now=function(){return D.now()+off};F.UTC=D.UTC;F.parse=D.parse;Date=F;})();`
     : '';
   const seed = `localStorage.clear();localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(sample(at, g)))});`;
-  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clock + seed });
-  if (g.play) await page.size(g.play[0], g.play[1], g.play[2]);
-  else if (g.desk) await page.size(1600, 1000, 1);
-  else await page.size(360, 746, 2);
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clock + SILENT + seed });
+  if (g.play) await page.size(g.play[0], g.play[1], HI ? 3 : g.play[2]);
+  else if (g.desk) await page.size(1600, 1000, HI ? 2.4 : 1);
+  else await page.size(360, 746, dpr);
   if (g.touch) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await page.send('Page.navigate', { url: ORIGIN + (g.desk ? '?desk' : '') });
   await page.wait(3500);
@@ -329,6 +399,15 @@ async function run(page) {
         if (n >= 5) break;
         await page.wait(400);
       }
+      await page.wait(300);
+    } else if (route === 'handsfree') {
+      /* as it looks on a phone with the recordings on it: part way through a recitation (nothing sounds here) */
+      await page.eval(
+        `(function(){
+          A._readerIntent={guided:true};location.hash='#/r/morning/0';return 1})()`
+      );
+      await page.wait(1800);
+      await page.eval('__native.onAudioPos(0,1,21000,38000,true);1');
       await page.wait(300);
     } else if (route === 'travel') {
       await page.eval(
@@ -439,6 +518,10 @@ async function run(page) {
       await page.wait(900);
     }
     await page.eval('window.scrollTo(0,0);1');
+    if (PARTS[shot] && route === '#/ramadan')
+      await page.eval(
+        `(function(){var e=document.querySelector('.${PARTS[shot]}'),h=e.previousElementSibling;window.scrollTo(0,((h&&h.classList.contains('sec')?h:e).getBoundingClientRect().top)-70);return 1})()`
+      );
     await page.wait(250);
     /* headless Edge counts the page as hidden and may not advance its entrance animations: end each one, so a picture
        never catches cards part way into place */
@@ -450,12 +533,13 @@ async function run(page) {
     const full = (g.full || []).indexOf(shot) >= 0;
     if (full) {
       const h = await page.eval('Math.ceil(document.documentElement.scrollHeight)');
-      await page.size(360, h, 2);
+      await page.size(360, h, HI ? 3 : 2);
       await page.wait(1200);
     }
-    const r = await page.send('Page.captureScreenshot', { format: 'png' });
-    if (full) await page.size(360, 746, 2);
-    const png = path.join(dir, shot + (g.suffix || '') + '.png');
+    /* a 4K PNG is too large a message for the browser's connection */
+    const r = await page.send('Page.captureScreenshot', HI ? { format: 'webp', quality: 96 } : { format: 'png' });
+    if (full) await page.size(360, 746, dpr);
+    const png = path.join(dir, shot + (g.suffix || '') + (HI ? '.webp' : '.png'));
     fs.writeFileSync(png, Buffer.from(r.result.data, 'base64'));
     if (route === 'pal') await page.eval('Desk.palette();1');
     if (route === 'travel') await page.eval('(function(){if(A.S.travel)A.S.travel.day="";A.save(true);return 1})()');
@@ -506,10 +590,10 @@ else {
       `
 import glob, os
 from PIL import Image
-for f in glob.glob(${JSON.stringify(path.join(ROOT, 'docs', 'guide', 'shots').replace(/\\/g, '/'))} + '/*/*.png'):
+for f in glob.glob(${JSON.stringify(SHOTS.replace(/\\/g, '/'))} + '/*/*.png'):
     im = Image.open(f).convert('RGB')
     if im.width == 720 and not f.endswith('-full.png'): im = im.crop((0, 0, 720, 1491))
-    im.save(f[:-4] + '.webp', quality=86, method=6)
+    im.save(f[:-4] + '.webp', quality=${HI ? 95 : 86}, method=${HI ? 4 : 6})
     os.remove(f)
 `
     ],

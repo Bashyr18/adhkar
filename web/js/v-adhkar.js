@@ -241,13 +241,7 @@
     /* outside its time a morning or evening collection can be read, not begun: the words stay open to learn */
     var closed = !A.adhkarGate(cid).open,
       shut = closed && !p.complete;
-    var hasAudio =
-      !closed &&
-      A.audio &&
-      A.audio.ok() &&
-      items.some(function (it) {
-        return A.audio.files(it).length > 0;
-      });
+    var hasAudio = !closed && A.canHandsFree(cid, prayer);
     h +=
       '<div class="row"><a class="btn ' +
       (shut ? 'sec' : 'pri') +
@@ -279,19 +273,7 @@
         : '') +
       '</div>' +
       /* hands-free on a row of its own, so Begin, Share and Reset never crowd at 320px or in Arabic */
-      (hasAudio
-        ? '<button type="button" class="btn sec sm col-hf" data-a="col-guided" data-c="' +
-          cid +
-          '" data-i="' +
-          first +
-          '" data-p="' +
-          (prayer || '') +
-          '">' +
-          ic('vol', 's') +
-          '<span>Hands-free</span><small>' +
-          A.T('listen and recite along') +
-          '</small></button>'
-        : '');
+      (hasAudio ? '<div class="duo alone">' + A.handsFreeRow(cid, first, prayer) + '</div>' : '');
     h +=
       '<div class="card pad0 h-' +
       c.hue +
@@ -758,6 +740,33 @@
 
   /* ================= reader ================= */
   var R = null;
+  /* hands-free is offered wherever its adhkār are open now and at least one has a recording */
+  A.canHandsFree = function (cid, prayer) {
+    return !!(
+      A.audio &&
+      A.audio.ok() &&
+      A.adhkarGate(cid).open &&
+      A.items(cid, prayer || undefined).some(function (it) {
+        return A.audio.files(it).length > 0;
+      })
+    );
+  };
+  /* busy hands: the same adhkār, recited one after another */
+  A.handsFreeRow = function (cid, idx, prayer) {
+    return (
+      '<button type="button" class="col-hf" data-a="col-guided" data-c="' +
+      cid +
+      '" data-i="' +
+      idx +
+      '" data-p="' +
+      (prayer || '') +
+      '"><span class="hf-ic">' +
+      ic('phones', 's') +
+      '</span><span class="grow"><b>Hands-free</b><small>Listen and recite along</small></span><span class="hf-go">' +
+      ic('right', 's') +
+      '</span></button>'
+    );
+  };
   A.readerOpen = function () {
     return !!R;
   };
@@ -810,7 +819,21 @@
     el.innerHTML =
       '<div class="rd-top"><button type="button" class="ib ghost" data-a="rd-close" aria-label="Close">' +
       ic('close') +
-      '</button><div class="ttl" id="rdT"></div><button type="button" class="ib ghost" data-a="rd-menu" aria-label="Reading options">' +
+      '</button><div class="ttl" id="rdT"></div>' +
+      (A.canHandsFree(cid, prayer)
+        ? '<button type="button" class="chip rd-hf" data-a="col-guided" data-c="' +
+          cid +
+          '" data-p="' +
+          (prayer || '') +
+          '" aria-label="' +
+          A.T('Hands-free') +
+          '">' +
+          ic('vol', 's') +
+          '<span>' +
+          A.T('Hands-free') +
+          '</span></button>'
+        : '') +
+      '<button type="button" class="ib ghost" data-a="rd-menu" aria-label="Reading options">' +
       ic('text') +
       '</button></div><div class="stories" id="rdS"></div><div class="rd-body" id="rdB"></div><div class="rd-dock" id="rdD"></div><div class="hf-scrim" aria-hidden="true"></div>';
     document.body.appendChild(el);
@@ -858,41 +881,120 @@
         R.memoOpen = true;
         R.review = true; /* opened from the review queue: rating moves on to the next one due */
       }
-      if (intent.guided && A.audio && A.audio.setGuided && A.adhkarGate(cid).open) {
-        R.guided = true;
-        A.N.keepAwake(true);
-        A.audio.setGuided(true, {
-          onStepDone: function () {
-            if (!R || !R.guided || R.finished) return;
-            /* Guided listening advances cleanly without fabricating unrecited counts */
-            if (R.idx < R.items.length - 1) {
-              A.N.haptic('tick');
-              A.go(hashFor(R.idx + 1), true);
-            } else {
-              A.acts['rd-guided-stop']();
-              A.toast('Guided listening finished', 'check');
-            }
-          },
-          onNav: function (d) {
-            if (d > 0) next();
-            else prev();
-          },
-          onStop: function () {
-            if (R && R.guided) {
-              clearInterval(R.gT);
-              R.guided = false;
-              A.N.keepAwake(!!S.prefs.wake);
-              hfArm();
-              paintPage(0);
-            }
-          }
-        });
-        hfArm();
-      }
+      if (intent.guided) hfStart();
     }
     paintPage(0);
     A.syncLayers();
     $('[data-a="rd-close"]', el).focus({ preventScroll: true });
+  };
+  /* ---------- hands-free ---------- */
+  function hfStart() {
+    if (!R || !A.audio || !A.audio.setGuided || shut()) return false;
+    A.audio.stop();
+    R.guided = true;
+    R.gKey = '';
+    R.heard = {};
+    R.finished = false;
+    /* begun again after finishing: all of it. Otherwise what you have already said is passed over. */
+    R.hfAll = A.progress(R.date, R.cid, R.prayer).complete;
+    A.N.keepAwake(true);
+    A.audio.setGuided(true, {
+      onStepDone: hfStep,
+      onNav: function (d) {
+        if (d > 0 && R && R.idx >= R.items.length - 1) hfEnd(true);
+        else if (d > 0) next();
+        else prev();
+      },
+      onStop: function () {
+        if (R && R.guided) hfEnd();
+      }
+    });
+    hfArm();
+    return true;
+  }
+  function said(it) {
+    var n = A.cnt(R.date, R.ck, it.id);
+    return it.kind === 'open' ? n > 0 : n >= it.target;
+  }
+  /* this dhikr has been recited and its pauses given: on to the next one still open */
+  function hfStep() {
+    if (!R || !R.guided || R.finished) return;
+    var it = R.items[R.idx],
+      i = R.idx + 1;
+    if (it.kind !== 'flag') R.heard[it.id] = 1;
+    while (i < R.items.length && !R.hfAll && said(R.items[i])) i++;
+    if (i < R.items.length) {
+      A.N.haptic('tick');
+      A.go(hashFor(i), true);
+      return;
+    }
+    A.N.haptic('success');
+    hfEnd(true);
+  }
+  function hfEnd(whole) {
+    var heard = hfHeard();
+    clearInterval(R.gT);
+    R.guided = false;
+    hfArm();
+    A.N.keepAwake(!!S.prefs.wake);
+    if (A.audio) {
+      A.audio.setGuided(false);
+      A.audio.stop();
+    }
+    paintPage(0);
+    hfAsk(heard, whole);
+  }
+  /* what was recited in this session and is not counted yet */
+  function hfHeard() {
+    if (!R || !R.heard) return null;
+    var l = R.items.filter(function (it) {
+      return R.heard[it.id] && !said(it);
+    });
+    R.heard = {};
+    return { cid: R.cid, prayer: R.prayer, ck: R.ck, date: R.date, items: l, of: R.items.length };
+  }
+  /* the app heard the recitation, not you: so it asks before it counts anything */
+  function hfAsk(h, whole) {
+    if (!h || !h.items.length) {
+      if (whole) A.toast('Hands-free finished', 'check');
+      return;
+    }
+    A.confirm(
+      'Did you say them too?',
+      whole
+        ? A.T('Count what was recited in this session as said today.')
+        : A.T('Recited in this session') +
+            ': ' +
+            A.fmtN(h.items.length) +
+            ' / ' +
+            A.fmtN(h.of) +
+            '. ' +
+            A.T('Count them as said today?'),
+      'Yes, count them',
+      function () {
+        var done = false;
+        h.items.forEach(function (it) {
+          if (A.setCnt(h.date, h.ck, it.id, Math.max(1, it.target || 1)).completed) done = true;
+        });
+        A.N.haptic('success');
+        if (R && R.ck === h.ck && R.date === h.date) {
+          if (done) finish();
+          else {
+            $('#rdS').innerHTML = stories();
+            paintPage(0);
+          }
+        } else {
+          A.toast('Counted', 'check');
+          A.rerender();
+        }
+      },
+      false,
+      'Not all of them'
+    );
+  }
+  /* back in the app: the screen stays on again while you read or listen */
+  A.readerResume = function () {
+    if (R && (S.prefs.wake || R.guided)) A.N.keepAwake(true);
   };
   /* Hands-free saves the battery: after 20 quiet seconds the reader dims under a calm scrim and the page rests;
      the recitation carries on, and any input brings it back at once */
@@ -916,6 +1018,7 @@
     clearInterval(R.gT);
     clearInterval(R.shutT);
     var el = R.el,
+      heard = R.guided ? hfHeard() : null,
       pf = R.prevFocus;
     if (el && el.classList.contains('hf-dim') && A.wake) A.wake();
     R = null;
@@ -951,6 +1054,10 @@
         back.focus({ preventScroll: true });
       } catch (e) {}
     }
+    if (heard && heard.items.length && !instant)
+      setTimeout(function () {
+        hfAsk(heard);
+      }, 320);
   };
   A.acts['rd-close'] = function () {
     if (!R) return;
@@ -1101,6 +1208,7 @@
     }
     if (oldStrip && oldStrip !== player) oldStrip.remove();
     R.el.classList.toggle('hf-phone', !!docked);
+    R.el.classList.toggle('hf-on', !!R.guided);
     if (docked) {
       var strip = listening ? player : body.querySelector('.rd-guided-bar');
       if (listening && !strip.classList.contains('rd-guided-bar')) {
@@ -1134,7 +1242,7 @@
       R.gEnd = 0;
       clearInterval(R.gT);
       if (docked ? listening : A.audio.ready(it)) {
-        setTimeout(function () {
+        var play = function () {
           if (
             R &&
             R.el.contains(body) &&
@@ -1144,7 +1252,9 @@
             (!player || player.dataset.state === 'idle')
           )
             A.audio.playCurrent();
-        }, 260);
+        };
+        if (document.hidden) play();
+        else setTimeout(play, 260);
       } else guidedRead(it);
     }
   }
@@ -1153,7 +1263,7 @@
   function guidedRead(it) {
     var wait = Math.max(
         5000,
-        Math.min(60000, (A.pace && A.pace.rep ? A.pace.rep(it) : 6000) * Math.max(1, it.target || 1) * 1.1)
+        Math.min(600000, (A.pace && A.pace.rep ? A.pace.rep(it) : 6000) * Math.max(1, it.target || 1) * 1.1)
       ),
       end = Date.now() + wait;
     R.gEnd = end;
@@ -1170,19 +1280,25 @@
       if (sx && sx.textContent !== sec) sx.textContent = sec;
     }
     st(wait);
-    var id = (R.gT = setInterval(function () {
-      if (!R || !R.guided || R.items[R.idx] !== it) return clearInterval(id);
-      var left = (R.gEnd || end) - Date.now();
+    var last = Date.now(),
+      id;
+    function beat() {
+      if (!R || !R.guided || R.items[R.idx] !== it || R.gT !== id) return clearInterval(id);
+      var now = Date.now(),
+        held = A.audio.held();
+      if (held) R.gEnd += now - last;
+      last = now;
+      if (held) return;
+      var left = R.gEnd - now;
       if (left > 0) return st(left);
       clearInterval(id);
-      if (R.idx < R.items.length - 1) {
-        A.N.haptic('tick');
-        A.go(hashFor(R.idx + 1), true);
-      } else {
-        A.acts['rd-guided-stop']();
-        A.toast('Guided listening finished', 'check');
-      }
-    }, 250));
+      R.gT = 0;
+      A.audio.beat(null);
+      hfStep();
+    }
+    id = R.gT = setInterval(beat, 250);
+    A.audio.beat(beat);
+    if (A.N.audioMeta) A.N.audioMeta(A.T(it.title), A.T('Read it now'));
   }
   /* memorise: words fade in three steps; tap a hidden word to peek; active-recall rating schedules spaced review */
   function memoText(it, lv) {
@@ -1323,13 +1439,18 @@
   A.acts['col-guided'] = function (el) {
     var cid = el.dataset.c,
       idx = +el.dataset.i || 0,
-      pr = el.dataset.p || '';
+      pr = el.dataset.p || '',
+      at = location.hash;
     var g = A.adhkarGate(cid);
     if (!g.open) {
       A.toast(A.gateText(cid, g), 'clock');
       return;
     }
     function begin() {
+      if (R && R.cid === cid) {
+        if (hfStart()) paintPage(0);
+        return;
+      }
       A._readerIntent = { guided: true };
       A.go('#/r/' + cid + '/' + idx + (pr ? '/' + pr : ''));
     }
@@ -1353,8 +1474,7 @@
           el.disabled = false;
           el.classList.remove('busy');
           /* begin only if it all arrived and you are still on this collection (and in its time) */
-          var r = A.route();
-          if (ok && r.name === 'c' && r.a[0] === cid && (r.a[1] || '') === pr && A.adhkarGate(cid).open) begin();
+          if (ok && location.hash === at && A.adhkarGate(cid).open) begin();
         });
       }
     );
@@ -1366,16 +1486,7 @@
     if (R.gEnd && R.gEnd > Date.now()) R.gEnd = Date.now();
   };
   A.acts['rd-guided-stop'] = function () {
-    if (!R) return;
-    clearInterval(R.gT);
-    R.guided = false;
-    hfArm();
-    A.N.keepAwake(!!S.prefs.wake);
-    if (A.audio) {
-      A.audio.setGuided(false);
-      A.audio.stop();
-    }
-    paintPage(0);
+    if (R && R.guided) hfEnd();
   };
   /* Daily Sunnah Moments: 1-tap drawer of verified collections already in DATA */
   A.acts.moments = function () {
@@ -1765,6 +1876,9 @@
         ? row('Tap the Arabic to count', 'Count by tapping the text as well as the button', p.tapText, 'tapText')
         : '') +
       row('Auto-advance', 'Move on when a count is complete', p.autoNext, 'autoNext') +
+      (A.audio && A.audio.ok()
+        ? row('Hands-free pauses', 'Off: no pause, say it along with the recitation', p.hfPause !== false, 'hfPause')
+        : '') +
       row('Sound', 'A soft click on each count, a gentle tap when complete', p.sound, 'sound') +
       row('Keep screen on', '', p.wake, 'wake') +
       (A.N.has ? row('Volume keys count', 'Press volume up or down to count', p.volKeys, 'volKeys') : '');
@@ -1776,7 +1890,7 @@
   }
   A.acts.pref = function (el) {
     var k = el.dataset.k,
-      v = !S.prefs[k];
+      v = k === 'hfPause' ? S.prefs[k] === false : !S.prefs[k];
     S.prefs[k] = v;
     el.setAttribute('aria-checked', v);
     A.N.haptic('tick');

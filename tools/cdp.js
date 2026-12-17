@@ -55,6 +55,8 @@ const getJson = (u) =>
           '--disable-gpu',
           '--hide-scrollbars',
           '--no-first-run',
+          '--disable-extensions',
+          '--disable-sync',
           '--remote-debugging-port=' + PORT,
           '--user-data-dir=' + prof,
           'about:blank'
@@ -74,6 +76,14 @@ const getJson = (u) =>
       .webSocketDebuggerUrl
   );
   await new Promise((r) => (ws.onopen = r));
+  /* a connection that drops mid-run is a failure, not a quiet end */
+  let over = false;
+  ws.onclose = () => {
+    if (over) return;
+    console.error('cdp.js: the browser closed the connection');
+    ch.kill();
+    process.exit(1);
+  };
   let id = 0;
   const pend = {},
     errs = [];
@@ -146,6 +156,7 @@ const getJson = (u) =>
     console.error('SCRIPT ERROR', e.message);
   }
   /* close the browser through its own protocol too: killing the launcher alone can leave headless Edge holding the port */
+  over = true;
   if (!attach) await Promise.race([send('Browser.close'), wait(1500)]).catch(() => {});
   ws.close();
   ch.kill();

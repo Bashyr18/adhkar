@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.12.0 · build 69)
+# Google Play Listing: Adhkar (v14.13.0 · build 70)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,15 +6,13 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.12.0 (500 chars max)
-• Today: the sun now rises and sets beside the masjid, lit for the hour
-• One tile that changes with the time of day
-• A new Friday card, and new pictures in the private notebook
-• Moving morning and evening skies in Adhkār
-• Themes and colours change at once, and pages open faster
-• Better layouts on sideways phones, foldables and small screens
-• Arabic alignment and missing translations fixed
-• Open panels no longer close at prayer times
+## What's new in v14.13.0 (500 chars max)
+• Hands-free: adhkār are recited, wait while you say them, then move on, even with the screen off
+• Ramaḍān: log your fast, tarāwīḥ and juzʾ with one tap each
+• Move the month a day to match your local moon sighting
+• Reminders for the last ten nights and zakāt al-fiṭr
+• Pages for ʿĪd morning and the six of Shawwāl
+• Make-up fasts: unlogged days are checked after Ramaḍān, with a weekly reminder
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -33,7 +31,7 @@ DAILY ADHKĀR
 • Morning, evening, after prayer, before sleep, on waking, at night, at the adhān, in worry and distress, and through the day
 • Arabic from Ḥiṣn al-Muslim and the Qurʾān in Madinah Muṣḥaf style, with transliteration, translation (sunnah.com and The Clear Quran) and the grade of each hadith
 • Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr
-• Opens directly on the remembrance, with centred hands-free recitation controls and pauses to repeat after the reciter
+• Hands-free: each dhikr is recited, the app waits while you say it, then moves to the next, even with the screen off
 • A memorisation mode that hides the words a few at a time
 
 TIMES TO MAKE DUʿĀʾ
@@ -57,7 +55,8 @@ LEARN THE PRAYER
 
 FRIDAY AND RAMAḌĀN
 • On Friday: its sunnahs, the hour when duʿāʾ is answered, and Sūrat al-Kahf in Madinah Muṣḥaf script with recitation by Mishary al-ʿAfāsī
-• In Ramaḍān: suḥūr and ifṭār countdowns, a fasting log, tarāwīḥ, a 30-juzʾ khatm plan and the last ten nights
+• In Ramaḍān: suḥūr and ifṭār countdowns, your fast, tarāwīḥ and juzʾ in one tap each, the last ten nights and zakāt al-fiṭr
+• After it: the six of Shawwāl, and your make-up fasts with a weekly reminder
 
 FOR SISTERS
 • A break mode that pauses prayer reminders without breaking your streak and keeps track of fasts to make up, all on your device
@@ -82,15 +81,13 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.12.0 (500 chars max)
-• اليوم: تشرق الشمس وتغرب بجوار المسجد، ويتغيّر ضوؤه مع الوقت
-• بلاطة واحدة تتغيّر بحسب وقت اليوم
-• بطاقة جديدة للجمعة، وصور جديدة في الدفتر الخاص
-• سماء متحركة لأذكار الصباح والمساء
-• يتغيّر المظهر واللون فورًا، وتُفتح الصفحات أسرع
-• تخطيط أفضل للهاتف بالعرض والأجهزة القابلة للطي والشاشات الصغيرة
-• إصلاح محاذاة العربية وإكمال الترجمة
-• لم تعد النوافذ المفتوحة تُغلق عند دخول وقت الصلاة
+### What's new in v14.13.0 (500 chars max)
+• بدون لمس: يُتلى الذكر وينتظرك حتى تقوله ثم ينتقل إلى التالي، والشاشة مطفأة
+• رمضان: سجّل الصيام والتراويح والجزء بلمسة لكلٍّ منها
+• قدّم الشهر أو أخّره يومًا بحسب رؤية الهلال في بلدك
+• تذكير بالعشر الأواخر وزكاة الفطر
+• صفحة لصباح العيد وللست من شوال
+• القضاء: مراجعة الأيام غير المسجّلة بعد رمضان، وتذكير أسبوعي
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -109,7 +106,7 @@ Open source (GPL-3.0).
 • أذكار الصباح والمساء، وبعد الصلاة، وعند النوم والاستيقاظ، وفي الليل، وعند الأذان، وعند الهمّ والكرب، وأذكار اليوم والليلة
 • النص من حصن المسلم، والآيات برسم مصحف المدينة، مع النطق بالحروف اللاتينية والترجمة الإنجليزية ودرجة كل حديث
 • أذكار الصباح من الفجر إلى الظهر، وأذكار المساء من العصر
-• يفتح مباشرةً على الذكر، مع أزرار تلاوة متوسّطة للاستماع دون لمس ووقفات للترديد
+• بدون لمس: يُتلى الذكر وينتظرك حتى تقوله ثم ينتقل إلى التالي، والشاشة مطفأة
 • وضع للحفظ يُخفي الكلمات شيئًا فشيئًا
 
 أوقات إجابة الدعاء
@@ -133,7 +130,8 @@ Open source (GPL-3.0).
 
 الجمعة ورمضان
 • في يوم الجمعة: سننه، وساعة الإجابة، وسورة الكهف برسم مصحف المدينة بتلاوة مشاري العفاسي
-• في رمضان: عدّ تنازلي للسحور والإفطار، وسجل الصيام، والتراويح، وخطة لختم القرآن في ثلاثين جزءًا، والعشر الأواخر
+• في رمضان: عدّ تنازلي للسحور والإفطار، وتسجيل الصيام والتراويح والجزء بلمسة، والعشر الأواخر وزكاة الفطر
+• وبعده: الست من شوال، وقضاء ما عليك مع تذكير أسبوعي
 
 للأخوات
 • وضع للعذر الشرعي يوقف تذكير الصلاة دون أن تنقطع سلسلتك، ويحفظ أيام القضاء، وكل ذلك على جهازك
@@ -175,13 +173,14 @@ Open source (GPL-3.0).
 - **Schedule exact alarms (user-granted):** Firing prayer reminders at the exact calculated minute.
 - **Do Not Disturb access (optional, user-granted):** Silencing the phone automatically during ṣalāh and restoring afterwards.
 - **Display over other apps (optional, user-granted):** Interactive floating Dhikr Island over other apps.
+- **Foreground service, media playback:** Keeps a hands-free recitation the user started going while the screen is off, with a notification to pause, skip or stop it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.12.0 · build 69)
-- **App Bundle:** `dist/v14.12.0/Adhkar.aab` (versionName `14.12.0`, versionCode `69`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.13.0 · build 70)
+- **App Bundle:** `dist/v14.13.0/Adhkar.aab` (versionName `14.13.0`, versionCode `70`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
-- **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-floating-reminder.png` … `08-arabic-watch.png`
+- **Phone screenshots (8 × 1080×1920):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
 - **Tablet screenshots, 7-inch and 10-inch (6 × 1920×1080, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
 - **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (1800×1800), opened 4:3 (2048×1536), closed 10:16 (1200×1920), plus one more 1:1 and 4:3
 - **Rebuild them:** `node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`

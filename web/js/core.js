@@ -99,6 +99,8 @@
     copy: 'M9 9h10.5v11.5H9zM5 15H4.5V3.5H16V4',
     text: 'M4 19 9 5l5 14M5.8 14.5h6.4M15 13.5h6M18 10.5v6',
     vib: 'M8 4h8v16H8zM4 8v8M20 8v8M2 10v4M22 10v4',
+    phones:
+      'M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15M4.5 14.5h2A1.5 1.5 0 0 1 8 16v2.5A1.5 1.5 0 0 1 6.5 20h-.5a1.5 1.5 0 0 1-1.5-1.5zM19.5 14.5h-2A1.5 1.5 0 0 0 16 16v2.5a1.5 1.5 0 0 0 1.5 1.5h.5a1.5 1.5 0 0 0 1.5-1.5z',
     vol: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
     widget: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
     download: 'M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20.5h16',
@@ -235,7 +237,11 @@
         wake: true,
         tapText: true,
         autoNext: true,
+        hfPause: true,
         hijriAdj: 0,
+        /* before hijriFrom the calendar keeps hijriPrev: correcting one month leaves the days already past as they were */
+        hijriFrom: '',
+        hijriPrev: 0,
         volKeys: true,
         trackPrayers: true,
         sound: false,
@@ -270,7 +276,7 @@
         night: { on: false, off: 0, beforeFajr: 0 },
         duha: { on: false },
         friday: { on: true },
-        ramadan: { suhoor: true, suhoorMin: 45, iftar: true },
+        ramadan: { suhoor: true, suhoorMin: 45, iftar: true, ten: true, fitr: true, qada: true },
         smart: true
       },
       counts: {},
@@ -299,7 +305,7 @@
       fasts: {},
       fastPlan: {},
       deeds: {},
-      ramadan: { skip: {}, taraweeh: {}, khatm: { juz: {}, done: 0 } },
+      ramadan: { skip: {}, taraweeh: {}, khatm: { juz: {}, done: 0 }, owed: 0, owedFrom: '', fitr: {} },
       jumuah: { days: {}, khutbah: 0, overlay: true, kahf: { page: 0, verse: 1 } },
       excused: {
         on: false,
@@ -400,6 +406,9 @@
       s.prefs.arV = 1;
     }
     s.prefs.hijriAdj = A.clamp(Math.round(s.prefs.hijriAdj), -2, 2);
+    s.prefs.hijriPrev = A.clamp(Math.round(s.prefs.hijriPrev), -2, 2);
+    if (!/^\d{4}-\d\d-\d\d$/.test(s.prefs.hijriFrom)) s.prefs.hijriFrom = '';
+    s.ramadan.owed = A.clamp(Math.round(s.ramadan.owed) || 0, 0, 400);
     s.prefs.nudge.every = A.clamp(Math.round(s.prefs.nudge.every) || 20, 5, 180);
     /* 14.6.1: the island reaches you over other apps (Android asks once for the permission) and counts on its own */
     if (s.prefs.nudgeV !== 1) {
@@ -866,6 +875,11 @@
     if (!Object.values(cur.qada).some(Boolean)) Object.assign(cur.qada, inc.qada);
     unionMap(cur.ramadan.skip, inc.ramadan.skip);
     maxMap(cur.ramadan.taraweeh, inc.ramadan.taraweeh);
+    unionMap(cur.ramadan.fitr, inc.ramadan.fitr);
+    if (inc.ramadan.owed > cur.ramadan.owed) {
+      cur.ramadan.owed = inc.ramadan.owed;
+      cur.ramadan.owedFrom = inc.ramadan.owedFrom;
+    }
     var ck = cur.ramadan.khatm,
       ik = inc.ramadan.khatm;
     if (ik.done > ck.done) {
@@ -1375,8 +1389,31 @@
     hfmt = null;
   }
   A.hijri = function (key) {
-    var k = A.shift(key, S.prefs.hijriAdj | 0),
-      a = k.split('-').map(Number);
+    var P = S.prefs,
+      adj = P.hijriAdj | 0,
+      prev = P.hijriPrev | 0;
+    if (!P.hijriFrom || key > P.hijriFrom || (key === P.hijriFrom && adj >= prev)) return umm(A.shift(key, adj));
+    if (key < P.hijriFrom) return umm(A.shift(key, prev));
+    /* the day a month of 29 was found to have 30 */
+    var h = umm(A.shift(A.shift(key, -1), prev));
+    return { d: h.d + 1, m: h.m, y: h.y, name: h.name, ar: h.ar };
+  };
+  /* A month that began on another day where you live. s: the day the calendar calls the first; by: +1 when it came a
+     day later, -1 a day earlier. Returns the change to make, or null when it can not be (no month has 28 or 31 days).
+     whole: the shift may move every month instead, as before a month has begun. */
+  A.monthMove = function (s, by, whole) {
+    var P = S.prefs,
+      cur = P.hijriAdj | 0,
+      adj = cur - by,
+      len = A.hijri(A.shift(s, -1)).d,
+      from = by > 0 ? s : A.shift(s, -1);
+    if (adj < -2 || adj > 2) return null;
+    if (P.hijriFrom === from && adj === (P.hijriPrev | 0)) return { adj: adj, from: '', prev: 0 };
+    if (len === (by > 0 ? 29 : 30)) return { adj: adj, from: from, prev: cur };
+    return whole ? { adj: adj, from: '', prev: 0 } : null;
+  };
+  function umm(k) {
+    var a = k.split('-').map(Number);
     if (hfmt) {
       var p = {};
       hfmt.formatToParts(new Date(Date.UTC(a[0], a[1] - 1, a[2], 12))).forEach(function (x) {
@@ -1404,7 +1441,7 @@
       dd = l - Math.floor((709 * mm) / 24),
       yy = 30 * n + j - 30;
     return { d: dd, m: mm, y: yy, name: HM[mm - 1], ar: HM_AR[mm - 1] };
-  };
+  }
   A.hijriText = function (key) {
     var h = A.hijri(key);
     return h.d + ' ' + h.name + ' ' + h.y + ' AH';
@@ -1824,6 +1861,30 @@
       end = p === 'fajr' ? t.sunrise : i < 4 ? t[A.PRAYERS[i + 1]] : A.pday(A.shift(d, 1)).fajr;
     return !(end > endedAt);
   };
+  /* this Ramaḍān, or the last one: its days so far, and those with nothing recorded (a break and "not fasted" are
+     records). They are asked about, never counted as missed. */
+  A.lastRamadan = function () {
+    var k = A.today(),
+      h = A.hijri(k),
+      e = k,
+      guard = 0;
+    while (h.m !== 9 && guard++ < 13) {
+      e = A.shift(e, -h.d);
+      h = A.hijri(e);
+    }
+    var start = A.shift(e, 1 - h.d),
+      on = e === k,
+      len = h.d,
+      gaps = [],
+      kept = 0;
+    while (on && len < 30 && A.hijri(A.shift(start, len)).m === 9) len++;
+    for (var i = 0; i < h.d; i++) {
+      var d = A.shift(start, i);
+      if (S.fasts[d] || A.isExcused(d) || ((S.ramadan && S.ramadan.skip) || {})[d]) kept++;
+      else if (d < k && d >= (S.profile.since || '')) gaps.push(d);
+    }
+    return { on: on, start: start, end: A.shift(start, len - 1), len: len, day: h.d, y: h.y, gaps: gaps, kept: kept };
+  };
   /* Ramaḍān days not fasted, minus make-up fasts logged since. A day on a break and a day marked "not fasted" (illness,
      travel, or simply missed) are both made up: brk and skipped say which. */
   A.qadaOwed = function () {
@@ -1833,7 +1894,8 @@
       skipped = 0,
       e = S.excused,
       seen = {},
-      sk = (S.ramadan && S.ramadan.skip) || {};
+      sk = (S.ramadan && S.ramadan.skip) || {},
+      before = (S.ramadan && S.ramadan.owed) || 0;
     Object.keys(e.days).forEach(function (d) {
       seen[d] = 1;
     });
@@ -1851,6 +1913,8 @@
     });
     var today = A.today(),
       ev = [];
+    /* fasts owed from years before the app was used, as of the day they were entered */
+    for (var b = 0; b < before; b++) ev.push([S.ramadan.owedFrom || '0', 1]);
     Object.keys(seen).forEach(function (d) {
       if (A.hijri(d).m === 9 && d <= today) ev.push([d, 1]);
     });
@@ -1877,7 +1941,12 @@
         open--;
       }
     });
-    return { missed: missed, made: made, owed: missed - made, brk: brk, skipped: skipped };
+    return { missed: missed, made: made, owed: missed - made, brk: brk, skipped: skipped, before: before };
+  };
+  /* what the phone's reminders need: fasts still to make up, and days of the last Ramaḍān never logged */
+  A.fastsLeft = function () {
+    var l = A.lastRamadan();
+    return { owed: A.qadaOwed().owed, gaps: l.kept ? l.gaps.length : 0 };
   };
 
   A.totals = function () {
@@ -2254,7 +2323,7 @@
         h: 'sand',
         ic: 'fast',
         t: 'Tomorrow you plan to fast',
-        d: 'Make your intention tonight, and eat suhūr before Fajr.'
+        d: 'Make your intention tonight, and eat suḥūr before Fajr.'
       });
     if (!evening && plan[key] && !S.fasts[key])
       out.push({
@@ -2452,6 +2521,9 @@
           trackPrayers: S.prefs.trackPrayers !== false,
           h24: S.prefs.h24,
           hijriAdj: S.prefs.hijriAdj,
+          hijriHold: S.prefs.hijriFrom && S.prefs.hijriAdj < S.prefs.hijriPrev ? S.prefs.hijriFrom : '',
+          fitr: !!(S.ramadan.fitr && S.ramadan.fitr[A.hijri(key).y]),
+          fasts: A.fastsLeft(),
           today: {
             key: key,
             prayed: S.prayed[key] || {},

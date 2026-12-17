@@ -8,6 +8,12 @@
     ic = A.icon;
   var MIN = 60000;
 
+  /* busy hands: the same adhkār, recited one after another */
+  function handsFree(href) {
+    var m = /^#\/r\/([^/]+)\/(\d+)(?:\/(.+))?$/.exec(href || '');
+    if (!m || !A.canHandsFree(m[1], m[3])) return '';
+    return A.handsFreeRow(m[1], m[2], m[3]);
+  }
   /* What deserves attention right now — in priority order. */
   A.suggest = function (n) {
     var k = n.key,
@@ -782,7 +788,7 @@
       A.avatar(42) +
       '</a></div></header>';
     if (rm.on) {
-      h += A.ramadanCard();
+      h += A.ramadanCard() + A.ramadanNow() + A.rmRows([A.sightingRow(), A.gapsRow(), A.fitrRow()]);
       var frR = A.jumuah ? A.jumuah() : { on: false };
       if (frR.on)
         h +=
@@ -793,8 +799,8 @@
           '</div></div><span class="faint">' +
           ic('right', 's') +
           '</span></a>';
-      if (A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     } else if (eid) {
+      h += A.rmRows([A.sightingRow(), A.fitrRow()]);
       if (A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     } else if (fr.on) h += A.fridayCard();
     h += A.skyHTML(n);
@@ -829,8 +835,10 @@
         '</div></div>' +
         ic('right', 's') +
         '</a>';
+    var hf = sug ? handsFree(sug.href) : '';
     if (sug)
       h +=
+        (hf ? '<div class="duo h-' + sug.hue + '">' : '') +
         '<a class="card focus press h-' +
         sug.hue +
         '" href="' +
@@ -843,7 +851,10 @@
         esc(sug.sub) +
         '</div></div><span class="go">' +
         ic('play', 's fill') +
-        '</span></a>';
+        '</span></a>' +
+        (hf ? hf + '</div>' : '');
+    /* in Ramaḍān the day's narration comes after what there is to do now */
+    if (rm.on && A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     h += breakCard();
     var ll = S.learn && S.learn.last;
     if (ll && ll.i > 0 && Date.now() - ll.at < 12 * 3600000)
@@ -859,7 +870,8 @@
         '</div></div>' +
         ic('right', 's') +
         '</a>';
-    if (!rm.on && A.ramadanCard) h += A.ramadanCard();
+    if (!rm.on && A.ramadanCard)
+      h += A.rmRows([A.ramadanCard(), eid ? '' : A.sightingRow(), eid ? '' : A.gapsRow(), A.qadaRow(), A.sixRow()]);
     h += dash(k, n, st);
     h += quick(n);
     h += A.answeredCard ? A.answeredCard() : '';
@@ -869,7 +881,7 @@
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
     /* said already by the tile above */
-    if (occ.length && !(/^Tomorrow is/.test(occ[0].t) && present(n)[1] === 'fast'))
+    if (occ.length && !/^Ramaḍān · day/.test(occ[0].t) && !(/^Tomorrow is/.test(occ[0].t) && present(n)[1] === 'fast'))
       h +=
         '<a class="occ slim press h-' +
         occ[0].h +

@@ -248,7 +248,7 @@
     'Every recitation is on this computer': 'كل التلاوات على هذا الحاسوب',
     'Adhkār booklets and the prayer timetable': 'كتيّبات الأذكار وجدول مواقيت الصلاة',
     'Plan a fast': 'انوِ صيامًا',
-    'This day has not come yet, so it cannot be logged. Plan it, and you will be reminded at Maghrib the evening before, to make your intention and prepare for suhūr.':
+    'This day has not come yet, so it cannot be logged. Plan it, and you will be reminded at Maghrib the evening before, to make your intention and prepare for suḥūr.':
       'لم يأتِ هذا اليوم بعد، فلا يُسجَّل. خطِّط له، وسيأتيك تذكير عند مغرب الليلة السابقة لتنوي وتستعد للسحور.',
     'Remove the plan': 'إزالة الخطة',
     'Planned. A reminder comes at Maghrib the evening before': 'تمّت الخطة. يأتيك تذكير عند مغرب الليلة السابقة',
@@ -281,7 +281,7 @@
       'تُعرض الأعمال يومي الاثنين والخميس، ويُسنّ صيامه.',
     'Fasting the 13th, 14th and 15th is like fasting the whole month.':
       'صيام الثالث عشر والرابع عشر والخامس عشر كصيام الشهر كله.',
-    'Make your intention tonight, and eat suhūr before Fajr.': 'انوِ الليلة، وتسحّر قبل الفجر.',
+    'Make your intention tonight, and eat suḥūr before Fajr.': 'انوِ الليلة، وتسحّر قبل الفجر.',
     'Today you planned to fast': 'نويت صيام اليوم',
     'May Allah accept it. Tap a day in the calendar to log it.': 'تقبّل الله. اضغط على اليوم في التقويم لتسجيله.',
     'Yawm al-Jumuʿah': 'يوم الجمعة',
@@ -852,11 +852,13 @@
     'Remind me when it opens': 'ذكّرني عند دخوله',
     'Two rakʿahs of Ḍuḥā': 'ركعتا الضحى',
     Tarāwīḥ: 'التراويح',
-    'Suhūr reminder': 'تنبيه السحور',
+    'Suḥūr reminder': 'تنبيه السحور',
     'Ifṭār reminder': 'تنبيه الإفطار',
     Ifṭār: 'الإفطار',
-    Suhūr: 'السحور',
-    'Imsāk, minutes before Fajr': 'الإمساك، دقائق قبل الفجر',
+    Suḥūr: 'السحور',
+    'Stop eating early': 'الإمساك المبكر',
+    'Optional, in minutes. Eating is allowed until Fajr (Qurʾān 2:187).':
+      'اختياري، بالدقائق. الأكل مباح حتى الفجر (البقرة ١٨٧).',
     'Stop eating before Fajr': 'أمسك قبل الفجر',
     'Ramaḍān begins in': 'يبدأ رمضان بعد',
     'Qurʾān khatm': 'ختم القرآن',
@@ -2422,8 +2424,8 @@
     return toast(A.ar() ? A.T(msg) : msg, icon);
   };
   var confirm = A.confirm;
-  A.confirm = function (t, m, ok, cb, danger) {
-    return confirm(A.T(t), A.T(m), A.T(ok), cb, danger);
+  A.confirm = function (t, m, ok, cb, danger, no) {
+    return confirm(A.T(t), A.T(m), A.T(ok), cb, danger, no && A.T(no));
   };
   A.setLang = function (lang) {
     S.prefs.lang = lang;
@@ -2489,7 +2491,7 @@
     'Listen, then recite in the pause': 'استمع ثم ردّد في التوقف',
     'Your turn': 'دورك',
     Listening: 'استماع',
-    'listen and recite along': 'استمع وردّد معه',
+    'Listen and recite along': 'استمع وردّد معه',
     'Your turn · recite it': 'دورك · ردّدها',
     'Read it now': 'اقرأها الآن',
     'Hands-free needs the recitations': 'الوضع بدون لمس يحتاج إلى التلاوات',
@@ -2509,6 +2511,7 @@
     'Shortened ṣalāh': 'قصر الصلاة',
     'Family chart': 'جدول الأسرة',
     'Weekly family chart': 'جدول الأسرة الأسبوعي',
+    'Ramaḍān is complete in your record': 'اكتمل سجل رمضان لديك',
     'Download this collection for offline hands-free playback': 'نزّل هذه المجموعة للاستماع بدون لمس دون إنترنت',
     'Could not start local Wi-Fi sync. Check your Wi-Fi connection.':
       'تعذّر بدء المزامنة المحلية. تحقق من شبكة الواي فاي.',
@@ -2534,7 +2537,15 @@
     'Recalled it': 'تذكّرته بحمد الله',
     'All reviews done': 'أتممت جميع المراجعات',
     'Next review': 'المراجعة التالية',
-    'Guided listening finished': 'انتهى الاستماع الموجّه',
+    'Hands-free finished': 'انتهت الجلسة بدون لمس',
+    'Did you say them too?': 'هل ردّدتها أنت أيضًا؟',
+    'Count what was recited in this session as said today.': 'احتساب ما تُلي في هذه الجلسة ضمن أذكارك اليوم.',
+    'Recited in this session': 'ما تُلي في هذه الجلسة',
+    'Count them as said today?': 'هل تُحتسب ضمن أذكارك اليوم؟',
+    'Yes, count them': 'نعم، احتسبها',
+    'Not all of them': 'ليس كلها',
+    'Hands-free pauses': 'التوقف في الوضع بدون لمس',
+    'Off: no pause, say it along with the recitation': 'عند الإيقاف: بلا توقف، وردّد مع التلاوة',
     'Playback interrupted': 'توقّف التشغيل مؤقتًا',
     'Waking, wuḍūʾ, home, masjid, distress': 'الاستيقاظ، الوضوء، المنزل، المسجد، الكرب',
     'Adhān to iqāmah': 'بين الأذان والإقامة',

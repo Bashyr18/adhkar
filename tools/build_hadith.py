@@ -119,6 +119,12 @@ SPEC = {
     'muslim:984': (('فَرَضَ زَكَاةَ الْفِطْرِ', None), ("Allah's Messenger (way peace be upon him) prescribed", None)),
     'muslim:986': (('أَمَرَ بِزَكَاةِ الْفِطْرِ', None), ('the Messenger of Allah (ﷺ) ordered that the Sadaqat-ul-Fitr', None)),
     'muslim:1164': ('q1', ('He who observed the fast of Ramadan', None)),
+    # Ramaḍān's odd nights, the night prayer behind an imam, zakāt al-fiṭr a day or two early, and the Sunnahs of ʿĪd
+    'bukhari:2017': ('q1', ('Search for the Night of Qadr', None)),
+    'tirmidhi:806': (('مَنْ قَامَ مَعَ الإِمَامِ', 'قِيَامُ لَيْلَةٍ'), ('whoever stands (praying) with the Imam', 'the whole night.')),
+    'bukhari:1511': (('وَكَانُوا يُعْطُونَ', None), ('People used to give Sadaqat-ul-Fitr (even)', None)),
+    'bukhari:953': (('كَانَ رَسُولُ اللَّهِ', 'يَأْكُلَ تَمَرَاتٍ'), ("Allah's Messenger (ﷺ) never proceeded", 'some dates.')),
+    'bukhari:986': (('كَانَ النَّبِيُّ', 'خَالَفَ الطَّرِيقَ'), ('On the Day of `Id', None)),
     'muslim:890#2': (('كُنَّا نُؤْمَرُ بِالْخُرُوجِ', None), ('We were commanded to go out', None)),
 }
 # typing errors in the source English, corrected (the sunnah.com page reads as fixed here)
@@ -129,7 +135,9 @@ FIX = {'abudawud:641': [('wears a veil', 'wears a khimār')],   # the hadith's o
        'muslim:2308': [('month of Ramadin', 'month of Ramadan')],
        'muslim:804': [('recite It', 'recite it')],
        'muslim:984': [('(way peace be upon him)', '(may peace be upon him)')],
-       'muslim:1164': [('Shawwal. it would', 'Shawwal, it would')]}
+       'muslim:1164': [('Shawwal. it would', 'Shawwal, it would')],
+       # al-mukhabbaʾah is "dhāt al-khidr" (al-Nawawī, Sharḥ Muslim, on this narration): explained in square brackets
+       'muslim:890#2': [('hidden away ladies and', 'hidden away ladies [young women who kept to their private quarters at home, as al-Nawawī explains] and')]}
 # a word of explanation shown beneath a hadith, in English and Arabic
 NOTE = {'abudawud:641': ('Khimār: the covering of the head, drawn down over the neck and chest (from khamara, to cover, as Ibn Kathīr explains on an-Nūr 24:31). With the rest of her clothing it conceals the hair, head, neck and body. Covering the ʿawrah is a condition for the prayer to be valid: if a grown woman prays with her hair, neck or body uncovered, her prayer is not valid and must be repeated. This holds even when she prays alone in her own room.',
                          'الخمار: غطاء الرأس يُسدل على العنق والصدر (من خمّر: غطّى، كما بيّنه ابن كثير في تفسير النور ٣١). ومع بقية ثيابها يستر الشعر والرأس والعنق والبدن. وستر العورة شرط لصحة الصلاة: فإن صلّت المرأة البالغة وقد ظهر شعرها أو عنقها أو بدنها لم تصح صلاتها ووجبت إعادتها، ولو كانت تصلي وحدها في غرفتها.')}

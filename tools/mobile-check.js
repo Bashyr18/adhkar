@@ -215,6 +215,34 @@ module.exports = async function (p) {
   await p.shot('next');
   await ev("document.querySelector('[data-a=rd-guided-stop]').click();true");
   assert.ok(await ev("!A.audio.guided()&&!document.querySelector('.reader .rd-guided-bar')"));
+  /* what was recited is counted only when you say so */
+  assert.ok(await ev("!!document.querySelector('.confirm-actions [data-ok]')"));
+  assert.equal(await count(), initial);
+  await p.shot('asked');
+  await ev("document.querySelector('.confirm-actions [data-ok]').click();true");
+  await p.wait(400);
+  assert.equal(await count(), 1);
+  /* a dhikr said three times is recited three times; a phone call holds the pause; a hundred is one long recitation */
+  await ev("document.querySelector('.rd-hf').click();true");
+  await p.wait(600);
+  const turn = () => ev('window.__native.onAudioEnd();A.audio.skipTurn();window.__native.onSessionBeat();true');
+  for (let i = 0; i < 2; i++) {
+    await turn();
+    await p.wait(60);
+    assert.ok(await ev("location.hash.endsWith('/1')"), 'still on the same dhikr after ' + (i + 1));
+  }
+  await ev('window.__native.onAudioEnd();window.__native.onAudioState("paused");true');
+  assert.ok(await ev('A.audio.held()'));
+  await ev('window.__native.onAudioState("playing");true');
+  assert.ok(await ev('!A.audio.held()'));
+  await ev('A.audio.skipTurn();window.__native.onSessionBeat();true');
+  await p.wait(400);
+  assert.ok(await ev("location.hash.endsWith('/2')"), 'on to the next after the third');
+  await ev("document.querySelector('[data-a=rd-guided-stop]').click();true");
+  await p.wait(200);
+  await ev("document.querySelector('.confirm-actions [data-a=sheet-close]').click();true");
+  await p.wait(400);
+  assert.equal(await ev("A.cnt(A.today(),A.colKey('morning',null), A.items('morning')[1].id)"), 0);
   await p.go('profile', 300);
   await scroll(500);
   await resize(800, 1000);

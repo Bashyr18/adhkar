@@ -571,7 +571,7 @@
     var pal = palettes();
     if (!pal) return null;
     var key = A.today(),
-      sig = [key, S.prefs.hijriAdj | 0, A.calcSig ? A.calcSig() : ''].join();
+      sig = [key, S.prefs.hijriAdj | 0, S.prefs.hijriFrom, A.calcSig ? A.calcSig() : ''].join();
     if (seasonMemo && seasonMemo.sig === sig)
       return { theme: S.prefs.theme, pal: pal, ram: seasonMemo.ram, fri: seasonMemo.fri };
     var eve = function (k) {

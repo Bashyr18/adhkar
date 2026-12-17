@@ -397,14 +397,15 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                 /* minimised, the page is told it is not seen, so it stops drawing (its animations and clocks rest);
                    the C# control did this by itself, WebView2 under Rust has to be told */
                 if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() {
-                    let _ = w.controller.SetIsVisible(wp.0 != SIZE_MINIMIZED as usize && IsWindowVisible(hwnd).as_bool());
-                    let _ = w.controller.SetBounds(ac::client_rect(hwnd));
+                    let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != SIZE_MINIMIZED as usize && IsWindowVisible(hwnd).as_bool()));
+                    /* minimised, the window has no size: a page of no size counts as hidden, whatever it was told */
+                    if !(bridge::reciting() && wp.0 == SIZE_MINIMIZED as usize) { let _ = w.controller.SetBounds(ac::client_rect(hwnd)); }
                 } }
                 return LRESULT(0);
             }
             WM_SHOWWINDOW => {
                 /* hidden in the tray, likewise */
-                if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.SetIsVisible(wp.0 != 0 && !IsIconic(hwnd).as_bool()); } }
+                if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != 0 && !IsIconic(hwnd).as_bool())); } }
             }
             WM_MOVE | WM_MOVING => { if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.NotifyParentWindowPositionChanged(); } } }
             WM_EXITSIZEMOVE => { if let Some(a) = app() { a.keep_bounds(); } }

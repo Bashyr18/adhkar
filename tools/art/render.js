@@ -11,7 +11,7 @@ const EDGE = [
 const set = process.argv[2],
   page = { sections: 'notebook', today: 'sky' }[set] || set,
   out = path.resolve(process.argv[3]),
-  PORT = 9511;
+  PORT = 9600 + (process.pid % 300);
 const JOBS = {
   notebook: () =>
     ['brown', 'green', 'indigo', 'rose', 'pearl'].flatMap((leather) =>
@@ -78,19 +78,28 @@ const json = (u) =>
     [
       '--headless=new',
       '--no-first-run',
+      /* a clean browser of its own: no synced add-ons, no tabs left from an earlier run */
+      '--disable-extensions',
+      '--disable-sync',
+      /* a laptop would otherwise give it the slower graphics chip */
+      '--force-high-performance-gpu',
       '--remote-debugging-port=' + PORT,
-      '--user-data-dir=' + path.join(process.env.TEMP, 'adhkar-art'),
+      '--user-data-dir=' + path.join(process.env.TEMP, 'adhkar-art', String(process.pid)),
       file
     ],
     { stdio: 'ignore' }
   );
   let t;
-  for (let i = 0; i < 40 && !t; i++) {
+  for (let i = 0; i < 240 && !t; i++) {
     await wait(250);
     t = await json(`http://127.0.0.1:${PORT}/json`).then(
       (l) => l.find((x) => x.url.includes(page + '.html')),
       () => null
     );
+  }
+  if (!t) {
+    ch.kill();
+    throw Error('Edge did not open the page');
   }
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r) => (ws.onopen = r));
@@ -107,12 +116,21 @@ const json = (u) =>
     for (const j of jobs) {
       const s = Date.now();
       const r = await send('Runtime.evaluate', {
-        expression: 'render(...' + JSON.stringify(j.args) + ')',
+        expression: 'render(...' + JSON.stringify(j.args) + ').then((s) => (window.OUT = s).length)',
         awaitPromise: true,
         returnByValue: true
       });
-      const v = r.result.result.value;
-      if (!v) throw Error(JSON.stringify(r.result.exceptionDetails || r).slice(0, 1500));
+      /* a large picture is read back in pieces: the connection takes only so much at once */
+      const len = r.result.result.value;
+      let v = len;
+      if (typeof len === 'number') {
+        v = '';
+        for (let at = 0; at < len; at += 2e6)
+          v += (
+            await send('Runtime.evaluate', { expression: `OUT.slice(${at}, ${at + 2e6})`, returnByValue: true })
+          ).result.result.value;
+      }
+      if (typeof v !== 'string') throw Error(JSON.stringify(r.result.exceptionDetails || r).slice(0, 1500));
       fs.writeFileSync(path.join(out, j.name + '.png'), Buffer.from(v.split(',')[1], 'base64'));
       console.log(j.name, Math.round((Date.now() - s) / 100) / 10 + 's');
     }

@@ -283,7 +283,7 @@
         '<div>Fasting is not permitted on the days of ʿĪd and Tashrīq.</div></div>';
     else if (future)
       body +=
-        '<div class="eyebrow">Plan a fast</div><p class="muted small" style="margin:6px 0 12px">This day has not come yet, so it cannot be logged. Plan it, and you will be reminded at Maghrib the evening before, to make your intention and prepare for suhūr.</p><div class="col" style="gap:8px">' +
+        '<div class="eyebrow">Plan a fast</div><p class="muted small" style="margin:6px 0 12px">This day has not come yet, so it cannot be logged. Plan it, and you will be reminded at Maghrib the evening before, to make your intention and prepare for suḥūr.</p><div class="col" style="gap:8px">' +
         FAST_TYPES.filter(function (x) {
           /* a Ramaḍān fast is planned only for a day of Ramaḍān, and any other only outside it */
           return (x[0] === 'ramadan') === !!(A.isRamadan && A.isRamadan(d));

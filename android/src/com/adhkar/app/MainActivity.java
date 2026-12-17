@@ -80,7 +80,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private static final String URL = "https://" + HOST + "/index.html";
     private static final int REQ_LOC = 11, REQ_NOTIF = 12, REQ_EXPORT = 21, REQ_IMPORT = 22;
 
-    private WebView web;
+    private PageView web;
     private FrameLayout root;
     private boolean loaded, volumeKeys;
     private volatile boolean audioHold;
@@ -126,7 +126,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (Build.VERSION.SDK_INT >= 28) getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
 
         root = new FrameLayout(this);
-        web = new WebView(this);
+        web = new PageView(this);
         int bg = isNight() ? 0xFF07080D : 0xFFF5F1E9;
         root.setBackgroundColor(bg); web.setBackgroundColor(bg);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -327,7 +327,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onPause(); stopCompass(); setKeepAwake(false); stopPreview();
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
-    @Override protected void onDestroy() { stopCompass(); if (audio != null) audio.stop(); if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 
     /* back: Android 12 and older call onBackPressed; Android 13 and later go through Back (predictive back) */
     private final Back back = new Back(this, new Back.Host() {
@@ -535,6 +535,13 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void audioResume() { ui.post(() -> audio().resume()); }
         @JavascriptInterface public void audioRate(double r) { ui.post(() -> audio().setRate((float) r)); }
         @JavascriptInterface public void audioStop() { ui.post(() -> audio().stop()); }
+        @JavascriptInterface public void audioSession(boolean on) {
+            ui.post(() -> {
+                /* the page leads the session, so Android must not put it to sleep when the screen goes off */
+                if (web != null) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !on); web.keep(on); }
+                audio().session(on);
+            });
+        }
         @JavascriptInterface public void audioMeta(String title, String sub) { ui.post(() -> audio().setMeta(title, sub)); }
         @JavascriptInterface public void liveActivity(String json) { /* iOS Dynamic Island no-op on Android */ }
         /** Strictly parse a literal IPv4 address (zero DNS) and verify RFC1918 private LAN or loopback. */

@@ -1431,6 +1431,8 @@
   };
   A.acts['hijri-adj'] = function (el) {
     S.prefs.hijriAdj = A.clamp(S.prefs.hijriAdj + +el.dataset.d, -2, 2);
+    S.prefs.hijriFrom = '';
+    S.prefs.hijriPrev = 0;
     A.save();
     A.rerender();
   };

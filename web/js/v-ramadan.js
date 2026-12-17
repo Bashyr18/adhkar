@@ -1,4 +1,4 @@
-/* Ramaḍān mode: suhūr and ifṭār countdowns, fast log, taraweeh, khatm, the last ten nights. */
+/* Ramaḍān mode: suḥūr and ifṭār countdowns, fast log, taraweeh, khatm, the last ten nights. */
 (function () {
   'use strict';
   var A = window.A,
@@ -70,7 +70,10 @@
       'Browse cards': 'تصفّح البطاقات',
       'Day 1': 'اليوم ١',
       'Last 10': 'العشر الأواخر',
-      'Night 27': 'ليلة ٢٧',
+      'Zakāt al-fiṭr': 'زكاة الفطر',
+      'Fast logged. May Allah accept it.': 'سُجّل الصيام. تقبّل الله.',
+      'Calendar updated': 'تم تحديث التقويم',
+      Shawwāl: 'شوال',
       ʿĪd: 'العيد',
       'ʿĪd Mubārak': 'عيد مبارك',
       'ʿĪd Mubārak · 1 Shawwāl': 'عيد مبارك · ١ شوال',
@@ -83,6 +86,7 @@
     r.skip = r.skip || {};
     r.taraweeh = r.taraweeh || {};
     r.khatm = r.khatm || { juz: {}, done: 0 };
+    r.fitr = r.fitr || {};
     return r;
   }
 
@@ -134,12 +138,12 @@
       now = Date.now();
     if (!t) return null;
     if (now < imsak(t))
-      return { label: 'Suhūr ends', at: imsak(t), from: A.pday(A.shift(k, -1)).maghrib, kind: 'suhur' };
+      return { label: 'Suḥūr ends', at: imsak(t), from: A.pday(A.shift(k, -1)).maghrib, kind: 'suhur' };
     if (now < t.maghrib) return { label: 'Ifṭār', at: t.maghrib, from: imsak(t), kind: 'iftar' };
     var tm = A.pday(A.shift(k, 1));
     /* the evening after the last fast: no suḥūr tomorrow, only Fajr */
     if (!A.isRamadan(A.shift(k, 1))) return { label: 'Fajr', at: tm.fajr, from: t.maghrib, kind: 'eid' };
-    return { label: 'Suhūr ends', at: imsak(tm), from: t.maghrib, kind: 'suhur' };
+    return { label: 'Suḥūr ends', at: imsak(tm), from: t.maghrib, kind: 'suhur' };
   }
 
   /* ---------- shared pieces ---------- */
@@ -263,7 +267,6 @@
     var info = A.ramadanInfo(),
       k = A.today(),
       ph = phase(),
-      fasting = !!S.fasts[k],
       exc = A.isExcused(k),
       now = Date.now(),
       tag = inPage ? 'div' : 'a';
@@ -288,11 +291,9 @@
         (ph.kind === 'iftar' ? (exc ? 'Maghrib in' : 'Ifṭār in') : ph.kind === 'eid' ? 'Fajr in' : 'Suḥūr ends in') +
         '</div><div class="num rm-cd" data-rm-cd>' +
         clock(ph.at - now) +
-        '</div></div><span class="chip' +
-        (fasting ? ' on' : '') +
-        '">' +
-        (exc ? 'On a break' : fasting ? ic('check', 'xs') + 'Fast logged' : R().skip[k] ? 'Not fasting' : 'Unlogged') +
-        '</span></div>' +
+        '</div></div>' +
+        (exc ? '<span class="chip">On a break</span>' : '') +
+        '</div>' +
         arcSvg(ph, f) +
         '<div class="rm-ends"><span><b class="num">' +
         A.fmtTxt(ph.from) +
@@ -310,12 +311,426 @@
     return h + '</' + tag + '>';
   }
 
+  /* ---------- the day's three: the fast, tarāwīḥ, the Qurʾān, one tap each ---------- */
+  /* the fast being kept or just kept: before Fajr it is still yesterday's */
+  function fastDay() {
+    var k = A.today(),
+      y = A.shift(k, -1),
+      t = S.loc ? A.pday(k) : null;
+    return t && Date.now() < t.fajr && A.isRamadan(y) ? y : A.isRamadan(k) ? k : '';
+  }
+  /* the night whose tarāwīḥ can be logged: tonight from ʿIshāʾ to Fajr, and through the day the night before */
+  function twNight() {
+    var k = A.today(),
+      t = S.loc ? A.pday(k) : null,
+      now = Date.now(),
+      nk = t && now < t.isha ? A.shift(k, -1) : k;
+    return A.isRamadan(A.shift(nk, 1)) ? { k: nk, tonight: !t || now < t.fajr || now >= t.isha } : null;
+  }
+  /* rakʿahs as last logged, else simply "prayed" (kept as 1) */
+  function twUsual() {
+    var tw = R().taraweeh,
+      ks = Object.keys(tw).sort();
+    return (ks.length && tw[ks[ks.length - 1]]) || 1;
+  }
+  function twText(v) {
+    return v > 1 ? tx(v + ' rakʿahs', dg(v) + ' ركعة') : tx('Prayed', 'صُلّيت');
+  }
+  function nextJuz() {
+    var z = R().khatm.juz;
+    for (var j = 1; j <= 30; j++) if (!z[j]) return j;
+    return 0;
+  }
+  /* the last juzʾ marked today, so a second tap takes it back */
+  function juzToday() {
+    var z = R().khatm.juz,
+      k = A.today(),
+      best = 0;
+    Object.keys(z).forEach(function (j) {
+      if (z[j] > 1e9 && A.keyAt(z[j]) === k && (!best || z[j] >= z[best])) best = +j;
+    });
+    return best;
+  }
+  A.ramadanNow = function () {
+    var info = A.ramadanInfo();
+    if (!info.on) return '';
+    var r = R(),
+      out = [],
+      fd = fastDay(),
+      tn = twNight(),
+      jt = juzToday(),
+      nj = nextJuz();
+    function tile(act, on, icon, t, sub, off) {
+      out.push(
+        '<button type="button" class="rm-do' +
+          (on ? ' on' : '') +
+          '" data-a="' +
+          act +
+          '" aria-pressed="' +
+          !!on +
+          '"' +
+          (off ? ' disabled' : '') +
+          '><i>' +
+          ic(on ? 'check' : icon, 's') +
+          '</i><b>' +
+          t +
+          '</b><span>' +
+          sub +
+          '</span></button>'
+      );
+    }
+    if (fd) {
+      var n = A.daysBetween(info.start, fd) + 1,
+        exc = A.isExcused(fd),
+        kept = !!S.fasts[fd];
+      tile(
+        'rm-fast',
+        kept,
+        'fast',
+        tx('Fast ' + n, 'صيام ' + dg(n)),
+        exc
+          ? tx('On a break', 'عذر')
+          : kept
+            ? tx('Logged', 'مسجّل')
+            : r.skip[fd]
+              ? tx('Not fasted', 'لم يُصَم')
+              : tx('Tap to log', 'اضغط للتسجيل'),
+        exc
+      );
+    }
+    if (tn && !A.isExcused(tn.k)) {
+      var nn = A.daysBetween(info.start, tn.k) + 2,
+        v = r.taraweeh[tn.k];
+      tile(
+        'rm-tw-now',
+        v,
+        'mosque',
+        tx('Tarāwīḥ', 'التراويح'),
+        v
+          ? twText(v)
+          : tn.tonight
+            ? tx('Tonight · ' + nn, 'الليلة · ' + dg(nn))
+            : tx('Last night · ' + nn, 'ليلة أمس · ' + dg(nn))
+      );
+    }
+    tile(
+      'rm-juz-now',
+      jt || !nj,
+      'book',
+      jt || nj ? tx('Juzʾ ' + (jt || nj), 'الجزء ' + dg(jt || nj)) : tx('Khatm', 'الختمة'),
+      jt ? tx('Read today', 'قُرئ اليوم') : nj ? tx('Tap when read', 'اضغط بعد قراءته') : tx('Complete', 'تمّت')
+    );
+    return '<div class="rm-now">' + out.join('') + '</div>';
+  };
+  function saved(h) {
+    A.N.haptic(h || 'success');
+    A.save();
+    A.rerender();
+  }
+  A.acts['rm-fast'] = function () {
+    var d = fastDay();
+    if (!d || A.isExcused(d)) return;
+    if (S.fasts[d]) delete S.fasts[d];
+    else {
+      S.fasts[d] = 'ramadan';
+      delete R().skip[d];
+      delete S.fastPlan[d];
+      A.toast('Fast logged. May Allah accept it.', 'check');
+    }
+    saved();
+  };
+  A.acts['rm-tw-now'] = function () {
+    var n = twNight(),
+      tw = R().taraweeh;
+    if (!n) return;
+    if (tw[n.k]) delete tw[n.k];
+    else tw[n.k] = twUsual();
+    saved();
+  };
+  A.acts['rm-juz-now'] = function () {
+    var z = R().khatm.juz,
+      jt = juzToday(),
+      nj = nextJuz();
+    if (jt) delete z[jt];
+    else if (nj) z[nj] = Date.now();
+    else {
+      A.acts['rm-khatm-save']();
+      return;
+    }
+    saved('tick');
+  };
+
+  /* ---------- the moon, as it is sighted where you live ---------- */
+  /* which first day is in question now: Ramaḍān's from the day before it to its second day, ʿĪd's from the 29th to
+     the second of Shawwāl */
+  function sighting() {
+    var k = A.today(),
+      h = A.hijri(k),
+      info = A.ramadanInfo();
+    if ((!info.on && info.daysTo === 1) || (info.on && info.day <= 2)) return { w: 'start', s: info.start };
+    if (info.on && h.d >= 29) return { w: 'eid', s: A.shift(info.start, info.len) };
+    if (h.m === 10 && h.d <= 2) return { w: 'eid', s: A.shift(k, 1 - h.d) };
+    return null;
+  }
+  function slim(tag, icon, t, d) {
+    return (
+      '<' +
+      tag +
+      '><div class="badge s" style="--h:var(--goldh)">' +
+      ic(icon, 's') +
+      '</div><div class="grow"><div class="t">' +
+      t +
+      '</div><div class="d">' +
+      d +
+      '</div></div>' +
+      ic('right', 's') +
+      '</' +
+      tag.split(' ')[0] +
+      '>'
+    );
+  }
+  /* the season's questions and reminders, as one list: each a line, none a card of its own */
+  A.rmRows = function (rows) {
+    var h = rows.filter(Boolean).join('');
+    return h ? '<div class="card pad0 rm-rows">' + h + '</div>' : '';
+  };
+  A.sightingRow = function () {
+    var g = sighting();
+    if (!g) return '';
+    var day = esc(A.fmtDate(g.s));
+    return slim(
+      'button type="button" class="occ slim rm-line press h-gold rm-sight" data-a="rm-sight"',
+      'moon',
+      g.w === 'start' ? tx('First fast: ' + day, 'أول يوم صيام: ' + day) : tx('ʿĪd: ' + day, 'العيد: ' + day),
+      tx('Tap if it differs where you live', 'اضغط إن اختلف في بلدك')
+    );
+  };
+  A.acts['rm-sight'] = function () {
+    var g = sighting();
+    if (!g) return;
+    var asUmm = !S.prefs.hijriAdj && !S.prefs.hijriFrom,
+      list = [-1, 0, 1]
+        .filter(function (by) {
+          return !by || A.monthMove(g.s, by, g.w === 'start');
+        })
+        .map(function (by) {
+          return {
+            v: by,
+            t: A.fmtDate(A.shift(g.s, by)),
+            s: by || !asUmm ? '' : tx('By the Umm al-Qurā calendar', 'حسب تقويم أم القرى')
+          };
+        });
+    A.options(
+      g.w === 'start' ? tx('When is the first fast?', 'متى أول يوم صيام؟') : tx('When is ʿĪd?', 'متى العيد؟'),
+      list,
+      0,
+      function (v) {
+        var m = +v ? A.monthMove(g.s, +v, g.w === 'start') : null;
+        if (!m) return;
+        S.prefs.hijriAdj = m.adj;
+        S.prefs.hijriFrom = m.from;
+        S.prefs.hijriPrev = m.prev;
+        A.save(true);
+        A.applyTheme();
+        A.rerender();
+        A.toast('Calendar updated', 'moon');
+      }
+    );
+  };
+
+  /* ---------- zakāt al-fiṭr, from the last ten nights until ʿĪd ---------- */
+  function fitrYear() {
+    var h = A.hijri(A.today());
+    return (h.m === 9 && h.d >= 21) || (h.m === 10 && h.d === 1) ? h.y : 0;
+  }
+  /* one line that opens to its narration and where it is found */
+  function fold(title, key, en, ar) {
+    return (
+      '<details class="hd-fold"><summary>' +
+      title +
+      '</summary>' +
+      A.said(key, '', true) +
+      source(key, en, ar) +
+      '</details>'
+    );
+  }
+  function source(key, en, ar) {
+    return (
+      '<div class="refs"><a href="https://sunnah.com/' +
+      key +
+      '" data-a="ext">' +
+      ic('link', 'xs') +
+      tx(en, ar) +
+      '</a></div>'
+    );
+  }
+  function fitrCard() {
+    var y = fitrYear();
+    if (!y) return '';
+    var on = !!R().fitr[y];
+    return (
+      '<div class="sec"><h2>Zakāt al-fiṭr</h2></div><div class="card col rm-fitr"><div class="row" style="gap:12px;align-items:center"><div class="grow"><div class="rm-tt">' +
+      (on
+        ? tx('Given. May Allah accept it.', 'أُدّيت. تقبّل الله.')
+        : tx('Give it before the ʿĪd prayer', 'تُؤدّى قبل صلاة العيد')) +
+      '</div></div><button type="button" class="btn ' +
+      (on ? 'sec' : 'pri') +
+      ' sm" data-a="rm-fitr" aria-pressed="' +
+      on +
+      '">' +
+      ic('check', 's') +
+      tx('Given', 'أُدّيت') +
+      '</button></div><div class="rm-folds">' +
+      fold(tx('Before the prayer', 'قبل الصلاة'), 'muslim:986', 'Muslim 986', 'مسلم ٩٨٦') +
+      fold(tx('A day or two early', 'قبل العيد بيوم أو يومين'), 'bukhari:1511', 'Bukhārī 1511', 'البخاري ١٥١١') +
+      '</div></div>'
+    );
+  }
+  A.acts['rm-fitr'] = function () {
+    var y = fitrYear(),
+      f = R().fitr;
+    if (!y) return;
+    if (f[y]) delete f[y];
+    else f[y] = 1;
+    saved();
+  };
+  /* on Today: a line in the last days, while it has not been given */
+  A.fitrRow = function () {
+    var y = fitrYear(),
+      h = A.hijri(A.today());
+    if (!y || R().fitr[y] || (h.m === 9 && h.d < 28)) return '';
+    return slim(
+      'a class="occ slim rm-line press h-gold" href="#/ramadan"',
+      'hands',
+      'Zakāt al-fiṭr',
+      tx('Give it before the ʿĪd prayer', 'تُؤدّى قبل صلاة العيد')
+    );
+  };
+
+  /* ---------- the morning of ʿĪd al-Fiṭr, as it is narrated ---------- */
+  function eidCard() {
+    return (
+      '<div class="sec"><h2>' +
+      tx('The Sunnah of ʿĪd morning', 'من سنن صباح العيد') +
+      '</h2></div><div class="card col rm-folds">' +
+      fold(tx('Eat some dates before you go out', 'كُل تمرات قبل الخروج'), 'bukhari:953', 'Bukhārī 953', 'البخاري ٩٥٣') +
+      fold(tx('Go out to the prayer, with takbīr', 'اخرج إلى الصلاة مكبّرًا'), 'muslim:890', 'Muslim 890', 'مسلم ٨٩٠') +
+      fold(tx('Return by a different way', 'ارجع من طريق آخر'), 'bukhari:986', 'Bukhārī 986', 'البخاري ٩٨٦') +
+      '</div>'
+    );
+  }
+
+  /* ---------- six fasts of Shawwāl ---------- */
+  /* a fast kept in Shawwāl counts, except one kept to make up a day of Ramaḍān */
+  function six() {
+    var k = A.today(),
+      h = A.hijri(k);
+    if (h.m !== 10) return null;
+    var n = 0,
+      d = A.shift(k, 1 - h.d);
+    while (A.hijri(d).m === 10) {
+      if (S.fasts[d] && S.fasts[d] !== 'qada' && S.fasts[d] !== 'ramadan' && d <= k) n++;
+      d = A.shift(d, 1);
+    }
+    return { n: n, day: h.d, left: A.daysBetween(k, d) };
+  }
+  function sixCard() {
+    var x = six(),
+      k = A.today(),
+      stars = '';
+    if (!x) return '';
+    var on = !!S.fasts[k],
+      why = on ? null : qadaBlock(k),
+      got = Math.min(6, x.n),
+      owed = A.qadaOwed().owed;
+    for (var i = 0; i < 6; i++)
+      stars +=
+        '<span class="' +
+        (i < got ? 'on' : i === got ? 'next' : '') +
+        '" style="--i:' +
+        i +
+        '"><svg viewBox="-12 -12 24 24"><path d="M0-11L2.6-2.6 11 0 2.6 2.6 0 11-2.6 2.6-11 0-2.6-2.6Z"/></svg><b class="num">' +
+        dg(i + 1) +
+        '</b></span>';
+    return (
+      '<div class="card rm-six"><div class="rm-dusk"><div class="spread"><div class="eyebrow">' +
+      tx('Six fasts of Shawwāl', 'ستٌّ من شوال') +
+      '</div><div class="rm-left">' +
+      tx(A.plural(x.left, 'day') + ' left', 'بقي ' + A.plural(x.left, 'day')) +
+      '</div></div><div class="rm-big">' +
+      (got === 6
+        ? tx('All six kept', 'تمّت الست')
+        : tx('<b class="num">' + got + '</b> of 6', '<b class="num">' + dg(got) + '</b> من ' + dg(6))) +
+      '</div><div class="rm-line2">' +
+      (got === 6
+        ? tx('May Allah accept them.', 'تقبّل الله.')
+        : owed
+          ? tx('Many scholars advise making up Ramaḍān first.', 'ينصح كثير من العلماء بالبدء بالقضاء.')
+          : tx('Together or spread through the month', 'متتابعة أو متفرقة في الشهر')) +
+      '</div><div class="rm-stars" aria-hidden="true">' +
+      stars +
+      '</div></div><div class="rm-foot">' +
+      (got === 6 && !on
+        ? ''
+        : '<div class="grid2"><button type="button" class="btn ' +
+          (on || why || owed ? 'sec' : 'pri') +
+          ' sm" data-a="rm-six" aria-pressed="' +
+          on +
+          '"' +
+          (why ? ' aria-disabled="true"' : '') +
+          '>' +
+          (why && !on ? '' : ic('check', 's')) +
+          (on ? 'Logged for today' : why ? why[1] : 'Fasted today') +
+          '</button><a class="btn sec sm" href="#/calendar">Plan in calendar</a></div>') +
+      '<div class="rm-folds">' +
+      fold(tx('The hadith', 'الحديث'), 'muslim:1164', 'Muslim 1164', 'مسلم ١١٦٤') +
+      '</div></div></div>'
+    );
+  }
+  A.acts['rm-six'] = function () {
+    var k = A.today(),
+      f = S.fasts[k],
+      why = f
+        ? f === 'sunnah'
+          ? null
+          : ['Today is already logged as a fast. Change it in the calendar.']
+        : qadaBlock(k);
+    if (why) {
+      A.toast(why[0]);
+      return;
+    }
+    if (f) delete S.fasts[k];
+    else {
+      S.fasts[k] = 'sunnah';
+      delete S.fastPlan[k];
+      A.toast('Fast logged. May Allah accept it.', 'check');
+    }
+    saved();
+  };
+  /* on Today, from the second of Shawwāl, for someone who logged their Ramaḍān */
+  A.sixRow = function () {
+    var x = six(),
+      k = A.today();
+    if (!x || x.day < 2 || x.n >= 6) return '';
+    var kept = Object.keys(S.fasts).some(function (d) {
+      return S.fasts[d] === 'ramadan' && d <= k && A.daysBetween(d, k) < 62;
+    });
+    return kept
+      ? slim(
+          'a class="occ slim rm-line press h-gold" href="#/ramadan"',
+          'fast',
+          tx('Six fasts of Shawwāl', 'ستٌّ من شوال'),
+          tx(x.n + ' of 6 kept', 'صُمت ' + dg(x.n) + ' من ' + dg(6))
+        )
+      : '';
+  };
+
   /* Today card */
   A.ramadanCard = function () {
     var info = A.ramadanInfo();
     if (!info.on)
       return info.daysTo > 0 && info.daysTo <= 30
-        ? '<a class="occ slim press h-gold" href="#/ramadan"><div class="badge s" style="--h:var(--goldh)">' +
+        ? '<a class="occ slim rm-line press h-gold" href="#/ramadan"><div class="badge s" style="--h:var(--goldh)">' +
             ic('moonstar', 's') +
             '</div><div class="grow"><div class="t">Ramaḍān in ' +
             A.plural(info.daysTo, 'day') +
@@ -347,7 +762,8 @@
 
   /* ---------- the page's cards ---------- */
   function fastsCard(info, k) {
-    var n = { on: 0, ex: 0, off: 0, unlogged: 0 },
+    var past = info.day > info.len,
+      n = { on: 0, ex: 0, off: 0, unlogged: 0 },
       cells = '';
     for (var i = 0; i < info.len; i++) {
       var d = A.shift(info.start, i),
@@ -407,32 +823,156 @@
       );
     };
     return (
-      '<div class="sec"><h2>Fasts</h2><span class="aside">' +
+      '<div class="sec"><h2>' +
+      (past ? tx('Fasts of Ramaḍān ' + info.y, 'صيام رمضان ' + dg(info.y)) : 'Fasts') +
+      '</h2><span class="aside">' +
       tx(n.on + ' of ' + info.len, dg(n.on) + ' من ' + dg(info.len)) +
       '</span></div><div class="card col rm-fasts"><div class="rm-stats">' +
       stat(n.on, 'on', 'fasted') +
       (n.ex ? stat(n.ex, 'ex', 'on a break') : '') +
       stat(n.off, 'off', 'missed') +
       (n.unlogged ? stat(n.unlogged, 'unlogged', 'unlogged') : '') +
-      stat(Math.max(0, info.len - info.day), 'fut', 'to come') +
+      (past ? '' : stat(Math.max(0, info.len - info.day), 'fut', 'to come')) +
       '</div><div class="rmgrid">' +
       cells +
-      '</div><div class="legend"><span><i class="lg-on"></i>Fasted</span><span><i class="lg-ex"></i>Break</span><span><i class="lg-off"></i>Missed</span><span><i class="lg-today"></i>Today</span></div><p class="faint small">Tap a day to log whether you fasted.</p></div>'
+      '</div><div class="legend"><span><i class="lg-on"></i>Fasted</span><span><i class="lg-ex"></i>Break</span><span><i class="lg-off"></i>Missed</span>' +
+      (past ? '' : '<span><i class="lg-today"></i>Today</span>') +
+      '</div><p class="faint small">Tap a day to log whether you fasted.</p></div>'
     );
   }
+  /* the last Ramaḍān stays open to be completed until the next begins */
+  function lastFastsCard(k) {
+    var l = A.lastRamadan();
+    if (l.on || l.end < (S.profile.since || '') || !(l.kept || l.gaps.length)) return '';
+    return fastsCard({ start: l.start, len: l.len, day: l.len + 1, y: l.y }, k);
+  }
+  /* days passed with nothing logged: asked about, and only counted as missed if you say so */
+  A.gapsRow = function (page) {
+    var l = A.lastRamadan(),
+      n = l.gaps.length,
+      m = A.hijri(A.today()).m;
+    if (!n || !l.kept || (!page && m !== 9 && m !== 10)) return '';
+    return slim(
+      'button type="button" class="occ slim rm-line press h-gold" data-a="rm-gaps"',
+      'fast',
+      n === 1
+        ? tx('1 day of Ramaḍān is not logged', 'يوم من رمضان غير مسجّل')
+        : tx(n + ' days of Ramaḍān are not logged', 'أيام من رمضان غير مسجّلة: ' + dg(n)),
+      n === 1 ? tx('Did you fast it?', 'هل صمته؟') : tx('Did you fast them?', 'هل صمتها؟')
+    );
+  };
+  function mark(d, v) {
+    if (v === 'fasted') S.fasts[d] = S.fasts[d] || 'ramadan';
+    else delete S.fasts[d];
+    if (v === 'missed') R().skip[d] = 1;
+    else delete R().skip[d];
+    if (v) delete S.fastPlan[d];
+  }
+  A.acts['rm-gaps'] = function () {
+    var l = A.lastRamadan(),
+      list = l.gaps;
+    if (!list.length) return;
+    var opt = function (d, v, t) {
+      return (
+        '<button type="button" class="btn sec sm" data-gap="' +
+        d +
+        '" data-v="' +
+        v +
+        '" aria-pressed="false">' +
+        t +
+        '</button>'
+      );
+    };
+    var sh = A.sheet(
+      tx('Did you fast?', 'هل صمت؟'),
+      (list.length > 1
+        ? '<button type="button" class="btn pri block" data-gap="all">' +
+          ic('check', 's') +
+          tx('I fasted them all', 'صمتها كلها') +
+          '</button>'
+        : '') +
+        '<div class="list rm-gaps">' +
+        list
+          .map(function (d) {
+            return (
+              '<div class="set"><div class="grow"><div class="t">' +
+              tx('Day ' + (A.daysBetween(l.start, d) + 1), 'اليوم ' + dg(A.daysBetween(l.start, d) + 1)) +
+              '</div><div class="s">' +
+              esc(A.fmtDate(d, 'short')) +
+              '</div></div><div class="ctl">' +
+              opt(d, 'fasted', tx('Fasted', 'صمت')) +
+              opt(d, 'missed', tx('Not fasted', 'لم أصم')) +
+              '</div></div>'
+            );
+          })
+          .join('') +
+        '</div><p class="faint small">' +
+        tx('A day not fasted is added to your make-up fasts.', 'اليوم الذي لم تصمه يُضاف إلى ما عليك من القضاء.') +
+        '</p>',
+      /* the page behind is drawn again once, when you are done */
+      { onClose: A.rerender }
+    );
+    sh.el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-gap]');
+      if (!b) return;
+      e.stopPropagation();
+      A.N.haptic('tick');
+      if (b.dataset.gap === 'all')
+        list.forEach(function (d) {
+          mark(d, 'fasted');
+        });
+      else {
+        mark(b.dataset.gap, b.dataset.v);
+        b.parentNode.querySelectorAll('[data-gap]').forEach(function (x) {
+          x.setAttribute('aria-pressed', String(x === b));
+        });
+      }
+      A.save();
+      var left = list.some(function (d) {
+        return !S.fasts[d] && !R().skip[d];
+      });
+      if (!left) {
+        sh.close();
+        A.toast('Ramaḍān is complete in your record', 'check');
+      }
+    });
+  };
+  /* in Shaʿbān, the last month for them, Today recalls the fasts still to make up */
+  A.qadaRow = function () {
+    var info = A.ramadanInfo(),
+      n = A.hijri(A.today()).m === 8 ? A.qadaOwed().owed : 0;
+    if (!n) return '';
+    return slim(
+      'a class="occ slim rm-line press h-gold" href="#/ramadan"',
+      'fast',
+      tx(n + (n === 1 ? ' fast' : ' fasts') + ' to make up', 'باقٍ للقضاء ' + A.plural(n, 'fast')),
+      tx(A.plural(info.daysTo, 'day') + ' until Ramaḍān', A.plural(info.daysTo, 'day') + ' حتى رمضان')
+    );
+  };
   function qadaCard(info) {
-    var q = A.qadaOwed();
-    if (!q.missed) return '';
-    var dots = '';
-    for (var i = 0; i < Math.min(q.missed, 30); i++)
-      dots +=
-        '<i class="' +
-        (i < q.made ? 'on' : '') +
-        '" style="--i:' +
-        i +
-        '">' +
-        (i < q.made ? ic('check', 'xs') : '') +
-        '</i>';
+    var q = A.qadaOwed(),
+      /* fasts owed from before the app was used are entered here, between one Ramaḍān and the next */
+      earlier = info.on
+        ? ''
+        : '<div class="spread rm-owed"><div class="grow"><div class="t">' +
+          tx('Owed from earlier years', 'من السنوات السابقة') +
+          '</div></div>' +
+          A.stepper(q.before, 'rm-owed') +
+          '</div>',
+      head =
+        '<div class="sec"><h2>Make-up fasts</h2><span class="aside">' +
+        (q.owed && !info.on
+          ? tx(A.plural(info.daysTo, 'day') + ' to Ramaḍān', A.plural(info.daysTo, 'day') + ' حتى رمضان')
+          : 'Qaḍāʾ') +
+        '</span></div><div class="card col rm-qada">';
+    if (!q.missed)
+      return info.on
+        ? ''
+        : head +
+            earlier +
+            '<p class="faint small">' +
+            tx('Add any you owe, then log each one as you make it up.', 'أضف ما عليك، ثم سجّل كل يوم تقضيه.') +
+            '</p></div>';
     var k = A.today(),
       logged = S.fasts[k] === 'qada',
       why = [];
@@ -450,14 +990,12 @@
             '"' +
             (why0 && !logged ? ' aria-disabled="true"' : '') +
             '>' +
-            ic('check', 's') +
-            (logged ? 'Logged for today' : why0 ? why0[1] : 'Fasted today') +
-            '</button><a class="btn sec sm" href="#/calendar">' +
-            ic('cal', 's') +
-            'Plan in calendar</a></div>'
+            (why0 && !logged ? '' : ic('check', 's')) +
+            (logged ? 'Logged for today' : why0 ? why0[1] : tx('Made one up', 'قضيتُ يومًا')) +
+            '</button><a class="btn sec sm" href="#/calendar">Plan in calendar</a></div>'
           : '';
     return (
-      '<div class="sec"><h2>Make-up fasts</h2><span class="aside">Qaḍāʾ</span></div><div class="card col rm-qada">' +
+      head +
       '<div class="row" style="gap:16px;align-items:center">' +
       A.ring(
         q.made / q.missed,
@@ -471,15 +1009,22 @@
         ? tx(q.owed + (q.owed === 1 ? ' fast' : ' fasts') + ' to make up', 'باقٍ للقضاء ' + A.plural(q.owed, 'fast'))
         : tx('All made up · alḥamdulillāh', 'قُضيت كلها · الحمد لله')) +
       '</div><div class="faint small">' +
-      tx(q.made + ' of ' + q.missed + ' made up', 'قُضي ' + dg(q.made) + ' من ' + dg(q.missed)) +
-      (why.length ? ' · ' + why.join(' · ') : '') +
-      '</div></div></div><div class="rm-dots" aria-hidden="true">' +
-      dots +
-      '</div>' +
+      (q.made
+        ? tx(q.made + ' of ' + q.missed + ' made up', 'قُضي ' + dg(q.made) + ' من ' + dg(q.missed))
+        : why.join(' · ')) +
+      '</div></div></div>' +
       foot +
+      earlier +
       '</div>'
     );
   }
+  A.acts['rm-owed'] = function (el) {
+    var r = R(),
+      n = A.clamp((r.owed || 0) + +el.dataset.d, 0, 400);
+    if (n && !r.owed) r.owedFrom = A.today();
+    r.owed = n;
+    saved('tick');
+  };
   /* why today cannot be logged as a make-up fast: [toast, button label], or null */
   function qadaBlock(k) {
     if (S.fasts[k] === 'qada') return null;
@@ -502,8 +1047,8 @@
   }
   function taraweehCard(info) {
     var r = R(),
-      nk = A.now().nightKey || A.today(),
-      tw = r.taraweeh[nk] || 0,
+      tn = twNight(),
+      tw = tn ? r.taraweeh[tn.k] || 0 : 0,
       cur = A.clamp(nightNo(info), 1, info.len),
       prayed = 0,
       dots = '';
@@ -514,13 +1059,20 @@
     }
     return (
       '<div class="sec"><h2>Tarāwīḥ</h2><span class="aside">' +
-      tx(prayed + ' of ' + cur + ' nights', dg(prayed) + ' من ' + A.plural(cur, 'night')) +
-      '</span></div><div class="card col rm-tw"><div class="row rm-twrow" style="gap:16px;align-items:center">' +
+      tx(prayed + ' of ' + A.plural(cur, 'night'), dg(prayed) + ' من ' + dg(cur)) +
+      '</span></div><div class="card col rm-tw"><div class="row" style="gap:16px;align-items:center">' +
       A.ring(prayed / cur, 72, '<b class="num" data-n="' + prayed + '">' + dg(prayed) + '</b>', 'var(--goldh)', 6) +
-      (twOn()
-        ? '<div class="grow col" style="gap:9px"><div class="eyebrow">' +
-          tx('Tonight · night ' + cur, 'الليلة · الليلة ' + dg(cur)) +
-          '</div><div class="rak h-gold">' +
+      (tn
+        ? '<div class="grow"><div class="eyebrow">' +
+          (tn.tonight ? tx('Tonight · night ', 'الليلة · الليلة ') : tx('Last night · night ', 'ليلة أمس · الليلة ')) +
+          dg(A.daysBetween(info.start, tn.k) + 2) +
+          '</div><div class="rm-tt">' +
+          (tw ? twText(tw) : tx('Did you pray it?', 'هل صلّيتها؟')) +
+          '</div></div></div><div class="rak h-gold"><button type="button" class="any" data-a="rm-tw" data-v="1" aria-pressed="' +
+          (tw === 1) +
+          '">' +
+          twText(1) +
+          '</button>' +
           [8, 11, 13, 20, 23]
             .map(function (v) {
               return (
@@ -536,17 +1088,25 @@
               );
             })
             .join('') +
-          '</div></div>'
+          '</div>'
         : '<div class="grow"><div class="rm-pace">' +
-          tx(prayed + ' nights of tarāwīḥ', A.plural(prayed, 'night') + ' من التراويح') +
-          '</div><div class="faint small">May Allah accept your nights.</div></div>') +
-      '</div><div class="rm-nights" aria-hidden="true">' +
+          (prayed
+            ? tx(A.plural(prayed, 'night') + ' of tarāwīḥ', A.plural(prayed, 'night') + ' من التراويح')
+            : tx('The first night', 'الليلة الأولى')) +
+          '</div><div class="faint small">' +
+          (prayed ? 'May Allah accept your nights.' : tx('Tonight, after ʿIshāʾ', 'الليلة بعد العشاء')) +
+          '</div></div></div>') +
+      '<div class="rm-nights" aria-hidden="true">' +
       dots +
-      '</div><details class="hd-fold"><summary>The Sunnah of the night prayer</summary>' +
-      A.said('bukhari:1147', '', true) +
-      '<div class="refs"><a href="https://sunnah.com/bukhari:1147" data-a="ext">' +
-      ic('link', 'xs') +
-      'Bukhārī 1147</a></div></details></div>'
+      '</div><div class="rm-folds">' +
+      fold(
+        tx('Staying until the imam finishes', 'القيام مع الإمام حتى ينصرف'),
+        'tirmidhi:806',
+        'Tirmidhī 806 · Ṣaḥīḥ (al-Albānī)',
+        'الترمذي ٨٠٦ · صحيح (الألباني)'
+      ) +
+      fold('The Sunnah of the night prayer', 'bukhari:1147', 'Bukhārī 1147', 'البخاري ١١٤٧') +
+      '</div></div>'
     );
   }
   function juzGap(n) {
@@ -618,7 +1178,7 @@
     );
   }
   function nightsCard(info) {
-    if (!info.len) return '';
+    if (!info.len || (!info.on && info.daysTo > 30)) return '';
     var cur = nightNo(info),
       live = nightIsOn(),
       k = A.today(),
@@ -668,7 +1228,13 @@
       head +
       '</div><div class="faint small">' +
       sub +
+      (info.on && A.isExcused(k)
+        ? ' ' + tx('On a break, duʿāʾ and dhikr continue.', 'ومع العذر يستمر الدعاء والذكر.')
+        : '') +
       '</div></div>' +
+      '<div class="rm-folds">' +
+      fold(tx('The odd nights', 'ليالي الوتر'), 'bukhari:2017', 'Bukhārī 2017', 'البخاري ٢٠١٧') +
+      '</div>' +
       (it
         ? '<a class="rm-dua press" href="#/r/ramadan/4"><div class="eyebrow">The duʿāʾ of Laylat al-Qadr</div><p class="ar" lang="ar">' +
           esc(it.ar) +
@@ -686,39 +1252,61 @@
     );
   }
 
-  /* full page */
+  /* full page. What matters at this point of the season comes first: the day's row through the month, the last ten
+     nights and zakāt al-fiṭr when they come, ʿĪd and the six of Shawwāl after it, make-up fasts before the next. */
   A.V.ramadan = function () {
     var info = A.ramadanInfo(),
-      k = A.today();
+      k = A.today(),
+      hj = A.hijri(k),
+      shaw = hj.m === 10,
+      eid = shaw && hj.d === 1,
+      ph = phase(),
+      eve = info.on && !!ph && ph.kind === 'eid',
+      ten = info.on && !eve && nightNo(info) >= 21;
     var h =
       A.back('Back', '#/') +
       '<header class="top"><div class="tt"><div class="eyebrow">' +
-      (info.on ? esc(A.hijriText(k)) : 'Begins ' + esc(A.fmtDate(info.start, 'short'))) +
-      '</div><h1>Ramaḍān' +
-      (info.on ? ' <em>Mubārak</em>' : '') +
+      (info.on || shaw ? esc(A.hijriText(k)) : 'Begins ' + esc(A.fmtDate(info.start, 'short'))) +
+      '</div><h1>' +
+      (eid ? 'ʿĪd <em>Mubārak</em>' : shaw ? 'Shawwāl' : 'Ramaḍān' + (info.on ? ' <em>Mubārak</em>' : '')) +
       '</h1></div></header>';
-    if (info.on) {
-      h += heroHtml(true);
-      if (A.ramadanDailyCard) h += A.ramadanDailyCard(true);
-      if (A.answeredCard) h += A.answeredCard();
-    } else
-      h +=
-        '<div class="card col h-gold rm-soon"><div class="spread"><div><div class="eyebrow">Ramaḍān begins in</div><div class="num rm-cd">' +
+    var daily = A.ramadanDailyCard ? A.ramadanDailyCard(true) : '',
+      soon =
+        '<div class="card col h-gold rm-soon"><div class="spread"><div><div class="eyebrow">' +
+        (shaw ? tx('Next Ramaḍān in', 'رمضان القادم بعد') : 'Ramaḍān begins in') +
+        '</div><div class="num rm-cd">' +
         A.plural(info.daysTo, 'day') +
         '</div><div class="muted small">' +
         esc(A.fmtDate(info.start)) +
         ', by the Umm al-Qurā calendar. Local moon sighting may differ by a day.</div></div><span class="badge">' +
         ic('moonstar') +
-        '</span></div></div>' +
-        (A.ramadanDailyCard ? A.ramadanDailyCard(true) : '');
-    h += qadaCard(info);
-    if (!info.on && info.daysTo > 30)
+        '</span></div></div>';
+    if (info.on) {
+      h += heroHtml(true) + A.ramadanNow() + A.rmRows([A.sightingRow(), A.gapsRow(true)]);
+      if (eve) h += eidCard() + fitrCard();
+      if (ten) h += nightsCard(info) + fitrCard();
+      h += taraweehCard(info) + khatmCard(info) + fastsCard(info, k);
+      if (!ten && !eve) h += nightsCard(info);
+      h += qadaCard(info) + daily + (A.answeredCard ? A.answeredCard() : '');
+    } else if (shaw)
       h +=
-        '<div class="sec"><h2>Fasts</h2></div><div class="card row h-gold" style="gap:12px"><span class="badge s">' +
-        ic('cal', 's') +
-        '</span><div class="grow muted small">The fasting log opens a month before Ramaḍān.</div></div>';
-    else h += fastsCard(info, k);
-    h += (info.on || twOn() ? taraweehCard(info) : '') + khatmCard(info) + nightsCard(info);
+        A.rmRows([A.sightingRow(), A.gapsRow(true)]) +
+        (eid ? eidCard() + fitrCard() : '') +
+        /* what is owed comes before what is extra */
+        (A.qadaOwed().owed ? qadaCard(info) + sixCard() : sixCard() + qadaCard(info)) +
+        lastFastsCard(k) +
+        khatmCard(info) +
+        soon;
+    else
+      h +=
+        soon +
+        A.rmRows([A.sightingRow(), A.gapsRow(true)]) +
+        (twOn() ? taraweehCard(info) : '') +
+        qadaCard(info) +
+        lastFastsCard(k) +
+        khatmCard(info) +
+        nightsCard(info) +
+        daily;
     h +=
       '<a class="card coll press h-gold" href="#/c/ramadan"><div class="badge">' +
       ic('book') +
@@ -728,10 +1316,10 @@
     var N = S.notif.ramadan;
     h +=
       '<div class="sec"><h2>Settings</h2></div><div class="card pad0"><div class="list">' +
-      '<div class="set"><div class="grow"><div class="t">Stop eating before Fajr</div><div class="s">Imsāk, minutes before Fajr</div></div><div class="ctl">' +
+      '<div class="set"><div class="grow"><div class="t">Stop eating early</div><div class="s">Optional, in minutes. Eating is allowed until Fajr (Qurʾān 2:187).</div></div><div class="ctl">' +
       A.stepper(S.prefs.imsak || 0, 'rm-imsak') +
       '</div></div>' +
-      '<div class="set"><div class="grow"><div class="t">Suhūr reminder</div><div class="s">' +
+      '<div class="set"><div class="grow"><div class="t">Suḥūr reminder</div><div class="s">' +
       N.suhoorMin +
       ' min before Fajr</div></div><div class="ctl">' +
       A.stepper(N.suhoorMin, 'rm-sm') +
@@ -739,6 +1327,18 @@
       '</div></div>' +
       '<div class="set"><div class="grow"><div class="t">Ifṭār reminder</div><div class="s">At Maghrib, with the duʿāʾ</div></div><div class="ctl">' +
       A.sw(A.remindersOn() && N.iftar, 'rm-n', ' data-k="iftar"') +
+      '</div></div><div class="set"><div class="grow"><div class="t">The last ten nights</div><div class="s">' +
+      tx('Each night, after Maghrib', 'كل ليلة بعد المغرب') +
+      '</div></div><div class="ctl">' +
+      A.sw(A.remindersOn() && N.ten, 'rm-n', ' data-k="ten"') +
+      '</div></div><div class="set"><div class="grow"><div class="t">Zakāt al-fiṭr</div><div class="s">' +
+      tx('On the 28th, if not given yet', 'يوم ٢٨ إن لم تُؤدَّ') +
+      '</div></div><div class="ctl">' +
+      A.sw(A.remindersOn() && N.fitr, 'rm-n', ' data-k="fitr"') +
+      '</div></div><div class="set"><div class="grow"><div class="t">Make-up fasts</div><div class="s">' +
+      tx('Weekly while any are owed, twice a week in Shaʿbān', 'كل أسبوع ما بقي عليك قضاء، ومرتين في شعبان') +
+      '</div></div><div class="ctl">' +
+      A.sw(A.remindersOn() && N.qada, 'rm-n', ' data-k="qada"') +
       '</div></div></div></div>';
     return {
       html: h,
@@ -785,35 +1385,23 @@
       ],
       S.fasts[d] ? 'fasted' : r.skip[d] ? 'missed' : '',
       function (v) {
-        if (v === 'fasted') S.fasts[d] = S.fasts[d] || 'ramadan';
-        else delete S.fasts[d];
-        if (v === 'missed') r.skip[d] = 1;
-        else delete r.skip[d];
-        if (v) delete S.fastPlan[d];
+        mark(d, v);
         A.save();
         A.rerender();
       }
     );
   };
   A.acts['rm-tw'] = function (el) {
-    var r = R(),
-      nk = A.now().nightKey || A.today(),
+    var tw = R().taraweeh,
+      n = twNight(),
       v = +el.dataset.v;
-    if (!twOn()) {
+    if (!n) {
       A.toast('Tarāwīḥ is prayed on the nights of Ramaḍān');
       return;
     }
-    /* tonight's prayer is logged once tonight has come: from ʿIshāʾ until Fajr */
-    var tt = S.loc ? A.pday(A.today()) : null;
-    if (tt && Date.now() >= tt.fajr && Date.now() < tt.isha) {
-      A.toast('Tonight’s tarāwīḥ is logged after ʿIshāʾ', 'clock');
-      return;
-    }
-    if (r.taraweeh[nk] === v) delete r.taraweeh[nk];
-    else r.taraweeh[nk] = v;
-    A.save();
-    A.N.haptic('success');
-    A.rerender();
+    if (tw[n.k] === v) delete tw[n.k];
+    else tw[n.k] = v;
+    saved();
   };
   function khatmComplete(juz) {
     return Array.from({ length: 30 }, function (_, i) {
@@ -1106,8 +1694,8 @@
       ta: 'كثرة الاستغفار',
       r: 'Ṣaḥīḥ Muslim 2702',
       ra: 'صحيح مسلم ٢٧٠٢',
-      n: 'Ask for pardon tonight and prepare your heart for night 27.',
-      na: 'أكثر من الاستغفار الليلة، وهيّئ قلبك لليلة ٢٧.'
+      n: 'Ask for pardon tonight, as in every night of the last ten.',
+      na: 'أكثر من الاستغفار الليلة وفي سائر ليالي العشر.'
     },
     {
       id: 27,
@@ -1119,8 +1707,8 @@
       ra: 'جامع الترمذي ٣٥١٣',
       g: 'Ṣaḥīḥ (al-Albānī)',
       ga: 'صحيح (الألباني)',
-      n: 'Odd night 27. Repeat this prophetic duʿāʾ throughout the night.',
-      na: 'ليلة ٢٧ الوترية. ردّد هذا الدعاء النبوي طوال الليل.'
+      n: 'Odd night 27. Say this duʿāʾ through all of the last ten nights.',
+      na: 'ليلة ٢٧ الوترية. ادعُ بهذا الدعاء في ليالي العشر كلها.'
     },
     {
       id: 28,
@@ -1164,7 +1752,7 @@
       r: 'Ṣaḥīḥ Muslim 890',
       ra: 'صحيح مسلم ٨٩٠',
       n: 'Taqabbal Allāhu minnā wa minkum. May Allah accept from us and from you.',
-      na: 'تقبّل الله منّا ومنكم.'
+      na: 'المخبَّأة: ذات الخِدر، كما بيّنه النووي. تقبّل الله منّا ومنكم.'
     },
     {
       id: 'shawwal',
@@ -1734,7 +2322,7 @@
     var jumps = [
       [0, 'Day 1'],
       [20, 'Last 10'],
-      [26, 'Night 27'],
+      [27, 'Zakāt al-fiṭr'],
       [30, 'ʿĪd']
     ];
     A.sheet(

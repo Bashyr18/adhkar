@@ -135,9 +135,22 @@ final class Store {
             ic.setTimeZone(android.icu.util.TimeZone.getTimeZone("UTC"));
             ic.setTimeInMillis(g.getTimeInMillis());
             int m = ic.get(android.icu.util.Calendar.MONTH);
-            if (L.ar) return L.n(ic.get(android.icu.util.Calendar.DAY_OF_MONTH) + " " + HM_AR[m] + " " + ic.get(android.icu.util.Calendar.YEAR) + " هـ");
-            return ic.get(android.icu.util.Calendar.DAY_OF_MONTH) + " " + HM[m] + " " + ic.get(android.icu.util.Calendar.YEAR);
+            int dn = ic.get(android.icu.util.Calendar.DAY_OF_MONTH) + held(cfg, now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
+            if (L.ar) return L.n(dn + " " + HM_AR[m] + " " + ic.get(android.icu.util.Calendar.YEAR) + " هـ");
+            return dn + " " + HM[m] + " " + ic.get(android.icu.util.Calendar.YEAR);
         } catch (Throwable t) { return ""; }
+    }
+
+    /** 1 on the day a month of 29 was corrected to have 30 (hijriHold, from the app), else 0 */
+    private static int held(JSONObject cfg, int y, int m, int d) {
+        return String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", y, m, d).equals(cfg.optString("hijriHold", "")) ? 1 : 0;
+    }
+
+    /** Day of the Hijri month of a civil date, with the user's adjustment */
+    static int hijriDay(JSONObject cfg, int y, int m, int d) {
+        try {
+            return hijriDate(cfg, y, m, d).get(android.icu.util.Calendar.DAY_OF_MONTH) + held(cfg, y, m, d);
+        } catch (Throwable t) { return 0; }
     }
 
     private static android.icu.util.IslamicCalendar hijriDate(JSONObject cfg, int y, int m, int d) {

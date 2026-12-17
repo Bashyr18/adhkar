@@ -247,13 +247,15 @@ vec4 land(vec3 ro,vec3 rd){
 #ifdef HARAM
       float wash=m>4.5?.9:.26*exp(-max(lp.y-4.,0.)*.16)+.30*smoothstep(1.6,0.,abs(lp.y-11.));
       if(lp.z<-7.9&&lp.z>-9.2&&n.z>.5&&lp.y<5.2){vec3 a=lp+vec3(0.,0.,9.);float in_=step(min(arcadeBay(a,.35),arcadeBay(a,2.95)),.0);L+=warm*lit*in_*.85;}
-#else
+#elif defined(TODAY)
       /* lamps at the foot of the walls, round the drum and in the galleries */
       float tw=step(min(length(lp.xz-NEAR.xz),length(lp.xz-FAR.xz)),1.3);
       float wash=.56*exp(-.55*max(lp.y-.3,0.))+.04;if(lp.y>4.3&&length(lp.xz)<3.4)wash=.40*exp(-.45*(lp.y-4.3));
       wash=mix(wash,.30*exp(-.35*lp.y)+.42*smoothstep(1.6,0.,abs(lp.y-11.3))+.10*smoothstep(1.4,0.,abs(lp.y-13.2)),tw);
       if(tw<.5&&n.z>.8&&lp.y<4.1&&lp.z>2.6&&lp.z<3.4&&glass(lp)<0.){float bar=step(.04,abs(fract(lp.x*3.1)-.5)*.32)*step(.05,abs(fract(lp.y*1.7)-.5)*.6);L=L*.35+warm*(.04+1.15*lit)*(abs(lp.x)<.7?1.3:.95)*(1.15-.16*lp.y)*(.35+.65*bar);}
       float a=atan(lp.z+.2,lp.x)/(2.*PI)*24.;if(length(lp.xz+vec2(0.,.2))<2.75&&lp.y>4.55&&lp.y<5.25&&abs(fract(a)-.5)<.19)L=L*.4+warm*lit*1.05;
+#else
+      float wash=0.;
 #endif
       L+=(m>4.5?pale*.55:mix(warm,pale,.45))*alb*lit*wash*up*1.25;
       if(m>3.5&&m<4.5)L+=warm*.35*lit;
@@ -330,7 +332,7 @@ vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rgb/c.a:vec3(0.);
   k=pow(aces(k),vec3(1./2.2));float dn=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5;o=vec4(k+dn/255.,c.a);}`;
     const cv = document.getElementById('c'),
-      gl = cv.getContext('webgl2', { preserveDrawingBuffer: true, premultipliedAlpha: false });
+      gl = cv.getContext('webgl2', { powerPreference: 'high-performance', preserveDrawingBuffer: true, premultipliedAlpha: false });
     gl.getExtension('EXT_color_buffer_float');
     function prog(f) {
       const p = gl.createProgram();
@@ -428,7 +430,14 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
         gl.bindFramebuffer(gl.FRAMEBUFFER, tx[(i + 1) % 2].f);
         gl.bindTexture(gl.TEXTURE_2D, tx[i % 2].t);
         gl.uniform1i(u('frame'), i);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        /* a large picture is drawn in strips, so no one draw holds the graphics card too long */
+        gl.enable(gl.SCISSOR_TEST);
+        for (let t = 0, T = Math.ceil((w * h) / 1e6); t < T; t++) {
+          gl.scissor(0, Math.floor((h * t) / T), w, Math.ceil(h / T) + 1);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.flush();
+        }
+        gl.disable(gl.SCISSOR_TEST);
         if (i % 4 === 3) {
           const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
           gl.flush();

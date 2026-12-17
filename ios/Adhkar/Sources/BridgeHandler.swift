@@ -84,7 +84,7 @@ final class BridgeHandler {
             }
             return nil
         // Android-only platform controls: benign no-ops on iOS (UI guarded by window.ADHKAR_IOS)
-        case "openOverlay", "openDndAccess", "openBattery", "volumeKeys", "audioHold", "updateCheck", "updateGet":
+        case "openOverlay", "openDndAccess", "openBattery", "volumeKeys", "audioHold", "audioSession", "updateCheck", "updateGet":
             return nil
         case "overlayOk", "dndOk", "batteryOk":
             return true

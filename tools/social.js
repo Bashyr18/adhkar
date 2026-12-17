@@ -1,9 +1,12 @@
 /* Renders the launch images for social media, each with a QR code to the Play listing, and the QR code alone (for
    print and for the guide). The QR matrix comes from Python's qrcode (error correction H); tools/social.html draws it.
+   Every advert is 4K: 2160 wide for posts and stories, 3840 wide for landscape. The app's screens come from
+   `GS_4K=1 node tools/guide-shots.js` (dist/stills-4k).
    Usage: node tools/cdp.js tools/social.js dist/social */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const capture = require('./capture4k');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'dist', 'social');
@@ -33,8 +36,10 @@ const dev = (img, h, ratio, cls = '') => {
   const w = Math.round((h - 2 * pad) * ratio + 2 * pad);
   return `<div class="dev ${cls}" style="width:${w}px;height:${h}px"><div class="scr"><img src="${img}" alt=""></div></div>`;
 };
-const G = 720 / 1491; /* the guide's phone shots */
-const R = 1080 / 2400; /* the floating reminder over the home screen */
+const G = 360 / 746; /* the app's phone screens */
+const still = (f) => '../dist/stills-4k/' + f + '.webp';
+const pc = (img, w) =>
+  `<div class="pc" style="width:${w}px;height:${Math.round(((w - 18) * 10) / 16 + 18)}px"><div class="scr"><img src="${img}" alt=""></div></div>`;
 const qrc = (px) => `<canvas class="qr" data-px="${px}"></canvas>`;
 
 /* Google's own badge, unaltered, with at least a quarter of its height clear round it */
@@ -73,7 +78,7 @@ const square = (ar) => {
         <div class="brand"><div><small>${t.f}</small></div></div>
       </div>
     </div>
-    <div class="abs" style="${e}:80px;top:70px">${dev(ar ? '../docs/guide/shots/ar/today.webp' : '../build/notch-qa/running.png', 940, ar ? G : R)}</div>`;
+    <div class="abs" style="${e}:80px;top:70px">${dev(still(ar ? 'ar/today' : 'dark/today'), 940, G)}</div>`;
 };
 
 const CARDS = [
@@ -87,12 +92,12 @@ const CARDS = [
     html: `
     <div class="abs col center" style="left:80px;right:80px;top:64px">
       <div class="kicker">On Google Play</div>
-      <div class="headline" style="font-size:60px">Remember Allah <em>throughout your day</em></div>
-      <div class="sub" style="max-width:860px">Morning and evening adhkār, prayer times, Qibla, and a gentle reminder over any app</div>
+      <div class="headline" style="font-size:60px">Your adhkār, <em>hands-free</em></div>
+      <div class="sub" style="max-width:820px">It recites, waits while you say it, then moves to the next. Even with the screen off.</div>
     </div>
-    <div class="abs row" style="left:0;right:0;top:420px;justify-content:center;gap:34px">
-      <div style="transform:translateY(-14px) rotate(-1.5deg)">${dev('../docs/guide/shots/dark/today.webp', 640, G)}</div>
-      <div style="transform:translateY(14px) rotate(1.5deg)">${dev('../docs/guide/shots/dark/answered.webp', 640, G)}</div>
+    <div class="abs row" style="left:0;right:0;top:326px;justify-content:center;gap:34px">
+      <div style="transform:translateY(-14px) rotate(-1.5deg)">${dev(still('extra/handsfree'), 740, G)}</div>
+      <div style="transform:translateY(14px) rotate(1.5deg)">${dev(still('light/today'), 740, G)}</div>
     </div>
     <div class="abs row" style="left:80px;right:80px;bottom:56px;justify-content:space-between">
       <div class="brand"><img src="${ICON}" alt=""><div><b>Adhkār</b><small>Morning · Evening · After prayer</small></div></div>
@@ -112,7 +117,7 @@ const CARDS = [
       <div class="headline" style="font-size:68px">A gentle reminder <em>over any app</em></div>
       <div class="sub" style="max-width:860px">It counts a set of 33 with you, then settles back out of the way</div>
     </div>
-    <div class="abs" style="left:0;right:0;top:580px;display:flex;justify-content:center">${dev('../build/notch-qa/running.png', 700, R)}</div>
+    <div class="abs" style="left:0;right:0;top:580px;display:flex;justify-content:center">${dev(still('extra/island'), 700, G)}</div>
     <div class="abs col center" style="left:0;right:0;top:1316px;gap:16px">
       ${qrc(250)}
       <div class="lbl">Scan to install</div>
@@ -138,8 +143,8 @@ const CARDS = [
       </div>
     </div>
     <div class="abs row" style="right:60px;top:36px;gap:22px">
-      <div style="transform:rotate(-1.5deg)">${dev('../docs/guide/shots/light/today.webp', 558, G, 'sm')}</div>
-      <div style="transform:rotate(1.5deg)">${dev('../docs/guide/shots/dark/answered.webp', 558, G, 'sm')}</div>
+      <div style="transform:rotate(-1.5deg)">${dev(still('light/today'), 558, G, 'sm')}</div>
+      <div style="transform:rotate(1.5deg)">${dev(still('extra/handsfree'), 558, G, 'sm')}</div>
     </div>`
   },
   {
@@ -169,9 +174,44 @@ const CARDS = [
     aura2: 'rgba(72,188,162,.16)',
     html: `
     <div class="abs row" style="right:90px;top:40px;gap:30px">
-      <div style="transform:translateY(-10px) rotate(-2deg)">${dev('../build/notch-qa/running.png', 640, R)}</div>
-      <div style="transform:translateY(10px) rotate(2deg)">${dev('../docs/guide/shots/dark/answered.webp', 640, G)}</div>
+      <div style="transform:translateY(-10px) rotate(-2deg)">${dev(still('dark/today'), 640, G)}</div>
+      <div style="transform:translateY(10px) rotate(2deg)">${dev(still('dark/answered'), 640, G)}</div>
     </div>`
+  },
+  {
+    file: '08-ramadan.png',
+    w: 1080,
+    h: 1350,
+    seed: 88,
+    aura1: 'rgba(241,213,158,.2)',
+    aura2: 'rgba(110,104,220,.24)',
+    html: `
+    <div class="abs col center" style="left:80px;right:80px;top:64px">
+      <div class="kicker">Ramaḍān</div>
+      <div class="headline" style="font-size:60px">Your fasts, tarāwīḥ <em>and khatm in one place</em></div>
+      <div class="sub" style="max-width:820px">Suḥūr and ifṭār times, the last ten nights, and the fasts you still have to make up</div>
+    </div>
+    <div class="abs row" style="left:0;right:0;top:396px;justify-content:center;gap:34px">
+      <div style="transform:translateY(-14px) rotate(-1.5deg)">${dev(still('ramadan/today'), 670, G)}</div>
+      <div style="transform:translateY(14px) rotate(1.5deg)">${dev(still('ramadan/month-ten'), 670, G)}</div>
+    </div>
+    <div class="abs row" style="left:80px;right:80px;bottom:56px;justify-content:space-between">
+      <div class="brand"><img src="${ICON}" alt=""><div><b>Adhkār</b><small>Free on Google Play</small></div></div>
+      <div class="row" style="gap:24px"><div class="col" style="gap:18px;align-items:flex-end"><div class="lbl">Scan to install</div>${badge(58)}</div>${qrc(190)}</div>
+    </div>`
+  },
+  {
+    file: '09-phone-and-computer.png',
+    w: 1280,
+    h: 720,
+    seed: 99,
+    html: `
+    <div class="abs col center" style="left:0;right:0;top:40px;gap:14px">
+      <div class="headline" style="font-size:46px">On your phone <em>and your computer</em></div>
+      <div class="sub" style="font-size:22px">Synced over your own Wi-Fi. No account.</div>
+    </div>
+    <div class="abs" style="left:64px;top:170px">${pc(still('desk/today'), 836)}</div>
+    <div class="abs" style="right:76px;top:184px">${dev(still('dark/today'), 500, G, 'sm')}</div>`
   }
 ];
 
@@ -182,7 +222,8 @@ module.exports = async (page) => {
   await page.send('Page.navigate', { url });
   await page.wait(400);
   for (const card of CARDS) {
-    await page.size(card.w, card.h, 1);
+    /* 2160 across for square and upright, 3840 for wide */
+    await page.size(card.w, card.h, card.w > card.h ? 3840 / card.w : 2160 / card.w);
     await page.wait(150);
     await page.eval(
       `document.fonts.load('600 20px "Plex Arabic"').then(() => document.fonts.load('400 20px "Plex Arabic"')).then(() => 1)`
@@ -194,8 +235,7 @@ module.exports = async (page) => {
       return 1;
     })()`);
     await page.wait(150);
-    const shot = await page.send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(OUT, card.file), Buffer.from(shot.result.data, 'base64'));
+    await capture(page, path.join(OUT, card.file), card.w, card.h);
     console.log('wrote', 'dist/social/' + card.file);
   }
   /* the code on its own, large, for print and the guide */

@@ -55,7 +55,7 @@
   var AU = (A.audio = {
     files: files,
     ok: function () {
-      return WEB || (A.N.has && typeof window.AndroidBridge.audioPlay === 'function');
+      return WEB || !!(A.N.has && window.AndroidBridge && typeof window.AndroidBridge.audioPlay === 'function');
     },
     web: WEB,
     ready: function (it) {
@@ -231,23 +231,68 @@
 
   /* ---------- playback ---------- */
   var P = { it: null, bar: null, rate: 1, learn: false, round: 0, playing: false, wait: 0, timer: 0 };
-  var G = { on: false, onStepDone: null, onNav: null, onStop: null };
+  var G = { on: false, onStepDone: null, onNav: null, onStop: null, rep: 0, beat: null, held: 0 };
+  function endTurn() {
+    clearInterval(P.timer);
+    P.turnEnd = 0;
+    G.beat = null;
+  }
+  /* with the screen off the page's own timers are slowed, so the phone keeps the beat of a hands-free session */
+  window.__native.onSessionBeat = function () {
+    if (G.on && G.beat) G.beat();
+  };
+  AU.beat = function (fn) {
+    G.beat = fn;
+  };
+  /* held: a pause asked for (or a phone call) between two recitations, when there is no sound to pause */
+  AU.held = function () {
+    return !!G.held;
+  };
+  function holdTurn(on) {
+    if (!!G.held === on) return;
+    if (on) G.held = Date.now();
+    else {
+      if (P.turnEnd) P.turnEnd += Date.now() - G.held;
+      G.held = 0;
+    }
+    var st = on ? 'paused' : P.turnEnd ? 'turn' : 'read';
+    if (P.turnEnd) setBar(st);
+    guidedStatus(st);
+  }
+  /* A count up to ten is recited each time, with a pause for you to say it. A longer one, or any count when the
+     pauses are off, is recited on and on to the end, for you to say along with it. */
+  var ALONG = 10;
+  function along(it) {
+    return S.prefs.hfPause === false || (it.target || 1) > ALONG;
+  }
+  function rounds(it) {
+    return along(it) ? 1 : Math.max(1, it.target || 1);
+  }
+  function playlist(it) {
+    var f = files(it),
+      n = G.on && along(it) ? Math.max(1, it.target || 1) : 1,
+      out = [];
+    while (n--) out = out.concat(f);
+    return out;
+  }
   AU.guided = function () {
     return G.on;
   };
   AU.setGuided = function (on, cbs) {
+    if (G.on !== !!on) A.N.call('audioSession', !!on);
     G.on = !!on;
+    G.rep = G.held = 0;
     G.onStepDone = (cbs && cbs.onStepDone) || null;
     G.onNav = (cbs && cbs.onNav) || null;
     G.onStop = (cbs && cbs.onStop) || null;
     if (!G.on) {
-      clearInterval(P.timer);
+      endTurn();
       if (P.playing) AU.stop();
     }
   };
   AU.playCurrent = function () {
     if (!P.it || !AU.ready(P.it)) return false;
-    P.round = 0;
+    P.round = G.rep = 0;
     playIt();
     return true;
   };
@@ -320,6 +365,10 @@
   /* hands-free: you have said it, so the pause ends now */
   AU.skipTurn = function () {
     if (G.on && P.turnEnd && P.turnEnd > Date.now()) {
+      if (G.held) {
+        holdTurn(false);
+        A.N.call('audioResume');
+      }
       P.turnEnd = Date.now();
       return true;
     }
@@ -388,21 +437,21 @@
     }
   }
   function playIt() {
-    clearInterval(P.timer); /* a pause still counting from before must never advance over this recitation */
-    P.turnEnd = 0;
+    endTurn(); /* a pause still counting from before must never advance over this recitation */
     A.pace.pause();
     hold(true);
     P.playing = true;
+    G.held = 0;
     P.bar = activeBar();
     setBar('play', 0);
     if (A.N.audioMeta && P.it)
       A.N.audioMeta(A.T(P.it.title || 'Adhkār'), G.on ? A.T('Hands-free session') : A.T('Recitation'));
-    if (WEB) webPlay(files(P.it), P.rate);
+    if (WEB) webPlay(playlist(P.it), P.rate);
     else
       A.N.call(
         'audioPlay',
         JSON.stringify(
-          files(P.it).map(function (f) {
+          playlist(P.it).map(function (f) {
             return f.n;
           })
         ),
@@ -411,7 +460,7 @@
   }
   AU.stop = function () {
     hold(false);
-    clearInterval(P.timer);
+    endTurn();
     P.playing = false;
     P.round = 0;
     if (WEB) webStop();
@@ -429,39 +478,53 @@
     var bar = activeBar();
     setTime(
       bar,
-      bar && bar.classList.contains('rd-guided-bar')
-        ? qn > 1
-          ? A.fmtN(qi + 1) + '/' + A.fmtN(qn)
-          : '\u2212' + mmss(dur - pos)
+      G.on
+        ? repText(qi, qn) || '\u2212' + mmss(dur - pos)
         : qn > 1
           ? A.T('Āyah') + ' ' + A.fmtN(qi + 1) + ' / ' + A.fmtN(qn)
           : mmss(pos) + ' / ' + mmss(dur)
     );
   };
+  function stepDone() {
+    endTurn();
+    G.rep = 0;
+    P.playing = false;
+    setBar('idle', 0);
+    if (G.onStepDone) G.onStepDone();
+  }
+  /* which time this is, of how many: 2 / 3 */
+  function repText(qi, qn) {
+    var t = Math.max(1, (P.it && P.it.target) || 1);
+    if (t < 2) return qn > 1 ? A.fmtN(qi + 1) + '/' + A.fmtN(qn) : '';
+    return A.fmtN((along(P.it) ? Math.floor(qi / (qn / t)) : G.rep) + 1) + '/' + A.fmtN(t);
+  }
   window.__native.onAudioEnd = function () {
     if (!P.playing || P.turnEnd) return;
     if (G.on) {
-      /* hands-free guided listening: brief calm pause to repeat aloud, then advance WITHOUT fabricating unrecited counts */
+      /* hands-free: a calm pause to say it, then the next time or the next dhikr. Nothing is counted here: the reader
+         asks at the end */
+      if (along(P.it)) return stepDone();
       var waitG = Math.max(2800, Math.min(30000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)),
         gt0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);
+      endTurn();
       P.turnEnd = gt0 + waitG;
       guidedStatus('turn', waitG);
-      clearInterval(P.timer);
-      P.timer = setInterval(function () {
-        var left = P.turnEnd - Date.now(),
-          f = left / waitG;
+      var turn = function () {
+        if (!P.turnEnd || G.held) return;
+        var left = P.turnEnd - Date.now();
         if (left <= 0) {
-          clearInterval(P.timer);
-          P.playing = false;
-          setBar('idle', 0);
-          if (G.onStepDone) G.onStepDone();
+          endTurn();
+          if (++G.rep < rounds(P.it)) playIt();
+          else stepDone();
           return;
         }
-        setBar('turn', f);
+        setBar('turn', left / waitG);
         guidedStatus('turn', left);
-      }, 100);
+      };
+      P.timer = setInterval(turn, 100);
+      G.beat = turn;
       return;
     }
     if (P.learn && P.round < 2) {
@@ -470,8 +533,8 @@
         t0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);
+      endTurn();
       P.turnEnd = t0 + wait;
-      clearInterval(P.timer);
       P.timer = setInterval(function () {
         var left = P.turnEnd - Date.now(),
           f = left / wait;
@@ -494,7 +557,7 @@
     setBar('idle', 0);
   };
   window.__native.onAudioError = function () {
-    clearInterval(P.timer);
+    endTurn();
     P.playing = false;
     P.round = 0;
     hold(false);
@@ -504,27 +567,38 @@
   };
   window.__native.onAudioState = function (st) {
     if (st === 'paused') {
-      clearInterval(P.timer);
+      if (G.on && !P.playing && !P.turnEnd && (activeBar() || {}).dataset && activeBar().dataset.state === 'paused')
+        return;
+      if (G.on && (P.turnEnd || !P.playing)) {
+        /* between two recitations: the pause waits where it is */
+        holdTurn(true);
+        return;
+      }
+      endTurn();
       if (P.playing) {
         P.playing = false;
         setBar('paused');
       }
       if (A.kahfMedia) A.kahfMedia('sync-paused');
     } else if (st === 'playing') {
+      if (G.held) {
+        holdTurn(false);
+        return;
+      }
       if (P.it && activeBar()) {
         P.playing = true;
         setBar('play');
       }
       if (A.kahfMedia) A.kahfMedia('sync-playing');
     } else if (st === 'stopped') {
-      clearInterval(P.timer);
+      endTurn();
       P.playing = false;
       setBar('idle', 0);
       if (A.kahfMedia) A.kahfMedia('sync-stopped');
     }
   };
   function nextRound() {
-    clearInterval(P.timer);
+    endTurn();
     P.round++;
     setTime(activeBar(), '');
     A.N.haptic('tick');
@@ -622,6 +696,11 @@
       P.it = it;
     }
     P.bar = b;
+    if (G.on && G.held) {
+      holdTurn(false);
+      A.N.call('audioResume');
+      return;
+    }
     var st = b && b.dataset.state;
     if (st === 'play') {
       if (WEB) {
@@ -737,6 +816,17 @@
   };
   /* lock-screen, Bluetooth headphone, car steering-wheel & smartwatch media controls */
   window.__native.onMediaCmd = function (cmd) {
+    /* the phone's own controls during a pause between recitations: hold it, or carry on */
+    if (G.on && (P.turnEnd || !P.playing) && /^(play|pause|toggle)$/.test(cmd)) {
+      var mb = activeBar(),
+        mid = mb && mb.dataset.state === 'paused' && !G.held;
+      if (!mid) {
+        var on = cmd === 'toggle' ? !G.held : cmd === 'pause';
+        holdTurn(on);
+        A.N.call(on ? 'audioPause' : 'audioResume');
+        return;
+      }
+    }
     if (cmd === 'pause') {
       var b = activeBar();
       if (b && b.dataset.state === 'play') A.acts['au-toggle'](b);
@@ -768,7 +858,7 @@
   window.addEventListener('hashchange', function () {
     if (P.playing || P.round || W.el || document.querySelector('.au[data-state="paused"]')) {
       if (!/^#\/r\//.test(location.hash)) {
-        G.on = false;
+        AU.setGuided(false);
         AU.stop();
       }
     }

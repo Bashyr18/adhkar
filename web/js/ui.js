@@ -563,12 +563,14 @@
     });
     return sh;
   };
-  A.confirm = function (title, msg, okLabel, onOk, danger) {
+  A.confirm = function (title, msg, okLabel, onOk, danger, noLabel) {
     var sh = A.sheet(
       title,
       '<p class="muted" style="line-height:1.6">' +
         esc(msg) +
-        '</p><div class="grid2 confirm-actions"><button type="button" class="btn sec" data-a="sheet-close">Cancel</button><button type="button" class="btn ' +
+        '</p><div class="grid2 confirm-actions"><button type="button" class="btn sec" data-a="sheet-close">' +
+        esc(noLabel || 'Cancel') +
+        '</button><button type="button" class="btn ' +
         (danger ? 'warn' : 'pri') +
         '" data-ok>' +
         esc(okLabel) +
@@ -1729,6 +1731,7 @@
     }
   };
   window.__native.onResume = function () {
+    if (A.readerResume) A.readerResume();
     var te = A.N.trackerEvents();
     if (te.length && A.trkWidget) A.trkWidget(te);
     A.N.widgetEvents();

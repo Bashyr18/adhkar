@@ -179,7 +179,7 @@ final class Scheduler {
                     ch: chSunnah,
                     title: L.t("Tomorrow you plan to fast", "غدًا تنوي الصيام"),
                     text: L.t(
-                        "Make your intention tonight, and eat suhūr before Fajr at \(fajrTxt).",
+                        "Make your intention tonight, and eat suḥūr before Fajr at \(fajrTxt).",
                         "انوِ الليلة، وتسحّر قبل الفجر \(fajrTxt)."
                     ),
                     route: "#/calendar",
@@ -466,6 +466,75 @@ final class Scheduler {
             }
         }
 
+        if let rm = n["ramadan"] as? [String: Any] {
+            let nx = PrayerCalc.dayAt(ms: nowMs, offset: off + 1, opts: o)
+            let tomorrow = Store.hijriComponents(cfg: cfg, y: nx.y, m: nx.m, d: nx.d)
+            if Store.boolVal(rm["ten"], default: true) && tomorrow.month == 9 && tomorrow.day >= 21 {
+                out.append(Ev(
+                    id: "rt-\(key)",
+                    at: d.maghrib + 45 * minMs,
+                    ch: chSunnah,
+                    title: L.t("Night \(tomorrow.day) of Ramaḍān", "ليلة " + L.n("\(tomorrow.day)") + " من رمضان"),
+                    text: L.t("Seek Laylat al-Qadr in the last ten nights.", "تحرَّ ليلة القدر في العشر الأواخر."),
+                    route: "#/ramadan",
+                    action: nil,
+                    actionRoute: nil,
+                    snooze: false
+                ))
+            }
+            let today = Store.hijriComponents(cfg: cfg, y: d.y, m: d.m, d: d.d)
+            if Store.boolVal(rm["fitr"], default: true) && !Store.boolVal(cfg["fitr"], default: false)
+                && today.month == 9 && today.day == 28 {
+                out.append(Ev(
+                    id: "rz-\(key)",
+                    at: d.asr,
+                    ch: chSunnah,
+                    title: L.t("Zakāt al-fiṭr", "زكاة الفطر"),
+                    text: L.t("Give it before the ʿĪd prayer.", "تُؤدّى قبل صلاة العيد."),
+                    route: "#/ramadan",
+                    action: nil,
+                    actionRoute: nil,
+                    snooze: false
+                ))
+            }
+            // after it: on the second of Shawwāl the days never logged, then once a week the fasts still owed
+            // (Tuesday evening, and Saturday too in Shaʿbān)
+            if let left = cfg["fasts"] as? [String: Any], Store.boolVal(rm["qada"], default: true),
+               !excused, today.month != 9, tomorrow.month != 9 {
+                let owed = Store.intVal(left["owed"], default: 0)
+                let gaps = Store.intVal(left["gaps"], default: 0)
+                let weekday = cal.component(.weekday, from: dhuhrDate) // Sunday = 1
+                let planned = (cfg["fastPlan"] as? [String])?.contains(PrayerCalc.key(nx)) ?? false
+                let fitting = !planned && !Store.noFastDay(cfg: cfg, y: nx.y, m: nx.m, d: nx.d)
+                    && (weekday == 3 || (weekday == 7 && today.month == 8))
+                if gaps > 0 && today.month == 10 && today.day == 2 {
+                    out.append(Ev(
+                        id: "rg-\(key)",
+                        at: d.maghrib + 45 * minMs,
+                        ch: chSunnah,
+                        title: L.t("Your Ramaḍān record", "سجل رمضان"),
+                        text: L.t("Days not logged: \(gaps). Did you fast them?", "أيام غير مسجّلة: " + L.n("\(gaps)") + ". هل صمتها؟"),
+                        route: "#/ramadan",
+                        action: nil,
+                        actionRoute: nil,
+                        snooze: false
+                    ))
+                } else if owed > 0 && fitting {
+                    out.append(Ev(
+                        id: "rq-\(key)",
+                        at: d.maghrib + 45 * minMs,
+                        ch: chSunnah,
+                        title: L.t("Make-up fasts", "قضاء الصيام"),
+                        text: L.t("Still to make up: \(owed). Would tomorrow suit you?", "المتبقي: " + L.n("\(owed)") + ". هل يناسبك الغد؟"),
+                        route: "#/ramadan",
+                        action: nil,
+                        actionRoute: nil,
+                        snooze: false
+                    ))
+                }
+            }
+        }
+
         if let rm = n["ramadan"] as? [String: Any], !excused {
             let nx = PrayerCalc.dayAt(ms: nowMs, offset: off + 1, opts: o)
             let imsak = Int64(Store.intVal(cfg["imsak"], default: 0)) * minMs
@@ -476,9 +545,9 @@ final class Scheduler {
                     id: "rs-\(key)",
                     at: nx.fajr - imsak - suhoorMin,
                     ch: chAdhkar,
-                    title: L.t("Suhūr", "السحور"),
+                    title: L.t("Suḥūr", "السحور"),
                     text: L.t(
-                        "Eat before \(endTxt). There is blessing in suhūr.",
+                        "Eat before \(endTxt). There is blessing in suḥūr.",
                         "تسحّر قبل \(endTxt)، فإن في السحور بركة."
                     ),
                     route: "#/ramadan",
