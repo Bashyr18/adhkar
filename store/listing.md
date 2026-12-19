@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.14.0 · build 71)
+# Google Play Listing: Adhkar (v14.14.0 · build 72)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -187,8 +187,8 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.14.0 · build 71)
-- **App Bundle:** `dist/v14.14.0/Adhkar.aab` (versionName `14.14.0`, versionCode `71`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.14.0 · build 72)
+- **App Bundle:** `dist/v14.14.0/Adhkar.aab` (versionName `14.14.0`, versionCode `72`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`

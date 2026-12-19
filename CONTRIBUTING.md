@@ -10,7 +10,7 @@ This is the part that matters most, and the rule is strict.
 - **Verbatim, with its source.** Each item carries its reference; each hadith carries its grade. Only authentic narrations are used: a narration graded weak is not added.
 - **Changes are written down.** A correction goes in `FIX`, an explanation in `NOTE` (`tools/build_hadith.py`), each with a comment giving the reason.
 - **A named reviewer.** A pull request that adds or changes religious content names the person of knowledge who reviewed it.
-- **Audio matches the text exactly**, from a human reciter. If no recording of the exact words exists, the item says so.
+- **Audio matches the text exactly.** The Qurʾān is heard only from its reciters. For a dhikr, a human recording comes first; the few with none use a generated voice, checked against the text, marked "Generated voice" in the app and listed in `NOTICE.md`.
 
 ## Code and design
 

@@ -10,7 +10,7 @@
     loading,
     keys,
     countries = {};
-  A.cityTotal = base + 33707;
+  A.cityTotal = base + 33698;
   A.addAr({
     'Compare cities': 'مقارنة المدن',
     'Time, prayer, moon': 'التوقيت المحلي والصلاة والقمر',
@@ -183,7 +183,8 @@
       yesterday: y,
       at: at,
       next: next || 'fajr',
-      hijri: A.hijriText(ms >= t.maghrib ? A.shift(key, 1) : key),
+      hijri: /* after sunset it is the night of the date that follows, said as on the moon's own card */
+        ms >= t.maghrib ? A.T('The night of') + ' ' + A.hijriText(A.shift(key, 1)) : A.hijriText(key),
       moon: window.Moon.at(ms, c.lat, c.lng)
     };
   };

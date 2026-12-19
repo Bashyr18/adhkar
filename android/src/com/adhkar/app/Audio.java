@@ -88,12 +88,14 @@ final class Audio {
                     /* the call or the other sound is over: carry on without a touch */
                     if (!lostFocus) return;
                     lostFocus = false;
+                    if (Recital.leads(Audio.this) && !Recital.mayCarryOn()) return;
                     if (waiting) { waiting = false; start(); } else resume();
                     Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('playing')");
                 } else if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                    if (change == AudioManager.AUDIOFOCUS_LOSS) { focusReq = null; lostFocus = false; }
-                    else if (sounding) lostFocus = true; /* already paused by you: it stays paused afterwards */
+                    boolean back = change != AudioManager.AUDIOFOCUS_LOSS && (sounding || lostFocus); /* already paused by you: it stays paused afterwards */
+                    if (change == AudioManager.AUDIOFOCUS_LOSS) focusReq = null;
                     pause();
+                    lostFocus = back;
                     Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('paused')");
                 }
             });
@@ -466,7 +468,8 @@ final class Audio {
         } catch (Throwable ignored) { }
     }
 
-    void pause() { ui.removeCallbacks(tick); if (mp != null && mp.isPlaying()) { mp.pause(); updateSession(false); } else if (mp == null && inSession) updateSession(false); }
+    /** paused by you, or the headphones came out: the end of a call does not start it again */
+    void pause() { lostFocus = false; ui.removeCallbacks(tick); if (mp != null && mp.isPlaying()) { mp.pause(); updateSession(false); } else if (mp == null && inSession) updateSession(false); }
     void resume() { if (mp == null && inSession) updateSession(true); else if (mp != null && !mp.isPlaying()) { if (inSession && focusReq == null) requestFocusAndRx(); mp.start(); updateSession(true); ui.removeCallbacks(tick); ui.post(tick); } }
     void setRate(float r) { rate = Math.max(.5f, Math.min(1.5f, r)); try { if (mp != null) { boolean was = mp.isPlaying(); mp.setPlaybackParams(new PlaybackParams().setSpeed(rate)); if (!was) mp.pause(); } } catch (Exception ignored) { } }
     void stop() { ui.removeCallbacks(tick); if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; } if (!inSession) clearSession(); }

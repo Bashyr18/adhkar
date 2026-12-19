@@ -737,7 +737,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void shareImage(String b64, String text, String file) {
             try {
                 File dir = new File(getCacheDir(), "share"); dir.mkdirs();
-                File[] old = dir.listFiles(); if (old != null) for (File f : old) f.delete();
+                /* the app it was sent to may read it only later: the last few are kept for a day */
+                File[] old = dir.listFiles(); long dayAgo = System.currentTimeMillis() - 24 * 3600_000L;
+                if (old != null) {
+                    java.util.Arrays.sort(old, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                    for (int k = 0; k < old.length; k++) if (k >= 4 || old[k].lastModified() < dayAgo) old[k].delete();
+                }
                 boolean jpg = file != null && file.endsWith(".jpg");
                 String name = "adhkar-" + System.currentTimeMillis() + (jpg ? ".jpg" : ".png");
                 try (FileOutputStream fo = new FileOutputStream(new File(dir, name))) { fo.write(Base64.decode(b64, Base64.DEFAULT)); }

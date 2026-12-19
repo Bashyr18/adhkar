@@ -14,7 +14,8 @@
     last = null,
     demo = null,
     asked = 0,
-    failed = 0;
+    failed = 0,
+    want = null; /* the place now being asked about */
   try {
     last = JSON.parse(localStorage.getItem(KEY) || 'null');
   } catch (e) {}
@@ -34,15 +35,32 @@
     if (age < -5 * MIN || age > OLD || last.lat !== round(S.loc.lat) || last.lng !== round(S.loc.lng)) return null;
     return last;
   };
-  /* asks when the last answer is twenty minutes old; after a failure it waits, longer each time */
+  /* switched off, or everything erased: nothing of it is kept, and an answer still on its way is not taken */
+  W.forget = function () {
+    last = want = null;
+    asked = failed = 0;
+    try {
+      localStorage.removeItem(KEY);
+    } catch (e) {}
+  };
+  function here0() {
+    return round(S.loc.lat) + ',' + round(S.loc.lng);
+  }
+  /* asks when the last answer is twenty minutes old; after a failure it waits, longer each time, but not for another
+     place. One question at a time: the answer does not say whose it is. */
   W.refresh = function (now) {
+    if (!S.prefs.weather && (last || want)) W.forget();
     if (!S.prefs.weather || !S.loc || !W.can() || document.hidden) return;
     var t = Date.now(),
       here = W.now();
     if (!now && here && t - here.got < FRESH) return;
-    if (t - asked < (now ? 4000 : MIN * Math.min(30, Math.pow(2, failed)))) return;
+    var place = here0(),
+      moved = !!want && want.place !== place;
+    if (want && !want.got && t - asked < 25000) return;
+    if (!moved && t - asked < (now ? 4000 : MIN * Math.min(30, Math.pow(2, failed)))) return;
     asked = t;
-    failed++;
+    failed = moved ? 1 : failed + 1;
+    want = { place: place, got: false };
     A.N.call('weather', round(S.loc.lat), round(S.loc.lng));
   };
   window.__native = window.__native || {};
@@ -52,7 +70,10 @@
       r = JSON.parse(json);
       c = r.current;
     } catch (e) {}
-    if (!c || typeof c.weather_code !== 'number' || !S.loc) return;
+    if (!c || typeof c.weather_code !== 'number' || !S.loc || !S.prefs.weather || !want) return;
+    want.got = true;
+    /* you have moved since it was asked: that was the weather of the other place */
+    if (want.place !== here0()) return W.refresh(true);
     failed = 0;
     var was = W.now();
     last = read(c);

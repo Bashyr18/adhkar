@@ -282,23 +282,11 @@ final class Scheduler {
     static long silence(Context c, JSONObject cfg, PrayerCalc.Opts o, long now) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         android.content.SharedPreferences sp = Store.prefs(c);
-        JSONObject si = cfg.optJSONObject("silence"), iq = cfg.optJSONObject("iqama");
+        JSONObject si = cfg.optJSONObject("silence");
         boolean ours = sp.getBoolean("dndOurs", false), granted = nm != null && nm.isNotificationPolicyAccessGranted();
         boolean on = si != null && si.optBoolean("on") && !cfg.optBoolean("excused", false) && granted;
-        long next = Long.MAX_VALUE, until = 0;
-        if (on && o != null) for (int off = -1; off <= 1; off++) {
-            PrayerCalc.Day d = PrayerCalc.dayAt(now, off, o);
-            Calendar dw = Calendar.getInstance(PrayerCalc.zone(o)); dw.setTimeInMillis(d.dhuhr);
-            boolean fri = dw.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
-            for (String k : PrayerCalc.PRAYERS) {
-                long iqAt = (iq != null && iq.optBoolean("on")) ? Store.iqamaTime(cfg, o, d, k) : d.get(k) + 10 * MIN;
-                long start = iqAt - MIN;
-                long end = start + ((fri && k.equals("dhuhr")) ? si.optInt("jumuah", 50) : si.optInt("min", 20)) * MIN;
-                if (now >= start && now < end) until = Math.max(until, end);
-                if (start > now) next = Math.min(next, start);
-                if (end > now) next = Math.min(next, end);
-            }
-        }
+        long[] q = on ? quiet(cfg, o, now) : new long[]{0, Long.MAX_VALUE};
+        long until = q[0], next = q[1];
         try {
             if (until > 0) {
                 if (!ours && nm.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALL) {
@@ -311,6 +299,27 @@ final class Scheduler {
             }
         } catch (SecurityException ignored) { }
         return next;
+    }
+
+    /** The quiet kept for the prayer, read from the timetable itself, whether or not the phone has been silenced yet:
+     *  {when the one now in force ends (0: none), the next time this changes}. */
+    static long[] quiet(JSONObject cfg, PrayerCalc.Opts o, long now) {
+        JSONObject si = cfg.optJSONObject("silence"), iq = cfg.optJSONObject("iqama");
+        long next = Long.MAX_VALUE, until = 0;
+        if (o != null && si != null && si.optBoolean("on") && !cfg.optBoolean("excused", false)) for (int off = -1; off <= 1; off++) {
+            PrayerCalc.Day d = PrayerCalc.dayAt(now, off, o);
+            Calendar dw = Calendar.getInstance(PrayerCalc.zone(o)); dw.setTimeInMillis(d.dhuhr);
+            boolean fri = dw.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
+            for (String k : PrayerCalc.PRAYERS) {
+                long iqAt = (iq != null && iq.optBoolean("on")) ? Store.iqamaTime(cfg, o, d, k) : d.get(k) + 10 * MIN;
+                long start = iqAt - MIN;
+                long end = start + ((fri && k.equals("dhuhr")) ? si.optInt("jumuah", 50) : si.optInt("min", 20)) * MIN;
+                if (now >= start && now < end) until = Math.max(until, end);
+                if (start > now) next = Math.min(next, start);
+                if (end > now) next = Math.min(next, end);
+            }
+        }
+        return new long[]{until, next};
     }
 
     /** The floating dhikr over other apps: at the chosen interval, from Fajr until an hour after ʿIshāʾ, never while
@@ -587,8 +596,9 @@ final class Scheduler {
         String own = Recital.kind(e.id);
         if (own != null && Recital.auto(Store.config(c), e.id)) {
             /* it was not a moment to begin by itself: one touch begins it */
-            Notification.Action play = new Notification.Action.Builder(null, L.t("Recite now", "ابدأ التلاوة"),
-                    PendingIntent.getForegroundService(c, id + 4, Recital.intent(c, own, e.id), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+            boolean aloud = Recital.needsHeadphones(c); /* headphones only, and none are in: the button says where it will sound */
+            Notification.Action play = new Notification.Action.Builder(null, aloud ? L.t("Recite on speaker", "ابدأ من مكبّر الصوت") : L.t("Recite now", "ابدأ التلاوة"),
+                    PendingIntent.getForegroundService(c, id + 4, Recital.intent(c, own, e.id).putExtra("aloud", aloud), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
             b.addAction(play); wear.addAction(play);
         }
         if (e.snooze && remaining > 15 * MIN) {

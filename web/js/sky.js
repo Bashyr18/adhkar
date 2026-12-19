@@ -1074,14 +1074,8 @@
     clearTimeout(look.back);
     look.back = setTimeout(leave, 5200);
   }
-  function leave() {
-    if (!look) return;
-    var me = look;
-    clearTimeout(me.back);
-    if (!me.sky.isConnected) {
-      look = null;
-      return;
-    }
+  /* the words of now again, in place of those of the hour looked at */
+  function unlook(me) {
     me.leaving = true;
     me.sky.classList.remove('looking');
     me.sky.querySelectorAll('.times .peek').forEach(function (b) {
@@ -1089,6 +1083,23 @@
     });
     $('.next', me.sky).removeAttribute('aria-live');
     $('.next', me.sky).innerHTML = me.keep;
+  }
+  /* the page is being left: back to now at once, so a kept Today never returns with another hour on it */
+  A.skyNow = function () {
+    if (!look) return;
+    var me = look;
+    clearTimeout(me.back);
+    cancelAnimationFrame(me.raf);
+    look = null;
+    if (!me.leaving) unlook(me);
+    me.sky._tick = '';
+  };
+  function leave() {
+    if (!look) return;
+    var me = look;
+    clearTimeout(me.back);
+    if (!me.sky.isConnected) return A.skyNow();
+    unlook(me);
     glide(Date.now(), function () {
       if (look === me) look = null;
       A.skyTick(document, A.now());
@@ -1134,6 +1145,7 @@
         } catch (x) {}
         return;
       }
+      if (!look) return;
       var t = look.n.t,
         span = (t.maghrib - t.sunrise) / 0.9,
         ms = from.ms + ((A.ar() ? -dx : dx) / pad.clientWidth) * span;

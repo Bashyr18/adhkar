@@ -41,6 +41,11 @@ final class Recital implements Audio.Sink {
     private boolean playing, over, whole;
     private final String startDay;
     private float gain;
+    /** you chose the speaker yourself, though it is set to headphones only */
+    private boolean aloud;
+    /** resting for the prayer: when the quiet ends, when to look at the timetable again, and a quiet you chose to recite through */
+    private boolean held;
+    private long quietEnd, quietAsk, through;
 
     /** the page that shows it, while there is one */
     static void attach(MainActivity a) { page = a; tell(); }
@@ -72,9 +77,10 @@ final class Recital implements Audio.Sink {
         int mode = am.getMode();
         n.call = mode != AudioManager.MODE_NORMAL;
         n.otherSound = am.isMusicActive() || Audio.sessionOn();
-        n.prayerQuiet = Store.prefs(c).getBoolean("dndOurs", false);
+        boolean ours = Store.prefs(c).getBoolean("dndOurs", false);
+        n.prayerQuiet = ours || Scheduler.quiet(cfg, Store.opts(cfg), now)[0] > now;
         n.reading = MainActivity.visible && MainActivity.reading;
-        n.doNotDisturb = !n.prayerQuiet && nm.getCurrentInterruptionFilter() != NotificationManager.INTERRUPTION_FILTER_ALL
+        n.doNotDisturb = !ours && nm.getCurrentInterruptionFilter() != NotificationManager.INTERRUPTION_FILTER_ALL
                 && nm.getCurrentInterruptionFilter() != NotificationManager.INTERRUPTION_FILTER_UNKNOWN;
         n.ringerSilent = am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
         n.silentAllowed = r.optBoolean("silent", false);
@@ -84,6 +90,12 @@ final class Recital implements Audio.Sink {
         return ReciteGuard.decide(n);
     }
 
+    /** set to headphones only, and none are in */
+    static boolean needsHeadphones(Context c) {
+        JSONObject r = Store.config(c).optJSONObject("recite");
+        AudioManager am = c.getSystemService(AudioManager.class);
+        return r != null && "headphones".equals(r.optString("route")) && (am == null || !headphones(am));
+    }
     static boolean headphones(AudioManager am) {
         try {
             for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) switch (d.getType()) {
@@ -106,17 +118,20 @@ final class Recital implements Audio.Sink {
     }
 
     /** called by the service once it is in the foreground: sound asked for any earlier is refused from Android 15 on */
-    static void begin(Context c, String id, String evId) {
+    static void begin(Context c, String id, String evId, boolean aloud) {
         if (on()) return;
         JSONObject cfg = Store.config(c), p = plan(cfg, id);
         JSONObject r = cfg.optJSONObject("recite");
         if (p == null) return;
         if (Audio.sessionOn()) { giveNotice(c, evId); return; } /* a hands-free session is already reciting */
+        if (evId != null && !aloud && needsHeadphones(c)) { giveNotice(c, evId); return; }
         Recital n = new Recital(c.getApplicationContext(), id, evId, p, r);
         if (n.steps.isEmpty() || n.steps.size() != p.optJSONArray("list").length()) { giveNotice(c, evId); return; }
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm != null) { nm.cancel(DONE_NID); if (evId != null) nm.cancel(Scheduler.noticeId(evId)); }
         now = n;
+        n.aloud = aloud;
+        n.through = n.quiet(); /* begun in the quiet of a prayer, it was begun by you */
         n.audio.session(true);
         n.fade();
         if (n.lead != null && n.audio.hasAll(n.lead)) n.open(); else n.step(0);
@@ -170,11 +185,56 @@ final class Recital implements Audio.Sink {
     }
     private void say() {
         if (over) return;
+        long q = quiet();
+        if (q > 0) { hold(q); return; }
         Step s = steps.get(at);
         playing = true;
         audio.setMeta(arabic && !s.ar.isEmpty() ? s.ar : s.title, name() + " · " + L.n(at + 1) + " / " + L.n(steps.size()));
         audio.play(s.files.toString(), 1f);
         tell();
+    }
+    /** the end of the quiet for a prayer now in force, or 0 */
+    private long quiet() {
+        long t = System.currentTimeMillis();
+        if (evId == null) return 0;
+        if (t >= quietAsk || quietEnd > 0 && t >= quietEnd) {
+            JSONObject cfg = Store.config(c);
+            long[] q = Scheduler.quiet(cfg, Store.opts(cfg), t);
+            quietEnd = q[0]; quietAsk = Math.min(q[1], t + 10 * 60000L);
+        }
+        return quietEnd > t && t >= through ? quietEnd : 0;
+    }
+    /* the congregation is about to stand: it waits where it is, and goes on when the quiet ends */
+    private void hold(long until) {
+        held = true; playing = false;
+        audio.pause(); rest(); tell();
+        ui.removeCallbacks(goOn);
+        ui.postDelayed(goOn, Math.max(1000, until - System.currentTimeMillis() + 1000));
+    }
+    private void unhold() { held = false; ui.removeCallbacks(goOn); }
+    private final Runnable goOn = new Runnable() {
+        @Override public void run() {
+            if (over || !held) return;
+            held = false;
+            AudioManager am = c.getSystemService(AudioManager.class);
+            if (am == null || am.getMode() != AudioManager.MODE_NORMAL || am.isMusicActive() || !aloud && needsHeadphones(c)) {
+                end(false); giveNotice(c, evId); return;
+            }
+            long q = quiet();
+            if (q > 0) { hold(q); return; }
+            playing = true; rest();
+            if (audio.loaded()) audio.resume(); else say();
+            tell();
+        }
+    };
+    /** a call is over: may it go on by itself? Not aloud when it is set to headphones and they are out, nor in the quiet of a prayer */
+    static boolean mayCarryOn() {
+        Recital r = now;
+        if (r == null || r.over) return false;
+        if (r.evId != null && !r.aloud && needsHeadphones(r.c)) return false;
+        long q = r.quiet();
+        if (q > 0) { r.hold(q); return false; }
+        return true;
     }
     private String name() {
         return "morning".equals(id) ? L.t("Morning adhkār", "أذكار الصباح") : "evening".equals(id) ? L.t("Evening adhkār", "أذكار المساء") : L.t("Before you sleep", "قبل النوم");
@@ -193,7 +253,7 @@ final class Recital implements Audio.Sink {
                     ui.removeCallbacks(next); ui.post(next);
                     break;
                 case "onAudioError": { boolean early = at <= 0 && time == 0; end(false); if (early) giveNotice(c, evId); break; }
-                case "onAudioState": playing = "playing".equals(arg); rest(); tell(); break;
+                case "onAudioState": playing = "playing".equals(arg); if (playing && held) { unhold(); through = quietEnd; } rest(); tell(); break;
                 case "onMediaCmd":
                     if ("next".equals(arg)) command("next"); else if ("prev".equals(arg)) command("prev");
                     else if ("stop".equals(arg)) end(false);
@@ -208,7 +268,7 @@ final class Recital implements Audio.Sink {
     };
     /* left paused, it does not hold the phone awake: it ends by itself */
     private final Runnable tooLong = () -> end(false);
-    private void rest() { ui.removeCallbacks(tooLong); if (!playing && !over) ui.postDelayed(tooLong, 12 * 60000L); }
+    private void rest() { ui.removeCallbacks(tooLong); if (!playing && !over && !held) ui.postDelayed(tooLong, 12 * 60000L); }
 
     static void command(String cmd) {
         Recital r = now;
@@ -216,11 +276,13 @@ final class Recital implements Audio.Sink {
         r.ui.post(() -> {
             if (r.over) return;
             r.ui.removeCallbacks(r.next);
+            boolean was = r.held;
+            r.unhold();
             if ("next".equals(cmd) || "prev".equals(cmd)) r.whole = false;
             if ("next".equals(cmd)) r.step(r.at + 1);
             else if ("prev".equals(cmd)) r.step(r.at - 1);
             else if ("pause".equals(cmd) || "toggle".equals(cmd) && r.playing) { r.playing = false; r.audio.pause(); r.rest(); tell(); }
-            else if ("toggle".equals(cmd) || "play".equals(cmd)) { r.playing = true; r.rest(); if (r.audio.loaded()) r.audio.resume(); else r.next.run(); tell(); }
+            else if ("toggle".equals(cmd) || "play".equals(cmd)) { r.playing = true; r.rest(); if (was) r.through = r.quietEnd; if (r.audio.loaded()) r.audio.resume(); else if (was) r.say(); else r.next.run(); tell(); }
             else if ("later".equals(cmd)) { Scheduler.putOff(r.c, r.evId, 15 * 60000L); end(false); }
             else if ("stop".equals(cmd)) end(false);
         });

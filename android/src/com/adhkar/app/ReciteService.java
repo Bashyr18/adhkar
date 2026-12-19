@@ -36,7 +36,7 @@ public class ReciteService extends Service {
             if (in != null && RECITE.equals(in.getAction())) Recital.giveNotice(this, in.getStringExtra("ev"));
             stopSelf(); return START_NOT_STICKY;
         }
-        if (in != null && RECITE.equals(in.getAction())) Recital.begin(this, in.getStringExtra("id"), in.getStringExtra("ev"));
+        if (in != null && RECITE.equals(in.getAction())) Recital.begin(this, in.getStringExtra("id"), in.getStringExtra("ev"), in.getBooleanExtra("aloud", false));
         if (!Audio.sessionOn()) { running = false; stopSelf(); }
         return START_NOT_STICKY;
     }

@@ -979,6 +979,7 @@
       y = window.scrollY;
     if (!opts.keep) A.wake();
     /* keep the tab being left so switching back is instant */
+    if (!same && A.skyNow) A.skyNow();
     if (!same && lastKey && KEEP[lastKey]) {
       var leaving = app.querySelector('.view');
       if (leaving && built && built.key === lastKey && cur && cur.key === lastKey)

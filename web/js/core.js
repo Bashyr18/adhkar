@@ -740,6 +740,7 @@
       delete S[k];
     });
     Object.assign(S, d);
+    if (A.wx) A.wx.forget();
     saveNow(true);
   };
   /* settings as they came: appearance, reminders, the on-screen dhikr and the desktop pill. Your counts, logs,
@@ -1004,6 +1005,8 @@
     var s = A.readBackup(text);
     // Permission for scheduled sound belongs to this installation.
     s.prefs.recite = defaults().prefs.recite;
+    // So does asking for the weather: what is chosen here stays, and a backup never turns it on.
+    s.prefs.weather = S.prefs.weather;
     if (s.needsRebuild) rebuildDone(s);
     if (mode === 'merge') {
       mergeRecords(S, s);
