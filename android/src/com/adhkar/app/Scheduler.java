@@ -74,6 +74,31 @@ final class Scheduler {
         nm.createNotificationChannel(p); nm.createNotificationChannel(a); nm.createNotificationChannel(s);
     }
 
+    /** The channel a reminder speaks through. With "a voice tells me" chosen, the morning, evening and sleep reminders
+     *  have channels of their own whose sound is a few spoken words. A channel's sound can never be changed, so there
+     *  is one for each language, made when first needed; the other language's leaves. */
+    private static String voice(Context c, NotificationManager nm, Ev e) {
+        String k = Recital.kind(e.id);
+        JSONObject r = k == null ? null : Store.config(c).optJSONObject("recite"), p = r == null ? null : r.optJSONObject(k);
+        String mode = p == null ? "" : p.optString("mode");
+        if (!"voice".equals(mode)) return e.ch;
+        boolean ar = L.ar;
+        String id = "say_" + k + (ar ? "_ar" : "_en"), other = "say_" + k + (ar ? "_en" : "_ar");
+        if (nm.getNotificationChannel(other) != null) nm.deleteNotificationChannel(other);
+        if (nm.getNotificationChannel(id) == null) {
+            int raw = "morning".equals(k) ? (ar ? R.raw.say_morning_ar : R.raw.say_morning_en) : "evening".equals(k) ? (ar ? R.raw.say_evening_ar : R.raw.say_evening_en)
+                    : (ar ? R.raw.say_sleep_ar : R.raw.say_sleep_en);
+            NotificationChannel ch = new NotificationChannel(id, e.title + L.t(" · spoken", " · بصوت"), NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(L.t("A voice says that it is time", "صوت يخبرك بدخول الوقت"));
+            ch.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + raw),
+                    new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            ch.enableVibration(true); ch.setVibrationPattern(new long[]{0, 60, 120, 60});
+            nm.createNotificationChannel(ch);
+            return id;
+        }
+        return nm.getNotificationChannel(id).getImportance() == NotificationManager.IMPORTANCE_NONE ? e.ch : id;
+    }
+
     static void renameChannels(NotificationManager nm) {
         String[][] names = {{CH_ADHAN, L.t("Adhān at prayer time", "الأذان عند دخول الوقت"), L.t("Allāhu akbar, Allāhu akbar, from Masjid an-Nabawi", "الله أكبر، الله أكبر، من المسجد النبوي")},
             {CH_PRAYER, L.t("Prayer times", "مواقيت الصلاة"), L.t("A soft tap when each prayer begins", "نقرة هادئة عند دخول كل صلاة")},
@@ -351,12 +376,24 @@ final class Scheduler {
         } catch (Exception e) { unlock = null; }
     }
 
-    /** Fire anything due now, then re-arm. */
-    static synchronized void run(Context c) {
-        try { runUnsafe(c); } catch (Throwable t) { android.util.Log.w("Adhkar", "scheduler", t); }
+    /** "In 15 min" on adhkār reciting by themselves: the same reminder comes due again then. */
+    static synchronized void putOff(Context c, String evId, long ms) {
+        if (evId == null) return;
+        android.content.SharedPreferences sp = Store.prefs(c);
+        Set<String> fired = new HashSet<>(sp.getStringSet("firedReminders", java.util.Collections.emptySet()));
+        fired.remove(evId);
+        sp.edit().putStringSet("firedReminders", fired).putString("reciteHold", evId).putLong("reciteHoldAt", System.currentTimeMillis() + ms).apply();
+        new Thread(() -> run(c)).start();
     }
 
-    private static void runUnsafe(Context c) {
+    /** Fire anything due now, then re-arm. */
+    static void run(Context c) { run(c, false); }
+    /** @param alarm rung by the exact alarm itself, the only background moment at which sound may begin */
+    static synchronized void run(Context c, boolean alarm) {
+        try { runUnsafe(c, alarm); } catch (Throwable t) { android.util.Log.w("Adhkar", "scheduler", t); }
+    }
+
+    private static void runUnsafe(Context c, boolean alarm) {
         JSONObject cfg = Store.config(c);   /* read first: it sets the language for the channel names */
         channels(c);
         PrayerCalc.Opts o = Store.opts(cfg);
@@ -394,6 +431,8 @@ final class Scheduler {
         for (int off = -1; off <= 1; off++) evs.addAll(events(c, cfg, o, off));
         long next = Long.MAX_VALUE;
         Ev floating = null;
+        String holdId = sp.getString("reciteHold", "");
+        long holdAt = sp.getLong("reciteHoldAt", 0);
         for (Ev e : evs) {
             if (wakeChanged && e.id.startsWith("n-")) {
                 if (e.at > now) fired.remove(e.id);
@@ -403,6 +442,18 @@ final class Scheduler {
             if (e.at > now) { if (!fired.contains(e.id)) next = Math.min(next, e.at); continue; }
             if (now >= e.expires || fired.contains(e.id)) continue;
             if (seedPastOnly || (legacy <= now && e.at <= legacy)) { fired.add(e.id); continue; }
+            /* the adhkār that recite by themselves: they begin, wait a little for a quiet moment, or leave it to the notice */
+            if (Recital.auto(cfg, e.id)) {
+                long hold = holdId.equals(e.id) ? holdAt : 0;
+                boolean exact = alarm && (Build.VERSION.SDK_INT < 31 || am != null && am.canScheduleExactAlarms());
+                int may = Recital.decide(c, cfg, e, now, hold, exact);
+                if (may == ReciteGuard.WAIT) {
+                    if (hold <= now) { hold = now + ReciteGuard.RETRY; holdId = e.id; holdAt = hold; sp.edit().putString("reciteHold", holdId).putLong("reciteHoldAt", holdAt).apply(); }
+                    next = Math.min(next, hold);
+                    continue;
+                }
+                if (may == ReciteGuard.GO && Recital.start(c, Recital.kind(e.id), e.id)) { fired.add(e.id); continue; }
+            }
             if (!post(c, e)) continue;
             fired.add(e.id);
             JSONObject ju = cfg.optJSONObject("jumuah");
@@ -464,6 +515,8 @@ final class Scheduler {
         }
     }
 
+    static int noticeId(String evId) { return evId.replaceAll("-\\d{4}-\\d{2}-\\d{2}$", "").hashCode(); }
+
     static PendingIntent open(Context c, String route, int req) {
         return PendingIntent.getActivity(c, req, routeIntent(c, route), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -478,8 +531,8 @@ final class Scheduler {
         if (nm == null || !nm.areNotificationsEnabled()) return false;
         NotificationChannel channel = nm.getNotificationChannel(e.ch);
         if (channel == null || channel.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
-        int id = e.id.replaceAll("-\\d{4}-\\d{2}-\\d{2}$", "").hashCode();
-        Notification.Builder b = new Notification.Builder(c, e.ch)
+        int id = noticeId(e.id);
+        Notification.Builder b = new Notification.Builder(c, voice(c, nm, e))
                 .setSmallIcon(R.drawable.ic_notif).setColor(0xFFD9B26F)
                 .setContentTitle(e.title).setContentText(e.text).setStyle(new Notification.BigTextStyle().bigText(e.text))
                 .setContentIntent(open(c, e.route, id)).setAutoCancel(true).setWhen(e.at).setShowWhen(true)
@@ -530,6 +583,13 @@ final class Scheduler {
             Intent pr = new Intent(c, AlarmReceiver.class).setAction(ACTION_PRAYED_N).putExtra("d", day).putExtra("p", k).putExtra("nid", id);
             Notification.Action ap = new Notification.Action.Builder(null, L.t("Prayed", "صلّيت"), PendingIntent.getBroadcast(c, id + 3, pr, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
             b.addAction(ap); wear.addAction(ap);
+        }
+        String own = Recital.kind(e.id);
+        if (own != null && Recital.auto(Store.config(c), e.id)) {
+            /* it was not a moment to begin by itself: one touch begins it */
+            Notification.Action play = new Notification.Action.Builder(null, L.t("Recite now", "ابدأ التلاوة"),
+                    PendingIntent.getForegroundService(c, id + 4, Recital.intent(c, own, e.id), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+            b.addAction(play); wear.addAction(play);
         }
         if (e.snooze && remaining > 15 * MIN) {
             Intent s = new Intent(c, AlarmReceiver.class).setAction(ACTION_SNOOZE)

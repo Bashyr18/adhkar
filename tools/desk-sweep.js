@@ -20,6 +20,8 @@ const ROUTES = [
   '#/duha',
   '#/qada',
   '#/location',
+  '#/cities',
+  '#/explore',
   '#/learn',
   '#/learn/fajr',
   '#/learn/quiz',
@@ -38,6 +40,7 @@ const ROUTES = [
   '#/settings/reading',
   '#/settings/prayer',
   '#/settings/notifications',
+  '#/settings/recite',
   '#/settings/data',
   '#/settings/about',
   'rail:Print and PDF',
@@ -75,7 +78,7 @@ module.exports = async (page) => {
         else await page.eval(`location.hash=${JSON.stringify(r)};1`);
         await page.wait(1100);
         const o = await page.eval(
-          `(function(){var W=innerWidth,out=[];document.querySelectorAll('#app *').forEach(function(e){var b=e.getBoundingClientRect();if(b.width&&(b.right>W+1||b.left<-1)&&getComputedStyle(e).position!=='fixed'&&!e.closest('.trk-chips,.fan,.rail,.kf-pages,.feature,[style*="overflow"]'))out.push((e.className&&e.className.baseVal===undefined?e.className:e.tagName)+':'+Math.round(b.left)+'-'+Math.round(b.right))});return JSON.stringify({x:document.documentElement.scrollWidth>W+1,o:out.slice(0,3)})})()`
+          `(function(){var W=innerWidth,out=[];document.querySelectorAll('#app *').forEach(function(e){var b=e.getBoundingClientRect();if(b.width&&(b.right>W+1||b.left<-1)&&getComputedStyle(e).position!=='fixed'&&!e.closest('.trk-chips,.fan,.rail,.kf-page,.medal-c,[data-sky],.feature,[style*="overflow"]'))out.push((e.className&&e.className.baseVal===undefined?e.className:e.tagName)+':'+Math.round(b.left)+'-'+Math.round(b.right))});return JSON.stringify({x:document.documentElement.scrollWidth>W+1,o:out.slice(0,3)})})()`
         );
         const res = JSON.parse(o);
         if (process.env.SHOTS) {

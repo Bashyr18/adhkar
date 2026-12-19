@@ -1,11 +1,16 @@
 //! The only things Adhkār fetches from the internet, and only when you ask: recitations you choose to download, and a
-//! new version when you check for one. Windows' own TLS is used, and no redirect is followed blindly: each hop is
+//! new version when you check for one, and the weather over your area while you have it switched on. Windows' own TLS is used, and no redirect is followed blindly: each hop is
 //! checked against the hosts allowed for that purpose.
 use std::fs;
 use std::io::Read;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 use std::time::Duration;
+
+use adhkar_common::{self as ac, js};
+
+use crate::app;
 
 pub fn agent_no_redirect() -> &'static ureq::Agent {
     static A: OnceLock<ureq::Agent> = OnceLock::new();
@@ -81,3 +86,19 @@ mod tests {
         assert_eq!(host_of("https://github.com@evil.com/x"), "");
     }
 }
+
+/* the weather over the area now, for the sky on Today: one host, the place cut to one decimal, nothing else. No answer
+   is not an error: the sky then shows the hour alone. */
+pub fn weather(lat: f64, lng: f64) {
+    if !(lat.abs() <= 90.0 && lng.abs() <= 180.0) || WEATHER.swap(true, Ordering::SeqCst) { return; }
+    std::thread::spawn(move || {
+        let url = format!("https://api.open-meteo.com/v1/forecast?latitude={lat:.1}&longitude={lng:.1}&current=weather_code,precipitation,cloud_cover,wind_speed_10m,temperature_2m,snow_depth&hourly=precipitation,snowfall,temperature_2m&past_hours=6&forecast_hours=1&timeformat=unixtime");
+        let got = open(&url, &|u| u.starts_with("https://") && host_of(u) == "api.open-meteo.com").and_then(|r| text(r, 16384));
+        if let Ok(s) = got {
+            let j = js(&s);
+            ac::post(move || if let Some(a) = app() { a.post(&format!("window.__native.onWeather&&__native.onWeather({})", j)) });
+        }
+        WEATHER.store(false, Ordering::SeqCst);
+    });
+}
+static WEATHER: AtomicBool = AtomicBool::new(false);

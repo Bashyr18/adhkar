@@ -1681,6 +1681,10 @@ html.has-rail .dk-two .phead .row .btn {
 }
 /* the medals in even rows of five, each tile the same height */
 html.has-rail .dk-two .medals {
+  grid-auto-flow: row;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: 1fr;
 }

@@ -128,11 +128,13 @@
     });
   }
   AU.missingFor = collectionMissing;
-  AU.collectionButton = function (cid) {
+  AU.collectionButton = function (cid, look) {
     var list = collectionMissing(cid);
     if (!list.length) return '';
     return (
-      '<button type="button" class="btn ghost sm" data-a="au-get-collection" data-c="' +
+      '<button type="button" class="btn ' +
+      (look || 'ghost sm') +
+      '" data-a="au-get-collection" data-c="' +
       esc(cid) +
       '">' +
       ic('download', 's') +
@@ -225,7 +227,11 @@
     if (r.state === 'partial')
       A.toast(A.fmtN(r.done) + ' of ' + A.fmtN(r.total) + ' downloaded. Try again for the rest.', 'info');
     AU.refresh();
-    if (cb) cb(r.state === 'done' || r.state === 'partial');
+    if (r.tag !== 'say' && A.recite && A.recite.on()) {
+      A.N.sync();
+      if (location.hash === '#/settings/recite') A.rerender();
+    }
+    if (cb) cb(r.state === 'done');
     else A.rerender();
   };
 
@@ -259,11 +265,11 @@
     if (P.turnEnd) setBar(st);
     guidedStatus(st);
   }
-  /* A count up to ten is recited each time, with a pause for you to say it. A longer one, or any count when the
-     pauses are off, is recited on and on to the end, for you to say along with it. */
+  /* Hands-free is recited on and on to the end, for you to say along with it. Whoever would rather repeat after it
+     can ask for a pause, and then each time up to ten is followed by one; a longer count still runs on. */
   var ALONG = 10;
   function along(it) {
-    return S.prefs.hfPause === false || (it.target || 1) > ALONG;
+    return !S.prefs.hfWait || (it.target || 1) > ALONG;
   }
   function rounds(it) {
     return along(it) ? 1 : Math.max(1, it.target || 1);
@@ -352,16 +358,27 @@
             ? A.T('Your turn')
             : A.T('Your turn · recite it')
           : state === 'play'
-            ? A.T('Listening')
+            ? A.T(P.it && !along(P.it) ? 'Listening' : 'Recite along')
             : state === 'paused'
               ? A.T('Paused')
-              : A.T('Listen, then recite in the pause'),
+              : AU.hfLine(),
       sec = state === 'turn' && left ? (sx ? ' · ' : '') + A.fmtN(Math.ceil(left / 1000)) + (A.ar() ? ' ث' : ' s') : '';
     if (e && e.textContent !== txt) e.textContent = txt;
     if (sx && sx.textContent !== sec) sx.textContent = sec;
     if (!sx && state === 'turn') setTime(g, sec);
   }
   AU.guidedStatus = guidedStatus;
+  AU.hfLine = function () {
+    return A.T(S.prefs.hfWait ? 'Listen, then recite in the pause' : 'Recite along');
+  };
+  /* the recordings that come inside the app are put in their place once, quietly */
+  AU.unpack = function () {
+    if (WEB || !AU.ok()) return;
+    var own = AU.missing().filter(function (f) {
+      return f.u.indexOf('asset:') === 0;
+    });
+    if (own.length) AU.download(own, 'own', function () {});
+  };
   /* hands-free: you have said it, so the pause ends now */
   AU.skipTurn = function () {
     if (G.on && P.turnEnd && P.turnEnd > Date.now()) {
@@ -436,7 +453,11 @@
       W.el = null;
     }
   }
+  AU.active = function () {
+    return P.playing || G.on || !!P.turnEnd;
+  };
   function playIt() {
+    if (A.recite) A.recite.interrupt();
     endTurn(); /* a pause still counting from before must never advance over this recitation */
     A.pace.pause();
     hold(true);
@@ -627,7 +648,7 @@
             A.T('No separate recording of these exact words') +
             '</span></div>';
     var ready = knownReady || AU.ready(it),
-      credit = it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own ? 'Recitation' : 'Ḥiṣn al-Muslim recording';
+      credit = it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own ? 'Generated voice' : 'Ḥiṣn al-Muslim recording';
     var ring =
       '<svg class="au-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="v" cx="18" cy="18" r="16"/></svg>';
     if (!ready)
@@ -870,7 +891,12 @@
       'Remove',
       function () {
         AU.stop();
+        if (A.recite) A.recite.interrupt();
         A.N.call('audioDeleteAll');
+        ['morning', 'evening', 'sleep'].forEach(function (id) {
+          if (S.prefs.recite[id].mode === 'auto') S.prefs.recite[id].mode = 'off';
+        });
+        A.save(true);
         missingCache = null;
         A.rerender();
       },

@@ -216,12 +216,15 @@ impl App {
         }).cloned().collect();
         for ev in due {
             let title = ev["title"].as_str().unwrap_or("Adhkār").to_string();
-            let key = format!("{}|{}", ev["t"], title);
+            let key = format!("{}|{}", ev["t"], ev["route"].as_str().unwrap_or(&title));
             if self.rung.borrow_mut().insert(key, now).is_some() { continue; }
             *self.last_route.borrow_mut() = ev["route"].as_str().map(String::from);
             self.last_nudge.borrow_mut().take();
             self.balloon(&title, ev["body"].as_str().unwrap_or(""));
             /* the human adhān's takbīr, played by the page, as on the phone; never a chime */
+            if let Some("morning" | "evening" | "sleep") = ev["recite"].as_str() {
+                self.post(&format!("window.A && A.recite && A.recite.due({})", ev["recite"]));
+            }
             if ev["takbir"].as_bool() == Some(true) { takbir(); }
             /* An active duʿāʾ reminder can expand the countdown pill without taking focus. */
             if ev["hour"].as_bool() == Some(true) {

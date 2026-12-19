@@ -34,6 +34,7 @@ open(os.path.join(OUT, 'app.js'), 'w', encoding='utf-8').write(js)
 open(os.path.join(OUT, 'app.css'), 'w', encoding='utf-8').write(css)
 shutil.copytree(os.path.join(WEB, 'fonts'), os.path.join(OUT, 'fonts'), dirs_exist_ok=True)
 shutil.copy(os.path.join(WEB, 'icon.svg'), OUT)
+shutil.copy(os.path.join(WEB, 'cities-extra.js'), OUT)
 shutil.copytree(os.path.join(WEB, 'img'), os.path.join(OUT, 'img'), dirs_exist_ok=True)   # Ṣalāh guide postures
 if os.path.isdir(os.path.join(WEB, 'audio')):   # your own recordings for adhkār without a verified one
     shutil.copytree(os.path.join(WEB, 'audio'), os.path.join(OUT, 'audio'), dirs_exist_ok=True)

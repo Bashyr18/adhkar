@@ -43,19 +43,23 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count. The basmalah always stands on its own line. No music: only the human adhān.
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, pages for ʿĪd morning and the six of Shawwāl, make-up fasts with a weekly reminder, and the Hijri calendar with its Sunnah fasts.
-- **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using, from Fajr until an hour after ʿIshāʾ: it counts 33 at the dhikr's own pace as it opens. Tap to pause or continue, or switch off automatic counting to count one tap at a time. It fills with light as you count. Tap or shake to scatter the particles, and your count joins the Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
+- **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using, from Fajr until an hour after ʿIshāʾ: your first tap starts it, then it counts 33 at the dhikr's own pace. Tap to pause or continue, or switch off automatic counting to count one tap at a time. It fills with light as you count. Tap or shake to scatter the particles, and your count joins the Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
 - **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The reader opens directly on the remembrance, with recitation controls that show the time left and the playback pace.
 - **Hands-free.** Each dhikr is recited, the app waits while you say it, then moves to the next. It carries on with the screen off on Android and while minimised on Windows, with pause, next and stop in the notification and on your headphones. It asks whether you said them before it counts anything.
+- **Adhkār at their time, aloud.** For morning, evening and sleep, choose an ordinary reminder, a short voice, or the adhkār reciting by themselves. On Android it waits while you are on a call, praying or listening, and respects silent mode.
+- **A living sky.** The sun and the moon stand where they are over your city, the moon with its true phase. Turn on real weather and rain soaks the ground, snow settles and melts, as it is outside.
+- **Share in 4K.** A verse or duʿāʾ as a crisp picture for a status or a post.
+- **More than 34,000 cities, offline,** with a page to compare times, prayers and the moon.
 - **Travel and private notebook.** Explicit Travel mode for today shows shortening and joining guidance with confirmed pair logging. Under **You** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a different password (6–12 characters for new passwords, no password recovery; personal notes, not a legal document).
-- **Private.** Prayer times are worked out on the device, and nothing leaves it unless you choose to download a recitation or run an update check.
+- **Private.** Prayer times are worked out on the device, and nothing leaves it unless you choose to download a recitation, turn on real weather (a rounded area, about 11 km, sent to Open-Meteo.com) or run an update check.
 
 ## Download
 
 | | |
 |---|---|
-| **Android** 8 or newer, phones, tablets and foldables | **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar)**: free, and Play keeps it up to date. Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 6.4 MB), open it on the phone and allow the install. |
-| **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 8.5 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
+| **Android** 8 or newer, phones, tablets and foldables | **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar)**: free, and Play keeps it up to date. Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 12 MB), open it on the phone and allow the install. |
+| **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 14 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
 
 Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
 
@@ -123,6 +127,16 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <td><b>Listen, then say it</b><br>Each dhikr is recited, you have time to say it, then it moves on.</td>
 <td><b>With the screen off</b><br>Pause, skip or stop from the notification or your headphones. At the end it asks whether you said them too.</td>
 </tr>
+<tr>
+<td><img src="docs/guide/shots/extra/voice.webp" alt="Voice and recitation"></td>
+<td><img src="docs/guide/shots/extra/rain.webp" alt="Rain on Today, with the duʿāʾ for rain"></td>
+<td><img src="docs/guide/shots/extra/snow.webp" alt="Snow on Today"></td>
+</tr>
+<tr>
+<td><b>At its time, by itself</b><br>A reminder, a short voice, or the adhkār reciting on their own.</td>
+<td><b>Your real weather</b><br>When it rains where you are, it rains on Today, with the duʿāʾ for rain.</td>
+<td><b>Snow that settles</b><br>It covers the ground and melts as it warms. Off until you turn it on.</td>
+</tr>
 </table>
 
 ### Prayer
@@ -174,7 +188,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <td width="33%"><img src="docs/guide/shots/extra/widgets.webp" alt="The home-screen widgets"></td>
 </tr>
 <tr>
-<td><b>The floating reminder</b><br>A small dhikr that appears over other apps now and then and counts 33 at your pace by itself; tap to pause or continue, or shake to scatter the particles.</td>
+<td><b>The floating reminder</b><br>A small dhikr that appears over other apps now and then and counts 33 at your pace after your first tap; tap again to pause or continue, or shake to scatter the particles.</td>
 <td><b>Dressed for the day</b><br>On Jumuʿah and through Ramaḍān the reminder wears the day's colours, and Friday's reminders follow its two hours of response.</td>
 <td><b>On the home screen</b><br>The full prayer timetable, the adhkār that are due, a daily remembrance with links to active duʿāʾ windows, and a slim two-row Now and next widget showing the current prayer (or sunrise and the night midpoint) and the next prayer with a live countdown.</td>
 </tr>

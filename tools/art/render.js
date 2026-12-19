@@ -1,5 +1,5 @@
 /* Renders the app's pictures from their models and saves PNGs; tools/art/pack.py packs them as WebP.
-   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|friday> <outdir> [jobs.json] */
+   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|cloud|friday> <outdir> [jobs.json] */
 const { spawn } = require('child_process'),
   fs = require('fs'),
   path = require('path'),
@@ -9,9 +9,12 @@ const EDGE = [
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
 ].find(fs.existsSync);
 const set = process.argv[2],
-  page = { sections: 'notebook', today: 'sky' }[set] || set,
+  page = { sections: 'notebook', today: 'sky', trees: 'palm' }[set] || set,
   out = path.resolve(process.argv[3]),
   PORT = 9600 + (process.pid % 300);
+/* the five lights of the day, and the place in rain and in snow, by day and by night */
+const LIGHTS = ['night', 'blue', 'rise', 'noon', 'set'],
+  WEATHER = ['wet', 'wetn', 'snow', 'snown'];
 const JOBS = {
   notebook: () =>
     ['brown', 'green', 'indigo', 'rose', 'pearl'].flatMap((leather) =>
@@ -45,11 +48,23 @@ const JOBS = {
     ),
   /* the masjid on Today, and the Ḥaram for the first days of Dhul-Ḥijjah, in the five lights the day passes through */
   today: () =>
-    ['masjid', 'haram'].flatMap((place) =>
-      ['night', 'blue', 'rise', 'noon', 'set'].map((light) => ({
+    ['masjid', 'sand', 'haram', 'court'].flatMap((place) =>
+      LIGHTS.concat(place === 'masjid' ? WEATHER : place === 'sand' ? WEATHER.concat('mirror', 'mirrorn', 'chart') : []).map((light) => ({
         name: place + '-' + light,
-        args: [light, place, 640, 664, 260]
+        args: [light, place].concat(place === 'sand' || place === 'court' ? [2400, 585, 110] : [1000, 1038, 170])
       }))
+    ),
+  /* the palms about the masjid, each in two parts, for the wind to move */
+  trees: () =>
+    LIGHTS.concat(WEATHER).flatMap((light) =>
+      [0, 1, 2].flatMap((i) =>
+        ['back', 'front'].map((part) => ({ name: 'palm' + i + '-' + part + '-' + light, args: [light, i, part, 66.4] }))
+      )
+    ),
+  /* the clouds that cross it, by day, at sunset and in moonlight */
+  cloud: () =>
+    ['noon', 'set', 'night', 'storm', 'stormn'].flatMap((light) =>
+      ['near', 'far'].map((deep) => ({ name: 'cloud-' + light + '-' + deep, args: [light, deep, 2400, 960, 64] }))
     ),
   /* the card that leads Friday, for the dark theme and the light */
   friday: () => ['dark', 'light'].map((light) => ({ name: light, args: [light, 1200, 800, 700] }))

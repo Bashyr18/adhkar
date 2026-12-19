@@ -132,6 +132,8 @@ final class Audio {
                     session(false);
                     stop();
                     Audio.this.sink.send("__native.onMediaCmd&&__native.onMediaCmd('stop')");
+                } else if ("later".equals(cmd)) {
+                    Recital.command("later");
                 } else if ("next".equals(cmd) || "prev".equals(cmd)) {
                     Audio.this.sink.send("__native.onMediaCmd&&__native.onMediaCmd('" + cmd + "')");
                 }
@@ -154,6 +156,16 @@ final class Audio {
     private File dir() { File d = new File(c.getFilesDir(), "audio"); if (!d.exists()) d.mkdirs(); return d; }
     private static boolean safeName(String n) { return n != null && n.matches("[a-z0-9]{1,24}\\.mp3"); }
     private static boolean allowed(String u) { if (u == null) return false; for (String h : HOSTS) if (u.startsWith(h) && u.substring(h.length()).matches("[0-9]{1,6}\\.mp3")) return true; return false; }
+
+    /** every one of these recordings is on the device */
+    boolean hasAll(JSONArray a) {
+        for (int i = 0; i < a.length(); i++) { String n = a.optString(i); if (!safeName(n) || !new File(dir(), n).isFile()) return false; }
+        return a.length() > 0;
+    }
+    boolean loaded() { return mp != null; }
+    /** how loud, beside the phone's own volume */
+    private float gain = 1f;
+    void setGain(float g) { gain = Math.max(0f, Math.min(1f, g)); try { if (mp != null) mp.setVolume(gain, gain); } catch (Exception ignored) { } }
 
     /** names (JSON array) → the subset already on the device */
     String have(String names) {
@@ -235,6 +247,7 @@ final class Audio {
 
     /** plays the named local files in order at the given speed */
     void play(String names, float speed) {
+        if (Recital.on() && !Recital.leads(this)) Recital.end(false); /* you chose something yourself: it gives way */
         stop();
         queue = new ArrayList<>();
         try { JSONArray a = new JSONArray(names); for (int i = 0; i < a.length(); i++) { String n = a.optString(i); File f = new File(dir(), n); if (safeName(n) && f.isFile()) queue.add(f); } } catch (Exception ignored) { }
@@ -246,6 +259,7 @@ final class Audio {
     /** a hands-free session begins or ends */
     void session(boolean on) {
         if (inSession == on) return;
+        if (on && Recital.on() && !Recital.leads(this)) Recital.end(false);
         inSession = on;
         ui.removeCallbacks(beat);
         lostFocus = waiting = false;
@@ -310,6 +324,7 @@ final class Audio {
                 return;
             }
             mp.prepare();
+            if (gain != 1f) mp.setVolume(gain, gain);
             if (rate != 1f) mp.setPlaybackParams(new PlaybackParams().setSpeed(rate));
             mp.start();
             updateSession(true);
@@ -379,29 +394,32 @@ final class Audio {
         return PendingIntent.getBroadcast(c, code, in, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    private static void channel(Context c) {
+    static String channel(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CH_MEDIA) != null) return;
+        if (nm == null || nm.getNotificationChannel(CH_MEDIA) != null) return CH_MEDIA;
         NotificationChannel ch = new NotificationChannel(CH_MEDIA, L.t("Recitation", "التلاوة"), NotificationManager.IMPORTANCE_LOW);
         ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
+        return CH_MEDIA;
     }
 
     private Notification note(boolean playing) {
         ensureSession();
         channel(c);
-        return new Notification.Builder(c, CH_MEDIA)
+        Notification.Builder b = new Notification.Builder(c, CH_MEDIA)
                 .setSmallIcon(R.drawable.ic_notif).setColor(0xFFD9B26F)
                 .setContentTitle(metaTitle).setContentText(metaSub.isEmpty() ? L.t("Recitation", "التلاوة") : metaSub)
                 .setOngoing(playing).setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setContentIntent(inSession ? back() : Scheduler.open(c, "#/", MEDIA_NID))
+                .setContentIntent(Recital.leads(this) ? Scheduler.open(c, Recital.route(), MEDIA_NID) : inSession ? back() : Scheduler.open(c, "#/", MEDIA_NID))
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_previous, L.t("Prev", "السابق"), mediaPi("prev", 4411)).build())
                 .addAction(new Notification.Action.Builder(playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, playing ? L.t("Pause", "إيقاف مؤقت") : L.t("Play", "تشغيل"), mediaPi("toggle", 4412)).build())
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_media_next, L.t("Next", "التالي"), mediaPi("next", 4413)).build())
                 .addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_close_clear_cancel, L.t("Stop", "إيقاف"), mediaPi("stop", 4414)).build())
-                .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2))
-                .build();
+                .setStyle(new Notification.MediaStyle().setMediaSession(session.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+        if (Recital.leads(this) && Recital.canWait())
+            b.addAction(new Notification.Action.Builder(android.R.drawable.ic_menu_recent_history, L.t("In 15 min", "بعد ١٥ دقيقة"), mediaPi("later", 4416)).build());
+        return b.build();
     }
 
     /** back to the app as it was left, on the dhikr being recited */

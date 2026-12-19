@@ -13,12 +13,14 @@ const fs = require('fs');
 const ROOT = path.join(__dirname, '..');
 const HI = !!process.env.GS_4K;
 const SHOTS = HI ? path.join(ROOT, 'dist', 'stills-4k') : path.join(ROOT, 'docs', 'guide', 'shots');
+/* GS_ORIGIN: the same pages from a local server, where the ground of the weather can be drawn */
 const ORIGIN =
+  process.env.GS_ORIGIN ||
   'file:///' +
-  path
-    .join(process.env.GS_WEB || path.join(ROOT, 'web'), 'index.html')
-    .replace(/\\/g, '/')
-    .replace(/ /g, '%20');
+    path
+      .join(process.env.GS_WEB || path.join(ROOT, 'web'), 'index.html')
+      .replace(/\\/g, '/')
+      .replace(/ /g, '%20');
 
 /* name, route, and an optional step to run once the page is there */
 const PHONE = {
@@ -74,6 +76,15 @@ const RAMADAN = {
   nights: '#/ramadan'
 };
 const FRIDAY = { today: '#/', jumuah: '#/jumuah', kahf: '#/kahf' };
+/* the real weather on Today (over London, where it can snow), the voice at each reminder, and every page in one place.
+   These pages show what only an installed app can do, so a stand-in for the phone answers them. */
+const NEW = {
+  rain: 'wx:63',
+  snow: 'wx:73',
+  voice: '#/settings/recite',
+  explore: '#/explore',
+  cities: '#/cities'
+};
 /* the theme sheet, opened from Today's palette button */
 const SHEET = { 'theme-sheet': '#/|[data-a="theme"]' };
 const GROUPS = {
@@ -84,6 +95,24 @@ const GROUPS = {
   extra: { theme: 'dark', shots: SHEET },
   'extra-light': { theme: 'light', dir: 'extra', suffix: '-light', shots: SHEET },
   'extra-ar': { theme: 'dark', ar: true, dir: 'extra', suffix: '-ar', shots: SHEET },
+  new: { theme: 'dark', phone: true, at: '2026-12-19T13:10:00', dir: 'extra', shots: NEW },
+  'new-light': {
+    theme: 'light',
+    phone: true,
+    at: '2026-12-19T13:10:00',
+    dir: 'extra',
+    suffix: '-light',
+    shots: NEW
+  },
+  'new-ar': {
+    theme: 'dark',
+    ar: true,
+    phone: true,
+    at: '2026-12-19T13:10:00',
+    dir: 'extra',
+    suffix: '-ar',
+    shots: NEW
+  },
   /* the dhikr island on a phone, part way through a set; and dressed for Friday */
   island: { theme: 'dark', touch: true, dir: 'extra', shots: { island: 'island' } },
   'island-light': { theme: 'light', touch: true, dir: 'extra', suffix: '-light', shots: { island: 'island' } },
@@ -310,12 +339,34 @@ function sample(now, g) {
     extra.fasts = fasts;
     extra.ramadan = { skip, taraweeh, khatm: { juz, done: 0 } };
   }
+  if (g.phone) {
+    extra.cities = [
+      {
+        name: 'Makkah',
+        country: 'Saudi Arabia',
+        ar: 'مكة المكرمة',
+        cc: 'SA',
+        tz: 'Asia/Riyadh',
+        lat: 21.42,
+        lng: 39.83
+      },
+      { name: 'Lagos', country: 'Nigeria', ar: 'لاغوس', cc: 'NG', tz: 'Africa/Lagos', lat: 6.45, lng: 3.39 }
+    ];
+    extra.notif = {
+      enabled: true,
+      morning: { on: true, after: 20, from: 'fajr' },
+      evening: { on: true, after: 30, from: 'asr' }
+    };
+  }
   return {
     ...extra,
     v: 10,
     profile: { name: 'Bashir', hue: 'gold', since: iso(new Date(now - 40 * 864e5)), onboarded: true, gender: 'm' },
     loc: { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', src: 'city', tz: 1 },
-    prefs: { theme: g.theme, lang: g.ar ? 'ar' : null },
+    prefs: Object.assign(
+      { theme: g.theme, lang: g.ar ? 'ar' : null },
+      g.phone && { recite: { morning: { mode: 'auto', times: 'full' }, evening: { mode: 'voice', times: 'full' } } }
+    ),
     hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, lastBackupAt: now },
     saved: ['morning|kursi', 'morning|ikhlas', 'sleep|z-quls'],
     done,
@@ -338,6 +389,10 @@ function sample(now, g) {
 const SILENT =
   'window.ADHKAR_WEB_AUDIO=true;window.Audio=class{play(){this.paused=false;return Promise.resolve()}pause(){this.paused=true}};';
 
+const BRIDGE = `window.AndroidBridge=new Proxy({weather(){},audioHave(q){return q},
+  notifState(){return '{"granted":true,"exact":true}'},overlayOk(){return true},reciteState(){return '{}'}},
+  {get(t,k){return k in t?t[k]:k==='then'?undefined:function(){return ''}},has(){return true}});`;
+
 /* the Ramaḍān page's parts, each scrolled to the top of the screen, for the guide */
 const PARTS = { fasts: 'rm-fasts', taraweeh: 'rm-tw', khatm: 'rm-kh', nights: 'rm-ten', qada: 'rm-qada' };
 
@@ -355,7 +410,7 @@ async function run(page) {
     ? `(function(){var off=${at}-Date.now(),D=Date;function F(){return arguments.length?new(Function.prototype.bind.apply(D,[null].concat([].slice.call(arguments)))):new D(D.now()+off)}F.prototype=D.prototype;F.now=function(){return D.now()+off};F.UTC=D.UTC;F.parse=D.parse;Date=F;})();`
     : '';
   const seed = `localStorage.clear();localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(sample(at, g)))});`;
-  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clock + SILENT + seed });
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: clock + SILENT + seed + (g.phone ? BRIDGE : '') });
   if (g.play) await page.size(g.play[0], g.play[1], HI ? 3 : g.play[2]);
   else if (g.desk) await page.size(1600, 1000, HI ? 2.4 : 1);
   else await page.size(360, 746, dpr);
@@ -392,6 +447,8 @@ async function run(page) {
       /* its entrance waits for a frame, which a hidden page never paints */
       await page.eval("(function(){var e=document.querySelector('.dnudge');if(e)e.classList.add('in');return 1})()");
       await page.wait(1400);
+      /* it asks first: the first tap begins the count */
+      await page.eval("(function(){var e=document.querySelector('.dnudge .dn-main');if(e)e.click();return !!e})()");
       for (let i = 0; i < 60; i++) {
         const n = await page.eval(
           "parseInt(((document.querySelector('.dnudge .dn-n')||{}).textContent||'0').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632),10)||0"
@@ -409,6 +466,16 @@ async function run(page) {
       await page.wait(1800);
       await page.eval('__native.onAudioPos(0,1,21000,38000,true);1');
       await page.wait(300);
+    } else if (route.indexOf('wx:') === 0) {
+      await page.eval(
+        `(function(){var s=A.S,c=${route.slice(3)},n=Math.floor(Date.now()/1000);
+          s.loc={lat:51.5,lng:-0.12,name:'London',city:'London',country:'United Kingdom',src:'city',tz:'Europe/London'};
+          s.prefs.weather=true;s.hints.wx=s.hints.overlayNote=1;A.save(true);location.hash='#/';
+          __native.onWeather(JSON.stringify({current:{time:n,weather_code:c,temperature_2m:c>70?-2:9,cloud_cover:95,
+            wind_speed_10m:16,precipitation:0.5,snow_depth:c>70?0.06:0},
+            hourly:{time:[n-7200,n-3600],precipitation:c>70?[0,0]:[2,3]}}));A.rerender();return 1})()`
+      );
+      await page.wait(7000);
     } else if (route === 'travel') {
       await page.eval(
         '(function(){A.S.travel=A.S.travel||{};A.S.travel.day=A.today();A.save(true);if(location.hash==="#/salah")A.rerender();else location.hash="#/salah";return 1})()'

@@ -769,6 +769,8 @@
     }
     clearTimeout(wide._r);
     wide._r = setTimeout(function () {
+      /* a phone's keyboard opening, or its screen turning, is a resize too: its one column is never split */
+      if (!roomy()) return;
       var v = $('#app > .view'),
         n = pageKey();
       if (v && SPLIT[n] && COLS[n]) lay(v, n);
@@ -1514,6 +1516,7 @@
           t: t[N.morning.from] + (N.morning.after || 0) * 60000,
           title: L('Morning adhkār', 'أذكار الصباح'),
           body: L('The morning remembrance is open', 'حان وقت أذكار الصباح'),
+          recite: 'morning',
           route: 'c/morning'
         });
       if (
@@ -1527,6 +1530,7 @@
           t: t[N.evening.from] + (N.evening.after || 0) * 60000,
           title: L('Evening adhkār', 'أذكار المساء'),
           body: L('The evening remembrance is open', 'حان وقت أذكار المساء'),
+          recite: 'evening',
           route: 'c/evening'
         });
       if (N.sleep && N.sleep.on && !(smart && dd.sleep))
@@ -1534,6 +1538,7 @@
           t: at(key, N.sleep.at),
           title: L('Before sleep', 'قبل النوم'),
           body: L('The adhkār before sleeping', 'أذكار النوم'),
+          recite: 'sleep',
           route: 'c/sleep'
         });
       if (N.duha && N.duha.on && !(smart && dd.duha) && isFinite(t.duhaStart))

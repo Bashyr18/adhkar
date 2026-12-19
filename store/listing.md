@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.13.0 · build 70)
+# Google Play Listing: Adhkar (v14.14.0 · build 71)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,13 +6,15 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.13.0 (500 chars max)
-• Hands-free: adhkār are recited, wait while you say them, then move on, even with the screen off
-• Ramaḍān: log your fast, tarāwīḥ and juzʾ with one tap each
-• Move the month a day to match your local moon sighting
-• Reminders for the last ten nights and zakāt al-fiṭr
-• Pages for ʿĪd morning and the six of Shawwāl
-• Make-up fasts: unlogged days are checked after Ramaḍān, with a weekly reminder
+## What's new in v14.14.0 (500 chars max)
+• Real weather on Today: rain, snow and fog as they are outside (optional)
+• Hear a voice at reminder time, or let the adhkār recite by themselves
+• Share cards in 4K
+• The sun and moon where they truly are, over 34,000 cities
+• Slimmer sky and moon widgets
+• Everything in the app on one page
+• Floating reminder: the first tap starts it, and Android's notice can be turned off once
+• Many fixes
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -32,6 +34,8 @@ DAILY ADHKĀR
 • Arabic from Ḥiṣn al-Muslim and the Qurʾān in Madinah Muṣḥaf style, with transliteration, translation (sunnah.com and The Clear Quran) and the grade of each hadith
 • Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr
 • Hands-free: each dhikr is recited, the app waits while you say it, then moves to the next, even with the screen off
+• At their time: an ordinary reminder, a short voice, or the adhkār reciting by themselves
+• Share any of them as a 4K picture
 • A memorisation mode that hides the words a few at a time
 
 TIMES TO MAKE DUʿĀʾ
@@ -44,7 +48,8 @@ PRIVATE NOTEBOOK
 • New passwords use 6–12 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
 PRAYER TIMES AND QIBLA
-• Accurate prayer times anywhere, without the internet, with 14 calculation methods
+• Accurate prayer times for more than 34,000 cities, without the internet, with 14 calculation methods
+• The sun and the moon where they are over your city and, if you turn it on, your real weather
 • Your masjid's iqāmah times, an optional takbīr from Masjid an-Nabawī, and your phone silenced during prayer if you wish
 • A Qibla compass that vibrates when you face it, and a Sun mode for phones without a compass
 • Explicit Travel mode for today with shortening and joining guidance, confirmed pair logging and a private record of prayers to make up
@@ -81,13 +86,15 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.13.0 (500 chars max)
-• بدون لمس: يُتلى الذكر وينتظرك حتى تقوله ثم ينتقل إلى التالي، والشاشة مطفأة
-• رمضان: سجّل الصيام والتراويح والجزء بلمسة لكلٍّ منها
-• قدّم الشهر أو أخّره يومًا بحسب رؤية الهلال في بلدك
-• تذكير بالعشر الأواخر وزكاة الفطر
-• صفحة لصباح العيد وللست من شوال
-• القضاء: مراجعة الأيام غير المسجّلة بعد رمضان، وتذكير أسبوعي
+### What's new in v14.14.0 (500 chars max)
+• طقسك الحقيقي في صفحة اليوم: مطر وثلج وضباب كما في الخارج (اختياري)
+• صوت ينبّهك عند وقت الأذكار، أو تبدأ قراءتها وحدها
+• بطاقات مشاركة بدقة 4K
+• الشمس والقمر في موضعهما الحقيقي، وأكثر من ٣٤ ألف مدينة
+• ودجت أنحف للسماء والقمر
+• كل ما في التطبيق في صفحة واحدة
+• التذكير العائم: اللمسة الأولى تبدأ العدّ
+• إصلاحات كثيرة
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -107,6 +114,8 @@ Open source (GPL-3.0).
 • النص من حصن المسلم، والآيات برسم مصحف المدينة، مع النطق بالحروف اللاتينية والترجمة الإنجليزية ودرجة كل حديث
 • أذكار الصباح من الفجر إلى الظهر، وأذكار المساء من العصر
 • بدون لمس: يُتلى الذكر وينتظرك حتى تقوله ثم ينتقل إلى التالي، والشاشة مطفأة
+• عند وقتها: إشعار، أو صوت قصير، أو تبدأ الأذكار وحدها
+• مشاركة الذكر صورةً بدقة 4K
 • وضع للحفظ يُخفي الكلمات شيئًا فشيئًا
 
 أوقات إجابة الدعاء
@@ -119,7 +128,8 @@ Open source (GPL-3.0).
 • كلمات المرور الجديدة من ٦ إلى ١٢ حرفًا ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
 
 مواقيت الصلاة والقبلة
-• مواقيت دقيقة في أي مكان دون إنترنت، بأربع عشرة طريقة حساب
+• مواقيت دقيقة لأكثر من ٣٤ ألف مدينة دون إنترنت، بأربع عشرة طريقة حساب
+• الشمس والقمر في موضعهما فوق مدينتك، وطقسك الحقيقي إن شغّلته
 • أوقات الإقامة في مسجدك، وتكبير اختياري من المسجد النبوي، وإسكات الهاتف أثناء الصلاة إن شئت
 • بوصلة قبلة تهتز حين تتجه إليها، ووضع الشمس للهواتف التي لا بوصلة فيها
 • وضع سفر صريح لليوم مع إرشادات القصر والجمع وتسجيل الجمع بعد التأكيد، وسجل خاص لقضاء الصلوات
@@ -155,16 +165,17 @@ Open source (GPL-3.0).
 - **Content rating:** Everyone. No user-generated content is shared; no ads; no in-app purchases.
 
 ## Data Safety (Google Play Console form)
-- **Does the app collect or share user data?** No.
-  - Location is used strictly on-device to calculate prayer times and Qibla direction. It is never sent to our servers.
+- **Does the app collect or share user data?** Only approximate location, optional and processed ephemerally, for real weather (off by default). Nothing else.
+  - Location is used on-device to calculate prayer times and Qibla direction. It is never sent to servers of ours. Only with real weather switched on, a rounded area goes to Open-Meteo.com.
   - Counts, prayer logs, duʿāʾ journal entries, break history, and preferences remain on the device.
   - The private notebook (daily journal, personal waṣiyyah notes and personal habits) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a separate password (6–12 characters for new passwords; passwords cannot be recovered).
 - **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted regular backup (excluding the private notebook) directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral pairing code (authenticated ECDH + AES-GCM). No internet server or cloud relay is involved.
 - **Network use:** Only when requested by the user:
   - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
-  - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in 615-city list stays 100% offline).
+  - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in list of 34,000 cities stays 100% offline).
+  - Real weather on Today (off by default): the place rounded to one decimal (about 11 km) goes to `api.open-meteo.com` over HTTPS for the present weather. No identifier is sent. **Data safety form:** declare Approximate location, shared/collected for app functionality, optional, processed ephemerally.
   - Once a day the app asks GitHub for the version number of the latest release, sending nothing about the user. A Play Store build never downloads or installs an update itself: it opens its page on Google Play.
-- **Is data encrypted in transit?** Not applicable (no user data is collected or transmitted to servers). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
+- **Is data encrypted in transit?** Not applicable (no account or server of our own; the optional weather request uses HTTPS). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
 - **Can users request deletion?** Yes: Settings › Backup & data › Erase all data, or uninstall the app.
 
 ## Permissions to explain if asked
@@ -173,16 +184,16 @@ Open source (GPL-3.0).
 - **Schedule exact alarms (user-granted):** Firing prayer reminders at the exact calculated minute.
 - **Do Not Disturb access (optional, user-granted):** Silencing the phone automatically during ṣalāh and restoring afterwards.
 - **Display over other apps (optional, user-granted):** Interactive floating reminder over other apps.
-- **Foreground service, media playback:** Keeps a hands-free recitation the user started going while the screen is off, with a notification to pause, skip or stop it. It ends with the session.
+- **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.13.0 · build 70)
-- **App Bundle:** `dist/v14.13.0/Adhkar.aab` (versionName `14.13.0`, versionCode `70`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.14.0 · build 71)
+- **App Bundle:** `dist/v14.14.0/Adhkar.aab` (versionName `14.14.0`, versionCode `71`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
 - **Tablet screenshots, 7-inch and 10-inch (6 × 3840×2160, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
 - **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880), closed 10:16 (2400×3840), plus one more 1:1 and 4:3
 - **Rebuild them:** `GS_4K=1 node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
-- **Promo video:** https://www.youtube.com/watch?v=xX-qvbGIKVA (Sunnah Tidings), from `dist/Adhkar-GooglePlay-16x9.mp4` (master with music + SFX) and `dist/Adhkar-GooglePlay-16x9-sfx.mp4` (SFX-only cut)
+- **Promo video:** https://www.youtube.com/watch?v=LoAVhXS15D4 (Sunnah Tidings), from `dist/Adhkar-Launch-1440p.mp4`
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4

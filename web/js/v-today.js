@@ -183,6 +183,22 @@
 
   /* Android: the island only reaches you inside the app until it may show over other apps; asked once, here */
   function overCard() {
+    if (A.overNoteDue && A.overNoteDue())
+      return (
+        '<div class="card col over-card"><div class="row"><span class="badge s">' +
+        ic('bell', 's') +
+        '</span><div class="grow"><div style="font-weight:700">' +
+        A.T('Stop Android’s own notice') +
+        '</div><div class="faint small">' +
+        A.T(
+          'Android posts one each time the floating reminder shows. Turn it off once and it stays off; the reminder carries on.'
+        ) +
+        '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="over-note-later">' +
+        A.T('Not now') +
+        '</button><button type="button" class="btn pri sm" data-a="over-note">' +
+        A.T('Turn it off') +
+        '</button></div></div>'
+      );
     if (!A.overBlocked || !A.overBlocked() || S.hints.overCard) return '';
     return (
       '<div class="card col over-card"><div class="row"><span class="badge s">' +
@@ -814,11 +830,12 @@
         (A.travelToday() ? 'Travelling today' : 'Travelling?') +
         '</div><div class="d">' +
         (A.travelToday()
-          ? '<bdi class="no-tr">' + esc(S.loc.name) + '</bdi> · ' + A.T('Until midnight')
+          ? '<bdi class="no-tr">' + esc(A.town(S.loc)) + '</bdi> · ' + A.T('Until midnight')
           : 'Travel guide') +
         '</div></div>' +
         ic('right', 's') +
         '</a>';
+    h += A.wx.rainCard();
     var nx = sug ? null : upNext(n);
     if (nx)
       h +=
@@ -875,7 +892,7 @@
     h += dash(k, n, st);
     h += quick(n);
     h += A.answeredCard ? A.answeredCard() : '';
-    h += overCard();
+    h += overCard() || A.wx.askCard(st.days);
     h += backupCard(tot);
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
@@ -896,11 +913,16 @@
         '</div></div><span class="faint">' +
         ic('right', 's') +
         '</span></a>';
+    h += A.exploreLink();
     return {
       html: h,
       title: 'Today',
       tab: 0,
-      mount: A.answerCountdownTick,
+      mount: function (el) {
+        /* lit at once, before the page is first painted */
+        A.skyTick(el, A.now());
+        A.answerCountdownTick(el);
+      },
       tick: function (el) {
         A.answerCountdownTick(el);
         var nn = A.now();

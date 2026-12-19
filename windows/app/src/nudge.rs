@@ -106,7 +106,7 @@ struct Show {
     today: u64,
     /* "pace me": a round of thirty-three at the dhikr's own pace, counted on the fingers while the beads keep time */
     rep: f64, pace: Option<Pace>,
-    /* it begins that round by itself once it has opened (the default); a click pauses it */
+    /* the first click begins that round (the default), and later ones pause it and carry on; off, a click counts one */
     auto: bool,
     last_sig: Option<(bool, i64, bool, bool)>, calm: bool,
 }
@@ -673,7 +673,8 @@ fn paint(st: &mut St) -> Option<Img> {
                     }
                 }
             }
-            let invite = s.on_ring && s.pace.is_none() && !counted;
+            /* ▶ waits in the ring until the first click: nothing is counted before it */
+            let invite = s.auto && s.pace.is_none() && !counted;
             let shown = s.pace.map(|p| p.done as u64).unwrap_or(s.today);
             let num: String = {
                 let n = shown.to_string();
@@ -745,10 +746,6 @@ fn frame(st: &mut St) -> bool {
     let dt = now.duration_since(s.last).as_secs_f64() * 1000.0;
     s.last = now;
     s.t = now.duration_since(s.t0).as_secs_f64() * 1000.0;
-    if s.auto && s.pace.is_none() && s.counted.is_none() && s.closing.is_none() && s.t > 900.0 {
-        s.auto = false;
-        s.pace = Some(Pace { from: s.t, before: 0.0, paused: false, done: 0, finished: None });
-    }
     if let Some(p) = s.pace.as_mut() {
         if p.finished.is_none() {
             let n = ((p.elapsed(s.t) / s.rep) as u32).min(ROUND);
@@ -837,7 +834,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
             WM_MOUSELEAVE => { with(|st| if let Some(s) = st.show.as_mut() { s.tracking = false; s.hover = false; s.on_x = false; s.on_ring = false; }); LRESULT(0) }
             WM_LBUTTONUP => {
                 with(|st| {
-                    let (inside, on_x, on_ring) = hit(st, x, y);
+                    let (inside, on_x, _) = hit(st, x, y);
                     let Some(s) = st.show.as_mut() else { return };
                     if s.closing.is_some() { return; }
                     /* × lets it go; a round already begun keeps what was counted */
@@ -850,8 +847,8 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                         }
                         Some(_) => {}
                         None if s.counted.is_some() => {}
-                        /* the ring begins a round at your pace; the words count one */
-                        None if on_ring => { s.pace = Some(Pace { from: s.t, before: 0.0, paused: false, done: 0, finished: None }); }
+                        /* the first click begins a round at your pace; in click-only mode it counts one */
+                        None if s.auto => { s.pace = Some(Pace { from: s.t, before: 0.0, paused: false, done: 0, finished: None }); }
                         None => { s.counted = Some(s.t); s.today += 1; }
                     }
                 });

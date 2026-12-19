@@ -124,9 +124,11 @@ final class Store {
     private static final String[] HM_AR = {"محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
     private static final String[] HM = {"Muḥarram", "Ṣafar", "Rabīʿ al-Awwal", "Rabīʿ al-Ākhir", "Jumādā al-Ūlā", "Jumādā al-Ākhirah", "Rajab", "Shaʿbān", "Ramaḍān", "Shawwāl", "Dhū al-Qaʿdah", "Dhū al-Ḥijjah"};
 
-    static String hijri(JSONObject cfg, PrayerCalc.Opts o) {
+    static String hijri(JSONObject cfg, PrayerCalc.Opts o) { return hijri(cfg, o, 0); }
+    static String hijri(JSONObject cfg, PrayerCalc.Opts o, int dayOffset) {
         try {
             Calendar now = Calendar.getInstance(o == null ? TimeZone.getDefault() : PrayerCalc.zone(o));
+            now.add(Calendar.DATE, dayOffset);
             android.icu.util.IslamicCalendar ic = new android.icu.util.IslamicCalendar();
             ic.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
             android.icu.util.Calendar g = android.icu.util.Calendar.getInstance(android.icu.util.TimeZone.getTimeZone("UTC"));

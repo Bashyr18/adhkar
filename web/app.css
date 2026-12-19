@@ -844,181 +844,6 @@ button.card:active,
   transform: translate3d(0, 0, 0);
 }
 
-/* ---------- hero sky ---------- */
-.sky {
-  position: relative;
-  border-radius: var(--r-xl);
-  overflow: hidden;
-  padding: 18px 16px 14px;
-  color: #fff;
-  isolation: isolate;
-  box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.85);
-  background: linear-gradient(170deg, var(--k1, #0b1030), var(--k2, #1d2350) 70%, var(--k3, #2a2a5a));
-  container-type: inline-size;
-}
-.sky::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.16;
-  background: #fff;
-  -webkit-mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.3 7.2 8.4-1.8-1.8 8.4L39 21l-7.2 5.3 1.8 8.4-8.4-1.8L20 40l-5.3-7.1-8.4 1.8 1.8-8.4L1 21l7.1-5.2-1.8-8.4 8.4 1.8z' fill='none' stroke='%23000' stroke-width='.7'/%3E%3C/svg%3E")
-      0 0/30px 30px repeat,
-    linear-gradient(200deg, #000, transparent 70%);
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
-}
-.sky .stars {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transition: opacity 1.2s;
-}
-.sky .stars i {
-  position: absolute;
-  inset: 0;
-  animation: twinkle 4s ease-in-out infinite;
-}
-.sky .stars i:nth-child(2) {
-  animation-duration: 5.3s;
-  animation-delay: -1.7s;
-}
-.sky .stars i:nth-child(3) {
-  animation-duration: 6.7s;
-  animation-delay: -4s;
-}
-@keyframes twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-.sky .glow {
-  position: absolute;
-  z-index: -1;
-  width: 260px;
-  height: 260px;
-  margin: -130px;
-  opacity: 0.6;
-  background: radial-gradient(
-    circle,
-    var(--k4, rgba(255, 190, 120, 0.9)),
-    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 46%, transparent) 30%,
-    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 12%, transparent) 54%,
-    transparent 70%
-  );
-  animation: sunbreath 4.6s ease-in-out infinite;
-}
-@keyframes sunbreath {
-  50% {
-    opacity: 0.46;
-  }
-}
-.sky .meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
-  font: 700 12px/1.35 var(--f-ui);
-  color: rgba(255, 255, 255, 0.8);
-}
-.sky .meta > div {
-  min-width: 0;
-}
-.sky .meta .loc {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 99px;
-  height: 28px;
-  padding: 0 11px;
-  max-width: 48%;
-  flex: none;
-}
-.sky .next {
-  margin-top: 16px;
-}
-.sky .next .lbl {
-  font: 700 11px/1 var(--f-ui);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-}
-.sky .next .nm {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 12px;
-  margin-top: 6px;
-}
-.sky .next .nm b {
-  font: 400 clamp(34px, 12cqi, 48px)/1.02 var(--f-serif);
-  letter-spacing: -0.01em;
-}
-.sky .next .nm .ar {
-  font-size: clamp(18px, 6.5cqi, 24px);
-  opacity: 0.82;
-}
-.sky .next .cd {
-  margin-top: 6px;
-  font: 600 14.5px/1.35 var(--f-ui);
-  color: rgba(255, 255, 255, 0.88);
-}
-.sky .next .cd b {
-  font-weight: 800;
-  color: #fff;
-  font-variant-numeric: tabular-nums;
-}
-.sky .arc {
-  position: relative;
-  margin: 8px -4px 0;
-  height: 72px;
-}
-.sky .arc svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.sky .times {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
-  margin-top: 6px;
-  text-align: center;
-}
-.sky .times div {
-  padding: 7px 0 6px;
-  border-radius: 12px;
-  font: 700 clamp(8.5px, 2.8cqi, 10px)/1.2 var(--f-ui);
-  color: rgba(255, 255, 255, 0.66);
-  letter-spacing: 0.02em;
-  min-width: 0;
-  overflow: hidden;
-}
-.sky .times div b {
-  display: block;
-  margin-top: 3px;
-  font: 700 clamp(11px, 3.7cqi, 13px)/1 var(--f-ui);
-  color: rgba(255, 255, 255, 0.95);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.sky .times div.cur {
-  background: rgba(255, 255, 255, 0.17);
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
-}
-.sky.empty .next .nm b {
-  font-size: clamp(26px, 9cqi, 32px);
-}
-
 /* focus card */
 .focus {
   display: flex;
@@ -3289,20 +3114,30 @@ button.card:active,
   overflow-wrap: anywhere;
 }
 
+.view.early > :nth-child(n + 7) {
+  display: none !important;
+}
+
 /* resting: after a minute with no touch, key or pointer, the decorative loops hold still where they are (the sky's
    stars, the scene cards' clouds, birds and rays, lanterns, glows), so an app left open costs the device nothing; any
    input sets them going again. The counting cues, the pace and spinners are never held. (ui.js sets .rest) */
-html.rest .sky .stars i,
+html.rest .sky .stars canvas,
+html.rest .sky .sparks i,
 html.rest .sky .glow,
-html.rest .sky .sk-air i,
-html.rest .sky .sn-birds,
-html.rest .sky .sn-birds svg,
+html.rest .sky .cl i,
+html.rest .sky .sk-flock *,
+html.rest .sky .sk-fall,
+html.rest .sky :is(.sk-tree, .sk-part, .sk-veil, .sk-veil i),
 html.rest .sky .sk-lamps::before,
+html.rest .sky .sk-glare b,
+html.rest .sky .sk-wx *,
+.sky.away .sk-view *,
+.sky.away .sk-view *::before,
 html.rest .glowcard::after,
 html.rest .lanterns svg,
 html.rest .fanous *,
 html.rest .feature .scene *,
-html.rest .feature .fnow i,
+html.rest .feature .fnow i::after,
 html.rest .fr-art i,
 html.rest .pattern::before,
 html.rest .pattern::after,
@@ -3315,4 +3150,242 @@ html.rest .rn.now svg {
 /* a tall sheet scrolls; its parts are never squashed to fit */
 .sheet .sh-b > * {
   flex-shrink: 0;
+}
+
+/* Scheduled listening shares the bottom safe area with navigation. */
+.rc-lead,
+.rc-note {
+  margin: 8px 4px 16px;
+  font-size: 14px;
+  color: var(--t2);
+  line-height: 1.5;
+}
+.rc-card {
+  display: grid;
+  gap: 14px;
+  margin-block: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rc-card small {
+  display: block;
+  font-size: 13px;
+  color: var(--t2);
+  margin-top: 3px;
+}
+.rc-x,
+.rc-get {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.rc-card .seg {
+  display: flex;
+  max-width: 100%;
+  width: 100%;
+}
+.rc-card .seg button {
+  min-width: 0;
+  flex: 1;
+  white-space: normal;
+  padding-inline: 4px;
+  min-height: 40px;
+}
+.rc-x .seg {
+  width: auto;
+}
+.rc-ck .rc-dot {
+  color: var(--gold);
+}
+.rc-ck.ok .rc-dot {
+  color: var(--jade, var(--t2));
+}
+#recital {
+  position: fixed;
+  z-index: 65;
+  inset-inline: 12px;
+  bottom: calc(var(--sab) + var(--nav-h) + 8px);
+  max-width: 530px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  padding: 7px 8px;
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px #0003;
+  color: var(--t1);
+}
+#recital button {
+  min-width: 42px;
+  min-height: 44px;
+}
+#recital .rc-t {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  padding-inline: 6px;
+}
+.rc-t span {
+  min-width: 0;
+}
+.rc-t span > * {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.rc-t span small {
+  font-size: 12px;
+  color: var(--t2);
+}
+.rc-w {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  color: var(--gold);
+}
+.rc-w b {
+  height: 18px;
+  width: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  animation: rcPulse 0.82s ease-in-out infinite alternate;
+}
+.rc-w b:nth-child(2) {
+  animation-delay: -0.4s;
+}
+.rc-w b:nth-child(3) {
+  animation-delay: -0.65s;
+}
+@keyframes rcPulse {
+  to {
+    transform: scaleY(0.3);
+  }
+}
+.held .rc-w b {
+  animation: none;
+  height: 8px;
+}
+.reciting .toast {
+  bottom: calc(var(--sab) + var(--nav-h) + 88px);
+}
+.reciting .view::after {
+  content: '';
+  display: block;
+  height: 74px;
+}
+.has-rail #recital {
+  inset-inline-start: calc(var(--rail) + 12px);
+  bottom: 18px;
+}
+@media (min-width: 760px) {
+  .rc-card {
+    padding: 20px 24px;
+  }
+  .rc-card .seg button {
+    min-height: 44px;
+  }
+}
+
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 14px;
+  margin-block: 14px;
+}
+.city-card {
+  padding: 18px 20px;
+  color: white;
+  border-radius: var(--r-xl);
+  background: linear-gradient(110deg, #081027aa, #08102740), linear-gradient(155deg, var(--sky-a), var(--sky-b));
+  box-shadow: inset 0 1px 0 #ffffff33;
+}
+.city-card .ib {
+  color: white;
+}
+.city-card small {
+  display: block;
+  opacity: 0.88;
+}
+.city-card strong {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.city-card .row + .row {
+  margin-top: 12px;
+}
+.city-luna svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 0 8px #ffebc866);
+}
+.city-due {
+  border-top: 1px solid #fff3;
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+#city-matches:not(:empty) {
+  margin-block: 10px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: var(--s1);
+}
+/* what each choice does, under the choice itself */
+.rc-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rc-card .seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.rc-card .seg button[aria-pressed='true'] svg {
+  color: var(--gold2);
+}
+.rc-say {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--t2);
+}
+.rc-get .btn {
+  width: 100%;
+}
+.rc-x + .rc-x {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+/* a look at each kind of weather, from its own setting */
+.wx-try {
+  display: grid;
+  gap: 8px;
+  padding: 2px 16px 16px;
+  font-size: 13px;
+  color: var(--t2);
+}
+.wx-try > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wx-try .chip {
+  flex: 1 0 auto;
+  justify-content: center;
+  min-height: 40px;
+}
+@media (max-width: 360px) {
+  .rc-card .seg button svg {
+    display: none;
+  }
 }

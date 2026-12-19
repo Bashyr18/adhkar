@@ -194,6 +194,9 @@ module.exports = async function (p) {
   assert.equal(await pos(), mark);
   assert.ok(await ev("document.querySelector('#rdB').scrollTop>0"));
   const count = () => ev("A.cnt(A.today(),A.colKey('morning',null), A.items('morning')[0].id)");
+  /* by default it is recited along with, without a silence; a pause to repeat in is there for whoever asks for it */
+  assert.equal(await ev('!!A.S.prefs.hfWait'), false);
+  await ev('A.S.prefs.hfWait=true;true');
   const initial = await count();
   await p.shot('handsfree');
   await click('au-toggle');
@@ -253,5 +256,13 @@ module.exports = async function (p) {
   await frame();
   assert.ok(await ev("!!document.querySelector('.view[data-cap]')"));
   assert.deepEqual(p.errs, []);
+  /* the keyboard opening or the screen turning resizes the page: Today keeps its one column and its spaces */
+  await ev("A.go('#/');true");
+  await p.wait(400);
+  await resize(360, 520);
+  await p.wait(420);
+  await resize(360, 740);
+  await p.wait(420);
+  assert.ok(await ev("!document.querySelector('.view.dk-two')"), 'a phone stays in one column after a resize');
   console.log('Mobile header and recitation checks passed');
 };

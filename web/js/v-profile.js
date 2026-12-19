@@ -63,7 +63,7 @@
       esc(S.profile.name || 'Your profile') +
       '</h1><div class="s">Striving since ' +
       esc(sinceText()) +
-      (S.loc ? ' · ' + esc(S.loc.name) : '') +
+      (S.loc ? ' · ' + esc(A.town(S.loc)) : '') +
       '</div><div class="row" style="justify-content:center;margin-top:6px"><button type="button" class="btn sec sm" data-a="edit-profile">' +
       ic('edit', 's') +
       'Edit profile</button><button type="button" class="btn sec sm" data-a="theme">' +
@@ -117,7 +117,7 @@
     h +=
       '<a class="card press row" href="#/insights" style="gap:14px"><span class="badge h-gold">' +
       ic('insights') +
-      '</span><div class="grow"><div style="font:400 var(--fs-title)/1.2 var(--f-serif)">Insights</div><div class="faint small">Last 14 days</div></div>' +
+      '</span><div class="grow"><b>Insights</b><div class="muted small">Last 14 days</div></div>' +
       spark(tot) +
       '</a>';
     h += cycleCard();
@@ -154,10 +154,11 @@
     h +=
       '<div class="sec"><h2>Settings</h2></div><div class="card pad0"><div class="list">' +
       [
+        ['notifications', 'bell', 'rose', 'Reminders', A.remindersOn() ? 'On' : 'Off'],
+        ['recite', 'play', 'jade', 'Voice and recitation', 'Morning, evening and bedtime'],
         ['appearance', 'palette', 'gold', 'Appearance', 'Theme, motion, clock, Hijri date'],
         ['reading', 'text', 'dawn', 'Reading', 'Arabic size, transliteration, counting'],
         ['prayer', 'mosque', 'jade', 'Prayer times', P.METHODS[S.calc.method].name],
-        ['notifications', 'bell', 'rose', 'Reminders', A.remindersOn() ? 'On' : 'Off'],
         [
           'device',
           'widget',
@@ -194,7 +195,8 @@
           );
         })
         .join('') +
-      '</div></div>';
+      '</div></div>' +
+      A.exploreLink();
     return {
       html: h,
       title: 'Profile',
@@ -328,6 +330,7 @@
       '</div></div>'
     );
   }
+  A.settingsUI = { row: row, group: group };
   var THEMES = [
     { v: 'auto', t: 'Match system' },
     { v: 'dark', t: 'Layl · dark' },
@@ -706,8 +709,8 @@
                   '</div>'
               ),
               row(
-                'Count on its own',
-                'A round of 33 at your pace as it appears; a tap pauses it',
+                'Count for me',
+                'Your first tap begins 33 at your pace; tap again to pause. Off, each tap counts one',
                 A.sw(S.prefs.nudge.auto !== false, 'nudge-auto')
               )
             ].concat(
@@ -749,7 +752,19 @@
                           ? '<button type="button" class="btn sec sm" data-a="nudge-access">Allow</button>'
                           : '')
                     )
-                  ]
+                  ].concat(
+                    S.prefs.nudge.over && A.N.call('overlayOk') === true
+                      ? [
+                          row(
+                            'Android’s own notice',
+                            '“Displaying over other apps”: turn it off once',
+                            '<button type="button" class="btn sec sm" data-a="over-note">' +
+                              A.T('Turn it off') +
+                              '</button>'
+                          )
+                        ]
+                      : []
+                  )
                 : []
             )
           : []
@@ -784,6 +799,13 @@
             ic('right', 's') +
             '</span></button>',
           row('Motion', 'Animations and transitions', swPref('motion')),
+          A.wx.can()
+            ? row(
+                'Real weather',
+                'Rain, snow and cloud on Today when they are really over you. Asks Open-Meteo.com for your area.',
+                swPref('weather')
+              ) + A.wx.tryRow()
+            : '',
           row('Large & calm mode', 'Larger Arabic and text, higher contrast, simpler screens', swPref('calm')),
           row('24-hour clock', '', swPref('h24')),
           row(
@@ -851,7 +873,7 @@
                   })(),
                   A.audio.usage() ? '<button type="button" class="btn sec sm" data-a="au-clear">Remove</button>' : ''
                 ),
-                '<p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</p>'
+                '<p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</p><p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Where no recording exists, a generated voice reads it, and the player says so.</p>'
               ])
             : '')
       ];
@@ -872,7 +894,7 @@
         (S.loc ? '<div class="card">' + prayerPreview(A.pday(A.today())) + '</div>' : '') +
           group('', [
             '<a class="set" href="#/location"><div class="grow"><div class="t">Location</div><div class="s">' +
-              (S.loc ? esc(S.loc.name) : 'Not set') +
+              (S.loc ? esc(A.town(S.loc)) : 'Not set') +
               '</div></div>' +
               ic('right', 's') +
               '</a>',
@@ -984,6 +1006,12 @@
         blocked = ns && ns.granted === false;
       var warn = '';
       var rows = [row('Reminders', !en ? 'Off' : blocked ? 'Blocked by system' : 'On', A.sw(en, 'notif-master'))];
+      if (A.recite && A.recite.here())
+        rows.push(
+          '<a class="set" href="#/settings/recite"><div class="grow"><div class="t">Voice and recitation</div><div class="s">Morning, evening and bedtime</div></div>' +
+            ic('right', 's') +
+            '</a>'
+        );
       if (A.N.has && !blocked)
         rows.push(
           '<button type="button" class="set" data-a="test-reminder"><div class="grow"><div class="t">Send a test reminder</div>' +
@@ -1175,6 +1203,24 @@
                     '</div></div>' +
                     ic('plus', 's') +
                     '</button>',
+                  '<button type="button" class="set" data-a="pin-widget" data-w="sky"><span class="badge h-indigo">' +
+                    ic('sunrise', 's') +
+                    '</span><div class="grow"><div class="t">' +
+                    (A.ar() ? 'السماء الآن' : 'Living sky') +
+                    '</div><div class="s">' +
+                    (A.ar() ? 'الصلاة القادمة والسماء في مدينتك' : 'The next prayer over your local sky') +
+                    '</div></div>' +
+                    ic('plus', 's') +
+                    '</button>',
+                  '<button type="button" class="set" data-a="pin-widget" data-w="moon"><span class="badge h-indigo">' +
+                    ic('moon', 's') +
+                    '</span><div class="grow"><div class="t">' +
+                    (A.ar() ? 'القمر والتاريخ الهجري' : 'Moon and Hijri date') +
+                    '</div><div class="s">' +
+                    (A.ar() ? 'طور القمر وإضاءته والتاريخ الهجري' : 'Moon phase, illumination and Hijri date') +
+                    '</div></div>' +
+                    ic('plus', 's') +
+                    '</button>',
                   '<button type="button" class="set" data-a="pin-widget" data-w="prayer"><span class="badge h-jade">' +
                     ic('mosque', 's') +
                     '</span><div class="grow"><div class="t">' +
@@ -1320,6 +1366,9 @@
           ]) +
           group('Sources', [
             '<a class="set" href="https://hisnmuslim.com" data-a="ext"><div class="grow"><div class="t">Ḥiṣn al-Muslim</div><div class="s">Saʿīd al-Qaḥṭānī</div></div>' +
+              ic('link', 's') +
+              '</a>',
+            '<a class="set" href="https://open-meteo.com" data-a="ext"><div class="grow"><div class="t no-tr">Open-Meteo.com</div><div class="s">Real weather, when switched on</div></div>' +
               ic('link', 's') +
               '</a>',
             '<a class="set" href="https://sunnah.com" data-a="ext"><div class="grow"><div class="t">Sunnah.com</div><div class="s">Hadith references</div></div>' +
@@ -1821,7 +1870,7 @@
           ? '<div class="card col ob-place ob-reveal"><div class="row"><div class="badge h-jade">' +
             ic('check') +
             '</div><div class="grow"><div style="font-weight:700">' +
-            esc(S.loc.name) +
+            esc(A.town(S.loc)) +
             '</div><div class="faint small">' +
             esc(P.METHODS[S.calc.method].name) +
             '</div></div></div>' +
@@ -1837,7 +1886,7 @@
         '</button><label class="search">' +
         ic('search', 's') +
         '<input id="obq" type="search" placeholder="Or search ' +
-        window.CITIES.length +
+        A.cityTotal.toLocaleString('en') +
         ' cities" aria-label="Search cities" enterkeyhint="search"></label>' +
         '<div class="ob-city-actions"><button type="button" class="btn ghost sm" id="obBrowse" aria-controls="obl" aria-expanded="false">Browse cities</button>' +
         '<button type="button" class="btn ghost sm" data-a="coords">Enter coordinates</button></div><div class="card pad0 cities" hidden><div class="list" id="obl"></div></div></div><div class="foot"><button type="button" class="btn ' +
@@ -1856,7 +1905,7 @@
           ? '<div class="ob-notif" aria-hidden="true"><span class="badge s h-gold">' +
             ic('mosque', 's') +
             '</span><div class="grow"><b>ʿAṣr</b><span>Time for ʿAṣr' +
-            (S.loc ? ' in ' + esc(S.loc.name) : '') +
+            (S.loc ? ' in ' + esc(A.town(S.loc)) : '') +
             '</span></div><span class="faint small">now</span></div>'
           : '') +
         '<div class="card pad0"><div class="list">' +
@@ -1966,7 +2015,7 @@
         '</h1><p class="lead">May Allah make remembrance light on your tongue and heavy on your scale.</p>' +
         '<div class="ob-sum">' +
         [
-          ['pin', S.loc ? S.loc.name : 'Location not set'],
+          ['pin', S.loc ? A.town(S.loc) : 'Location not set'],
           ['mosque', P.METHODS[S.calc.method].name],
           [
             'bell',
@@ -2027,6 +2076,9 @@
             list.parentElement.scrollTop = 0;
             list.parentElement.scrollIntoView({ block: 'nearest' });
           };
+          A.loadCities(q, function () {
+            if (q.value) showCities(true);
+          });
           browse.addEventListener('click', function () {
             showCities(list.parentElement.hidden);
           });
@@ -2162,7 +2214,7 @@
     S.travel.home = { name: S.loc.name, lat: S.loc.lat, lng: S.loc.lng };
     A.save();
     A.N.haptic('success');
-    A.toast('Home set to ' + S.loc.name, 'pin');
+    A.toast('Home set to ' + A.town(S.loc), 'pin');
     A.rerender();
   };
   A.acts['travel-on'] = function () {
@@ -2257,6 +2309,33 @@
       S.prefs.nudge.on &&
       (!S.prefs.nudge.over || A.N.call('overlayOk') === false)
     );
+  };
+  /* Android itself posts "Adhkār is displaying over other apps" each time the island shows; no app may stop that, but
+     its owner can, once. Offered a single time, and kept in Settings. */
+  A.overNoteDue = function () {
+    var over =
+      (S.prefs.nudge.on && S.prefs.nudge.over) ||
+      (S.jumuah && S.jumuah.overlay && S.notif && S.notif.friday && S.notif.friday.on);
+    return !!(
+      A.N.has &&
+      !window.ADHKAR_DESKTOP &&
+      !window.ADHKAR_IOS &&
+      over &&
+      !S.hints.overNote &&
+      A.N.call('overlayOk') === true
+    );
+  };
+  A.acts['over-note'] = function () {
+    S.hints.overNote = 1;
+    A.save();
+    A.N.haptic('tick');
+    A.N.call('openOverlayNote');
+    A.rerender();
+  };
+  A.acts['over-note-later'] = function () {
+    S.hints.overNote = 1;
+    A.save();
+    A.rerender();
   };
   A.acts['nudge-access'] = function () {
     A.overAsked = true;

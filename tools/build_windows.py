@@ -61,13 +61,47 @@ def main():
     exe = os.environ.get('WIN_OUT') or os.path.join(ROOT, 'dist', 'Adhkar-Windows.exe')
     build('adhkar', {'ADHKAR_APP_ZIP': app})
     shutil.copyfile(os.path.join(target, 'Adhkar.exe'), exe)
+    standalone(exe)
     print(os.path.relpath(exe, ROOT).replace(os.sep, '/'), name, '(%s)' % full, round(os.path.getsize(exe) / 1048576, 1), 'MB')
 
     # the installer: the app inside it, installed per user like any Windows program
     setup = os.environ.get('SETUP_OUT') or os.path.join(os.path.dirname(exe), 'Adhkar-Setup.exe')
     build('adhkar-setup', {'ADHKAR_PAYLOAD': exe})
     shutil.copyfile(os.path.join(target, 'Adhkar-Setup.exe'), setup)
+    standalone(setup)
     print(os.path.relpath(setup, ROOT).replace(os.sep, '/'), name, round(os.path.getsize(setup) / 1048576, 1), 'MB')
+
+
+def standalone(path):
+    """The .exe may lean only on what every Windows has. A missing C runtime stops it before its first line."""
+    import struct
+    b = open(path, 'rb').read()
+    pe = struct.unpack_from('<I', b, 0x3C)[0]
+    nsec, opt = struct.unpack_from('<H', b, pe + 6)[0], pe + 24
+    assert struct.unpack_from('<H', b, opt)[0] == 0x20B, 'a 64-bit program'
+    secs = opt + struct.unpack_from('<H', b, pe + 20)[0]
+
+    def at(rva):
+        for i in range(nsec):
+            size, va, raw, off = struct.unpack_from('<IIII', b, secs + i * 40 + 8)
+            if va <= rva < va + max(size, raw):
+                return off + rva - va
+        raise ValueError(hex(rva))
+
+    names = []
+    for directory, width, field in ((1, 20, 12), (13, 32, 4)):  # ordinary and delayed imports
+        rva = struct.unpack_from('<I', b, opt + 112 + directory * 8)[0]
+        p = at(rva) if rva else 0
+        while p:
+            name = struct.unpack_from('<I', b, p + field)[0]
+            if not name:
+                break
+            q = at(name)
+            names.append(b[q:b.index(b'\0', q)].decode('ascii').lower())
+            p += width
+    extra = [n for n in names if n.startswith(('vcruntime', 'msvcp', 'msvcr', 'ucrtbase', 'api-ms-win-crt', 'webview2loader'))]
+    if extra:
+        sys.exit('%s needs files that a fresh Windows may not have: %s' % (os.path.basename(path), ', '.join(extra)))
 
 
 if __name__ == '__main__':

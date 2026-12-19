@@ -213,7 +213,7 @@
           .join('') +
         '</tr>';
     }
-    var place = (S.loc && (S.loc.name || S.loc.city)) || '',
+    var place = (S.loc && (A.town(S.loc) || S.loc.city)) || '',
       firstKey = window.Prayer.keyOf(y, m, 1),
       mTitle = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(loc, {
         month: 'long',

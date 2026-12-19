@@ -94,11 +94,25 @@
     return A.hijri(key).m === 9;
   };
   /* first civil day of this year's Ramaḍān (or the next one) and its length */
+  var boundsAt = '',
+    boundsIs = null;
   function bounds(fromKey) {
+    var P = S.prefs,
+      sig = [fromKey, P.hijriAdj | 0, P.hijriPrev | 0, P.hijriFrom || ''].join('|');
+    if (sig !== boundsAt) {
+      boundsIs = findBounds(fromKey);
+      boundsAt = sig;
+    }
+    return boundsIs;
+  }
+  function findBounds(fromKey) {
     var k = fromKey,
       h = A.hijri(k),
       guard = 0;
     if (h.m !== 9) {
+      /* leap to a week before it can begin, then walk: no run of months is shorter than 29 days each */
+      var leap = ((9 - h.m + 12) % 12) * 29 - h.d - 6;
+      if (leap > 0) k = A.shift(k, leap);
       while (A.hijri(k).m !== 9 && guard++ < 400) k = A.shift(k, 1);
     } else {
       while (A.hijri(A.shift(k, -1)).m === 9 && guard++ < 40) k = A.shift(k, -1);
@@ -112,21 +126,7 @@
     var k = A.today(),
       on = A.isRamadan(k),
       b = bounds(k),
-      day = 0,
-      d;
-    if (on) {
-      d = b.start;
-      while (d < k && day < 40) {
-        d = A.shift(d, 1);
-        day++;
-      }
-    } else {
-      d = k;
-      while (d < b.start && day < 400) {
-        d = A.shift(d, 1);
-        day++;
-      }
-    }
+      day = Math.round(Math.abs(Date.parse(b.start) - Date.parse(k)) / 864e5);
     return { on: on, start: b.start, len: b.len, day: on ? day + 1 : 0, daysTo: on ? 0 : day };
   };
   function imsak(t) {
@@ -2010,18 +2010,16 @@
     return lines;
   }
 
-  A.ramadanShareCard = function (idx, fmt) {
+  A.ramadanShareCard = function (idx, fmt, k) {
     var d = A.ramadanDayEntry(idx);
     if (!d) return null;
     var e = d.entry,
       isAr = A.ar(),
       W = 1080,
       H = fmt === 'post' ? 1350 : 1920,
-      cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
-    var g = cv.getContext('2d');
+      g = A.cardPage(W, H, k);
     if (!g) return null;
+    var cv = g.canvas;
 
     /* Phase-tailored celestial palette */
     var pal =
@@ -2298,6 +2296,7 @@
     g.moveTo(W / 2 + sw + 16, sigY - 8);
     g.lineTo(W / 2 + sw + 46, sigY - 8);
     g.stroke();
+    A.cardTag(g, W, sigY + 32, 'rgba(248,243,234,.5)');
 
     return cv;
   };
@@ -2317,8 +2316,7 @@
 
   A.openRamadanShare = function (initialIdx) {
     var curIdx = A.clamp(initialIdx != null ? Number(initialIdx) : A.ramadanTodayIdx(), 0, RM_CARDS.length - 1),
-      fmt = 'status',
-      card = null;
+      fmt = 'status';
     var jumps = [
       [0, 'Day 1'],
       [20, 'Last 10'],
@@ -2341,7 +2339,12 @@
         ic('share', 's') +
         'Share image</button><button type="button" class="btn sec" data-sh="txt">' +
         ic('copy', 's') +
-        'Share text</button></div><button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button>',
+        'Share text</button></div><div class="grid2">' +
+        (A.N.canSave()
+          ? '<button type="button" class="btn ghost" data-sh="save">' + ic('download', 's') + 'Save picture</button>'
+          : '') +
+        '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button></div>' +
+        A.shareTag(),
       {
         mount: function (sh, o) {
           var draw = function () {
@@ -2357,7 +2360,7 @@
             if (next) next.disabled = curIdx >= RM_CARDS.length - 1;
             var run = function () {
               var cv = A.ramadanShareCard(curIdx, fmt);
-              card = cv && A.showCard(sh, cv, fmt, d && d.title);
+              if (cv) A.showCard(sh, cv, fmt, d && d.title);
             };
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
             else run();
@@ -2390,9 +2393,21 @@
             }
             var b = ev.target.closest('[data-sh]');
             if (!b) return;
+            if (b.dataset.sh === 'tag') {
+              S.prefs.shareTag = S.prefs.shareTag === false;
+              b.setAttribute('aria-checked', S.prefs.shareTag);
+              A.save();
+              return draw();
+            }
             var d = A.ramadanDayEntry(curIdx);
-            if (b.dataset.sh === 'img') {
-              if (card) A.N.shareImage(card, d ? d.title : 'Ramaḍān');
+            if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
+              A.sendCard(
+                function (k) {
+                  return A.ramadanShareCard(curIdx, fmt, k);
+                },
+                d ? d.title : 'Ramaḍān',
+                b.dataset.sh === 'save'
+              );
             } else if (b.dataset.sh === 'txt') {
               A.N.share(rmShareText(curIdx));
             } else if (d) {

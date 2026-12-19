@@ -88,6 +88,7 @@
     'audioDeleteAll',
     'overlayOk',
     'openOverlay',
+    'openOverlayNote',
     'takeNudgeTally',
     'dndOk',
     'openDndAccess',
@@ -104,6 +105,7 @@
     'setSystemBars',
     'shareText',
     'shareImage',
+    'canSaveImage', 'saveImage', 'reciteStart', 'reciteCmd', 'reciteState', 'reciteReading', 'reciteSay',
     'openUrl',
     'setAlarm',
     'sync',
@@ -129,6 +131,7 @@
     'openSettings',
     'updateCan',
     'updateCheck',
+    'weather',
     'updateGet'
   ];
   /* what only a computer can do (web/js/desk.js, print.js) */

@@ -377,9 +377,9 @@
     return (
       '<section class="card col" id="sec-' +
       id +
-      '"><div class="spread"><div class="grow"><div style="font:400 var(--fs-title)/1.2 var(--f-serif)">' +
+      '"><div class="spread"><div class="grow"><h3 class="ct">' +
       title +
-      '</div>' +
+      '</h3>' +
       (aside ? '<div class="faint small">' + aside + '</div>' : '') +
       '</div><button type="button" class="ib ghost" data-a="ins-table" data-t="' +
       id +

@@ -191,7 +191,7 @@
   }
   /* destinations: [title, route, icon, where, more words, action] */
   var PAGES = [
-    ['Prayer times', '#/salah', 'mosque', 'Ṣalāh', 'fajr dhuhr asr maghrib isha times today'],
+    ['Prayer times', '#/salah', 'clock', 'Ṣalāh', 'fajr dhuhr asr maghrib isha times today'],
     ['Qibla', '#/qibla', 'compass', 'Ṣalāh', 'direction kaaba makkah compass'],
     [
       'Learn the prayer',
@@ -200,8 +200,8 @@
       'Ṣalāh',
       'how to pray step by step ruku sujud tashahhud takbir teach new muslim'
     ],
-    ['Wuḍūʾ', '#/purity/wudu', 'check', 'Learn the prayer', 'wudu ablution purification الوضوء'],
-    ['Ghusl', '#/purity/ghusl', 'check', 'Learn the prayer', 'bath ritual wash janabah purification الغسل'],
+    ['Wuḍūʾ', '#/purity/wudu', 'drop', 'Learn the prayer', 'wudu ablution purification الوضوء'],
+    ['Ghusl', '#/purity/ghusl', 'shower', 'Learn the prayer', 'bath ritual wash janabah purification الغسل'],
     ['A mistake in prayer', null, 'info', 'Learn the prayer', 'sujud as sahw forgot doubt extra rakah', 'lp-sahw'],
     ['Timetable', '#/month', 'cal', 'Ṣalāh', 'month prayer times table'],
     ['Hijri calendar', '#/calendar', 'moonstar', 'Ṣalāh', 'islamic dates eid ramadan arafah ashura white days fasting'],
@@ -219,13 +219,13 @@
     ['My duʿāʾs', '#/journal', 'hands', 'Ṣalāh', 'journal dua requests answered'],
     ['Make-up prayers', '#/qada', 'reset', 'Ṣalāh', 'qada missed prayers'],
     ['Dress & ʿawrah', '#/modesty', 'user', 'From the Qurʾān and Sunnah', 'hijab jilbab clothing awrah cover'],
-    ['Duʿāʾ times', '#/answered', 'hands', 'Today', 'when dua is answered accepted'],
+    ['Duʿāʾ times', '#/answered', 'star', 'Today', 'when dua is answered accepted'],
     ['Small deeds', '#/deeds', 'heart', 'Today', 'good deeds charity smile'],
     ['Tracker', '#/tracker', 'tracker', 'Tasbīḥ', 'tasbih counter dhikr count beads'],
     ['Insights', '#/insights', 'insights', 'You', 'stats streak history chart'],
     ['Saved', '#/saved', 'bookmark', 'Adhkār', 'bookmarks favourites'],
     ['Ramaḍān', '#/ramadan', 'moonstar', 'Today', 'fasting suhur iftar taraweeh khatm last ten'],
-    ['Adhkār library', '#/adhkar', 'book', 'Adhkār', 'collections morning evening sleep'],
+    ['Adhkār library', '#/adhkar', 'beads', 'Adhkār', 'collections morning evening sleep'],
     /* settings that only show once reminders are on, so they are listed here too */
     [
       'Reminders',
@@ -237,7 +237,7 @@
     [
       'Adhān at prayer time',
       '#/settings/notifications',
-      'bell',
+      'vol',
       'Settings · Reminders',
       'adhan sound takbir allahu akbar madinah notification tone'
     ],
@@ -258,10 +258,129 @@
     ['Iqāmah times', '#/settings/prayer', 'clock', 'Settings · Prayer times', 'iqama congregation masjid'],
     ['Theme and accent', null, 'palette', 'Settings · Appearance', 'dark light colour color accent', 'theme'],
     ['Language', '#/settings/appearance', 'globe', 'Settings · Appearance', 'arabic english عربي'],
+    ['Compare cities', '#/cities', 'globe', 'Prayer times', 'cities local clock travel time zone moon world مدن الوقت'],
+    [
+      'Voice and recitation',
+      '#/settings/recite',
+      'wave',
+      'Settings · Reminders',
+      'automatic audio recite spoken bedtime hands-free صوت تلاوة تلقائي'
+    ],
     ['Recitations', '#/settings/reading', 'play', 'Settings · Reading', 'audio download listen recitation afasy'],
     ['Home-screen widgets', '#/settings/device', 'widget', 'Settings · Widgets & device', 'widget home screen'],
-    ['Backup & data', '#/settings/data', 'shield', 'Settings', 'export import backup restore erase']
+    ['Backup & data', '#/settings/data', 'shield', 'Settings', 'export import backup restore erase'],
+    ['Jumuʿah', '#/jumuah', 'mosque', 'Today', 'friday khutbah hour salawat ghusl congregation'],
+    ['Sūrat al-Kahf', '#/kahf', 'book', 'Today', 'kahf friday surah quran mushaf read'],
+    ['Private notebook', '#/notebook', 'edit', 'You', 'diary notes will wasiyyah habits reflections locked دفتر وصية'],
+    ['Print and PDF', '#/print', 'copy', 'You', 'booklet timetable paper save'],
+    ['Travel guide', null, 'pin', 'Ṣalāh', 'journey traveller shorten join qasr jam', 'journey'],
+    [
+      'Real weather',
+      '#/settings/appearance',
+      'rain',
+      'Settings · Appearance',
+      'rain snow cloud storm fog sky forecast مطر ثلج غيم'
+    ],
+    ['How counting works', '#/counting', 'hands', 'Adhkār', 'fingers pace count right hand']
   ];
+
+  /* ---------- everything in the app, on one page ---------- */
+  var INDEX = [
+    [
+      'The prayer',
+      'Prayer times',
+      'Qibla',
+      'Learn the prayer',
+      'Wuḍūʾ',
+      'Ghusl',
+      'A mistake in prayer',
+      'Timetable',
+      'Make-up prayers',
+      'Travel guide',
+      'Dress & ʿawrah'
+    ],
+    [
+      'Dhikr and duʿāʾ',
+      'Adhkār library',
+      'Tracker',
+      'How counting works',
+      'Saved',
+      'Duʿāʾ times',
+      'My duʿāʾs',
+      'Small deeds',
+      'Insights'
+    ],
+    ['Sunnah prayers', 'Fajr Sunnah', 'Ḍuḥā', 'Witr', 'The last third of the night'],
+    ['Days and seasons', 'Hijri calendar', 'Jumuʿah', 'Sūrat al-Kahf', 'Ramaḍān', 'Compare cities', 'Location'],
+    [
+      'Reminders and sound',
+      'Reminders',
+      'Voice and recitation',
+      'Adhān at prayer time',
+      'On-screen dhikr',
+      'Recitations'
+    ],
+    [
+      'Make it yours',
+      'Private notebook',
+      'Theme and accent',
+      'Language',
+      'Home-screen widgets',
+      'Print and PDF',
+      'Backup & data'
+    ]
+  ];
+  function everything() {
+    return INDEX.map(function (g) {
+      return (
+        '<section class="xp"><div class="sec"><h2>' +
+        A.T(g[0]) +
+        '</h2></div><div class="xp-g">' +
+        g
+          .slice(1)
+          .map(function (t) {
+            var p = PAGES.find(function (x) {
+              return x[0] === t;
+            });
+            if (!p || (t === 'Home-screen widgets' && (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS)))
+              return '';
+            var inner = '<span class="badge s">' + ic(p[2], 's') + '</span><span>' + esc(A.T(p[0])) + '</span>';
+            return p[1]
+              ? '<a class="xp-i press" href="' + p[1] + '">' + inner + '</a>'
+              : '<button type="button" class="xp-i press" data-a="' + p[5] + '">' + inner + '</button>';
+          })
+          .join('') +
+        '</div></section>'
+      );
+    }).join('');
+  }
+  A.V.explore = function () {
+    return {
+      html:
+        A.back('Back') +
+        '<header class="top"><div class="tt"><h1>' +
+        A.T('Everything in the app') +
+        '</h1></div></header><a class="search xp-s" href="#/search">' +
+        ic('search', 's') +
+        '<span>' +
+        A.T('Search duʿāʾ, hadith, the app') +
+        '</span></a>' +
+        everything(),
+      title: A.T('Everything in the app'),
+      tab: 0
+    };
+  };
+  A.exploreLink = function () {
+    return (
+      '<a class="trv-quiet press xp-l" href="#/explore">' +
+      ic('widget', 's') +
+      '<span>' +
+      A.T('Everything in the app') +
+      '</span>' +
+      ic('right', 'xs') +
+      '</a>'
+    );
+  };
 
   /* ---------- the query ---------- */
   function parse(raw) {
@@ -651,6 +770,7 @@
       '</code><span>Exact phrase</span></div><div class="sr-tip"><code>' +
       (A.ar() ? 'النوم -القرآن' : 'sleep -quran') +
       '</code><span>Leave a word out</span></div><div class="sr-tip"><code dir="rtl">رب اغفر</code><span>Arabic, with or without ḥarakāt</span></div></div>';
+    h += A.exploreLink();
     return h;
   }
   function remember(q) {

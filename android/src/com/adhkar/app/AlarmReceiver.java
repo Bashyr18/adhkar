@@ -46,6 +46,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             return;
         }
         final PendingResult pr = goAsync();
-        new Thread(() -> { try { Scheduler.run(c); } finally { pr.finish(); } }).start();
+        final boolean alarm = Scheduler.ACTION_TICK.equals(a);
+        new Thread(() -> { try { Scheduler.run(c, alarm); } finally { pr.finish(); } }).start();
     }
 }

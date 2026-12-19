@@ -75,7 +75,7 @@ final class Widgets {
         if (!schedule.cfg.optBoolean("widgets", true)) {
             if (m.getAppWidgetIds(pill).length > 0) m.updateAppWidget(pill, prayerPill(c, schedule, 110));
             RemoteViews v = paused(c);
-            for (Class<?> widget : new Class<?>[]{PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
+            for (Class<?> widget : new Class<?>[]{SkyWidget.class, MoonWidget.class, PrayerWidget.class, AdhkarWidget.class, DhikrWidget.class, TasbihWidget.class})
                 m.updateAppWidget(new ComponentName(c, widget), v);
             return Long.MAX_VALUE;
         }
@@ -130,10 +130,66 @@ final class Widgets {
         }
         int[] t = m.getAppWidgetIds(new ComponentName(c, TasbihWidget.class));
         if (t.length > 0) { RemoteViews v = tasbih(c); for (int id : t) m.updateAppWidget(id, v); }
+        for (Class<?> type : new Class<?>[]{SkyWidget.class, MoonWidget.class}) {
+            for (int id : m.getAppWidgetIds(new ComponentName(c,type))) {
+                try { m.updateAppWidget(id, scene(c,schedule,m.getAppWidgetOptions(id),type==MoonWidget.class)); }
+                catch (RuntimeException ex) { android.util.Log.w("Adhkar","Cannot draw widget "+id,ex); }
+            }
+        }
         return schedule.pair == null ? Long.MAX_VALUE : schedule.pair.refreshAt;
     }
 
     /** live state: a widget toggle not yet synced wins, otherwise what the app last reported */
+    private static String phase(MoonCalc moon) {
+        if (moon.lit < .015) return L.t("New moon","محاق");
+        if (moon.lit > .985) return L.t("Full moon","بدر");
+        if (Math.abs(moon.lit-.5) < .06) return moon.turn<180 ? L.t("First quarter","التربيع الأول") : L.t("Last quarter","التربيع الأخير");
+        if (moon.turn<90) return L.t("Waxing crescent","هلال متزايد");
+        if (moon.turn<180) return L.t("Waxing gibbous","أحدب متزايد");
+        return moon.turn<270 ? L.t("Waning gibbous","أحدب متناقص") : L.t("Waning crescent","هلال متناقص");
+    }
+    private static final android.util.LruCache<String,android.graphics.Bitmap> artCache = new android.util.LruCache<>(4);
+    private static RemoteViews scene(Context c,Schedule s,android.os.Bundle bounds,boolean lunar) {
+        RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.widget_sky);
+        int code=lunar?904:903;
+        if(s.opts==null){
+            v.setTextViewText(R.id.name,L.t("Set location","حدّد الموقع"));
+            v.setViewVisibility(R.id.countdown,android.view.View.GONE);
+            v.setOnClickPendingIntent(R.id.root,Scheduler.open(c,"#/location",code));
+            return v;
+        }
+        boolean landscape=c.getResources().getConfiguration().orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        int width=Math.max(180,bounds.getInt(landscape?AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH:AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,300));
+        int height=Math.max(100,bounds.getInt(landscape?AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT:AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,140));
+        PrayerCalc.Day d=s.day(0);
+        MoonCalc moon=new MoonCalc(s.now,s.opts.lat,s.opts.lng);
+        String key=lunar+"|"+width+"|"+height+"|"+s.opts.lat+"|"+s.opts.lng+"|"+s.now/300000+"|"+sky(d,s.now);
+        android.graphics.Bitmap image=artCache.get(key);
+        if(image==null){
+            image=SkyArt.draw(c,width,height,d,s.now,moon,lunar);
+            artCache.put(key,image);
+        }
+        v.setImageViewBitmap(R.id.sky_image,image);
+        v.setTextViewText(R.id.place,Store.locName(s.cfg));
+        v.setInt(R.id.place,"setMaxWidth",dp(c,(int)(width*.56)));
+        v.setInt(R.id.name,"setMaxWidth",dp(c,(int)(width*.59)));
+        v.setOnClickPendingIntent(R.id.root,Scheduler.open(c,lunar?"#/calendar":"#/",code));
+        if(lunar) {
+            v.setTextViewText(R.id.name,phase(moon));
+            v.setTextViewText(R.id.at,Store.hijri(s.cfg,s.opts,s.now>=d.maghrib?1:0));
+            v.setViewVisibility(R.id.countdown,android.view.View.GONE);
+            v.setTextViewText(R.id.place,L.n(Math.round(moon.lit*100)+"%")+L.t(" lit"," إضاءة"));
+        } else {
+            NextPrayer n=nextPrayer(d,s.day(1),s.day(-1).isha,s.now);
+            v.setTextViewText(R.id.name,Store.name(n.key));
+            v.setTextViewText(R.id.at,Store.fmtTime(s.cfg,s.opts,n.at));
+            v.setChronometerCountDown(R.id.countdown,true);
+            v.setChronometer(R.id.countdown,s.elapsed+n.at-s.now,L.t("in %s","بعد %s"),true);
+            v.setOnClickPendingIntent(R.id.countdown,Scheduler.open(c,"#/salah",905));
+        }
+        return v;
+    }
+
     static boolean isPrayed(Context c, String day, String p) {
         Boolean w = Store.widgetPrayed(c, day, p);
         if (w != null) return w.booleanValue();

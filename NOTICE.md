@@ -18,6 +18,8 @@ The app shows all of these verbatim. Any correction or explanation is recorded, 
 
 Downloaded by the app at the user's request, not bundled: the Ḥiṣn al-Muslim recordings (hisnmuslim.com) and Mishary al-ʿAfāsī (everyayah.com). For Sūrat al-Kahf the reader also offers, verse by verse from everyayah.com, Maḥmūd Khalīl al-Ḥuṣarī, Muḥammad Ṣiddīq al-Minshāwī, ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad, ʿAbd ar-Raḥmān as-Sudais, Saʿūd ash-Shuraim, Māhir al-Muʿaiqlī, Yāsir ad-Dawsarī, Abū Bakr ash-Shāṭirī, ʿAlī al-Ḥudhaifī, Aḥmad al-ʿAjamī, Nāṣir al-Qaṭāmī, Muḥammad Ayyūb, ʿAbdullāh Baṣfar and Muḥammad Jibrīl.
 
+Bundled (`web/audio/`): the adhkār that have no separate recording, and the short spoken reminders, read by a computer-generated voice (Google Gemini text-to-speech) from the app's own text and checked back against it with speech recognition. The app marks them "Generated voice". The Qurʾān is never voiced this way; it is heard only from its reciters.
+
 The prayer-time takbīr (`android/res/raw/adhan_takbir.ogg`) is the opening of the adhān of Masjid an-Nabawī, from the archive.org item "Azan Masjid Nabawi".
 
 The film's adhān (`tools/promo/adhan-madinah-opening.ogg`, its first 44 seconds) is Sheikh Faisal Noman's Maghrib adhān at Masjid an-Nabawī, 1 August 2009, from the archive.org item "MadinahAzanByFaisalNoman", marked public domain.
@@ -35,3 +37,11 @@ The pages of Sūrat al-Kahf (`web/img/kahf/p293.webp`–`p304.webp`) are the Mad
 ## Illustrations
 
 The prayer-posture illustrations in `web/img/pose/` are by the project's author.
+
+## Offline city search
+
+Additional place names, coordinates, countries and time zones are derived from [GeoNames](https://www.geonames.org/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app filters the cities15000 dataset, selects aliases, removes duplicate starter entries and repackages it for offline lookup.
+
+## Weather
+
+The optional real weather on Today comes from [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app asks its free service for non-commercial use, with the place rounded to one decimal, and shows the answer as a drawn sky.

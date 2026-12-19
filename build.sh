@@ -24,6 +24,7 @@ python tools/build_kahf.py >/dev/null
 node tools/test.js | tail -1
 node tools/smoke.js | tail -1
 node tools/bridge-check.js | tail -1   # every Android bridge method also exists in the Windows app
+bash tools/native-test.sh | tail -1
 
 echo "[2/8] stage web assets"
 python tools/bundle.py web "$OUT/assets/www" "$VNAME"

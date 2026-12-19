@@ -558,18 +558,14 @@ for (let i = 0; i < 6; i++) {
   const paced = [...w.document.querySelectorAll('.dnudge')].at(-1);
   if (paced.classList.contains('dn-island')) {
     const t0 = A.S.tasbih.total;
+    ok(/Tap to count/.test(paced.querySelector('.dn-tr').textContent), 'in tap-only mode the island asks for a tap');
     paced.querySelector('.dn-go').click();
-    ok(
-      paced.classList.contains('pacing') && !paced.inert,
-      'the island ring begins a round at your pace, as on the computer'
-    );
     paced.querySelector('.dn-main').click();
     ok(
-      paced.classList.contains('paused') && A.S.tasbih.total === t0,
-      'a tap during the round pauses it rather than counting one more'
+      !paced.classList.contains('pacing') && A.S.tasbih.total === t0 + 2,
+      'in tap-only mode each tap, on the ring or the words, counts one'
     );
-    paced.querySelector('.dn-main').click();
-    ok(!paced.classList.contains('paused'), 'another tap carries the round on');
+    ok(!paced.classList.contains('waiting'), 'the prompt leaves at the first tap');
   } else ok(false, 'the smoke page shows the island');
   A.hideNudge();
   A.S.prefs.nudge.auto = true;
@@ -578,19 +574,26 @@ for (let i = 0; i < 6; i++) {
     return [...w.document.querySelectorAll('.dnudge')].at(-1);
   };
   const auto = settleShow();
-  ok(
-    auto.classList.contains('pacing') && !auto.classList.contains('paused'),
-    'the island counts 33 at your pace by itself as it settles'
-  );
   const initial = A.S.tasbih.total;
+  ok(
+    auto.classList.contains('waiting') &&
+      !auto.classList.contains('pacing') &&
+      /Tap to begin/.test(auto.querySelector('.dn-tr').textContent),
+    'the island waits and asks: nothing counts before the first tap'
+  );
   auto.querySelector('.dn-main').click();
-  ok(auto.classList.contains('paused') && A.S.tasbih.total === initial, 'tap during reveal pauses at zero');
+  ok(
+    auto.classList.contains('pacing') && !auto.classList.contains('waiting') && A.S.tasbih.total === initial,
+    'the first tap begins the round'
+  );
+  auto.querySelector('.dn-main').click();
+  ok(auto.classList.contains('paused') && A.S.tasbih.total === initial, 'the next tap pauses at zero');
   auto.querySelector('.dn-go').click();
   ok(!auto.classList.contains('paused') && A.S.tasbih.total === initial, 'ring resumes without a credit');
   A.hideNudge();
   A.S.prefs.nudge.auto = false;
   const manual = settleShow();
-  ok(!manual.classList.contains('pacing'), 'with “Count on its own” off it waits for a tap');
+  ok(!manual.classList.contains('pacing'), 'with “Count for me” off it waits for a tap');
   A.hideNudge();
   A.S.prefs.nudge.auto = true;
   Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 0, configurable: true });
@@ -2500,6 +2503,25 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     qEnv.w.close();
   }
 
+  /* 9a. everything in the app is on one page, and each entry opens something */
+  {
+    const xEnv = boot('2026-11-28T09:00:00Z', settled);
+    visit(xEnv, '#/');
+    ok(!!xEnv.w.document.querySelector('#app a[href="#/explore"]'), 'Today leads to everything in the app');
+    visit(xEnv, '#/explore');
+    const links = [...xEnv.w.document.querySelectorAll('.xp-i')];
+    ok(links.length >= 34, 'the page lists ' + links.length + ' places');
+    const dead = links.filter((x) =>
+      x.dataset.a
+        ? typeof xEnv.w.A.acts[x.dataset.a] !== 'function'
+        : typeof xEnv.w.A.V[x.getAttribute('href').slice(2).split('/')[0]] !== 'function'
+    );
+    ok(!dead.length, 'every place opens: ' + dead.map((x) => x.textContent).join(', '));
+    const sArabic = xEnv.w.A.searchAll('kahf').list.map((x) => x.d.t);
+    ok(sArabic.includes('Sūrat al-Kahf'), 'search finds Sūrat al-Kahf as a place in the app');
+    xEnv.w.close();
+  }
+
   /* 9b. Android: until the island may show over other apps, Today asks once, and one tap opens the permission */
   {
     const oEnv = boot('2026-11-28T09:00:00Z', settled);
@@ -2525,6 +2547,13 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     allowed = true;
     oEnv.w.__native.onResume();
     ok(!oEnv.w.document.querySelector('.over-card') && !oA.overAsked, 'back with the permission, the card is gone');
+    const note = [...oEnv.w.document.querySelectorAll('.sheet')].at(-1);
+    ok(!!note && /own notice/.test(note.textContent), 'then the way to silence Android’s own notice is offered');
+    ok(oA.S.hints.overNote === 1 && !oA.overNoteDue(), 'and it is offered only once');
+    oA.closeSheets();
+    visit(oEnv, '#/settings/notifications');
+    oEnv.w.document.querySelector('[data-a="over-note"]')?.click();
+    ok(calls.includes('openOverlayNote'), 'Settings keeps the switch');
     allowed = false;
     oA.S.hints.overCard = 0;
     visit(oEnv, '#/');
@@ -2806,6 +2835,65 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       v14.w.document.documentElement.scrollTop === 0 && lastScroll && lastScroll[0] === 0 && lastScroll[1] === 0,
       'route switch resets page scroll cleanly to top'
     );
+
+    /* The weather: off until asked for, only for this place and this hour, and the ground keeps its own account */
+    const wx = vA.wx,
+      told = (o, mm) => {
+        const now = Math.floor(v14.w.Date.now() / 1000);
+        v14.w.__native.onWeather(
+          JSON.stringify({
+            current: Object.assign(
+              {
+                time: now,
+                weather_code: 63,
+                temperature_2m: 11,
+                cloud_cover: 95,
+                wind_speed_10m: 12,
+                precipitation: 0.4
+              },
+              o
+            ),
+            hourly: { time: mm.map((_, k) => now - (mm.length - k) * 3600), precipitation: mm }
+          })
+        );
+      },
+      was = [vA.S.loc, vA.S.prefs.weather];
+    vA.S.loc = { lat: 6.5, lng: 3.4, name: 'Lagos', country: 'Nigeria', tz: 'Africa/Lagos' };
+    vA.S.prefs.weather = false;
+    told({}, [2, 3]);
+    ok(wx.now() === null && wx.look(1) === null && wx.say() === '', 'weather stays off until it is switched on');
+    vA.S.prefs.weather = true;
+    ok(
+      wx.now().kind === 'rain' && wx.now().deep === 2 && /^Rain · 11°$/.test(wx.say()),
+      'present rain is read and named'
+    );
+    ok(
+      vA.wx.rainCard().includes(v14.w.DATA.rain.ar) && /Translation/.test(vA.wx.rainCard()),
+      'the duʿāʾ for rain shows while it rains'
+    );
+    ok(
+      wx.ground().soak === 1 && wx.ground().pool > 0.2 && wx.ground().snow === 0,
+      'hours of rain soak the sand and stand in it'
+    );
+    told({ weather_code: 0, cloud_cover: 5, temperature_2m: 30, wind_speed_10m: 20 }, [4, 0, 0, 0, 0, 0]);
+    ok(
+      wx.ground().pool === 0 && wx.ground().soak < 0.5 && wx.rainCard() === '',
+      'hot sun and wind dry the ground again'
+    );
+    told({ weather_code: 73, temperature_2m: -4, snow_depth: 0.08 }, [0]);
+    ok(wx.ground().snow >= 8 && wx.white(wx.ground()) > 0.95, 'the measured depth of snow lies on the ground');
+    const thaw = wx.pass({ soak: 0, pool: 0, snow: 3 }, 0, 0, 6, 5, 0.9, 1);
+    ok(thaw.snow < 3 && thaw.soak > 0, 'melting snow wets the sand');
+    vA.S.loc = { lat: 51.5, lng: -0.1, name: 'London', country: 'United Kingdom', tz: 'Europe/London' };
+    ok(wx.now() === null, 'the weather of one place is never shown over another');
+    told({ time: Math.floor(v14.w.Date.now() / 1000) - 3 * 3600 }, [1]);
+    ok(wx.now() === null, 'weather three hours old is not shown');
+    const look = v14.w.document.createElement('button');
+    look.dataset.k = 'rain';
+    vA.acts['wx-try'](look);
+    ok(/^Preview · /.test(wx.say()) && wx.rainCard() === '', 'a preview says so, and never claims that it is raining');
+    vA.S.loc = was[0];
+    vA.S.prefs.weather = was[1];
     v14.w.close();
   }
 }

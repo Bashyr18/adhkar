@@ -4741,7 +4741,7 @@
         <svg class="orn" id="orn" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
         <div class="wrap">
           <div class="rv">
-            <div class="issue"><span>The Guide</span><span>Edition 14.13.0</span><span>December 2026</span></div>
+            <div class="issue"><span>The Guide</span><span>Edition 14.14.0</span><span>December 2026</span></div>
             <h1 class="mast">Adh<em>kār</em><small>Remembrance for every moment</small></h1>
             <p class="dek">
               Every screen, gesture and feature, step by step. Crafted as ṣadaqah jāriyah.
@@ -4749,7 +4749,7 @@
             <div class="dlp" role="region" aria-label="Download Adhkār">
               <div class="dlp-h">
                 <span class="dlp-k">Download Adhkar</span
-                ><span class="dlp-v"><span id="dlpVer">Version 14.13.0</span><span id="dlpCount"></span></span>
+                ><span class="dlp-v"><span id="dlpVer">Version 14.14.0</span><span id="dlpCount"></span></span>
               </div>
               <div class="dlp-grid">
                 <a class="dlp-card and" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener">
@@ -5474,7 +5474,7 @@
           <a href="../privacy.html">Privacy</a>
         </nav>
         <p>
-          Adhkār · The Guide · Edition 14.13.0 · Phone and desktop screens are captured from the app itself; watch and iOS
+          Adhkār · The Guide · Edition 14.14.0 · Phone and desktop screens are captured from the app itself; watch and iOS
           widget previews are rendered from the companion layouts. Free and open source under GPL-3.0.
         </p>
       </footer>
@@ -5746,6 +5746,41 @@
                   6
                 ]
               ]
+            },
+            {
+              base: 'extra/rain',
+              flip: true,
+              h: 'Your real weather',
+              p: 'When it rains where you are, it rains on Today. Snow, storms, fog and cloud show too. It is off until you turn it on in Settings › Appearance › Real weather.',
+              steps: [
+                ['What it is now', 'The weather over your place, and the temperature.', 17, 17.5],
+                [
+                  'The ground follows',
+                  'Rain soaks the sand and gathers in puddles, then dries with the sun and wind. Snow settles and melts.',
+                  50,
+                  50
+                ],
+                ['When it rains', 'The duʿāʾ the Prophet ﷺ said on seeing rain appears, with its source.', 50, 82]
+              ],
+              after: [
+                [
+                  'Look at each one',
+                  'Under the switch, tap Rain, Storm, Snow or Fog to see it for half a minute. It is marked as a preview.'
+                ],
+                [
+                  'What is sent',
+                  'Only a rounded area, about 11 km, to Open-Meteo.com. Nothing that says who you are.'
+                ]
+              ]
+            },
+            {
+              base: 'extra/explore',
+              h: 'Everything in the app',
+              p: 'Every page in one place, in plain groups. Open it from the foot of Today or from You.',
+              steps: [
+                ['Search', 'Duʿāʾs, hadith and the app’s own pages.', 50, 21],
+                ['Tap to open', 'Prayer, dhikr, Sunnah prayers, seasons, reminders and settings.', 50, 45]
+              ]
             }
           ]
         },
@@ -5873,6 +5908,26 @@
               ]
             },
             {
+              base: 'extra/voice',
+              h: 'Voice and recitation',
+              p: 'Choose what happens when the morning, evening and sleep adhkār are due. Open Settings › Voice and recitation.',
+              steps: [
+                ['Notification, Voice or Recite', 'An ordinary reminder, a short voice, or the adhkār reciting by themselves.', 50, 41],
+                ['How many times', 'Each dhikr to its full count, or once.', 77, 55]
+              ],
+              after: [
+                [
+                  'It chooses its moment',
+                  'On Android it waits while you are on a call, praying or listening to something, and respects silent mode and Do Not Disturb. If it is not a good moment you get the ordinary reminder.'
+                ],
+                [
+                  'You stay in control',
+                  'It begins softly. Pause, stop, or choose “In 15 min” from the notification. It can be set to play through headphones only.'
+                ],
+                ['On the computer', 'It recites while Adhkār is open or in the tray. On iPhone you get the reminder, and one tap begins it.']
+              ]
+            },
+            {
               shot: 'search',
               vars: ['dark'],
               flip: true,
@@ -5967,7 +6022,7 @@
               steps: [
                 [
                   'It counts with you',
-                  'As it opens it counts a set of 33 at the dhikr’s own pace: one with each breath of the words. A set is 33, as after the prayer.',
+                  'Your first tap starts it. It then counts a set of 33 at the dhikr’s own pace: one with each breath of the words. A set is 33, as after the prayer.',
                   33,
                   4
                 ],
@@ -6739,7 +6794,8 @@
             ['dark/s-appearance', 'Appearance', 'Language, theme and accent, Large & Calm mode, motion, 24-hour clock, Hijri date.'],
             ['dark/s-device', 'Widgets & device', 'Add widgets, shortcuts, the tile and haptics.'],
             ['dark/s-data', 'Backup & Wi-Fi sync', 'Encrypted local Wi-Fi sync of regular backups between phone and PC, JSON backups, or erase everything (the private notebook has its own encrypted backup).'],
-            ['dark/location', 'Location', 'Your current location, or search 615 cities.']
+            ['dark/location', 'Location', 'Your current location, or search more than 34,000 cities, offline.'],
+            ['extra/cities', 'Compare cities', 'The time, the next prayer and the moon in the cities you choose.']
           ]
         },
         {

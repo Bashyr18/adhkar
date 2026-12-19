@@ -90,6 +90,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private final java.util.concurrent.ExecutorService syncExec = java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile boolean ready;
     static volatile boolean visible;
+    /** the reader, a page of the Qurʾān or the notebook is open: adhkār reciting by themselves wait */
+    static volatile boolean reading;
     private NotebookBiometrics notebook;
 
     private boolean onNotebookPage() {
@@ -318,7 +320,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /* ---------- lifecycle ---------- */
-    @Override protected void onResume() { super.onResume(); visible = true; Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
+    @Override protected void onResume() { super.onResume(); visible = true; Recital.attach(this); Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
     @Override protected void onPause() {
         visible = false;
         if (notebook != null) notebook.cancel();
@@ -327,7 +329,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onPause(); stopCompass(); setKeepAwake(false); stopPreview();
     }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
-    @Override protected void onDestroy() { stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { Recital.detach(this); stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
 
     /* back: Android 12 and older call onBackPressed; Android 13 and later go through Back (predictive back) */
     private final Back back = new Back(this, new Back.Host() {
@@ -364,7 +366,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private Updater updater;
     private Updater updater() { if (updater == null) updater = new Updater(this, this::js); return updater; }
 
-    private void js(final String code) {
+    void js(final String code) {
         if (web == null) return;
         ui.post(() -> { if (web != null) web.evaluateJavascript("try{" + code + "}catch(e){}", null); });
     }
@@ -529,6 +531,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public String updateCan() { return updater().can(); }
         @JavascriptInterface public void updateCheck() { updater().check(); }
         @JavascriptInterface public void updateGet() { updater().get(); }
+        /* present weather for the area, when the person has switched it on (Weather) */
+        @JavascriptInterface public void weather(double lat, double lng) { Weather.ask(lat, lng, json -> MainActivity.this.js("window.__native&&__native.onWeather&&__native.onWeather(" + JSONObject.quote(json) + ")")); }
         @JavascriptInterface public void audioDeleteAll() { audio().deleteAll(); }
         @JavascriptInterface public void audioPlay(String names, double rate) { ui.post(() -> audio().play(names, (float) rate)); }
         @JavascriptInterface public void audioPause() { ui.post(() -> audio().pause()); }
@@ -541,6 +545,23 @@ public class MainActivity extends Activity implements SensorEventListener {
                 if (web != null) { web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, !on); web.keep(on); }
                 audio().session(on);
             });
+        }
+        /* the adhkār that recite by themselves at their time (Recital) */
+        @JavascriptInterface public boolean reciteStart(String id) {
+            return id != null && id.matches("morning|evening|sleep") && Recital.start(MainActivity.this, id, null);
+        }
+        @JavascriptInterface public void reciteCmd(String cmd) { Recital.command(cmd == null ? "" : cmd); }
+        @JavascriptInterface public String reciteState() { return Recital.state(); }
+        @JavascriptInterface public void reciteReading(boolean on) { reading = on; }
+        /** hears one of the spoken reminders in Settings, at the loudness it will have */
+        @JavascriptInterface public boolean reciteSay(String id) {
+            JSONObject cfg = Store.config(MainActivity.this);
+            if (cfg == null || id == null || !id.matches("morning|evening|sleep")) return false;
+            Scheduler.channels(MainActivity.this);
+            long now = System.currentTimeMillis();
+            String t = "morning".equals(id) ? L.t("Morning adhkār", "أذكار الصباح") : "evening".equals(id) ? L.t("Evening adhkār", "أذكار المساء") : L.t("Before you sleep", "قبل النوم");
+            return Scheduler.post(MainActivity.this, new Scheduler.Ev(id.charAt(0) + "-test", now, Scheduler.CH_ADHKAR, t,
+                    L.t("This is how it will sound.", "هكذا سيكون صوته."), "#/settings/recite", null, null, false));
         }
         @JavascriptInterface public void audioMeta(String title, String sub) { ui.post(() -> audio().setMeta(title, sub)); }
         @JavascriptInterface public void liveActivity(String json) { /* iOS Dynamic Island no-op on Android */ }
@@ -627,6 +648,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         /* the floating dhikr over other apps */
         @JavascriptInterface public boolean overlayOk() { return Overlay.allowed(MainActivity.this); }
         @JavascriptInterface public void openOverlay() { ui.post(() -> { Overlay.openSettings(MainActivity.this); toast(L.t("Allow Adhkār to display over other apps", "اسمح للتطبيق بالظهور فوق التطبيقات")); }); }
+        /* Android's own "displaying over other apps" notice: its switch, so its owner can turn it off once */
+        @JavascriptInterface public void openOverlayNote() { ui.post(() -> Overlay.openNote(MainActivity.this)); }
         @JavascriptInterface public String takeNudgeTally() { return Store.takeNudge(MainActivity.this, ""); }
         @JavascriptInterface public String takeNudgeTally(String ack) { return Store.takeNudge(MainActivity.this, ack == null ? "" : ack); }
         /* Do Not Disturb access, for silencing the phone during ṣalāh */
@@ -711,19 +734,38 @@ public class MainActivity extends Activity implements SensorEventListener {
             Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
             startActivity(Intent.createChooser(i, L.t("Share", "مشاركة")));
         }
-        @JavascriptInterface public void shareImage(String b64, String text) {
+        @JavascriptInterface public void shareImage(String b64, String text, String file) {
             try {
                 File dir = new File(getCacheDir(), "share"); dir.mkdirs();
                 File[] old = dir.listFiles(); if (old != null) for (File f : old) f.delete();
-                String name = "adhkar-" + System.currentTimeMillis() + ".png";
+                boolean jpg = file != null && file.endsWith(".jpg");
+                String name = "adhkar-" + System.currentTimeMillis() + (jpg ? ".jpg" : ".png");
                 try (FileOutputStream fo = new FileOutputStream(new File(dir, name))) { fo.write(Base64.decode(b64, Base64.DEFAULT)); }
                 Uri u = Uri.parse("content://" + getPackageName() + ".share/" + name);
-                Intent i = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent i = new Intent(Intent.ACTION_SEND).setType(jpg ? "image/jpeg" : "image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
                 i.setClipData(ClipData.newRawUri(name, u));
                 Intent ch = Intent.createChooser(i, L.t("Share", "مشاركة")); ch.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivity(ch);
             } catch (Exception e) { toast(L.t("Could not share the image", "تعذّرت مشاركة الصورة")); }
+        }
+        /** the person's own pictures, in a folder of the app's name: no permission is needed from Android 10 */
+        @JavascriptInterface public boolean canSaveImage() { return Build.VERSION.SDK_INT >= 29; }
+        @JavascriptInterface public boolean saveImage(String b64, String file) {
+            if (Build.VERSION.SDK_INT < 29 || file == null || !file.matches("[A-Za-z0-9._-]+")) return false;
+            android.content.ContentResolver r = getContentResolver(); Uri u = null;
+            try {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, file);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, file.endsWith(".jpg") ? "image/jpeg" : "image/png");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_PICTURES + "/Adhkar");
+                v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
+                u = r.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return false;
+                try (java.io.OutputStream o = r.openOutputStream(u)) { if (o == null) throw new java.io.IOException(); o.write(Base64.decode(b64, Base64.DEFAULT)); }
+                v.clear(); v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                return r.update(u, v, null, null) == 1;
+            } catch (Exception e) { if (u != null) try { r.delete(u, null, null); } catch (Exception x) { } return false; }
         }
         @JavascriptInterface public void openUrl(String url) { if (url == null || url.isEmpty()) return; ui.post(() -> external(Uri.parse(url))); }
         @JavascriptInterface public boolean setAlarm(int h, int m, String label) {
@@ -744,7 +786,8 @@ public class MainActivity extends Activity implements SensorEventListener {
             if (!Widgets.enabled(MainActivity.this)) return false;
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
             if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
-            Class<?> w = "prayer-pill".equals(kind) ? PrayerPillWidget.class : "tasbih".equals(kind) ? TasbihWidget.class
+            Class<?> w = "sky".equals(kind) ? SkyWidget.class : "moon".equals(kind) ? MoonWidget.class
+                    : "prayer-pill".equals(kind) ? PrayerPillWidget.class : "tasbih".equals(kind) ? TasbihWidget.class
                     : "adhkar".equals(kind) ? AdhkarWidget.class : "dhikr".equals(kind) ? DhikrWidget.class : PrayerWidget.class;
             try { return m.requestPinAppWidget(new ComponentName(MainActivity.this, w), null, null); }
             catch (IllegalStateException e) { return false; }

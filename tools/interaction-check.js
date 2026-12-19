@@ -104,6 +104,16 @@ module.exports = async function (page) {
     await page.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.wait(100);
   };
+  const before = await ev('A.S.tasbih.total||0');
+  await page.wait(1200);
+  assert.ok(await ev("!!document.querySelector('.dn-island.waiting:not(.pacing)')"), 'waits for the first tap');
+  assert.equal(await ev('A.S.tasbih.total||0'), before, 'nothing counts before it');
+  const width = "document.querySelector('.dn-island').offsetWidth",
+    asked = await ev(width);
+  await tap('.dn-main');
+  assert.ok(await ev("!!document.querySelector('.dn-island.pacing:not(.paused)')"), 'the first tap begins');
+  assert.equal(await ev(width), asked, 'the prompt leaves without moving the island');
+  await page.shot('begun');
   await tap('.dn-main');
   const total = await ev('A.S.tasbih.total||0');
   assert.ok(await ev("!!document.querySelector('.dn-island.paused')"), 'touch pauses');
@@ -158,6 +168,8 @@ module.exports = async function (page) {
   // A paused round must stay put, even when the phone shakes. Reduced motion keeps a static fill.
   await ev("A.S.prefs.lang='ar';A.applyLang();A.S.prefs.nudge.auto=true;A.S.prefs.calm=true;A.nudgeNow();true");
   await page.wait(600);
+  await page.shot('arabic-ask');
+  await tap('.dn-go');
   await tap('.dn-go');
   await page.shot('arabic-pause');
   assert.ok(await ev("document.documentElement.dir==='rtl' && !!document.querySelector('.dn-island.paused')"));

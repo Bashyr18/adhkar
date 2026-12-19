@@ -312,8 +312,9 @@
       '<a class="card coll press h-rose" href="#/location"><div class="badge s">' +
       ic('pin', 's') +
       '</div><div class="grow"><div class="t">Location</div><div class="s clamp1">' +
-      esc(S.loc.name) +
+      esc(A.town(S.loc)) +
       '</div></div></a>';
+    h += A.compareLink();
     var qo = A.qadaTotal(),
       jo = S.journal.items.filter(function (d) {
         return !d.done;
@@ -737,7 +738,7 @@
           (A.ar() ? (sunTurn >= 0 ? 'يمينها' : 'يسارها') : (sunTurn >= 0 ? 'right' : 'left') + ' of it')
         : A.T('Below the horizon')) +
       '</dd><dt>From</dt><dd class="clamp1">' +
-      esc(S.loc.name) +
+      esc(A.town(S.loc)) +
       '</dd></dl></div>';
     h +=
       '<div class="card col"><div class="row" style="align-items:flex-start"><span class="badge s h-jade">' +
@@ -1011,7 +1012,7 @@
     var h =
       A.back('Ṣalāh', '#/salah') +
       '<header class="top"><div class="tt"><div class="eyebrow clamp1">' +
-      esc(S.loc.name) +
+      esc(A.town(S.loc)) +
       '</div><h1>' +
       A.MONTHS[m - 1] +
       ' <em>' +
@@ -1597,7 +1598,7 @@
         ['PK', 'IN', 'BD', 'AF', 'TR', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'].indexOf(loc.cc) >= 0 ? 'hanafi' : 'std';
     }
     A.save(true);
-    if (!quiet) A.toast('Location set to ' + loc.name, 'pin');
+    if (!quiet) A.toast('Location set to ' + A.town(loc), 'pin');
   };
   // Distance can suggest the guide. Only an explicit choice for this local day
   // changes the lesson or allows a combined entry. Never widen A.canLog.
@@ -1613,7 +1614,7 @@
         ic('right', 'xs') +
         '</button>'
       );
-    var town = '<bdi class="no-tr clamp1">' + esc(S.loc.name) + '</bdi>';
+    var town = '<bdi class="no-tr clamp1">' + esc(A.town(S.loc)) + '</bdi>';
     return (
       '<div class="card trv-card"><button class="trv-head press" type="button" data-a="journey"><span class="trv-dial">' +
       ic('compass') +
@@ -1715,7 +1716,7 @@
       '<div class="col trv-guide"><a class="row trv-place press" href="#/location">' +
         ic('pin', 's') +
         '<b class="grow no-tr">' +
-        esc(S.loc.name) +
+        esc(A.town(S.loc)) +
         '</b>' +
         ic('right', 's') +
         '</a>' +
@@ -1929,11 +1930,12 @@
       return c.country;
     }
   }
+  A.landOf = landOf;
   function sorted() {
     if (!SORTED)
       SORTED = window.CITIES.map(function (c, i) {
         c.i = i;
-        c.f = A.fold(c.name + ' ' + c.country + (A.ar() ? ' ' + landOf(c) : ''));
+        c.f = A.fold(c.name + ' ' + c.country + ' ' + (c.ar || '') + (A.ar() ? ' ' + landOf(c) : ''));
         return c;
       })
         .slice()
@@ -1951,13 +1953,16 @@
       '><span class="badge s h-sand">' +
       ic('pin', 's') +
       '</span><div class="grow"><div class="t">' +
-      esc(c.name) +
+      esc(A.town(c)) +
       '</div><div class="s">' +
       esc(extra || landOf(c)) +
       '</div></div></button>'
     );
   }
   var cityTok = 0;
+  A.cityByIndex = function (i) {
+    return window.CITIES[i] || A.extraCity(i - window.CITIES.length);
+  };
   A.cityList = function (q, onboarding) {
     var f = A.fold((q || '').trim()),
       list = sorted().filter(function (c) {
@@ -1965,6 +1970,15 @@
       }),
       h = '',
       last = '';
+    if (f) {
+      list = A.matchCities(q, list);
+      if (list.length)
+        return list
+          .map(function (c) {
+            return row(c, onboarding);
+          })
+          .join('');
+    }
     if (!list.length)
       return '<div class="empty"><p>No match. Try a nearby major city, use your current location, or enter coordinates.</p></div>';
     if (!f && S.loc) {
@@ -2016,7 +2030,7 @@
         '<div class="card row"><div class="badge h-gold">' +
         ic('pin') +
         '</div><div class="grow"><div style="font-weight:800">' +
-        esc(S.loc.name) +
+        esc(A.town(S.loc)) +
         '</div><div class="faint small">' +
         (S.loc.country ? esc(landOf(S.loc)) + ' · ' : '') +
         S.loc.lat.toFixed(3) +
@@ -2025,6 +2039,7 @@
         (S.loc.src === 'gps' ? ' · GPS' : '') +
         '</div></div></div>';
     h +=
+      (S.profile.onboarded ? A.compareLink() : '') +
       '<button type="button" class="btn pri wide" data-a="locate">' +
       ic('locate', 's') +
       'Use my current location</button>';
@@ -2032,7 +2047,7 @@
       '<label class="search">' +
       ic('search', 's') +
       '<input id="cq" type="search" placeholder="Search ' +
-      window.CITIES.length +
+      A.cityTotal.toLocaleString('en') +
       ' cities or countries" autocomplete="off" aria-label="Search cities"></label><div class="card pad0" style="overflow:visible"><div class="list" id="cl">' +
       A.cityList('') +
       '</div></div>';
@@ -2044,6 +2059,9 @@
       bare: !S.profile.onboarded,
       mount: function (el) {
         var q = $('#cq', el);
+        A.loadCities(q, function () {
+          if (q.value) $('#cl', el).innerHTML = A.cityList(q.value);
+        });
         q.addEventListener(
           'input',
           A.debounce(function () {
@@ -2067,10 +2085,19 @@
     });
   };
   A.acts['pick-city'] = function (el) {
-    var c = window.CITIES[+el.dataset.i];
+    var c = A.cityByIndex(+el.dataset.i);
     if (!c) return;
     A.setLocation(
-      { name: c.name, country: c.country, cc: c.cc, lat: c.lat, lng: c.lng, tz: c.tz, src: 'city' },
+      {
+        name: c.name,
+        ar: c.ar || '',
+        country: c.country,
+        cc: c.cc,
+        lat: c.lat,
+        lng: c.lng,
+        tz: c.tz,
+        src: 'city'
+      },
       !!el.dataset.ob
     );
     A.N.haptic('success');
@@ -2114,6 +2141,7 @@
     var nm = A.placeName(S.loc.name, S.loc.lat, S.loc.lng);
     if (nm !== S.loc.name) {
       S.loc.name = nm;
+      S.loc.ar = '';
       A.save();
     }
   }

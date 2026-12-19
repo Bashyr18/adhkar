@@ -137,6 +137,11 @@ final class Overlay {
                 meaning = phrase.optString("en").replaceAll("\\.$", "");
         String sub = L.ar ? "" : !meaning.isEmpty() && (transliteration + meaning).length() <= 34
                 ? transliteration + " · " + meaning : transliteration;
+        /* it never counts before you do: it asks, and the first tap begins (or counts one, in tap-only mode) */
+        final boolean auto = phrase.optBoolean("auto", true);
+        final String ask = auto ? L.t("Tap to begin", "اضغط للبدء") : L.t("Tap to count", "اضغط للعدّ");
+        String wait = L.ar ? ask : transliteration + " · " + ask;
+        if (L.ar) sub = auto ? "اضغط للإيقاف" : ask;
 
         TextView ar = new TextView(c);
         ar.setText(arabic);
@@ -147,21 +152,20 @@ final class Overlay {
         ar.setTextDirection(View.TEXT_DIRECTION_ANY_RTL);
         ar.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         TextView line = new TextView(c);
-        line.setText(sub);
+        line.setText(wait);
         line.setTextSize(11);
         line.setTypeface(app.getResources().getFont(R.font.quicksand_bold));
-        line.setTextColor(dress.t2);
+        line.setTextColor(dress.acc);
         line.setMaxLines(1);
         line.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         line.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        line.setVisibility(sub.isEmpty() ? View.GONE : View.VISIBLE);
 
         LinearLayout words = new LinearLayout(c);
         words.setOrientation(LinearLayout.VERTICAL);
         words.setGravity(Gravity.CENTER_VERTICAL);
         words.setPaddingRelative(dp(c, 12), dp(c, 2), dp(c, 8), dp(c, 2));
         words.setMinimumHeight(dp(c, 44));
-        words.setContentDescription(L.t("Count " + transliteration, "عُدّ " + arabic));
+        words.setContentDescription(L.ar ? arabic + " · " + ask : wait);
         words.setBackground(nudgeRipple(c, dress.acc, 0x00000000));
         /* Amiri's own line already holds its marks; the system's extra padding only made the island tall. Nothing
            inside clips, so a mark that reaches past the line still shows whole */
@@ -175,7 +179,7 @@ final class Overlay {
         words.addView(line, under);
 
         Ring ring = new Ring(c, dress.acc);
-        ring.setContentDescription(L.t("Count 33 at your pace", "عُدّ ٣٣ على مهلك"));
+        ring.setContentDescription(auto ? L.t("Count 33 at your pace", "عُدّ ٣٣ على مهلك") : ask);
         ring.setBackground(nudgeRipple(c, dress.acc, 0x00000000));
         android.widget.ImageView glyph = new android.widget.ImageView(c);
         glyph.setImageResource(R.drawable.ic_nudge_tracker);
@@ -205,7 +209,8 @@ final class Overlay {
         dot.setColor(dress.acc);
         dot.setStroke(dp(c, 1), dress.bg);
         badge.setBackground(dot);
-        badge.setVisibility(View.GONE);
+        badge.setText("▶");
+        badge.setVisibility(auto ? View.VISIBLE : View.GONE);
         ring.addView(badge, new android.widget.FrameLayout.LayoutParams(dp(c, 17), dp(c, 17), Gravity.BOTTOM | Gravity.END));
 
         TextView close = new TextView(c);
@@ -250,7 +255,7 @@ final class Overlay {
 
         /* the width the words need, kept between a small island and the screen's edges */
         Metrics m = metrics(c, wm);
-        float need = Math.max(ar.getPaint().measureText(arabic), sub.isEmpty() ? 0 : line.getPaint().measureText(sub));
+        float need = Math.max(ar.getPaint().measureText(arabic), Math.max(line.getPaint().measureText(sub), line.getPaint().measureText(wait)));
         int width = Math.max(Math.min(dp(c, 208), m.width - dp(c, 16)),
                 Math.min(Math.min(dp(c, 352), m.width - dp(c, 16)), (int) Math.ceil(need) + dp(c, 12 + 8 + 4 + 2 + 44 + 44 + 2)));
         /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first; then a
@@ -258,10 +263,10 @@ final class Overlay {
         int room = width - dp(c, 12 + 8 + 4 + 2 + 44 + 44 + 2);
         if (!sub.equals(transliteration) && line.getPaint().measureText(sub) > room) {
             sub = transliteration;
-            line.setText(sub);
         }
+        if (line.getPaint().measureText(wait) > room) { wait = ask; line.setText(wait); }
         fit(ar, arabic, room, 14);
-        fit(line, sub, room, 10);
+        fit(line, line.getPaint().measureText(sub) > line.getPaint().measureText(wait) ? sub : wait, room, 10);
         if (ar.getPaint().measureText(arabic) > room) ar.setMaxLines(3);
         if (line.getPaint().measureText(sub) > room) line.setMaxLines(2);
         int left = Math.max(dp(c, 8), Math.min(m.width - width - dp(c, 8), Math.round(m.cameraX - width / 2f)));
@@ -385,6 +390,8 @@ final class Overlay {
             if (haptics) words.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.CLOCK_TICK);
             glyph.setVisibility(View.GONE);
             tally.setVisibility(View.VISIBLE);
+            line.setText(subtitle);
+            line.setTextColor(dress.t2);
             tally.setText(num(n));
             if (motion) {
                 tally.setScaleX(1.22f); tally.setScaleY(1.22f);
@@ -393,7 +400,7 @@ final class Overlay {
             ring.to((float) n / SET, motion);
             pill.beads = n;
             pill.invalidate();
-            if (pacing[0] == 0) ring.setContentDescription(L.t("Count 33 at your pace · " + n, "عُدّ ٣٣ على مهلك · " + num(n)));
+            if (pacing[0] == 0) ring.setContentDescription(ask + " · " + num(n));
             if (full || pacing[0] == 0) line.announceForAccessibility(full ? L.t("Counted " + n, "حُسبت " + num(n)) : num(n) + " / " + num(SET));
             h.removeCallbacks(gone);
             if (full) {
@@ -446,24 +453,20 @@ final class Overlay {
             badge.setVisibility(View.VISIBLE);
             badge.setText(pause ? "▶" : "Ⅱ");
             line.setText(pause ? L.t("Paused · Continue", "متوقف · متابعة") : subtitle);
-            line.setVisibility(pause || !subtitle.isEmpty() ? View.VISIBLE : View.GONE);
+            line.setTextColor(pause ? dress.acc : dress.t2);
             describe.run();
         };
         ring.setOnClickListener(v -> {
             if (shown != pill || pill.closing || count[0] >= SET) return;
+            if (pacing[0] == 0 && !auto) { countOne.run(); return; }
             if (haptics && pacing[0] == 0) v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
             toggle.run();
             if (pacing[0] == 1) line.announceForAccessibility(L.t("Counting 33 at your pace", "يُعدّ ٣٣ على مهلك"));
         });
         words.setOnClickListener(v -> {
             if (shown != pill || pill.closing || count[0] >= SET) return;
-            if (pacing[0] != 0) { toggle.run(); return; }
-            countOne.run();
+            if (auto || pacing[0] != 0) ring.performClick(); else countOne.run();
         });
-        if (phrase.optBoolean("auto", true)) {
-            remaining[0] = rep + (motion ? 900 : 400);
-            toggle.run();
-        }
     }
 
     private static float lerp(float a, float b, float t) { return a + (b - a) * t; }
@@ -835,6 +838,33 @@ final class Overlay {
         /* the turn it was chosen at travels with it, and is kept only once it has shown */
         try { p = new JSONObject(p.toString()).put("turn", i).put("auto", nudge.optBoolean("auto", true)); } catch (Exception e) { return null; }
         return p;
+    }
+
+    /** Android (not the app) posts "Adhkār is displaying over other apps" whenever an overlay shows, on a channel of its
+     *  own that the person can switch off for good. That channel exists only once something has been drawn over other
+     *  apps, so a single clear pixel is drawn first, then the channel's own page is opened. */
+    static void openNote(Context c) {
+        final Context app = c.getApplicationContext();
+        final WindowManager wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
+        final View dot = new View(app);
+        final Handler h = new Handler(Looper.getMainLooper());
+        if (allowed(app) && wm != null) try {
+            WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, android.graphics.PixelFormat.TRANSLUCENT);
+            wm.addView(dot, p);
+            h.postDelayed(() -> { try { wm.removeView(dot); } catch (IllegalArgumentException ignored) { } }, 4000);
+        } catch (RuntimeException e) { android.util.Log.w("Adhkar", "overlay note", e); }
+        h.postDelayed(() -> {
+            Intent one = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, "android")
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, "com.android.server.wm.AlertWindowNotification - " + c.getPackageName());
+            try { c.startActivity(one); }
+            catch (RuntimeException e) {
+                try { c.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, "android")); }
+                catch (RuntimeException ignored) { }
+            }
+            android.widget.Toast.makeText(app, L.t("Switch this notice off. The floating reminder stays on.", "أوقف هذا الإشعار، ويبقى التذكير العائم يعمل."), android.widget.Toast.LENGTH_LONG).show();
+        }, 450);
     }
 
     static void openSettings(Context c) {

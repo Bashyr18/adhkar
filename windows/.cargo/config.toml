@@ -1,0 +1,4 @@
+# The C runtime goes inside the .exe, so Adhkār and its installer start on a fresh Windows with nothing else installed
+# (otherwise some computers say "VCRUNTIME140.dll was not found").
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

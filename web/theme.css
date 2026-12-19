@@ -19,9 +19,18 @@ body {
 .sec h2,
 .feature .t,
 .focus .ttl,
+.up-n,
+.ct,
+#notebook .nb-gate-t,
 .empty h3 {
   font-weight: 700;
   letter-spacing: -0.015em;
+}
+/* a chart's title: the size of a row's title, a step above its note */
+.ct {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.3;
 }
 .top h1 em,
 .ob h1 em,
@@ -1795,27 +1804,6 @@ button.occ.rm-line {
 }
 
 /* ---------- sky arc ---------- */
-.sky .arc {
-  height: auto;
-  margin: 6px -2px 0;
-}
-.sky .arc svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  overflow: visible;
-}
-.sky .arc .arcpast {
-  stroke-dasharray: 600;
-  stroke-dashoffset: 600;
-  animation: drawarc 1.4s var(--out) 0.15s forwards;
-}
-@keyframes drawarc {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* ---------- Morning / Evening feature cards ---------- */
 .feature {
   min-height: 204px;
@@ -1895,10 +1883,6 @@ button.occ.rm-line {
 .feature.complete .fpct {
   background: #fff;
   color: #2a1c08;
-}
-.sky .arc.static .arcpast {
-  animation: none;
-  stroke-dashoffset: 0;
 }
 
 /* ---------- responsiveness ---------- */
@@ -2390,14 +2374,8 @@ a,
   align-items: center;
 }
 .ob-ready .logo {
-  animation:
-    pop 1s var(--spring) both,
-    readyglow 4s ease-in-out 1s infinite;
-}
-@keyframes readyglow {
-  50% {
-    filter: drop-shadow(0 0 22px color-mix(in srgb, var(--gold2) 55%, transparent));
-  }
+  animation: pop 1s var(--spring) both;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--gold2) 40%, transparent));
 }
 .ob-sum {
   display: grid;
@@ -2477,15 +2455,22 @@ a,
   height: 6px;
   border-radius: 50%;
   background: #7ee0b0;
-  box-shadow: 0 0 0 0 rgba(126, 224, 176, 0.7);
+  position: relative;
+}
+/* the ring grows as its own layer: animating a shadow made the whole page restyle on every frame */
+.feature .fnow i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(126, 224, 176, 0.7);
   animation: nowpulse 2s ease-out infinite;
 }
 @keyframes nowpulse {
-  70% {
-    box-shadow: 0 0 0 7px rgba(126, 224, 176, 0);
-  }
+  70%,
   100% {
-    box-shadow: 0 0 0 0 rgba(126, 224, 176, 0);
+    transform: scale(3.3);
+    opacity: 0;
   }
 }
 
@@ -2930,7 +2915,6 @@ textarea.input {
 [dir='rtl'] .set {
   text-align: right;
 }
-[dir='rtl'] .sky .arc svg,
 [dir='rtl'] .chart svg,
 [dir='rtl'] .counter svg {
   direction: ltr;
@@ -3679,6 +3663,82 @@ html.calm .dnudge.dn-island.in {
 }
 .finish .sh-status {
   margin-top: 6px;
+}
+.sh-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 4px 4px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--t2);
+  text-align: start;
+}
+.sh-tag[aria-checked='true'] .sw {
+  background: var(--gold);
+}
+.sh-tag[aria-checked='true'] .sw::after {
+  transform: translateX(20px);
+}
+.grid2 > .btn:only-child {
+  grid-column: 1/-1;
+}
+.sh-offer {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 8px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--s1);
+}
+.sh-go {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px;
+  padding-inline-end: 48px;
+  text-align: start;
+}
+.sh-go b {
+  display: block;
+  font-size: 15px;
+}
+.sh-go small {
+  display: block;
+  margin-top: 2px;
+  color: var(--t3);
+  font-size: 12.5px;
+}
+.sh-pic {
+  flex: none;
+  width: 56px;
+  height: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f1430;
+  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.8);
+}
+.sh-pic canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sh-x {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  display: grid;
+  place-items: center;
+  color: var(--t3);
 }
 
 /* ---------- polish: alignment and space ---------- */
@@ -4754,16 +4814,27 @@ html[dir='rtl'] body :is(.rd-en, .rd-tr, .hd-en, .tr, .en, .dn-tr) {
   stroke-width: 2.6;
 }
 .counter.pace.ask {
-  animation: paceAsk 1.6s var(--out) infinite;
   border-color: var(--gold-line);
 }
+.counter.pace.ask::after,
+.au.turn .au-play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px var(--gold-soft);
+  pointer-events: none;
+  animation: paceAsk 1.6s var(--out) infinite;
+}
 @keyframes paceAsk {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 var(--gold-soft);
+  0% {
+    transform: scale(0.88);
+    opacity: 1;
   }
-  50% {
-    box-shadow: 0 0 0 12px transparent;
+  70%,
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
   }
 }
 .counter.pace.done .pc-ic {
@@ -5596,9 +5667,6 @@ html[dir='rtl'] body .tx-t {
   color: var(--t2);
   margin-top: 2px;
   line-height: 1.45;
-}
-.au.turn .au-play {
-  animation: paceAsk 1.6s var(--out) infinite;
 }
 /* narrow phones: the prayer circles shrink with their column */
 .pdot b {
@@ -8984,7 +9052,7 @@ html.calm .sky .hr-ans.now {
   background: var(--isl-gold);
   box-shadow: 0 0 0 2px var(--isl-bg);
 }
-.dn-island.pacing:not(.done) .dn-state {
+.dn-island:is(.pacing:not(.done), .waiting.auto) .dn-state {
   display: grid;
   place-items: center;
 }
@@ -8995,7 +9063,7 @@ html.calm .sky .hr-ans.now {
   border-inline: 2px solid;
   box-sizing: content-box;
 }
-.dn-island.paused .dn-state::before {
+.dn-island:is(.paused, .waiting) .dn-state::before {
   width: 0;
   height: 0;
   border: 4px solid transparent;
@@ -9009,6 +9077,9 @@ html.calm .sky .hr-ans.now {
 .dn-island.paused .dn-tr {
   visibility: hidden;
 }
+.dnudge.dn-island.waiting .dn-tr {
+  color: var(--isl-gold);
+}
 .dnudge.dn-island.paused .dn-action {
   inset-inline-start: 0;
   bottom: 2px;
@@ -9018,9 +9089,6 @@ html.calm .sky .hr-ans.now {
   color: var(--isl-t1);
 }
 
-html[dir='rtl'] .dn-island.paused .dn-main {
-  padding-bottom: 15px;
-}
 html:not(.calm):is([data-season='ramadan'], [data-friday]) .dn-island.in.paused::before {
   animation-play-state: paused;
 }
@@ -9083,7 +9151,7 @@ body:has(.rem-hub) #toast.on {
 /* Handset headers. Keep the original actions and their focus targets. The
    reserved space under a folded title belongs to the page, not the toolbar. */
 @media screen {
-  html:has(.view[data-cap]) {
+  html[data-cap] {
     scroll-padding-top: calc(var(--sat) + 66px);
     scroll-padding-bottom: calc(var(--sab) + var(--nav-h) + 22px);
   }
@@ -9248,8 +9316,7 @@ body:has(.rem-hub) #toast.on {
       0 1px var(--line),
       0 -5px var(--s1);
   }
-  html:has(.view[data-cap='month']),
-  html:has(.view[data-cap='search']) {
+  html:is([data-cap='month'], [data-cap='search']) {
     scroll-padding-top: calc(var(--sat) + 114px);
   }
   .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
@@ -9571,5 +9638,49 @@ body:has(.rem-hub) #toast.on {
   .reader:not(.hf-phone) .rd-dock .c .ic {
     width: 21px;
     height: 21px;
+  }
+}
+
+/* ---------- everything in the app, on one page ---------- */
+.xp {
+  display: grid;
+  gap: 10px;
+}
+.xp-g {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(152px, 100%), 1fr));
+  gap: 8px;
+}
+.xp-i {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--s1);
+  color: var(--t1);
+  font: 700 13.5px/1.3 var(--f-ui);
+  text-align: start;
+}
+.xp-i > span:last-child {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.xp-s {
+  color: var(--t3);
+}
+.xp-l {
+  border-radius: 18px;
+}
+@media (max-width: 360px) {
+  .xp-g {
+    grid-template-columns: 1fr 1fr;
+  }
+  .xp-i {
+    padding: 8px;
+    gap: 8px;
+    font-size: 12.5px;
   }
 }

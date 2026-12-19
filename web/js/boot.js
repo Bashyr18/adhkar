@@ -3,6 +3,7 @@
   'use strict';
   function go() {
     window.A.boot();
+    setTimeout(window.A.audio.unpack, 4000);
   }
   if (document.fonts && document.fonts.ready) {
     var done = false,

@@ -434,15 +434,71 @@
   }
   A.shareText = shareText;
 
-  /* Share image. fmt 'status' = 1080×1920 (WhatsApp status), 'post' = 1080×1350. The Arabic is sized to fill its
-     space evenly, then the translation; the block is centred between a quiet header and footer. */
-  A.shareCard = function (it, colTitle, hue, fmt) {
+  /* A card is laid out on a page 1080 wide and drawn k times as large: at its own size for the preview, and in 4K
+     (2160 × 3840, or 2160 × 2700) when it is shared. Phones resize what is sent to a status or a story, and a picture
+     that starts this sharp still reads cleanly afterwards. */
+  A.cardPage = function (W, H, k) {
+    var cv = document.createElement('canvas');
+    cv.width = W * (k || 1);
+    cv.height = H * (k || 1);
+    var g = cv.getContext('2d');
+    if (!g) return null;
+    g.scale(k || 1, k || 1);
+    g.imageSmoothingQuality = 'high';
+    return g;
+  };
+  /* the line that says where the app is, under its name; it can be switched off on the share sheet */
+  A.cardTag = function (g, W, y, colour) {
+    if (S.prefs.shareTag === false) return;
+    g.direction = A.ar() ? 'rtl' : 'ltr';
+    g.font = A.ar() ? '700 23px Amiri, serif' : '600 21px Quicksand, sans-serif';
+    g.fillStyle = colour;
+    g.fillText(A.ar() ? 'مجانًا على Google Play' : 'Free on Google Play', W / 2, y);
+  };
+  A.shareTag = function () {
+    return (
+      '<button type="button" class="sh-tag" role="switch" data-sh="tag" aria-checked="' +
+      (S.prefs.shareTag !== false) +
+      '"><span>Say where to get the app</span><i class="sw"></i></button>'
+    );
+  };
+  /* Every share sheet sends its picture the same way: drawn again in 4K, one at a time, and a step smaller if this
+     device has not the memory for it. */
+  var sending = false;
+  A.sendCard = function (make, text, save) {
+    if (sending) return;
+    sending = true;
+    var sizes = [2, 1.5, 1],
+      done = function () {
+        sending = false;
+      };
+    document.fonts.ready.then(function next() {
+      var k = sizes.shift(),
+        cv = null;
+      if (!k) {
+        done();
+        return A.toast('Could not share the image');
+      }
+      try {
+        cv = make(k);
+      } catch (e) {}
+      if (!cv || !cv.width) return next();
+      A.N.shareImage(cv, text, save, function (ok) {
+        cv.width = cv.height = 0;
+        if (ok) done();
+        else next();
+      });
+    });
+  };
+
+  /* Share image. fmt 'status' = 9:16 (WhatsApp status), 'post' = 4:5. The Arabic is sized to fill its space evenly,
+     then the translation; the block is centred between a quiet header and footer. */
+  A.shareCard = function (it, colTitle, hue, fmt, k) {
     var W = 1080,
       H = fmt === 'post' ? 1350 : 1920,
-      cv = document.createElement('canvas');
-    cv.width = W;
-    cv.height = H;
-    var g = cv.getContext('2d'),
+      g = A.cardPage(W, H, k);
+    if (!g) return null;
+    var cv = g.canvas,
       c = A.HUES[hue === 'gold' ? 'goldh' : hue] || A.HUES.gold,
       gold = '#f1d59e';
     var bg = g.createLinearGradient(0, 0, 0, H);
@@ -585,6 +641,7 @@
     g.moveTo(W / 2 + sw + 16, sigY - 8);
     g.lineTo(W / 2 + sw + 46, sigY - 8);
     g.stroke();
+    A.cardTag(g, W, sigY + 32, 'rgba(248,243,234,.5)');
     return cv;
   };
   /* the drawn card is its own preview: it is only turned into a picture file when it is shared */
@@ -598,20 +655,24 @@
   };
   /* the share sheet: status or post, image or text */
   A.openShare = function (it, c) {
-    var fmt = 'status',
-      card = null;
+    var fmt = 'status';
     A.sheet(
       'Share',
       '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
         ic('share', 's') +
         'Share image</button><button type="button" class="btn sec" data-sh="txt">' +
         ic('copy', 's') +
-        'Share text</button></div><button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button>',
+        'Share text</button></div><div class="grid2">' +
+        (A.N.canSave()
+          ? '<button type="button" class="btn ghost" data-sh="save">' + ic('download', 's') + 'Save picture</button>'
+          : '') +
+        '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button></div>' +
+        A.shareTag(),
       {
         mount: function (sh, o) {
           var draw = function () {
             document.fonts.ready.then(function () {
-              card = A.showCard(sh, A.shareCard(it, c.title, c.hue, fmt), fmt, it.title);
+              A.showCard(sh, A.shareCard(it, c.title, c.hue, fmt), fmt, it.title);
             });
           };
           draw();
@@ -628,8 +689,20 @@
             }
             var b = e.target.closest('[data-sh]');
             if (!b) return;
-            if (b.dataset.sh === 'img') {
-              if (card) A.N.shareImage(card, it.title);
+            if (b.dataset.sh === 'tag') {
+              S.prefs.shareTag = S.prefs.shareTag === false;
+              b.setAttribute('aria-checked', S.prefs.shareTag);
+              A.save();
+              return draw();
+            }
+            if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
+              A.sendCard(
+                function (k) {
+                  return A.shareCard(it, c.title, c.hue, fmt, k);
+                },
+                it.title,
+                b.dataset.sh === 'save'
+              );
             } else if (b.dataset.sh === 'txt') A.N.share(shareText([it], c.title));
             else {
               A.copy(it.ar);
@@ -921,7 +994,7 @@
     if (!R || !R.guided || R.finished) return;
     var it = R.items[R.idx],
       i = R.idx + 1;
-    if (it.kind !== 'flag') R.heard[it.id] = 1;
+    if (it.kind !== 'flag' && A.audio.ready(it)) R.heard[it.id] = 1;
     while (i < R.items.length && !R.hfAll && said(R.items[i])) i++;
     if (i < R.items.length) {
       A.N.haptic('tick');
@@ -1144,7 +1217,7 @@
         '"><i class="gb-dot" aria-hidden="true"></i><span class="gb-t"><b>' +
         A.T('Hands-free') +
         '</b><small><span data-gb-st role="status" aria-live="polite">' +
-        A.T('Listen, then recite in the pause') +
+        A.audio.hfLine() +
         '</span><span data-gb-s aria-hidden="true"></span></small></span></button><span class="gb-n">' +
         A.fmtN(R.idx + 1) +
         ' / ' +
@@ -1254,7 +1327,7 @@
             A.audio.playCurrent();
         };
         if (document.hidden) play();
-        else setTimeout(play, 260);
+        else setTimeout(play, 90);
       } else guidedRead(it);
     }
   }
@@ -1474,7 +1547,7 @@
           el.disabled = false;
           el.classList.remove('busy');
           /* begin only if it all arrived and you are still on this collection (and in its time) */
-          if (ok && location.hash === at && A.adhkarGate(cid).open) begin();
+          if (ok && !A.audio.missingFor(cid).length && location.hash === at && A.adhkarGate(cid).open) begin();
         });
       }
     );
@@ -1829,15 +1902,40 @@
     A.openShare(R.items[R.idx], R.c);
   };
   /* a short dhikr from this session, a different one each day */
-  A.acts['rd-status'] = function () {
+  function statusDhikr() {
     var l = R.items.filter(function (x) {
         return x.en && x.ar.length < 260 && x.kind !== 'flag';
       }),
       k = A.today(),
       h = 0;
     for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
-    if (l.length) A.openShare(l[h % l.length], R.c);
+    return l[h % l.length];
+  }
+  A.acts['rd-status'] = function () {
+    var it = statusDhikr();
+    if (it) A.openShare(it, R.c);
   };
+  /* Once a week at most, the finish screen shows the card itself rather than only a button; waved away twice, it stays
+     away for good. */
+  function offerCard() {
+    var o = S.prefs.shareOffer || {};
+    return (o.no || 0) < 2 && (!o.d || A.daysBetween(o.d, A.today()) >= 7);
+  }
+  A.acts['rd-offer-x'] = function (el) {
+    var o = S.prefs.shareOffer || (S.prefs.shareOffer = {});
+    o.no = (o.no || 0) + 1;
+    A.save();
+    var card = el.closest('.sh-offer');
+    card.insertAdjacentHTML('afterend', statusButton());
+    card.remove();
+  };
+  function statusButton() {
+    return (
+      '<button type="button" class="btn sec sh-status" data-a="rd-status">' +
+      ic('share', 's') +
+      'Share as your status</button>'
+    );
+  }
 
   A.acts.ext = function (el, e) {
     e.preventDefault();
@@ -1877,7 +1975,7 @@
         : '') +
       row('Auto-advance', 'Move on when a count is complete', p.autoNext, 'autoNext') +
       (A.audio && A.audio.ok()
-        ? row('Hands-free pauses', 'Off: no pause, say it along with the recitation', p.hfPause !== false, 'hfPause')
+        ? row('Pause for me to repeat', 'In hands-free. Off: recite along, with no gaps', p.hfWait, 'hfWait')
         : '') +
       row('Sound', 'A soft click on each count, a gentle tap when complete', p.sound, 'sound') +
       row('Keep screen on', '', p.wake, 'wake') +
@@ -1890,7 +1988,7 @@
   }
   A.acts.pref = function (el) {
     var k = el.dataset.k,
-      v = k === 'hfPause' ? S.prefs[k] === false : !S.prefs[k];
+      v = !S.prefs[k];
     S.prefs[k] = v;
     el.setAttribute('aria-checked', v);
     A.N.haptic('tick');
@@ -1900,6 +1998,10 @@
     if (k === 'volKeys' && R) A.N.volumeKeys(v);
     if (k === 'motion' || k === 'h24' || k === 'calm') A.applyTheme();
     if (k === 'haptics' && v) A.N.haptic('click');
+    if (k === 'weather') {
+      S.hints.wx = 1;
+      A.wx.refresh(true);
+    }
     if (k === 'sound' && v) A.fx.click();
   };
   A.acts['ar-size'] = function (el) {
@@ -1973,13 +2075,27 @@
           esc(P.NAMES[R.prayer]) +
           '</button>'
       );
-    if (R.cid === 'morning' || R.cid === 'evening')
-      b.querySelector('.finish').insertAdjacentHTML(
+    if (R.cid === 'morning' || R.cid === 'evening') {
+      var fin = b.querySelector('.finish'),
+        gift = offerCard() && statusDhikr();
+      fin.insertAdjacentHTML(
         'beforeend',
-        '<button type="button" class="btn sec sh-status" data-a="rd-status">' +
-          ic('share', 's') +
-          'Share as your status</button>'
+        gift
+          ? '<div class="sh-offer"><button type="button" class="sh-go" data-a="rd-status"><span class="sh-pic"></span><span class="grow"><b>Share a dhikr</b><small>A card ready for your status</small></span></button><button type="button" class="sh-x" data-a="rd-offer-x" aria-label="Not now">' +
+              ic('close', 's') +
+              '</button></div>'
+          : statusButton()
       );
+      if (gift) {
+        (S.prefs.shareOffer || (S.prefs.shareOffer = {})).d = A.today();
+        A.save();
+        document.fonts.ready.then(function () {
+          var pic = $('.sh-pic', fin),
+            cv = pic && A.shareCard(gift, c.title, c.hue, 'post', 0.2);
+          if (cv) pic.appendChild(cv);
+        });
+      }
+    }
     $('#rdD').innerHTML =
       '<span></span><button type="button" class="btn pri" data-a="rd-close" style="justify-self:center;min-width:200px">Done</button><span></span>';
     $('#rdD').style.gridTemplateColumns = '1fr auto 1fr';

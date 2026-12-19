@@ -173,8 +173,14 @@
     }
     return dtz;
   }
+  /* the last few answers, by minute: one drawing of a page asks for the same moment a hundred times */
+  var partsCache = {},
+    partsN = 0;
   function partsIn(ms, tz) {
-    var key = tz || '_' + devTz();
+    var key = tz || '_' + devTz(),
+      ck = key + Math.floor(ms / 60000),
+      hit = partsCache[ck];
+    if (hit) return { y: hit.y, m: hit.m, d: hit.d, h: hit.h, min: hit.min };
     if (!fmtCache[key]) {
       try {
         fmtCache[key] = new Intl.DateTimeFormat('en-CA', {
@@ -201,7 +207,15 @@
     fmtCache[key].formatToParts(new Date(ms)).forEach(function (x) {
       p[x.type] = x.value;
     });
-    return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, min: +p.minute };
+    hit = { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, min: +p.minute };
+    if (isFinite(ms)) {
+      if (partsN++ > 400) {
+        partsCache = {};
+        partsN = 1;
+      }
+      partsCache[ck] = hit;
+    }
+    return { y: hit.y, m: hit.m, d: hit.d, h: hit.h, min: hit.min };
   }
   function keyOf(y, m, d) {
     return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;

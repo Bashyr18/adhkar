@@ -19,4 +19,8 @@
     <string name="sc_evening">Evening adhkār</string>
     <string name="sc_tasbih">Tracker</string>
     <string name="sc_qibla">Qibla</string>
+    <string name="w_sky">Living sky</string>
+    <string name="w_sky_d">The next prayer over your local sky</string>
+    <string name="w_moon">Moon and Hijri date</string>
+    <string name="w_moon_d">Moon phase, illumination and Hijri date</string>
 </resources>

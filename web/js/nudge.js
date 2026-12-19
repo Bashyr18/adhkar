@@ -137,18 +137,41 @@
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', A.T('On-screen dhikr'));
     var en = p.en ? String(p.en).replace(/\.$/, '') : '',
-      sub = A.ar() ? '' : island && en && (p.tr + en).length <= 34 ? p.tr + ' · ' + en : p.tr;
+      sub = A.ar() ? '' : island && en && (p.tr + en).length <= 34 ? p.tr + ' · ' + en : p.tr,
+      /* the island never counts before you do: it asks, and the first tap begins (or counts one, in tap-only mode) */
+      auto = island && S.prefs.nudge.auto !== false,
+      ask = A.T(auto ? 'Tap to begin' : 'Tap to count'),
+      wait = island ? (A.ar() ? ask : p.tr + ' · ' + ask) : '';
+    if (island) {
+      el.classList.add('waiting');
+      if (auto) el.classList.add('auto');
+      if (A.ar()) sub = A.T(auto ? 'Tap to pause' : 'Tap to count');
+    }
     el.innerHTML =
       '<button type="button" class="dn-main" aria-label="' +
-      esc(A.ar() ? 'عُدّ ' + p.ar + ' مرة واحدة' : 'Count ' + p.tr + ' once') +
+      esc(
+        auto ? (A.ar() ? p.ar : p.tr) + ' · ' + ask : A.ar() ? 'عُدّ ' + p.ar + ' مرة واحدة' : 'Count ' + p.tr + ' once'
+      ) +
       '"><span class="dn-ar ar" lang="ar" dir="rtl">' +
       esc(p.ar) +
       '</span>' +
-      (sub ? '<span class="dn-tr" data-short="' + esc(p.tr) + '">' + esc(sub) + '</span>' : '') +
+      (sub
+        ? '<span class="dn-tr" data-short="' +
+          esc(A.ar() ? sub : p.tr) +
+          '" data-full="' +
+          esc(sub) +
+          '" data-wait="' +
+          esc(wait) +
+          '" data-ask="' +
+          esc(ask) +
+          '">' +
+          esc(wait || sub) +
+          '</span>'
+        : '') +
       '<span class="dn-action" aria-live="polite">' +
-      esc(A.T(island && S.prefs.nudge.auto !== false ? 'Counting at your pace · tap to pause' : 'Tap to count')) +
+      esc(ask) +
       '</span></button><button type="button" class="dn-go" aria-label="' +
-      esc(island ? (A.ar() ? 'عُدّ ٣٣ على مهلك' : 'Count 33 at your pace') : A.T('Open the Tracker')) +
+      esc(auto ? (A.ar() ? 'عُدّ ٣٣ على مهلك' : 'Count 33 at your pace') : island ? ask : A.T('Open the Tracker')) +
       '">' +
       (island
         ? '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dn-rt" cx="20" cy="20" r="17"/><circle class="dn-rf" cx="20" cy="20" r="17" pathLength="100"/></svg>' +
@@ -188,15 +211,14 @@
     var go = mine.querySelector('.dn-go'),
       num = mine.querySelector('.dn-n'),
       action = mine.querySelector('.dn-action');
-    /* the ring on the island counts a round at the dhikr's own pace, as the computer's does: one each turn, a tap
-       anywhere pauses it and another carries on; holding the ring opens the Tracker */
+    /* the first tap begins a round at the dhikr's own pace, as on the computer: one each turn, another tap pauses it
+       and the next carries on. In tap-only mode each tap counts one. Holding the ring opens the Tracker */
     var pacing = 0,
       beatT = 0,
       it = (window.DATA.tasbih || []).find(function (t) {
         return t.id === p.id;
       }),
       rep = Math.max(650, (A.pace && it ? A.pace.rep(it) : 2000) || 2000);
-    // Start in the advertised mode immediately. Only the first beat waits for the reveal.
     var due = 0,
       remaining = rep,
       holdT = 0;
@@ -221,7 +243,14 @@
       go.setAttribute('aria-label', label);
       action.textContent = pacing === 2 ? A.T('Paused') + ' · ' + A.T('Continue') : tally;
     }
-    function toggle(initial) {
+    /* the first tap: the prompt gives its place back to the words */
+    function begin() {
+      if (!mine.classList.contains('waiting')) return;
+      mine.classList.remove('waiting');
+      A.placeNudge();
+    }
+    function toggle() {
+      begin();
       clearTimeout(beatT);
       clearTimeout(hideT);
       if (pacing === 1) {
@@ -229,7 +258,7 @@
         pacing = 2;
       } else {
         pacing = 1;
-        schedule(initial ? rep + 900 : remaining);
+        schedule(remaining);
       }
       mine.classList.add('counting', 'pacing');
       mine.classList.toggle('paused', pacing === 2);
@@ -239,10 +268,11 @@
     }
     main.addEventListener('click', function () {
       if (n >= SET || el !== mine || swiped) return;
-      if (pacing) return toggle();
+      if (pacing || auto) return toggle();
       step();
     });
     function step() {
+      begin();
       n++;
       var full = n >= SET;
       A.trkAddPhrase(p.id, 1);
@@ -289,6 +319,7 @@
     go.addEventListener('click', function () {
       if (!island) return tracker();
       if (el !== mine || swiped || n >= SET) return;
+      if (!pacing && !auto) return step();
       if (!pacing) A.N.haptic('tick');
       toggle();
     });
@@ -368,7 +399,6 @@
     hideT = setTimeout(function () {
       hide(true);
     }, 14000);
-    if (island && S.prefs.nudge.auto !== false) toggle(true);
     shown();
   }
   /* the island in the app and the one over other apps keep one clock and one turn through the phrases: the phone hears
@@ -401,7 +431,6 @@
     var tr = el.querySelector('.dn-tr'),
       ar = el.querySelector('.dn-ar');
     if (tr) {
-      if (!tr.dataset.full) tr.dataset.full = tr.textContent;
       tr.textContent = tr.dataset.full;
       tr.style.fontSize = '';
       tr.style.whiteSpace = '';
@@ -419,8 +448,15 @@
       sar = px('--sar', 0),
       cx = px('--cut-x', vw / 2),
       cy = px('--cut-y', sat / 2),
-      w = el.offsetWidth,
-      left = Math.max(sal + 8, Math.min(vw - sar - 8 - w, cx - w / 2)),
+      waiting = el.classList.contains('waiting'),
+      w = el.offsetWidth;
+    /* room for the prompt and for the words that follow it, so the first tap never changes its width */
+    if (tr && tr.dataset.wait) {
+      tr.textContent = tr.dataset.wait;
+      w = Math.max(w, el.offsetWidth);
+      if (!waiting) tr.textContent = tr.dataset.full;
+    }
+    var left = Math.max(sal + 8, Math.min(vw - sar - 8 - w, cx - w / 2)),
       /* The bead starts at the cutout but no text or control may sit underneath the lens. */
       top = Math.max(8, sat + 2, Math.round(cy * 2 + 2));
     /* its width is kept as it opened, so "Counted" in place of the words never makes it jump */
@@ -429,7 +465,7 @@
     el.style.top = top + 'px';
     el.style.setProperty('--bx', Math.round(Math.max(18, Math.min(w - 18, cx - left))) + 'px');
     /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first */
-    if (tr && tr.scrollWidth > tr.clientWidth + 0.5) tr.textContent = tr.dataset.short;
+    if (tr && tr.scrollWidth > tr.clientWidth + 0.5) tr.textContent = waiting ? tr.dataset.ask : tr.dataset.short;
     fit(ar, 14);
     if (ar.scrollWidth > ar.clientWidth + 1) ar.style.whiteSpace = 'normal';
     fit(tr, 10);

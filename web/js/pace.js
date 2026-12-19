@@ -228,7 +228,7 @@
       quick = run.ms < run.base * 0.92;
     if (pl)
       pl.textContent = run.paused
-        ? A.T('Paused · hold to resume')
+        ? A.T('Paused')
         : note ||
           (run.n > 1 ? A.T('of') + ' ' + A.fmtN(run.n) : A.T('Reciting')) +
             (quick && !note ? ' · ' + A.T('your pace') : '');
@@ -321,7 +321,9 @@
     el.classList.add('paused');
     el.classList.remove('quick');
     var pl = el.querySelector('[data-pl]');
-    if (pl) pl.textContent = A.T('Paused · hold to resume');
+    if (pl) pl.textContent = A.T('Paused');
+    el._al = el.getAttribute('aria-label');
+    el.setAttribute('aria-label', A.T('Paused. Tap to continue'));
     A.N.haptic('click');
     say(el, A.T('Paused'));
     emit('pause');
@@ -340,6 +342,7 @@
     if (was < run.base * 0.92) run.note = { t: A.T('Normal pace'), until: Date.now() + 1800 };
     el.dataset.state = 'run';
     el.classList.remove('paused');
+    if (el._al) el.setAttribute('aria-label', el._al);
     A.N.haptic('tick');
     say(el, A.T('Normal pace'));
     emit('resume');

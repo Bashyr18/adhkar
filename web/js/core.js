@@ -49,6 +49,11 @@
     sunrise: 'M3 18h18M6 14.5a6 6 0 0 1 12 0M12 3v5M9.2 5.8 12 3l2.8 2.8M4.5 11.5l1.4.8M19.5 11.5l-1.4.8M7 21.5h10',
     sunset: 'M3 18h18M6 14.5a6 6 0 0 1 12 0M12 8V3M9.2 5.2 12 8l2.8-2.8M4.5 11.5l1.4.8M19.5 11.5l-1.4.8M7 21.5h10',
     sun: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    rain: 'M7.2 15.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7zM8.6 18.3l-.9 2.4M12.6 18.3l-.9 2.4M16.6 18.3l-.9 2.4',
+    drop: 'M12 3.2c3.4 4 5.8 7 5.8 10.3a5.8 5.8 0 0 1-11.6 0C6.2 10.2 8.6 7.2 12 3.2zM9.3 14a2.8 2.8 0 0 0 2.4 2.7',
+    shower:
+      'M5 20.5V7.2a3.4 3.4 0 0 1 6.6-1.1M8.2 10a4.4 4.4 0 0 1 8.2-2.7zM11.3 13l-.6 1.6M15 11.2l-.6 1.6M18.4 12.4l-.6 1.6M13.6 16.4l-.6 1.6M17 16l-.6 1.6',
+    wave: 'M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3',
     moon: 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z',
     bed: 'M3 19v-8M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3h-7v5.5M6.8 12.6a1.6 1.6 0 1 0 0-.1z',
     bell: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9zM10 20a2.2 2.2 0 0 0 4 0',
@@ -142,6 +147,7 @@
     mosque: 'M7.5 12c0-3.4 2-5.1 4.5-6.6 2.5 1.5 4.5 3.2 4.5 6.6z',
     user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
     sun: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',
+    rain: 'M7.2 15.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z',
     moon: 1,
     moonstar: 1,
     bell: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z',
@@ -213,6 +219,7 @@
       savedAt: 0,
       profile: { name: '', hue: 'gold', since: todayISO(), onboarded: false, gender: '' },
       loc: null,
+      cities: [],
       calc: {
         method: 'mwl',
         asr: 'std',
@@ -233,11 +240,21 @@
         h24: false,
         haptics: true,
         motion: true,
+        weather: false,
         calm: false,
         wake: true,
         tapText: true,
         autoNext: true,
-        hfPause: true,
+        hfWait: false,
+        recite: {
+          morning: { mode: 'off', times: 'full' },
+          evening: { mode: 'off', times: 'full' },
+          sleep: { mode: 'off', times: 'full' },
+          route: 'any',
+          vol: 0.7,
+          silent: false
+        },
+        shareTag: true,
         hijriAdj: 0,
         /* before hijriFrom the calendar keeps hijriPrev: correcting one month leaves the days already past as they were */
         hijriFrom: '',
@@ -257,7 +274,7 @@
           light: 'accent',
           motion: 'full',
           size: 'auto',
-          /* it counts a round of 33 at your pace as soon as it appears; a tap pauses it */
+          /* the first tap begins a round of 33 at your pace, another pauses it; off, each tap counts one */
           auto: true
         },
         nudgeV: 0,
@@ -389,6 +406,27 @@
     var num = function (n) {
       return typeof n === 'number' && isFinite(n);
     };
+    s.cities = s.cities
+      .filter(function (c) {
+        if (
+          !c ||
+          typeof c.name !== 'string' ||
+          typeof c.tz !== 'string' ||
+          !c.tz ||
+          !Number.isFinite(c.lat) ||
+          !Number.isFinite(c.lng) ||
+          Math.abs(c.lat) > 90 ||
+          Math.abs(c.lng) > 180
+        )
+          return false;
+        try {
+          new Intl.DateTimeFormat('en', { timeZone: c.tz });
+          return true;
+        } catch (e) {
+          return false;
+        }
+      })
+      .slice(0, 8);
     var l = s.loc;
     if (l && !(typeof l === 'object' && num(l.lat) && num(l.lng) && Math.abs(l.lat) <= 90 && Math.abs(l.lng) <= 180))
       s.loc = null;
@@ -400,6 +438,14 @@
     if (!Object.prototype.hasOwnProperty.call(HIGHLATS, s.calc.highLat)) s.calc.highLat = 'angle';
     if (!Object.prototype.hasOwnProperty.call(THEMES_OK, s.prefs.theme)) s.prefs.theme = 'auto';
     if (!Object.prototype.hasOwnProperty.call(ACCENTS, s.prefs.accent)) s.prefs.accent = 'gold';
+    var rc = s.prefs.recite;
+    ['morning', 'evening', 'sleep'].forEach(function (id) {
+      if (['auto', 'voice'].indexOf(rc[id].mode) < 0) rc[id].mode = 'off';
+      if (rc[id].times !== 'once') rc[id].times = 'full';
+    });
+    if ([0.4, 0.7, 1].indexOf(rc.vol) < 0) rc.vol = 0.7;
+    if (rc.route !== 'headphones') rc.route = 'any';
+    rc.silent = rc.silent === true;
     s.prefs.ar = A.clamp(s.prefs.ar, 18, 54);
     if (s.prefs.arV !== 1) {
       if (s.prefs.ar === 30) s.prefs.ar = 24;
@@ -956,6 +1002,8 @@
   };
   A.importJSON = function (text, mode, requireStorage) {
     var s = A.readBackup(text);
+    // Permission for scheduled sound belongs to this installation.
+    s.prefs.recite = defaults().prefs.recite;
     if (s.needsRebuild) rebuildDone(s);
     if (mode === 'merge') {
       mergeRecords(S, s);
@@ -1134,10 +1182,10 @@
   var dayCache = {},
     dayCacheSig = '',
     dayCacheN = 0;
-  function calcOpts() {
+  function calcOpts(loc) {
     return {
-      lat: S.loc.lat,
-      lng: S.loc.lng,
+      lat: loc.lat,
+      lng: loc.lng,
       elev: 0,
       method: S.calc.method,
       asr: S.calc.asr,
@@ -1161,6 +1209,21 @@
         ].join('|')
       : '';
   };
+  A.placeDay = function (loc, key) {
+    var opts = calcOpts(loc);
+    if (loc !== S.loc && S.calc.auto && loc.cc) {
+      opts.method = P.methodFor(loc.cc);
+      opts.asr =
+        ['PK', 'IN', 'BD', 'AF', 'TR', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'].indexOf(loc.cc) >= 0 ? 'hanafi' : 'std';
+    }
+    var t = P.day(key, opts);
+    if (loc.tz && isFinite(t.dhuhr)) {
+      var p = P.partsIn(t.dhuhr, loc.tz),
+        dk = P.keyOf(p.y, p.m, p.d);
+      if (dk !== key) t = P.day(P.shiftKey(key, dk > key ? -1 : 1), opts);
+    }
+    return t;
+  };
   A.pday = function (key) {
     if (!S.loc) return null;
     var cs = A.calcSig();
@@ -1170,15 +1233,7 @@
       dayCacheN = 0;
     }
     if (!dayCache[key]) {
-      var opts = calcOpts(),
-        t = P.day(key, opts);
-      /* across the International Date Line, civil date and longitude sign oppose: align noon to the requested civil day */
-      if (S.loc.tz && isFinite(t.dhuhr)) {
-        var dk = A.keyAt(t.dhuhr);
-        if (dk > key) t = P.day(P.shiftKey(key, -1), opts);
-        else if (dk < key) t = P.day(P.shiftKey(key, 1), opts);
-      }
-      dayCache[key] = t;
+      dayCache[key] = A.placeDay(S.loc, key);
       dayCacheN++;
     }
     return dayCache[key];
@@ -1412,7 +1467,21 @@
     if (len === (by > 0 ? 29 : 30)) return { adj: adj, from: from, prev: cur };
     return whole ? { adj: adj, from: '', prev: 0 } : null;
   };
+  /* a date never changes its Hijri day, so each is worked out once: finding Ramaḍān walks most of a year of them */
+  var ummCache = {},
+    ummN = 0;
   function umm(k) {
+    var h = ummCache[k];
+    if (!h) {
+      if (ummN++ > 3000) {
+        ummCache = {};
+        ummN = 1;
+      }
+      h = ummCache[k] = ummOf(k);
+    }
+    return { d: h.d, m: h.m, y: h.y, name: h.name, ar: h.ar };
+  }
+  function ummOf(k) {
     var a = k.split('-').map(Number);
     if (hfmt) {
       var p = {};
@@ -2464,29 +2533,49 @@
       if (navigator.share) return navigator.share({ text: text }).catch(function () {});
       A.copy(text);
     },
-    /* a drawn canvas, made into a PNG away from the main thread */
-    shareImage: function (cv, text) {
-      cv.toBlob(function (b) {
-        if (!b) return A.toast('Could not share the image');
-        if (B) {
-          var rd = new FileReader();
-          rd.onload = function () {
-            call('shareImage', rd.result.split(',')[1], text || '');
-          };
-          rd.readAsDataURL(b);
-          return;
-        }
-        var f = new File([b], 'adhkar.png', { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [f] }))
-          return navigator.share({ files: [f], text: text }).catch(function () {});
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(b);
-        a.download = 'adhkar.png';
-        a.click();
-        setTimeout(function () {
-          URL.revokeObjectURL(a.href);
-        }, 10000);
-      }, 'image/png');
+    /* a drawn canvas, made into a JPEG away from the main thread; to be kept, a PNG. done(false) asks for a smaller one */
+    canSave: function () {
+      return !!(B && typeof B.saveImage === 'function' && call('canSaveImage'));
+    },
+    shareImage: function (cv, text, save, done) {
+      var type = save ? 'image/png' : 'image/jpeg',
+        name = 'adhkar-' + Date.now() + (save ? '.png' : '.jpg');
+      cv.toBlob(
+        function (b) {
+          if (!b || b.size < 4000) return done && done(false);
+          if (B) {
+            var rd = new FileReader();
+            rd.onerror = function () {
+              if (done) done(false);
+            };
+            rd.onload = function () {
+              var s = rd.result.slice(rd.result.indexOf(',') + 1);
+              if (save)
+                A.toast(
+                  call('saveImage', s, name) ? 'Saved to your pictures' : 'Could not save the picture',
+                  'download'
+                );
+              else call('shareImage', s, text || '', name);
+              if (done) done(true);
+            };
+            rd.readAsDataURL(b);
+            return;
+          }
+          if (done) done(true);
+          var f = new File([b], name, { type: type });
+          if (navigator.canShare && navigator.canShare({ files: [f] }))
+            return navigator.share({ files: [f], text: text }).catch(function () {});
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(b);
+          a.download = name;
+          a.click();
+          setTimeout(function () {
+            URL.revokeObjectURL(a.href);
+          }, 4000);
+        },
+        type,
+        0.96
+      );
     },
     open: function (url) {
       if (B) call('openUrl', url);
@@ -2513,10 +2602,12 @@
           lang: A.ar && A.ar() ? 'ar' : 'en',
           excused: !!S.excused.on,
           imsak: S.prefs.imsak || 0,
-          loc: S.loc,
+          /* widgets and notices name the place in the app's language */
+          loc: S.loc && A.town ? Object.assign({}, S.loc, { name: A.town(S.loc) }) : S.loc,
           calc: S.calc,
           offsets: S.offsets,
           notif: Object.assign({}, S.notif, { enabled: S.profile.onboarded && S.notif.enabled }),
+          recite: S.profile.onboarded && A.recite ? A.recite.config() : null,
           widgets: S.prefs.widgets !== false,
           trackPrayers: S.prefs.trackPrayers !== false,
           h24: S.prefs.h24,

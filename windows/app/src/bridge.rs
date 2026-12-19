@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use adhkar_common::{self as ac, installer, js};
 
-use crate::{app, dialogs, locate, store, sync, update, VERSION};
+use crate::{app, dialogs, locate, net, store, sync, update, VERSION};
 
 pub fn running_installed() -> bool { installer::same(Path::new(&ac::exe_path()), &installer::exe()) }
 
@@ -48,7 +48,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     let hwnd = a.hwnd;
     match name {
         /* ---------- the same as the phone ---------- */
-        "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
+        "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
         "audioSession" => { let on = b(0); ac::later(move || recite(hwnd, on)); None }
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }
@@ -64,10 +64,10 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
             None
         }
         "shareImage" => {
-            let (b64, text) = (s(0), s(1));
+            let (b64, text, jpg) = (s(0), s(1), s(2).ends_with(".jpg"));
             ac::later(move || {
                 use base64::Engine;
-                let Some(p) = dialogs::save(hwnd, "Adhkar.png", &[("Picture", "*.png")], &dialogs::pictures()) else { return };
+                let Some(p) = dialogs::save(hwnd, if jpg { "Adhkar.jpg" } else { "Adhkar.png" }, if jpg { &[("Picture", "*.jpg")] } else { &[("Picture", "*.png")] }, &dialogs::pictures()) else { return };
                 let ok = base64::engine::general_purpose::STANDARD.decode(b64).ok().map(|d| std::fs::write(&p, d).is_ok()).unwrap_or(false);
                 if !ok { toast("Not saved", "لم يُحفظ"); return; }
                 if !text.is_empty() { dialogs::copy_text(hwnd, &text); }
@@ -81,7 +81,8 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
             None
         }
         /* a phone's alarm clock has no counterpart here */
-        "setAlarm" | "pinWidget" => Some(json!(false)),
+        "reciteStart" | "reciteCmd" | "reciteState" | "reciteReading" | "reciteSay" => Some(json!(false)),
+        "setAlarm" | "pinWidget" | "canSaveImage" | "saveImage" => Some(json!(false)),
 
         /* recitations: downloaded here, played by the page (shim.js) from https://adhkar.example/rec/ */
         "audioHave" => {
@@ -114,6 +115,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         /* updates from the release page, when you ask (update.rs) */
         "updateCan" => Some(json!(update::can())),
         "updateCheck" => { update::check(); None }
+        "weather" => { net::weather(n(0), n(1)); None }
         "updateGet" => { update::get(); None }
 
         /* things a phone has and a computer does not: each answers so the page never waits or warns */

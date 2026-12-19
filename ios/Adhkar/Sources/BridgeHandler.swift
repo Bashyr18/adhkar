@@ -84,16 +84,19 @@ final class BridgeHandler {
             }
             return nil
         // Android-only platform controls: benign no-ops on iOS (UI guarded by window.ADHKAR_IOS)
-        case "openOverlay", "openDndAccess", "openBattery", "volumeKeys", "audioHold", "audioSession", "updateCheck", "updateGet":
+        case "openOverlay", "openOverlayNote", "openDndAccess", "openBattery", "volumeKeys", "audioHold", "audioSession", "updateCheck", "updateGet":
             return nil
         case "overlayOk", "dndOk", "batteryOk":
             return true
-        case "setAlarm", "pinWidget":
+        case "setAlarm", "pinWidget", "canSaveImage", "saveImage", "reciteStart", "reciteCmd", "reciteState", "reciteReading", "reciteSay":
             return false
         case "takeNudgeTally":
             return "{}"
         case "updateCan":
             return ""
+        case "weather":
+            askWeather(lat: num(0), lng: num(1))
+            return nil
 
         // Navigation & lifecycle
         case "setCanBack":
@@ -331,6 +334,26 @@ final class BridgeHandler {
         let (a, b, c, d) = (octets[0], octets[1], octets[2], octets[3])
         return a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31) || (a == 127 && b == 0 && c == 0 && d == 1)
     }
+
+    // Present weather over the area (the place to one decimal), only while it is switched on; no answer is not an error.
+    private func askWeather(lat: Double, lng: Double) {
+        guard abs(lat) <= 90, abs(lng) <= 180, !weatherBusy else { return }
+        let place = String(format: "latitude=%.1f&longitude=%.1f", locale: Locale(identifier: "en_US_POSIX"), lat, lng)
+        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?\(place)&current=weather_code,precipitation,cloud_cover,wind_speed_10m,temperature_2m,snow_depth&hourly=precipitation,snowfall,temperature_2m&past_hours=6&forecast_hours=1&timeformat=unixtime") else { return }
+        weatherBusy = true
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.setValue("Adhkar-iOS", forHTTPHeaderField: "User-Agent")
+        URLSession(configuration: .ephemeral).dataTask(with: request) { [weak self] data, response, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.weatherBusy = false
+                guard (response as? HTTPURLResponse)?.statusCode == 200, let data = data, data.count < 16384,
+                      let json = String(data: data, encoding: .utf8) else { return }
+                self.host?.evalJS("window.__native&&__native.onWeather&&__native.onWeather(\(AudioManager.jsQuote(json)))")
+            }
+        }.resume()
+    }
+    private var weatherBusy = false
 
     private func triggerHaptic(_ kind: String) {
         DispatchQueue.main.async {

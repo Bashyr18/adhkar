@@ -52,7 +52,15 @@ const getJson = (u) =>
         EDGE,
         [
           '--headless=new',
-          '--disable-gpu',
+          /* CDP_GPU=1 draws with the graphics card: WebGL and large frames, for the films */
+          ...(process.env.CDP_GPU
+            ? [
+                '--use-angle=d3d11',
+                '--ignore-gpu-blocklist',
+                '--enable-gpu-rasterization',
+                '--force-color-profile=srgb'
+              ]
+            : ['--disable-gpu']),
           '--hide-scrollbars',
           '--no-first-run',
           '--disable-extensions',
@@ -111,6 +119,7 @@ const getJson = (u) =>
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   const page = {
     errs,
+    ws,
     wait,
     send,
     size: (w, h, s) =>

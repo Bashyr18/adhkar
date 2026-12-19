@@ -10,7 +10,7 @@
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
     const FS = `#version 300 es
 precision highp float;precision highp int;
-uniform vec2 R;uniform int frame,layer;uniform sampler2D prev;uniform float dusk,lit;
+uniform vec2 R;uniform int frame,layer;uniform sampler2D prev;uniform float dusk,lit,wet,snow,pool,chart;
 uniform vec3 sunD,sunC,zen,mid,hor,fillC;
 out vec4 o;uvec4 sd;
 uvec4 pcg(uvec4 v){v=v*1664525u+1013904223u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;v^=v>>16u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;return v;}
@@ -62,6 +62,33 @@ float ground(vec2 p){
   h+=far*(7.*pow(n3(vec3(p*vec2(.016,.013),1.),1e4),1.5)*2.3-1.);
   return h-.1;}
 const float MX=1.2;
+/* ---------- the land Today's masjid stands in ---------- */
+/* The masjid and its land are one place seen by one camera: the land is drawn without the building, but in its shade
+   and its light, so the two pictures meet exactly. "sand" is the desert, long low dunes under an open sky; "court" the
+   marble of the Haram. */
+float ridge(vec2 p,float k){float n=n3(vec3(p,k),1e4);return pow(1.-abs(2.*n-1.),1.7);}
+/* the paved court about the walls, sand blown over its edges: below 0 is stone */
+float paved(vec2 p){vec2 q=abs(p-vec2(MX-.6,-.2))-vec2(8.6,5.4);return length(max(q,0.))+min(max(q.x,q.y),0.)-.6;}
+float lie(vec2 p){
+  float d=-p.y;
+  vec2 q=vec2(p.x+9.*n3(vec3(p*.020,2.),1e4),p.y+12.*n3(vec3(p*.016,6.),1e4));
+  float far=smoothstep(16.,110.,d);
+  /* long crests one behind another, each a little higher: steep on the side away from the wind */
+  float h=far*(5.4*ridge(q*vec2(.0085,.021)+vec2(1.72,.42),1.)+2.0*ridge(q*vec2(.020,.047)+3.,4.)-1.5);
+  h+=smoothstep(150.,330.,d)*9.*ridge(q*vec2(.0042,.0075)+vec2(.3,.1),11.);
+  float near=smoothstep(8.,30.,length((p-vec2(MX,0.))*vec2(.62,1.)));
+  h+=near*(1.15*(n3(vec3(q*vec2(.034,.060),9.),1e4)-.55)+.34*(ridge(q*vec2(.052,.12),12.)-.5))*(1.-.6*far);
+  return h;}
+#ifdef LAND
+#ifdef HARAM
+#define GND(w) w.y
+#else
+#define GND(w) (w.y-lie(w.xz))*.75
+#endif
+#else
+#define GND(w) w.y
+#endif
+bool alone=false; /* the land by itself, as the eye sees it: the building is in the other picture */
 /* half the width of the hall and of its wings, the bays to each side of the door, and where the lesser domes, the
    minarets and the terrace's end stand */
 const float HX=7.2,WX=8.8,NB=4.,LD=5.2,MR=8.9,TX=9.8;
@@ -72,18 +99,20 @@ float ogive(vec2 q,float w,float h){return max(min(max(abs(q.x)-w,q.y-h),max(len
 vec3 toK(vec3 p){p-=vec3(.2,3.15,2.2);float c=cos(.62),s_=sin(.62);p.xz=mat2(c,-s_,s_,c)*p.xz;return p;}
 float arcadeBay(vec3 p,float y0){vec3 b=p;b.x-=round(b.x/1.5)*1.5;b.y-=y0;float ar=max(abs(b.x)-.46,b.y-1.15);return min(ar,max(length(vec2(abs(b.x)+.25,b.y-1.15))-.71,1.15-b.y));}
 vec2 map(vec3 w){
-  vec3 p=w-vec3(MX,0.,-2.);vec2 r=vec2(p.y,1.);
+  vec3 p=w-vec3(MX,0.,-2.);vec2 r=vec2(p.y,1.);const float AW=84.;
   vec3 q=toK(p);
+  if(!alone){
   r=U(r,box(q,vec3(2.62,3.15,2.30),.03),5.);
   r=U(r,box(q+vec3(0.,2.95,0.),vec3(2.80,.22,2.48),.05),2.);
   vec3 h=q-vec3(-3.35,-2.6,0.);float ring=abs(length(h.xz)-1.75)-.16;r=U(r,max(max(ring,abs(h.y)-.55),h.x),2.);
+  }
   vec3 a=p-vec3(0.,0.,-9.);
   if(a.z>2.4)r=U(r,a.z-2.,0.);
   else{
-    float wl=box(a-vec3(0.,2.7,0.),vec3(19.,2.7,.9),.03);wl=max(wl,-max(min(arcadeBay(a,.35),arcadeBay(a,2.95)),-(a.z-.15)));r=U(r,wl,2.);
-    r=U(r,box(a-vec3(0.,2.72,.1),vec3(19.,.09,1.),.03),2.);r=U(r,box(a-vec3(0.,5.4,.1),vec3(19.,.12,1.),.03),2.);
+    float wl=box(a-vec3(0.,2.7,0.),vec3(AW,2.7,.9),.03);wl=max(wl,-max(min(arcadeBay(a,.35),arcadeBay(a,2.95)),-(a.z-.15)));r=U(r,wl,2.);
+    r=U(r,box(a-vec3(0.,2.72,.1),vec3(AW,.09,1.),.03),2.);r=U(r,box(a-vec3(0.,5.4,.1),vec3(AW,.12,1.),.03),2.);
     vec3 c=a-vec3(0.,5.66,.9);c.x-=round(c.x/.5)*.5;r=U(r,box(c,vec3(.14,.17,.08),.03),2.);
-    for(int i=0;i<4;i++){float far=i==1||i==2?1.:0.;vec3 m=a-vec3(i==0?-5.6:i==1?-2.9:i==2?5.2:7.5,0.,-.6-3.*far);float H=13.6-1.4*far;r=U(r,minaret(m,H,.56),2.);r=U(r,finial(m-vec3(0.,H*1.065,0.),.7),4.);}
+    if(!alone)for(int i=0;i<4;i++){float far=i==1||i==2?1.:0.;vec3 m=a-vec3(i==0?-5.6:i==1?-2.9:i==2?5.2:7.5,0.,-.6-3.*far);float H=13.6-1.4*far;r=U(r,minaret(m,H,.56),2.);r=U(r,finial(m-vec3(0.,H*1.065,0.),.7),4.);}
   }
   return r;}
 #elif defined(TODAY)
@@ -96,8 +125,9 @@ float glass(vec3 p){
   a=min(a,ogive(vec2(p.x,p.y),.60,1.75));
   return min(a,ogive(vec2(p.x+6.05-clamp(round((p.x+6.05)/.86),-1.,1.)*.86,p.y-.1),.29,1.15));}
 vec2 map(vec3 w){
-  vec2 r=vec2(w.y,1.);
+  vec2 r=vec2(GND(w),1.);
   vec3 p=w-vec3(MX,0.,-2.);
+  {float bb=box(p-vec3(-.6,8.,-9.),vec3(9.,9.,20.),0.);if(bb>2.)return U(r,bb-.5,0.);}
   r=U(r,box(p-vec3(-.6,.10,0.),vec3(7.5,.14,4.9),.03),2.);
   float open=glass(p);
   float wall=box(p-vec3(0.,2.1,0.),vec3(4.6,2.1,3.6),.04);
@@ -145,7 +175,8 @@ vec2 map(vec3 w){
   return r;}
 #endif
 vec3 nrm(vec3 p,float t){vec2 e=vec2(.0012*t*.4,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
-float march(vec3 ro,vec3 rd,float mx,out float m){float t=.02;m=0.;for(int i=0;i<230;i++){vec2 h=map(ro+rd*t);if(h.x<.0006*(1.+t*.5)){m=h.y;return t;}t+=h.x*.88;if(t>mx)break;}return -1.;}
+float march(vec3 ro,vec3 rd,float mx,out float m){float t=.02;m=0.;for(int i=0;i<230;i++){vec2 h=map(ro+rd*t);if(h.x<.0006*(1.+t*.5)){m=h.y;return t;}t+=h.x*.88;if(t>mx)break;}
+  return -1.;}
 /* palms stand before the mosque as flat shapes: a leaning trunk and feathered fronds; returns coverage */
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 float palm(vec2 p,float h,float lean,float sd0){
@@ -164,28 +195,14 @@ float palm(vec2 p,float h,float lean,float sd0){
     cov=max(cov,max(lf*step(bt,.995),smoothstep(.035,.015,best)));
   }
   return min(cov,1.);}
-/* seen nearer: more fronds, each a close comb of leaflets that hangs from its rib */
-float palm2(vec2 p,float h,float lean,float sd0,out float sh){
-  float u=clamp(p.y/h,0.,1.);float cx=lean*u*u;sh=.5;
-  float tr=abs(p.x-cx)-mix(.15,.085,u)*(1.+.16*abs(fract(p.y*5.)-.5));float cov=(p.y>-4.&&p.y<h)?smoothstep(.015,-.015,tr):0.;
-  if(cov>0.)sh=.35+.4*smoothstep(-.12,.12,p.x-cx)+.2*step(.5,fract(p.y*5.));
-  vec2 c=p-vec2(lean,h);if(length(c)>2.6)return cov;
-  for(int i=0;i<22;i++){
-    float k=float(i)/21.;float a=(-.16+k*1.32)*PI+.10*sin(float(i)*7.3+sd0);float len=1.95+.30*sin(float(i)*3.1+sd0);
-    vec2 e=vec2(cos(a),sin(a));float lo=.95*(.30+abs(e.x));
-    /* the nearest point of the rib, a thrown curve */
-    float bt=clamp(dot(c+vec2(0.,lo*.35),e)/len,0.,1.);
-    for(int j=0;j<6;j++){vec2 g=e*len*bt-vec2(0.,lo*bt*bt)-c,d1=e*len-vec2(0.,2.*lo*bt);bt=clamp(bt-dot(g,d1)/(dot(d1,d1)+.2),0.,1.);}
-    vec2 bd=normalize(e*len-vec2(0.,2.*lo*bt)),r=c-e*len*bt+vec2(0.,lo*bt*bt);
-    float best=length(r),across=dot(r,vec2(-bd.y,bd.x)),along=bt*len;if(abs(dot(r,bd))>.03)continue;
-    float w=.30*pow(sin(clamp(bt*.90+.08,0.,1.)*PI),.6);
-    float comb=abs(fract((along-abs(across)*.75)*15.+float(i)*.37)-.5)*2.;
-    float x=abs(across)/max(w,.001);
-    float lf=bt<.99&&x<1.?smoothstep(x*.85-.02,x*.85+.16,1.-comb*.9):0.;
-    lf=max(lf,smoothstep(.022,.010,best)*step(bt,.985));
-    if(lf>.02){float o=.30+.55*k*(1.-k)*2.+.35*bt-.25*x*step(r.y,0.);sh=mix(sh,o,lf);cov=max(cov,lf);}
-  }
-  return min(cov,1.);}
+/* the palms are drawn once, leaflet by leaflet, into a picture of their own (FSP): set 0 about the walls, set 1 apart */
+uniform sampler2D ptex;
+float palms(vec2 q,int set,out float ps){vec2 u=(q+vec2(17.,1.))/vec2(34.,10.);ps=.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)return 0.;
+  vec4 c=textureLod(ptex,u,0.)/8.;vec2 k=set==0?c.xy:c.zw;if(k.x>.001)ps=k.y/k.x;return k.x;}
+vec3 leafs(vec3 rd,float ps,float y){
+  /* green against the light glows a little; in shade it is nearly black */
+  float thru=pow(max(dot(rd,normalize(sunD)),0.),2.);
+  return vec3(.060,.088,.040)*ps*(fillC*2.1+sunC*(.40+.35*ps))+vec3(.10,.10,.03)*sunC*thru*ps*.22+vec3(1.,.55,.2)*.06*ps*lit*smoothstep(4.5,0.,y);}
 float ao(vec3 p,vec3 n){float a=0.,s=1.;for(int i=1;i<=5;i++){float h=.18*float(i);a+=(h-map(p+n*h).x)*s;s*=.6;}return clamp(1.-.75*a,0.,1.);}
 vec3 cosd(vec3 n){float u=rnd(),f=2.*PI*rnd();vec3 t=normalize(abs(n.y)<.9?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0)));return normalize(t*sqrt(u)*cos(f)+cross(n,t)*sqrt(u)*sin(f)+n*sqrt(1.-u));}
 /* light in the arches and the drum, for the evening */
@@ -194,14 +211,103 @@ float lamps(vec3 w){
   vec3 b=p;float i=clamp(round(b.x/1.76),-NB,NB);b.x-=i*1.76;
   g+=smoothstep(.9,.1,abs(b.x))*smoothstep(3.0,.6,p.y)*smoothstep(2.9,4.2,p.z)*step(p.z,4.75);
   return g;}
+#ifdef LAND
+/* what shades a place: the building, the rise of the land, and the trees */
+float shadow(vec3 p,vec3 l,float tt){
+  float m;if(march(p,l,60.,m)>0.)return 0.;
+#ifndef HARAM
+  float t=.05+tt*.004;for(int i=0;i<90;i++){vec3 q=p+l*t;float d=(q.y-lie(q.xz))*.8;if(d<.002+t*.0004)return 0.;t+=max(d*.9,.03);if(t>260.||q.y>20.)break;}
+  for(int i=0;i<2;i++){float tp=((i==0?4.5:2.)-p.z)/l.z;if(tp>0.&&tp<60.){float ps;if(rnd()<palms((p+l*tp).xy,i,ps))return 0.;}}
+#endif
+  return 1.;}
+vec4 ground4(vec3 ro,vec3 rd){
+  float t=-1.,m=0.;
+#ifdef HARAM
+  alone=true;t=march(ro,rd,260.,m);if(t<0.)return vec4(0.);
+#else
+  float x=4.;m=1.;bool hit=false;
+  for(int i=0;i<520;i++){vec3 p=ro+rd*x;float g=p.y-lie(p.xz),e=.0005*x;if(g*.7<e){hit=true;break;}x+=max(g*.7,e);if(x>700.||(p.y>22.&&rd.y>0.))break;}
+  if(!hit){if(rd.y>=0.)return vec4(0.);x=min(x,700.);}
+  t=x;
+#endif
+  vec3 p=ro+rd*t,n,alb;vec3 lp=p-vec3(MX,0.,-2.);float stone=0.,pud=0.;
+#ifdef HARAM
+  if(m<1.5){n=vec3(0.,1.,0.);vec2 g=lp.xz;vec2 c=abs(fract(g*vec2(.55,.55))-.5);float j=smoothstep(.494,.486,max(c.x,c.y));vec2 id=floor(g*.55);
+    alb=vec3(.50,.49,.47)*(.82+.18*j)*(.955+.09*h3(vec3(id,3.)))*(.97+.05*fb(vec3(g*.9,2.),1e4,4));}
+  else{n=nrm(p,t);alb=vec3(.70,.655,.585)*(.94+.08*n3(p*5.,1e4));}
+#else
+  {
+    float e=.0022*t+.01;
+    n=normalize(vec3(lie(p.xz-vec2(e,0.))-lie(p.xz+vec2(e,0.)),2.*e,lie(p.xz-vec2(0.,e))-lie(p.xz+vec2(0.,e))));
+    float g=n3(vec3(p.xz*.35,5.),1e4),gr=n3(vec3(p.xz*14.,1.),1e4);
+    alb=mix(vec3(.37,.255,.155),vec3(.46,.335,.215),g)*(.955+.09*gr);
+    /* the wind's ripples: fine, forking, and lost with distance */
+    float wv=p.x*2.1+p.z*7.2+5.*n3(vec3(p.xz*.22,3.),1e4)+1.6*n3(vec3(p.xz*.9,7.),1e4);
+    float fade=exp(-max(t-14.,0.)*.045)*smoothstep(.25,.6,n3(vec3(p.xz*.08,4.),1e4)+.15);
+    n=normalize(n+vec3(.022,0.,.085)*cos(wv)*fade);alb*=1.-.05*fade*(.5+.5*sin(wv));
+    stone=smoothstep(.15,-.25,paved(p.xz)+1.5*(n3(vec3(p.xz*.8,2.),1e4)-.45));
+    if(stone>0.){vec2 q=p.xz*vec2(.8,1.1);vec2 f=abs(fract(q)-.5);float j=smoothstep(.5,.46,max(f.x,f.y));
+      alb=mix(alb,mix(vec3(.46,.385,.29),vec3(.54,.455,.35),h3(vec3(floor(q),1.)))*(.72+.28*j),stone*.85);}
+    /* soaked sand is darker, and water stands where it lies lowest */
+    float low=.62*n3(vec3(p.xz*vec2(.13,.30)+4.,21.),1e4)+.28*n3(vec3(p.xz*vec2(.5,1.1),22.),1e4)+.10*n3(vec3(p.xz*3.,23.),1e4);
+    if(wet>0.){alb*=mix(vec3(1.),vec3(.45,.435,.44),wet);pud=pool;}
+    /* snow fills the ripples and lies thinnest on the crests and the swept stone */
+    float thin=.6*n3(vec3(p.xz*vec2(.20,.42),31.),1e4)+.4*n3(vec3(p.xz*1.7,32.),1e4);
+    if(snow>0.){n=normalize(mix(n,vec3(0.,1.,0.),.4));alb=vec3(.80,.835,.89)*(.955+.06*gr);}
+    /* the chart the app grows its puddles and its snow by: how low each place lies, and how soon snow stays on it */
+    if(chart>.5)return vec4(clamp((low+.05*stone-.2)/.6,0.,1.)*smoothstep(110.,50.,t),clamp((thin-.07*stone-.05)/.8,0.,1.),0.,1.);
+  }
+#endif
+  alone=false;
+  vec3 l=normalize(sunD+(vec3(rnd(),rnd(),rnd())-.5)*.05),L=vec3(0.);float mm;
+  float nl=max(dot(n,l),0.);
+  float lt=nl>0.?shadow(p+n*(.02+.0012*t),l,t):0.;
+  L+=alb*sunC*nl*lt*.95;
+  vec3 d=cosd(n);if(march(p+n*.04,d,9.,mm)<0.)L+=alb*sky(normalize(vec3(d.x,abs(d.y)+.02,d.z)))*.75;else L+=alb*fillC*.35;
+  L+=alb*fillC*(.5+.5*n.y)*.55;
+  /* after dark the lit hall and its lamps fall on what lies before it */
+  vec3 warm=vec3(1.,.56,.22);
+#ifdef HARAM
+  L+=vec3(1.,.82,.58)*alb*lit*(m<1.5?.30*exp(-.018*length(lp.xz)):0.);
+  if(m>1.5){L+=vec3(1.,.74,.44)*alb*lit*.34*exp(-max(lp.y-3.,0.)*.2);
+    if(lp.z<-7.9&&lp.z>-9.2&&n.z>.5&&lp.y<5.2){vec3 a=lp+vec3(0.,0.,9.);L+=warm*lit*step(min(arcadeBay(a,.35),arcadeBay(a,2.95)),0.)*.85;}}
+  /* polished marble gives back what stands on it */
+  if(m<1.5){vec3 rf=reflect(rd,normalize(n+(vec3(rnd(),rnd(),rnd())-.5)*.035));float fr=.04+.55*pow(1.-max(dot(n,-rd),0.),5.);float h=march(p+n*.01,rf,90.,mm);
+    vec3 c=h<0.?sky(rf):vec3(.0);if(h>0.){vec3 q=p+rf*h;vec3 w=q-vec3(MX,0.,-2.);c=mm>4.5?vec3(.012):mm>3.5?vec3(.5,.34,.12):vec3(.60,.55,.48)*(fillC*.8+sunC*.10)+vec3(1.,.70,.40)*lit*.22*exp(-max(w.y-3.,0.)*.12);}
+    L=mix(L,c,fr*.8);}
+#else
+  vec2 g=p.xz-vec2(MX-.2,3.);L+=warm*alb*lit*(1.35*exp(-.30*length(g*vec2(.45,1.)))+.30*exp(-.09*length(g*vec2(.55,1.))))*smoothstep(-2.5,0.,g.y);
+#endif
+#ifdef TODAY
+  /* water gives back the sky and what stands beyond it: clearly where it stands, as a dull shine where the sand is only wet */
+  if(wet>0.){
+    float rough=mix(.16,.010,pud);vec3 wn=normalize(vec3((rnd()-.5)*rough,1.,(rnd()-.5)*rough*1.6));
+    vec3 rf=reflect(rd,wn);rf.y=abs(rf.y);float fr=.02+.98*pow(1.-clamp(dot(wn,-rd),0.,1.),5.);
+    vec3 c=sky(rf);float h=march(p+vec3(0.,.02,0.),rf,110.,mm);
+    if(h>0.&&mm>1.5){vec3 q=p+rf*h,w=q-vec3(MX,0.,-2.),qn=nrm(q,h);
+      c=(mm>3.5?vec3(.7,.48,.2):mm>2.5?vec3(.055,.185,.205):vec3(.56,.49,.39))*(fillC*1.5+sky(normalize(vec3(qn.x,abs(qn.y)+.2,qn.z)))*.5);
+      c+=warm*vec3(.6,.55,.45)*lit*.34*exp(-.45*max(w.y-.3,0.));
+      if(w.z>2.4&&w.y<4.1&&glass(w)<0.)c=warm*(.05+1.15*lit);}
+    for(int i=0;i<2;i++){float tp=((i==0?4.5:2.)-p.z)/rf.z;if(tp>0.&&tp<80.){float ps;if(rnd()<palms((p+rf*tp).xy,i,ps))c=leafs(rf,ps,(p+rf*tp).y)*.8;}}
+    L=mix(L,c,fr*(.20*wet*(1.-pud)+.92*pud));}
+#endif
+  /* distance takes the colour of the horizon, and more of it towards the sun */
+  float fog=1.-exp(-max(t-66.,0.)*.0036);
+#ifdef HARAM
+  fog*=.25;
+#endif
+  vec3 fc=mix(hor*.72,sky(normalize(vec3(rd.x,.03,rd.z))),.4)+sunC*.05*pow(max(dot(normalize(rd.xz),normalize(sunD.xz)),0.),6.)*step(sunD.z,0.);
+  L=mix(L,fc,fog*.90);
+  return vec4(L,1.);}
+#endif
 vec4 land(vec3 ro,vec3 rd){
   float m;float t=march(ro,rd,190.,m);
   /* the palms' plane */
   float tp=((layer==4?4.5:7.5)-ro.z)/rd.z;vec2 q=(ro+rd*tp).xy;
   float pc=0.,ps=.5;
-#ifndef HARAM
-  if(layer==4){float a=0.,s0=.5;
-    pc=palm2(q-vec2(9.0,-.1),3.9,.32,4.,ps);a=palm2(q-vec2(-5.9,-.1),3.6,-.36,2.,s0);if(a>pc){pc=a;ps=s0;}a=palm2(q-vec2(-4.5,-.1),2.4,.26,6.,s0);if(a>pc){pc=a;ps=s0;}
+#if !defined(HARAM)
+  if(layer==4){
+    /* the palms themselves are pictures of their own (palm.html), so the wind can move them */
     /* low planting along the foot of the walls, parted at the door */
     float away=smoothstep(1.2,2.2,abs(q.x-MX+.9))*smoothstep(8.6,7.4,abs(q.x-MX+.4));
     float hd=(.16+.42*n3(vec3(q.x*1.5,1.,2.),1e4)+.16*n3(vec3(q*7.,5.),1e4)+.10*n3(vec3(q*19.,9.),1e4))*away;
@@ -210,16 +316,27 @@ vec4 land(vec3 ro,vec3 rd){
   pc=max(pc,palm(q-vec2(11.6,-.5),6.1,.6,2.));pc=max(pc,palm(q-vec2(13.6,-.6),4.5,-.35,6.));}
 #endif
   if(tp>0.&&(t<0.||tp<t)&&rnd()<pc){
-    if(layer==4){vec3 g=vec3(.075,.105,.050)*ps*ps*2.2*(fillC*1.1+sunC*.42)+vec3(1.,.55,.2)*.05*ps*lit*smoothstep(4.5,0.,q.y);return vec4(g,1.);}
+    if(layer==4){vec3 g=leafs(rd,ps,q.y);g=mix(g,vec3(.80,.835,.89)*(fillC*1.9+sunC*.5),snow*smoothstep(.30,.62,ps));return vec4(g*mix(1.,.78,wet),1.);}
     vec3 c=dusk>.5?vec3(.020,.018,.040):vec3(.045,.060,.052);c+=sunC*.018*smoothstep(0.,6.,q.y);
     return vec4(mix(c,hor,.05),1.);}
   if(t<0.)return vec4(0.);
   vec3 p=ro+rd*t,n=nrm(p,t),alb=vec3(.5),em=vec3(0.);
   vec3 lp=p-vec3(MX,0.,-2.);
   if(m<1.5){float g=n3(p*vec3(.7,1.,.7),1e4);alb=mix(vec3(.30,.235,.165),vec3(.45,.36,.25),g);float gr=smoothstep(.45,.7,n3(vec3(p.xz*.16,4.),1e4));alb=mix(alb,vec3(.13,.165,.085),gr*.75);}
-  else if(m<2.5){float g=n3(p*5.,1e4);alb=mix(vec3(.66,.58,.47),vec3(.76,.69,.58),g);alb*=1.-.10*step(.94,fract(p.y*2.6))*step(.2,n.z);if(layer==4)alb*=vec3(.86,.80,.71);}
-  else if(m<3.5){alb=layer==4?vec3(.085,.235,.275):vec3(.34,.47,.50);float a=atan(lp.z,lp.x);alb*=.92+.10*n3(p*3.,1e4);}
+  else if(m<2.5){float g=n3(p*5.,1e4);alb=mix(vec3(.66,.58,.47),vec3(.76,.69,.58),g);alb*=1.-.10*step(.94,fract(p.y*2.6))*step(.2,n.z);if(layer==4)alb*=vec3(.88,.79,.69);}
+  else if(m<3.5){alb=layer==4?vec3(.055,.185,.205):vec3(.34,.47,.50);float a=atan(lp.z,lp.x);alb*=.92+.10*n3(p*3.,1e4);}
   else if(m<4.5){alb=vec3(.9,.62,.26);em=sunC*.05;}
+#ifdef TODAY
+  if(m>1.5&&wet>0.){
+    /* rain soaks the stone in streaks from every ledge */
+    float run=n3(vec3(p.x*2.6,p.y*.35,p.z*2.6),1e4);alb*=mix(1.,m<2.5?.60+.22*run:.80,wet);}
+  if(m>1.5&&snow>0.){
+    /* it settles on whatever faces the sky, and drifts a little against the foot of the walls */
+    float c=.6*n3(p*2.2+3.,1e4)+.4*n3(p*6.5,1e4);
+    float lies=smoothstep(m<3.5&&m>2.5?.36:.36,m<3.5&&m>2.5?.74:.58,n.y+.34*(c-.5));
+    lies=max(lies,smoothstep(.55,.05,lp.y+.5*(c-.5))*.9);
+    alb=mix(alb,vec3(.80,.835,.89)*(.95+.08*c),snow*lies);em*=1.-snow*lies;}
+#endif
 #ifdef HARAM
   else{ /* black silk that hangs in faint folds, the gold band about it, and the door */
     vec3 q=toK(lp);float u=abs(q.x)>2.58?q.z:q.x;float gr=n3(vec3(u*26.,q.y*3.,2.),1e4);
@@ -260,6 +377,8 @@ vec4 land(vec3 ro,vec3 rd){
       L+=(m>4.5?pale*.55:mix(warm,pale,.45))*alb*lit*wash*up*1.25;
       if(m>3.5&&m<4.5)L+=warm*.35*lit;
       float sp=pow(max(dot(reflect(rd,n),l),0.),m>2.5&&m<3.5?46.:18.);L+=sunC*sp*(m>2.5&&m<3.5?.34:.04);
+      /* wet tile and wet stone shine with the sky */
+      if(wet>0.){vec3 rf=reflect(rd,n);float fr=.03+.97*pow(1.-max(dot(n,-rd),0.),5.);L+=sky(normalize(vec3(rf.x,abs(rf.y),rf.z)))*fr*wet*(m>2.5&&m<3.5?.75:.26);}
     }else L+=warm*alb*lit*.42*exp(-.16*max(length(lp.xz)-5.,0.));
     L=mix(L,hor,(1.-exp(-max(t-(layer==4?52.:22.),0.)*.006))*.8);
     /* the ground is the card's own horizon: only what stands on it is kept */
@@ -299,10 +418,31 @@ vec4 cloud(vec2 u){
     float e=exp(-s*1.5),pw=1.-exp(-d*6.);
     vec3 c=mix(lo,hi,e*mix(.65,1.,pw));float a=1.-exp(-d*dz*(layer==3?5.:8.5));L+=T*a*c;T*=1.-a;if(T<.01)break;}
   return vec4(L,1.-T);}
+/* ---------- fair-weather cloud: four heaps of it, flat below and billowing above, each kept by itself in the strip ---------- */
+float heap(vec3 q){
+  float id=clamp(floor(q.x/3.),0.,3.);vec3 c=vec3(id*3.+1.5,0.,1.);float sz=id==0.?1.:id==1.?.62:id==2.?.82:.44,ba=.42,f=-1.;
+  for(int i=0;i<9;i++){vec3 r=vec3(h3(vec3(id,float(i),1.)),h3(vec3(id,float(i),2.)),h3(vec3(id,float(i),3.)));
+    float k=float(i)/8.*2.-1.;float R=sz*(.30+.30*(1.-k*k))*(.75+.5*r.x);
+    vec3 o=c+vec3(k*sz*.98,ba+R*.45+sz*.50*(1.-k*k)*r.y,(r.z-.5)*.7*sz);f=max(f,1.-length((q-o)/vec3(R*1.45,R*.86,R*1.2)));}
+  if(f<-.8)return 0.;
+  float n=fb(q*vec3(2.1,2.3,2.1)+vec3(0.,0.,id*7.),1e4,6),b=1.-abs(2.*fb(q*4.1+vec3(3.,1.,id*5.),1e4,4)-1.);
+  float d=f*1.0+(n-.5)*2.1+(b-.72)*.62-.06;
+  d*=smoothstep(ba-.30+.62*(n-.25),ba+.26,q.y);
+  d*=smoothstep(0.,.12,min(q.x-id*3.,id*3.+3.-q.x));
+  return clamp(d*1.7,0.,1.);}
+vec4 cumulus(vec2 u){
+  vec3 ro=vec3(u.x*12.,u.y*12.*R.y/R.x,0.);const int N=56;float dz=2./float(N),j=rnd(),T=1.;vec3 L=vec3(0.),l=normalize(sunD+vec3(0.,.12,0.));
+  /* cloud lies far off, so its light is the sun's and its shade the blue above it */
+  for(int i=0;i<N;i++){vec3 p=ro+vec3(0.,0.,2.-(float(i)+j)*dz);float d=heap(p);if(d<=.004)continue;
+    float s=0.;for(int k=0;k<7;k++)s+=heap(p+l*(float(k)+rnd())*.13)*.13;
+    float e=exp(-s*5.2)*.80+exp(-s*1.3)*.20,pw=1.-exp(-d*5.),hg=.75+1.1*pow(max(-l.z,0.),3.)*exp(-s*3.);
+    vec3 c=sunC*.56*e*mix(.45,1.,pw)*hg+mix(hor,zen*1.6,.55)*.50*(.55+.75*clamp((p.y-.4)*1.1,0.,1.))+fillC*.55;
+    float a=1.-exp(-d*dz*8.5);L+=T*a*c;T*=1.-a;if(T<.01)break;}
+  return vec4(L,1.-T);}
 void main(){
   sd=uvec4(uvec2(gl_FragCoord.xy),uint(frame),99u);
   vec2 px=gl_FragCoord.xy+vec2(rnd(),rnd());vec4 c;
-  if(layer==2||layer==3)c=cloud(px/R);
+  if(layer==5)c=cumulus(px/R);else if(layer==2||layer==3)c=cloud(px/R);
   else{
     vec2 uv=(px-.5*R)/R.y*2.;
     vec3 ro=vec3(-1.5,2.15,31.),to=vec3(.6,5.9,-2.);float fv=.335;
@@ -311,25 +451,71 @@ void main(){
     /* Today's stands on the horizon, so the eye is level with its foot, and the lens is raised rather than tilted: the
        walls stay upright */
     if(layer==4){
-      ro=vec3(MX-15.5,.30,57.);f=normalize(vec3(MX-.75,.30,-2.)-ro);fv=.1430;
-#ifdef HARAM
-      ro=vec3(MX-9.,.30,57.);f=normalize(vec3(MX+.2,.30,-4.)-ro);fv=.1330;
+      /* the eye is a little above the ground, the lens raised rather than tilted: the walls stay upright. The land is
+         the same view, five times as wide as the masjid, which stands four fifths along it */
+#ifdef LAND
+      uv=px/R*vec2(9.64,2.35)+vec2(-7.71,-2.10);
 #endif
-      s=normalize(cross(f,vec3(0,1,0)));rd=normalize(f+fv*(uv.x*s+(uv.y+.955)*vec3(0,1,0)));
-    }
-    if(layer==0)c=vec4(sky(rd),1.);else c=land(ro,rd);
+      float ey=1.9,up=.730;
+      ro=vec3(MX-15.5,ey,57.);f=normalize(vec3(MX-.75,ey,-2.)-ro);fv=.1430;
 #ifdef HARAM
+      up=.713;ro=vec3(MX-9.,ey,57.);f=normalize(vec3(MX+.2,ey,-4.)-ro);fv=.1330;
+#endif
+      s=normalize(cross(f,vec3(0,1,0)));rd=normalize(f+fv*(uv.x*s+(uv.y+up)*vec3(0,1,0)));
+    }
+    if(layer==0)c=vec4(sky(rd),1.);
+#ifdef LAND
+    else c=ground4(ro,rd);
+#else
+    else c=land(ro,rd);
+#endif
+#if defined(HARAM) && !defined(LAND)
     c*=smoothstep(1.,.72,abs(uv.x)/(R.x/R.y));
 #endif
   }
   if(any(isnan(c)))c=vec4(0.);
   c.rgb=min(c.rgb,vec3(12.));
   o=texelFetch(prev,ivec2(gl_FragCoord.xy),0)+c;}`;
+    /* a palm seen near: fronds thrown out all round the crown, the far ones first, each carrying its own leaflets */
+    const FSP = `#version 300 es
+precision highp float;precision highp int;const float PI=3.14159265;
+uniform vec4 at[8];uniform int from,to;uniform float S;uniform vec2 jit;out vec4 o;
+float palm2(vec2 p,float h,float lean,float sd0,out float sh){
+  float u=clamp(p.y/h,0.,1.);float cx=lean*u*u;sh=.5;
+  float ring=fract(p.y*4.6+.25*(p.x-cx));float w0=mix(.17,.095,pow(u,.6))*(1.+.16*ring)+.10*smoothstep(.12,0.,u);
+  float tr=abs(p.x-cx)-w0;float cov=(p.y>-4.&&p.y<h)?smoothstep(.012,-.012,tr):0.;
+  if(cov>0.)sh=.30+.34*smoothstep(-.16,.16,p.x-cx)+.26*ring;
+  vec2 c=p-vec2(lean,h);if(length(c)>2.9)return cov;
+  for(int i=0;i<30;i++){
+    float z=-1.+2.*float(i)/29.,j1=fract(sin(float(i)*12.99+sd0)*437.58),j2=fract(sin(float(i)*78.23+sd0*1.7)*437.58);
+    float side=(i&1)==0?1.:-1.,el=mix(-.20,1.25,fract(float(i)*.618+.15*sd0));
+    float L=1.75+.45*j1;vec2 e=vec2(side*sqrt(max(1.-z*z,.0))*cos(el)+.22*(j2-.5),sin(el))*L;float lo=.80+.55*(1.-sin(el))+.25*j2;
+    float bt=clamp(dot(c+vec2(0.,lo*.35),e)/max(dot(e,e),.15),0.,1.),bb=1e3;
+    for(int k=0;k<=8;k++){float t=float(k)/8.;float l=length(e*t-vec2(0.,lo*t*t)-c);if(l<bb){bb=l;bt=t;}}
+    for(int k=0;k<4;k++){vec2 g=e*bt-vec2(0.,lo*bt*bt)-c,d1=e-vec2(0.,2.*lo*bt);bt=clamp(bt-dot(g,d1)/(dot(d1,d1)+.15),0.,1.);}
+    vec2 T=normalize(e-vec2(0.,2.*lo*bt)),Nn=vec2(-T.y,T.x),r=c-(e*bt-vec2(0.,lo*bt*bt));float sp=max(length(e-vec2(0.,2.*lo*bt)),.3);
+    float best=length(r);if(best>.75)continue;
+    float sg=dot(r,Nn)<0.?-1.:1.;float o=.16+.42*(z*.5+.5)+.16*j1,lf=smoothstep(.026-.012*bt,.012-.008*bt,best),tone=o+.12;
+    float NL=34.,k0=floor((bt-abs(dot(r,Nn))*1.05/sp)*NL);
+    for(int k=-2;k<=2;k++){float id=k0+float(k);if(id<1.||id>=NL)continue;float t=(id+.5)/NL;
+      vec2 b0=e*t-vec2(0.,lo*t*t),T2=normalize(e-vec2(0.,2.*lo*t)),N2=vec2(-T2.y,T2.x)*sg;
+      float jj=fract(sin(id*3.7+float(i)*9.1+sg)*91.7);
+      vec2 dr=normalize(T2*(.72+.5*t)+N2*(.80-.3*t)+vec2(0.,-.34-.2*jj));
+      float ll=(.50+.10*jj)*pow(sin(clamp(t*.86+.10,0.,1.)*PI),.55);
+      vec2 q=c-b0;float v=clamp(dot(q,dr)/ll,0.,1.),d=length(q-dr*v*ll)-(.021*(1.-v*.9)+.002);
+      float a=smoothstep(.010,-.004,d);if(a>lf){lf=a;tone=o+.22*(jj-.4)+.16*v*step(0.,dr.y+.3);}}
+    if(lf>.02){sh=mix(sh,tone,lf);cov=max(cov,lf);}
+  }
+  return min(cov,1.);}
+void main(){vec2 q=(gl_FragCoord.xy+jit)*S-vec2(17.,1.);float pc=0.,ps=.5;
+  for(int i=from;i<to;i++){float s0,a=palm2(q-vec2(at[i].x,-.1),at[i].y,at[i].z,at[i].w,s0);if(a>pc){pc=a;ps=s0;}}
+  o=vec4(pc,ps*pc,pc,ps*pc);}`;
     /* colour is kept multiplied by its coverage until the end, then divided out for the PNG */
     const FSO = `#version 300 es
-precision highp float;uniform sampler2D t;uniform float n;out vec4 o;
+precision highp float;uniform sampler2D t;uniform float n,raw;out vec4 o;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rgb/c.a:vec3(0.);
+  if(raw>.5){o=vec4(k,c.a);return;}
   k=pow(aces(k),vec3(1./2.2));float dn=fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)-.5;o=vec4(k+dn/255.,c.a);}`;
     const cv = document.getElementById('c'),
       gl = cv.getContext('webgl2', { powerPreference: 'high-performance', preserveDrawingBuffer: true, premultipliedAlpha: false });
@@ -372,18 +558,92 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
         fill: [0.045, 0.04, 0.09]
       }
     };
-    /* Today's five lights: the sun's path lies to the left of the masjid, so that is the side it is lit from */
+    /* Today's five lights. The sun crosses the sky that is seen behind the masjid, so when it is low it lights the
+       place from beyond: walls in soft shade, edges and leaves alight, and shadows drawn out towards the eye. */
     const HOUR = (d, sun, zen, mid, hor, fill, lit) => ({ dusk: 0, d, sun, zen, mid, hor, fill, lit });
     Object.assign(LIGHT, {
-      night: HOUR([-0.75, 0.6, 0.35], [0.15, 0.2, 0.4], [0.006, 0.009, 0.036], [0.012, 0.016, 0.055], [0.028, 0.033, 0.1], [0.02, 0.026, 0.07], 1),
+      night: HOUR([-0.75, 0.6, 0.35], [0.10, 0.14, 0.30], [0.005, 0.008, 0.032], [0.009, 0.013, 0.048], [0.02, 0.025, 0.08], [0.012, 0.017, 0.05], 1),
       blue: HOUR([-0.6, 0.5, 0.4], [0.11, 0.12, 0.24], [0.04, 0.06, 0.19], [0.1, 0.11, 0.28], [0.3, 0.2, 0.3], [0.08, 0.085, 0.18], 0.8),
-      rise: HOUR([-0.92, 0.26, 0.16], [2.5, 1.3, 0.62], [0.07, 0.12, 0.28], [0.22, 0.22, 0.34], [0.62, 0.36, 0.28], [0.15, 0.14, 0.2], 0.1),
-      noon: HOUR([-0.66, 0.7, 0.4], [1.75, 1.6, 1.38], [0.1, 0.22, 0.46], [0.22, 0.36, 0.58], [0.5, 0.6, 0.74], [0.16, 0.2, 0.28], 0),
-      set: HOUR([-0.95, 0.17, 0.04], [2.9, 1.1, 0.38], [0.07, 0.055, 0.17], [0.24, 0.12, 0.2], [0.8, 0.34, 0.2], [0.14, 0.09, 0.15], 0.32)
+      rise: HOUR([-0.93, 0.25, -0.12], [2.7, 1.5, 0.76], [0.08, 0.14, 0.31], [0.25, 0.26, 0.38], [0.66, 0.42, 0.32], [0.19, 0.18, 0.24], 0.1),
+      noon: HOUR([-0.62, 0.56, 0.36], [1.62, 1.36, 1.0], [0.08, 0.19, 0.36], [0.16, 0.28, 0.42], [0.42, 0.47, 0.5], [0.13, 0.15, 0.19], 0),
+      set: HOUR([0.5, 0.2, -0.62], [2.2, 0.9, 0.34], [0.05, 0.04, 0.12], [0.2, 0.1, 0.15], [0.56, 0.25, 0.16], [0.10, 0.068, 0.095], 0.55),
+      /* under a full cover of cloud, by day and by night: no sun, light from the whole sky. In the rain the land is wet;
+         after snow it is white, and gives the light back */
+      wet: { wet: 1, ...HOUR([-0.3, 0.9, 0.3], [0.30, 0.31, 0.33], [0.36, 0.40, 0.46], [0.43, 0.47, 0.53], [0.55, 0.59, 0.65], [0.19, 0.205, 0.23], 0.28) },
+      wetn: { wet: 1, ...HOUR([-0.3, 0.9, 0.3], [0.02, 0.025, 0.045], [0.007, 0.009, 0.022], [0.013, 0.015, 0.032], [0.032, 0.034, 0.058], [0.012, 0.014, 0.03], 1) },
+      snow: { snow: 1, ...HOUR([-0.3, 0.9, 0.3], [0.30, 0.31, 0.33], [0.38, 0.42, 0.48], [0.45, 0.49, 0.55], [0.58, 0.62, 0.68], [0.22, 0.235, 0.265], 0.22) },
+      snown: { snow: 1, ...HOUR([-0.3, 0.9, 0.3], [0.018, 0.022, 0.036], [0.008, 0.010, 0.019], [0.013, 0.016, 0.029], [0.028, 0.032, 0.050], [0.013, 0.016, 0.028], 1) }
     });
-    const LAYER = { sky: 0, land: 1, clouds: 2, mist: 3, masjid: 4, haram: 4 };
+    /* the land as one sheet of still water, for the puddles; and the chart they grow by */
+    LIGHT.mirror = { ...LIGHT.wet, pool: 1 };
+    LIGHT.mirrorn = { ...LIGHT.wetn, pool: 1 };
+    LIGHT.chart = { ...LIGHT.wet, chart: 1 };
+    const LAYER = { sky: 0, land: 1, clouds: 2, mist: 3, masjid: 4, haram: 4, sand: 4, court: 4, cloud: 5 };
+    /* x, height, lean and a seed for each palm */
+    const PALMS = {
+      today: [
+        [-6.35, 4.15, -0.42, 2],
+        [-4.55, 3.0, 0.34, 6],
+        [8.9, 3.5, -0.22, 9],
+        [-9.1, 4.75, -0.3, 4],
+        [-11.6, 2.9, 0.26, 7],
+        [10.9, 4.9, 0.34, 5]
+      ],
+      library: [
+        [-10.2, 5.9, -0.55, 1],
+        [-8.3, 4.1, 0.5, 4],
+        [11.7, 6.2, 0.6, 2],
+        [13.7, 4.4, -0.35, 6]
+      ]
+    };
+    const leaf = {};
+    function palmTex(name) {
+      if (leaf[name]) return leaf[name];
+      const W = 4080,
+        H = 1200,
+        R = prog(FSP),
+        list = PALMS[name],
+        t = gl.createTexture(),
+        f = gl.createFramebuffer(),
+        u = (k) => gl.getUniformLocation(R, k);
+      gl.getExtension('OES_texture_float_linear');
+      gl.getExtension('EXT_float_blend');
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, H, 0, gl.RGBA, gl.FLOAT, null);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(0, 0, W, H);
+      gl.useProgram(R);
+      gl.uniform1f(u('S'), 34 / W);
+      gl.uniform4fv(u('at'), list.flat());
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      /* two sets side by side in one picture: coverage and shade in red and green, and in blue and alpha */
+      const half = name === 'today' ? 3 : list.length;
+      for (const set of [0, 1]) {
+        gl.colorMask(!set, !set, !!set, !!set);
+        gl.uniform1i(u('from'), set ? half : 0);
+        gl.uniform1i(u('to'), set ? list.length : half);
+        for (let k = 0; k < 8; k++) {
+          gl.uniform2f(u('jit'), ((k * 5) % 8) / 8 - 0.44, k / 8 - 0.44);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          gl.finish();
+        }
+      }
+      gl.colorMask(true, true, true, true);
+      gl.disable(gl.BLEND);
+      return (leaf[name] = t);
+    }
     async function render(light, layer, w, h, n) {
-      const kind = { haram: '#define HARAM\n', masjid: '#define TODAY\n' }[layer] || '';
+      const kind = {
+          haram: '#define HARAM\n',
+          masjid: '#define TODAY\n',
+          sand: '#define TODAY\n#define LAND\n',
+          court: '#define HARAM\n#define LAND\n'
+        }[layer] || '';
       P[kind] = P[kind] || prog(FS.replace('\n', '\n' + kind));
       Q = Q || prog(FSO);
       cv.width = w;
@@ -407,6 +667,10 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      const pt = palmTex(layer === 'land' ? 'library' : 'today');
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, pt);
+      gl.activeTexture(gl.TEXTURE0);
       gl.disable(gl.BLEND);
       gl.viewport(0, 0, w, h);
       gl.useProgram(P[kind]);
@@ -414,8 +678,13 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
         nd = Math.hypot(...L.d);
       gl.uniform2f(u('R'), w, h);
       gl.uniform1i(u('layer'), LAYER[layer]);
+      gl.uniform1i(u('ptex'), 1);
       gl.uniform1f(u('dusk'), L.dusk);
       gl.uniform1f(u('lit'), L.lit || 0);
+      gl.uniform1f(u('wet'), L.wet || 0);
+      gl.uniform1f(u('snow'), L.snow || 0);
+      gl.uniform1f(u('pool'), L.pool || 0);
+      gl.uniform1f(u('chart'), L.chart || 0);
       gl.uniform1f(u('PW'), layer === 'mist' ? 6 : 12);
       gl.uniform3fv(u('sunC'), L.sun);
       gl.uniform3fv(u('zen'), L.zen);
@@ -448,6 +717,7 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
       gl.useProgram(Q);
       gl.bindTexture(gl.TEXTURE_2D, tx[n % 2].t);
       gl.uniform1f(gl.getUniformLocation(Q, 'n'), n);
+      gl.uniform1f(gl.getUniformLocation(Q, 'raw'), L.chart || 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.finish();
       tx.forEach((x) => {

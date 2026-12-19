@@ -1,0 +1,232 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Clouds</title>
+<!-- Fair-weather cloud over the desert on Today, seen from the ground: a real layer of it, flat beneath and billowing
+     above, standing at one height and running away to the horizon. So the cloud overhead is large and open, and each
+     row beyond it smaller, flatter and paler with the air between. It is marched through with the light gathering in it.
+     render(light, layer, width, height, samples): light noon, set or night; layer near (what stands within a few miles)
+     or far (the rows beyond, with high ice cloud above them). The strip meets its own end.
+     tools/art/render.js saves the set and tools/art/pack.py packs it. -->
+<canvas id="c"></canvas>
+<script type="x" id="vs">
+  #version 300 es
+  in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}
+</script>
+<script type="x" id="fs">
+  #version 300 es
+  precision highp float;precision highp sampler3D;
+  uniform sampler3D N;uniform vec2 R;uniform float W,seed,far,cover;uniform int frame;
+  uniform vec3 sunC,top,low,haze;uniform vec2 sun;out vec4 o;
+  float h1(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}
+  /* x: billows, y: a smooth swell, z: fine billows */
+  vec4 nz(vec3 p){return texture(N,p);}
+  const float B=1.,H=.46;
+  /* where the cloud stands, and how high each heap of it grows */
+  float field(vec2 q){
+    float a=nz(vec3(q.x*.17,seed,q.y*.17)).y,b=nz(vec3(q.x*.47,seed+.37,q.y*.47)).y;
+    return smoothstep(cover,cover+.26,a*.62+b*.46);
+  }
+  float dens(vec3 p,bool fine){
+    float y=p.y-B;if(y<0.||y>H)return 0.;
+    float f=field(p.xz);if(f<=.0)return 0.;
+    float hgt=H*pow(f,.62);float k=y/max(hgt,.02);if(k>1.15)return 0.;
+    float s=min(smoothstep(0.,.05,y),1.)*(1.-smoothstep(.35,1.1,k));
+    s*=smoothstep(.06,.42,f);
+    float bil=smoothstep(.3,.9,nz(p*vec3(1.15,1.25,1.15)+.13).x);
+    float d=s-(1.-bil)*mix(.42,.86,clamp(k,0.,1.));
+    if(fine&&d>-.1){float e=smoothstep(.32,.88,nz(p*3.3+.4).x)*.62+smoothstep(.3,.85,nz(p*4.7).z)*.38;d-=(1.-e)*.56*(1.-.6*smoothstep(0.,.55,d));}
+    return clamp(d*2.6,0.,1.);
+  }
+  float cirrus(vec3 rd){
+    if(rd.y<.06)return 0.;vec2 q=rd.xz*(6.5/rd.y);
+    q=mat2(.86,.5,-.5,.86)*q;vec2 w=vec2(nz(vec3(q*.012,.2)).y,nz(vec3(q*.012,.7)).y)-.5;q+=w*7.;
+    float a=nz(vec3(q.x*.012,q.y*.075,.31)).y*.55+nz(vec3(q.x*.03,q.y*.21,.61)).y*.28+nz(vec3(q.x*.08,q.y*.55,.9)).y*.17;
+    float m=nz(vec3(q*.0085,.52)).y;
+    return smoothstep(.5,.98,a+.5*(m-.5))*smoothstep(.06,.2,rd.y);
+  }
+  void main(){
+    vec2 j=vec2(h1(vec3(gl_FragCoord.xy,frame)),h1(vec3(gl_FragCoord.yx,frame+91)));
+    vec2 px=gl_FragCoord.xy+j-.5;
+    float deg=1.7453e-2*100./W;             /* a hundred degrees of sky along the strip */
+    float az=(px.x-R.x*.5)*deg,el=px.y*deg+.004;
+    vec3 rd=vec3(sin(az)*cos(el),sin(el),cos(az)*cos(el));
+    float sa=az+sun.x;vec3 L=normalize(vec3(sin(sa)*cos(sun.y),sin(sun.y),cos(sa)*cos(sun.y)));
+    float t0=B/rd.y,t1=(B+H)/rd.y;
+    const float CUT=6.2;                     /* near and far part company here, softly */
+    vec3 C=vec3(0.);float T=1.;
+    if(t0<46.){
+      t1=min(t1,t0+9.);
+      int n=110;float dt=(t1-t0)/float(n),t=t0+dt*h1(vec3(gl_FragCoord.xy*1.7,frame+7));
+      float mu=dot(rd,L),g=.62,ph=mix((1.-g*g)/pow(1.+g*g-2.*g*mu,1.5)*.25,.55,.55);
+      float dist=-1.;
+      for(int i=0;i<n;i++,t+=dt){
+        vec3 p=rd*t;p.z+=3.;float d=dens(p,true);if(d<=.003)continue;
+        float r=length(rd.xz)*t,part=smoothstep(CUT-.9,CUT+.9,r);d*=far>.5?part:1.-part;if(d<=.003)continue;
+        if(dist<0.)dist=t;
+        float s=0.,st=.035;vec3 q=p;for(int k=0;k<7;k++){q+=L*st;s+=dens(q,k<3)*st;st*=1.5;}
+        float y=clamp((p.y-B)/H,0.,1.);
+        float lit=exp(-s*11.)*.74+exp(-s*2.6)*.26;
+        float pw=1.-.55*exp(-d*5.);
+        vec3 c=sunC*lit*ph*pw*1.75+mix(low,top,pow(y,.6))*(.42+.5*exp(-s*1.6));
+        float a=1.-exp(-d*dt*30.);C+=T*a*c;T*=1.-a;if(T<.01)break;
+      }
+      if(dist>0.){float air=1.-exp(-max(dist-2.5,0.)/(far>.5?11.:20.));C=mix(C,haze*(1.-T),air*.9);
+        float thin=mix(1.,.22,smoothstep(6.,30.,dist));C*=thin;T=1.-(1.-T)*thin;}
+    }
+    if(far>.5){float c=cirrus(rd)*.42;vec3 k=mix(top,sunC,.62)*1.12;C+=T*c*k;T*=1.-c;}
+    o=vec4(C,1.-T);
+  }
+</script>
+<script>
+  const LIGHT = {
+    noon: { sun: [0.35, 1.0], sunC: [1.12, 1.09, 1.02], top: [0.64, 0.75, 0.9], low: [0.42, 0.52, 0.67], haze: [0.8, 0.89, 0.97] },
+    set: { sun: [0.5, 0.12], sunC: [1.75, 0.9, 0.46], top: [0.5, 0.36, 0.46], low: [0.36, 0.24, 0.36], haze: [0.97, 0.63, 0.45] },
+    night: { sun: [0.4, 0.75], sunC: [0.3, 0.35, 0.52], top: [0.08, 0.1, 0.2], low: [0.035, 0.045, 0.1], haze: [0.1, 0.13, 0.25] },
+    /* the deck that brings rain: low, joined up, dark beneath */
+    storm: { cover: 0.36, seed: 0.23, sun: [0.3, 1.2], sunC: [0.46, 0.49, 0.54], top: [0.56, 0.6, 0.66], low: [0.2, 0.225, 0.265], haze: [0.6, 0.64, 0.7] },
+    stormn: { cover: 0.36, seed: 0.23, sun: [0.3, 1.2], sunC: [0.06, 0.066, 0.1], top: [0.06, 0.067, 0.1], low: [0.02, 0.023, 0.038], haze: [0.06, 0.066, 0.1] }
+  };
+  const gl = document.getElementById('c').getContext('webgl2');
+  gl.getExtension('EXT_color_buffer_float');
+  gl.getExtension('EXT_float_blend');
+  function program() {
+    const p = gl.createProgram();
+    [['VERTEX', 'vs'], ['FRAGMENT', 'fs']].forEach(([k, id]) => {
+      const s = gl.createShader(gl[k + '_SHADER']);
+      gl.shaderSource(s, document.getElementById(id).textContent.trim());
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(p, s);
+    });
+    gl.linkProgram(p);
+    return p;
+  }
+  /* a block of noise that repeats on every side: billows, a smooth swell, and finer billows */
+  function noise() {
+    const n = 96,
+      out = new Uint8Array(n * n * n * 4);
+    let r = 11;
+    const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const cells = (k) => {
+      const a = new Float32Array(k * k * k * 3);
+      for (let i = 0; i < a.length; i++) a[i] = rnd();
+      return { k, a };
+    };
+    const worley = (c, x, y, z) => {
+      const k = c.k, X = x * k, Y = y * k, Z = z * k, ix = X | 0, iy = Y | 0, iz = Z | 0;
+      let m = 9;
+      for (let a = -1; a < 2; a++)
+        for (let b = -1; b < 2; b++)
+          for (let d = -1; d < 2; d++) {
+            const q = (((ix + a + k) % k) + ((iy + b + k) % k) * k + ((iz + d + k) % k) * k * k) * 3,
+              dx = ix + a + c.a[q] - X,
+              dy = iy + b + c.a[q + 1] - Y,
+              dz = iz + d + c.a[q + 2] - Z,
+              s = dx * dx + dy * dy + dz * dz;
+            if (s < m) m = s;
+          }
+      return 1 - Math.min(1, Math.sqrt(m));
+    };
+    const ease = (t) => t * t * (3 - 2 * t),
+      mix = (a, b, t) => a + (b - a) * t;
+    const value = (c, x, y, z) => {
+      const k = c.k, X = x * k, Y = y * k, Z = z * k, ix = X | 0, iy = Y | 0, iz = Z | 0,
+        u = ease(X - ix), v = ease(Y - iy), w = ease(Z - iz),
+        g = (a, b, d) => c.a[(((ix + a) % k) + ((iy + b) % k) * k + ((iz + d) % k) * k * k) * 3];
+      return mix(
+        mix(mix(g(0, 0, 0), g(1, 0, 0), u), mix(g(0, 1, 0), g(1, 1, 0), u), v),
+        mix(mix(g(0, 0, 1), g(1, 0, 1), u), mix(g(0, 1, 1), g(1, 1, 1), u), v),
+        w
+      );
+    };
+    const w = [4, 8, 16, 24].map(cells),
+      v = [4, 8, 16, 32].map(cells);
+    for (let z = 0, i = 0; z < n; z++)
+      for (let y = 0; y < n; y++)
+        for (let x = 0; x < n; x++, i += 4) {
+          const X = x / n, Y = y / n, Z = z / n, q = w.map((c) => worley(c, X, Y, Z));
+          out[i] = 255 * Math.min(1, (q[0] * 0.56 + q[1] * 0.29 + q[2] * 0.15) * 1.18);
+          out[i + 1] = 255 * (value(v[0], X, Y, Z) * 0.5 + value(v[1], X, Y, Z) * 0.27 + value(v[2], X, Y, Z) * 0.15 + value(v[3], X, Y, Z) * 0.08);
+          out[i + 2] = 255 * Math.min(1, (q[2] * 0.6 + q[3] * 0.4) * 1.18);
+        }
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_3D, gl.createTexture());
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, n, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, out);
+    ['MIN_FILTER', 'MAG_FILTER'].forEach((k) => gl.texParameteri(gl.TEXTURE_3D, gl['TEXTURE_' + k], gl.LINEAR));
+    ['WRAP_S', 'WRAP_T', 'WRAP_R'].forEach((k) => gl.texParameteri(gl.TEXTURE_3D, gl['TEXTURE_' + k], gl.REPEAT));
+  }
+  let P;
+  async function render(light, layer, w, h, n, more) {
+    if (!P) {
+      noise();
+      P = program();
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    }
+    const L = Object.assign({ cover: 0.57, seed: 0.7 }, LIGHT[light], more),
+      lap = Math.round(w / 7),
+      W = w + lap,
+      u = (k) => gl.getUniformLocation(P, k),
+      t = gl.createTexture(),
+      f = gl.createFramebuffer();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, W, h);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    gl.viewport(0, 0, W, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(P);
+    const a = gl.getAttribLocation(P, 'a');
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform1i(u('N'), 1);
+    gl.uniform2f(u('R'), W, h);
+    gl.uniform1f(u('W'), w);
+    gl.uniform1f(u('seed'), L.seed);
+    gl.uniform1f(u('cover'), L.cover);
+    gl.uniform1f(u('far'), layer === 'far' ? 1 : 0);
+    gl.uniform2fv(u('sun'), L.sun);
+    ['sunC', 'top', 'low', 'haze'].forEach((k) => gl.uniform3fv(u(k), L[k]));
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.enable(gl.SCISSOR_TEST);
+    const px = new Float32Array(4);
+    for (let i = 0; i < n; i++) {
+      gl.uniform1i(u('frame'), i);
+      for (let x = 0; x < W; x += 480) {
+        gl.scissor(x, 0, 480, h);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px);
+      }
+      await new Promise((r) => setTimeout(r));
+    }
+    gl.disable(gl.SCISSOR_TEST);
+    gl.disable(gl.BLEND);
+    const d = new Float32Array(W * h * 4);
+    gl.readPixels(0, 0, W, h, gl.RGBA, gl.FLOAT, d);
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const g = cv.getContext('2d'),
+      im = g.createImageData(w, h),
+      soft = (v) => Math.min(255, 255 * (v < 0.72 ? v : 0.72 + 0.28 * (1 - Math.exp(-(v - 0.72) / 0.28))));
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        /* the first stretch fades in over the end of the strip, so it meets itself */
+        const at = ((h - 1 - y) * W + x) * 4,
+          q = (y * w + x) * 4,
+          k = x < lap ? x / lap : 1,
+          end = at + w * 4,
+          c = [0, 1, 2, 3].map((i) => (d[at + i] * k + (x < lap ? d[end + i] * (1 - k) : 0)) / n);
+        for (let i = 0; i < 3; i++) im.data[q + i] = c[3] > 0.002 ? soft(c[i] / c[3]) : 255;
+        /* and it thins away at the top, where the card may be taller than the strip */
+        im.data[q + 3] = 255 * Math.min(1, c[3] * Math.min(1, y / (h * 0.2)));
+      }
+    g.putImageData(im, 0, 0);
+    gl.deleteTexture(t);
+    gl.deleteFramebuffer(f);
+    return cv.toDataURL('image/png');
+  }
+</script>

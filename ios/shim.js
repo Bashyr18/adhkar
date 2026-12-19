@@ -30,6 +30,7 @@
     audioRate: 1,
     audioStop: 1,
     openOverlay: 1,
+    openOverlayNote: 1,
     openDndAccess: 1,
     openBattery: 1,
     ready: 1,
@@ -56,6 +57,7 @@
     importFile: 1,
     openSettings: 1,
     updateCheck: 1,
+    weather: 1,
     updateGet: 1
   };
   var KEEP = {
@@ -119,6 +121,7 @@
     'liveActivity',
     'overlayOk',
     'openOverlay',
+    'openOverlayNote',
     'takeNudgeTally',
     'dndOk',
     'openDndAccess',
@@ -135,6 +138,13 @@
     'setSystemBars',
     'shareText',
     'shareImage',
+    'canSaveImage',
+    'saveImage',
+    'reciteStart',
+    'reciteCmd',
+    'reciteState',
+    'reciteReading',
+    'reciteSay',
     'openUrl',
     'setAlarm',
     'sync',
@@ -158,6 +168,7 @@
     'openSettings',
     'updateCan',
     'updateCheck',
+    'weather',
     'updateGet'
   ];
 

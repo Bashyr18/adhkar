@@ -1,0 +1,1372 @@
+/* Today's sky (js/sky.js): one place across the whole card. From back to front: the hour's colour, the stars, high
+   cloud, the path with the sun and the moon on it, low cloud, a flock, the desert, the masjid, the sun's glare, and a
+   shade for the words at the foot. The colours come from the hour (--k1…--k4, --lit, --eve), the season and the theme.
+   Only whole layers move or fade. */
+.sky {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  padding: 14px 16px 12px;
+  color: #fff;
+  isolation: isolate;
+  container-type: inline-size;
+  box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.85);
+  /* deep overhead, paler as you look down through more and more air */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 84%, #020616),
+    var(--k1b, var(--k1, #0b1030)) 14%,
+    var(--k2b, var(--k2, #1d2350)) 44%,
+    color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 70%, var(--k2b, var(--k2, #1d2350))) 70%
+  );
+}
+:root[data-theme='light'] .sky {
+  box-shadow: 0 22px 44px -30px rgba(60, 40, 20, 0.6);
+}
+/* the measures of the scene: --hz the foot of the masjid above the card's foot, --mw how wide the masjid is, --mx where
+   it stands, --ah how high the arc rises. --hl, the horizon, follows from them: the pictures share one camera. */
+.sk-view {
+  --hz: 92px;
+  --mw: clamp(150px, 46cqi, 200px);
+  --ah: clamp(112px, 34cqi, 150px);
+  --mx: 77%;
+  --hl: calc(var(--hz) - 5px + var(--mw) * 0.135);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sky .stars {
+  position: absolute;
+  inset: 0 0 calc(var(--hl) - 6px);
+  opacity: 0;
+  transition: opacity 0.4s linear;
+}
+.sky.looking .stars {
+  transition: none;
+}
+.sky .stars canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: twinkle 5.2s ease-in-out infinite;
+}
+.sky .stars canvas:nth-child(2) {
+  animation-duration: 6.7s;
+  animation-delay: -1.7s;
+}
+.sky .stars canvas:nth-child(3) {
+  animation-duration: 8.3s;
+  animation-delay: -4s;
+}
+.sk-view:not(.night) .stars canvas,
+.sk-view:not(.night) .sk-fall {
+  animation: none;
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.52;
+  }
+  61% {
+    opacity: 0.9;
+  }
+  74% {
+    opacity: 0.62;
+  }
+}
+/* the brightest stars, each with a small cross of light */
+.sparks i {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  scale: var(--z, 1);
+  background:
+    radial-gradient(closest-side, #fff 7%, rgba(var(--c), 0.5) 16%, rgba(var(--c), 0.13) 38%, transparent 70%),
+    linear-gradient(90deg, transparent, rgba(var(--c), 0.5) 50%, transparent) 50% 50%/100% 0.8px no-repeat,
+    linear-gradient(transparent, rgba(var(--c), 0.5) 50%, transparent) 50% 50%/0.8px 100% no-repeat;
+  animation: spark 4s ease-in-out infinite;
+}
+.sk-view:not(.night) .sparks i {
+  animation: none;
+}
+@keyframes spark {
+  0%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+  22% {
+    opacity: var(--deep, 0.6);
+    transform: scale(0.8);
+  }
+  36% {
+    opacity: 0.94;
+  }
+  58% {
+    opacity: calc(var(--deep, 0.6) + 0.12);
+    transform: scale(0.88);
+  }
+  79% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+/* the air itself: bright round the sun, and a pale band along the ground where it is thickest */
+.sk-air {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      78cqi 58cqi at var(--sx, 80%) calc(100% - var(--hl) - var(--ah) * var(--sh, 0)),
+      color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 46%, transparent),
+      color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 17%, transparent) 42%,
+      transparent
+    ),
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 82%, #fff) var(--hl),
+      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 52%, transparent) calc(var(--hl) + 4cqi),
+      transparent calc(var(--hl) + 22cqi)
+    );
+}
+/* now and then, one falls */
+.sk-fall {
+  position: absolute;
+  top: 9%;
+  left: 74%;
+  width: 92px;
+  height: 1.6px;
+  border-radius: 2px;
+  opacity: 0;
+  background: linear-gradient(90deg, #fff, rgba(214, 224, 255, 0.55) 12%, transparent);
+  rotate: -24deg;
+  animation: skFall 43s -20s linear infinite;
+}
+@keyframes skFall {
+  0%,
+  96.8% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  97.4% {
+    opacity: 0.9;
+  }
+  98.6%,
+  100% {
+    opacity: 0;
+    transform: translateX(-190px);
+  }
+}
+
+/* ---------- the path, the sun and the moon ---------- */
+.sk-box {
+  position: absolute;
+  inset-inline: 0;
+  /* Keep the whole disc above the rendered ridge. Reduce the travel by the same
+     amount so noon stays clear of the countdown, even at narrow widths. */
+  --lift: clamp(40px, 8cqi, 56px);
+  bottom: calc(var(--hl) + var(--lift));
+  height: calc(var(--ah) - var(--lift) - 10px);
+}
+.sk-path,
+.sk-marks,
+.sk-orb {
+  position: absolute;
+  inset: 0;
+}
+.sk-path svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sk-path .way {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.16;
+  stroke-width: 1px;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.sk-path .run {
+  fill: none;
+  stroke-opacity: 0.6;
+  stroke-width: 1.5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.sk-path .beads {
+  fill: none;
+  stroke: #ffe7b3;
+  stroke-width: 3.4px;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6;
+  vector-effect: non-scaling-stroke;
+}
+.sk-marks span,
+.sk-marks u {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+.sk-marks span.past {
+  background: #dfe3ff;
+}
+.sk-marks span em {
+  position: absolute;
+  bottom: 9px;
+  white-space: nowrap;
+  font: 600 9.5px/1 var(--f-ui);
+  color: rgba(255, 255, 255, 0.62);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+/* the two names lean away from each other, so neither runs into the other in any language */
+.sk-marks span em {
+  inset-inline: auto -4px;
+  translate: none;
+}
+.sk-marks span + span em {
+  inset-inline: -4px auto;
+}
+/* the points and their names stand in front of the masjid */
+.sk-marks {
+  z-index: 3;
+}
+.sk-marks u {
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border: 0;
+  background: #fff3d6;
+  box-shadow:
+    0 0 0 3px rgba(255, 231, 179, 0.16),
+    0 0 10px 2px rgba(255, 231, 179, 0.5);
+}
+.sk-orb {
+  will-change: transform, opacity;
+}
+.sk-sun > *,
+.sk-moon > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+/* Low in the sky the sun is larger and redder; high up it is small, and too bright to have an edge. */
+.sk-sun b {
+  --d: calc(19px + var(--low, 0) * 17px);
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff 0 calc(58% - var(--low, 0) * 30%),
+    color-mix(in srgb, #ffcf8f calc(var(--low, 0) * 100%), #fffef6) 80%,
+    color-mix(in srgb, #ff9a52 calc(var(--low, 0) * 100%), #fffbe6)
+  );
+  box-shadow:
+    0 0 5px 2px color-mix(in srgb, #ffbe78 calc(var(--low, 0) * 100%), #fffdf2),
+    0 0 16px 6px color-mix(in srgb, rgba(255, 158, 82, 0.8) calc(var(--low, 0) * 100%), rgba(255, 251, 228, 0.85)),
+    0 0 46px 16px color-mix(in srgb, rgba(255, 126, 58, 0.5) calc(var(--low, 0) * 100%), rgba(255, 246, 214, 0.5));
+}
+/* the light in the air about it: wide, and gone before it reaches the words */
+.sky .glow {
+  width: 420px;
+  height: 420px;
+  margin: -210px;
+  opacity: 0.8;
+  background: radial-gradient(
+    circle,
+    #fff 2%,
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 78%, #fff) 5%,
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 46%, transparent) 14%,
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 24%, transparent) 26%,
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 10%, transparent) 42%,
+    color-mix(in srgb, var(--k4, rgba(255, 190, 120, 0.9)) 3%, transparent) 57%,
+    transparent 70%
+  );
+  animation: sunbreath 7s ease-in-out infinite;
+}
+/* What a bright light does in the eye, over whatever stands before it. Two sheets of fine rays (tools/art/glare.py)
+   turn slowly against each other, so the rays shimmer as they meet and part, as they do when you narrow your eyes. */
+.sk-glare {
+  opacity: 0;
+}
+.sk-glare > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.sk-glare i {
+  width: 190px;
+  height: 190px;
+  margin: -95px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, #ffd49a calc(var(--low, 0) * 100%), #fffef8),
+    color-mix(in srgb, rgba(255, 170, 90, 0.5) calc(var(--low, 0) * 100%), rgba(255, 250, 228, 0.46)) 12%,
+    color-mix(in srgb, rgba(255, 146, 74, 0.17) calc(var(--low, 0) * 100%), rgba(255, 246, 214, 0.15)) 34%,
+    transparent 70%
+  );
+}
+.sk-glare b {
+  width: 320px;
+  height: 320px;
+  margin: -160px;
+  opacity: 0.62;
+  background: url(img/today/glare.webp) 0 0/100% 100%;
+  animation: rays 150s linear infinite;
+}
+.sk-glare b + b {
+  width: 250px;
+  height: 250px;
+  margin: -125px;
+  opacity: 0.5;
+  animation: rays 110s linear infinite reverse;
+}
+@keyframes rays {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* touched: the light swells, washes over the land, and settles */
+.sk-glare::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 900px;
+  height: 900px;
+  margin: -450px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 236, 0.95),
+    color-mix(in srgb, rgba(255, 176, 96, 0.5) calc(var(--low, 0) * 100%), rgba(255, 244, 204, 0.5)) 16%,
+    color-mix(in srgb, rgba(255, 160, 90, 0.16) calc(var(--low, 0) * 100%), rgba(255, 244, 204, 0.18)) 40%,
+    transparent 70%
+  );
+}
+.flare .sk-glare::after {
+  animation: skWash 2.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.flare .sk-glare b {
+  animation-name: rays, skSwell;
+  animation-duration: 150s, 2.5s;
+  animation-timing-function: linear, cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation-iteration-count: infinite, 1;
+}
+.flare .sk-sun b {
+  animation: skSwell 2.5s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes skWash {
+  0% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+  22% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes skSwell {
+  24% {
+    scale: 1.5;
+    opacity: 1;
+  }
+}
+@keyframes sunbreath {
+  50% {
+    opacity: 0.56;
+  }
+}
+.sk-moon {
+  opacity: 0;
+  transition: opacity 0.5s linear;
+}
+.sk-moon .moon {
+  width: 34px;
+  height: 34px;
+  margin: -17px;
+  overflow: visible;
+}
+/* its light on the air round it, as strong as the moon is full */
+.sk-moon > i {
+  width: 230px;
+  height: 230px;
+  margin: -115px;
+  opacity: calc(0.25 + var(--full, 1) * 0.6);
+  background: radial-gradient(circle, rgba(226, 232, 255, 0.5) 6%, rgba(200, 212, 255, 0.16) 26%, transparent 62%);
+}
+
+/* ---------- the land ---------- */
+/* The masjid and its land are two pictures of one place: the land is five times as wide, and the masjid stands four
+   fifths along it. Both hang on the masjid's own box, so they meet to the pixel at every size. */
+.sk-scene {
+  position: absolute;
+  left: var(--mx);
+  bottom: calc(var(--hz) - 5px);
+  width: var(--mw);
+  aspect-ratio: 1000/1038;
+  translate: -50% 0;
+}
+[dir='rtl'] .sk-scene {
+  left: calc(100% - var(--mx));
+  scale: -1 1;
+}
+.sk-land,
+.sk-stone,
+.sk-hung {
+  position: absolute;
+  inset: 0;
+}
+.sk-land {
+  isolation: isolate;
+  inset: auto -50% calc(var(--mw) * -0.5705) -350%;
+  aspect-ratio: 2400/585;
+}
+.sk-stone {
+  isolation: isolate;
+}
+.sk-land img,
+.sk-stone img,
+.sk-hung {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* the palms, each hung from its foot on the masjid's own box */
+.sk-scene {
+  container-type: size;
+}
+.sk-palms > div {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* where it stands it darkens the sand */
+.sk-palms > div::before {
+  content: '';
+  position: absolute;
+  width: 19cqw;
+  height: 3.4cqh;
+  margin: -1.9cqh -9cqw;
+  background: radial-gradient(closest-side, rgba(38, 24, 10, 0.5), rgba(38, 24, 10, 0.22) 45%, transparent);
+}
+.sk-tree,
+.sk-part {
+  position: absolute;
+}
+.sk-tree {
+  animation: skBend var(--t) var(--o) ease-in-out infinite;
+}
+.sk-part {
+  overflow: hidden;
+}
+.sk-part.fr {
+  transform-origin: 50% 34%;
+  animation: skStir calc(var(--t) * 0.43) var(--o) ease-in-out infinite alternate;
+}
+.sk-part img {
+  position: absolute;
+  left: var(--ix);
+  top: var(--iy);
+  width: var(--iw);
+  max-width: none;
+  height: var(--ih);
+}
+/* a light wind: it leans on them, slackens, leans again and lets them back */
+@keyframes skBend {
+  0%,
+  100% {
+    transform: skewX(0.2deg);
+  }
+  24% {
+    transform: skewX(-1.5deg);
+  }
+  41% {
+    transform: skewX(-0.7deg);
+  }
+  58% {
+    transform: skewX(-1.9deg);
+  }
+  80% {
+    transform: skewX(0.6deg);
+  }
+}
+@keyframes skStir {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(1.3deg) translateX(1.2%);
+  }
+}
+/* and now and then it lifts a thin veil of sand along the ground */
+.sk-veil {
+  position: absolute;
+  inset: 87% -50% -21% -350%;
+  overflow: hidden;
+  opacity: 0;
+  animation: skGust 17s -6s ease-in-out infinite;
+}
+.sk-veil i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: url(img/today/veil.webp) 0 0/25% 100%;
+  opacity: calc(0.6 - var(--lit, 0) * 0.42);
+  animation: skBlow 21s linear infinite;
+}
+@keyframes skGust {
+  0%,
+  22%,
+  100% {
+    opacity: 0.12;
+  }
+  44% {
+    opacity: 0.8;
+  }
+  58% {
+    opacity: 0.4;
+  }
+  70% {
+    opacity: 0.7;
+  }
+}
+@keyframes skBlow {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* after dark the light of the hall falls on the ground before it, unsteady as a flame is */
+.sk-lamps {
+  position: absolute;
+  inset: 80% -20% -22%;
+  opacity: var(--lit, 0);
+}
+.sk-lamps::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgba(255, 184, 96, 0.5), transparent);
+  animation: sn-lamp 5.4s ease-in-out infinite;
+}
+.sc-lamp {
+  fill: #ffe0a0;
+  opacity: calc(0.45 + var(--lit, 0) * 0.55);
+}
+.sc-halo {
+  fill: #ffc766;
+  opacity: calc(var(--lit, 0) * 0.26);
+}
+/* a flock crossing the open sky by day, behind the masjid, and home after dark. Each has its own beat: a few strokes,
+   then a glide. */
+.sk-flock {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--hl) + var(--ah) * 0.46);
+  width: 100%;
+  opacity: 0;
+  transition: opacity 1.2s linear;
+}
+.sk-view.day .sk-flock {
+  opacity: 0.78;
+}
+.sk-view:not(.day) .sk-flock * {
+  animation: none;
+}
+.sk-flock > div {
+  width: 100%;
+  animation: skFlock 36s -10s linear infinite;
+}
+.sk-flock i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  overflow: hidden;
+  animation: skSway 7.5s ease-in-out infinite alternate;
+}
+.sk-flock b {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 2000%;
+  height: 100%;
+  background: url(img/today/flock.webp) 0 calc(var(--r) * 50%) / 100% 300%;
+  filter: brightness(0) invert(0.16);
+  animation: skBeat 3.4s infinite;
+}
+@keyframes skFlock {
+  0% {
+    transform: translate(-4%, 24px) scale(0.72);
+    opacity: 0;
+  }
+  9% {
+    opacity: 1;
+  }
+  30% {
+    transform: translate(26%, 4px) scale(0.86) rotate(-3deg);
+  }
+  62% {
+    transform: translate(60%, -23px) scale(1.04) rotate(2deg);
+  }
+  84% {
+    transform: translate(84%, -13px) scale(0.93) rotate(-3deg);
+  }
+  100% {
+    transform: translate(105%, -25px) scale(0.8);
+    opacity: 1;
+  }
+}
+@keyframes skSway {
+  from {
+    transform: translate(-3px, 3px) rotate(5deg);
+  }
+  to {
+    transform: translate(4px, -4px) rotate(-7deg);
+  }
+}
+@keyframes skBeat {
+  0%,
+  19%,
+  38%,
+  57% {
+    transform: none;
+    animation-timing-function: steps(20);
+  }
+  18.99%,
+  37.99%,
+  56.99% {
+    transform: translateX(-100%);
+    animation-timing-function: step-end;
+  }
+  64%,
+  100% {
+    transform: translateX(-30%);
+    animation-timing-function: step-end;
+  }
+}
+/* Cloud at two depths, rendered as one real layer running away to the horizon: large and open overhead, small and pale
+   far off. Each is a strip that meets its own end and stands on the horizon; the near one slides quicker, so the sky has
+   depth, and the far one passes behind the sun. Both thin out behind the words. */
+.cl {
+  position: absolute;
+  inset: 0 0 var(--hl);
+  overflow: hidden;
+  --cw: clamp(620px, 172cqi, 1700px);
+}
+.cl i {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: calc(var(--cw) * 2);
+  height: calc(var(--cw) * 0.4);
+  transform-origin: bottom center;
+  animation: skDrift 156s linear infinite;
+}
+.cl b {
+  position: absolute;
+  inset: 0;
+  background: 0 0/50% 100% url(img/today/cloud-noon-near.webp);
+  opacity: calc(1 - var(--eve, 0));
+}
+.cl .s {
+  background-image: url(img/today/cloud-set-near.webp);
+  opacity: calc(var(--eve, 0) * (1 - var(--lit, 0)));
+}
+.cl .n {
+  background-image: url(img/today/cloud-night-near.webp);
+  opacity: calc(var(--lit, 0) * 0.7);
+}
+.cl.near {
+  -webkit-mask: linear-gradient(112deg, rgba(0, 0, 0, 0.12) 34%, #000 66%);
+  mask: linear-gradient(112deg, rgba(0, 0, 0, 0.12) 34%, #000 66%);
+}
+.cl.far i {
+  animation-duration: 472s;
+  animation-delay: -210s;
+}
+.cl.far b {
+  background-image: url(img/today/cloud-noon-far.webp);
+}
+.cl.far .s {
+  background-image: url(img/today/cloud-set-far.webp);
+}
+.cl.far .n {
+  background-image: url(img/today/cloud-night-far.webp);
+}
+@keyframes skDrift {
+  from {
+    transform: translate3d(-50%, 0, 0) scaleY(1);
+  }
+  27% {
+    transform: translate3d(-36.5%, 0, 0) scaleY(1.047);
+  }
+  58% {
+    transform: translate3d(-21%, 0, 0) scaleY(0.98);
+  }
+  83% {
+    transform: translate3d(-8.5%, 0, 0) scaleY(1.022);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+}
+[dir='rtl'] :is(.cl, .sk-flock) {
+  scale: -1 1;
+}
+/* as the page moves, the sky lags behind the land by as much as it is far away */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not(.calm) :is(.stars, .sk-view > .cl) {
+      animation: skDeep linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 420px;
+    }
+    :root:not(.calm) .sk-view > .stars {
+      --deepen: 34px;
+    }
+    :root:not(.calm) .sk-view > .cl.far {
+      --deepen: 22px;
+    }
+  }
+}
+@keyframes skDeep {
+  to {
+    transform: translate3d(0, var(--deepen, 11px), 0);
+  }
+}
+/* the sand deepens under the times: its own shade by day, the night's after dark */
+.sk-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--hz) + 14px);
+  background: linear-gradient(
+    transparent,
+    color-mix(
+        in srgb,
+        color-mix(
+            in srgb,
+            color-mix(in srgb, #2b1b10, #1b2431 calc(var(--snow, 0) * 100%)) calc(100% - var(--lit, 0) * 100%),
+            color-mix(in srgb, var(--k1, #0b1030) 60%, #070813)
+          )
+          62%,
+        transparent
+      )
+      64%
+  );
+}
+
+/* ---------- the words ---------- */
+.sky .meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font: 700 12px/1.3 var(--f-ui);
+}
+.sky .hij {
+  display: block;
+  min-width: 0;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+}
+.sky .hij b {
+  display: block;
+  font-weight: 800;
+}
+.sky .hij small {
+  display: block;
+  margin-top: 1px;
+  font: 600 11.5px/1.3 var(--f-ui);
+  opacity: 0.82;
+}
+/* the place, in clear glass; easier to press than it looks */
+.sky .meta .loc {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 46%;
+  flex: none;
+  min-height: 30px;
+  margin-inline-end: -4px;
+  padding-inline: 8px 12px;
+  border-radius: 99px;
+  color: #fff;
+  font: 700 12.5px/1.3 var(--f-ui);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: background 0.2s;
+}
+.sky .meta .loc:active {
+  background: rgba(255, 255, 255, 0.26);
+}
+.sky .meta .loc::after {
+  content: '';
+  position: absolute;
+  inset: -14px -14px -18px;
+  border-radius: 14px;
+}
+.sky .meta .loc svg {
+  color: #ffe2a6;
+}
+.sky .next {
+  position: relative;
+  margin-top: 12px;
+  pointer-events: none;
+  text-shadow:
+    0 1px 5px rgba(9, 17, 38, 0.64),
+    0 1px 16px rgba(9, 17, 38, 0.4);
+}
+.sky .next .lbl {
+  font: 700 11px/1 var(--f-ui);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #ffe2a6 78%, #fff);
+}
+[dir='rtl'] .sky .next .lbl {
+  letter-spacing: 0;
+}
+.sky .next .nm {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 12px;
+  margin-top: 4px;
+}
+/* the prayer's name in the app's own hand, as every heading is */
+.sky .next .nm b {
+  font: 700 clamp(34px, 11.6cqi, 48px)/1.08 var(--f-ui);
+  letter-spacing: -0.03em;
+  color: #fffaf0;
+}
+.sky .next .nm .ar {
+  font-size: clamp(18px, 6.5cqi, 24px);
+  opacity: 0.8;
+}
+.sky .next .cd {
+  margin-top: 2px;
+  font: 600 14.5px/1.35 var(--f-ui);
+  color: rgba(255, 255, 255, 0.92);
+}
+.sky .next .cd b {
+  font-weight: 800;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+/* the open part of the picture: drawn to either side it moves the day */
+.sk-hand {
+  position: relative;
+  height: clamp(168px, 49cqi, 214px);
+  margin: 0 -16px;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.sky.looking .sk-hand {
+  cursor: grabbing;
+}
+/* the six times, one row; the one we are in sits in glass, and each can be pressed to see its sky */
+.sky .times {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin-inline: -6px;
+  text-align: center;
+}
+.sky .times button {
+  position: relative;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 0 5px;
+  border-radius: 13px;
+  font: 700 clamp(9px, 2.85cqi, 11px)/1.2 var(--f-ui);
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  transition:
+    background 0.25s var(--out),
+    transform 0.2s var(--out);
+}
+.sky .times button:active {
+  transform: scale(0.95);
+}
+.sky .times b {
+  display: block;
+  margin-top: 3px;
+  font: 700 clamp(12px, 3.8cqi, 14px)/1 var(--f-ui);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sky .times .cur {
+  color: #ffeecb;
+  background: rgba(255, 255, 255, 0.15);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.sky.looking .times .cur:not(.peek) {
+  background: none;
+  box-shadow: none;
+}
+.sky .times .peek {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+.sk-now {
+  position: relative;
+  pointer-events: auto;
+  padding: 0;
+  font: inherit;
+  color: #ffe2a6;
+  text-shadow: inherit;
+}
+.sk-now::after {
+  content: '';
+  position: absolute;
+  inset: -13px -14px;
+}
+
+/* ---------- no place chosen yet ---------- */
+.sky.empty {
+  padding: 18px 16px 22px;
+  min-height: 250px;
+}
+.sky.empty .sk-view {
+  --hz: 46px;
+  --mw: clamp(120px, 40cqi, 200px);
+}
+.sky.empty .next :is(.nm, .cd) {
+  max-width: 58%;
+}
+.sky.empty .next .nm b {
+  font-size: clamp(26px, 9cqi, 32px);
+}
+.sky.empty .stars {
+  opacity: 1;
+}
+
+/* ---------- a tablet held upright, an open foldable ---------- */
+@container (min-width: 560px) {
+  .sk-view {
+    --hz: 98px;
+    --mw: clamp(200px, 33cqi, 280px);
+    --ah: clamp(190px, 31cqi, 250px);
+    --mx: 79%;
+  }
+  .sk-hand {
+    height: clamp(112px, 21cqi, 190px);
+  }
+  .sky .next .nm b {
+    font-size: clamp(46px, 8cqi, 62px);
+  }
+  .sky .next .cd {
+    font-size: 16px;
+  }
+  .sky .times {
+    margin-inline: 0;
+  }
+  .sky .times button {
+    font-size: 12px;
+  }
+  .sky .times b {
+    font-size: 16px;
+  }
+  .sk-sun b {
+    --d: calc(30px + var(--low, 0) * 16px);
+  }
+  .sk-moon .moon {
+    width: 46px;
+    height: 46px;
+    margin: -23px;
+  }
+  .sky .glow {
+    width: 520px;
+    height: 520px;
+    margin: -260px;
+  }
+  .sk-glare b {
+    width: 440px;
+    height: 440px;
+    margin: -220px;
+  }
+  .sk-glare b + b {
+    width: 340px;
+    height: 340px;
+    margin: -170px;
+  }
+  .sky .meta .loc {
+    min-height: 36px;
+    padding-inline: 11px 15px;
+    font-size: 14px;
+  }
+}
+/* ---------- a tablet on its side, a computer: a panorama ---------- */
+@container (min-width: 860px) {
+  .sk-view {
+    --hz: 106px;
+    --mw: clamp(270px, 28cqi, 400px);
+    --ah: clamp(210px, 23cqi, 320px);
+    --mx: 82%;
+  }
+  .sky .meta {
+    padding-inline: 8px;
+  }
+  .sky .next {
+    padding-inline-start: 8px;
+  }
+  .sk-hand {
+    height: clamp(120px, 14cqi, 200px);
+  }
+  .sky .times button {
+    font-size: 13px;
+    min-height: 54px;
+  }
+  .sky .times b {
+    font-size: 18px;
+    margin-top: 4px;
+  }
+  .sk-moon .moon {
+    width: 54px;
+    height: 54px;
+    margin: -27px;
+  }
+}
+@media (hover: hover) {
+  .sky .times button:hover:not(.cur) {
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+.sky .times button:focus-visible,
+.sky .hij:focus-visible {
+  outline: 2px solid #ffe6b4;
+  outline-offset: -2px;
+}
+
+/* ---------- the moon, up close ---------- */
+.moon-big {
+  display: grid;
+  place-items: center;
+  margin: -4px calc(var(--g, 16px) * -1) 0;
+  padding: 30px 0 26px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(178, 192, 255, 0.2), transparent 58%),
+    radial-gradient(1.2px 1.2px at 12% 30%, #fff, transparent), radial-gradient(1px 1px at 82% 18%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 90% 66%, #fff, transparent), radial-gradient(1px 1px at 22% 78%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 88%, #fff, transparent), linear-gradient(#070a1e, #11163a);
+}
+.moon.big {
+  width: min(56vw, 230px);
+  height: min(56vw, 230px);
+  filter: drop-shadow(0 0 34px rgba(214, 224, 255, 0.28));
+}
+.moon-h {
+  margin-top: 14px;
+  text-align: center;
+}
+.moon-h b {
+  display: block;
+  font: 700 24px/1.2 var(--f-ui);
+}
+.moon-h span {
+  display: block;
+  margin-top: 3px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.moon-rows {
+  margin-top: 12px;
+}
+.moon-rows .mr {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--t2);
+  font-weight: 600;
+}
+.moon-rows .mr:last-child {
+  border-bottom: 0;
+}
+.moon-rows .mr b {
+  color: var(--t1);
+  text-align: end;
+}
+.moon-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--t2);
+}
+.sk-marks .hid em {
+  opacity: 0;
+}
+
+/* Keep the small sky textures legible on a wide, high-density display. */
+.sky .cl.near {
+  opacity: calc(0.77 * var(--cv, 1));
+}
+.sky .cl.far {
+  opacity: calc(0.84 * var(--cv, 1));
+}
+.sky .sk-flock {
+  transform-origin: 50% 50%;
+}
+@container (min-width:600px) {
+  .sky .sk-flock i {
+    width: 20px;
+    height: 20px;
+  }
+}
+/* ---------- what is not seen is not drawn ---------- */
+/* A layer at no opacity still costs the phone a full sheet of memory and a pass each frame. Only the clouds of this
+   light, the rays while the sun is up, the birds by day and the stars by night are kept as layers at all. */
+.sky .sk-view:not(.c-d) .cl .d,
+.sky .sk-view:not(.c-s) .cl .s,
+.sky .sk-view:not(.c-n) .cl .n,
+.sk-view:not(.c-o) .cl .o,
+.sky .sk-view:not(.glaring) .sk-glare > *,
+.sky .sk-view.wet :is(.sk-veil, .sk-fall) {
+  display: none;
+}
+.sky .sk-view:not(.day) .sk-flock,
+.sky .sk-view.wet .sk-flock {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1.2s linear,
+    visibility 0s 1.2s;
+}
+
+/* ---------- the weather (js/weather.js) ---------- */
+/* the deck that brings rain */
+.cl .o {
+  background-image: url(img/today/cloud-storm-near.webp);
+  opacity: 0.94;
+}
+.cl.far .o {
+  background-image: url(img/today/cloud-storm-far.webp);
+}
+.dark .cl .o {
+  background-image: url(img/today/cloud-stormn-near.webp);
+}
+.dark .cl.far .o {
+  background-image: url(img/today/cloud-stormn-far.webp);
+}
+.sk-view {
+  --wg: color-mix(
+    in srgb,
+    color-mix(in srgb, #8b96a3, #a8958b calc(var(--eve, 0) * 46%)),
+    #161b26 calc(var(--lit, 0) * 100%)
+  );
+}
+/* the cloud that covers the whole sky: before the sun and the stars, behind the nearer cloud */
+.wx-over {
+  position: absolute;
+  inset: 0;
+  opacity: var(--over, 0);
+  transition: opacity 1.2s linear;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--wg), #dfe5ec calc(34% - var(--lit, 0) * 28%)) var(--hl),
+    var(--wg) calc(var(--hl) + 26cqi),
+    color-mix(in srgb, var(--wg) 66%, #18202b)
+  );
+}
+.sk-view:not(.wx) .wx-over,
+.sk-wx:empty {
+  display: none;
+}
+.sk-wx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: var(--wk, 0);
+}
+.sky.looking .wx-over {
+  transition: none;
+}
+.sk-wx i {
+  position: absolute;
+}
+/* the air between: thickest at the horizon, so the far desert goes first */
+.wx-haze {
+  inset: 0;
+  opacity: var(--haze, 0);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--wg) 34%, transparent),
+    color-mix(in srgb, var(--wg), #dfe5ec calc(20% - var(--lit, 0) * 16%)) calc(var(--hl) + 1cqi),
+    color-mix(in srgb, var(--wg) 44%, transparent) calc(var(--hl) + 26cqi),
+    color-mix(in srgb, var(--wg) 12%, transparent)
+  );
+}
+/* what falls (js/air.js), and the ground it falls on */
+.sk-wx > canvas,
+.wx-back,
+.wx-back canvas,
+.wx-ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wx-ground {
+  z-index: 3;
+}
+.sk-view img.coat {
+  z-index: 3;
+  opacity: var(--soak, 0);
+}
+.sk-view img.coat.snow {
+  z-index: 4;
+  opacity: var(--snow, 0);
+}
+/* a palm is a layer of its own that the wind moves: it takes the rain or the snow once, not a little each frame */
+.sk-part img.coat {
+  opacity: 0;
+  transition: opacity 1.4s 0.5s;
+}
+.sk-view.soaked .sk-part img.coat.wet,
+.sk-view.snowed .sk-part img.coat.snow {
+  opacity: 1;
+}
+/* fog lies along the ground and moves almost not at all */
+.wx-fog i {
+  left: 0;
+  width: calc(100% + 900px);
+  height: 150px;
+  bottom: calc(var(--hl) - 84px);
+  background-size: 900px 100%;
+  opacity: calc(0.66 - var(--lit, 0) * 0.4);
+  animation: wxDrift 130s linear infinite;
+}
+.wx-fog i + i {
+  height: 190px;
+  bottom: calc(var(--hl) - 20px);
+  animation-duration: 210s;
+  animation-direction: reverse;
+}
+@keyframes wxDrift {
+  from {
+    transform: translate3d(-900px, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+/* lightning far off, inside the cloud, and the little of it that reaches the ground */
+.wx-back i,
+.sk-wx .wx-lume {
+  inset: 0;
+  position: absolute;
+  opacity: 0;
+}
+.wx-flash {
+  background:
+    radial-gradient(34cqi 20cqi at var(--fx, 50%) 34%, rgba(236, 240, 255, 0.9), transparent),
+    radial-gradient(90cqi 52cqi at var(--fx, 50%) 30%, rgba(176, 190, 240, 0.6), transparent);
+}
+.wx-lume {
+  background: #cdd7ff;
+}
+.wx-back canvas {
+  opacity: 0;
+}
+/* a hard wind leans on the palms */
+.windy .sk-tree {
+  animation-name: skLean;
+}
+@keyframes skLean {
+  0%,
+  100% {
+    transform: skewX(-2.4deg);
+  }
+  22% {
+    transform: skewX(-5.2deg);
+  }
+  44% {
+    transform: skewX(-3.1deg);
+  }
+  63% {
+    transform: skewX(-6.1deg);
+  }
+  82% {
+    transform: skewX(-2deg);
+  }
+}
+[dir='rtl'] .sk-wx {
+  scale: -1 1;
+}
+.sky .hij .wx-say:empty {
+  display: none;
+}
+.rain-card {
+  gap: 6px;
+  text-align: center;
+}
+.rain-card .row {
+  text-align: start;
+}
+.rain-card p {
+  margin: 0;
+}
+.rain-card .ar {
+  font-size: 26px;
+  line-height: 1.9;
+}
+.rain-card .rain-tr {
+  color: var(--t2);
+  font-size: 14.5px;
+}
+.rain-card .rain-en {
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.rain-card .tx-h::before {
+  display: none;
+}
+.rain-card .tx-h {
+  margin-block: 6px 5px !important;
+  display: block;
+}
+/* calm, or motion off: the cloud and the haze say it; nothing falls */
+.calm :is(.sk-wx > canvas, .wx-back) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-wx > canvas,
+  .wx-back {
+    display: none;
+  }
+  .sk-view *,
+  .rc-w b {
+    animation: none !important;
+    transition: none !important;
+  }
+}
