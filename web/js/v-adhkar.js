@@ -118,9 +118,12 @@
         })
         .join('') +
       '</div>';
-    h += '<div class="sec"><h2>Collections</h2></div><div class="col">';
-    A.COLS.forEach(function (c) {
-      if (c.id === 'morning' || c.id === 'evening') return;
+    h +=
+      '<div class="sec"><h2>Collections</h2></div><div class="card pad0 cols"><div class="list fold3' +
+      (A.unfolded.cols ? '' : ' more') +
+      '" data-fold="cols">';
+    var cols = timely();
+    cols.forEach(function (c) {
       var pr = c.perPrayer ? defaultPrayer() : null,
         p = A.progress(k, c.id, pr),
         dd = A.dayDone(k);
@@ -143,7 +146,7 @@
             '%"></i></div>'
           : '';
       h +=
-        '<a class="card coll press h-' +
+        '<a class="li coll press h-' +
         c.hue +
         '" href="#/c/' +
         c.id +
@@ -162,22 +165,63 @@
         ic('right', 's') +
         '</span></a>';
     });
-    h += '</div>';
+    if (!A.unfolded.cols)
+      h +=
+        '<button type="button" class="li showall" data-a="unfold">' +
+        esc(A.T('All collections')) +
+        ic('down', 's') +
+        '</button>';
+    h += '</div></div>';
+    var tile = function (tag, hue, icon, t) {
+      return (
+        '<' +
+        tag +
+        ' class="card vcard press h-' +
+        hue +
+        '"><span class="badge s">' +
+        ic(icon, 's') +
+        '</span><b>' +
+        t +
+        '</b></' +
+        tag.split(' ')[0] +
+        '>'
+      );
+    };
     h +=
-      '<div class="sec"><h2>Virtues</h2></div><div class="grid2"><a class="card vcard press h-night" href="#/answered"><span class="badge">' +
-      ic('hands') +
-      '</span><div><div class="t">When duʿāʾ is answered</div><div class="s">Live times from the Sunnah</div></div></a><a class="card vcard press h-rose" href="#/deeds"><span class="badge">' +
-      ic('heart') +
-      '</span><div><div class="t">Small deeds</div><div class="s">Light acts, heavy rewards</div></div></a></div>';
-    h +=
-      '<button type="button" class="card row press h-gold mom-bar" data-a="moments"><span class="badge s">' +
-      ic('hands', 's') +
-      '</span><b class="grow">Daily Sunnah moments</b>' +
-      ic('right', 's') +
-      '</button>';
+      '<div class="sec"><h2>Virtues</h2></div><div class="vtiles">' +
+      tile('a href="#/answered"', 'night', 'hands', 'Answered times') +
+      tile('a href="#/deeds"', 'rose', 'heart', 'Small deeds') +
+      tile('button type="button" data-a="moments"', 'gold', 'spark', 'Sunnah moments') +
+      '</div>';
     if (A.dailyCard) h += A.dailyCard(k);
-    return { html: h, title: 'Adhkār', tab: 1 };
+    return { html: h, title: 'Adhkār', tab: 1, mount: A.libraryPalms };
   };
+
+  /* the collections that belong to this hour lead, and the first three of them show: after a prayer its own adhkār,
+     at night sleep and the night prayer, at dawn waking, in Ramaḍān its own; the rest keep their order */
+  function timely() {
+    var n = A.now(),
+      h = new Date().getHours(),
+      night = n.t ? Date.now() >= n.t.isha || Date.now() < n.t.fajr : h >= 21 || h < 5,
+      lead = [];
+    if (night) lead = ['sleep', 'night'];
+    else if (h < 9) lead = ['waking'];
+    if (A.isRamadan(A.today())) lead.push('ramadan');
+    lead.push('salah');
+    return A.COLS.filter(function (c) {
+      return c.id !== 'morning' && c.id !== 'evening';
+    })
+      .map(function (c, i) {
+        var l = lead.indexOf(c.id);
+        return { c: c, o: l < 0 ? 10 + i : l };
+      })
+      .sort(function (a, b) {
+        return a.o - b.o;
+      })
+      .map(function (x) {
+        return x.c;
+      });
+  }
 
   /* ================= collection ================= */
   A.V.c = function (a) {
@@ -1148,6 +1192,12 @@
       })
       .join('');
   }
+  /* one count moves one bar, not the row of them */
+  function storyStep(it, n) {
+    var b = $('#rdS').children[R.idx];
+    if (!b) return;
+    b.firstChild.style.setProperty('--p', (it.kind === 'open' ? (n ? 1 : 0) : Math.min(1, n / it.target)).toFixed(3));
+  }
   function paintPage(dir) {
     if (A.pace) A.pace.stop();
     var it = R.items[R.idx],
@@ -1569,7 +1619,7 @@
       })
       .filter(Boolean);
     var body =
-      '<p class="muted small" style="margin:0 0 12px">Verified Sunnah remembrances for everyday moments.</p><div class="mom-grid">' +
+      '<div class="mom-grid">' +
       picks
         .map(function (c) {
           return (
@@ -1596,6 +1646,21 @@
       }
     });
   };
+  /* a count short of the target changes the number, the ring and the marks where they stand, so the press, the ripple
+     and the ring all run to their end; anything else draws the dock again. False when it could not. */
+  function stepDock(it, n) {
+    var b = $('#rdD .counter'),
+      t = it.target;
+    if (!b || b.dataset.it !== it.id || b.classList.contains('done') || (t && n >= t) || shut()) return false;
+    var f = t ? n / t : n ? 1 : 0,
+      pr = $('.pr', b),
+      ticks = b.querySelectorAll('.tick');
+    pr.setAttribute('stroke-dashoffset', (2 * Math.PI * 57 * (1 - f)).toFixed(1));
+    for (var q = 0; q < ticks.length; q++) ticks[q].classList.toggle('on', q / 48 < f);
+    $('.c', b).textContent = n;
+    b.setAttribute('aria-label', 'Count. ' + n + (t ? ' of ' + t : ''));
+    return true;
+  }
   function paintDock(it, n) {
     /* the dock is drawn again on every step: a focused control keeps its focus on its redrawn twin */
     var fa = document.activeElement,
@@ -1695,6 +1760,8 @@
       h +=
         '<button type="button" class="counter' +
         (done ? ' done' : '') +
+        '" data-it="' +
+        it.id +
         '" data-a="rd-count" aria-label="Count. ' +
         n +
         (t ? ' of ' + t : '') +
@@ -1780,8 +1847,8 @@
     A.N.haptic(reached ? 'success' : delta > 0 && t >= 99 && m % 33 === 0 ? 'click' : delta > 0 ? 'tick' : 'click');
     if (reached) A.fx.done();
     else if (delta > 0) A.fx.click();
-    $('#rdS').innerHTML = stories();
-    paintDock(it, m);
+    storyStep(it, m);
+    if (!stepDock(it, m)) paintDock(it, m);
     /* the delayed steps belong to this reader and this item: another collection opened meanwhile is left alone */
     var r0 = R,
       visit = R.visit;
@@ -1804,7 +1871,7 @@
     var t = it.target || 1,
       res = A.setCnt(R.date, R.ck, it.id, t);
     A.fx.done();
-    $('#rdS').innerHTML = stories();
+    storyStep(it, t);
     paintDock(it, t);
     var cb = $('.counter', R.el);
     if (cb) cb.classList.add('burst');

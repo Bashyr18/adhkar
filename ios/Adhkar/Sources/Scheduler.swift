@@ -190,6 +190,24 @@ final class Scheduler {
             }
         }
 
+        // The white days, two days ahead
+        if let white = cfg["whiteSoon"] as? [String], !excused, white.contains(key) {
+            out.append(Ev(
+                id: "wd-\(key)",
+                at: d.maghrib,
+                ch: chSunnah,
+                title: L.t("The white days begin in two days", "الأيام البيض بعد يومين"),
+                text: L.t(
+                    "The 13th, 14th and 15th of the month. Tap to plan the fasts.",
+                    "الثالث عشر والرابع عشر والخامس عشر من الشهر. اضغط لتخطّط لصيامها."
+                ),
+                route: "#/calendar",
+                action: nil,
+                actionRoute: nil,
+                snooze: false
+            ))
+        }
+
         let today = cfg["today"] as? [String: Any]
         let smart = Store.boolVal(n["smart"], default: true) && today != nil && key == (today?["key"] as? String)
         let pr = excused ? nil : (n["prayers"] as? [String: Any])

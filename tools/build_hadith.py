@@ -126,9 +126,23 @@ SPEC = {
     'bukhari:953': (('كَانَ رَسُولُ اللَّهِ', 'يَأْكُلَ تَمَرَاتٍ'), ("Allah's Messenger (ﷺ) never proceeded", 'some dates.')),
     'bukhari:986': (('كَانَ النَّبِيُّ', 'خَالَفَ الطَّرِيقَ'), ('On the Day of `Id', None)),
     'muslim:890#2': (('كُنَّا نُؤْمَرُ بِالْخُرُوجِ', None), ('We were commanded to go out', None)),
+    # days people add to (js/days.js): what is established about each
+    'bukhari:2697': ('q1', ('If somebody innovates', None)),
+    'bukhari:4662': (('السَّنَةُ اثْنَا عَشَرَ', None), ('the year is twelve months', None)),
+    'bukhari:349': (('هِيَ خَمْسٌ وَهْىَ خَمْسُونَ', 'لَدَىَّ'), ('These are five prayers', 'does not change.')),
+    'bukhari:1969': (('فَمَا رَأَيْتُ رَسُولَ اللَّهِ', None), ("I never saw Allah's Messenger", None)),
+    'bukhari:1294': ('q1', ('He who slaps his cheeks', None)),
+    'bukhari:5757': ('q1', ("There is no 'Adwa", None)),
+    'bukhari:1914': ('q1', ('None of you should fast', None)),
+    'muslim:1162#5': ('q1', ('It is (the day) when I was born', None)),
+    'muslim:1162#2': (('وَسُئِلَ عَنْ صَوْمِ يَوْمِ عَاشُورَاءَ', 'السَّنَةَ الْمَاضِيَةَ'), ("He was asked about fasting on the day of 'Ashura", 'preceding year.')),
+    'muslim:1163': ('q1', ('The most excellent fast after Ramadan', None)),
+    'muslim:1134#2': ('q1', ('If I live till the next (year)', 'on the 9th')),
 }
 # typing errors in the source English, corrected (the sunnah.com page reads as fixed here)
-FIX = {'abudawud:641': [('wears a veil', 'wears a khimār')],   # the hadith's own word, explained in NOTE below
+FIX = {'muslim:1162#2': [('whereupon be said', 'whereupon he said')],
+       'muslim:1163': [("God's month. al-Muharram", "God's month, al-Muharram")],
+       'abudawud:641': [('wears a veil', 'wears a khimār')],   # the hadith's own word, explained in NOTE below
        'muslim:571': [('does Dot know', 'does not know'), ("(rak'ahs). he should", "(rak'ahs), he should"), ('is sure of. then', 'is sure of, then')],
        'muslim:760': [('Lailat-ul- Qadr', 'Lailat-ul-Qadr')],
        'muslim:1152': [('Day on Resurrection', 'Day of Resurrection')],
@@ -139,7 +153,9 @@ FIX = {'abudawud:641': [('wears a veil', 'wears a khimār')],   # the hadith's o
        # al-mukhabbaʾah is "dhāt al-khidr" (al-Nawawī, Sharḥ Muslim, on this narration): explained in square brackets
        'muslim:890#2': [('hidden away ladies and', 'hidden away ladies [young women who kept to their private quarters at home, as al-Nawawī explains] and')]}
 # a word of explanation shown beneath a hadith, in English and Arabic
-NOTE = {'abudawud:641': ('Khimār: the covering of the head, drawn down over the neck and chest (from khamara, to cover, as Ibn Kathīr explains on an-Nūr 24:31). With the rest of her clothing it conceals the hair, head, neck and body. Covering the ʿawrah is a condition for the prayer to be valid: if a grown woman prays with her hair, neck or body uncovered, her prayer is not valid and must be repeated. This holds even when she prays alone in her own room.',
+NOTE = {'bukhari:5757': ('ʿAdwā: disease spreading by itself, without Allah’s will. Ṭiyarah: taking omens. Hāmah: a superstition about a bird. Ṣafar: the month, thought to be unlucky.',
+                         'العدوى: انتقال المرض بنفسه بغير مشيئة الله. والطيرة: التشاؤم. والهامة: طائر كانوا يتشاءمون به. وصفر: الشهر، وكانوا يتشاءمون به.'),
+        'abudawud:641': ('Khimār: the covering of the head, drawn down over the neck and chest (from khamara, to cover, as Ibn Kathīr explains on an-Nūr 24:31). With the rest of her clothing it conceals the hair, head, neck and body. Covering the ʿawrah is a condition for the prayer to be valid: if a grown woman prays with her hair, neck or body uncovered, her prayer is not valid and must be repeated. This holds even when she prays alone in her own room.',
                          'الخمار: غطاء الرأس يُسدل على العنق والصدر (من خمّر: غطّى، كما بيّنه ابن كثير في تفسير النور ٣١). ومع بقية ثيابها يستر الشعر والرأس والعنق والبدن. وستر العورة شرط لصحة الصلاة: فإن صلّت المرأة البالغة وقد ظهر شعرها أو عنقها أو بدنها لم تصح صلاتها ووجبت إعادتها، ولو كانت تصلي وحدها في غرفتها.')}
 GRADE_BY = 'Al-Albani'
 
@@ -222,7 +238,8 @@ for ref, (sa, se) in SPEC.items():
         g = (gr[0] + ' (al-Albānī)') if gr else ''
     for x, y in FIX.get(ref, []): en = en.replace(x, y)
     en = en[0].upper() + en[1:]
-    H[ref.split('#')[0]] = {'ar': ar, 'en': en, 'g': g.replace('Sahih', 'Ṣaḥīḥ').replace('Hasan', 'Ḥasan')}
+    key = ref.split('#')[0] if ref.split('#')[0] not in H else ref
+    H[key] = {'ar': ar, 'en': en, 'g': g.replace('Sahih', 'Ṣaḥīḥ').replace('Hasan', 'Ḥasan')}
     if ref in NOTE: H[ref]['x'], H[ref]['xa'] = NOTE[ref]
 
 # the words of the taslīm, as the narration quotes them (once; it is said to the right, then to the left)

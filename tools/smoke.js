@@ -956,7 +956,20 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'the same sub-page reached from Today lights Today'
   );
   visit(env, '#/answered');
-  const titles = [...doc.querySelectorAll('.li .t')].map((e) => e.textContent.replace(/ · .*/, ''));
+  const titles = [...doc.querySelectorAll('.ans-folds summary b')].map((e) => e.textContent);
+  ok(
+    ['newyear', 'ashura', 'safar', 'mawlid', 'rajab', 'isra', 'nisf', 'doubt'].every((id) => {
+      const b = doc.createElement('button');
+      b.dataset.id = id;
+      A.acts['day-truth'](b);
+      const s = [...doc.querySelectorAll('.sheet')].pop();
+      const good =
+        s.querySelectorAll('.dt-p').length === 3 && s.querySelector('.hd-en,.hd-ar') && s.querySelector('.refs a');
+      A.closeSheets();
+      return !!good;
+    }),
+    'each day people add to says what is established, what was added and what to do, with its sources'
+  );
   ok(titles.length > 0 && new Set(titles).size === titles.length, 'each kind of answered time is listed once');
   visit(env, '#/deeds');
   ok(
@@ -2840,6 +2853,8 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     const wx = vA.wx,
       told = (o, mm) => {
         const now = Math.floor(v14.w.Date.now() / 1000);
+        /* an answer is taken only for a place that was asked about */
+        wx.refresh(true);
         v14.w.__native.onWeather(
           JSON.stringify({
             current: Object.assign(
@@ -2858,11 +2873,14 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
         );
       },
       was = [vA.S.loc, vA.S.prefs.weather];
+    v14.w.AndroidBridge = Object.assign({}, v14.w.AndroidBridge, { weather() {} });
+    Object.defineProperty(v14.w.document, 'hidden', { value: false, configurable: true });
     vA.S.loc = { lat: 6.5, lng: 3.4, name: 'Lagos', country: 'Nigeria', tz: 'Africa/Lagos' };
     vA.S.prefs.weather = false;
     told({}, [2, 3]);
     ok(wx.now() === null && wx.look(1) === null && wx.say() === '', 'weather stays off until it is switched on');
     vA.S.prefs.weather = true;
+    told({}, [2, 3]);
     ok(
       wx.now().kind === 'rain' && wx.now().deep === 2 && /^Rain · 11°$/.test(wx.say()),
       'present rain is read and named'

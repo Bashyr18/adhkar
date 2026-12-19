@@ -253,9 +253,11 @@ final class Overlay {
         pill.setClipToOutline(true);
         pill.setClipChildren(false);
 
-        /* the width the words need, kept between a small island and the screen's edges */
+        /* The width the words themselves need, kept between a small island and the screen's edges. The prompt is not one
+           of them: it is set smaller to fit the words' own line, and the line takes its full size back as counting
+           begins, so neither the width nor the height ever changes. */
         Metrics m = metrics(c, wm);
-        float need = Math.max(ar.getPaint().measureText(arabic), Math.max(line.getPaint().measureText(sub), line.getPaint().measureText(wait)));
+        float need = Math.max(ar.getPaint().measureText(arabic), line.getPaint().measureText(sub));
         int width = Math.max(Math.min(dp(c, 208), m.width - dp(c, 16)),
                 Math.min(Math.min(dp(c, 352), m.width - dp(c, 16)), (int) Math.ceil(need) + dp(c, 12 + 8 + 4 + 2 + 44 + 44 + 2)));
         /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first; then a
@@ -264,11 +266,19 @@ final class Overlay {
         if (!sub.equals(transliteration) && line.getPaint().measureText(sub) > room) {
             sub = transliteration;
         }
-        if (line.getPaint().measureText(wait) > room) { wait = ask; line.setText(wait); }
         fit(ar, arabic, room, 14);
-        fit(line, line.getPaint().measureText(sub) > line.getPaint().measureText(wait) ? sub : wait, room, 10);
+        fit(line, sub, room, 10);
         if (ar.getPaint().measureText(arabic) > room) ar.setMaxLines(3);
         if (line.getPaint().measureText(sub) > room) line.setMaxLines(2);
+        final float normal = line.getTextSize();
+        line.setMinHeight(line.getPaint().getFontMetricsInt(null));
+        line.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        fit(line, wait, room, 9);
+        if (line.getPaint().measureText(wait) > room) {
+            line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, normal);
+            fit(line, ask, room, 9);
+            line.setText(ask);
+        }
         int left = Math.max(dp(c, 8), Math.min(m.width - width - dp(c, 8), Math.round(m.cameraX - width / 2f)));
         beadX[0] = Math.max(dp(c, 15), Math.min(width - dp(c, 15), Math.round(m.cameraX - left)));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(width, WindowManager.LayoutParams.WRAP_CONTENT,
@@ -390,6 +400,7 @@ final class Overlay {
             if (haptics) words.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.CLOCK_TICK);
             glyph.setVisibility(View.GONE);
             tally.setVisibility(View.VISIBLE);
+            line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, normal);
             line.setText(subtitle);
             line.setTextColor(dress.t2);
             tally.setText(num(n));

@@ -166,18 +166,30 @@
       ring('#/c/evening', 'dusk', e.frac, pct(e), 'Evening', e.complete),
       ring('#/c/sleep', 'indigo', sl.frac, pct(sl), 'Sleep', sl.complete)
     );
+    /* each is offered when it can be done: Ḍuḥā once its time is in, Witr and the night prayer from ʿIshāʾ to Fajr,
+       a fast on no day it is forbidden, and none of the prayers while prayers are excused. What is done stays. */
+    var t = n.t,
+      at = n.now,
+      free = !A.prayerExcused(k, 'isha'),
+      night = !t || at >= t.isha || at < t.fajr,
+      nd = A.dayDone(n.nightKey),
+      togs = [
+        (d.fajrSunnah || (free && (!t || at >= t.fajr))) &&
+          tog('#/fajr-sunnah', 'dawn', d.fajrSunnah, 'sunrise', A.T('Fajr Sunnah')),
+        (d.duha || (free && (!t || at >= t.duhaStart))) && tog('#/duha', 'gold', d.duha, 'sun', 'Ḍuḥā'),
+        (nd.witr || (free && night)) && tog('#/witr', 'indigo', nd.witr, 'moonstar', A.T('Witr')),
+        (nd.night || (free && night)) && tog('#/night', 'night', nd.night, 'moon', 'Qiyām'),
+        (S.fasts[k] || (!A.noFastDay(A.hijri(k)) && !A.isExcused(k))) &&
+          tog('#/calendar', 'sand', !!S.fasts[k], 'fast', 'Fasting')
+      ].filter(Boolean);
     return (
       '<div class="card journey2"><div class="jg" style="--n:' +
       rings.length +
       '">' +
       rings.join('') +
-      '</div><div class="jt">' +
-      tog('#/fajr-sunnah', 'dawn', d.fajrSunnah, 'sunrise', A.T('Fajr Sunnah')) +
-      tog('#/duha', 'gold', d.duha, 'sun', 'Ḍuḥā') +
-      tog('#/witr', 'indigo', A.dayDone(n.nightKey).witr, 'moonstar', A.T('Witr')) +
-      tog('#/night', 'night', A.dayDone(n.nightKey).night, 'moon', 'Qiyām') +
-      tog('#/calendar', 'sand', !!S.fasts[k], 'fast', 'Fasting') +
-      '</div></div>'
+      '</div>' +
+      (togs.length ? '<div class="jt" data-n="' + togs.length + '">' + togs.join('') + '</div>' : '') +
+      '</div>'
     );
   }
 
@@ -190,9 +202,7 @@
         '</span><div class="grow"><div style="font-weight:700">' +
         A.T('Stop Android’s own notice') +
         '</div><div class="faint small">' +
-        A.T(
-          'Android posts one each time the floating reminder shows. Turn it off once and it stays off; the reminder carries on.'
-        ) +
+        A.T('Turn it off once. The reminder carries on.') +
         '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="over-note-later">' +
         A.T('Not now') +
         '</button><button type="button" class="btn pri sm" data-a="over-note">' +
@@ -206,7 +216,7 @@
       '</span><div class="grow"><div style="font-weight:700">' +
       A.T('Let the dhikr reach you over other apps') +
       '</div><div class="faint small">' +
-      A.T('Allow it once: from Fajr until an hour after ʿIshāʾ, it appears wherever you are') +
+      A.T('From Fajr until an hour after ʿIshāʾ') +
       '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="over-later">' +
       A.T('Not now') +
       '</button><button type="button" class="btn pri sm" data-a="over-allow">' +
@@ -243,7 +253,7 @@
       '</span><div class="grow"><div style="font-weight:700">' +
       A.T('Keep your remembrance safe') +
       '</div><div class="faint small">' +
-      A.T('Everything stays on this device. Save a local backup copy in case you change phones.') +
+      A.T('Save a copy in case you change phones.') +
       '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="backup-later">' +
       A.T('Not now') +
       '</button><a class="btn pri sm" href="#/settings/data">' +
@@ -316,7 +326,7 @@
       ic('moonstar') +
       '</span><div class="grow"><div class="eyebrow">Break from ṣalāh · day ' +
       d +
-      '</div><div class="brk-t">Your remembrance continues</div><div class="muted small" style="margin-top:3px">Adhkār, duʿāʾ and dhikr are all still yours. Prayer tracking and prayer reminders are paused, and your streak is protected.</div></div></div>' +
+      '</div><div class="brk-t">Your remembrance continues</div><div class="muted small" style="margin-top:3px">Adhkār, duʿāʾ and dhikr are still yours. Your streak is safe.</div></div></div>' +
       (beads ? '<div class="brk-beads" aria-hidden="true">' + beads + '</div>' : '') +
       '<div class="brk-chips"><span class="brk-chip">' +
       ic('check', 'xs') +
@@ -898,7 +908,17 @@
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
     /* said already by the tile above */
-    if (occ.length && !/^Ramaḍān · day/.test(occ[0].t) && !(/^Tomorrow is/.test(occ[0].t) && present(n)[1] === 'fast'))
+    var wd = A.whiteDays(),
+      soon = !!wd && wd.in <= 2 && !wd.planned && !S.excused.on && A.hijri(k).m !== 9;
+    var truth = A.dayTruthRow(k);
+    if (truth) h += truth;
+    if (soon) h += '<div class="today-white">' + A.whiteRow() + '</div>';
+    else if (
+      !truth &&
+      occ.length &&
+      !/^Ramaḍān · day/.test(occ[0].t) &&
+      !(/^Tomorrow is/.test(occ[0].t) && present(n)[1] === 'fast')
+    )
       h +=
         '<a class="occ slim press h-' +
         occ[0].h +

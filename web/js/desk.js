@@ -1989,10 +1989,7 @@
       (used ? '<button class="btn ghost sm" data-a="au-clear">' + esc(L('Remove', 'إزالة')) + '</button>' : '') +
       '</div><p class="dk-note">' +
       esc(
-        L(
-          'Ḥiṣn al-Muslim recordings, and the Qurʾān by Mishary al-ʿAfāsī. Sūrat al-Kahf downloads when you first press Listen.',
-          'تسجيلات حصن المسلم، والقرآن بصوت مشاري العفاسي. تُنزّل سورة الكهف عند أول ضغطة على استمع.'
-        )
+        L('Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī', 'تسجيلات حصن المسلم · القرآن بصوت مشاري العفاسي')
       ) +
       '</p></section>'
     );
@@ -2158,14 +2155,7 @@
             })
             .join('') +
           '</div>'
-        : '<p class="dk-note">' +
-          esc(
-            L(
-              'The first copy is made today, the first time your record changes.',
-              'تُصنع أول نسخة اليوم عند أول تغيير في سجلك.'
-            )
-          ) +
-          '</p>') +
+        : '<p class="dk-note">' + esc(L('Starts with your next change.', 'تبدأ مع أول تغيير في سجلك.')) + '</p>') +
       '<div class="dk-row2"><button class="btn ghost sm" data-folder="backups">' +
       ic('folder', 18) +
       '<span>' +

@@ -36,6 +36,102 @@
     return o;
   };
 
+  /* the next white days that can still be fasted: the 13th, 14th and 15th, but for Ramaḍān and the days of Tashrīq */
+  A.whiteDays = function () {
+    var t = A.today();
+    for (var i = 1; i < 70; i++) {
+      var d = A.shift(t, i),
+        h = A.hijri(d);
+      if (h.d !== 13 || h.m === 9) continue;
+      var days = [d, A.shift(d, 1), A.shift(d, 2)].filter(function (x) {
+        return !A.noFastDay(A.hijri(x));
+      });
+      return {
+        days: days,
+        in: A.daysBetween(t, days[0]),
+        planned: days.every(function (x) {
+          return (S.fastPlan || {})[x];
+        })
+      };
+    }
+    return null;
+  };
+  /* the days, two before the white days begin, on which the phone may say so: the next three months of them */
+  A.whiteSoon = function () {
+    var t = A.today(),
+      out = [];
+    for (var i = 0; i < 100 && out.length < 3; i++) {
+      var h = A.hijri(A.shift(t, i + 2));
+      if (h.d === 13 && h.m !== 9 && h.m !== 12) out.push(A.shift(t, i));
+    }
+    return out;
+  };
+  A.acts['white-remind'] = function (el) {
+    var set = function () {
+      S.notif.white.on = !S.notif.white.on;
+      A.save();
+      A.N.haptic('tick');
+      el.setAttribute('aria-checked', S.notif.white.on);
+    };
+    if (A.remindersOn()) set();
+    else
+      A.enableNotifs(function (ok) {
+        if (ok) set();
+      });
+  };
+  /* one line and one press: in the moon's card, and on Today two days before */
+  A.whiteRow = function (ask) {
+    var w = A.whiteDays();
+    if (!w) return '';
+    return (
+      '<div class="moon-days"><div class="grow"><b>' +
+      A.T('White days') +
+      ' · ' +
+      esc(A.fmtN(A.hijri(w.days[0]).d) + '–' + A.fmtN(15) + ' ' + A.hijri(w.days[0]).name) +
+      '</b><span>' +
+      esc(A.fmtDate(w.days[0], 'short')) +
+      (w.in <= 2 ? ' · ' + A.T(w.in === 1 ? 'Tomorrow' : 'In two days') : '') +
+      '</span></div><button type="button" class="btn ' +
+      (w.planned ? 'ghost' : 'pri') +
+      ' sm" data-a="white-plan" aria-pressed="' +
+      w.planned +
+      '">' +
+      (w.planned ? ic('check', 's') + A.T('Planned') : A.T('Plan the fasts')) +
+      '</button></div>' +
+      (ask && A.N.has
+        ? '<div class="moon-ask"><span>' +
+          A.T('Remind me two days before, each month') +
+          '</span>' +
+          A.sw(
+            A.remindersOn() && S.notif.white.on,
+            'white-remind',
+            ' aria-label="' + esc(A.T('Remind me two days before, each month')) + '"'
+          ) +
+          '</div>'
+        : '')
+    );
+  };
+  A.acts['white-plan'] = function (el) {
+    var w = A.whiteDays();
+    if (!w) return;
+    S.fastPlan = S.fastPlan || {};
+    w.days.forEach(function (d) {
+      if (!w.planned) S.fastPlan[d] = S.fastPlan[d] || 'sunnah';
+      else if (S.fastPlan[d] === 'sunnah') delete S.fastPlan[d];
+    });
+    A.save();
+    A.N.haptic(w.planned ? 'tick' : 'success');
+    var box = el.closest('.moon-days');
+    if (box) box.outerHTML = A.whiteRow();
+    if (!w.planned)
+      A.toast(
+        A.remindersOn() || window.ADHKAR_DESKTOP
+          ? 'Planned. A reminder comes at Maghrib the evening before'
+          : 'Planned. It shows on Today the evening before',
+        'fast'
+      );
+  };
+
   function firstOfMonth(y, m) {
     var t = A.today(),
       h = A.hijri(t),
@@ -165,6 +261,7 @@
     });
     h +=
       '</div><div class="legend"><span><i style="background:color-mix(in srgb,var(--sand) 40%,var(--s2))"></i>Sunnah days</span><span><i style="background:color-mix(in srgb,var(--rose) 40%,var(--s2))"></i>ʿĪd</span><span><i style="background:var(--goldh);border-radius:50%"></i>Fasted</span><span><i style="border:1.5px dashed var(--goldh);border-radius:50%;background:none"></i>Planned</span><span><i style="background:var(--gold);border-radius:50%"></i>Remembrance</span></div></div>';
+    h += A.monthTruth(cur.m);
     var up = upcoming(t);
     h +=
       '<a class="card coll press h-gold" href="#/ramadan"><div class="badge">' +
@@ -215,9 +312,10 @@
       fasted +
       '</div><div class="k">Fasted this month</div></div></div>';
     h +=
-      '<p class="faint small" style="text-align:center;margin:0 10px">Dates follow the Umm al-Qurā calendar' +
-      (S.prefs.hijriAdj ? ' (adjusted ' + (S.prefs.hijriAdj > 0 ? '+' : '') + S.prefs.hijriAdj + ')' : '') +
-      '. Adjust in Settings → Appearance to match your local moon sighting.</p>';
+      '<a class="moon-note" href="#/settings/appearance">' +
+      esc(A.T('Adjust to your local sighting')) +
+      (S.prefs.hijriAdj ? ' · ' + (S.prefs.hijriAdj > 0 ? '+' : '') + A.fmtN(S.prefs.hijriAdj) : '') +
+      '</a>';
     return { html: h, title: 'Calendar', tab: 0 };
   };
   A.acts['cal-nav'] = function (el) {
@@ -266,6 +364,7 @@
           })
           .join('') +
         '</div>';
+    body += A.dayTruthFor(d);
     if (t)
       body +=
         '<dl class="kv">' +
@@ -283,7 +382,7 @@
         '<div>Fasting is not permitted on the days of ʿĪd and Tashrīq.</div></div>';
     else if (future)
       body +=
-        '<div class="eyebrow">Plan a fast</div><p class="muted small" style="margin:6px 0 12px">This day has not come yet, so it cannot be logged. Plan it, and you will be reminded at Maghrib the evening before, to make your intention and prepare for suḥūr.</p><div class="col" style="gap:8px">' +
+        '<div class="eyebrow">Plan a fast</div><p class="muted small" style="margin:6px 0 12px">You will be reminded at Maghrib the evening before.</p><div class="col" style="gap:8px">' +
         FAST_TYPES.filter(function (x) {
           /* a Ramaḍān fast is planned only for a day of Ramaḍān, and any other only outside it */
           return (x[0] === 'ramadan') === !!(A.isRamadan && A.isRamadan(d));

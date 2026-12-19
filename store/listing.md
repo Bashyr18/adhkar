@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.14.0 · build 72)
+# Google Play Listing: Adhkar (v14.15.0 · build 73)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,15 +6,14 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.14.0 (500 chars max)
-• Real weather on Today: rain, snow and fog as they are outside (optional)
-• Hear a voice at reminder time, or let the adhkār recite by themselves
-• Share cards in 4K
-• The sun and moon where they truly are, over 34,000 cities
-• Slimmer sky and moon widgets
-• Everything in the app on one page
-• Floating reminder: the first tap starts it, and Android's notice can be turned off once
-• Many fixes
+## What's new in v14.15.0 (500 chars max)
+• Smoother, steadier Today: the sky no longer flickers as you scroll
+• Touch a palm: leaves fall, or the rain and snow it holds
+• Choose the real weather or a clear sky on the picture itself
+• Days people add to, such as Mawlid and mid-Shaʿbān: what is established, and the Sunnah to follow
+• Plan the white days in one tap
+• Recordings say only the dhikr
+• Shorter pages, with what matters now first
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -86,15 +85,14 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.14.0 (500 chars max)
-• طقسك الحقيقي في صفحة اليوم: مطر وثلج وضباب كما في الخارج (اختياري)
-• صوت ينبّهك عند وقت الأذكار، أو تبدأ قراءتها وحدها
-• بطاقات مشاركة بدقة 4K
-• الشمس والقمر في موضعهما الحقيقي، وأكثر من ٣٤ ألف مدينة
-• ودجت أنحف للسماء والقمر
-• كل ما في التطبيق في صفحة واحدة
-• التذكير العائم: اللمسة الأولى تبدأ العدّ
-• إصلاحات كثيرة
+### What's new in v14.15.0 (500 chars max)
+• صفحة اليوم أسلس، ولا وميض في السماء عند التمرير
+• المس النخلة: تتساقط أوراقها أو ما عليها من مطر وثلج
+• اختر الطقس الحقيقي أو سماء صافية من الصورة نفسها
+• أيام زاد الناس فيها كالمولد والنصف من شعبان: ما ثبت فيها وما يُتّبع من السنة
+• خطّط لصيام الأيام البيض بلمسة
+• التسجيلات تقتصر على الذكر وحده
+• صفحات أقصر، وما يهمك الآن أولًا
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -187,8 +185,8 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.14.0 · build 72)
-- **App Bundle:** `dist/v14.14.0/Adhkar.aab` (versionName `14.14.0`, versionCode `72`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.15.0 · build 73)
+- **App Bundle:** `dist/v14.15.0/Adhkar.aab` (versionName `14.15.0`, versionCode `73`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`

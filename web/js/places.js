@@ -9,6 +9,8 @@
     base = window.CITIES.length,
     loading,
     keys,
+    previousQuery,
+    candidates,
     countries = {};
   A.cityTotal = base + 33698;
   A.addAr({
@@ -33,6 +35,17 @@
       .replace(/[أإآ]/g, 'ا')
       .replace(/ى/g, 'ي');
   }
+  A.cityInput = function (input, paint) {
+    var pending = false;
+    return function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () {
+        pending = false;
+        if (input.isConnected) paint();
+      });
+    };
+  };
   A.loadCities = function (input, done) {
     if (!loading)
       loading = new Promise(function (resolve) {
@@ -54,16 +67,19 @@
           Object.keys(d.countries).forEach(function (k) {
             countries[k] = fold(d.countries[k] + ' ' + k + ' ' + (ar ? ar.of(k) : ''));
           });
-          keys = new Array(d.rows.length);
+          var prepared = new Array(d.rows.length);
           var i = 0;
           function prepare() {
             var end = Math.min(i + 1800, d.rows.length);
             for (; i < end; i++) {
               var r = d.rows[i];
-              keys[i] = fold(r[0] + ' ' + r[5] + ' ' + r[6]);
+              prepared[i] = fold(r[0] + ' ' + r[5] + ' ' + r[6]);
             }
             if (i < d.rows.length) setTimeout(prepare, 0);
-            else resolve(true);
+            else {
+              keys = prepared;
+              resolve(true);
+            }
           }
           prepare();
         };
@@ -78,16 +94,17 @@
     });
   };
   /* a city's name in the reader's own language; a place saved before Arabic names were kept is looked up once */
-  var towns = {};
+  var towns = Object.create(null);
   A.town = function (c) {
     if (!c || !A.ar() || c.ar) return c ? (A.ar() && c.ar) || c.name : '';
-    if (towns[c.name] == null) {
+    var key = c.name + '|' + c.lat + '|' + c.lng;
+    if (towns[key] == null) {
       var m = (window.CITIES || []).find(function (x) {
         return x.name === c.name && Math.abs(x.lat - c.lat) < 1 && Math.abs(x.lng - c.lng) < 1;
       });
-      towns[c.name] = (m && m.ar) || c.name;
+      towns[key] = (m && m.ar) || c.name;
     }
-    return towns[c.name];
+    return towns[key];
   };
   A.extraCity = function (i) {
     var d = window.CityIndex,
@@ -119,16 +136,24 @@
       Object.keys(countries).forEach(function (cc) {
         country[cc] = countries[cc].includes(f);
       });
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i],
+      // A longer substring cannot introduce a city or country missing from its prefix.
+      // Keep all matching indices, including those below the displayed result limit.
+      var subset = previousQuery && f.startsWith(previousQuery) ? candidates : null,
+        matches = [];
+      for (var j = 0, len = subset ? subset.length : keys.length; j < len; j++) {
+        var i = subset ? subset[j] : j,
+          k = keys[i],
           r = window.CityIndex.rows[i];
         if (!k) continue;
         var at = k.indexOf(f),
           score = at < 0 ? 3 : at === 0 ? 1 : 2;
         if (at < 0 && !country[r[1]]) continue;
+        matches.push(i);
         if (at >= 0 && f.length > 1 && (fold(r[0]) === f || fold(r[5]) === f || fold(r[6]) === f)) score = 0;
         if (counts[score]++ < 65) add(A.extraCity(i), score);
       }
+      previousQuery = f;
+      candidates = matches;
     }
     return out
       .sort(function (a, b) {
@@ -183,8 +208,8 @@
       yesterday: y,
       at: at,
       next: next || 'fajr',
-      hijri: /* after sunset it is the night of the date that follows, said as on the moon's own card */
-        ms >= t.maghrib ? A.T('The night of') + ' ' + A.hijriText(A.shift(key, 1)) : A.hijriText(key),
+      /* after sunset it is the night of the date that follows, said as on the moon's own card */
+      hijri: ms >= t.maghrib ? A.T('The night of') + ' ' + A.hijriText(A.shift(key, 1)) : A.hijriText(key),
       moon: window.Moon.at(ms, c.lat, c.lng)
     };
   };
@@ -294,7 +319,7 @@
               })
               .join('') || '<p class="muted">' + A.T('No matching cities') + '</p>';
         }
-        q.addEventListener('input', A.debounce(search, 100));
+        q.addEventListener('input', A.cityInput(q, search));
         A.loadCities(q, search);
       },
       tick: function (el) {

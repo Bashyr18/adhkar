@@ -75,7 +75,7 @@
     'else{vec2 d=vec2(gust(t),v)*px;float l=length(d);d/=l;float L=max(2.2,l*k.z*.5),B=clamp(2.9/z,.5,1.5);o=d*q.y*L+vec2(-d.y,d.x)*q.x*B;a=mix(.82,.30,smoothstep(1.,22.,z))*(.65+.5*r.w);}}' +
     'else{float e=(ph-T)/rest;' +
     'if(snow>.5){float R=max(.5,.0044*(.65+.8*r.w)*px);o=q*R*vec2(1.2,.7);m=1.;a=.6*(1.-e);}' +
-    'else{float R=(.10+.02*r.w)*px;o=vec2(q.x*R,q.y*R*.62-R*.30);m=-1.-e;a=k.w*.85*smoothstep(34.,8.,z);}' +
+    'else{float R=(.072+.052*r.w)*px;o=vec2(q.x*R,(q.y-.42)*R*.62);m=-1.-e;a=k.w*.85*(1.-smoothstep(8.,34.,z));}' +
     'if(at.y>V.y+8.||z<5.)a=0.;}' +
     /* the light on it: the sky, lightning, and after dark the lit windows it falls past */
     'vec2 g=(at-V2)/V.w;float near=exp(-dot(g,g));' +
@@ -85,15 +85,18 @@
     'precision mediump float;varying vec2 p;varying vec4 c;varying float m;' +
     'void main(){float a;' +
     /* a flake: soft at its rim, softer the nearer it is to the eye */
-    'if(m>.5){float d=length(p);a=smoothstep(1.,mix(.55,.0,clamp(m-1.,0.,1.)),d);}' +
+    'if(m>.5){float d=length(p);a=1.-smoothstep(mix(.55,.0,clamp(m-1.,0.,1.)),1.,d);}' +
     /* where a drop lands: the ring runs out and the crown goes up and falls back */
     'else if(m<-.5){float e=-m-1.;vec2 g=vec2(p.x,(p.y-.42)*2.6);float R=.18+.78*sqrt(e);' +
-    'a=smoothstep(.15,0.,abs(length(g)-R))*(1.-e)*.75;' +
+    'float d=length(g),fade=1.-e;' +
+    'a=(1.-smoothstep(.01,.14,abs(d-R)))*fade*.75;' +
+    'a+=(1.-smoothstep(.0,.12,abs(d-R*.63)))*smoothstep(.12,.34,e)*fade*.32;' +
     'float u=e*2.2;if(u<1.){float up=.42-3.2*u*(1.-u)*.42;' +
-    'a+=smoothstep(.11,.03,length(p-vec2(.30*u+.08,up)))+smoothstep(.10,.03,length(p-vec2(-.36*u-.05,up+.16)))+smoothstep(.08,.02,length(p-vec2(.02,up-.22)));}}' +
+    'float crown=1.-smoothstep(.68,1.,u);' +
+    'a+=crown*(3.-smoothstep(.03,.11,length(p-vec2(.30*u+.08,up)))-smoothstep(.03,.10,length(p-vec2(-.36*u-.05,up+.12*u)))-smoothstep(.02,.08,length(p-vec2(.02,up-.22*u))));}}' +
     /* a streak: clear at its tail, brightest towards its foot */
-    'else{float u=p.y*.5+.5;a=(1.-p.x*p.x)*smoothstep(0.,.7,u)*smoothstep(1.,.93,u);}' +
-    'a*=c.a;gl_FragColor=vec4(c.rgb*a,a);}';
+    'else{float u=p.y*.5+.5;a=(1.-p.x*p.x)*smoothstep(0.,.7,u)*(1.-smoothstep(.93,1.,u));}' +
+    'a=min(1.,a)*c.a;gl_FragColor=vec4(c.rgb*a,a);}';
   function Air(cv) {
     var gl = open(cv),
       P = gl && program(gl, VS, FS);
@@ -168,7 +171,7 @@
       /* rings on the water, seen flat on the ground by the same camera that drew it */
       'vec2 rings(vec2 x,float s){vec2 c=floor(x),f=x-c-.5,o=vec2(0.);float k=h(c+s),a=t*(.9+.4*k)+k*7.,n=floor(a),e=a-n;' +
       'if(h(c+n*3.1+s)>rain)return o;vec2 d=f-(vec2(h(c+n),h(c+n+9.))-.5)*.4;float l=length(d),R=e*.46;' +
-      'float w=sin((l-R)*46.)*smoothstep(.10,.0,abs(l-R))*(1.-e);return d/(l+.02)*w;}' +
+      'float w=sin((l-R)*46.)*(1.-smoothstep(.0,.10,abs(l-R)))*(1.-e)*smoothstep(.0,.08,e)*(1.-smoothstep(.40,.50,max(abs(f.x),abs(f.y))));return d/(l+.02)*w;}' +
       /* the chart is one grey picture, its upper half the hollows and its lower half the snow: grey keeps every step of it */
       'float hollow(vec2 v){return texture2D(chart,vec2(v.x,.5+.5*clamp(v.y,.006,.994))).r;}' +
       'float lies(vec2 v){return texture2D(chart,vec2(v.x,.5*clamp(v.y,.006,.994))).r;}' +
@@ -271,7 +274,7 @@
           });
           gl.uniform4f(P.u('g'), s.soak, s.pool, s.snow, 0);
           gl.uniform1f(P.u('t'), t % 1000);
-          gl.uniform1f(P.u('rain'), g.w.kind === 'rain' ? [0.25, 0.5, 0.75, 1][g.w.deep] : 0);
+          gl.uniform1f(P.u('rain'), g.air && g.w.kind === 'rain' ? g.gain * [0.25, 0.5, 0.75, 1][g.w.deep] : 0);
           gl.clear(gl.COLOR_BUFFER_BIT);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
@@ -284,7 +287,7 @@
      stroke itself is seen, forked, behind the masjid. Never more than two pulses, never bright enough to startle. */
   var bolt = { at: 0, kind: 0 };
   function lightning(g, t) {
-    if (!g.w.thunder) return 0;
+    if (!g.flash || !g.fork || !g.lume || !g.w.thunder) return 0;
     if (!bolt.at || t > bolt.at + 1) {
       var first = !bolt.at;
       bolt.at = t + (first ? 2.5 : 9 + Math.random() * 16);
@@ -368,6 +371,9 @@
     if (!wx) {
       /* looking at another hour, or switched off */
       if (G && G.view === view) {
+        G.air = G.wx = null;
+        G.flash = G.fork = G.lume = null;
+        G.settled = false;
         G.want = { soak: 0, pool: 0, snow: 0 };
         wake();
       }
@@ -422,13 +428,17 @@
     wake();
   };
   function wake() {
-    if (!raf && !nap) raf = requestAnimationFrame(frame);
+    if (nap) {
+      clearTimeout(nap);
+      nap = 0;
+    }
+    if (!raf) raf = requestAnimationFrame(frame);
   }
   function frame(ms) {
     raf = 0;
     var g = G;
     if (!g) return;
-    if (!g.view.isConnected) {
+    if (!g.view || !g.view.isConnected) {
       /* the page was drawn again: what the ground held is kept for the next one */
       G = { view: null, show: g.show };
       drop(g);
@@ -445,8 +455,16 @@
        until it is touched again, so a phone left on a table is not kept working */
     if (!document.documentElement.classList.contains('rest')) g.touched = t;
     var idle = t - (g.touched || (g.touched = t)) > (W.lite ? 20 : 45);
-    g.gain = g.gain == null ? 0 : A.clamp(g.gain + (idle ? -0.012 : 0.03), 0, 1);
-    if (document.hidden || g.view.parentNode.classList.contains('away') || (idle && !g.gain && g.settled)) {
+    var elapsed = Math.min(0.1, t - (g.fadeAt || t));
+    g.fadeAt = t;
+    var previous = g.gain || 0;
+    g.gain = A.clamp(previous + elapsed * (idle ? -0.72 : 1.8), 0, 1);
+    var clearing = previous > 0 && !g.gain;
+    if (
+      document.hidden ||
+      g.view.parentNode.classList.contains('away') ||
+      (idle && !clearing && !g.gain && g.settled)
+    ) {
       nap = setTimeout(function () {
         nap = 0;
         wake();
@@ -460,7 +478,7 @@
       quiet = still(),
       moving = false;
     /* thirty a second is enough for a small phone; a screen that can do more than sixty is not asked to */
-    if (g.air && t - (g.last || 0) < (W.lite ? 0.03 : 0.0145)) {
+    if (g.air && !clearing && t - (g.last || 0) < (W.lite ? 0.03 : 0.0145)) {
       raf = requestAnimationFrame(frame);
       return;
     }
@@ -477,9 +495,9 @@
         }
       });
     g.settled = !moving;
-    if (moving) coats(g);
+    if (moving || g.lastMoving || !g.wx) coats(g);
     var f = quiet ? 0 : lightning(g, t);
-    if (g.flash && f !== g.f) {
+    if (g.flash && g.fork && g.lume && f !== g.f) {
       g.f = f;
       g.flash.style.opacity = (f * 0.75).toFixed(3);
       g.fork.style.opacity = Math.min(1, f * 1.3).toFixed(3);
@@ -488,7 +506,8 @@
     if (g.air) g.air.draw(g, t % 3600, f);
     var rings = g.ground && g.air && g.w.kind === 'rain' && s.pool > 0.02;
     g.odd = !g.odd;
-    if (g.ground && (moving || g.ground.dirty || (rings && g.odd))) g.ground.draw(g, t);
+    if (g.ground && (moving || g.lastMoving || clearing || g.ground.dirty || (rings && g.odd))) g.ground.draw(g, t);
+    g.lastMoving = moving;
     if (g.air || moving || (g.ground && g.ground.ready === false)) raf = requestAnimationFrame(frame);
   }
   /* the stone and the palms take it with the ground */
@@ -496,8 +515,7 @@
     var st = g.view.style;
     st.setProperty('--soak', g.show.soak.toFixed(3));
     st.setProperty('--snow', Math.pow(g.show.snow, 0.7).toFixed(3));
-    g.view.classList.toggle('soaked', g.show.soak > 0.45);
-    g.view.classList.toggle('snowed', g.show.snow > 0.3);
+    A.grove.coat(g.view, g.show.soak, g.show.snow);
   }
   /* the graphics card gets its memory back, and the page, which may be kept and shown again, a clean canvas */
   function drop(g) {

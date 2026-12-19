@@ -105,7 +105,13 @@
     'setSystemBars',
     'shareText',
     'shareImage',
-    'canSaveImage', 'saveImage', 'reciteStart', 'reciteCmd', 'reciteState', 'reciteReading', 'reciteSay',
+    'canSaveImage',
+    'saveImage',
+    'reciteStart',
+    'reciteCmd',
+    'reciteState',
+    'reciteReading',
+    'reciteSay',
     'openUrl',
     'setAlarm',
     'sync',
@@ -214,6 +220,11 @@
     }
     setMsState('none');
   }
+  /* "h1.mp3@6430-12800": only that part of the recording is the dhikr (audio.js); 0 at the end is the end of the file */
+  function part(name) {
+    var m = /^([^@]+)@(\d+)-(\d+)$/.exec(name);
+    return m ? { n: m[1], from: m[2] / 1000, to: m[3] / 1000 } : { n: name, from: 0, to: 0 };
+  }
   function next() {
     stopEl();
     if (Q.i >= Q.list.length) {
@@ -228,10 +239,13 @@
         if (nat().onAudioError) nat().onAudioError('Playback failed');
         else if (nat().onAudioEnd) nat().onAudioEnd();
       };
-    media('/rec/' + Q.list[Q.i]).then(function (url) {
+    var cut = part(Q.list[Q.i]);
+    media('/rec/' + cut.n).then(function (url) {
       if (gen !== Q.gen) return;
       var a = (Q.el = new Audio(url));
       a.playbackRate = Q.rate;
+      a.cut = cut;
+      if (cut.from) a.currentTime = cut.from;
       a.onended = function () {
         Q.i++;
         next();
@@ -242,16 +256,27 @@
           if (gen === Q.gen) setMsState('playing');
         }, fail);
       }
-      if (Q.i + 1 < Q.list.length) media('/rec/' + Q.list[Q.i + 1]).catch(function () {});
+      if (Q.i + 1 < Q.list.length) media('/rec/' + part(Q.list[Q.i + 1]).n).catch(function () {});
       if (!Q.held) startTick();
     }, fail);
   }
   function startTick() {
     clearInterval(Q.t);
+    var said = 0;
     Q.t = setInterval(function () {
-      if (Q.el && Q.el.duration && nat().onAudioPos)
-        nat().onAudioPos(Q.i, Q.list.length, Q.el.currentTime * 1000, Q.el.duration * 1000, !Q.el.paused);
-    }, 200);
+      var a = Q.el;
+      if (!a || !a.duration) return;
+      if (a.cut.to && a.currentTime >= a.cut.to) return a.onended();
+      if (said++ % 4 || !nat().onAudioPos) return;
+      var from = a.cut.from;
+      nat().onAudioPos(
+        Q.i,
+        Q.list.length,
+        Math.max(0, a.currentTime - from) * 1000,
+        ((a.cut.to || a.duration) - from) * 1000,
+        !a.paused
+      );
+    }, 50);
   }
   B.audioPlay = function (json, rate) {
     try {

@@ -530,7 +530,7 @@
     {
       k: 'hand',
       t: 'Count on your right hand',
-      s: 'The Prophet ﷺ counted tasbīḥ on the fingers of his right hand. Here the app keeps the pace and never counts for you.'
+      s: 'The Prophet ﷺ counted tasbīḥ on the fingers of his right hand.'
     },
     {
       k: 'start',

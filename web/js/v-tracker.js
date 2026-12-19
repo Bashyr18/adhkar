@@ -55,9 +55,7 @@
     return { c: t ? (live === 0 ? 0 : ((live - 1) % t) + 1) : live, laps: t ? Math.floor(live / t) : 0, t: t };
   }
   /* tick dial: one tick per count up to 100, otherwise 60 ticks showing the lap fraction */
-  function dial(t, c) {
-    var N = t && t <= 100 ? t : 60,
-      lit = t && t <= 100 ? c : Math.round((t ? c / t : (c % 100) / 100) * 60);
+  function dial(N, lit) {
     var R1 = 44.5,
       R2 = N > 60 ? 48 : 48.5,
       w = N > 60 ? 1.1 : N > 40 ? 1.6 : 2.2,
@@ -110,8 +108,24 @@
       th = $('[data-this]', el);
     if (all) all.textContent = A.fmtN(T().total || 0);
     if (th) th.textContent = A.fmtN((T().per || {})[p.id] || 0);
-    if (!$('[data-dial]', el)) return;
-    $('[data-dial]', el).innerHTML = dial(v.t, v.c);
+    var face = $('[data-dial]', el);
+    if (!face) return;
+    var direct = v.t && v.t <= 100,
+      count = direct ? v.t : 60,
+      lit = direct ? v.c : Math.round((v.t ? v.c / v.t : (v.c % 100) / 100) * 60),
+      previous = face._lit;
+    if (!face._ticks || face._ticks.length !== count || !face.contains(face._arc)) {
+      face.innerHTML = dial(count, lit);
+      face._ticks = face.querySelectorAll('.tk');
+      face._arc = face.querySelector('.arcp');
+    } else if (lit !== previous) {
+      // Include the former cursor on a forward step and the new one on undo.
+      var first = Math.max(0, Math.min(previous, lit) - 1);
+      for (var i = first; i < Math.max(previous, lit); i++)
+        face._ticks[i].setAttribute('class', i < lit - 1 ? 'tk on' : i === lit - 1 ? 'tk on cur' : 'tk');
+      face._arc.setAttribute('stroke-dashoffset', (2 * Math.PI * 41.5 * (1 - lit / count)).toFixed(2));
+    }
+    face._lit = lit;
     $('[data-c]', el).textContent = A.fmtN(v.c);
     $('[data-of]', el).textContent = v.t ? 'of ' + A.fmtN(v.t) : 'count';
     var lp = $('[data-lap]', el);
@@ -144,11 +158,12 @@
     tr.per = tr.per || {};
     tr.per[id] = (tr.per[id] || 0) + n;
     tr.pd = tr.pd || {};
+    var newDay = !tr.pd[k];
     var d = (tr.pd[k] = tr.pd[k] || {});
     d[id] = (d[id] || 0) + n;
     /* keep sixty days of the per-phrase record */
-    var keys = Object.keys(tr.pd);
-    if (keys.length > 60)
+    var keys = newDay && Object.keys(tr.pd);
+    if (keys && keys.length > 60)
       keys
         .sort()
         .slice(0, keys.length - 60)

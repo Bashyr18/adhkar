@@ -854,7 +854,13 @@
         })
         .join('') +
       '</div><p class="dl-hint">' +
-      esc(A.T('Hover or tap a time to read of it. Tap again to return to now.')) +
+      esc(
+        A.T(
+          window.ADHKAR_DESKTOP
+            ? 'Hover or tap a time to read of it. Tap again to return to now.'
+            : 'Tap a time to read of it.'
+        )
+      ) +
       '</p></div></div></div>'
     );
   }
@@ -1179,18 +1185,11 @@
           '<p class="muted small">' +
           L('That window is unavailable for your current timetable.', 'هذا الوقت غير متاح في جدولك الحالي.') +
           '</p>';
-      h +=
-        '<p class="muted small">' +
-        (S.iqama && S.iqama.on
-          ? L(
-              'Duʿāʾ is welcome at any time; these are the times the Sunnah singles out. Each prayer’s time runs from its adhān to your iqāmah schedule.',
-              'يُشرع الدعاء في كل وقت، وهذه أوقات خصّتها السنة. وقت كل صلاة من الأذان إلى الإقامة حسب جدولك.'
-            )
-          : L(
-              'Duʿāʾ is welcome at any time; these are the times the Sunnah singles out. Each prayer’s time runs from its adhān until the iqāmah; set your masjid’s iqāmah times in Ṣalāh to draw them exactly.',
-              'يُشرع الدعاء في كل وقت، وهذه أوقات خصّتها السنة. وقت كل صلاة من الأذان حتى الإقامة؛ اضبط أوقات إقامة مسجدك في الصلاة لتُرسم بدقة.'
-            )) +
-        '</p>';
+      if (!(S.iqama && S.iqama.on))
+        h +=
+          '<a class="moon-note" href="#/settings/prayer">' +
+          L('Set your masjid’s iqāmah times', 'اضبط أوقات الإقامة في مسجدك') +
+          '</a>';
       if (window.ADHKAR_IOS)
         h +=
           '<div class="card set"><div class="grow"><b>' +
@@ -1221,95 +1220,13 @@
           })
           .join('') +
         '</div>';
-    if (S.loc) {
-      var all = windowsFor(k)
-        .concat(windowsFor(A.shift(k, 1)))
-        .filter(function (w) {
-          return w.from > now && w.id !== 'after';
-        })
-        .sort(function (x, y) {
-          return x.from - y.from;
-        });
-      /* the next of each kind, and the later ones of the same kind named beneath it */
-      var seen = {},
-        up = [];
-      all.forEach(function (w) {
-        if (seen[w.id]) {
-          if (w.p && seen[w.id].later.length < 4) seen[w.id].later.push(w);
-          return;
-        }
-        seen[w.id] = { w: w, later: [] };
-        up.push(seen[w.id]);
-      });
-      up = up.slice(0, 5).map(function (x) {
-        x.w.later = x.later;
-        return x.w;
-      });
-      h +=
-        '<div class="sec"><h2>Coming up</h2></div><div class="card pad0"><div class="list">' +
-        up
-          .map(function (w) {
-            var i = A.answeredInfo(w.id);
-            return (
-              '<div class="li h-' +
-              i.h +
-              '"><span class="badge s">' +
-              ic(i.ic, 's') +
-              '</span><div class="grow"><div class="t">' +
-              esc(label(w)) +
-              '</div><div class="s">' +
-              (A.keyAt(w.from) === k ? 'Today' : 'Tomorrow') +
-              ' · ' +
-              A.fmtTxt(w.from) +
-              ' to ' +
-              A.fmtTxt(w.to) +
-              '</div>' +
-              (w.later && w.later.length
-                ? '<div class="s later">' +
-                  A.T('Then') +
-                  ' ' +
-                  w.later
-                    .map(function (x) {
-                      return A.T(P.NAMES[x.p]) + ' ' + A.fmtTxt(x.from);
-                    })
-                    .join(' · ') +
-                  '</div>'
-                : '') +
-              '</div><span class="x">in ' +
-              A.fmtDur(w.from - now) +
-              '</span></div>'
-            );
-          })
-          .join('') +
-        '</div></div>';
-    }
-    /* on a phone these two are rails to swipe through, a card at a time, rather than a long wall to scroll past */
+    /* what is said of each stays folded under its name: a list to look over, not a wall to scroll past */
     var yearly = TIMED.filter(function (i) {
       return !a.open.some(function (w) {
         return w.id === i.id;
       });
     });
-    h +=
-      '<div class="sec"><h2>Times through the year</h2><span class="aside">' +
-      A.fmtN(yearly.length) +
-      '</span></div><div class="col ans-rail">' +
-      yearly
-        .map(function (i) {
-          return card(i, '');
-        })
-        .join('') +
-      '</div>';
-    h +=
-      '<div class="sec"><h2>At any moment</h2><span class="aside">' +
-      A.fmtN(ANYTIME.length) +
-      '</span></div><div class="col ans-rail">' +
-      ANYTIME.map(function (i) {
-        return card(
-          i,
-          i.href ? '<a class="chip on" href="' + i.href + '">Open the remembrance' + ic('right', 'xs') + '</a>' : ''
-        );
-      }).join('') +
-      '</div>';
+    h += folds('Times through the year', yearly) + folds('At any moment', ANYTIME);
     /* the dial's own times, those open and those ahead: when one opens, closes or comes onto the face, all is drawn again */
     var openKey = function (t) {
         return (
@@ -1347,7 +1264,7 @@
       /* the dial moves with the clock in place; only when a time opens or closes is the page drawn again */
       tick: function (el) {
         var t = Date.now();
-        /* a time opened or closed: the dial, Open now and Coming up are drawn again together */
+        /* a time opened or closed: the dial and Open now are drawn again together */
         if (openKey(t) !== key0) {
           var focused = document.activeElement;
           var targetIndex = focused && focused.matches('.dl-win, .dl-row') ? focused.getAttribute('data-w') : null;
@@ -1364,6 +1281,36 @@
       }
     };
   };
+  function folds(title, list) {
+    return (
+      '<div class="sec"><h2>' +
+      title +
+      '</h2></div><div class="card pad0 ans-folds">' +
+      list
+        .map(function (i) {
+          return (
+            '<details class="h-' +
+            (i.h || 'gold') +
+            '"><summary class="li"><span class="badge s">' +
+            ic(i.ic, 's') +
+            '</span><b class="grow">' +
+            esc(i.t) +
+            '</b>' +
+            ic('down', 's') +
+            '</summary><div class="af-b">' +
+            A.said(keyOf(i), i.d) +
+            '<div class="refs">' +
+            (i.href
+              ? '<a class="chip on" href="' + i.href + '">Open the remembrance' + ic('right', 'xs') + '</a>'
+              : '') +
+            refsHTML(i) +
+            '</div></div></details>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
   function card(i, extra, live) {
     return (
       '<div class="card col h-' +
@@ -1551,7 +1498,7 @@
       (n ? n + ' done today' : 'Begin with one') +
       '</div><div class="muted small">' +
       (streak > 1 ? streak + ' days in a row · ' : '') +
-      'Tick a deed when you do it. Beloved deeds are those done consistently, even if small.</div></div></div>';
+      'Tick a deed when you do it.</div></div></div>';
     DEEDS.forEach(function (x) {
       if (x.g !== last) {
         groups.push('<div class="sec"><h2>' + esc(x.g) + '</h2></div><div class="card pad0"><div class="list">');

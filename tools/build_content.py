@@ -522,6 +522,7 @@ def _spoken(t):
     u = re.sub(r'\([^()]*\)', '', t).strip()
     return u if len(u) > 10 else t.replace('(', '').replace(')', '')
 AUDIO_MISS = []; AUDIO_LOG = []
+_CUT = json.load(open(os.path.join(SRC, 'audio-cuts.json'), encoding='utf-8')); CUTS = _CUT['cuts']
 for uid, it in ITEMS.items():
     if it.get('qs'):
         it['au'] = {'q': [x for seg in it['qs'] for x in ([[1, 1]] if seg.get('bsm') else []) + [[seg['s'], v[0]] for v in seg['v']]]}
@@ -535,11 +536,14 @@ for uid, it in ITEMS.items():
     AUDIO_LOG.append((uid, hid, round(_r, 3), round(len(a_) / max(1, len(b_)), 2)))
     if a_ and b_ and .92 < len(a_) / len(b_) < 1.08 and _r > .9:
         it['au'] = {'h': hid}
+        if str(hid) in CUTS: it['au']['t'] = CUTS[str(hid)]   # only the dhikr: not its title, nor how many times
     # a phrase that is only part of a longer entry gets no audio: the recording must be exactly what is on screen
 _own = os.path.join(ROOT, 'web', 'audio')
 for uid, it in ITEMS.items():
     f = uid.replace(':', '-') + '.mp3'
     if os.path.exists(os.path.join(_own, f)): it['au'] = {'own': f}
+# the evening wording is said at the end of the morning's recording, letter for letter: that voice, not the generated one
+_e = _CUT['evening:byyou']; ITEMS['evening:byyou']['au'] = {'h': _e[0], 't': _e[1:]}
 # the same words, said in another place, use the same recording: only where the Arabic is letter for letter the same
 for uid, src in {'z-tsb-s': 't-subhan', 'z-tsb-h': 't-hamd', 'z-tsb-a': 't-akbar', 'a-repeat': 'hawqala'}.items():
     if uid in ITEMS and 'au' not in ITEMS[uid] and 'own' in ITEMS[src].get('au', {}) and _bare(ITEMS[uid]['ar']) == _bare(ITEMS[src]['ar']):
@@ -614,7 +618,7 @@ _DUR = json.load(open(os.path.join(SRC, 'audio-durations.json'), encoding='utf-8
 for uid, it in ITEMS.items():
     a = it.get('au') or {}; rd = None
     if a.get('q'): rd = sum(_DUR.get('q%03d%03d' % (x[0], x[1]), 0) for x in a['q'])
-    elif a.get('h') and ('h%d' % a['h']) in _DUR: d = _DUR['h%d' % a['h']]; rd = d - min(3.0, d * .25)
+    elif a.get('h') and ('h%d' % a['h']) in _DUR: d = _DUR['h%d' % a['h']]; t_ = a.get('t') or [0, 0]; d = (t_[1] or d) - t_[0]; rd = d - (.5 if t_[1] else min(3.0, d * .25))
     if rd and it.get('lt') and 2.4 <= it['lt'] / rd <= 7: it['rd'] = round(rd, 1)
 # the app reads one thing from meta: the size of every recording, so it can say exactly how much a download is.
 # Provenance notes belong in the README, not in the shipped data.

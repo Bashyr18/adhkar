@@ -387,10 +387,7 @@
           ? txt('Open with biometrics next time', 'افتحه بالبصمة في المرة القادمة')
           : txt('Open with ', 'افتحه باستخدام ') + biometricName(bioType) + txt(' next time', ' في المرة القادمة')) +
         '</b><small>' +
-        txt(
-          'Anyone enrolled on this device can open it. Your password still works.',
-          'يمكن لكل من سُجّل على هذا الجهاز فتحه، وتبقى كلمة المرور صالحة.'
-        ) +
+        txt('Your password still works.', 'وتبقى كلمة المرور صالحة.') +
         '</small></span></label>'
       );
     }
@@ -787,10 +784,7 @@
           ? '<div class="nb-list">' + rows.map(entryCard).join('') + '</div>'
           : will
             ? '<p class="nb-none">' +
-              txt(
-                'Keep a record of what is owed and where your signed will is held.',
-                'دوّن الحقوق ومكان حفظ وصيتك الموقّعة.'
-              ) +
+              txt('What is owed, and where your signed will is held.', 'الحقوق، ومكان حفظ وصيتك الموقّعة.') +
               '</p>'
             : '')
       );
@@ -945,12 +939,7 @@
           lock +
           '</div><div class="card col">' +
           textInput('habitName', txt('Habit name', 'اسم العادة'), h.name, '') +
-          small(
-            txt(
-              'Private to your notebook. Habits are never included in shared entries.',
-              'خاصة بدفترك فقط. لا تُدرج العادات في التدوينات المشتركة.'
-            )
-          ) +
+          small(txt('Habits are never shared.', 'لا تُشارك العادات أبدًا.')) +
           btn('habit-save', txt('Save', 'حفظ'), 'pri') +
           cancel +
           '</div>' +
@@ -1006,10 +995,7 @@
       render(
         small(
           personal
-            ? txt(
-                'Full encrypted backup for your own use. Keep it separate from your password.',
-                'نسخة كاملة مشفّرة لك فقط. احفظها بعيدًا عن كلمة المرور.'
-              )
+            ? txt('Encrypted. Keep it apart from your password.', 'مشفّرة. احفظها بعيدًا عن كلمة المرور.')
             : txt(
                 'Send this to your trusted person, and its password another way. It cannot be recalled.',
                 'أرسلها لشخص تثق به، وكلمة مرورها بطريقة أخرى. لا يمكن سحبها بعد الإرسال.'
@@ -1391,12 +1377,7 @@
             ' · ' +
             A.esc(item.day) +
             '</b>' +
-            small(
-              txt(
-                'Choose a different password just for this entry. Your notebook stays private.',
-                'اختر كلمة مرور مختلفة لهذه التدوينة وحدها. يبقى دفترك خاصًا.'
-              )
-            ) +
+            small(txt('Choose a different password for this entry.', 'اختر كلمة مرور مختلفة لهذه التدوينة.')) +
             passwords(true) +
             btn('seal', txt('Create one encrypted copy', 'إنشاء نسخة مشفّرة واحدة'), 'pri') +
             cancel

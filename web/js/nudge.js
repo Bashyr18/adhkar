@@ -434,6 +434,7 @@
       tr.textContent = tr.dataset.full;
       tr.style.fontSize = '';
       tr.style.whiteSpace = '';
+      tr.style.minHeight = '';
     }
     ar.style.fontSize = '';
     ar.style.whiteSpace = '';
@@ -450,12 +451,6 @@
       cy = px('--cut-y', sat / 2),
       waiting = el.classList.contains('waiting'),
       w = el.offsetWidth;
-    /* room for the prompt and for the words that follow it, so the first tap never changes its width */
-    if (tr && tr.dataset.wait) {
-      tr.textContent = tr.dataset.wait;
-      w = Math.max(w, el.offsetWidth);
-      if (!waiting) tr.textContent = tr.dataset.full;
-    }
     var left = Math.max(sal + 8, Math.min(vw - sar - 8 - w, cx - w / 2)),
       /* The bead starts at the cutout but no text or control may sit underneath the lens. */
       top = Math.max(8, sat + 2, Math.round(cy * 2 + 2));
@@ -465,11 +460,23 @@
     el.style.top = top + 'px';
     el.style.setProperty('--bx', Math.round(Math.max(18, Math.min(w - 18, cx - left))) + 'px');
     /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first */
-    if (tr && tr.scrollWidth > tr.clientWidth + 0.5) tr.textContent = waiting ? tr.dataset.ask : tr.dataset.short;
+    if (tr && tr.scrollWidth > tr.clientWidth + 0.5) tr.textContent = tr.dataset.short;
     fit(ar, 14);
     if (ar.scrollWidth > ar.clientWidth + 1) ar.style.whiteSpace = 'normal';
     fit(tr, 10);
     if (tr && tr.scrollWidth > tr.clientWidth + 1) tr.style.whiteSpace = 'normal';
+    /* The prompt is set smaller to fit the words' own line, which keeps its height; the words take their full size back
+       as counting begins. The island is never wider or taller for it. */
+    if (tr && waiting && tr.dataset.wait) {
+      tr.style.minHeight = tr.offsetHeight + 'px';
+      tr.style.whiteSpace = '';
+      tr.textContent = tr.dataset.wait;
+      fit(tr, 9);
+      if (tr.scrollWidth > tr.clientWidth + 1) {
+        tr.textContent = tr.dataset.ask;
+        fit(tr, 9);
+      }
+    }
   }
   /* one line, whole: a line wider than its room is set smaller, half a pixel at a time, down to a readable floor */
   function fit(e, floor) {

@@ -143,12 +143,26 @@ final class Audio {
         }
     };
     private List<File> queue = new ArrayList<>();
+    private List<int[]> cuts = new ArrayList<>();
+    private int from() { return qi < cuts.size() ? cuts.get(qi)[0] : 0; }
+    private int to() { int t = qi < cuts.size() ? cuts.get(qi)[1] : 0; return t > 0 ? t : mp == null ? 0 : mp.getDuration(); }
+    /* a part that ends before its file does: looked at as it nears, so it stops in the pause and not after it */
+    private final Runnable ender = new Runnable() {
+        @Override public void run() {
+            if (mp == null) return;
+            try {
+                long left = to() - mp.getCurrentPosition();
+                if (left <= 0) { MediaPlayer p = mp; p.setOnCompletionListener(null); p.stop(); done(p); return; }
+                ui.postDelayed(this, mp.isPlaying() ? Math.max(15, Math.min(250, (long) (left / rate))) : 250);
+            } catch (Exception ignored) { }
+        }
+    };
     private int qi;
     private float rate = 1f;
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (mp == null) return;
-            try { sink.send("__native.onAudioPos&&__native.onAudioPos(" + qi + "," + queue.size() + "," + mp.getCurrentPosition() + "," + mp.getDuration() + "," + mp.isPlaying() + ")"); } catch (Exception ignored) { }
+            try { sink.send("__native.onAudioPos&&__native.onAudioPos(" + qi + "," + queue.size() + "," + Math.max(0, mp.getCurrentPosition() - from()) + "," + Math.max(1, to() - from()) + "," + mp.isPlaying() + ")"); } catch (Exception ignored) { }
             ui.postDelayed(this, 200);
         }
     };
@@ -156,12 +170,21 @@ final class Audio {
     Audio(Context c, Sink sink) { this.c = c.getApplicationContext(); this.sink = sink; }
 
     private File dir() { File d = new File(c.getFilesDir(), "audio"); if (!d.exists()) d.mkdirs(); return d; }
+    /** A recording may say more than the dhikr: its title first, or how many times to say it. The app names the part to
+     *  play: "h1.mp3@6430-12800", in thousandths of a second; 0 at the end means to the end of the file. */
+    static String bare(String n) { int i = n == null ? -1 : n.indexOf('@'); return i < 0 ? n : n.substring(0, i); }
+    static int[] cut(String n) {
+        int i = n == null ? -1 : n.indexOf('@');
+        if (i < 0 || !n.substring(i + 1).matches("[0-9]{1,7}-[0-9]{1,7}")) return new int[]{0, 0};
+        String[] p = n.substring(i + 1).split("-");
+        return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
+    }
     private static boolean safeName(String n) { return n != null && n.matches("[a-z0-9]{1,24}\\.mp3"); }
     private static boolean allowed(String u) { if (u == null) return false; for (String h : HOSTS) if (u.startsWith(h) && u.substring(h.length()).matches("[0-9]{1,6}\\.mp3")) return true; return false; }
 
     /** every one of these recordings is on the device */
     boolean hasAll(JSONArray a) {
-        for (int i = 0; i < a.length(); i++) { String n = a.optString(i); if (!safeName(n) || !new File(dir(), n).isFile()) return false; }
+        for (int i = 0; i < a.length(); i++) { String n = bare(a.optString(i)); if (!safeName(n) || !new File(dir(), n).isFile()) return false; }
         return a.length() > 0;
     }
     boolean loaded() { return mp != null; }
@@ -251,8 +274,14 @@ final class Audio {
     void play(String names, float speed) {
         if (Recital.on() && !Recital.leads(this)) Recital.end(false); /* you chose something yourself: it gives way */
         stop();
-        queue = new ArrayList<>();
-        try { JSONArray a = new JSONArray(names); for (int i = 0; i < a.length(); i++) { String n = a.optString(i); File f = new File(dir(), n); if (safeName(n) && f.isFile()) queue.add(f); } } catch (Exception ignored) { }
+        queue = new ArrayList<>(); cuts = new ArrayList<>();
+        try {
+            JSONArray a = new JSONArray(names);
+            for (int i = 0; i < a.length(); i++) {
+                String n = bare(a.optString(i)); File f = new File(dir(), n);
+                if (safeName(n) && f.isFile()) { queue.add(f); cuts.add(cut(a.optString(i))); }
+            }
+        } catch (Exception ignored) { }
         if (queue.isEmpty()) return;
         rate = Math.max(.5f, Math.min(1.5f, speed));
         qi = 0; start();
@@ -300,15 +329,7 @@ final class Audio {
             mp = new MediaPlayer();
             mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
             mp.setDataSource(queue.get(qi).getPath());
-            mp.setOnCompletionListener(p -> {
-                p.release(); mp = null;
-                if (++qi < queue.size()) start();
-                else {
-                    ui.removeCallbacks(tick);
-                    if (!inSession) clearSession();
-                    sink.send("__native.onAudioEnd&&__native.onAudioEnd()");
-                }
-            });
+            mp.setOnCompletionListener(this::done);
             mp.setOnErrorListener((p, what, extra) -> {
                 stop();
                 sink.send("__native.onAudioError&&__native.onAudioError('Playback failed')");
@@ -327,11 +348,26 @@ final class Audio {
             }
             mp.prepare();
             if (gain != 1f) mp.setVolume(gain, gain);
+            if (from() > 0) mp.seekTo(from(), MediaPlayer.SEEK_CLOSEST);
             if (rate != 1f) mp.setPlaybackParams(new PlaybackParams().setSpeed(rate));
             mp.start();
+            ui.removeCallbacks(ender);
+            if (qi < cuts.size() && cuts.get(qi)[1] > 0) ui.post(ender);
             updateSession(true);
             ui.removeCallbacks(tick); ui.post(tick);
         } catch (Exception e) { stop(); sink.send("__native.onAudioError&&__native.onAudioError('Playback failed')"); }
+    }
+
+    /** one recording is over: the next, or the end */
+    private void done(MediaPlayer p) {
+        ui.removeCallbacks(ender);
+        p.release(); mp = null;
+        if (++qi < queue.size()) start();
+        else {
+            ui.removeCallbacks(tick);
+            if (!inSession) clearSession();
+            sink.send("__native.onAudioEnd&&__native.onAudioEnd()");
+        }
     }
 
     private boolean requestFocusAndRx() {
@@ -472,5 +508,5 @@ final class Audio {
     void pause() { lostFocus = false; ui.removeCallbacks(tick); if (mp != null && mp.isPlaying()) { mp.pause(); updateSession(false); } else if (mp == null && inSession) updateSession(false); }
     void resume() { if (mp == null && inSession) updateSession(true); else if (mp != null && !mp.isPlaying()) { if (inSession && focusReq == null) requestFocusAndRx(); mp.start(); updateSession(true); ui.removeCallbacks(tick); ui.post(tick); } }
     void setRate(float r) { rate = Math.max(.5f, Math.min(1.5f, r)); try { if (mp != null) { boolean was = mp.isPlaying(); mp.setPlaybackParams(new PlaybackParams().setSpeed(rate)); if (!was) mp.pause(); } } catch (Exception ignored) { } }
-    void stop() { ui.removeCallbacks(tick); if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; } if (!inSession) clearSession(); }
+    void stop() { ui.removeCallbacks(tick); ui.removeCallbacks(ender); if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; } if (!inSession) clearSession(); }
 }

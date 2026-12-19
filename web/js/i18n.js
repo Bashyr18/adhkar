@@ -165,8 +165,6 @@
     'Count on your': 'اعدد على',
     fingers: 'أصابعك',
     'Count on your right hand': 'اعدد بيدك اليمنى',
-    'The Prophet ﷺ counted tasbīḥ on the fingers of his right hand. Here the app keeps the pace and never counts for you.':
-      'كان النبي ﷺ يعقد التسبيح بيمينه. والتطبيق هنا يضبط الوتيرة ولا يعدّ عنك أبدًا.',
     'Tap the circle to begin': 'اضغط الدائرة للبدء',
     'It fills at a natural pace, measured from real recitations. Count along on your fingers.':
       'تمتلئ بوتيرة طبيعية مقيسة من تلاوات حقيقية. اعدد معها على أصابعك.',
@@ -248,8 +246,7 @@
     'Every recitation is on this computer': 'كل التلاوات على هذا الحاسوب',
     'Adhkār booklets and the prayer timetable': 'كتيّبات الأذكار وجدول مواقيت الصلاة',
     'Plan a fast': 'انوِ صيامًا',
-    'This day has not come yet, so it cannot be logged. Plan it, and you will be reminded at Maghrib the evening before, to make your intention and prepare for suḥūr.':
-      'لم يأتِ هذا اليوم بعد، فلا يُسجَّل. خطِّط له، وسيأتيك تذكير عند مغرب الليلة السابقة لتنوي وتستعد للسحور.',
+    'You will be reminded at Maghrib the evening before.': 'يأتيك التذكير عند مغرب الليلة التي قبله.',
     'Remove the plan': 'إزالة الخطة',
     'Planned. A reminder comes at Maghrib the evening before': 'تمّت الخطة. يأتيك تذكير عند مغرب الليلة السابقة',
     'Planned. It shows on Today the evening before': 'تمّت الخطة. تظهر في اليوم مساء الليلة السابقة',
@@ -519,12 +516,10 @@
     'Ḥiṣn al-Muslim': 'حصن المسلم',
     'Please note': 'تنبيه',
     Privacy: 'الخصوصية',
-    'Transliteration and translations are aids. Learn the wording from a teacher.':
-      'النطق والترجمة وسائل مساعدة، فتعلّم اللفظ من معلّم.',
+    'Learn the wording from a teacher.': 'خذ اللفظ عن معلّم.',
     'No accounts, ads or tracking. Everything stays on your phone.':
       'بلا حسابات ولا إعلانات ولا تتبّع. كل شيء يبقى على هاتفك.',
-    'No accounts, ads or tracking. Everything stays on your device.':
-      'بلا حسابات ولا إعلانات ولا تتبّع. كل شيء يبقى على جهازك.',
+    'No accounts, ads or tracking.': 'بلا حسابات ولا إعلانات ولا تتبّع.',
     'Storage is full or blocked; export a backup to keep your record safe.':
       'التخزين ممتلئ أو محجوب؛ صدّر نسخة احتياطية لحفظ سجلك.',
     'Backup merged': 'دُمجت النسخة الاحتياطية',
@@ -554,8 +549,8 @@
     'Keep your record here and add what is in the backup, or replace everything on this device.':
       'أبقِ سجلك هنا وأضف ما في النسخة الاحتياطية، أو استبدل كل شيء على هذا الجهاز.',
     'This computer': 'هذا الحاسوب',
-    'Home-screen widgets, quick-settings tile, app shortcuts, volume-key counting and native phone controls come with the Android app.':
-      'الأدوات على الشاشة الرئيسية ومربّع الإعدادات السريعة واختصارات التطبيق والعد بأزرار الصوت وإعدادات الهاتف الأصلية متاحة في تطبيق أندرويد.',
+    'Widgets, shortcuts and volume-key counting come with the Android app.':
+      'الودجت والاختصارات والعدّ بأزرار الصوت في تطبيق أندرويد.',
     Language: 'اللغة',
     English: 'English',
     العربية: 'العربية',
@@ -615,8 +610,7 @@
     'Make it yours': 'على ما يناسبك',
     'Tap to pause': 'اضغط للإيقاف',
     'Stop Android’s own notice': 'أوقف إشعار أندرويد نفسه',
-    'Android posts one each time the floating reminder shows. Turn it off once and it stays off; the reminder carries on.':
-      'يرسله أندرويد كلما ظهر التذكير العائم. أوقفه مرة واحدة فلا يعود، ويبقى التذكير كما هو.',
+    'Turn it off once. The reminder carries on.': 'أوقفه مرة واحدة، ويبقى التذكير.',
     'Android’s own notice': 'إشعار أندرويد نفسه',
     '“Displaying over other apps”: turn it off once': '«الظهور فوق التطبيقات»: أوقفه مرة واحدة',
     'Turn it off': 'أوقفه',
@@ -630,6 +624,9 @@
       'الإشعارات محجوبة. يمكنك السماح بها في إعدادات النظام.',
     'The sun is below the horizon. Switch to compass mode.': 'الشمس تحت الأفق. انتقل إلى وضع البوصلة.',
     // onboarding
+    'Allow notifications': 'السماح بالإشعارات',
+    'More reminder options': 'خيارات إضافية للتذكيرات',
+    'Show a floating dhikr while you use other apps.': 'اعرض ذِكرًا عائمًا أثناء استخدام التطبيقات الأخرى.',
     'Prayer times and daily adhkār': 'مواقيت الصلاة والأذكار اليومية',
     'A short remembrance while the app is open': 'ذكر قصير أثناء استخدام التطبيق',
     'Updates from the official release page': 'تحديثات من صفحة الإصدارات الرسمية',
@@ -697,14 +694,11 @@
     'Every setting as it came; your counts, logs and profile are kept':
       'كل الإعدادات كما كانت؛ وتبقى أعدادك وسجلاتك وملفك',
     'Reset all settings?': 'إعادة ضبط كل الإعدادات؟',
-    'Appearance, reminders, the on-screen dhikr and the prayer pill return to how they came. Your counts, logs, profile and location are kept.':
-      'يعود المظهر والتنبيهات والذكر على الشاشة وشريط الصلاة كما كانت. وتبقى أعدادك وسجلاتك وملفك وموقعك.',
+    'Your counts, logs, profile and location are kept.': 'يبقى عدّك وسجلّك وملفك وموقعك.',
     Reset: 'إعادة الضبط',
     'A short dhikr now and then': 'ذكر قصير بين حين وآخر',
     'Click it to count one, or its ring to be paced through 33': 'انقره لتعدّ واحدة، أو حلقته ليُعدّ معك ثلاثًا وثلاثين',
     'Also over your work': 'وفوق عملك أيضًا',
-    'While Adhkār is minimised or in the tray, from Fajr until an hour after ʿIshāʾ':
-      'حين يكون أذكار مصغّرًا أو في شريط المهام، من الفجر حتى ساعة بعد العشاء',
     Size: 'الحجم',
     'Auto fits it to your screen': 'التلقائي يلائمه لشاشتك',
     Regular: 'عادي',
@@ -815,8 +809,8 @@
     'Low accuracy, calibrate': 'دقة منخفضة، عايِر البوصلة',
     'Sun-referenced · no sensors': 'بالشمس · دون مستشعرات',
     'Times of duʿāʾ': 'أوقات الإجابة',
-    'Adhkār, duʿāʾ and dhikr are all still yours. Prayer tracking and prayer reminders are paused, and your streak is protected.':
-      'الأذكار والدعاء والذكر كلها لكِ. متابعة الصلاة وتنبيهاتها متوقفة، وسلسلتكِ محفوظة.',
+    'Adhkār, duʿāʾ and dhikr are still yours. Your streak is safe.':
+      'الأذكار والدعاء والذكر باقية لك، ومواظبتك محفوظة.',
     'Reminders paused': 'التنبيهات متوقفة',
     'Learning your cycle': 'نتعرّف على عادتكِ',
     Usually: 'عادتكِ',
@@ -839,8 +833,6 @@
     Tonight: 'الليلة',
     Day: 'اليوم',
     'Fast three days each month': 'صيام ثلاثة أيام من كل شهر',
-    'Dates follow the Umm al-Qurā calendar. Adjust in Settings → Appearance to match your local moon sighting.':
-      'التواريخ وفق تقويم أم القرى، ويمكن تعديلها من الإعدادات ← المظهر.',
     // night, ḍuḥā, ramaḍān
     'The night begins': 'يبدأ الليل',
     'Middle of the night': 'منتصف الليل',
@@ -1016,21 +1008,19 @@
     'Set a real alarm in your clock app (available in the Android app)': 'اضبط منبّهًا في تطبيق الساعة',
     'Available in the Android app': 'متاح في تطبيق أندرويد',
     'Keep your remembrance safe': 'احفظ سجل أذكارك بأمان',
-    'Everything stays on this device. Save a local backup copy in case you change phones.':
-      'تبقى بياناتك على هذا الجهاز فقط. احفظ نسخة احتياطية محلية عند تغيير الهاتف.',
+    'Save a copy in case you change phones.': 'احفظ نسخة تحسبًا لتغيير هاتفك.',
     'Save backup': 'حفظ نسخة',
     'Rate on Google Play': 'قيّم التطبيق على Google Play',
     'Help others discover Adhkār': 'ساعد الآخرين في اكتشاف أذكار',
     'Home-screen widgets, quick-settings tile, app shortcuts, volume-key counting and native reminders come with the installed app.':
       'الأدوات والاختصارات والتنبيهات تأتي مع التطبيق المثبّت.',
     'Daily adhkār, prayer times and qibla, offline.': 'أذكار اليوم ومواقيت الصلاة والقبلة دون إنترنت.',
-    'Tick a deed when you do it. Beloved deeds are those done consistently, even if small.':
-      'علّم العمل إذا فعلته، وأحبّ الأعمال أدومها وإن قلّ.',
+    'Tick a deed when you do it.': 'ضع علامة على العمل حين تفعله.',
     'Remind me with a notification': 'ذكّرني بإشعار',
     'Lā ilāha illallāhu waḥdah… 100 times': 'لا إله إلا الله وحده… ١٠٠ مرة',
     'Allāhumma innaka ʿafuwwun…': 'اللهم إنك عفو…',
-    'Lay the phone flat and keep it away from metal, magnets and speakers. If the reading drifts, wave the phone in a figure-eight to calibrate. On cloudless days the sun mode needs no compass at all.':
-      'ضع الهاتف مستويًا بعيدًا عن المعادن والمغانط. إن اضطربت القراءة فحرّكه على شكل ٨ للمعايرة. وفي الأيام الصافية يغني وضع الشمس عن البوصلة.',
+    'Lay the phone flat, away from metal. If it drifts, wave it in a figure-eight.':
+      'ضع الهاتف مستويًا بعيدًا عن المعادن. وإن انحرف فحرّكه على شكل 8.',
     Ṣalāt: 'الصلاة',
     'al-Layl': 'الليل',
     'al-Ḍuḥā': 'الضحى',
@@ -1046,7 +1036,7 @@
     'From today': 'من اليوم',
     'End break': 'إنهاء العذر',
     'End your break?': 'إنهاء العذر؟',
-    'Prayer tracking and reminders pause. Your streak is protected.': 'تتوقف متابعة الصلاة والتنبيهات، ويُحفظ تتابعكِ.',
+    'Prayer tracking pauses. Your streak is safe.': 'تتوقف متابعة الصلاة، ومواظبتك محفوظة.',
     'Look for the signs of purity': 'تحرّي علامات الطهر',
     'I am pure': 'طهرت',
     'When you see them, take ghusl and pray the prayer whose time you are in.':
@@ -1109,8 +1099,6 @@
     'Your first tap begins 33 at your pace; tap again to pause. Off, each tap counts one':
       'نقرتك الأولى تبدأ ٣٣ على مهلك، ونقرة أخرى توقفها. وعند إيقافه تُحسب كل نقرة مرة واحدة',
     'Let the dhikr reach you over other apps': 'ليصلك الذكر فوق التطبيقات الأخرى',
-    'Allow it once: from Fajr until an hour after ʿIshāʾ, it appears wherever you are':
-      'اسمح به مرة واحدة: من الفجر إلى ساعة بعد العشاء يظهر أينما كنت',
     'Over other apps': 'فوق التطبيقات الأخرى',
     'Only inside Adhkār until you allow it': 'داخل التطبيق فقط حتى تسمح به',
     'Tap the circle to count · swipe for the next': 'اضغط الدائرة للعدّ · اسحب للتالي',
@@ -1372,8 +1360,7 @@
     'Download all': 'تنزيل الكل',
     Later: 'لاحقًا',
     'Hear every dhikr': 'استمع إلى كل ذكر',
-    'Download the recitations once and they play offline, with Learn mode to repeat after them.':
-      'نزّل التلاوات مرة واحدة لتعمل دون اتصال، مع وضع التعلّم لتردّد خلفها.',
+    'Download once, then listen offline.': 'نزّلها مرة، ثم استمع دون إنترنت.',
     'Could not play. Check your connection and try again.': 'تعذّر التشغيل. تحقق من الاتصال وحاول مجددًا.',
     'The morning adhkār are from Fajr until before Dhuhr. It is evening now.':
       'أذكار الصباح من الفجر إلى ما قبل الظهر، والوقت الآن مساء.',
@@ -1693,12 +1680,6 @@
       /^The waking dhikr of (.+)$/,
       function (m) {
         return 'ذكر الاستيقاظ · ' + m[1];
-      }
-    ],
-    [
-      /^(.+), by the Umm al-Qurā calendar\. Local moon sighting may differ by a day\.$/,
-      function (m) {
-        return T(m[1]) + '، بحسب تقويم أم القرى. قد تختلف رؤية الهلال في بلدك بيوم.';
       }
     ],
     [
@@ -2397,8 +2378,14 @@
     queued = false;
     var list = pending;
     pending = [];
+    var roots = new Set();
     list.forEach(function (n) {
-      if (n.isConnected) A.localize(n.nodeType === 3 ? n.parentElement : n);
+      if (n.isConnected) roots.add(n.nodeType === 3 ? n.parentElement : n);
+    });
+    roots.forEach(function (n) {
+      if (!n || !n.isConnected) return;
+      for (var p = n.parentElement; p; p = p.parentElement) if (roots.has(p)) return;
+      A.localize(n);
     });
   }
   var mo =
@@ -2494,12 +2481,18 @@
     'Large & calm mode': 'الوضع الكبير والهادئ',
     'Real weather, when switched on': 'الطقس الحقيقي عند تشغيله',
     'Real weather': 'الطقس الحقيقي',
-    'Rain, snow and cloud on Today when they are really over you. Asks Open-Meteo.com for your area.':
-      'المطر والثلج والغيم في صفحة اليوم حين تكون فوقك حقًّا. يُسأل عنها موقع Open-Meteo.com لمنطقتك.',
     'The real weather, in your sky': 'طقسك الحقيقي في سمائك',
-    'Rain, snow and cloud on Today, when they are really over you. It asks Open-Meteo.com about your area, nothing more.':
-      'المطر والثلج والغيم في صفحة اليوم حين تكون فوقك حقًّا. يُسأل موقع Open-Meteo.com عن منطقتك فقط.',
+    'Rain, snow and cloud as they are outside.': 'المطر والثلج والغيم كما هي في الخارج.',
     'Turn on': 'تشغيل',
+    'Showing the real weather': 'يظهر الطقس الحقيقي',
+    'Showing a clear sky': 'تظهر سماء صافية',
+    'White days': 'الأيام البيض',
+    'In two days': 'بعد يومين',
+    'Plan the fasts': 'خطّط للصيام',
+    'Remind me two days before, each month': 'ذكّرني قبلها بيومين كل شهر',
+    Rises: 'الطلوع',
+    Sets: 'الغروب',
+    lit: 'مضيء',
     'It is raining': 'المطر ينزل الآن',
     'What the Prophet ﷺ said when he saw the rain': 'ما كان يقوله النبي ﷺ إذا رأى المطر',
     Fog: 'ضباب',
@@ -2553,7 +2546,6 @@
     'Scheduled to review again tomorrow': 'جُدولت للمراجعة غدًا',
     'Daily Sunnah moments': 'أذكار المواقف اليومية',
     'Daily moments': 'أذكار المواقف',
-    'Verified Sunnah remembrances for everyday moments.': 'أذكار صحيحة ثابتة لمواقف اليوم والليلة.',
     'Travel duʿāʾ': 'دعاء السفر',
     'Shortened ṣalāh': 'قصر الصلاة',
     'Family chart': 'جدول الأسرة',
@@ -2595,8 +2587,6 @@
     'In hands-free. Off: recite along, with no gaps': 'في الوضع بدون لمس. عند الإيقاف: ردّد مع التلاوة بلا توقف',
     'Recite along': 'ردّد مع التلاوة',
     'Generated voice': 'صوت مولَّد آليًا',
-    'Where no recording exists, a generated voice reads it, and the player says so.':
-      'وما لا تسجيل له يقرؤه صوت مولَّد آليًا، ويُذكر ذلك في المشغّل.',
     'Save picture': 'احفظ الصورة',
     'Say where to get the app': 'اذكر من أين يُحمَّل التطبيق',
     'Saved to your pictures': 'حُفظت في صورك',
@@ -2630,8 +2620,7 @@
     'The recordings are not on this device yet': 'التسجيلات غير متوفرة على هذا الجهاز بعد',
     'Try it now': 'جرّب الآن',
     'Download the full set to start automatically.': 'نزّل المجموعة كاملة لبدء القراءة تلقائيًا.',
-    'An iPhone does not let an app begin to recite by itself. Tap the reminder, then Hands-free.':
-      'على الآيفون اضغط على التذكير ثم اختر القراءة دون لمس لبدء الاستماع.',
+    'On iPhone, tap the reminder, then Hands-free.': 'على الآيفون، اضغط التذكير ثم «دون لمس».',
     'Available in the installed apps.': 'متاح في التطبيقات المثبّتة.',
     'At its time, a voice can tell you, or the adhkār can begin by themselves so you say them along.':
       'عند دخول الوقت يمكنك سماع تنبيه قصير أو بدء قراءة الأذكار تلقائيًا لتردّد معها.',
@@ -2646,10 +2635,8 @@
     Medium: 'متوسط',
     Full: 'كامل',
     'Also when my phone is on silent': 'التشغيل حتى في الوضع الصامت',
-    'It waits while you are on a call, praying, reading or listening. Nothing is counted until you say so.':
-      'تؤجّل القراءة أثناء المكالمات أو الصلاة أو القراءة أو الاستماع. لا تُحتسب الأذكار إلا بتأكيدك.',
-    'It plays while Adhkār is open or in the tray. Nothing is counted until you say so.':
-      'يعمل أثناء فتح التطبيق أو تصغيره إلى شريط المهام. لا تُحتسب الأذكار إلا بتأكيدك.',
+    'Waits while you are on a call, praying or listening.': 'ينتظر إن كنت في مكالمة أو صلاة أو استماع.',
+    'Plays while Adhkār is open or in the tray.': 'يعمل والتطبيق مفتوح أو في شريط المهام.',
     'Ready on this phone': 'جاهزية الهاتف',
     'Exact alarms allowed': 'المنبّهات الدقيقة مسموحة',
     'Battery optimisation off': 'تحسين البطارية متوقف',
@@ -2694,7 +2681,29 @@
     'Backup saved': 'حُفظت النسخة الاحتياطية',
     'Backup not saved': 'لم تُحفظ النسخة الاحتياطية',
     'Your own phrase': 'ذكرك الخاص',
-    Clear: 'مسح'
+    Clear: 'مسح',
+    'Starts with your next change.': 'تبدأ مع أول تغيير في سجلك.',
+    'Your data is safe. Go back to Today.': 'بياناتك محفوظة. عُد إلى صفحة اليوم.',
+    'Tap the bar above the player to go to any āyah.': 'اضغط الشريط فوق المشغّل للانتقال إلى أي آية.',
+    'Your password still works.': 'وتبقى كلمة المرور صالحة.',
+    'What is owed, and where your signed will is held.': 'ما عليك من حقوق، ومكان وصيتك الموقّعة.',
+    'Habits are never shared.': 'لا تُشارك العادات أبدًا.',
+    'Encrypted. Keep it apart from your password.': 'مشفّرة. احفظها بعيدًا عن كلمة المرور.',
+    'Choose a different password for this entry.': 'اختر كلمة مرور أخرى لهذا المُدخل.',
+    'Works while this page is open.': 'يعمل ما دامت الصفحة مفتوحة.',
+    'Your whole record and settings on this device will be erased. This cannot be undone.':
+      'سيُمحى سجلّك وإعداداتك كلها من هذا الجهاز، ولا يمكن التراجع.',
+    'Prayer times and qibla need your location.': 'تحتاج المواقيت والقبلة إلى موقعك.',
+    'Travel mode ends at midnight.': 'ينتهي وضع السفر عند منتصف الليل.',
+    'Follow the travel ruling you trust.': 'اتبع من تثق به في أحكام السفر.',
+    'Adjust to your local sighting': 'اضبطه على رؤية بلدك',
+    'All collections': 'كل المجموعات',
+    'Answered times': 'أوقات الإجابة',
+    'Tap a time to read of it.': 'اضغط على أي وقت لقراءته.',
+    'In the last third of every night, Allah answers whoever calls upon Him.':
+      'في الثلث الأخير من كل ليلة يستجيب الله لمن دعاه.',
+    'It is prayed two by two, and closed with one before Fajr.': 'تُصلى مثنى مثنى، وتُختم بركعة قبل الفجر.',
+    'Sunnah moments': 'سنن اليوم'
   });
   A.applyLang();
 })();

@@ -49,6 +49,7 @@
     sunrise: 'M3 18h18M6 14.5a6 6 0 0 1 12 0M12 3v5M9.2 5.8 12 3l2.8 2.8M4.5 11.5l1.4.8M19.5 11.5l-1.4.8M7 21.5h10',
     sunset: 'M3 18h18M6 14.5a6 6 0 0 1 12 0M12 8V3M9.2 5.2 12 8l2.8-2.8M4.5 11.5l1.4.8M19.5 11.5l-1.4.8M7 21.5h10',
     sun: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    cloud: 'M7.2 17.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z',
     rain: 'M7.2 15.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7zM8.6 18.3l-.9 2.4M12.6 18.3l-.9 2.4M16.6 18.3l-.9 2.4',
     drop: 'M12 3.2c3.4 4 5.8 7 5.8 10.3a5.8 5.8 0 0 1-11.6 0C6.2 10.2 8.6 7.2 12 3.2zM9.3 14a2.8 2.8 0 0 0 2.4 2.7',
     shower:
@@ -241,6 +242,8 @@
         haptics: true,
         motion: true,
         weather: false,
+        /* with the weather switched on: 'real' shows it in the sky, 'clear' keeps the sky clear */
+        wxSky: 'real',
         calm: false,
         wake: true,
         tapText: true,
@@ -292,6 +295,7 @@
         sleep: { on: false, at: '22:30' },
         night: { on: false, off: 0, beforeFajr: 0 },
         duha: { on: false },
+        white: { on: false },
         friday: { on: true },
         ramadan: { suhoor: true, suhoorMin: 45, iftar: true, ten: true, fitr: true, qada: true },
         smart: true
@@ -692,7 +696,9 @@
   A.S = load();
   var S = A.S;
   var storageWarned = false;
+  var saveTimer;
   var saveNow = function (flush) {
+    clearTimeout(saveTimer);
     S.savedAt = Math.max(Date.now(), (S.savedAt || 0) + 1);
     var json = JSON.stringify(S);
     try {
@@ -725,13 +731,15 @@
     }
     mirrorT = setTimeout(mirrorPush, 1500);
   }
-  var saveSoon = A.debounce(saveNow, 300);
   /* A.rev counts every change to the saved state; a screen kept alive is reused only if it was built at this count */
   A.rev = 0;
   A.save = function (now) {
     A.rev++;
     if (now) saveNow(true);
-    else saveSoon();
+    else {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveNow, 300);
+    }
   };
   A.reset = function () {
     A.rev++;
@@ -2649,7 +2657,7 @@
           tasbih: tp && A.trkSync ? A.trkSync() : null,
           prog: prog,
           iqama: S.iqama,
-          silence: S.silence,
+          silence: S.profile.onboarded ? S.silence : Object.assign({}, S.silence, { on: false }),
           jumuah: (function () {
             var j = S.jumuah || {},
               f = A.jumuah ? A.jumuah() : {};
@@ -2658,6 +2666,7 @@
           fastPlan: Object.keys(S.fastPlan || {}).filter(function (k) {
             return k > key;
           }),
+          whiteSoon: S.notif.white.on && A.whiteSoon ? A.whiteSoon() : [],
           cycle: (function () {
             if (S.profile.gender !== 'f' || !S.excused.remind) return null;
             var c = A.cycle();

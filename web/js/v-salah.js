@@ -110,7 +110,7 @@
         title +
         '</h1></div></header><div class="empty card"><div class="badge h-gold">' +
         ic('pin') +
-        '</div><h3>Where are you?</h3><p>Prayer times, qibla and the night thirds are calculated on your device from your location, nothing is sent anywhere.</p><a class="btn pri" href="#/location">' +
+        '</div><h3>Where are you?</h3><p>Prayer times and qibla need your location.</p><a class="btn pri" href="#/location">' +
         ic('locate', 's') +
         'Set location</a></div>' +
         (tab === 3 && title === 'Ṣalāh' ? prayerFlow() : ''),
@@ -268,7 +268,7 @@
       '</div>';
     if (isToday && !trv && !away) h += journeyLink(false, false);
     h += prayerFlow();
-    h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2">';
+    h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2 suns">';
     var wk = isToday ? n.nightKey : key,
       wt = isToday ? n.night : t,
       suffix = isToday ? '' : '/' + key;
@@ -295,43 +295,19 @@
       '</div><div><div class="k">The last third</div><div style="font-weight:800;margin-top:3px;font-size:14px">' +
       A.thirdRange(wt) +
       '</div></div></a>';
-    h += '</div><div class="sec"><h2>Tools</h2></div><div class="grid2">';
-    h +=
-      '<a class="card coll press h-indigo" href="#/answered"><div class="badge s">' +
-      ic('hands', 's') +
-      '</div><div class="grow"><div class="t">When duʿāʾ is answered</div><div class="s">The dial · times of duʿāʾ</div></div></a>';
-    h +=
-      '<a class="card coll press h-teal" href="#/month"><div class="badge s">' +
-      ic('cal', 's') +
-      '</div><div class="grow"><div class="t">Timetable</div><div class="s">Whole month</div></div></a>';
-    h +=
-      '<a class="card coll press h-sand" href="#/calendar"><div class="badge s">' +
-      ic('moonstar', 's') +
-      '</div><div class="grow"><div class="t">Hijri calendar</div><div class="s">Occasions · fasting</div></div></a>';
-    h +=
-      '<a class="card coll press h-rose" href="#/location"><div class="badge s">' +
-      ic('pin', 's') +
-      '</div><div class="grow"><div class="t">Location</div><div class="s clamp1">' +
-      esc(A.town(S.loc)) +
-      '</div></div></a>';
-    h += A.compareLink();
+    h += '</div><div class="sec"><h2>Tools</h2></div><div class="xp-g">';
     var qo = A.qadaTotal(),
       jo = S.journal.items.filter(function (d) {
         return !d.done;
       }).length;
     h +=
-      '<a class="card coll press h-gold" href="#/journal"><div class="badge s">' +
-      ic('hands', 's') +
-      '</div><div class="grow"><div class="t">My duʿāʾs</div><div class="s">' +
-      (jo ? (A.ar() ? A.plural(jo, 'duʿāʾ') + ' قائمة' : A.plural(jo, 'duʿāʾ') + ' open') : 'A private journal') +
-      '</div></div></a>';
-    h +=
-      '<a class="card coll press h-indigo" href="#/qada"><div class="badge s">' +
-      ic('mosque', 's') +
-      '</div><div class="grow"><div class="t">Make-up prayers</div><div class="s">' +
-      (qo ? A.plural(qo, 'prayer') + ' owed' : 'Qaḍāʾ tracker') +
-      '</div></div></a>';
-    h += '</div>';
+      tool('answered', 'night', 'hands', 'Duʿāʾ times') +
+      tool('month', 'teal', 'cal', 'Timetable') +
+      tool('calendar', 'sand', 'moonstar', 'Hijri calendar') +
+      tool('journal', 'gold', 'hands', 'My duʿāʾs', jo) +
+      tool('qada', 'indigo', 'mosque', 'Make-up prayers', qo) +
+      tool('cities', 'indigo', 'globe', 'Compare cities') +
+      '</div>';
     if (S.profile.gender === 'f' && isToday)
       h += S.excused.on
         ? '<button type="button" class="card coll press h-rose" data-a="break-off"><div class="badge">' +
@@ -743,7 +719,7 @@
     h +=
       '<div class="card col"><div class="row" style="align-items:flex-start"><span class="badge s h-jade">' +
       ic('info', 's') +
-      '</span><div class="grow small muted">Lay the phone flat and keep it away from metal, magnets and speakers. If the reading drifts, wave the phone in a figure-eight to calibrate. On cloudless days the sun mode needs no compass at all.</div></div></div>';
+      '</span><div class="grow small muted">Lay the phone flat, away from metal. If it drifts, wave it in a figure-eight.</div></div></div>';
     return {
       html: h,
       title: 'Qibla',
@@ -1208,8 +1184,8 @@
       '</a>';
     h +=
       '<div class="card">' +
-      A.said('bukhari:1145') +
-      A.said('bukhari:990') +
+      A.saidMore('bukhari:1145', 'In the last third of every night, Allah answers whoever calls upon Him.') +
+      A.saidMore('bukhari:990', 'It is prayed two by two, and closed with one before Fajr.') +
       '<div class="refs" style="margin-top:12px"><a href="https://sunnah.com/bukhari:1145" data-a="ext">' +
       ic('link', 'xs') +
       'Bukhārī 1145</a><a href="https://sunnah.com/bukhari:990" data-a="ext">' +
@@ -1309,6 +1285,22 @@
   };
 
   /* Witr shares its evening date and record with the night screen. Never touch S.prayed. */
+  /* a tool by name; what is waiting in it is counted beside it */
+  function tool(route, hue, icon, title, n) {
+    return (
+      '<a class="xp-i press h-' +
+      hue +
+      '" href="#/' +
+      route +
+      '"><span class="badge s">' +
+      ic(icon, 's') +
+      '</span><span class="grow">' +
+      title +
+      '</span>' +
+      (n ? '<span class="aside num">' + A.fmtN(n) + '</span>' : '') +
+      '</a>'
+    );
+  }
   function prayerTile(route, icon, hue, title, times, done) {
     return (
       '<a class="card tile press h-' +
@@ -1724,7 +1716,7 @@
         (active ? 'sec' : 'pri') +
         ' wide" type="button" data-trip>' +
         (active ? 'End travel mode' : 'Travelling today') +
-        '</button><p class="muted small">Travel mode ends at local midnight. Prayer alerts keep their usual times.</p>' +
+        '</button><p class="muted small">Travel mode ends at midnight.</p>' +
         '<div class="card col trv-card"><div class="trv-rule"><b>Joining</b><span>When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.</span></div>' +
         pairRoute('dhuhr', A.pday(day)) +
         pairRoute('maghrib', A.pday(day)) +
@@ -1735,7 +1727,7 @@
         '<span class="grow">Find the qibla</span>' +
         ic('right', 's') +
         '</a>' +
-        '<p class="muted small">Check your current town and follow the travel ruling you trust. Distance alone cannot decide it.</p>' +
+        '<p class="muted small">Follow the travel ruling you trust.</p>' +
         (away ? '<button class="btn ghost" data-a="travel-home" type="button">I live here now</button>' : '') +
         '</div>'
     );
@@ -1771,15 +1763,13 @@
         'هل جمعت بين الصلاتين؟ يمكنك إلغاء تسجيل كل صلاة على حدة.',
       'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.':
         'هل صلّيت الظهر والعصر جمعًا؟ هذا التسجيل للظهر فقط دون صلاة الجمعة.',
-      'Check your current town and follow the travel ruling you trust. Distance alone cannot decide it.':
-        'تأكد من مدينتك الحالية واتّبع فتوى من تثق بعلمه في السفر. لا تكفي المسافة وحدها.',
+      'Follow the travel ruling you trust.': 'اتّبع فتوى من تثق بعلمه في السفر.',
       Shortening: 'القصر',
       Joining: 'الجمع',
       'When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.':
         'عند القصر تصلّي الظهر والعصر والعشاء ركعتين لكل صلاة. ويبقى الفجر ركعتين والمغرب ثلاثًا. وأتمّ خلف الإمام المقيم.',
       'Find the qibla': 'اتجاه القبلة',
-      'Travel mode ends at local midnight. Prayer alerts keep their usual times.':
-        'ينتهي وضع السفر عند منتصف الليل المحلي. تبقى تنبيهات الصلاة في أوقاتها.',
+      'Travel mode ends at midnight.': 'ينتهي وضع السفر عند منتصف الليل.',
       'Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220': 'البخاري ١٠٨١، ١١٠٧ · أبو داود ١٢٢٠'
     });
 
@@ -1919,6 +1909,7 @@
 
   /* Complete list grouped by country (sticky headers); search folds accents ("malmo" → Malmö). */
   var SORTED = null,
+    sortedLang,
     LANDS = null;
   /* a country's name in the reader's own language, from the device itself */
   function landOf(c) {
@@ -1932,7 +1923,8 @@
   }
   A.landOf = landOf;
   function sorted() {
-    if (!SORTED)
+    if (!SORTED || sortedLang !== S.prefs.lang) {
+      sortedLang = S.prefs.lang;
       SORTED = window.CITIES.map(function (c, i) {
         c.i = i;
         c.f = A.fold(c.name + ' ' + c.country + ' ' + (c.ar || '') + (A.ar() ? ' ' + landOf(c) : ''));
@@ -1942,6 +1934,7 @@
         .sort(function (a, b) {
           return a.country.localeCompare(b.country) || a.name.localeCompare(b.name);
         });
+    }
     return SORTED;
   }
   function row(c, ob, extra) {
@@ -1982,14 +1975,15 @@
     if (!list.length)
       return '<div class="empty"><p>No match. Try a nearby major city, use your current location, or enter coordinates.</p></div>';
     if (!f && S.loc) {
-      var near = sorted()
-        .map(function (c) {
-          return [c, distKm(S.loc.lat, S.loc.lng, c)];
-        })
-        .sort(function (a, b) {
-          return a[1] - b[1];
-        })
-        .slice(0, 4);
+      var near = [];
+      list.forEach(function (c) {
+        var km = distKm(S.loc.lat, S.loc.lng, c);
+        if (near.length === 4 && km >= near[3][1]) return;
+        var i = near.length;
+        while (i && near[i - 1][1] > km) i--;
+        near.splice(i, 0, [c, km]);
+        if (near.length > 4) near.pop();
+      });
       h +=
         '<div class="lhead">Nearby</div>' +
         near
@@ -1998,26 +1992,42 @@
           })
           .join('');
     }
-    /* the first screenful paints at once; the rest follows a frame later so typing and opening stay instant */
-    var rest = '',
-      n = 0;
-    list.forEach(function (c) {
+    /* the first screenful paints at once; the rest arrives as the list is scrolled towards it */
+    function entry(c) {
       var x = '';
       if (c.country !== last) {
         x += '<div class="lhead">' + esc(landOf(c)) + '</div>';
         last = c.country;
       }
-      x += row(c, onboarding);
-      if (n++ < 60) h += x;
-      else rest += x;
-    });
-    if (rest) {
+      return x + row(c, onboarding);
+    }
+    var n = 0;
+    while (n < Math.min(60, list.length)) h += entry(list[n++]);
+    if (n < list.length) {
       var tok = 'lm' + ++cityTok;
       h += '<div class="lmore" id="' + tok + '"></div>';
-      setTimeout(function () {
+      requestAnimationFrame(function () {
         var m = document.getElementById(tok);
-        if (m) m.outerHTML = rest;
-      }, 80);
+        if (!m) return;
+        var io = new IntersectionObserver(
+          function (es) {
+            if (!m.isConnected) return io.disconnect();
+            if (!es[es.length - 1].isIntersecting) return;
+            var chunk = '',
+              end = Math.min(n + 60, list.length);
+            while (n < end) chunk += entry(list[n++]);
+            m.insertAdjacentHTML('beforebegin', chunk);
+            io.unobserve(m);
+            if (n < list.length) io.observe(m);
+            else {
+              io.disconnect();
+              m.remove();
+            }
+          },
+          { rootMargin: '1400px 0px' }
+        );
+        io.observe(m);
+      });
     }
     return h;
   };
@@ -2042,7 +2052,7 @@
       (S.profile.onboarded ? A.compareLink() : '') +
       '<button type="button" class="btn pri wide" data-a="locate">' +
       ic('locate', 's') +
-      'Use my current location</button>';
+      'Use my current location</button><button type="button" class="btn ghost" data-a="coords">Enter coordinates</button>';
     h +=
       '<label class="search">' +
       ic('search', 's') +
@@ -2051,7 +2061,6 @@
       ' cities or countries" autocomplete="off" aria-label="Search cities"></label><div class="card pad0" style="overflow:visible"><div class="list" id="cl">' +
       A.cityList('') +
       '</div></div>';
-    h += '<button type="button" class="btn ghost" data-a="coords">Enter coordinates manually</button>';
     return {
       html: h,
       title: 'Location',
@@ -2064,9 +2073,9 @@
         });
         q.addEventListener(
           'input',
-          A.debounce(function () {
+          A.cityInput(q, function () {
             $('#cl', el).innerHTML = A.cityList(q.value);
-          }, 120)
+          })
         );
       }
     };

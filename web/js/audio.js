@@ -27,13 +27,25 @@
           u: 'asset:audio/' + a.own
         }
       ];
-    if (a.h) return [{ n: 'h' + a.h + '.mp3', u: 'https://www.hisnmuslim.com/audio/ar/' + a.h + '.mp3' }];
+    /* some of these say more than the dhikr: what it is for, or how many times. t is the part that is the dhikr itself,
+       from and to in seconds (tools/src/audio-cuts.json), and only that part is played. */
+    if (a.h)
+      return [
+        {
+          n: 'h' + a.h + '.mp3',
+          u: 'https://www.hisnmuslim.com/audio/ar/' + a.h + '.mp3',
+          t: a.t
+        }
+      ];
     return a.q.map(function (x) {
       var k = pad(x[0]) + pad(x[1]);
       return { n: 'q' + k + '.mp3', u: 'https://everyayah.com/data/Alafasy_128kbps/' + k + '.mp3' };
     });
   }
-  var haveCache = null;
+  /* the name a player is given: the file, and the part of it to play */
+  function cue(f) {
+    return f.n + (f.t ? '@' + Math.round(f.t[0] * 1000) + '-' + Math.round(f.t[1] * 1000) : '');
+  }
   function have(list) {
     if (!A.N.has) return [];
     var r = A.N.call(
@@ -54,6 +66,7 @@
   var WEB = !A.N.has && !!window.ADHKAR_WEB_AUDIO && typeof window.Audio === 'function';
   var AU = (A.audio = {
     files: files,
+    cue: cue,
     ok: function () {
       return WEB || !!(A.N.has && window.AndroidBridge && typeof window.AndroidBridge.audioPlay === 'function');
     },
@@ -416,6 +429,8 @@
     var a = (W.el = new window.Audio(webUrl(W.list[W.i])));
     a.playbackRate = rate || 1;
     a.preload = 'auto';
+    var cut = W.list[W.i].t || [0, 0];
+    if (cut[0]) a.currentTime = cut[0];
     a.onended = function () {
       W.i++;
       webNext(P.rate);
@@ -430,9 +445,16 @@
     startWebAudio(a);
     clearInterval(W.t);
     W.t = setInterval(function () {
-      if (W.el && W.el.duration)
-        window.__native.onAudioPos(W.i, W.list.length, W.el.currentTime * 1000, W.el.duration * 1000, !W.el.paused);
-    }, 200);
+      if (!W.el || !W.el.duration) return;
+      if (cut[1] && W.el.currentTime >= cut[1]) return W.el.onended();
+      window.__native.onAudioPos(
+        W.i,
+        W.list.length,
+        Math.max(0, W.el.currentTime - cut[0]) * 1000,
+        ((cut[1] || W.el.duration) - cut[0]) * 1000,
+        !W.el.paused
+      );
+    }, 80);
   }
   function startWebAudio(a) {
     a.play().catch(function (error) {
@@ -445,6 +467,7 @@
   function webStop() {
     clearInterval(W.t);
     if (W.el) {
+      W.el.onended = null;
       try {
         W.el.pause();
       } catch (e) {}
@@ -468,16 +491,7 @@
     if (A.N.audioMeta && P.it)
       A.N.audioMeta(A.T(P.it.title || 'Adhkār'), G.on ? A.T('Hands-free session') : A.T('Recitation'));
     if (WEB) webPlay(playlist(P.it), P.rate);
-    else
-      A.N.call(
-        'audioPlay',
-        JSON.stringify(
-          playlist(P.it).map(function (f) {
-            return f.n;
-          })
-        ),
-        P.rate
-      );
+    else A.N.call('audioPlay', JSON.stringify(playlist(P.it).map(cue)), P.rate);
   }
   AU.stop = function () {
     hold(false);

@@ -33,6 +33,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
 
     private var player: AVAudioPlayer?
     private var queue: [URL] = []
+    private var cuts: [(from: Double, to: Double)] = []
     private var qi = 0
     private var rate: Float = 1.0
     private var progressTimer: Timer?
@@ -321,6 +322,15 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
 
     // MARK: - Playback
 
+    /// "h1.mp3@6430-12800": only that part of the recording is the dhikr (web/js/audio.js), in thousandths of a second;
+    /// 0 at the end is the end of the file.
+    static func part(_ cue: String) -> (String, (from: Double, to: Double)) {
+        let s = cue.split(separator: "@", maxSplits: 1).map(String.init)
+        guard s.count == 2 else { return (cue, (0, 0)) }
+        let t = s[1].split(separator: "-").compactMap { Double($0) }
+        return t.count == 2 ? (s[0], (t[0] / 1000, t[1] / 1000)) : (s[0], (0, 0))
+    }
+
     func play(namesJSON: String, speed: Double) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
@@ -331,10 +341,14 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
                 return
             }
             let dir = self.store.audioDir
-            self.queue = names.compactMap { n in
-                guard Self.safeName(n) else { return nil }
+            self.queue = []
+            self.cuts = []
+            for cue in names {
+                let (n, cut) = Self.part(cue)
                 let u = dir.appendingPathComponent(n)
-                return FileManager.default.fileExists(atPath: u.path) ? u : nil
+                guard Self.safeName(n), FileManager.default.fileExists(atPath: u.path) else { continue }
+                self.queue.append(u)
+                self.cuts.append(cut)
             }
             guard !self.queue.isEmpty else { return }
             self.rate = Float(max(0.5, min(1.5, speed)))
@@ -362,6 +376,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
             p.enableRate = true
             p.rate = rate
             p.prepareToPlay()
+            p.currentTime = cuts[qi].from
             p.play()
             player = p
             startTimer()
@@ -374,10 +389,16 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
 
     private func startTimer() {
         progressTimer?.invalidate()
-        progressTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+        progressTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             guard let self = self, let p = self.player else { return }
-            let pos = Int(p.currentTime * 1000.0)
-            let dur = Int(p.duration * 1000.0)
+            let cut = self.cuts[self.qi]
+            if cut.to > 0, p.currentTime >= cut.to {
+                p.stop()
+                self.audioPlayerDidFinishPlaying(p, successfully: true)
+                return
+            }
+            let pos = Int(max(0, p.currentTime - cut.from) * 1000.0)
+            let dur = Int(((cut.to > 0 ? cut.to : p.duration) - cut.from) * 1000.0)
             let playing = p.isPlaying ? "true" : "false"
             self.sendJS("__native.onAudioPos&&__native.onAudioPos(\(self.qi),\(self.queue.count),\(pos),\(dur),\(playing))")
         }

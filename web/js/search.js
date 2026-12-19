@@ -429,11 +429,12 @@
     return e + (a.length - i) + (b.length - j) <= 1;
   }
   /* how well one term matches a field: whole word 1, word start .8, inside .5, one typo .4 */
-  function hit(fn, t) {
+  function hit(field, t) {
+    var fn = field.n;
     var i = fn.indexOf(t);
     if (i < 0) {
       if (t.length < 5) return 0;
-      var ws = fn.split(' ');
+      var ws = field.words || (field.words = fn.split(' '));
       for (var k = 0; k < ws.length; k++) if (ws[k].length > 3 && lev1(ws[k], t)) return 0.4;
       return 0;
     }
@@ -462,11 +463,10 @@
       var term = q.terms[t],
         b = 0;
       d.f.forEach(function (f) {
-        if (f.n) b = Math.max(b, hit(f.n, term) * f.w);
+        if (f.n) b = Math.max(b, hit(f, term) * f.w);
       });
-      if (!b && SYN[term])
-        SYN[term].forEach(function (sy) {
-          var ns = norm(sy);
+      if (!b && q.syn[t])
+        q.syn[t].forEach(function (ns) {
           d.f.forEach(function (f) {
             if (f.n && f.n.indexOf(ns) >= 0) b = Math.max(b, 0.6 * f.w);
           });
@@ -485,6 +485,9 @@
   }
   A.searchAll = function (raw) {
     var q = parse(raw);
+    q.syn = q.terms.map(function (term) {
+      return Array.isArray(SYN[term]) ? SYN[term].map(norm) : null;
+    });
     if (!q.phrases.length && !q.terms.length) return { q: q, list: [] };
     if (!IDX || IDXLANG !== S.prefs.lang) build();
     var list = [];
@@ -644,14 +647,23 @@
   };
   function mount(el) {
     var q = $('#q', el);
+    var pending = 0;
     var run = function () {
+      pending = 0;
+      if (!q.isConnected) return;
       ST.q = q.value;
       el.classList.toggle('sr-has', !!q.value);
       paint();
     };
-    q.addEventListener('input', A.debounce(run, 110));
+    q.addEventListener('input', function () {
+      if (!pending) pending = requestAnimationFrame(run);
+    });
     q.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.isComposing) {
+        if (pending) {
+          cancelAnimationFrame(pending);
+          run();
+        }
         var f = $('.sr-row', el);
         if (f) {
           e.preventDefault();
@@ -664,12 +676,13 @@
     (window.requestIdleCallback || setTimeout)(function () {
       if (el.isConnected && (!IDX || IDXLANG !== S.prefs.lang)) build();
     });
-    setTimeout(function () {
+    requestAnimationFrame(function () {
+      if (!q.isConnected || document.activeElement === q || el.contains(document.activeElement)) return;
       q.focus();
       try {
         q.setSelectionRange(q.value.length, q.value.length);
       } catch (e) {}
-    }, 260);
+    });
   }
   function paint() {
     var out = $('#qr');
@@ -683,7 +696,12 @@
       out.innerHTML = idle();
       return;
     }
-    var r = (ST.res = A.searchAll(raw)),
+    if (!ST.res || ST.raw !== raw || ST.lang !== S.prefs.lang) {
+      ST.res = A.searchAll(raw);
+      ST.raw = raw;
+      ST.lang = S.prefs.lang;
+    }
+    var r = ST.res,
       counts = { all: 0, dhikr: 0, hadith: 0, page: 0 };
     r.list.forEach(function (x) {
       counts.all++;
@@ -786,6 +804,8 @@
     A.save();
   }
   A.acts['sr-f'] = function (el) {
+    var input = $('#q');
+    if (input) ST.q = input.value;
     ST.f = el.dataset.f;
     A.$$('[data-a="sr-f"]').forEach(function (b) {
       b.setAttribute('aria-pressed', b === el);

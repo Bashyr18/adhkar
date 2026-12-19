@@ -164,186 +164,6 @@
       })
       .join('');
   }
-  /* A flock crossing by day: plain winged shapes, no more than that, each with its own beat and its own place in the
-     air. tools/art/flock.py draws the beat; here it is only carried along. */
-  var FLOCK = [
-    [0, 0, 1, 0],
-    [17, 9, 0.9, 1],
-    [31, -4, 0.82, 2],
-    [26, 20, 0.95, 0],
-    [49, 11, 0.74, 1],
-    [58, -9, 0.68, 0],
-    [66, 22, 0.78, 2]
-  ]
-    .map(function (b, i) {
-      return (
-        '<i style="left:' +
-        b[0] +
-        'px;top:' +
-        b[1] +
-        'px;scale:' +
-        b[2] +
-        ';animation-delay:-' +
-        (i * 1.7).toFixed(1) +
-        's"><b style="--r:' +
-        b[3] +
-        ';animation-delay:-' +
-        (i * 0.83).toFixed(2) +
-        's;animation-duration:' +
-        (3.1 + ((i * 37) % 10) / 9).toFixed(2) +
-        's"></b></i>'
-      );
-    })
-    .join('');
-  /* The palms about the masjid, from tools/art/palms.py: where each stands on the masjid's box, whether it is turned about,
-     whether it stands before the walls, and its two parts (the trunk with the fronds behind it, the fronds before it) with
-     where each is found on the sheet. The wind bends the tree from its foot and stirs the nearer fronds a little more. */
-  var PALMS = [
-    [
-      -103.81,
-      94.75,
-      1,
-      0,
-      [
-        [-8.35, -22.54, 13.28, 22.52, 0.0, 0.0, 6.4975, 1.1066],
-        [-8.29, -22.15, 12.47, 9.44, 1.0757, 0.0, 6.9189, 2.6483]
-      ]
-    ],
-    [
-      -115.13,
-      94.54,
-      0,
-      0,
-      [
-        [-7.67, -23.24, 13.56, 23.22, 3.412, 0.0, 5.9259, 1.0],
-        [-7.67, -23.34, 12.97, 9.37, 4.6359, 0.0, 6.2136, 2.4774]
-      ]
-    ],
-    [
-      -76.7,
-      93.03,
-      0,
-      0,
-      [
-        [-3.78, -15.26, 10.2, 15.29, 2.2442, 0.0, 7.4419, 1.4382],
-        [-3.98, -15.35, 10.36, 7.27, 3.2, 0.0, 7.3143, 3.0236]
-      ]
-    ],
-    [
-      -5.12,
-      99.3,
-      0,
-      0,
-      [
-        [-14.21, -43.03, 25.12, 43.0, 3.412, 0.0, 5.9259, 1.0],
-        [-14.21, -43.23, 24.02, 17.35, 4.6359, 0.0, 6.2136, 2.4774]
-      ]
-    ],
-    [
-      -22.03,
-      99.45,
-      1,
-      0,
-      [
-        [-6.74, -27.23, 18.22, 27.29, 2.2442, 0.0, 7.4419, 1.4382],
-        [-7.1, -27.41, 18.49, 12.99, 3.2, 0.0, 7.3143, 3.0236]
-      ]
-    ],
-    [
-      117.79,
-      98.26,
-      1,
-      0,
-      [
-        [-13.05, -39.52, 23.07, 39.49, 3.412, 0.0, 5.9259, 1.0],
-        [-13.05, -39.7, 22.06, 15.94, 4.6359, 0.0, 6.2136, 2.4774]
-      ]
-    ],
-    [
-      15.53,
-      99.73,
-      0,
-      1,
-      [
-        [-14.44, -38.98, 22.97, 38.94, 0.0, 0.0, 6.4975, 1.1066],
-        [-14.34, -38.3, 21.56, 16.33, 1.0757, 0.0, 6.9189, 2.6483]
-      ]
-    ],
-    [
-      27.7,
-      99.62,
-      0,
-      1,
-      [
-        [-7.44, -30.05, 20.1, 30.11, 2.2442, 0.0, 7.4419, 1.4382],
-        [-7.84, -30.24, 20.4, 14.33, 3.2, 0.0, 7.3143, 3.0236]
-      ]
-    ],
-    [
-      112.72,
-      98.86,
-      1,
-      1,
-      [
-        [-7.87, -31.78, 21.26, 31.85, 2.2442, 0.0, 7.4419, 1.4382],
-        [-8.29, -31.99, 21.58, 15.16, 3.2, 0.0, 7.3143, 3.0236]
-      ]
-    ]
-  ];
-  function palms(near, two) {
-    var pc = function (v) {
-      return (v * 100).toFixed(2) + '%';
-    };
-    return (
-      '<div class="sk-palms">' +
-      PALMS.map(function (p, i) {
-        if (p[3] !== near) return '';
-        return (
-          '<div style="left:' +
-          p[0] +
-          '%;top:' +
-          p[1] +
-          '%' +
-          (p[2] ? ';scale:-1 1' : '') +
-          '"><div class="sk-tree" style="--t:' +
-          (7.4 + ((i * 1.7) % 3)).toFixed(1) +
-          's;--o:-' +
-          /* the gust comes across from the left, so each tree answers in its turn */
-          (9 - p[0] * 0.016 - i * 0.21).toFixed(2) +
-          's">' +
-          p[4]
-            .map(function (q, k) {
-              return (
-                '<div class="sk-part' +
-                (k ? ' fr' : '') +
-                '" data-art="palms" style="left:' +
-                q[0] +
-                'cqw;top:' +
-                q[1] +
-                'cqh;width:' +
-                q[2] +
-                'cqw;height:' +
-                q[3] +
-                'cqh;--ix:' +
-                pc(-q[4]) +
-                ';--iy:' +
-                pc(-q[5]) +
-                ';--iw:' +
-                pc(q[6]) +
-                ';--ih:' +
-                pc(q[7]) +
-                '">' +
-                two('palms') +
-                '</div>'
-              );
-            })
-            .join('') +
-          '</div></div>'
-        );
-      }).join('') +
-      '</div>'
-    );
-  }
   function cloud(cls) {
     return (
       '<div class="cl ' + cls + '"><i><b class="d"></b><b class="s"></b><b class="n"></b><b class="o"></b></i></div>'
@@ -539,21 +359,19 @@
       '<div class="sk-box"><div class="sk-path" data-sky-path></div><div class="sk-orb sk-moon" data-sky-moon></div><div class="sk-orb sk-sun" data-sky-sun><i class="glow"></i><b></b></div></div><i class="wx-over"></i>' +
       cloud('near') +
       '<div class="wx-back"></div>' +
-      '<div class="sk-flock"><div>' +
-      FLOCK +
-      '</div></div><div class="sk-scene"><div class="sk-land" data-art="' +
+      '<div class="sk-flock"></div><div class="sk-scene"><div class="sk-land" data-art="' +
       (haram ? 'court' : 'sand') +
       '">' +
       two(haram ? 'court' : 'sand') +
       '</div>' +
-      (haram ? '' : palms(0, two)) +
+      A.grove.html(0) +
       '<div class="sk-stone" data-art="' +
       (haram ? 'haram' : 'masjid') +
       '">' +
       two(haram ? 'haram' : 'masjid') +
       '</div>' +
       (hung || door ? '<svg class="sk-hung" viewBox="0 0 160 166" focusable="false">' + hung + door + '</svg>' : '') +
-      (haram ? '' : palms(1, two) + '<div class="sk-veil"><i></i></div>') +
+      (haram ? '' : A.grove.html(1) + '<div class="sk-veil"><i></i></div>') +
       '<i class="sk-lamps"></i></div><div class="sk-wx"></div><div class="sk-box"><div class="sk-orb sk-glare" data-sky-glare><i></i><b></b><b></b></div><div class="sk-marks" data-sky-marks></div></div><div class="sk-shade"></div></div>'
     );
   }
@@ -641,7 +459,14 @@
     if (dark && S.loc) stars(q('.stars'), n.now);
     view.classList.toggle('night', dark > 0.5);
 
-    setArt(view, stoneLight(n));
+    var light = stoneLight(n);
+    setArt(view, light);
+    A.grove.set(view, light, {
+      day: !!n.t && solarPass(n.now).up,
+      night: lit,
+      wet: view.classList.contains('wet'),
+      wind: wx && wx.w ? wx.w.wind : 0
+    });
     if (!n.t) return;
     var t = n.t,
       sp = solarPass(n.now),
@@ -656,6 +481,7 @@
     /* where the sun truly never rises that day, its light shows along the horizon and the disc does not */
     move(sun, p[0], p[1]);
     sun.style.opacity = day ? clear.toFixed(3) : 0;
+    sun.style.visibility = day && clear > 0.01 ? '' : 'hidden';
     view.classList.toggle('day', day);
     sun.style.setProperty('--low', Math.pow(1 - high, 3).toFixed(3));
     /* the glare is in the eye, not in the sky: it falls over whatever stands before the sun */
@@ -687,6 +513,8 @@
       box.style.opacity = (clear * (day ? 0.16 + 0.3 * m.lit * (1 - near * 0.2) : 1)).toFixed(3);
       box.style.setProperty('--full', m.lit.toFixed(2));
     } else box.style.opacity = 0;
+    /* a sheet that cannot be seen is not kept */
+    box.style.visibility = +box.style.opacity > 0.01 ? '' : 'hidden';
     path(q('[data-sky-path]'), q('[data-sky-marks]'), n, day, tall, f);
   }
   /* the weather's own layers, drawn by weather.js; the picture only says how strong they are */
@@ -712,6 +540,16 @@
       });
     }
     A.wx.air(view, wx, lit);
+    var bar = $('[data-sky-try]', view.parentNode);
+    if (bar) {
+      var on = w && w.demo ? w.demo : '';
+      if (bar._on !== on) {
+        bar._on = on;
+        bar.innerHTML = A.wx.tryBar();
+        bar.hidden = !on;
+        bar.setAttribute('aria-label', A.T('Preview'));
+      }
+    }
     var say = $('[data-sky-wx]', view.parentNode);
     if (say) {
       var t = A.wx.say();
@@ -726,7 +564,7 @@
       on = [];
     if (g.soak > 0.02) on.push('wet' + n);
     if (g.snow > 0.15) on.push('snow' + n);
-    view.querySelectorAll('[data-art="masjid"],[data-art="palms"]').forEach(function (box) {
+    view.querySelectorAll('[data-art="masjid"]').forEach(function (box) {
       box.querySelectorAll('.coat').forEach(function (i) {
         if (on.indexOf(i.dataset.l) < 0) i.remove();
       });
@@ -897,16 +735,24 @@
       '<div class="sk-scene"><div class="sk-land">' +
       two('sand') +
       '</div>' +
-      palms(0, two) +
+      A.grove.html(0) +
       '<div class="sk-stone">' +
       two('masjid') +
       '</div>' +
-      palms(1, two) +
+      A.grove.html(1) +
       (dawn ? '' : '<i class="sk-lamps"></i>') +
       '</div>' +
       (dawn ? '<div class="sk-orb sk-glare"><i></i><b></b><b></b></div>' : '') +
       '</div></div>'
     );
+  };
+
+  A.libraryPalms = function (el) {
+    el.querySelectorAll('.sk-view.lib').forEach(function (view) {
+      var dawn = view.classList.contains('day'),
+        l = dawn ? 'rise' : 'blue';
+      A.grove.set(view, [l, l, 0], { night: dawn ? 0 : 1 });
+    });
   };
 
   /* ---------- the card ---------- */
@@ -920,11 +766,13 @@
       esc(A.hijriText(n.key)) +
       '</b><small>' +
       esc(A.fmtDate(n.key)) +
-      '</small><small class="wx-say" data-sky-wx></small></a><a class="loc" href="#/location">' +
+      '</small><small class="wx-say" data-sky-wx></small></a><div class="sk-side">' +
+      A.wx.button() +
+      '<a class="loc" href="#/location">' +
       ic('pin', 'xs') +
       '<span class="clamp1">' +
       esc(S.loc ? A.town(S.loc) : 'Set location') +
-      '</span></a></div>';
+      '</span></a></div></div>';
     if (!n.t)
       return (
         h +
@@ -956,7 +804,7 @@
         '</b></button>'
       );
     }).join('');
-    return h + '</div></section>';
+    return h + '</div><div class="sk-try" role="group" data-sky-try hidden></div></section>';
   };
   function nameOf(k, at) {
     return (
@@ -1172,16 +1020,16 @@
         view = $('.sk-view', sky),
         sun = $('[data-sky-sun]', sky),
         moon = $('[data-sky-moon]', sky),
-        birds = [].slice.call(view.querySelectorAll('.sk-flock i')),
-        day = view.classList.contains('day');
-      var nearest = day ? Math.min.apply(null, birds.map(far)) : Infinity;
-      if (nearest < 20 && (!+sun.style.opacity || nearest < far($('b', sun)))) startle(birds, e);
+        lit = +sun.style.opacity > 0.4 && far($('b', sun)),
+        hit;
+      if ((lit === false || lit > 20) && (hit = A.grove.touch(view, e.clientX, e.clientY, 'close'))) A.N.haptic('tick');
       else if (moon.style.opacity > 0.1 && far($('svg', moon)) < 34) A.acts.moon();
-      else if (sun.style.opacity > 0.4 && far($('b', sun)) < 46) flare(sky);
-      else if (nearest < 44) startle(birds, e);
+      else if (lit !== false && lit < 46) flare(sky);
+      else if ((hit = A.grove.touch(view, e.clientX, e.clientY))) A.N.haptic('tick');
       else if (view.classList.contains('night')) fall(view, e);
       else if (!still() && view.animate) {
-        // A passing gust. Add to the running drift, preserving its phase and depth.
+        A.grove.gust(view);
+        // Add to the running drift, preserving its phase and depth.
         view.querySelectorAll('.cl i, .sk-veil i').forEach(function (layer, i) {
           if (layer._gust && layer._gust.playState === 'running') return;
           var depth = [4, 12, 19][i] || 4;
@@ -1212,40 +1060,6 @@
     sky._flare = setTimeout(function () {
       sky.classList.remove('flare');
     }, 2600);
-  }
-  /* away from the finger, each its own way and higher as it goes, then back to its place in the flock */
-  function startle(birds, e) {
-    A.N.haptic('tick');
-    if (still() || !birds[0].animate) return;
-    birds.forEach(function (b, i) {
-      if (b._away && b._away.playState === 'running') return;
-      var r = b.getBoundingClientRect(),
-        dx = r.left + 7 - e.clientX + (i % 2 ? 9 : -9),
-        dy = r.top + 7 - e.clientY - 10,
-        k = (46 + ((i * 29) % 40)) / Math.max(8, Math.hypot(dx, dy)),
-        x = dx * k * (A.ar() ? -1 : 1),
-        y = Math.min(26, dy * k) - 18,
-        beat = b.firstChild.getAnimations ? b.firstChild.getAnimations()[0] : null;
-      if (beat) {
-        beat.playbackRate = 2.3;
-        setTimeout(function () {
-          beat.playbackRate = 1;
-        }, 2300);
-      }
-      b._away = b.animate(
-        [
-          { translate: '0 0', easing: 'cubic-bezier(.12,.7,.3,1)' },
-          { translate: x.toFixed(0) + 'px ' + y.toFixed(0) + 'px', offset: 0.3, easing: 'ease-in-out' },
-          {
-            translate: (x * 0.82).toFixed(0) + 'px ' + (y - 8).toFixed(0) + 'px',
-            offset: 0.52,
-            easing: 'cubic-bezier(.45,0,.25,1)'
-          },
-          { translate: '0 0' }
-        ],
-        { duration: 3200 + i * 165, delay: Math.min(165, Math.hypot(dx, dy) * 1.6) }
-      );
-    });
   }
   function fall(view, e) {
     if (still() || !view.animate) return;
@@ -1278,38 +1092,36 @@
       tonight = n.t && now >= n.t.maghrib,
       m = A.moonNow(now),
       p = S.loc ? moonPass(now) : null,
+      cell = function (t, v) {
+        return '<div><span>' + esc(A.T(t)) + '</span><b>' + v + '</b></div>';
+      },
       time = function (ms) {
         return ms ? A.fmtTxt(ms) : '·';
       },
       day = function (ms) {
-        return A.fmtDate(A.keyAt(ms));
-      },
-      row = function (t, v) {
-        return '<div class="mr"><span>' + esc(A.T(t)) + '</span><b>' + v + '</b></div>';
+        return esc(A.fmtDate(A.keyAt(ms), 'short').replace(/^[^\d٠-٩]+(?=[\d٠-٩])/, ''));
       },
       h =
-        '<div class="moon-big">' +
+        '<div class="moon-top">' +
         A.moonSVG(m, 'big') +
-        '</div><div class="moon-h"><b>' +
+        '<div class="grow"><b>' +
         esc(A.T(A.moonName(m))) +
         '</b><span>' +
         esc(tonight ? A.T('The night of') + ' ' + A.hijriText(A.shift(n.key, 1)) : A.hijriText(n.key)) +
-        '</span></div><div class="moon-rows">' +
-        row('Lit', A.fmtN(Math.round(m.lit * 100)) + (A.ar() ? '٪' : '%'));
-    if (p && p.from && p.to)
-      h += p.up
-        ? row('Moonrise', time(p.from)) + row('Moonset', time(p.to))
-        : row('Moonset', time(p.from)) + row('Moonrise', time(p.to));
+        '</span><small>' +
+        A.fmtN(Math.round(m.lit * 100)) +
+        (A.ar() ? '٪ ' : '% ') +
+        esc(A.T('lit')) +
+        '</small></div></div><div class="moon-grid">';
+    if (p && p.from && p.to) h += cell('Rises', time(p.up ? p.from : p.to)) + cell('Sets', time(p.up ? p.to : p.from));
     h +=
-      row('Next full moon', esc(day(Moon.next(now, 180)))) +
-      row('Next new moon', esc(day(Moon.next(now, 0)))) +
-      '</div><p class="moon-note">' +
-      esc(
-        A.T(
-          'This shows the moon as it stands over your place. A new month begins when the crescent is sighted, not by this calculation.'
-        )
-      ) +
-      '</p>';
+      cell('Full moon', day(Moon.next(now, 180))) +
+      cell('New moon', day(Moon.next(now, 0))) +
+      '</div>' +
+      A.whiteRow(true) +
+      '<a class="moon-note" href="#/settings/appearance">' +
+      esc(A.T('Adjust to your local sighting')) +
+      '</a>';
     A.sheet(S.loc ? A.T('The moon over') + ' ' + A.town(S.loc) : A.T('The moon'), h);
   };
 })();

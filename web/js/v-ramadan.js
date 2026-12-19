@@ -1278,7 +1278,7 @@
         A.plural(info.daysTo, 'day') +
         '</div><div class="muted small">' +
         esc(A.fmtDate(info.start)) +
-        ', by the Umm al-Qurā calendar. Local moon sighting may differ by a day.</div></div><span class="badge">' +
+        '</div></div><span class="badge">' +
         ic('moonstar') +
         '</span></div></div>';
     if (info.on) {

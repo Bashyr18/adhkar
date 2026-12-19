@@ -169,9 +169,7 @@
       '</span><div class="grow"><b>' +
       A.T('The real weather, in your sky') +
       '</b><div class="faint small">' +
-      A.T(
-        'Rain, snow and cloud on Today, when they are really over you. It asks Open-Meteo.com about your area, nothing more.'
-      ) +
+      A.T('Rain, snow and cloud as they are outside.') +
       '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="wx-later">' +
       A.T('Not now') +
       '</button><button type="button" class="btn pri sm" data-a="wx-on">' +
@@ -187,7 +185,9 @@
   A.acts['wx-on'] = function () {
     S.hints.wx = 1;
     S.prefs.weather = true;
+    S.prefs.wxSky = 'real';
     A.save(true);
+    A.closeSheets();
     A.N.haptic('tick');
     W.refresh(true);
     A.rerender();
@@ -224,20 +224,112 @@
   };
   function end() {
     clearTimeout(ends);
-    if (!demo) return;
+    if (!demo) return false;
     demo = null;
     if (A.skyWeather) A.skyWeather(false);
+    A.syncBack();
+    return true;
   }
+  /* the way out of a preview is always on the picture itself: its bar, the back button, or another page */
+  W.endTry = end;
+  W.trying = function () {
+    return !!demo;
+  };
   A.acts['wx-try'] = function (el) {
     var k = KINDS[el.dataset.k];
-    if (!k) return;
+    if (!k) {
+      end();
+      A.N.haptic('tick');
+      return;
+    }
     clearTimeout(ends);
     demo = read(Object.assign({ cloud_cover: 96 }, k[1]));
-    demo.demo = true;
+    demo.demo = el.dataset.k;
     demo.land = Object.assign({}, k[2]);
     A.N.haptic('tick');
-    A.go('#/today');
-    ends = setTimeout(end, 30000);
+    A.closeSheets();
+    if (document.querySelector('[data-sky]') && A.skyWeather) {
+      A.skyWeather(false);
+      window.scrollTo(0, 0);
+    } else A.go('#/today');
+    ends = setTimeout(end, 90000);
+    A.syncBack();
+  };
+  window.addEventListener('hashchange', function () {
+    if (demo && !/^#?\/?(today)?$/.test(location.hash)) end();
+  });
+  /* the bar laid over the prayer times while a preview shows */
+  W.tryBar = function () {
+    if (!demo) return '';
+    return (
+      Object.keys(KINDS)
+        .map(function (k) {
+          return (
+            '<button type="button" data-a="wx-try" data-k="' +
+            k +
+            '" aria-pressed="' +
+            (demo.demo === k) +
+            '">' +
+            A.T(KINDS[k][0]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '<button type="button" class="off" data-a="wx-try" data-k="">' +
+      A.icon('close', 'xs') +
+      A.T('Done') +
+      '</button>'
+    );
+  };
+
+  /* ---------- the real sky or the clear one ---------- */
+  /* Which of the two Today shows is chosen on the picture. The weather itself stays switched on: its name and the
+     temperature are still written under the date. */
+  W.sky = function () {
+    return S.prefs.weather ? (S.prefs.wxSky === 'clear' ? 'clear' : 'real') : 'off';
+  };
+  W.button = function () {
+    if (!W.can() || !S.loc) return '';
+    var real = W.sky() === 'real';
+    return (
+      '<button type="button" class="sk-mode" data-a="wx-sky" aria-pressed="' +
+      real +
+      '" aria-label="' +
+      A.esc(A.T(real ? 'Showing the real weather' : 'Showing a clear sky')) +
+      '">' +
+      A.icon(real ? 'rain' : 'cloud', 's') +
+      '</button>'
+    );
+  };
+  A.acts['wx-sky'] = function (el) {
+    var to = W.sky() === 'real' ? 'clear' : 'real';
+    if (W.sky() === 'off') {
+      A.N.haptic('tick');
+      S.hints.wx = 1;
+      A.sheet(
+        A.T('The real weather, in your sky'),
+        '<p class="muted" style="margin:0">' +
+          A.T('Rain, snow and cloud as they are outside.') +
+          '</p><button type="button" class="btn pri" data-a="wx-on">' +
+          A.T('Turn on') +
+          '</button>' +
+          W.tryRow()
+      );
+      return;
+    }
+    S.prefs.wxSky = to;
+    A.save(true);
+    A.N.haptic('tick');
+    if (demo) end();
+    if (to === 'real') W.refresh(true);
+    if (A.skyWeather) A.skyWeather(false);
+    var was = el && el.isConnected ? el : document.querySelector('.sk-mode');
+    if (was) {
+      was.outerHTML = W.button();
+      was = document.querySelector('.sk-mode');
+      if (was) was.focus({ preventScroll: true });
+    }
+    A.toast(A.T(to === 'real' ? 'Showing the real weather' : 'Showing a clear sky'), to === 'real' ? 'rain' : 'cloud');
   };
 
   /* ---------- how much of it the picture shows ---------- */
@@ -245,7 +337,7 @@
      haze: how much the air hides of the land; cloud: how much loose cloud there is. */
   W.look = function (k) {
     var w = W.now();
-    if (!w || k <= 0) return null;
+    if (!w || k <= 0 || (!w.demo && S.prefs.wxSky === 'clear')) return null;
     var c = A.clamp((w.cover - 0.45) / 0.5, 0, 1),
       over = c * c * (3 - 2 * c) * 0.86,
       haze = over * 0.1,

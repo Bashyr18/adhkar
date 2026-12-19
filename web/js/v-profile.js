@@ -437,7 +437,7 @@
         '<span>' +
         (A.ar()
           ? 'يظهر الذكر هنا ما دامت الصفحة مفتوحة. للتذكيرات المجدولة استخدم التطبيق المثبّت.'
-          : 'On-screen dhikr works while this page is open. Use the installed app for scheduled reminders.') +
+          : 'Works while this page is open.') +
         '</span></div>'
       );
     var mute = (ns && ns.muted) || [],
@@ -718,7 +718,7 @@
                 ? [
                     row(
                       'Also over your work',
-                      'While Adhkār is minimised or in the tray, from Fajr until an hour after ʿIshāʾ',
+                      'From Fajr until an hour after ʿIshāʾ',
                       A.sw(S.prefs.nudge.tray !== false, 'nudge-tray')
                     )
                   ].concat(nudgeLook())
@@ -800,11 +800,7 @@
             '</span></button>',
           row('Motion', 'Animations and transitions', swPref('motion')),
           A.wx.can()
-            ? row(
-                'Real weather',
-                'Rain, snow and cloud on Today when they are really over you. Asks Open-Meteo.com for your area.',
-                swPref('weather')
-              ) + A.wx.tryRow()
+            ? row('Real weather', 'Rain, snow and cloud as they are outside.', swPref('weather')) + A.wx.tryRow()
             : '',
           row('Large & calm mode', 'Larger Arabic and text, higher contrast, simpler screens', swPref('calm')),
           row('24-hour clock', '', swPref('h24')),
@@ -873,7 +869,7 @@
                   })(),
                   A.audio.usage() ? '<button type="button" class="btn sec sm" data-a="au-clear">Remove</button>' : ''
                 ),
-                '<p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</p><p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Where no recording exists, a generated voice reads it, and the player says so.</p>'
+                '<p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</p>'
               ])
             : '')
       ];
@@ -1181,7 +1177,7 @@
           'Widgets & device',
           '<div class="empty card"><div class="badge h-teal">' +
             ic('widget') +
-            '</div><h3>Available in the Android app</h3><p>Home-screen widgets, quick-settings tile, app shortcuts, volume-key counting and native phone controls come with the Android app.</p>' +
+            '</div><h3>Available in the Android app</h3><p>Widgets, shortcuts and volume-key counting come with the Android app.</p>' +
             (window.ADHKAR_DESKTOP
               ? '<a class="btn pri sm" href="#/desk/pc" style="margin-top:10px">This computer</a>'
               : '') +
@@ -1378,8 +1374,8 @@
               ic('link', 's') +
               '</a>'
           ]) +
-          '<div class="card"><div class="eyebrow">Please note</div><p class="muted small" style="margin-top:8px">Transliteration and translations are aids. Learn the wording from a teacher.</p></div>' +
-          '<div class="card col"><div class="eyebrow">Privacy</div><p class="muted small">No accounts, ads or tracking. Everything stays on your device.</p></div>'
+          '<div class="card"><div class="eyebrow">Please note</div><p class="muted small" style="margin-top:8px">Learn the wording from a teacher.</p></div>' +
+          '<div class="card col"><div class="eyebrow">Privacy</div><p class="muted small">No accounts, ads or tracking.</p></div>'
       ];
     }
   });
@@ -1660,21 +1656,16 @@
     A.toast(ok ? 'Backup saved' : 'Backup not saved', ok ? 'download' : null);
   };
   A.acts['reset-settings'] = function () {
-    A.confirm(
-      'Reset all settings?',
-      'Appearance, reminders, the on-screen dhikr and the prayer pill return to how they came. Your counts, logs, profile and location are kept.',
-      'Reset',
-      function () {
-        A.resetSettings();
-        /* start the app afresh, so every part (the theme, the reminders, the desktop pill and dhikr) takes them up */
-        location.reload();
-      }
-    );
+    A.confirm('Reset all settings?', 'Your counts, logs, profile and location are kept.', 'Reset', function () {
+      A.resetSettings();
+      /* start the app afresh, so every part (the theme, the reminders, the desktop pill and dhikr) takes them up */
+      location.reload();
+    });
   };
   A.acts.wipe = function () {
     A.confirm(
       'Erase everything?',
-      'All counts, logs, saved items, your profile and settings on this device will be erased. This cannot be undone.',
+      'Your whole record and settings on this device will be erased. This cannot be undone.',
       'Erase',
       function () {
         try {
@@ -1757,9 +1748,8 @@
       A.T('Assalāmu ʿalaykum') + (n ? (A.ar() ? '، ' : ', ') + '<b dir="auto" class="no-tr">' + esc(n) + '</b>' : '')
     );
   }
-  function batteryCard() {
-    var ns = A.N.notifState(),
-      st = A.N.call('batteryOk'),
+  function batteryCard(ns) {
+    var st = A.N.call('batteryOk'),
       h = '';
     if (ns && ns.exact === false)
       h +=
@@ -1854,7 +1844,7 @@
         (g === 'f'
           ? '<div class="card col h-rose glowcard ob-reveal"><div class="row"><span class="badge s">' +
             ic('moonstar', 's') +
-            '</span><div class="grow"><div style="font-weight:700">Break from ṣalāh</div><div class="muted small">Prayer tracking and reminders pause. Your streak is protected.</div></div></div></div>'
+            '</span><div class="grow"><div style="font-weight:700">Break from ṣalāh</div><div class="muted small">Prayer tracking pauses. Your streak is safe.</div></div></div></div>'
           : '') +
         '</div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-next"' +
         (g === 'm' || g === 'f' ? '' : ' disabled') +
@@ -1875,6 +1865,11 @@
             esc(P.METHODS[S.calc.method].name) +
             '</div></div></div>' +
             prayerPreview(t) +
+            (A.wx.can()
+              ? '<div class="list ob-weather">' +
+                row('Real weather', 'Rain, snow and cloud as they are outside.', swPref('weather')) +
+                '</div>'
+              : '') +
             '<button type="button" class="btn ghost sm" data-a="pick-method">Change calculation method</button>' +
             '</div>'
           : '') +
@@ -1895,7 +1890,11 @@
         (S.loc ? 'Continue' : 'Skip for now') +
         '</button></div></div>';
     } else if (st === 4) {
-      var N = S.notif;
+      var N = S.notif,
+        permission = A.N.has && N.enabled ? A.N.notifState() : null,
+        granted = permission && permission.granted,
+        overlay = S.prefs.nudge.on && A.N.has ? A.N.call('overlayOk') : null,
+        quiet = S.loc && A.N.has ? A.N.call('dndOk') : null;
       h =
         '<div class="ob ob-step">' +
         bg +
@@ -1941,13 +1940,39 @@
           A.sw(S.prefs.nudge.on, 'nudge-on')
         ) +
         '</div></div>' +
-        (N.enabled && (A.N.notifState() || {}).granted ? batteryCard() : '') +
-        (N.enabled && ob.denied
-          ? '<div class="rd-note"><span>Notifications are blocked. You can allow them in system settings.</span></div>'
+        (granted ? batteryCard(permission) : '') +
+        (N.enabled && ob.denied && !granted
+          ? '<button type="button" class="card row ob-batt" data-a="os-settings" data-w="notifications">' +
+            ic('bell', 's') +
+            '<span class="grow">Allow notifications in system settings</span>' +
+            ic('right', 's') +
+            '</button>'
+          : '') +
+        (typeof overlay === 'boolean' || typeof quiet === 'boolean'
+          ? '<details class="card pad0 ob-extras"' +
+            (ob.extras ? ' open' : '') +
+            '><summary>More reminder options</summary><div class="list">' +
+            (typeof overlay === 'boolean'
+              ? row(
+                  'Also over other apps',
+                  'Show a floating dhikr while you use other apps.',
+                  A.sw(overlay && S.prefs.nudge.over, 'ob-overlay')
+                )
+              : '') +
+            (typeof quiet === 'boolean'
+              ? row('Silence my phone', 'From the iqāmah. Alarms still ring.', A.sw(quiet && S.silence.on, 'ob-quiet'))
+              : '') +
+            '</div></details>'
           : '') +
         '</div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-notif"' +
         (ob.waiting ? ' disabled' : '') +
-        '>Continue</button></div></div>';
+        '>' +
+        (N.enabled && A.N.has && !granted && !ob.asked ? 'Allow notifications' : 'Continue') +
+        '</button>' +
+        (N.enabled && A.N.has && !granted && !ob.asked && !ob.waiting
+          ? '<button type="button" class="btn ghost" data-a="ob-later">Skip for now</button>'
+          : '') +
+        '</div></div>';
     } else if (st === 5) {
       /* counting on the fingers, practised once with the real circle */
       h =
@@ -1972,11 +1997,7 @@
       h =
         '<div class="ob ob-step">' +
         bg +
-        obHead(
-          6,
-          'Hear every dhikr',
-          'Download the recitations once and they play offline, with Learn mode to repeat after them.'
-        ) +
+        obHead(6, 'Hear every dhikr', 'Download once, then listen offline.') +
         '<div class="col" style="gap:12px">' +
         '<div class="card col ob-au"><div class="row"><span class="badge s h-gold">' +
         ic('download', 's') +
@@ -2057,6 +2078,11 @@
         }
         var box = $('.ob', el);
         box.dataset.step = st;
+        var extras = $('.ob-extras', box);
+        if (extras)
+          extras.addEventListener('toggle', function () {
+            if (extras.isConnected) ob.extras = extras.open;
+          });
         this.light = A.weave($('.ob .logo, .ob-sky, .ob-count .ct-stage', el), false);
         if (ob.last !== st || ob.practice) {
           window.scrollTo(0, 0);
@@ -2084,9 +2110,9 @@
           });
           q.addEventListener(
             'input',
-            A.debounce(function () {
+            A.cityInput(q, function () {
               showCities(!!q.value.trim());
-            }, 100)
+            })
           );
         }
         var nm = $('#obName', el);
@@ -2637,6 +2663,7 @@
     S.profile.onboarded = true;
     ob.step = 0;
     ob.quick = false;
+    ob.extras = ob.denied = ob.asked = false;
     A.save(true);
     A.applyTheme();
     A.go('#/', true);
@@ -2654,6 +2681,24 @@
     A.save();
     A.rerender();
   };
+  A.acts['ob-later'] = function () {
+    S.notif.enabled = false;
+    A.save();
+    A.obNext();
+  };
+  A.acts['ob-overlay'] = function () {
+    ob.extras = true;
+    if (A.N.call('overlayOk') === false) {
+      S.prefs.nudge.over = true;
+      A.save(true);
+      A.N.call('openOverlay');
+    } else A.acts['nudge-over']();
+  };
+  A.acts['ob-quiet'] = function () {
+    ob.extras = true;
+    if (S.silence.on && A.N.call('dndOk') === false) A.N.call('openDndAccess');
+    else A.acts['silence-on']();
+  };
   A.acts['ob-notif'] = function () {
     if (!A.N.has || !S.notif.enabled || ob.asked || (A.N.notifState() || {}).granted) {
       A.obNext();
@@ -2664,11 +2709,11 @@
     A.rerender();
     A.enableNotifs(function (granted) {
       ob.waiting = false;
-      ob.asked = true;
-      ob.denied = !granted;
+      ob.asked = S.notif.enabled;
+      ob.denied = S.notif.enabled && !granted;
       if (ob.step === 4 && !S.profile.onboarded) {
-        if (granted) A.obNext();
-        else A.rerender();
+        // Show remaining timing options before leaving the step.
+        A.rerender();
       }
     }, true);
   };
@@ -2679,7 +2724,7 @@
     var kind = 'hayd';
     var sh = A.sheet(
       'Start your break',
-      '<div class="seg brk-kind"><button type="button" data-kind="hayd" aria-pressed="true">My period</button><button type="button" data-kind="nifas" aria-pressed="false">After childbirth</button></div><p class="muted small" style="margin:0 2px 4px">Prayer tracking and reminders pause. Your streak is protected.</p><div class="grid2"><button type="button" class="btn sec" data-from="y">Since yesterday</button><button type="button" class="btn pri" data-from="t">From today</button></div>',
+      '<div class="seg brk-kind"><button type="button" data-kind="hayd" aria-pressed="true">My period</button><button type="button" data-kind="nifas" aria-pressed="false">After childbirth</button></div><p class="muted small" style="margin:0 2px 4px">Prayer tracking pauses. Your streak is safe.</p><div class="grid2"><button type="button" class="btn sec" data-from="y">Since yesterday</button><button type="button" class="btn pri" data-from="t">From today</button></div>',
       {
         mount: function (el) {
           el.addEventListener('click', function (e) {

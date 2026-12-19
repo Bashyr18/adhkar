@@ -62,9 +62,7 @@
       return {
         t: it.title,
         a: A.ar() ? A.T(it.title) : '',
-        f: AU.files(it).map(function (f) {
-          return f.n;
-        }),
+        f: AU.files(it).map(AU.cue),
         n: once ? 1 : Math.max(1, it.target || 1)
       };
     });
@@ -431,9 +429,7 @@
         'Voice and recitation',
         '<p class="card muted">' +
           A.T(
-            window.ADHKAR_IOS
-              ? 'An iPhone does not let an app begin to recite by itself. Tap the reminder, then Hands-free.'
-              : 'Available in the installed apps.'
+            window.ADHKAR_IOS ? 'On iPhone, tap the reminder, then Hands-free.' : 'Available in the installed apps.'
           ) +
           '</p>'
       ];
@@ -475,9 +471,7 @@
         ]) +
         '<p class="faint rc-note">' +
         A.T(
-          own()
-            ? 'It waits while you are on a call, praying, reading or listening. Nothing is counted until you say so.'
-            : 'It plays while Adhkār is open or in the tray. Nothing is counted until you say so.'
+          own() ? 'Waits while you are on a call, praying or listening.' : 'Plays while Adhkār is open or in the tray.'
         ) +
         '</p>';
     }

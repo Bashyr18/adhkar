@@ -127,6 +127,12 @@ final class Scheduler {
                     out.add(new Ev("fp-" + key, d.maghrib, CH_SUNNAH, L.t("Tomorrow you plan to fast", "غدًا تنوي الصيام"),
                             L.t("Make your intention tonight, and eat suḥūr before Fajr at " + Store.fmtTime(cfg, o, tm.fajr) + ".", "انوِ الليلة، وتسحّر قبل الفجر " + Store.fmtTime(cfg, o, tm.fajr) + "."), "#/calendar", null, null, false));
         }
+        org.json.JSONArray white = cfg.optJSONArray("whiteSoon");
+        if (white != null && !cfg.optBoolean("excused", false))
+            for (int i = 0; i < white.length(); i++)
+                if (key.equals(white.optString(i)))
+                    out.add(new Ev("wd-" + key, d.maghrib, CH_SUNNAH, L.t("The white days begin in two days", "الأيام البيض بعد يومين"),
+                            L.t("The 13th, 14th and 15th of the month. Tap to plan the fasts.", "الثالث عشر والرابع عشر والخامس عشر من الشهر. اضغط لتخطّط لصيامها."), "#/calendar", null, null, false));
         JSONObject today = cfg.optJSONObject("today");
         boolean smart = n.optBoolean("smart", true) && today != null && key.equals(today.optString("key"));
         JSONObject pr = cfg.optBoolean("excused", false) ? null : n.optJSONObject("prayers"); // paused during a break from ṣalāh

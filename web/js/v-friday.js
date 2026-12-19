@@ -1366,7 +1366,7 @@
           return v === 1 ? A.T('Once') : '×' + A.fmtN(v);
         }) +
         '</div><p class="kf-onote">' +
-        esc(A.T('Tap the bar above the player to go to any āyah. Each reciter downloads once, then plays offline.')) +
+        esc(A.T('Tap the bar above the player to go to any āyah.')) +
         '</p>' +
         (K.playing || K.paused
           ? '<button type="button" class="btn ghost sm" data-a="kf-stop">' +
@@ -1571,8 +1571,7 @@
       Once: 'مرة',
       Offline: 'دون اتصال',
       'Stop the recitation': 'أوقف التلاوة',
-      'Tap the bar above the player to go to any āyah. Each reciter downloads once, then plays offline.':
-        'المس الشريط فوق المشغّل لتنتقل إلى أي آية. تُنزَّل تلاوة كل قارئ مرة واحدة، ثم تعمل دون اتصال.',
+      'Tap the bar above the player to go to any āyah.': 'المس الشريط فوق المشغّل لتنتقل إلى أي آية.',
       'May Allah accept it. It counts for Jumuʿah from Maghrib on Thursday.': 'تقبّل الله. تُحسب للجمعة من مغرب الخميس.',
       'May Allah grant you light between the two Fridays': 'نوّر الله لك ما بين الجمعتين',
       Page: 'الصفحة',

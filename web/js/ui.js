@@ -947,7 +947,7 @@
         );
     }
     mast = { view: view, top: top, at: cover ? (back ? 152 : 196) : back ? 18 : 14 };
-    view.classList.remove('compact');
+    view.classList.remove('compact', 'unfolding');
     foldHeader(y);
   }
   function foldHeader(y) {
@@ -959,6 +959,7 @@
        never jumps or oscillates at the threshold on a short page. */
     if (!folded && mast.top) mast.top.style.setProperty('--cap-rest', getComputedStyle(mast.top).height);
     v.classList.toggle('compact', !folded);
+    v.classList.toggle('unfolding', folded);
   }
   A.acts['page-top'] = function () {
     var h = app.querySelector('h1');
@@ -1007,7 +1008,7 @@
         html:
           '<div class="empty card" style="margin-top:40px"><div class="badge" style="--h:var(--bad)">' +
           ic('info') +
-          '</div><h3>This screen could not open</h3><p class="small">Your data is safe. Go back to Today, and if it happens again, export a backup from Settings.</p><p class="faint small" style="font-family:monospace">' +
+          '</div><h3>This screen could not open</h3><p class="small">Your data is safe. Go back to Today.</p><p class="faint small" style="font-family:monospace">' +
           esc(String((e && e.message) || e).slice(0, 160)) +
           '</p><a class="btn pri" href="#/">Back to Today</a></div>'
       };
@@ -1280,12 +1281,23 @@
   /* Ambient motion (twinkling stars, drifting clouds, soft glows) plays when a page appears or is touched, then
      rests. Left running, it makes the phone redraw the screen sixty times a second for as long as the page is open. */
   var restT = null,
-    REST_MS = 8000;
+    restAt = 0,
+    REST_MS = 15000;
   A.wake = function () {
     var r = document.documentElement;
-    if (r.classList.contains('rest')) r.classList.remove('rest');
-    clearTimeout(restT);
-    restT = setTimeout(function () {
+    if (r.classList.contains('rest')) {
+      r.classList.remove('rest');
+      A.grove.wake();
+    }
+    restAt = performance.now() + REST_MS;
+    if (restT !== null) return;
+    restT = setTimeout(function rest() {
+      var left = restAt - performance.now();
+      if (left > 0) {
+        restT = setTimeout(rest, left);
+        return;
+      }
+      restT = null;
       r.classList.add('rest');
     }, REST_MS);
   };
@@ -1304,6 +1316,7 @@
       A.goBack('#/c/' + r.a[0] + (r.a[2] ? '/' + r.a[2] : ''));
       return true;
     }
+    if (A.wx.endTry()) return true;
     if (r.name === 'today' || r.name === 'welcome') return false;
     A.goBack(TAB_HOME[r.name] || '#/');
     return true;
@@ -1340,7 +1353,7 @@
   A.syncBack = function () {
     A.syncLayers();
     var r = parse(),
-      can = !!sheetStack.length || A.readerOpen() || !(r.name === 'today' || r.name === 'welcome');
+      can = !!sheetStack.length || A.readerOpen() || A.wx.trying() || !(r.name === 'today' || r.name === 'welcome');
     if (can !== canBack) {
       canBack = can;
       A.N.call('setCanBack', can);
@@ -1411,7 +1424,8 @@
     /* an open sheet keeps what you typed: refresh the page only when nothing is open over it */
     if (!sheetStack.length) {
       var name = parse().name;
-      if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null) A.rerender();
+      if (name === 'welcome' && document.querySelector('.ob[data-step="4"]')) A.rerender();
+      else if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null) A.rerender();
       else A.resume();
     }
     if (A.answerActivitySync) A.answerActivitySync(true);
@@ -1422,9 +1436,7 @@
       if (note)
         A.confirm(
           A.T('Stop Android’s own notice'),
-          A.T(
-            'Android posts one each time the floating reminder shows. Turn it off once and it stays off; the reminder carries on.'
-          ),
+          A.T('Turn it off once. The reminder carries on.'),
           A.T('Turn it off'),
           function () {
             A.N.call('openOverlayNote');
@@ -1471,9 +1483,12 @@
     location: '#/salah',
     settings: '#/profile'
   };
+  /* a list opened once stays open until the app is closed, so coming back to it finds the same page */
+  A.unfolded = {};
   A.acts.unfold = function (el) {
     var l = el.closest('.fold3');
     if (l) {
+      if (l.dataset.fold) A.unfolded[l.dataset.fold] = 1;
       l.classList.remove('more');
       el.remove();
       A.N.haptic('tick');
@@ -1595,22 +1610,6 @@
     );
     swipeTabs();
     document.addEventListener('pointerdown', A.wake, { passive: true, capture: true });
-    /* the page's geometry glints where it is touched */
-    document.addEventListener(
-      'pointerdown',
-      function (e) {
-        var p = S.prefs.motion && document.querySelector('#app > .pattern');
-        if (!p) return;
-        var r = p.getBoundingClientRect();
-        if (e.clientY < r.top || e.clientY > r.bottom) return;
-        p.style.setProperty('--tx', e.clientX - r.left + 'px');
-        p.style.setProperty('--ty', e.clientY - r.top + 'px');
-        p.classList.remove('glint');
-        void p.offsetWidth;
-        p.classList.add('glint');
-      },
-      { passive: true }
-    );
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var t = e.target;
