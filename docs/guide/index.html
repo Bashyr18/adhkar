@@ -8568,7 +8568,8 @@
             $('rSince').textContent = 'Counting daily since ' + day(s.since);
             $('rAnd').textContent = fmt(s.android);
             $('rWin').textContent = fmt(s.windows);
-            var a = s.total ? (s.android / s.total) * 100 : 50;
+            var devSum = (s.android || 0) + (s.windows || 0);
+            var a = devSum ? (s.android / devSum) * 100 : 50;
             var bars = $('rSplit').children;
             bars[0].style.width = a + '%';
             bars[1].style.width = 100 - a + '%';
