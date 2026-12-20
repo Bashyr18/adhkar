@@ -38,7 +38,9 @@ jobs:
           python tools/build_hadith.py
           python tools/build_kahf.py
       - name: Content tests
-        run: node tools/test.js
+        run: |
+          node tools/test.js
+          node tools/audit-religion.js
       - name: Interface tests
         run: node tools/smoke.js
       - name: Android, Windows and iOS bridges match
@@ -80,6 +82,32 @@ jobs:
           python tools/bundle.py web build/ci-bundle ci
           CDP_PROFILE="$PWD/build/ci-nb-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/notebook-check.js build/ci-notebook 9473
           CDP_PROFILE="$PWD/build/ci-mob-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/mobile-check.js build/ci-mobile 9474
+          CDP_PROFILE="$PWD/build/ci-retry-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/recovery-check.js build/ci-recovery 9475
+
+  play:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: |
+          npm ci --prefix tools/.node
+          python -I companion/stage.py
+          if grep -v '^\s*[/\*]' companion/phone/build/staged/java/com/adhkar/app/Updater.java | grep -E "PackageInstaller|ACTION_MANAGE_UNKNOWN_APP_SOURCES|Adhkar\.apk"; then
+            echo "Play companion Updater must remain Play-clean" >&2
+            exit 1
+          fi
+          gradle -p companion bundleRelease
+          test -s companion/phone/build/outputs/bundle/release/phone-release.aab
+          test -s companion/watch/build/outputs/bundle/release/watch-release.aab
 
   windows:
     runs-on: windows-latest

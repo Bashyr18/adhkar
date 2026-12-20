@@ -826,11 +826,14 @@
       if (seen) seen.disconnect();
       if (window.IntersectionObserver) {
         seen = new IntersectionObserver(function (e) {
-          sky.classList.toggle('away', !e[e.length - 1].isIntersecting);
+          var visible = e[e.length - 1].isIntersecting;
+          sky.classList.toggle('away', !visible);
+          if (visible && !document.hidden && sky.isConnected) A.skyTick(el, A.now());
         });
         seen.observe(sky);
       }
     }
+    if (document.hidden || sky.classList.contains('away')) return;
     A.wx.refresh();
     if (!n.t || (look && look.sky === sky)) return;
     var cd = $('[data-sky-cd] b', sky),

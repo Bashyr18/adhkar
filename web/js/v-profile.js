@@ -807,6 +807,15 @@
           A.wx.can()
             ? row('Real weather', 'Rain, snow and cloud as they are outside.', swPref('weather')) + A.wx.tryRow()
             : '',
+          window.ADHKAR_WEAR
+            ? row(
+                A.ar() ? 'مزامنة الساعة' : 'Wear OS sync',
+                A.ar()
+                  ? 'الموقع ومواقيت الصلاة وسجل الصلاة والتسبيح وصيام الغد'
+                  : 'Share location, times, prayer checks, selected dhikr, counts and tomorrow’s fast with your watch',
+                swPref('wearSync')
+              )
+            : '',
           row('Large & calm mode', 'Larger Arabic and text, higher contrast, simpler screens', swPref('calm')),
           row('24-hour clock', '', swPref('h24')),
           row(
@@ -2243,6 +2252,8 @@
     if (!S.loc) return;
     S.travel.day = '';
     S.travel.dismissed = '';
+    S.travel.dismissCount = 0;
+    S.travel.dismissPlace = '';
     S.travel.home = { name: S.loc.name, lat: S.loc.lat, lng: S.loc.lng };
     A.save();
     A.N.haptic('success');

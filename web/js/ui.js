@@ -1030,17 +1030,33 @@
         window.AndroidBridge.notebookBio('clear', '', '', '', false);
     } catch (e) {}
   };
+  var paintId = 0;
   function paint(r, opts) {
-    var need = ROUTE_CHUNK[r.name];
-    if (
-      need &&
-      window.ADHKAR_CHUNKS &&
-      window.ADHKAR_CHUNKS[need] &&
-      (!Object.prototype.hasOwnProperty.call(A.V, r.name) || (r.name === 'kahf' && !window.KAHF))
-    ) {
-      A.loadChunk(need).then(function () {
-        if (A.route().name === r.name) paint(A.route(), opts || {});
-      });
+    var request = ++paintId,
+      need = ROUTE_CHUNK[r.name];
+    function ready() {
+      return Object.prototype.hasOwnProperty.call(A.V, r.name) && (r.name !== 'kahf' || !!window.KAHF);
+    }
+    if (need && window.ADHKAR_CHUNKS && window.ADHKAR_CHUNKS[need] && !ready()) {
+      A.loadChunk(need, ready)
+        .then(function () {
+          if (request !== paintId || A.route().name !== r.name) return;
+          if (!ready()) throw new Error('View unavailable');
+          paint(A.route(), opts || {});
+        })
+        .catch(function () {
+          if (request !== paintId || A.route().name !== r.name) return;
+          var sh = A.sheet(
+            A.ar() ? 'تعذّر فتح الصفحة' : 'Couldn’t open this page',
+            '<button class="btn primary" type="button" data-retry-view>' +
+              (A.ar() ? 'إعادة المحاولة' : 'Try again') +
+              '</button>'
+          );
+          sh.el.querySelector('[data-retry-view]').onclick = function () {
+            A.closeSheets();
+            paint(A.route(), {});
+          };
+        });
       return;
     }
     var fn = Object.prototype.hasOwnProperty.call(A.V, r.name) ? A.V[r.name] : A.V.today,
@@ -1771,8 +1787,10 @@
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
       addEventListener(t, A.wake, { passive: true, capture: true });
     });
-    var day = A.today();
-    setInterval(function () {
+    var day = A.today(),
+      clockTimer;
+    function updateClock() {
+      if (document.hidden) return;
       var d = A.today();
       if (d !== day && !sheetStack.length) {
         day = d;
@@ -1787,7 +1805,16 @@
         byClock = false;
       }
       if (A.answerActivitySync) A.answerActivitySync();
-    }, 1000);
+    }
+    function scheduleClock() {
+      clearInterval(clockTimer);
+      if (!document.hidden) clockTimer = setInterval(updateClock, 1000);
+    }
+    document.addEventListener('visibilitychange', function () {
+      scheduleClock();
+      if (!document.hidden) updateClock();
+    });
+    scheduleClock();
     /* apply anything logged from the home-screen widgets before the first paint */
     A.N.widgetEvents();
     var wt = A.N.trackerEvents();

@@ -408,9 +408,9 @@
   height: 44px;
   opacity: 0.2;
   background: var(--gold);
-  -webkit-mask:
-    var(--orn) 0 0/22px 22px repeat,
-    radial-gradient(circle at 80% 0, #000, transparent 74%);
+  --mk: var(--orn) 0 0/22px 22px repeat, radial-gradient(circle at 80% 0, #000, transparent 74%);
+  -webkit-mask: var(--mk);
+  mask: var(--mk);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }

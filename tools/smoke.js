@@ -3015,6 +3015,46 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       bad.saved.length === 1 && bad.tasbih.custom.length === 1 && bad.tasbih.custom[0].id === 'ok',
       'sane() strips malformed saved and tasbih.custom entries from damaged backups'
     );
+    /* v14.19.0: Smart & Discover Today shortcut stability + repeated travel dismissal suppression */
+    trA.S.prefs.todayShortcut = 'smart';
+    const smFri = boot(
+      '2026-12-18T10:00:00Z',
+      Object.assign({}, settled, { prefs: Object.assign({}, settled.prefs, { todayShortcut: 'smart' }) })
+    );
+    const smHtml = visit(smFri, '#/');
+    ok(/Al-Kahf|Kahf/.test(smHtml) && !smFri.errors.length, 'Smart shortcut surfaces Al-Kahf cleanly on Friday');
+    smFri.w.close();
+
+    const disEnv = boot(
+      '2026-12-16T10:00:00Z',
+      Object.assign({}, settled, { prefs: Object.assign({}, settled.prefs, { todayShortcut: 'discover' }) })
+    );
+    visit(disEnv, '#/');
+    const tileOf = (doc) => {
+      const el = doc.querySelector('.desk-row .qa > :last-child');
+      return el ? el.textContent.trim() + '|' + (el.getAttribute('href') || el.dataset.a || '') : '';
+    };
+    const dis1 = tileOf(disEnv.w.document);
+    visit(disEnv, '#/adhkar');
+    visit(disEnv, '#/');
+    const dis2 = tileOf(disEnv.w.document);
+    ok(
+      dis1.length > 3 && !disEnv.errors.length && dis1 === dis2,
+      'Discover shortcut is deterministic within the same day'
+    );
+    disEnv.w.close();
+
+    trA.S.travel = {
+      on: true,
+      km: 80,
+      home: { name: 'Lagos', lat: 6.5244, lng: 3.3792 },
+      day: '',
+      dismissed: '',
+      dismissCount: 3,
+      dismissPlace: 'Istanbul'
+    };
+    const salahQuiet = visit(tr, '#/salah');
+    ok(!/Travelling\?/.test(salahQuiet), 'repeated Not travelling today dismissals quiet automatic travel resurfacing');
     tr.w.close();
   }
 }

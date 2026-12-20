@@ -14,9 +14,16 @@
     var mq = window.matchMedia('(min-width: 760px)');
     var onWide = function (e) {
       if (e.matches && !window.Desk && window.A && A.loadChunk) {
-        A.loadChunk('desk').then(function () {
-          if (A.render) A.render();
-        });
+        A.loadChunk('desk', function () {
+          return !!window.Desk;
+        }).then(
+          function () {
+            if (A.render) A.render();
+          },
+          function () {
+            /* retain the working narrow layout */
+          }
+        );
       }
     };
     if (mq.addEventListener) mq.addEventListener('change', onWide);
@@ -29,7 +36,9 @@
       setTimeout(window.A.audio.unpack, 4000);
     };
     if (window.ADHKAR_CHUNKS && window.ADHKAR_CHUNKS.desk && needsDesk() && window.A && A.loadChunk) {
-      A.loadChunk('desk').then(bootNow, bootNow);
+      A.loadChunk('desk', function () {
+        return !!window.Desk;
+      }).then(bootNow, bootNow);
     } else bootNow();
   }
   if (document.fonts && document.fonts.ready) {

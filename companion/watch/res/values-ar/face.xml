@@ -1,0 +1,7 @@
+<resources>
+    <string name="next">الصلاة القادمة</string>
+    <string name="remaining">الوقت المتبقي</string>
+    <string name="sunrise">الشروق</string>
+    <string name="hijri">التاريخ الهجري</string>
+    <string name="iftar">الإفطار</string>
+</resources>

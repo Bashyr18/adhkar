@@ -124,6 +124,90 @@ public final class WearActivity extends Activity implements SensorEventListener 
     private float cachedDeclination = 0f;
     private SimpleDateFormat cachedTimeFmt;
     private LocationListener pendingLoc;
+    private int locationRequest;
+    private final Runnable locationTimeout = () -> {
+        stopLoc();
+        flash(t("No fix · choose a city", "اختر مدينة"));
+        if(!sp.contains("placeId")) places();
+    };
+
+    private static String cityKey(int i) { return i < 0 ? "gps" : CITIES[i].tz + "/" + CITIES[i].en; }
+    private static String[] allCityKeys() {
+        String[] keys = new String[CITIES.length];
+        for (int i = 0; i < CITIES.length; i++) keys[i] = cityKey(i);
+        return keys;
+    }
+
+    private void selectCity(int i) {
+        stopLoc();
+        ++locationRequest;
+        cityIdx = i;
+        String key = cityKey(i);
+        String recent = WearMigration.recordRecent(sp.getString("recentCities", ""), key);
+        sp.edit().putString("placeId", key).putString("recentCities", recent).remove("city").putBoolean("paired",false).apply();
+        cachedSig = "";
+        ensureCache(System.currentTimeMillis());
+        PairLink.refreshSurfaces(this);
+        updateA11y();
+        view.invalidate();
+    }
+
+    private android.app.AlertDialog picker;
+    @Override protected void onDestroy(){
+        if(picker!=null)picker.dismiss();
+        super.onDestroy();
+    }
+    private void places() {
+        if(isFinishing() || isDestroyed() || (picker!=null && picker.isShowing()))return;
+        boolean phone=sp.contains("phoneSnapshot");
+        java.util.ArrayList<String> labels = new java.util.ArrayList<>();
+        java.util.ArrayList<Runnable> actions = new java.util.ArrayList<>();
+        if(phone) {
+            labels.add(t("Follow phone", "اتبع الهاتف"));
+            actions.add(() -> {
+                sp.edit().putBoolean("paired",true).putLong("pairStart",System.currentTimeMillis()).putBoolean("applied",false).putBoolean("localPhrase",false).remove("asr").apply();
+                PairLink.publish(WearActivity.this);
+                PairLink.refreshSurfaces(WearActivity.this);
+                recreate();
+            });
+        }
+        labels.add(t("Use location", "موقعي"));
+        actions.add(this::requestWatchLocation);
+        labels.add(t("Regional ʿAṣr", "العصر المحلي"));
+        actions.add(() -> {
+            asrOverride="";
+            sp.edit().remove("asr").apply();
+            cachedSig="";
+            ensureCache(System.currentTimeMillis());
+            PairLink.refreshSurfaces(WearActivity.this);
+            view.invalidate();
+            if(!sp.contains("placeId")) ui.post(this::places);
+        });
+        int[] recents = WearMigration.parseRecentIndices(sp.getString("recentCities", ""), allCityKeys());
+        java.util.HashSet<Integer> seen = new java.util.HashSet<>();
+        for (int idx : recents) {
+            seen.add(idx);
+            final int pick = idx;
+            labels.add("★ " + (isAr() ? CITIES[idx].ar : CITIES[idx].en));
+            actions.add(() -> selectCity(pick));
+        }
+        for (int i = 0; i < CITIES.length; i++) {
+            if (seen.contains(i)) continue;
+            final int pick = i;
+            labels.add(isAr() ? CITIES[i].ar : CITIES[i].en);
+            actions.add(() -> selectCity(pick));
+        }
+        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
+            .setTitle(t("Choose location","اختر الموقع"))
+            .setItems(labels.toArray(new String[0]), (d, i) -> {
+                if (i >= 0 && i < actions.size()) actions.get(i).run();
+            }).create();
+        dialog.setOnCancelListener(d->{ if(!sp.contains("placeId")) finish(); });
+        picker=dialog;
+        dialog.show();
+        dialog.getListView().setSelection(0);
+        dialog.getListView().requestFocus();
+    }
 
     private final Runnable minuteTick = new Runnable() {
         @Override public void run() {
@@ -143,7 +227,13 @@ public final class WearActivity extends Activity implements SensorEventListener 
         ui.postDelayed(minuteTick, delay);
     }
 
+    private boolean pairedPhrase(){return sp.getBoolean("paired",false) && !sp.getString("phoneId","").isEmpty() && !sp.getBoolean("localPhrase",false);}
+    private String phraseArabic(){return pairedPhrase()?sp.getString("phoneAr",""):PHRASES_AR[phraseIdx];}
+    private String phraseLabel(){return pairedPhrase()?sp.getString("phoneTr",""):PHRASES_TR[phraseIdx];}
+    private int target(){return pairedPhrase()?Math.max(1,sp.getInt("phoneTarget",33)):PHRASES_TGT[phraseIdx];}
+
     private boolean isAr() {
+        if(sp!=null && sp.getBoolean("paired",false))return sp.getBoolean("phoneArLang",false);
         return "ar".equals(Locale.getDefault().getLanguage());
     }
 
@@ -175,7 +265,18 @@ public final class WearActivity extends Activity implements SensorEventListener 
             rotSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
             if (rotSensor == null) rotSensor = sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
         }
-        cityIdx = sp.getInt("city", 0);
+        // Builds 75 and 76 reused the same indices for different places.
+        // Delegate migration to WearMigration so unit tests exercise the exact same rules.
+        String saved = sp.getString("placeId", "");
+        int resolved = WearMigration.resolveSavedPlace(
+                saved, sp.contains("city"), sp.getInt("city", 0), sp.contains("gps_lat"), getPackageName(), allCityKeys()
+        );
+        if (resolved == WearMigration.NEEDS_CONFIRM) {
+            cityIdx = 0;
+        } else {
+            cityIdx = resolved;
+            if (saved.isEmpty()) sp.edit().putString("placeId", cityKey(resolved)).remove("city").apply();
+        }
         if (cityIdx < -1 || cityIdx >= CITIES.length) cityIdx = 0;
         if (cityIdx == -1 && !sp.contains("gps_lat")) cityIdx = 0;
         asrOverride = sp.getString("asr", "");
@@ -190,8 +291,15 @@ public final class WearActivity extends Activity implements SensorEventListener 
         updateA11y();
     }
 
+    private final SharedPreferences.OnSharedPreferenceChangeListener listener=(prefs,key)->{
+        if("phoneRevision".equals(key) && !isFinishing()) recreate();
+    };
     @Override protected void onResume() {
+        sp.registerOnSharedPreferenceChangeListener(listener);
         super.onResume();
+        if(sp.getBoolean("paired",false)){cityIdx=-1;cachedSig="";tasbihCount=sp.getInt("count",0);}
+        if((!sp.contains("placeId") && pendingLoc==null) || (cityIdx==-1 && !sp.getBoolean("paired",false) &&
+            !TimeZone.getDefault().getID().equals(sp.getString("gps_tz","")))) places();
         syncSensors();
         scheduleMinuteTick();
         if (view != null) view.invalidate();
@@ -199,8 +307,11 @@ public final class WearActivity extends Activity implements SensorEventListener 
 
     @Override protected void onPause() {
         super.onPause();
+        sp.unregisterOnSharedPreferenceChangeListener(listener);
         ui.removeCallbacks(minuteTick);
         ui.removeCallbacks(clearHint);
+        ui.removeCallbacks(view.longPressTask);
+        flashHint="";
         if (sm != null) sm.unregisterListener(this);
         stopLoc();
     }
@@ -258,12 +369,19 @@ public final class WearActivity extends Activity implements SensorEventListener 
     }
 
     private void stopLoc() {
+        ui.removeCallbacks(locationTimeout);
         if (pendingLoc == null) return;
         try {
             LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
             if (lm != null) lm.removeUpdates(pendingLoc);
         } catch (Throwable ignored) { }
         pendingLoc = null;
+    }
+
+    private boolean usable(Location l) {
+        if (l == null) return false;
+        long age = android.os.SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos();
+        return WearMigration.isUsableFix(l.hasAccuracy(), l.getAccuracy(), age);
     }
 
     @SuppressWarnings("MissingPermission")
@@ -275,13 +393,14 @@ public final class WearActivity extends Activity implements SensorEventListener 
         LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         if (lm == null) {
             flash(t("Location unavailable", "الموقع غير متاح"));
+            if(!sp.contains("placeId")) ui.post(this::places);
             return;
         }
         Location best = null;
         for (String pr : lm.getProviders(true)) {
             try {
                 Location l = lm.getLastKnownLocation(pr);
-                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                if (usable(l) && (best == null || l.getTime() > best.getTime())) best = l;
             } catch (Throwable ignored) { }
         }
         if (best != null) {
@@ -292,6 +411,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         stopLoc();
         pendingLoc = new LocationListener() {
             @Override public void onLocationChanged(Location l) {
+                if(this != pendingLoc || !usable(l)) return;
                 stopLoc();
                 applyGpsLocation(l);
             }
@@ -302,29 +422,34 @@ public final class WearActivity extends Activity implements SensorEventListener 
             String pr = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
                     ? LocationManager.NETWORK_PROVIDER
                     : LocationManager.GPS_PROVIDER;
-            lm.requestSingleUpdate(pr, pendingLoc, Looper.getMainLooper());
+            lm.requestLocationUpdates(pr, 1000L, 0f, pendingLoc, Looper.getMainLooper());
+            ui.postDelayed(locationTimeout, 12000);
         } catch (Throwable e) {
             stopLoc();
             flash(t("Location unavailable", "الموقع غير متاح"));
+            if(!sp.contains("placeId")) places();
         }
     }
 
     private void applyGpsLocation(Location l) {
+        stopLoc();
+        final int generation=++locationRequest;
         final double lat = l.getLatitude(), lng = l.getLongitude();
         final String tz = TimeZone.getDefault().getID();
         String fallbackName = String.format(Locale.US, "%.2f°, %.2f°", lat, lng);
         sp.edit()
-                .putInt("city", -1)
+                .putString("placeId","gps").remove("city").putBoolean("paired",false).putLong("gps_at",l.getTime())
                 .putFloat("gps_lat", (float) lat)
                 .putFloat("gps_lng", (float) lng)
                 .putString("gps_tz", tz)
-                .putString("gps_name", sp.getString("gps_name", fallbackName))
-                .putString("gps_method", sp.getString("gps_method", "mwl"))
-                .putString("gps_asr", sp.getString("gps_asr", "std"))
+                .putString("gps_name", fallbackName)
+                .putString("gps_method", "mwl")
+                .putString("gps_asr", "std")
                 .apply();
         cityIdx = -1;
         cachedSig = "";
         ensureCache(System.currentTimeMillis());
+        PairLink.refreshSurfaces(this);
         haptic(30, 180);
         updateA11y();
         if (view != null) view.invalidate();
@@ -341,14 +466,17 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     if (name == null || name.isEmpty()) name = a.getAdminArea();
                     if (name == null || name.isEmpty()) name = fallbackName;
                     String cc = a.getCountryCode();
-                    sp.edit()
-                            .putString("gps_name", name)
+                    String resolved=name;
+                    ui.post(() -> {
+                        if(generation!=locationRequest || cityIdx!=-1 || isDestroyed())return;
+                        sp.edit()
+                            .putString("gps_name", resolved)
                             .putString("gps_method", methodForCountry(cc))
                             .putString("gps_asr", asrForCountry(cc))
                             .apply();
-                    ui.post(() -> {
                         cachedSig = "";
                         ensureCache(System.currentTimeMillis());
+                        PairLink.refreshSurfaces(WearActivity.this);
                         updateA11y();
                         if (view != null) view.invalidate();
                     });
@@ -361,12 +489,12 @@ public final class WearActivity extends Activity implements SensorEventListener 
         super.onRequestPermissionsResult(req, perms, res);
         if (req == REQ_LOC) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) requestWatchLocation();
-            else flash(t("Using city list", "قائمة المدن"));
+            else places();
         }
     }
 
     private String placeName() {
-        if (cityIdx == -1 && sp.contains("gps_lat")) return sp.getString("gps_name", t("My location", "موقعي"));
+        if (cityIdx == -1 && sp.contains("gps_lat")) return (System.currentTimeMillis()-sp.getLong("gps_at",0)>86400000L ? "↻ " : "")+sp.getString("gps_name", t("My location", "موقعي"));
         City c = CITIES[Math.max(0, Math.min(cityIdx, CITIES.length - 1))];
         return isAr() ? c.ar : c.en;
     }
@@ -393,6 +521,17 @@ public final class WearActivity extends Activity implements SensorEventListener 
                 o.method = c.method;
                 o.asr = asrOverride.isEmpty() ? c.asr : asrOverride;
             }
+            if (sp.getBoolean("paired",false)) {
+                o.highLat=sp.getString("highLat","angle");
+                for(int i=0;i<6;i++)o.adj[i]=sp.getInt("adj"+i,0);
+            }
+            if(sp.contains("placeId")) {
+                SharedPreferences.Editor face=sp.edit().putFloat("faceLat",(float)o.lat).putFloat("faceLng",(float)o.lng)
+                    .putString("faceMethod",o.method).putString("faceTz",o.tz).putString("faceAsr",o.asr)
+                    .putString("faceCity",placeName()).putString("faceHigh",o.highLat);
+                for(int i=0;i<6;i++)face.putInt("faceAdj"+i,o.adj[i]);
+                face.apply();
+            }
             cachedOpts = o;
             cachedQibla = PrayerCalc.qibla(o.lat, o.lng);
             cachedDeclination = new GeomagneticField((float) o.lat, (float) o.lng, 0f, now).getDeclination();
@@ -402,6 +541,12 @@ public final class WearActivity extends Activity implements SensorEventListener 
             cachedMin = -1;
         }
         if (cachedMin != min || cachedToday == null) {
+            // Solar events are constant for the civil day, including on DST transitions.
+            if(cachedMin>=0 && cachedToday!=null && min>=cachedMin && min-cachedMin<1440) {
+                java.util.Calendar local=java.util.Calendar.getInstance(PrayerCalc.zone(cachedOpts));
+                local.setTimeInMillis(now);
+                if(local.get(java.util.Calendar.DAY_OF_MONTH)==cachedToday.d) { cachedMin=min; return; }
+            }
             cachedToday = PrayerCalc.dayAt(now, 0, cachedOpts);
             cachedTomorrow = PrayerCalc.dayAt(now, 1, cachedOpts);
             cachedYesterday = PrayerCalc.dayAt(now, -1, cachedOpts);
@@ -446,9 +591,15 @@ public final class WearActivity extends Activity implements SensorEventListener 
     private String prayedPrefKey(String dayKey, String p) { return "p_" + dayKey + "_" + p; }
 
     private void bumpTasbih(int delta) {
-        int tgt = PHRASES_TGT[phraseIdx];
+        int tgt = target();
         tasbihCount = Math.max(0, tasbihCount + delta);
         sp.edit().putInt("count", tasbihCount).apply();
+        if (delta>0 && pairedPhrase()) {
+            String day=PrayerCalc.key(PrayerCalc.dayAt(System.currentTimeMillis(),0,cachedOpts));
+            String key="tap/"+day+"/"+sp.getString("phoneId","");
+            sp.edit().putInt(key,sp.getInt(key,0)+delta).apply();
+            PairLink.publish(this);
+        }
         boolean milestone = delta > 0 && (tasbihCount == tgt || tasbihCount % 33 == 0);
         haptic(milestone ? 45 : 16, milestone ? 220 : 120);
         updateA11y();
@@ -458,7 +609,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
     private void nextPhrase() {
         phraseIdx = (phraseIdx + 1) % PHRASES_AR.length;
         tasbihCount = 0;
-        sp.edit().putInt("phrase", phraseIdx).putInt("count", 0).apply();
+        sp.edit().putBoolean("localPhrase",true).putInt("phrase", phraseIdx).putInt("count", 0).apply();
         haptic(25, 160);
         updateA11y();
         view.invalidate();
@@ -495,8 +646,8 @@ public final class WearActivity extends Activity implements SensorEventListener 
             ));
         } else if (page == PAGE_TASBIH) {
             view.setContentDescription(t(
-                    PHRASES_TR[phraseIdx] + ", count " + tasbihCount + " of " + PHRASES_TGT[phraseIdx] + ". Tap or turn crown to count.",
-                    PHRASES_AR[phraseIdx] + "، العدد " + digits(String.valueOf(tasbihCount)) + " من " + digits(String.valueOf(PHRASES_TGT[phraseIdx])) + ". المس أو أدر التاج للعد."
+                    phraseLabel() + ", count " + tasbihCount + " of " + target() + ". Tap or turn crown to count.",
+                    phraseArabic() + "، العدد " + digits(String.valueOf(tasbihCount)) + " من " + digits(String.valueOf(target())) + ". المس أو أدر التاج للعد."
             ));
         } else {
             view.setContentDescription(t(
@@ -580,18 +731,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     updateA11y();
                     invalidate();
                 } else if (page == PAGE_PRAYER) {
-                    /* Cycle: Live GPS (-1) → curated global cities (0..N-1) → Live GPS */
-                    if (cityIdx == CITIES.length - 1) {
-                        requestWatchLocation();
-                    } else {
-                        cityIdx = (cityIdx < 0) ? 0 : cityIdx + 1;
-                        sp.edit().putInt("city", cityIdx).apply();
-                        cachedSig = "";
-                        ensureCache(System.currentTimeMillis());
-                        haptic(25, 160);
-                        updateA11y();
-                        invalidate();
-                    }
+                    places();
                 } else if (page == PAGE_QIBLA) {
                     requestWatchLocation();
                 }
@@ -679,13 +819,17 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     ensureCache(System.currentTimeMillis());
                     haptic(20, 140);
                     flash("hanafi".equals(asrOverride) ? t("Ḥanafī ʿAṣr", "العصر الحنفي") : t("Standard ʿAṣr", "العصر (الجمهور)"));
+                    ensureCache(System.currentTimeMillis());
+                    PairLink.refreshSurfaces(WearActivity.this);
                     updateA11y();
                 } else if (y >= h * 0.62f) {
+                    if(sp.getBoolean("paired",false) && !sp.getBoolean("track",true))return;
                     String[] ck = currentPrayerAndKey(System.currentTimeMillis());
                     if (ck != null) {
                         String key = prayedPrefKey(ck[1], ck[0]);
                         boolean next = !sp.getBoolean(key, false);
-                        sp.edit().putBoolean(key, next).apply();
+                        sp.edit().putBoolean(key, next).putLong("stamp/"+key,System.currentTimeMillis()).apply();
+                        PairLink.publish(WearActivity.this);
                         haptic(next ? 35 : 15, next ? 200 : 100);
                         invalidate();
                     }
@@ -760,7 +904,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
             sub.setColor(0xB8F5F0E7);
             cv.drawText(fmtTime(ni.at), cx, cy + s * 0.175f, sub);
 
-            String[] ck = currentPrayerAndKey(now);
+            String[] ck = sp.getBoolean("paired",false) && !sp.getBoolean("track",true) ? null : currentPrayerAndKey(now);
             if (ck != null) {
                 boolean done = sp.getBoolean(prayedPrefKey(ck[1], ck[0]), false);
                 sub.setTextSize(s * 0.052f);
@@ -782,7 +926,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
 
         private void drawTasbih(Canvas cv, float cx, float cy, int s) {
-            int tgt = PHRASES_TGT[phraseIdx];
+            int tgt = target();
             int mod = tasbihCount % tgt;
             float frac = (tasbihCount > 0 && mod == 0) ? 1f : (float) mod / tgt;
             arcFg.setColor(0xFFF1D59E);
@@ -790,7 +934,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
             drawBezelTicks(cv, cx, cy, s, tgt == 100 ? 10 : 11, tgt == 100 ? 5 : 11);
             cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
 
-            String ar = PHRASES_AR[phraseIdx];
+            String ar = phraseArabic();
             float arSize = s * 0.095f;
             txt.setTextSize(arSize);
             float maxW = s * 0.72f;
@@ -807,7 +951,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
             sub.setColor(0xB8F5F0E7);
             String label = isAr()
                     ? digits(String.valueOf(tgt)) + " · " + t("Tap top to switch", "المس الأعلى للتبديل")
-                    : PHRASES_TR[phraseIdx] + " · " + tgt;
+                    : phraseLabel() + " · " + tgt;
             cv.drawText(label, cx, cy + s * 0.21f, sub);
 
             sub.setTextSize(s * 0.050f);

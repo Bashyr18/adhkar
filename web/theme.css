@@ -1593,10 +1593,12 @@ button.occ.rm-line {
 }
 :root[data-season='ramadan'] .pattern {
   --pat-k: 1.4;
-  -webkit-mask:
+  --mk:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M24 8a9 9 0 1 0 6 15.5A7.5 7.5 0 1 1 24 8z' fill='%23000'/%3E%3Cpath d='M9 27l.9 2.1 2.1.9-2.1.9L9 33l-.9-2.1-2.1-.9 2.1-.9z' fill='%23000'/%3E%3C/svg%3E")
       0 0/38px 38px repeat,
     linear-gradient(#000, transparent 92%);
+  -webkit-mask: var(--mk);
+  mask: var(--mk);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
@@ -3507,9 +3509,10 @@ html[dir='rtl'] .dnudge.dn-island .dn-ar {
 :root[data-season='ramadan'] .dnudge.dn-island::before,
 :root[data-friday] .dnudge.dn-island::before {
   opacity: 0.13;
-  -webkit-mask:
-    var(--isl-motif) 0 50% / var(--isl-tile) repeat-x,
-    linear-gradient(90deg, transparent 4%, #000 30%, transparent 78%);
+  --mk:
+    var(--isl-motif) 0 50% / var(--isl-tile) repeat-x, linear-gradient(90deg, transparent 4%, #000 30%, transparent 78%);
+  -webkit-mask: var(--mk);
+  mask: var(--mk);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }

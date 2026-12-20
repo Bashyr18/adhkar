@@ -526,10 +526,12 @@
     ['moments', 'Daily moments', 'spark', 'jade', '', 'moments'],
     ['explore', 'Explore', 'widget', 'teal', '#/explore'],
     ['days', 'Sunnah reminders', 'star', 'teal', '', 'day-list'],
-    ['daily', 'Daily pick']
+    ['daily', 'Daily pick'],
+    ['smart', 'Smart'],
+    ['discover', 'Discover']
   ];
   var rotating = choices.filter(function (o) {
-    return o[0] !== 'fast' && o[0] !== 'daily';
+    return o[4] !== undefined && o[0] !== 'fast';
   });
   function selected() {
     return (
@@ -542,10 +544,15 @@
     return A.T(selected()[1]);
   };
   A.acts['today-shortcut'] = function () {
+    var hints = {
+      daily: 'Changes each day',
+      smart: 'Adapts to today',
+      discover: 'Surfaces a feature daily'
+    };
     A.options(
       'Today shortcut',
       choices.map(function (o) {
-        return { v: o[0], t: A.T(o[1]), s: o[0] === 'daily' ? A.T('Changes each day') : '' };
+        return { v: o[0], t: A.T(o[1]), s: hints[o[0]] ? A.T(hints[o[0]]) : '' };
       }),
       selected()[0],
       function (id) {
@@ -574,13 +581,23 @@
       ar = A.ar(),
       sub,
       label;
+    if (o[0] === 'discover') o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
+    if (o[0] === 'smart') {
+      var next = A.shift(k, 1);
+      if (!S.fastPlan[next] && !A.isExcused(k) && !A.isRamadan(k) && sunnahFast(next)) o = choices[1];
+      else if (new Date(k + 'T12:00:00').getDay() === 5) o = ['kahf', 'Al-Kahf', 'book', 'jade', '#/kahf'];
+      else o = choices[3];
+    }
     if (o[0] === 'daily') {
       var tomorrow = A.shift(k, 1);
-      if (!A.isExcused(k) && !A.isRamadan(k) && sunnahFast(tomorrow)) o = choices[1];
+      if (!S.fastPlan[tomorrow] && !A.isExcused(k) && !A.isRamadan(k) && sunnahFast(tomorrow)) o = choices[1];
       else o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
     }
     label = A.T(o[1]);
     switch (o[0]) {
+      case 'kahf':
+        sub = A.ar() ? 'الجمعة' : 'Friday';
+        break;
       case 'fast':
         var d = nextFast(k);
         if (!d) label = A.T('Calendar');

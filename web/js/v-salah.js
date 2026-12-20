@@ -179,7 +179,8 @@
     var pr = S.prayed[key] || {},
       exc = A.isExcused(key) && !A.breakEndedOn(key),
       trv = isToday && A.travelToday(),
-      away = isToday && S.travel.dismissed !== key && A.travelling();
+      quietAway = S.loc && S.travel.dismissPlace === A.town(S.loc) && (S.travel.dismissCount || 0) >= 3,
+      away = isToday && S.travel.dismissed !== key && !quietAway && A.travelling();
     if (trv || away) h += journeyLink(trv, away);
     if (exc)
       h +=
@@ -1583,7 +1584,11 @@
   /* ================= location ================= */
   A.setLocation = function (loc, quiet) {
     S.loc = loc;
-    if (S.travel.home && distKm(S.travel.home.lat, S.travel.home.lng, loc) < S.travel.km) S.travel.dismissed = '';
+    if (S.travel.home && distKm(S.travel.home.lat, S.travel.home.lng, loc) < S.travel.km) {
+      S.travel.dismissed = '';
+      S.travel.dismissCount = 0;
+      S.travel.dismissPlace = '';
+    }
     if (!S.travel.home) S.travel.home = { name: loc.name, lat: loc.lat, lng: loc.lng };
     if (S.calc.auto && loc.cc) {
       S.calc.method = P.methodFor(loc.cc);
@@ -1750,6 +1755,14 @@
       if (day !== A.today()) return A.rerender();
       S.travel.day = enable ? day : '';
       S.travel.dismissed = enable ? '' : day;
+      if (enable) {
+        S.travel.dismissCount = 0;
+        S.travel.dismissPlace = '';
+      } else if (!active && S.loc) {
+        var place = A.town(S.loc);
+        S.travel.dismissCount = S.travel.dismissPlace === place ? (S.travel.dismissCount || 0) + 1 : 1;
+        S.travel.dismissPlace = place;
+      }
       A.save(true);
       A.rerender();
       var control = document.querySelector('[data-a="journey"]');

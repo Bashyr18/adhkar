@@ -1,0 +1,212 @@
+/* Religious Content Register, Audio Trim Integrity & 20-City 4-Season Global Prayer Audit.
+   Run: node tools/audit-religion.js */
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+global.window = global;
+global.A = {
+  esc: (s) => String(s),
+  ic: () => '',
+  acts: {},
+  T: (s) => s,
+  ar: () => false,
+  addAr: () => {}
+};
+
+require('../web/js/prayer.js');
+require('../web/js/data.js');
+require('../web/js/hadith.js');
+
+const P = global.Prayer;
+const DATA = global.DATA;
+const HADITH = global.HADITH;
+
+let passed = 0;
+function check(cond, msg) {
+  assert.ok(cond, msg);
+  passed++;
+}
+
+/* ---------- 1. Complete Religious Content Register ---------- */
+const itemIds = Object.keys(DATA.items);
+check(itemIds.length >= 90, 'Expected >= 90 religious content entries');
+
+let audioClips = 0,
+  trimmedClips = 0,
+  quranItems = 0,
+  hadithItems = 0;
+
+for (const id of itemIds) {
+  const it = DATA.items[id];
+  check(typeof id === 'string' && /^[a-z0-9_:-]+$/i.test(id), 'Valid permanent ID: ' + id);
+  check(typeof it.ar === 'string' && /[\u0600-\u06FF]/.test(it.ar), 'Arabic text present: ' + id);
+  check(typeof it.en === 'string' && it.en.trim().length > 3, 'English translation present: ' + id);
+  check(typeof it.title === 'string' && it.title.trim().length > 1, 'Title present: ' + id);
+  check(Array.isArray(it.refs) && it.refs.length > 0, 'At least one source citation: ' + id);
+  for (const r of it.refs) {
+    check(typeof r.l === 'string' && r.l.trim().length > 2, 'Citation label valid: ' + id);
+    if (r.u) {
+      check(
+        /^https:\/\/(quran\.com|sunnah\.com)\//.test(r.u),
+        'Citation URL from trusted primary host: ' + id + ' -> ' + r.u
+      );
+    }
+  }
+  if (it.count != null) {
+    check(Number.isInteger(it.count) && it.count >= 1 && it.count <= 1000, 'Valid repetition count: ' + id);
+  }
+  if (it.quran) quranItems++;
+  else hadithItems++;
+
+  if (it.au) {
+    audioClips++;
+    if (it.au.q) {
+      check(Array.isArray(it.au.q) && it.au.q.length > 0, 'Non-empty Quran audio tuple list: ' + id);
+      for (const pair of it.au.q) {
+        check(
+          Array.isArray(pair) && pair.length === 2 && pair[0] >= 1 && pair[0] <= 114 && pair[1] >= 1 && pair[1] <= 286,
+          'Valid Quran audio [surah, ayah]: ' + id
+        );
+      }
+    }
+    if (it.au.t) {
+      trimmedClips++;
+      check(
+        Array.isArray(it.au.t) &&
+          it.au.t.length === 2 &&
+          Number.isFinite(it.au.t[0]) &&
+          Number.isFinite(it.au.t[1]) &&
+          it.au.t[0] >= 0 &&
+          (it.au.t[1] === 0 || it.au.t[1] > it.au.t[0]),
+        'Valid audio trim window [start, end]: ' + id
+      );
+    }
+  }
+  if (it.rd != null) {
+    check(typeof it.rd === 'number' && it.rd > 0 && it.rd < 600, 'Reasonable recitation duration: ' + id);
+  }
+}
+
+/* Collection integrity */
+for (const col of DATA.collections) {
+  check(Array.isArray(col.items) && col.items.length > 0, 'Collection has items: ' + col.id);
+  for (const ref of col.items) {
+    const uid = typeof ref === 'string' ? ref : ref.u;
+    check(
+      Object.prototype.hasOwnProperty.call(DATA.items, uid),
+      'Collection item exists in register: ' + col.id + '/' + uid
+    );
+  }
+}
+
+/* Hadith grading register integrity */
+const hadithKeys = Object.keys(HADITH);
+check(hadithKeys.length >= 20, 'Hadith register populated');
+for (const hk of hadithKeys) {
+  const h = HADITH[hk];
+  check(typeof h.ar === 'string' && /[\u0600-\u06FF]/.test(h.ar), 'Hadith Arabic text: ' + hk);
+  check(typeof h.en === 'string' && h.en.trim().length > 5, 'Hadith English text: ' + hk);
+}
+
+/* Seasonal Sunnah / bid'ah guidance register check (days.js) */
+const daysSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'js', 'days.js'), 'utf8');
+const dayIds = ['newyear', 'ashura', 'safar', 'mawlid', 'rajab', 'isra', 'nisf', 'doubt'];
+for (const did of dayIds) {
+  const re = new RegExp(
+    '\\b' + did + ':\\s*\\{[\\s\\S]*?was:\\s*\\[[\\s\\S]*?added:\\s*\\[[\\s\\S]*?todo:\\s*\\[[\\s\\S]*?refs:\\s*\\['
+  );
+  check(re.test(daysSrc), 'Seasonal guidance entry has was/added/todo/refs: ' + did);
+}
+
+/* ---------- 2. 20-City 4-Season + Ramadan + DST Global Prayer Timetable Check ---------- */
+const CITIES_20 = [
+  { name: 'Lagos', cc: 'NG', lat: 6.5244, lng: 3.3792, tz: 'Africa/Lagos', qMin: 55, qMax: 72 },
+  { name: 'Abuja', cc: 'NG', lat: 9.0765, lng: 7.3986, tz: 'Africa/Lagos', qMin: 60, qMax: 75 },
+  { name: 'Makkah', cc: 'SA', lat: 21.4225, lng: 39.8262, tz: 'Asia/Riyadh' },
+  { name: 'Madinah', cc: 'SA', lat: 24.4672, lng: 39.6111, tz: 'Asia/Riyadh', qMin: 170, qMax: 185 },
+  { name: 'Istanbul', cc: 'TR', lat: 41.0082, lng: 28.9784, tz: 'Europe/Istanbul', qMin: 145, qMax: 160 },
+  { name: 'Cairo', cc: 'EG', lat: 30.0444, lng: 31.2357, tz: 'Africa/Cairo', qMin: 130, qMax: 142 },
+  { name: 'Dubai', cc: 'AE', lat: 25.2048, lng: 55.2708, tz: 'Asia/Dubai', qMin: 250, qMax: 265 },
+  { name: 'London', cc: 'GB', lat: 51.5074, lng: -0.1278, tz: 'Europe/London', qMin: 112, qMax: 124 },
+  { name: 'Manchester', cc: 'GB', lat: 53.4808, lng: -2.2426, tz: 'Europe/London', qMin: 112, qMax: 125 },
+  { name: 'Oslo', cc: 'NO', lat: 59.9139, lng: 10.7522, tz: 'Europe/Oslo', qMin: 132, qMax: 145 },
+  { name: 'Stockholm', cc: 'SE', lat: 59.3293, lng: 18.0686, tz: 'Europe/Stockholm', qMin: 142, qMax: 155 },
+  { name: 'New York', cc: 'US', lat: 40.7128, lng: -74.006, tz: 'America/New_York', qMin: 52, qMax: 65 },
+  { name: 'Toronto', cc: 'CA', lat: 43.6532, lng: -79.3832, tz: 'America/Toronto', qMin: 48, qMax: 60 },
+  { name: 'Karachi', cc: 'PK', lat: 24.8607, lng: 67.0011, tz: 'Asia/Karachi', qMin: 260, qMax: 274 },
+  { name: 'Dhaka', cc: 'BD', lat: 23.8103, lng: 90.4125, tz: 'Asia/Dhaka', qMin: 272, qMax: 284 },
+  { name: 'Jakarta', cc: 'ID', lat: -6.2088, lng: 106.8456, tz: 'Asia/Jakarta', qMin: 290, qMax: 300 },
+  { name: 'Kuala Lumpur', cc: 'MY', lat: 3.139, lng: 101.6869, tz: 'Asia/Kuala_Lumpur', qMin: 288, qMax: 298 },
+  { name: 'Singapore', cc: 'SG', lat: 1.3521, lng: 103.8198, tz: 'Asia/Singapore', qMin: 288, qMax: 298 },
+  { name: 'Sydney', cc: 'AU', lat: -33.8688, lng: 151.2093, tz: 'Australia/Sydney', qMin: 272, qMax: 284 },
+  { name: 'Cape Town', cc: 'ZA', lat: -33.9249, lng: 18.4241, tz: 'Africa/Johannesburg', qMin: 18, qMax: 30 }
+];
+
+const HANAFI_CC = new Set(['PK', 'IN', 'BD', 'AF', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM']);
+const DATES = [
+  { label: 'Ramadan', y: 2026, m: 3, d: 5, ramadan: true },
+  { label: 'Spring-DST', y: 2026, m: 4, d: 15, ramadan: false },
+  { label: 'Summer-HighLat', y: 2026, m: 6, d: 21, ramadan: false },
+  { label: 'Autumn', y: 2026, m: 9, d: 22, ramadan: false },
+  { label: 'Winter', y: 2026, m: 12, d: 21, ramadan: false }
+];
+
+for (const city of CITIES_20) {
+  const method = P.methodFor(city.cc);
+  const asr = HANAFI_CC.has(city.cc) ? 'hanafi' : 'std';
+  if (city.cc === 'TR') {
+    check(method === 'turkey' && asr === 'std', 'Turkiye uses Diyanet + standard Asr');
+  }
+  const q = P.qibla(city.lat, city.lng);
+  check(Number.isFinite(q) && q >= 0 && q < 360, 'Valid Qibla bearing for ' + city.name);
+  if (city.qMin != null) {
+    check(q >= city.qMin && q <= city.qMax, city.name + ' Qibla bearing sanity (' + q.toFixed(1) + '°)');
+  }
+
+  for (const dt of DATES) {
+    const opts = {
+      lat: city.lat,
+      lng: city.lng,
+      tz: city.tz,
+      method,
+      asr,
+      highLat: 'angle',
+      ramadan: dt.ramadan
+    };
+    const res = P.compute(dt.y, dt.m, dt.d, opts);
+    check(
+      Number.isFinite(res.fajr) &&
+        Number.isFinite(res.sunrise) &&
+        Number.isFinite(res.dhuhr) &&
+        Number.isFinite(res.asr) &&
+        Number.isFinite(res.maghrib) &&
+        Number.isFinite(res.isha),
+      'All 6 prayer times finite: ' + city.name + ' ' + dt.label
+    );
+    check(
+      res.fajr < res.sunrise &&
+        res.sunrise < res.dhuhr &&
+        res.dhuhr < res.asr &&
+        res.asr < res.maghrib &&
+        res.maghrib < res.isha,
+      'Strict chronological ordering: ' + city.name + ' ' + dt.label
+    );
+    // Verify Hanafi Asr is always strictly later than Standard Asr
+    const otherAsr = P.compute(dt.y, dt.m, dt.d, Object.assign({}, opts, { asr: 'hanafi' })).asr;
+    const stdAsr = P.compute(dt.y, dt.m, dt.d, Object.assign({}, opts, { asr: 'std' })).asr;
+    check(otherAsr > stdAsr, 'Hanafi Asr > Standard Asr: ' + city.name + ' ' + dt.label);
+
+    // Verify Umm al-Qura Ramadan +120m vs non-Ramadan +90m
+    if (method === 'makkah') {
+      const gapMin = Math.round((res.isha - res.maghrib) / 60000);
+      const want = dt.ramadan ? 120 : 90;
+      check(gapMin === want, city.name + ' ' + dt.label + ' Umm al-Qura Isha offset ' + gapMin + 'm === ' + want + 'm');
+    }
+  }
+}
+
+console.log(
+  `religion-audit: ${passed} checks passed (register: ${itemIds.length} items [${quranItems} Quran, ${hadithItems} hadith/dua, ${audioClips} audio, ${trimmedClips} trimmed], ${hadithKeys.length} graded hadiths, ${dayIds.length} seasonal guides, ${CITIES_20.length} cities x ${DATES.length} seasons)`
+);

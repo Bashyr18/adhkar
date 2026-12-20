@@ -357,7 +357,7 @@
       silence: { on: false, min: 20, jumuah: 50 },
       journal: { items: [], nudge: { night: true, friday: true, adhan: '' } },
       memo: {},
-      travel: { on: true, km: 80, home: null, day: '', dismissed: '' },
+      travel: { on: true, km: 80, home: null, day: '', dismissed: '', dismissCount: 0, dismissPlace: '' },
       hints: {},
       learn: { last: null, done: {}, quiz: {}, qlog: [] },
       recent: [],
@@ -1776,34 +1776,58 @@
     return (window.ASSETS && window.ASSETS[path]) || path;
   };
   /* Lazy loader for release route chunks produced by tools/bundle.py (no-op in dev, jsdom & standalone HTML). */
-  var chunkPromises = {};
-  A.loadChunk = function (name) {
-    var map = window.ADHKAR_CHUNKS,
-      files = map && map[name];
-    if (!files || !files.length) return Promise.resolve();
-    if (chunkPromises[name]) return chunkPromises[name];
-    chunkPromises[name] = files.reduce(function (p, file) {
-      return p.then(function () {
-        return new Promise(function (resolve) {
-          if (file.slice(-4) === '.css') {
-            var l = document.createElement('link');
-            l.rel = 'stylesheet';
-            l.href = file;
-            l.onload = l.onerror = function () {
-              resolve();
-            };
-            document.head.appendChild(l);
-          } else {
-            var s = document.createElement('script');
-            s.src = file;
-            s.onload = s.onerror = function () {
-              resolve();
-            };
-            document.head.appendChild(s);
-          }
+  var chunkPromises = Object.create(null);
+  function resource(file) {
+    var css = file.endsWith('.css'),
+      el = document.createElement(css ? 'link' : 'script');
+    if (css) {
+      el.rel = 'stylesheet';
+      el.href = file;
+    } else el.src = file;
+    return new Promise(function (resolve, reject) {
+      function finish(ok) {
+        clearTimeout(timer);
+        el.onload = el.onerror = null;
+        if (ok) resolve();
+        else {
+          el.remove();
+          reject(new Error('Unavailable: ' + file));
+        }
+      }
+      var timer = setTimeout(function () {
+        finish(false);
+      }, 10000);
+      el.onload = function () {
+        finish(true);
+      };
+      el.onerror = function () {
+        finish(false);
+      };
+      document.head.appendChild(el);
+    });
+  }
+  A.loadChunk = function (name, ready) {
+    var files = (window.ADHKAR_CHUNKS || {})[name];
+    if (!files) return Promise.resolve();
+    if (!chunkPromises[name]) {
+      chunkPromises[name] = files
+        .slice()
+        .sort(function (a, b) {
+          return Number(a.endsWith('.js')) - Number(b.endsWith('.js'));
+        })
+        .reduce(function (prev, file) {
+          return prev.then(function () {
+            return resource(file);
+          });
+        }, Promise.resolve())
+        .then(function () {
+          if (ready && !ready()) throw new Error('Missing view: ' + name);
+        })
+        .catch(function (err) {
+          delete chunkPromises[name];
+          throw err;
         });
-      });
-    }, Promise.resolve());
+    }
     return chunkPromises[name];
   };
   A.fold = function (s) {
@@ -2753,6 +2777,8 @@
       call(
         'sync',
         JSON.stringify({
+          wear: !!S.prefs.wearSync,
+          wearFast: !!S.fastPlan[A.shift(key, 1)],
           name: S.profile.name,
           gender: S.profile.gender || '',
           lang: A.ar && A.ar() ? 'ar' : 'en',

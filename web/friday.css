@@ -35,10 +35,12 @@
 /* the page pattern becomes an arcade of pointed arches */
 :root[data-friday] .pattern {
   --pat-k: 1.5;
-  -webkit-mask:
+  --mk:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 64'%3E%3Cpath d='M4 64V32C4 18 13 9 24 3c11 6 20 15 20 29v32' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3Cpath d='M11 64V34c0-10 6-17 13-21 7 4 13 11 13 21v30' fill='none' stroke='%23000' stroke-opacity='.5' stroke-width='.7'/%3E%3Cpath d='M24 0l1 1.6 1.8-.4-.4 1.8L28 4l-1.6 1 .4 1.8-1.8-.4L24 8l-1-1.6-1.8.4.4-1.8L20 4l1.6-1-.4-1.8 1.8.4z' fill='%23000'/%3E%3C/svg%3E")
       0 0/44px 59px repeat,
     linear-gradient(#000, transparent 88%);
+  -webkit-mask: var(--mk);
+  mask: var(--mk);
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }

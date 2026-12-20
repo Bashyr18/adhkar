@@ -1,0 +1,7 @@
+<resources>
+    <string name="next">Next prayer</string>
+    <string name="remaining">Time remaining</string>
+    <string name="sunrise">Sunrise</string>
+    <string name="hijri">Hijri date</string>
+    <string name="iftar">Iftar</string>
+</resources>

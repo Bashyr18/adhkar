@@ -2167,10 +2167,25 @@
   A.acts.pref = function (el) {
     var k = el.dataset.k,
       v = !S.prefs[k];
+    if (k === 'wearSync' && v) {
+      A.confirm(
+        A.ar() ? 'مزامنة الساعة؟' : 'Sync with paired watches?',
+        A.ar()
+          ? 'تتم مشاركة الموقع وأوقات الصلاة وسجل الصلاة والذكر المحدد وعدده وخطة صيام الغد عبر خدمات Google Play، وقد تُنقل البيانات عبر خوادم Google.'
+          : 'Your location, calculation settings, prayer checks, selected dhikr (including custom text), counts and tomorrow’s fast go to paired watches via Google Play services. Google may relay updates when devices are apart.',
+        A.ar() ? 'مزامنة' : 'Sync',
+        function () {
+          S.prefs.wearSync = true;
+          A.save(true);
+          A.rerender();
+        }
+      );
+      return;
+    }
     S.prefs[k] = v;
     el.setAttribute('aria-checked', v);
     A.N.haptic('tick');
-    A.save(k === 'widgets');
+    A.save(k === 'widgets' || k === 'wearSync');
     if (k === 'widgets') A.rerender();
     if (k === 'wake' && R) A.N.keepAwake(v);
     if (k === 'volKeys' && R) A.N.volumeKeys(v);

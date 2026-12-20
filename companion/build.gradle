@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' version '8.11.1' apply false }
+subprojects {
+    apply plugin: 'com.android.application'
+    def wrist = name == 'watch'
+    def version = rootProject.file('../VERSION').readLines()
+    android {
+        namespace wrist ? 'com.adhkar.app.wear' : 'com.adhkar.app'
+        compileSdk 36
+        sourceSets.main {
+            manifest.srcFile 'build/staged/AndroidManifest.xml'
+            java.srcDirs = ['build/staged/java','src','../shared']
+            res.srcDirs = ['build/staged/res','res']
+            assets.srcDirs = ['build/staged/assets']
+        }
+        def keys = rootProject.file('../keystore/keystore.properties')
+        if(keys.exists()) {
+            def props = new Properties()
+            keys.withInputStream { props.load(it) }
+            signingConfigs {
+                production {
+                    storeFile rootProject.file('../keystore/adhkar-release.jks')
+                    storePassword props.storePassword
+                    keyAlias 'adhkar'
+                    keyPassword props.keyPassword
+                }
+            }
+            buildTypes.release.signingConfig signingConfigs.production
+        }
+        lint { checkReleaseBuilds true }
+        defaultConfig {
+            applicationId 'com.b3labs.adhkar'
+            minSdk wrist ? 30 : 26
+            targetSdk 36
+            versionCode version[1].toInteger() + (wrist ? 100000 : 0)
+            versionName version[0]
+        }
+    }
+    dependencies {
+        implementation 'com.google.android.gms:play-services-wearable:19.0.0'
+        if (wrist) {
+            implementation 'androidx.wear.tiles:tiles:1.4.1'
+            implementation 'androidx.wear.protolayout:protolayout:1.2.1'
+            implementation 'androidx.wear.watchface:watchface-complications-data-source:1.2.1'
+            implementation 'com.google.guava:guava:33.3.1-android'
+        }
+    }
+    tasks.register('fetchDeps') { doLast { configurations.releaseRuntimeClasspath.resolve() } }
+}
