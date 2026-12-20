@@ -32,4 +32,5 @@ ios/*.xcworkspace/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+/.ignore
 tools/promo/ramadan-track.mp3

@@ -187,6 +187,7 @@ Open source (GPL-3.0).
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
 - **Tablet screenshots, 7-inch and 10-inch (6 × 3840×2160, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
 - **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880), closed 10:16 (2400×3840), plus one more 1:1 and 4:3
+- **Wear OS screenshots (4 × 512×512, 1:1 RGB PNG, frameless):** `dist/play-assets/wear/01-wear-prayer.png` … `04-wear-arabic.png`
 - **Rebuild them:** `GS_4K=1 node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
 - **Promo video:** https://www.youtube.com/watch?v=LoAVhXS15D4 (Sunnah Tidings), from `dist/Adhkar-Launch-1440p.mp4`
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4
