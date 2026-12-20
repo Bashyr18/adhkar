@@ -95,7 +95,10 @@ jobs:
   ios:
     # paused: the iPhone build runs only when started by hand (Actions, tests, Run workflow)
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-15-intel
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
