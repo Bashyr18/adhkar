@@ -228,40 +228,30 @@
     }
     return '<div class="rm-strip" aria-hidden="true">' + h + '</div>';
   }
-  function note(link, href, icon, text) {
-    var inner = ic(icon, 'xs') + '<span class="grow">' + text + '</span>';
-    return link
-      ? '<a class="rm-note press" href="' + href + '">' + inner + ic('right', 'xs') + '</a>'
-      : '<div class="rm-note">' + inner + '</div>';
-  }
-  /* the one line the card may carry: suḥūr in the last third of the night, ifṭār close, or no location yet */
-  function noteFor(ph) {
-    if (!S.loc) return ['#/location', 'pin', 'Set your location for suḥūr and ifṭār times'];
-    if (!ph) return null;
-    var k = A.today(),
-      y = A.pday(A.shift(k, -1)),
-      t = A.pday(k),
-      now = Date.now(),
-      third = (now < t.fajr && now >= y.lastThird) || now >= t.lastThird;
-    if (ph.kind === 'suhur' && third)
-      return ['#/journal', 'moon', 'Suḥūr is in the last third of the night, when duʿāʾ is answered'];
-    if (ph.kind === 'iftar' && ph.at - now < 30 * MIN)
+  /* The note is a separate link, so the rest of Today's card can still open Ramaḍān. */
+  function noteFor(ph, k, t, now) {
+    if (!t) return ['#/location', 'pin', 'Set your location for suḥūr and ifṭār times'];
+    var off = A.isExcused(k) || (S.ramadan.skip && S.ramadan.skip[k]);
+    if (!off && now >= t.maghrib - 30 * MIN && now < t.maghrib + 15 * MIN)
       return ['#/r/ramadan/1', 'hands', 'The duʿāʾ for breaking the fast'];
+    var before = now < t.fajr;
+    if ((before || now >= t.maghrib) && ph.kind !== 'eid') {
+      var night = A.hijri(before ? k : A.shift(k, 1));
+      if (night.m === 9 && night.d >= 21) return ['#/r/ramadan/4', 'moonstar', 'The duʿāʾ of Laylat al-Qadr'];
+      if (!off && ph.kind === 'suhur' && now >= (before ? A.pday(A.shift(k, -1)) : t).lastThird)
+        return ['#/journal', 'moon', 'Suḥūr is in the last third of the night, when duʿāʾ is answered'];
+    }
     return null;
   }
-  /* what the card shows depends on these; when one changes (Fajr, Maghrib, a note), the page is drawn again */
-  function heroKey(ph) {
-    var t = S.loc ? A.pday(A.today()) : null,
-      n = noteFor(ph);
-    return (
-      (ph ? ph.kind : '') +
-      '|' +
-      (t && Date.now() >= t.fajr ? 1 : 0) +
-      '|' +
-      (n ? n[0] : '') +
-      '|' +
-      (nightIsOn() ? 1 : 0)
-    );
+  function heroState(ph) {
+    var k = A.today(),
+      t = A.pday(k),
+      now = Date.now(),
+      note = noteFor(ph, k, t, now);
+    return {
+      note: note,
+      key: [ph ? ph.kind : '', t && now >= t.fajr, t && now >= t.isha, note ? note[0] : ''].join('|')
+    };
   }
   function heroHtml(inPage) {
     var info = A.ramadanInfo(),
@@ -269,16 +259,13 @@
       ph = phase(),
       exc = A.isExcused(k),
       now = Date.now(),
-      tag = inPage ? 'div' : 'a';
+      state = heroState(ph);
     var h =
-      '<' +
-      tag +
-      ' class="card col h-gold glowcard rm-hero"' +
-      (inPage ? '' : ' href="#/ramadan"') +
-      ' data-rm-kind="' +
-      heroKey(ph) +
+      '<div class="card col h-gold glowcard rm-hero" data-rm-kind="' +
+      state.key +
       '">' +
       (A.lanterns ? A.lanterns() : '') +
+      (inPage ? '' : '<a class="col rm-lead press" href="#/ramadan">') +
       '<div class="rm-top"><div class="eyebrow">Ramaḍān · day ' +
       info.day +
       ' of ' +
@@ -306,9 +293,20 @@
         '</em></span></div>';
     }
     h += strip(info);
-    var nt = noteFor(ph);
-    if (nt) h += note(inPage, nt[0], nt[1], nt[2]);
-    return h + '</' + tag + '>';
+    if (!inPage) h += '</a>';
+    var nt = state.note;
+    if (nt)
+      h +=
+        '<a class="rm-note press" href="' +
+        nt[0] +
+        '">' +
+        ic(nt[1], 'xs') +
+        '<span class="grow">' +
+        nt[2] +
+        '</span>' +
+        ic('right', 'xs') +
+        '</a>';
+    return h + '</div>';
   }
 
   /* ---------- the day's three: the fast, tarāwīḥ, the Qurʾān, one tap each ---------- */
@@ -745,19 +743,22 @@
     if (!hero) return;
     var ph = phase();
     /* Fajr or Maghrib came, or a note is due: the page is drawn again for the new part of the day */
-    if (hero.getAttribute('data-rm-kind') !== heroKey(ph)) {
+    if (hero.getAttribute('data-rm-kind') !== heroState(ph).key) {
       A.rerender();
       return;
     }
     if (!ph) return;
     var cd = $('[data-rm-cd]', hero);
-    if (cd) cd.textContent = clock(ph.at - Date.now());
+    var remaining = clock(ph.at - Date.now());
+    if (cd && cd.textContent !== remaining) cd.textContent = remaining;
     var f = A.clamp((Date.now() - ph.from) / (ph.at - ph.from), 0, 1),
       fil = $('[data-rm-fil]', hero),
       orb = $('[data-rm-orb]', hero),
       p = arcPt(f);
-    if (fil) fil.style.strokeDashoffset = (100 - f * 100).toFixed(2);
-    if (orb) orb.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')');
+    var offset = (100 - f * 100).toFixed(2),
+      pos = 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')';
+    if (fil && fil.style.strokeDashoffset !== String(+offset)) fil.style.strokeDashoffset = offset;
+    if (orb && orb.getAttribute('transform') !== pos) orb.setAttribute('transform', pos);
   };
 
   /* ---------- the page's cards ---------- */
@@ -2281,23 +2282,7 @@
     g.fillStyle = pal.accent;
     g.fillText(rmRefLine(d, '  ·  '), W / 2, footY);
 
-    var sigY = footY + 50,
-      sigTxt = isAr ? 'تطبيق الأذكار' : 'ADHKĀR · أذكار';
-    g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 25px Amiri, serif' : '700 24px Quicksand, sans-serif';
-    g.fillStyle = 'rgba(248, 243, 234, 0.58)';
-    g.fillText(sigTxt, W / 2, sigY);
-    var sw = g.measureText(sigTxt).width / 2;
-    g.strokeStyle = 'rgba(244, 220, 164, 0.32)';
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(W / 2 - sw - 46, sigY - 8);
-    g.lineTo(W / 2 - sw - 16, sigY - 8);
-    g.moveTo(W / 2 + sw + 16, sigY - 8);
-    g.lineTo(W / 2 + sw + 46, sigY - 8);
-    g.stroke();
-    A.cardTag(g, W, sigY + 32, 'rgba(248,243,234,.5)');
-
+    A.cardSignature(g, W, footY + 50, 'rgba(244, 220, 164, 0.32)');
     return cv;
   };
 
@@ -2310,8 +2295,7 @@
     if (!A.ar() && d.en) parts.push('“' + d.en + '”');
     if (d.note) parts.push(d.note);
     parts.push(rmRefLine(d));
-    parts.push(tx('Shared from Adhkār', 'مشاركة من تطبيق الأذكار'));
-    return parts.join('\n\n');
+    return A.withAppLink(parts.join('\n\n'));
   }
 
   A.openRamadanShare = function (initialIdx) {
@@ -2343,8 +2327,7 @@
         (A.N.canSave()
           ? '<button type="button" class="btn ghost" data-sh="save">' + ic('download', 's') + 'Save picture</button>'
           : '') +
-        '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button></div>' +
-        A.shareTag(),
+        '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button></div>',
       {
         mount: function (sh, o) {
           var draw = function () {
@@ -2393,12 +2376,6 @@
             }
             var b = ev.target.closest('[data-sh]');
             if (!b) return;
-            if (b.dataset.sh === 'tag') {
-              S.prefs.shareTag = S.prefs.shareTag === false;
-              b.setAttribute('aria-checked', S.prefs.shareTag);
-              A.save();
-              return draw();
-            }
             var d = A.ramadanDayEntry(curIdx);
             if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
               A.sendCard(

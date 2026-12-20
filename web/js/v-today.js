@@ -479,7 +479,7 @@
   };
   /* The first of the four tiles follows the hour: what is open now and easily missed, and the lessons when nothing is.
      Each is left once it has been done. */
-  function present(n) {
+  function present(n, skipFast) {
     var L = function (en, ar) {
         return A.ar() ? ar : en;
       },
@@ -498,26 +498,120 @@
     if (j.on && !(j.rec && j.rec.kahf)) return ['#/kahf', 'book', 'jade', L('Al-Kahf', 'الكهف'), L('Friday', 'الجمعة')];
     if (!excused && !S.duha[k] && n.now >= n.t.duhaStart && n.now < n.t.duhaEnd)
       return ['#/duha', 'sun', 'gold', 'Ḍuḥā', until(n.t.duhaEnd)];
-    if (!excused && n.now >= n.t.maghrib && sunnahFast(tomorrow))
+    if (!skipFast && !excused && n.now >= n.t.maghrib && sunnahFast(tomorrow))
       return ['#/calendar', 'fast', 'sand', L('Fasting', 'الصيام'), L('tomorrow', 'غدًا')];
     return learn;
   }
   /* a day whose fast is from the Sunnah, or one already planned */
   function sunnahFast(k) {
-    if (A.hijri(k).m === 9) return false;
+    var date = A.hijri(k);
+    if (date.m === 9 || A.noFastDay(date) || S.fasts[k] || A.isExcused(k)) return false;
+    if (S.fastPlan[k]) return true;
+    // A general suggestion should not override the guidance for the days of doubt.
+    if (A.beforeRamadan(k, date)) return false;
+    return A.dayOcc(k).some(function (o) {
+      return o.fast;
+    });
+  }
+  /* The fourth slot stays in the same place. A daily pick is stable across
+     repaints and app restarts, and never asks for a permission to choose it. */
+  // Preference, label, icon, hue, destination and optional sheet action.
+  var choices = [
+    ['deeds', 'Small deeds', 'heart', 'rose', '#/deeds'],
+    ['fast', 'Next fast', 'cal', 'sand', '', 'next-fast'],
+    ['reminders', 'Reminders', 'bell', 'gold', '', 'reminders'],
+    ['moments', 'Daily moments', 'spark', 'jade', '', 'moments'],
+    ['explore', 'Explore', 'widget', 'teal', '#/explore'],
+    ['days', 'Sunnah reminders', 'star', 'teal', '', 'day-list'],
+    ['daily', 'Daily pick']
+  ];
+  var rotating = choices.filter(function (o) {
+    return o[0] !== 'fast' && o[0] !== 'daily';
+  });
+  function selected() {
     return (
-      !!(S.fastPlan || {})[k] ||
-      A.dayOcc(k).some(function (o) {
-        return !o.nofast && o.h !== 'jade';
-      })
+      choices.find(function (o) {
+        return o[0] === S.prefs.todayShortcut;
+      }) || choices[0]
     );
   }
-  function tiles(n) {
+  A.shortcutLabel = function () {
+    return A.T(selected()[1]);
+  };
+  A.acts['today-shortcut'] = function () {
+    A.options(
+      'Today shortcut',
+      choices.map(function (o) {
+        return { v: o[0], t: A.T(o[1]), s: o[0] === 'daily' ? A.T('Changes each day') : '' };
+      }),
+      selected()[0],
+      function (id) {
+        S.prefs.todayShortcut = id;
+        A.save();
+        A.rerender();
+      }
+    );
+  };
+  function nextFast(k) {
+    if (A.isExcused(k) || A.isRamadan(k)) return '';
+    for (var i = 1; i <= 7; i++) {
+      var d = A.shift(k, i);
+      if (sunnahFast(d)) return d;
+    }
+    return '';
+  }
+  A.acts['next-fast'] = function () {
+    var d = nextFast(A.today());
+    if (d) A.openCalendarDay(d);
+    else A.go('#/calendar/today');
+  };
+  function shortcut(n) {
+    var o = selected(),
+      k = n.key,
+      ar = A.ar(),
+      sub,
+      label;
+    if (o[0] === 'daily') {
+      var tomorrow = A.shift(k, 1);
+      if (!A.isExcused(k) && !A.isRamadan(k) && sunnahFast(tomorrow)) o = choices[1];
+      else o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
+    }
+    label = A.T(o[1]);
+    switch (o[0]) {
+      case 'fast':
+        var d = nextFast(k);
+        if (!d) label = A.T('Calendar');
+        sub = !d ? A.T('Plan ahead') : d === A.shift(k, 1) ? A.T('Tomorrow') : A.fmtDate(d).split(/[,،]/)[0];
+        break;
+      case 'reminders':
+        sub = A.T('Your alerts');
+        break;
+      case 'moments':
+        label = A.T('Moments');
+        sub = A.T('Daily adhkār');
+        break;
+      case 'explore':
+        sub = A.T('All features');
+        break;
+      case 'days':
+        label = A.T('Sunnah');
+        sub = A.T('Key dates');
+        break;
+      default:
+        var deeds = Object.keys((S.deeds || {})[k] || {}).length;
+        sub = deeds ? A.fmtN(deeds) + (ar ? ' اليوم' : ' today') : ar ? 'ابدأ بواحد' : 'try one';
+    }
+    return [o[4], o[2], o[3], label, sub, o[5]];
+  }
+  function tilePair(n) {
+    var last = shortcut(n);
+    return { first: present(n, last[5] === 'next-fast'), last: last };
+  }
+  function tiles(n, pair) {
     var ans = A.answered(n.now),
-      deeds = Object.keys((S.deeds || {})[A.today()] || {}).length,
       ar = A.ar();
     return [
-      present(n),
+      pair.first,
       [
         '#/answered',
         'cupped',
@@ -536,25 +630,20 @@
         'pin',
         'sand',
         ar ? 'السفر' : 'Travel',
-        A.travelToday() ? (ar ? 'حتى منتصف الليل' : 'until midnight') : ar ? 'القصر والجمع' : 'shorten, join'
+        A.travelToday() ? (ar ? 'حتى منتصف الليل' : 'until midnight') : ar ? 'القصر والجمع' : 'shorten, join',
+        'journey'
       ],
-      [
-        '#/deeds',
-        'heart',
-        'rose',
-        'Small deeds',
-        deeds ? A.fmtN(deeds) + (ar ? ' اليوم' : ' today') : ar ? 'ابدأ بواحد' : 'try one'
-      ]
+      pair.last
     ]
       .map(function (x) {
         return (
-          (x[0] ? '<a href="' + x[0] + '"' : '<button type="button" data-a="journey"') +
+          (x[0] ? '<a href="' + x[0] + '"' : '<button type="button" data-a="' + x[5] + '"') +
           ' class="h-' +
           x[2] +
           '">' +
           ic(x[1], x[1] === 'cupped' ? 'cup' : '') +
           '<span>' +
-          x[3] +
+          esc(x[3]) +
           '</span><small>' +
           esc(x[4]) +
           '</small>' +
@@ -567,15 +656,15 @@
   var shown = '';
   function tilesTick(el, n) {
     var box = el.querySelector('.desk-row .qa'),
-      now = box && tiles(n);
+      now = box && tiles(n, tilePair(n));
     if (!box || now === shown) return;
     shown = now;
     box.innerHTML = now;
     if (A.localize) A.localize(box);
   }
   /* the notebook on its desk, and beside it four places that are not already on the page or in the bar below */
-  function quick(n) {
-    shown = tiles(n);
+  function quick(n, pair) {
+    shown = tiles(n, pair);
     return (
       '<div class="desk-wrap"><div class="desk-row"><a class="nk press no-tr" href="#/notebook"><img src="' +
       A.notebookArt(n) +
@@ -772,8 +861,53 @@
     );
   }
 
+  // Keep the gesture on this view, including when it is restored from the tab cache.
+  // Nothing is persisted. Four separate strokes, never four scroll or momentum events.
+  var exploreUnlocked = false;
+  function watchExplore(view) {
+    if (!view) return;
+    var start,
+      count = 0,
+      last = 0,
+      edge = '';
+    function begin(e) {
+      start = null;
+      if (e.touches.length !== 1 || e.target.closest('input,textarea,select,[data-sky]')) return;
+      var p = e.touches[0],
+        y = window.scrollY;
+      if (y > 8 && y + innerHeight < document.documentElement.scrollHeight - 40) return;
+      start = { x: p.clientX, y: p.clientY, t: e.timeStamp, top: y <= 8 };
+    }
+    function end(e) {
+      var a = start;
+      start = null;
+      if (!a || e.touches.length || !e.changedTouches.length || e.timeStamp - a.t > 650) return;
+      var p = e.changedTouches[0],
+        dy = p.clientY - a.y;
+      if (Math.abs(dy) < 48 || Math.abs(dy) < 1.6 * Math.abs(p.clientX - a.x) || (a.top && dy < 0)) return;
+      var dir = a.top ? 'top' : dy < 0 ? 'up' : 'down';
+      count = dir === edge && e.timeStamp - last < 1150 ? count + 1 : 1;
+      last = e.timeStamp;
+      edge = dir;
+      if (count < 4) return;
+      exploreUnlocked = true;
+      view.removeEventListener('touchstart', begin);
+      view.removeEventListener('touchend', end);
+      view.insertAdjacentHTML('beforeend', A.exploreLink());
+      A.N.haptic('success');
+      view.lastElementChild.scrollIntoView({
+        block: 'nearest',
+        behavior:
+          S.prefs.motion && !S.prefs.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'
+      });
+    }
+    view.addEventListener('touchstart', begin, { passive: true });
+    view.addEventListener('touchend', end, { passive: true });
+  }
+
   A.V.today = function () {
     var n = A.now(),
+      tileMinute = Math.floor(n.now / 30000),
       k = n.key,
       st = A.streaks(),
       tot = A.totals(),
@@ -830,21 +964,7 @@
       if (A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     } else if (fr.on) h += A.fridayCard();
     h += A.skyHTML(n);
-    /* on a journey, shortening and combining matter before anything else: the strip sits right under the sky */
-    var trv = A.travelling && A.travelling();
-    if (trv || A.travelToday())
-      h +=
-        '<a class="occ slim press h-teal trv-strip" href="#/salah"><div class="badge s" style="--h:var(--teal)">' +
-        ic('compass', 's') +
-        '</div><div class="grow"><div class="t">' +
-        (A.travelToday() ? 'Travelling today' : 'Travelling?') +
-        '</div><div class="d">' +
-        (A.travelToday()
-          ? '<bdi class="no-tr">' + esc(A.town(S.loc)) + '</bdi> · ' + A.T('Until midnight')
-          : 'Travel guide') +
-        '</div></div>' +
-        ic('right', 's') +
-        '</a>';
+    /* Ṣalāh owns the distance prompt. The Travel tile remains available by choice. */
     h += A.wx.rainCard();
     var nx = sug ? null : upNext(n);
     if (nx)
@@ -900,7 +1020,8 @@
     if (!rm.on && A.ramadanCard)
       h += A.rmRows([A.ramadanCard(), eid ? '' : A.sightingRow(), eid ? '' : A.gapsRow(), A.qadaRow(), A.sixRow()]);
     h += dash(k, n, st);
-    h += quick(n);
+    var pair = tilePair(n);
+    h += quick(n, pair);
     h += A.answeredCard ? A.answeredCard() : '';
     h += overCard() || A.wx.askCard(st.days);
     h += backupCard(tot);
@@ -908,16 +1029,17 @@
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
     /* said already by the tile above */
-    var wd = A.whiteDays(),
-      soon = !!wd && wd.in <= 2 && !wd.planned && !S.excused.on && A.hijri(k).m !== 9;
-    var truth = A.dayTruthRow(k);
+    var date = A.hijri(k),
+      wd = !A.isExcused(k) && date.m !== 9 && date.d >= 11 && date.d <= 12 && A.whiteDays(),
+      soon = !!wd && wd.in <= 2 && !wd.planned;
+    var truth = A.dayTruthRow(k, n.t && n.now >= n.t.maghrib);
     if (truth) h += truth;
     if (soon) h += '<div class="today-white">' + A.whiteRow() + '</div>';
     else if (
       !truth &&
       occ.length &&
       !/^Ramaḍān · day/.test(occ[0].t) &&
-      !(/^Tomorrow is/.test(occ[0].t) && present(n)[1] === 'fast')
+      !(/^Tomorrow is/.test(occ[0].t) && (A.isExcused(k) || pair.first[1] === 'fast' || pair.last[5] === 'next-fast'))
     )
       h +=
         '<a class="occ slim press h-' +
@@ -933,12 +1055,13 @@
         '</div></div><span class="faint">' +
         ic('right', 's') +
         '</span></a>';
-    h += A.exploreLink();
+    if (exploreUnlocked) h += A.exploreLink();
     return {
       html: h,
       title: 'Today',
       tab: 0,
       mount: function (el) {
+        if (!exploreUnlocked) watchExplore(el.querySelector('.view'));
         /* lit at once, before the page is first painted */
         A.skyTick(el, A.now());
         A.answerCountdownTick(el);
@@ -947,9 +1070,13 @@
         A.answerCountdownTick(el);
         var nn = A.now();
         A.skyTick(el, nn);
-        if (A.ramadanTick) A.ramadanTick(el);
+        if (rm.on && A.ramadanTick) A.ramadanTick(el);
         if (A.fridayTick) A.fridayTick(el);
-        if (nn.now % 30000 < 1000) tilesTick(el, nn);
+        var bucket = Math.floor(nn.now / 30000);
+        if (bucket !== tileMinute) {
+          tileMinute = bucket;
+          tilesTick(el, nn);
+        }
         if (n.t && nn.next.at !== n.next.at) A.rerender();
       }
     };

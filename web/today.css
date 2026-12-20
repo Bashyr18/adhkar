@@ -408,6 +408,18 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+@media (max-width: 375px) {
+  .view[data-cap='today'] > .top .tt > .eyebrow {
+    white-space: normal;
+    text-wrap: balance;
+    letter-spacing: 0.035em;
+  }
+}
+.desk-row .qa > :is(a, button) > span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .desk-row .qa small {
   max-width: 100%;
   margin-top: -2px;

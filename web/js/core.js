@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var A = (window.A = {});
+  A.playLink = 'https://play.google.com/store/apps/details?id=com.b3labs.adhkar';
   var D = window.DATA,
     P = window.Prayer;
 
@@ -257,7 +258,7 @@
           vol: 0.7,
           silent: false
         },
-        shareTag: true,
+        todayShortcut: 'deeds',
         hijriAdj: 0,
         /* before hijriFrom the calendar keeps hijriPrev: correcting one month leaves the days already past as they were */
         hijriFrom: '',
@@ -356,7 +357,7 @@
       silence: { on: false, min: 20, jumuah: 50 },
       journal: { items: [], nudge: { night: true, friday: true, adhan: '' } },
       memo: {},
-      travel: { on: true, km: 80, home: null, day: '' },
+      travel: { on: true, km: 80, home: null, day: '', dismissed: '' },
       hints: {},
       learn: { last: null, done: {}, quiz: {}, qlog: [] },
       recent: [],
@@ -2391,6 +2392,9 @@
   A.noFastDay = function (h) {
     return (h.m === 10 && h.d === 1) || (h.m === 12 && h.d >= 10 && h.d <= 13);
   };
+  A.beforeRamadan = function (key, h) {
+    return h.m === 8 && h.d >= 28 && A.hijri(A.shift(key, 2)).m === 9;
+  };
   A.occasion = function (key, evening) {
     var h = A.hijri(key),
       hn = A.hijri(A.shift(key, 1)),
@@ -2398,14 +2402,14 @@
       out = [];
     /* a fast you planned: the evening before, to prepare; on the day, to log it */
     var plan = S.fastPlan || {};
-    if (evening && plan[A.shift(key, 1)] && !S.fasts[A.shift(key, 1)])
+    if (evening && plan[A.shift(key, 1)] && !A.noFastDay(hn) && !A.isExcused(key) && !S.fasts[A.shift(key, 1)])
       out.push({
         h: 'sand',
         ic: 'fast',
         t: 'Tomorrow you plan to fast',
         d: 'Make your intention tonight, and eat suḥūr before Fajr.'
       });
-    if (!evening && plan[key] && !S.fasts[key])
+    if (!evening && plan[key] && !A.noFastDay(h) && !A.isExcused(key) && !S.fasts[key])
       out.push({
         h: 'sand',
         ic: 'fast',
@@ -2499,7 +2503,13 @@
         t: 'Tomorrow is a White Day (' + hn.d + ' ' + hn.name + ')',
         d: 'Fasting the 13th, 14th and 15th is like fasting the whole month.'
       });
-    else if ((dw === 0 || dw === 3) && h.m !== 9 && hn.m !== 9 && !A.noFastDay(hn))
+    else if (
+      (dw === 0 || dw === 3) &&
+      h.m !== 9 &&
+      hn.m !== 9 &&
+      !A.noFastDay(hn) &&
+      !A.beforeRamadan(A.shift(key, 1), hn)
+    )
       out.push({
         h: 'sand',
         ic: 'cal',
@@ -2574,15 +2584,22 @@
           }
           if (done) done(true);
           var f = new File([b], name, { type: type });
-          if (navigator.canShare && navigator.canShare({ files: [f] }))
-            return navigator.share({ files: [f], text: text }).catch(function () {});
-          var a = document.createElement('a');
-          a.href = URL.createObjectURL(b);
-          a.download = name;
-          a.click();
-          setTimeout(function () {
-            URL.revokeObjectURL(a.href);
-          }, 4000);
+          var payload = { files: [f], text: text };
+          if (navigator.share && navigator.canShare && navigator.canShare(payload))
+            return navigator.share(payload).catch(function (err) {
+              if (err.name !== 'AbortError') download();
+            });
+          download();
+          function download() {
+            if (text) A.copy(text);
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(b);
+            a.download = name;
+            a.click();
+            setTimeout(function () {
+              URL.revokeObjectURL(a.href);
+            }, 4000);
+          }
         },
         type,
         0.96
@@ -2664,7 +2681,7 @@
             return { overlay: j.overlay !== false, kahf: f.on && f.rec && f.rec.kahf ? f.key : '' };
           })(),
           fastPlan: Object.keys(S.fastPlan || {}).filter(function (k) {
-            return k > key;
+            return k > key && !A.noFastDay(A.hijri(k)) && !S.fasts[k];
           }),
           whiteSoon: S.notif.white.on && A.whiteSoon ? A.whiteSoon() : [],
           cycle: (function () {

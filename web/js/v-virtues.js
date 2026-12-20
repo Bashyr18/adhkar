@@ -167,13 +167,29 @@
       href: '#/r/adhan/0'
     }
   ];
-  /* windows for one civil day: [{id, from, to}] */
+  /* The dial and the live countdown ask every second. Keep only nearby days,
+     never the live answer: the opening and closing instants are still exact. */
+  var windowDays = new Map(),
+    windowRevision = -1;
   function windowsFor(key) {
-    var t = A.pday(key),
-      out = [],
+    if (windowRevision !== A.rev || windowDays.size > 8) {
+      windowDays.clear();
+      windowRevision = A.rev;
+    }
+    var t = A.pday(key);
+    if (!t) return [];
+    var cached = windowDays.get(key),
+      prefs = S.prefs;
+    var stamp = [prefs.hijriAdj, prefs.hijriPrev, prefs.hijriFrom, !!S.fasts[key], JSON.stringify(S.iqama)].join('|');
+    if (cached && cached.day === t && cached.stamp === stamp) return cached.rows;
+    var rows = buildWindows(key, t);
+    windowDays.set(key, { day: t, stamp: stamp, rows: rows });
+    return rows;
+  }
+  function buildWindows(key, t) {
+    var out = [],
       h = A.hijri(key),
       dow = A.dow(key);
-    if (!t) return out;
     out.push({ id: 'third', from: A.pday(A.shift(key, -1)).lastThird, to: t.fajr });
     if (S.iqama && S.iqama.on)
       A.PRAYERS.forEach(function (p) {
@@ -207,14 +223,10 @@
       seen[id] = 1;
       return true;
     });
-    var next =
-      all
-        .filter(function (w) {
-          return w.from > now;
-        })
-        .sort(function (a, b) {
-          return a.from - b.from;
-        })[0] || null;
+    var next = null;
+    all.forEach(function (w) {
+      if (w.from > now && (!next || w.from < next.from)) next = w;
+    });
     return { open: open, next: next };
   };
   A.answeredInfo = function (id) {
@@ -264,12 +276,13 @@
       active = A.answerCountdown(now),
       w = active[0],
       route = w && A.answerRoute(w);
-    box.hidden = !w || route === dismissedWindow;
-    if (box.hidden) {
-      box.setAttribute('aria-hidden', 'true');
-      return;
+    var hide = !w || route === dismissedWindow;
+    if (box.hidden !== hide) {
+      box.hidden = hide;
+      if (hide) box.setAttribute('aria-hidden', 'true');
+      else box.removeAttribute('aria-hidden');
     }
-    box.removeAttribute('aria-hidden');
+    if (hide) return;
     var link = $('[data-ans-link]', box),
       title = $('[data-ans-title]', box),
       time = $('[data-ans-time]', box);

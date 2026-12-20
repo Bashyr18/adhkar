@@ -405,7 +405,9 @@
     var cid = el.dataset.c,
       pr = el.dataset.p || null,
       c = A.col(cid);
-    A.N.share(shareText(A.items(cid, pr), c.title + (pr ? ' · after ' + P.NAMES[pr] : '')));
+    A.N.share(
+      shareText(A.items(cid, pr), A.T(c.title) + (pr ? (A.ar() ? ' · بعد ' : ' · after ') + A.T(P.NAMES[pr]) : ''))
+    );
   };
 
   /* ================= saved ================= */
@@ -453,28 +455,28 @@
 
   /* ================= share ================= */
   function shareText(items, heading) {
-    var head = (heading ? '*' + heading + '*' : '') + (heading ? ' · ' + A.hijriText(A.today()) : '');
+    var head = heading ? A.T(heading) + ' · ' + A.hijriText(A.today()) : '';
     var body = items
       .map(function (x, i) {
-        var parts = [
-          (items.length > 1 ? i + 1 + '. ' : '') + x.title + (x.target > 1 ? '  (×' + x.target + ')' : ''),
-          x.ar
-        ];
-        if (S.prefs.tr && x.tr) parts.push('_' + x.tr + '_');
-        if (x.en) parts.push('“' + x.en + '”');
+        var title =
+          (items.length > 1 ? A.fmtN(i + 1) + '. ' : '') +
+          A.T(x.title) +
+          (x.target > 1 ? '  (×' + A.fmtN(x.target) + ')' : '');
+        var parts = [title, x.ar];
+        if (S.prefs.tr && x.tr) parts.push(x.tr);
+        if (S.prefs.en && x.en) parts.push('“' + x.en + '”');
         if (x.refs && x.refs.length)
           parts.push(
-            'Source: ' +
-              x.refs
-                .map(function (r) {
-                  return r.l;
-                })
-                .join(' · ')
+            x.refs
+              .map(function (r) {
+                return A.T(r.l);
+              })
+              .join(' · ')
           );
-        return parts.join('\n\n');
+        return parts.filter(Boolean).join('\n\n');
       })
       .join('\n\n───\n\n');
-    return (head ? head + '\n\n' : '') + body + '\n\nShared from Adhkār';
+    return A.withAppLink((head ? head + '\n\n' : '') + body);
   }
   A.shareText = shareText;
 
@@ -491,20 +493,9 @@
     g.imageSmoothingQuality = 'high';
     return g;
   };
-  /* the line that says where the app is, under its name; it can be switched off on the share sheet */
-  A.cardTag = function (g, W, y, colour) {
-    if (S.prefs.shareTag === false) return;
-    g.direction = A.ar() ? 'rtl' : 'ltr';
-    g.font = A.ar() ? '700 23px Amiri, serif' : '600 21px Quicksand, sans-serif';
-    g.fillStyle = colour;
-    g.fillText(A.ar() ? 'مجانًا على Google Play' : 'Free on Google Play', W / 2, y);
-  };
-  A.shareTag = function () {
-    return (
-      '<button type="button" class="sh-tag" role="switch" data-sh="tag" aria-checked="' +
-      (S.prefs.shareTag !== false) +
-      '"><span>Say where to get the app</span><i class="sw"></i></button>'
-    );
+  // App attribution travels with the caption. Saved pictures only carry the wordmark.
+  A.withAppLink = function (text) {
+    return text.trim() + '\n\n' + (A.ar() ? 'تطبيق الأذكار' : 'Adhkār') + '\n' + A.playLink;
   };
   /* Every share sheet sends its picture the same way: drawn again in 4K, one at a time, and a step smaller if this
      device has not the memory for it. */
@@ -527,7 +518,7 @@
         cv = make(k);
       } catch (e) {}
       if (!cv || !cv.width) return next();
-      A.N.shareImage(cv, text, save, function (ok) {
+      A.N.shareImage(cv, save ? '' : A.withAppLink(text), save, function (ok) {
         cv.width = cv.height = 0;
         if (ok) done();
         else next();
@@ -535,16 +526,7 @@
     });
   };
 
-  /* Share image. fmt 'status' = 9:16 (WhatsApp status), 'post' = 4:5. The Arabic is sized to fill its space evenly,
-     then the translation; the block is centred between a quiet header and footer. */
-  A.shareCard = function (it, colTitle, hue, fmt, k) {
-    var W = 1080,
-      H = fmt === 'post' ? 1350 : 1920,
-      g = A.cardPage(W, H, k);
-    if (!g) return null;
-    var cv = g.canvas,
-      c = A.HUES[hue === 'gold' ? 'goldh' : hue] || A.HUES.gold,
-      gold = '#f1d59e';
+  function cardFrame(g, W, H, c) {
     var bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, '#0a0d1b');
     bg.addColorStop(0.55, '#10142a');
@@ -572,6 +554,36 @@
     g.stroke();
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
+    return M;
+  }
+  A.cardSignature = function (g, W, sigY, colour) {
+    var isAr = A.ar(),
+      sigTxt = isAr ? 'تطبيق الأذكار' : 'ADHKĀR · أذكار';
+    g.direction = isAr ? 'rtl' : 'ltr';
+    g.font = isAr ? '700 25px Amiri, serif' : '700 24px Quicksand, sans-serif';
+    g.fillStyle = 'rgba(248,243,234,.58)';
+    g.fillText(sigTxt, W / 2, sigY);
+    var sw = g.measureText(sigTxt).width / 2;
+    g.strokeStyle = colour;
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(W / 2 - sw - 46, sigY - 8);
+    g.lineTo(W / 2 - sw - 16, sigY - 8);
+    g.moveTo(W / 2 + sw + 16, sigY - 8);
+    g.lineTo(W / 2 + sw + 46, sigY - 8);
+    g.stroke();
+  };
+
+  /* Share image. fmt 'status' = 9:16 (WhatsApp status), 'post' = 4:5. The Arabic is sized to fill its space evenly,
+     then the translation; the block is centred between a quiet header and footer. */
+  A.shareCard = function (it, colTitle, hue, fmt, k) {
+    var W = 1080,
+      H = fmt === 'post' ? 1350 : 1920,
+      g = A.cardPage(W, H, k);
+    if (!g) return null;
+    var cv = g.canvas,
+      c = A.HUES[hue === 'gold' ? 'goldh' : hue] || A.HUES.gold;
+    var M = cardFrame(g, W, H, c);
     var isAr = A.ar && A.ar();
     /* header: an eight-point star, the collection, today's date */
     var hy = fmt === 'post' ? 136 : 182;
@@ -670,35 +682,127 @@
       var refLabel = isAr ? A.T(it.refs[0].l) : it.refs[0].l;
       g.fillText(refLabel + (it.target > 1 ? '  ·  ×' + A.fmtN(it.target) : ''), W / 2, fy);
     }
-    var sigY = fy + 50,
-      sigTxt = isAr ? 'تطبيق الأذكار' : 'ADHKĀR · أذكار';
-    g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 25px Amiri, serif' : '700 24px Quicksand, sans-serif';
-    g.fillStyle = 'rgba(248,243,234,.58)';
-    g.fillText(sigTxt, W / 2, sigY);
-    var sw = g.measureText(sigTxt).width / 2;
-    g.strokeStyle = hexA(c[0], 0.32);
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(W / 2 - sw - 46, sigY - 8);
-    g.lineTo(W / 2 - sw - 16, sigY - 8);
-    g.moveTo(W / 2 + sw + 16, sigY - 8);
-    g.lineTo(W / 2 + sw + 46, sigY - 8);
-    g.stroke();
-    A.cardTag(g, W, sigY + 32, 'rgba(248,243,234,.5)');
+    A.cardSignature(g, W, fy + 50, hexA(c[0], 0.32));
     return cv;
   };
+  /* Measure all three paragraphs and the source line together. Never trim a
+     qualification or an alternative just because the post format is shorter. */
+  A.guidanceCard = function (title, parts, refs, fmt, k) {
+    var W = 1080,
+      H = fmt === 'post' ? 1350 : 1920,
+      g = A.cardPage(W, H, k);
+    if (!g) return null;
+    var ar = A.ar(),
+      face = ar ? 'Amiri, serif' : 'Quicksand, sans-serif',
+      ink = '#faf5eb',
+      accent = ['#91dfc9', '#f1d59e', '#91dfc9'],
+      width = 880,
+      mid = W / 2;
+    cardFrame(g, W, H, A.HUES.goldh || A.HUES.gold);
+    g.direction = ar ? 'rtl' : 'ltr';
+    function font(size, weight) {
+      g.font = weight + ' ' + size + 'px ' + face;
+    }
+    var head = fmt === 'post' ? 163 : 222;
+    g.fillStyle = accent[1];
+    star(g, mid, head - 65, 17, 12);
+    g.fill();
+    font(ar ? 59 : 49, 700);
+    g.fillStyle = ink;
+    g.fillText(title, mid, head, width);
+    font(ar ? 27 : 24, 700);
+    var sources = wrap(g, refs.join('  ·  '), width),
+      foot = H - (fmt === 'post' ? 132 : 172),
+      sourceY = foot - 54 - (sources.length - 1) * (ar ? 50 : 36),
+      top = head + 30,
+      room = sourceY - 42 - top;
+    // Amiri's marks and the salutation can extend beyond a nominal line box.
+    // Keep enough space for the actual ink, even with a fallback font.
+    function row(text, size, weight, colour) {
+      font(size, weight);
+      var m = g.measureText(text);
+      return {
+        text: text,
+        font: g.font,
+        colour: colour,
+        up: Math.max(size * 0.86, m.actualBoundingBoxAscent || 0),
+        down: Math.max(size * 0.28, m.actualBoundingBoxDescent || 0)
+      };
+    }
+    var size = ar ? 51 : 44,
+      blocks,
+      height;
+    do {
+      height = 0;
+      blocks = parts.map(function (p, i) {
+        var rows = [row(p.title, Math.round(size * 0.91), 700, accent[i])];
+        font(size, ar ? 400 : 500);
+        var lines = wrap(g, p.body, width),
+          end = lines.length - 1;
+        if (end > 0 && g.measureText(lines[end]).width < width * 0.32) {
+          var tail = lines[end - 1].split(' ');
+          while (tail.length > 2 && g.measureText(lines[end]).width < width * 0.44)
+            lines[end] = tail.pop() + ' ' + lines[end];
+          lines[end - 1] = tail.join(' ');
+        }
+        lines.forEach(function (line) {
+          rows.push(row(line, size, ar ? 400 : 500, ink));
+        });
+        rows.forEach(function (r) {
+          height += r.up + r.down + size * 0.19;
+        });
+        return rows;
+      });
+      if (height + 48 <= room) break;
+      size--;
+    } while (size > 0);
+    var space = (room - height) / 4,
+      y = top + space;
+    blocks.forEach(function (rows) {
+      rows.forEach(function (r) {
+        g.font = r.font;
+        g.fillStyle = r.colour;
+        g.fillText(r.text, mid, y + r.up, width);
+        y += r.up + r.down + size * 0.19;
+      });
+      y += space;
+    });
+    font(ar ? 27 : 24, 700);
+    g.fillStyle = '#e2c998';
+    sources.forEach(function (line, i) {
+      g.fillText(line, mid, sourceY + i * (ar ? 50 : 36), width);
+    });
+    A.cardSignature(g, W, foot, 'rgba(244,220,164,.32)');
+    return g.canvas;
+  };
+
   /* the drawn card is its own preview: it is only turned into a picture file when it is shared */
   A.showCard = function (sh, cv, fmt, label) {
     var box = $('.shareprev', sh);
     cv.className = fmt;
     cv.setAttribute('role', 'img');
     cv.setAttribute('aria-label', A.T(label || ''));
-    if (box) box.replaceChildren(cv);
+    if (box) {
+      var old = box.querySelector('canvas');
+      if (old && old !== cv) old.width = old.height = 0;
+      box.replaceChildren(cv);
+    }
     return cv;
   };
   /* the share sheet: status or post, image or text */
   A.openShare = function (it, c) {
+    A.openCardSheet({
+      title: A.T(it.title),
+      arabic: it.ar,
+      draw: function (fmt, k) {
+        return A.shareCard(it, c.title, c.hue, fmt, k);
+      },
+      text: function () {
+        return shareText([it], c.title);
+      }
+    });
+  };
+  A.openCardSheet = function (card) {
     var fmt = 'status';
     A.sheet(
       'Share',
@@ -710,13 +814,15 @@
         (A.N.canSave()
           ? '<button type="button" class="btn ghost" data-sh="save">' + ic('download', 's') + 'Save picture</button>'
           : '') +
-        '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button></div>' +
-        A.shareTag(),
+        (card.arabic ? '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button>' : '') +
+        '</div>',
       {
         mount: function (sh, o) {
           var draw = function () {
             document.fonts.ready.then(function () {
-              A.showCard(sh, A.shareCard(it, c.title, c.hue, fmt), fmt, it.title);
+              if (!sh.isConnected) return;
+              var cv = card.draw(fmt);
+              if (cv) A.showCard(sh, cv, fmt, card.title);
             });
           };
           draw();
@@ -733,23 +839,17 @@
             }
             var b = e.target.closest('[data-sh]');
             if (!b) return;
-            if (b.dataset.sh === 'tag') {
-              S.prefs.shareTag = S.prefs.shareTag === false;
-              b.setAttribute('aria-checked', S.prefs.shareTag);
-              A.save();
-              return draw();
-            }
             if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
               A.sendCard(
                 function (k) {
-                  return A.shareCard(it, c.title, c.hue, fmt, k);
+                  return card.draw(fmt, k);
                 },
-                it.title,
+                card.title,
                 b.dataset.sh === 'save'
               );
-            } else if (b.dataset.sh === 'txt') A.N.share(shareText([it], c.title));
+            } else if (b.dataset.sh === 'txt') A.N.share(card.text());
             else {
-              A.copy(it.ar);
+              A.copy(card.arabic);
               A.toast('Arabic copied', 'copy');
             }
             o.close();

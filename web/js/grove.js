@@ -238,6 +238,7 @@
     if (hard) p.held = Math.min(p.held, 1 - 0.85 * Math.min(1, hard));
   }
   function drop(g, dt) {
+    if (!g.bits.length) return;
     var air = -(g.wind * 46 + 7);
     g.bits = g.bits.filter(function (o) {
       o.age += dt;
@@ -278,8 +279,13 @@
         x.save();
         x.globalAlpha = (d ? Math.max(0, 1 - Math.max(0, d - 3) / 2) : 1) * (1 - night * 0.35);
         x.translate(o.x, o.y);
-        x.rotate(d ? o.a * 0.2 : o.a);
-        x.scale(1, d ? 0.34 : 0.4 + 0.6 * Math.abs(Math.sin(o.ph * 0.7)));
+        // Settle along the nearest flat orientation instead of snapping on contact.
+        var settle = Math.min(1, d * 5),
+          tilt = o.a % Math.PI;
+        if (tilt > Math.PI / 2) tilt -= Math.PI;
+        if (tilt < -Math.PI / 2) tilt += Math.PI;
+        x.rotate(o.a - tilt * settle);
+        x.scale(1, settle === 1 ? 0.34 : 0.34 + (1 - settle) * (0.06 + 0.6 * Math.abs(Math.sin(o.ph * 0.7))));
         x.fillStyle = night > 0.5 ? '#2e3140' : o.c;
         x.beginPath();
         x.moveTo(-o.r, 0);
@@ -517,27 +523,35 @@
       Math.max(4, wait)
     );
   }
+  // A settled leaf can fade at the normal ambient rate. A hidden, cached
+  // view with particles must not pin another view to the display refresh rate.
+  function inFlight(o) {
+    return o.k !== 'l' || !o.down || o.down < 0.2;
+  }
   function frame(ms) {
     raf = 0;
+    if (document.hidden) {
+      last = 0;
+      return;
+    }
     /* the page is let move first: while it scrolls the trees wait for it, and go on from where they were */
     if (ms < quietTill) {
       last = 0;
       return later(quietTill - ms);
     }
-    var rest = document.hidden || root.classList.contains('rest'),
+    var rest = root.classList.contains('rest'),
       calm = still(),
       lively = false,
       on = false,
+      fading = false,
       airy = false,
       gap = last ? (ms - last) / 1000 : 1 / 60;
-    groves.forEach(function (g) {
-      if (g.bits.length || g.stir > 0) lively = true;
-    });
     last = ms;
     gap = Math.min(0.06, gap);
     groves.forEach(function (g) {
       if (!g.view.isConnected || g.away) return;
       if (!g.sized && !measure(g)) return;
+      if (g.stir > 0 || g.bits.some(inFlight)) lively = true;
       if (g.sized) tree0(g);
       if (!calm) {
         blow(g, gap);
@@ -551,10 +565,11 @@
         }
       }
       draw(g);
+      if (g.bits.length) fading = true;
       on = true;
       if (g.perch && g.seen > 0 && g.way > -0.02 && g.way < 1.08) airy = true;
     });
-    if (on && !calm && (!rest || lively)) {
+    if (on && !calm && (!rest || lively || fading)) {
       /* the app is let finish opening before the wind gets up */
       if (!lively && ms < settled) {
         last = 0;
@@ -761,7 +776,7 @@
         clearTimeout(due);
         due = 0;
       }
-      if (!raf && groves.length) raf = requestAnimationFrame(frame);
+      if (!document.hidden && !raf && groves.length) raf = requestAnimationFrame(frame);
     }
   };
   addEventListener(
@@ -772,6 +787,9 @@
     { passive: true }
   );
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) A.grove.wake();
+    if (!document.hidden) return A.grove.wake();
+    clearTimeout(due);
+    if (raf) cancelAnimationFrame(raf);
+    last = due = raf = 0;
   });
 })();

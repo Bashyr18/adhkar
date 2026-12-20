@@ -221,8 +221,8 @@
     );
   }
   /* on Today: the day itself, or the evening that leads into it */
-  A.dayTruthRow = function (key) {
-    var id = A.dayTruth(key) || A.dayTruth(A.shift(key, 1));
+  A.dayTruthRow = function (key, evening) {
+    var id = A.dayTruth(evening ? A.shift(key, 1) : key);
     return id ? row(id) : '';
   };
   A.dayTruthFor = function (key) {
@@ -237,32 +237,86 @@
       .join('');
   };
 
+  /* One set of translations and references for the sheet, image and plain text. */
+  function sections(x) {
+    return [
+      ['is', 'check', L('What is established', 'ما ثبت'), x.was],
+      ['not', 'info', L('What was added later', 'ما أُحدث بعد ذلك'), x.added],
+      ['do', 'heart', L('What to do instead', 'البديل من السنة'), x.todo]
+    ].map(function (p) {
+      return { cls: p[0], icon: p[1], title: p[2], body: L(p[3][0], p[3][1]) };
+    });
+  }
+  A.acts['day-list'] = function () {
+    A.sheet(
+      A.T('Sunnah reminders'),
+      '<div class="col">' +
+        Object.keys(DAYS)
+          .map(function (id) {
+            return row(id);
+          })
+          .join('') +
+        '</div>'
+    );
+  };
+  A.acts['day-share'] = function (el) {
+    var x = DAYS[el.dataset.id];
+    if (!x) return;
+    var title = L(x.t[0], x.t[1]),
+      parts = sections(x),
+      refs = x.refs.map(function (r) {
+        return L(r.l, r.la);
+      });
+    A.openCardSheet({
+      title: title,
+      draw: function (fmt, k) {
+        return A.guidanceCard(title, parts, refs, fmt, k);
+      },
+      text: function () {
+        var lines = parts.map(function (p) {
+          return p.title + '\n' + p.body;
+        });
+        var links = x.refs.map(function (r, i) {
+          return refs[i] + '\n' + L(r.u, r.ua || r.u);
+        });
+        return A.withAppLink([title].concat(lines, [links.join('\n')]).join('\n\n'));
+      }
+    });
+  };
+
   A.acts['day-truth'] = function (el) {
     var x = DAYS[el.dataset.id];
     if (!x) return;
-    var part = function (cls, icon, title, text) {
+    function part(p) {
       return (
         '<section class="dt-p ' +
-        cls +
+        p.cls +
         '"><h4>' +
-        ic(icon, 's') +
-        esc(title) +
+        ic(p.icon, 's') +
+        esc(p.title) +
         '</h4><p>' +
-        esc(L(text[0], text[1])) +
+        esc(p.body) +
         '</p></section>'
       );
-    };
+    }
+    var parts = sections(x);
     A.sheet(
       L(x.t[0], x.t[1]),
       '<div class="dt no-tr">' +
-        part('is', 'check', L('What is established', 'ما ثبت'), x.was) +
+        part(parts[0]) +
         x.said
           .map(function (k) {
             return A.saidFold(k);
           })
           .join('') +
-        part('not', 'info', L('What was added later', 'ما أُحدث بعد ذلك'), x.added) +
-        part('do', 'heart', L('What to do instead', 'البديل من السنة'), x.todo) +
+        part(parts[1]) +
+        part(parts[2]) +
+        '<button type="button" class="btn sec" data-a="day-share" data-id="' +
+        esc(el.dataset.id) +
+        '">' +
+        ic('share', 's') +
+        esc(L('Share card', 'شارك البطاقة')) +
+        '</button>' +
         (x.go ? '<a class="btn pri" href="' + x.go[0] + '">' + esc(L(x.go[1], x.go[2])) + '</a>' : '') +
         '<details class="hd-fold dt-why"><summary>' +
         esc(L('Why it matters', 'لماذا يهم ذلك')) +

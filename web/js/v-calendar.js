@@ -22,16 +22,16 @@
       o = [];
     if (h.m === 9) o.push({ t: 'Ramaḍān', h: 'goldh' });
     if (h.m === 10 && h.d === 1) o.push({ t: 'ʿĪd al-Fiṭr', h: 'rose', nofast: true });
-    if (h.m === 12 && h.d === 9) o.push({ t: 'Day of ʿArafah', h: 'goldh' });
+    if (h.m === 12 && h.d === 9) o.push({ fast: true, t: 'Day of ʿArafah', h: 'goldh' });
     if (h.m === 12 && h.d >= 10 && h.d <= 13)
       o.push({ t: h.d === 10 ? 'ʿĪd al-Aḍḥā' : 'Days of Tashrīq', h: 'rose', nofast: true });
-    else if (h.m === 12 && h.d <= 8) o.push({ t: 'First ten of Dhū al-Ḥijjah', h: 'goldh' });
-    if (h.m === 1 && h.d === 10) o.push({ t: 'ʿĀshūrāʾ', h: 'teal' });
-    if (h.m === 1 && h.d === 9) o.push({ t: 'Tāsūʿāʾ', h: 'teal' });
-    if (h.m === 10 && h.d >= 2 && h.d <= 7) o.push({ t: 'Six of Shawwāl', h: 'sand' });
-    if (h.d >= 13 && h.d <= 15 && h.m !== 9 && !A.noFastDay(h)) o.push({ t: 'White Day', h: 'sand' });
+    else if (h.m === 12 && h.d <= 8) o.push({ fast: true, t: 'First ten of Dhū al-Ḥijjah', h: 'goldh' });
+    if (h.m === 1 && h.d === 10) o.push({ fast: true, t: 'ʿĀshūrāʾ', h: 'teal' });
+    if (h.m === 1 && h.d === 9) o.push({ fast: true, t: 'Tāsūʿāʾ', h: 'teal' });
+    if (h.m === 10 && h.d >= 2 && h.d <= 7) o.push({ fast: true, t: 'Six of Shawwāl', h: 'sand' });
+    if (h.d >= 13 && h.d <= 15 && h.m !== 9 && !A.noFastDay(h)) o.push({ fast: true, t: 'White Day', h: 'sand' });
     if ((dw === 1 || dw === 4) && h.m !== 9 && !A.noFastDay(h))
-      o.push({ t: dw === 1 ? 'Monday · Sunnah fast' : 'Thursday · Sunnah fast', h: 'sand', minor: true });
+      o.push({ fast: true, t: dw === 1 ? 'Monday · Sunnah fast' : 'Thursday · Sunnah fast', h: 'sand', minor: true });
     if (dw === 5) o.push({ t: 'Jumuʿah', h: 'jade', minor: true });
     return o;
   };
@@ -339,8 +339,10 @@
     A.rerender();
   };
   A.acts['cal-day'] = function (el) {
-    var d = el.dataset.k,
-      hh = A.hijri(d),
+    A.openCalendarDay(el.dataset.k);
+  };
+  A.openCalendarDay = function (d) {
+    var hh = A.hijri(d),
       oc = A.dayOcc(d),
       f = S.fasts[d],
       noFast = oc.some(function (o) {
@@ -382,7 +384,11 @@
         '<div>Fasting is not permitted on the days of ʿĪd and Tashrīq.</div></div>';
     else if (future)
       body +=
-        '<div class="eyebrow">Plan a fast</div><p class="muted small" style="margin:6px 0 12px">You will be reminded at Maghrib the evening before.</p><div class="col" style="gap:8px">' +
+        '<div class="eyebrow">Plan a fast</div>' +
+        (A.remindersOn() || window.ADHKAR_DESKTOP
+          ? '<p class="muted small" style="margin:6px 0 12px">You will be reminded at Maghrib the evening before.</p>'
+          : '') +
+        '<div class="col" style="gap:8px">' +
         FAST_TYPES.filter(function (x) {
           /* a Ramaḍān fast is planned only for a day of Ramaḍān, and any other only outside it */
           return (x[0] === 'ramadan') === !!(A.isRamadan && A.isRamadan(d));

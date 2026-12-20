@@ -69,6 +69,7 @@
       'Edit profile</button><button type="button" class="btn sec sm" data-a="theme">' +
       ic('palette', 's') +
       'Theme</button></div></div>';
+    h += A.exploreLink();
     /* a figure that is still zero says how it begins, instead of showing a wall of noughts */
     var stat = function (hue, icon, n, shown, label, hint) {
       return (
@@ -195,8 +196,7 @@
           );
         })
         .join('') +
-      '</div></div>' +
-      A.exploreLink();
+      '</div></div>';
     return {
       html: h,
       title: 'Profile',
@@ -798,6 +798,11 @@
             '</div></div><span class="faint">' +
             ic('right', 's') +
             '</span></button>',
+          '<button type="button" class="set" data-a="today-shortcut"><span class="grow"><span class="t">Today shortcut</span></span><span class="s">' +
+            esc(A.shortcutLabel()) +
+            '</span>' +
+            ic('right', 's') +
+            '</button>',
           row('Motion', 'Animations and transitions', swPref('motion')),
           A.wx.can()
             ? row('Real weather', 'Rain, snow and cloud as they are outside.', swPref('weather')) + A.wx.tryRow()
@@ -2237,6 +2242,7 @@
   A.acts['travel-home'] = function () {
     if (!S.loc) return;
     S.travel.day = '';
+    S.travel.dismissed = '';
     S.travel.home = { name: S.loc.name, lat: S.loc.lat, lng: S.loc.lng };
     A.save();
     A.N.haptic('success');

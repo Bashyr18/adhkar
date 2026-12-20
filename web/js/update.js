@@ -14,7 +14,7 @@
     RETRY = 6 * 36e5,
     /* a release reaches Google Play after its review, so a copy from there waits before it is offered */
     PLAY_LAG = 3 * DAY,
-    PLAY = 'https://play.google.com/store/apps/details?id=com.b3labs.adhkar';
+    PLAY = A.playLink;
   var L = function (en, ar) {
     return A.ar && A.ar() ? ar : en;
   };

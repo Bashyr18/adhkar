@@ -212,7 +212,18 @@ ok(!/iqm trv/.test(visit(base, '#/salah')), 'distance alone never selects shorte
 S.travel.day = base.w.A.today();
 ok(/2 rakʿahs/.test(visit(base, '#/salah')), 'shortened prayers marked');
 S.travel.day = '';
-ok(/Travelling/.test(visit(base, '#/')), 'travel card on Today');
+ok(
+  !/Travelling\?/.test(visit(base, '#/')) && base.w.document.querySelector('[data-a="journey"]'),
+  'Today keeps the Travel shortcut without repeating the question'
+);
+ok(/Travelling\?/.test(visit(base, '#/salah')), 'Ṣalāh suggests travel beyond the home threshold');
+base.w.A.acts.journey();
+base.w.document.querySelector('[data-stay]').click();
+ok(
+  !/Travelling\?/.test(visit(base, '#/salah')) && !base.w.A.travelToday() && !!base.w.A.travelling(),
+  'declining a trip quiets today without changing home or prayer rules'
+);
+S.travel.dismissed = '';
 S.travel.home = { name: 'Abuja', lat: 9.0765, lng: 7.3986 };
 ok(!base.w.A.travelling(), 'not travelling at home');
 S.loc = {
@@ -964,7 +975,10 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       A.acts['day-truth'](b);
       const s = [...doc.querySelectorAll('.sheet')].pop();
       const good =
-        s.querySelectorAll('.dt-p').length === 3 && s.querySelector('.hd-en,.hd-ar') && s.querySelector('.refs a');
+        s.querySelectorAll('.dt-p').length === 3 &&
+        s.querySelector('.hd-en,.hd-ar') &&
+        s.querySelector('.refs a') &&
+        s.querySelector('[data-a="day-share"]');
       A.closeSheets();
       return !!good;
     }),
@@ -2520,7 +2534,48 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   {
     const xEnv = boot('2026-11-28T09:00:00Z', settled);
     visit(xEnv, '#/');
-    ok(!!xEnv.w.document.querySelector('#app a[href="#/explore"]'), 'Today leads to everything in the app');
+    const { document: doc, A } = xEnv.w;
+    const explore = () => doc.querySelector('#app .xp-l');
+    ok(!explore(), 'Today starts without the directory link');
+    const view = doc.querySelector('#app .view');
+    function stroke(dx, dy) {
+      for (const t of ['touchstart', 'touchend']) {
+        const ev = new xEnv.w.Event(t, { bubbles: true });
+        ev.touches = t === 'touchstart' ? [{ clientX: 120, clientY: 200 }] : [];
+        ev.changedTouches = [{ clientX: 120 + dx, clientY: 200 + dy }];
+        view.dispatchEvent(ev);
+      }
+    }
+    stroke(26, 3);
+    for (let i = 0; i < 3; i++) stroke(2, 100);
+    ok(!explore(), 'three vertical pulls and a short movement do not unlock the directory');
+    stroke(1, 110);
+    ok(explore() && explore().getAttribute('href') === '#/explore', 'four quick pulls show the directory');
+    visit(xEnv, '#/profile');
+    ok(doc.querySelector('.phead + .xp-l'), 'You links to the directory immediately under the profile');
+    visit(xEnv, '#/');
+    ok(explore(), 'the directory stays visible across tabs');
+    visit(xEnv, '#/settings/appearance');
+    doc.querySelector('[data-a="today-shortcut"]').click();
+    doc.querySelector('[data-a="opt-pick"][data-v="explore"]').click();
+    visit(xEnv, '#/');
+    ok(
+      A.S.prefs.todayShortcut === 'explore' && doc.querySelector('.qa > :last-child[href="#/explore"]'),
+      'Explore can replace Small deeds'
+    );
+    const sample = A.items('morning')[0];
+    const shared = A.shareText([sample], 'Morning');
+    ok(
+      shared.includes(sample.ar) && shared.endsWith(A.playLink) && shared.split(A.playLink).length === 2,
+      'shared text keeps the dhikr and one app link'
+    );
+    const fresh = boot('2026-11-28T09:00:00Z', A.S);
+    visit(fresh, '#/');
+    ok(
+      !fresh.w.document.querySelector('.xp-l') && fresh.w.document.querySelector('.qa > :last-child[href="#/explore"]'),
+      'a new session keeps the shortcut but resets the directory gesture'
+    );
+    fresh.w.close();
     visit(xEnv, '#/explore');
     const links = [...xEnv.w.document.querySelectorAll('.xp-i')];
     ok(links.length >= 34, 'the page lists ' + links.length + ' places');
@@ -2733,7 +2788,9 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     /* Daily Sunnah moments & Travel prompt */
     vA.S.travel.on = true;
     vA.S.travel.home = { lat: 6.5244, lng: 3.3792, name: 'Lagos' };
-    ok(/Travelling/.test(visit(v14, '#/')), 'Today surfaces opt-in travel card when away from home');
+    ok(/Travelling/.test(visit(v14, '#/salah')), 'Ṣalāh surfaces opt-in travel card when away from home');
+    vA.S.travel.on = false;
+    ok(!/Travelling/.test(visit(v14, '#/salah')), 'Travel suggestions respect the off switch');
     vA.acts.moments();
     ok(
       /Daily moments/.test(v14.w.document.body.textContent) &&

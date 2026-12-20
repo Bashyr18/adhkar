@@ -179,7 +179,7 @@
     var pr = S.prayed[key] || {},
       exc = A.isExcused(key) && !A.breakEndedOn(key),
       trv = isToday && A.travelToday(),
-      away = isToday && A.travelling();
+      away = isToday && S.travel.dismissed !== key && A.travelling();
     if (trv || away) h += journeyLink(trv, away);
     if (exc)
       h +=
@@ -1583,6 +1583,7 @@
   /* ================= location ================= */
   A.setLocation = function (loc, quiet) {
     S.loc = loc;
+    if (S.travel.home && distKm(S.travel.home.lat, S.travel.home.lng, loc) < S.travel.km) S.travel.dismissed = '';
     if (!S.travel.home) S.travel.home = { name: loc.name, lat: loc.lat, lng: loc.lng };
     if (S.calc.auto && loc.cc) {
       S.calc.method = P.methodFor(loc.cc);
@@ -1728,18 +1729,30 @@
         ic('right', 's') +
         '</a>' +
         '<p class="muted small">Follow the travel ruling you trust.</p>' +
+        (away && !active && S.travel.dismissed !== day
+          ? '<button class="btn ghost" type="button" data-stay>Not travelling today</button>'
+          : '') +
         (away ? '<button class="btn ghost" data-a="travel-home" type="button">I live here now</button>' : '') +
         '</div>'
     );
-    $('[data-trip]', sh.el).onclick = function () {
+    function chooseTravel(enable) {
       sh.close(true);
       if (day !== A.today()) return A.rerender();
-      S.travel.day = active ? '' : day;
+      S.travel.day = enable ? day : '';
+      S.travel.dismissed = enable ? '' : day;
       A.save(true);
       A.rerender();
       var control = document.querySelector('[data-a="journey"]');
       if (control) control.scrollIntoView({ block: 'nearest' });
+    }
+    $('[data-trip]', sh.el).onclick = function () {
+      chooseTravel(!active);
     };
+    var stay = $('[data-stay]', sh.el);
+    if (stay)
+      stay.onclick = function () {
+        chooseTravel(false);
+      };
     sh.el.querySelectorAll('a,[data-a="travel-home"]').forEach(function (b) {
       b.addEventListener('click', function () {
         sh.close(true);
@@ -1867,19 +1880,32 @@
     );
   };
   /* Travel: when the location came from GPS, quietly re-check it on open (at most every 30 min) and move it if you are 25 km away or more. */
+  var lastQuiet = 0;
   A.autoLocate = function () {
     if (!A.N.has || !S.loc || S.loc.src !== 'gps' || !S.prefs.autoLoc) return;
-    if (Date.now() - (S.loc.checked || 0) < 30 * MIN) return;
-    var prev = window.__native.onLocation;
+    if (Date.now() - Math.max(lastQuiet, S.loc.checked || 0) < 30 * MIN) return;
+    var prev = window.__native.onLocation,
+      requested = S.loc;
+    lastQuiet = Date.now();
     window.__native.onLocation = function (json) {
       window.__native.onLocation = prev;
+      // A manual choice made while the GPS request was in flight takes precedence.
+      if (requested !== S.loc || !S.prefs.autoLoc) return;
       var r;
       try {
         r = typeof json === 'string' ? JSON.parse(json) : json;
       } catch (e) {
         r = null;
       }
-      if (!r || r.error) return;
+      if (
+        !r ||
+        r.error ||
+        !Number.isFinite(r.lat) ||
+        !Number.isFinite(r.lng) ||
+        Math.abs(r.lat) > 90 ||
+        Math.abs(r.lng) > 180
+      )
+        return;
       S.loc.checked = Date.now();
       var km = distKm(S.loc.lat, S.loc.lng, { lat: r.lat, lng: r.lng });
       if (km < 25) {
