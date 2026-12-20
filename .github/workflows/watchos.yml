@@ -1,0 +1,42 @@
+name: Apple Watch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watchos:
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate the watch project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          # Use the real watch target without staging the unrelated iPhone web and audio assets.
+          ruby -ryaml -e '
+            spec = YAML.load_file("project.yml")
+            spec["targets"] = {"AdhkarWatch" => spec.fetch("targets").fetch("AdhkarWatch")}
+            File.write("watch.yml", YAML.dump(spec))
+          '
+          xcodegen generate --spec watch.yml
+      - name: Build unsigned watchOS device app
+        run: |
+          xcodebuild -quiet -project ios/Adhkar.xcodeproj -target AdhkarWatch \
+            -configuration Release -sdk watchos CODE_SIGNING_ALLOWED=NO \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/watch"
+          app="$RUNNER_TEMP/watch/AdhkarWatch.app"
+          test -x "$app/AdhkarWatch"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "$(head -1 VERSION)"
+          test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = "$(sed -n 2p VERSION)"
+          ditto -c -k --keepParent "$app" Adhkar-watchOS-unsigned.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Adhkar-watchOS
+          path: Adhkar-watchOS-unsigned.zip
+          if-no-files-found: error
