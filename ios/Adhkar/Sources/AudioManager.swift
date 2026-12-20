@@ -328,7 +328,8 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
         let s = cue.split(separator: "@", maxSplits: 1).map(String.init)
         guard s.count == 2 else { return (cue, (0, 0)) }
         let t = s[1].split(separator: "-").compactMap { Double($0) }
-        return t.count == 2 ? (s[0], (t[0] / 1000, t[1] / 1000)) : (s[0], (0, 0))
+        guard t.count == 2 else { return (s[0], (0, 0)) }
+        return (s[0], (from: t[0] / 1000, to: t[1] / 1000))
     }
 
     func play(namesJSON: String, speed: Double) {
