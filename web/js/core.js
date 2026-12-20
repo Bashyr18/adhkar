@@ -1775,6 +1775,37 @@
   A.asset = function (path) {
     return (window.ASSETS && window.ASSETS[path]) || path;
   };
+  /* Lazy loader for release route chunks produced by tools/bundle.py (no-op in dev, jsdom & standalone HTML). */
+  var chunkPromises = {};
+  A.loadChunk = function (name) {
+    var map = window.ADHKAR_CHUNKS,
+      files = map && map[name];
+    if (!files || !files.length) return Promise.resolve();
+    if (chunkPromises[name]) return chunkPromises[name];
+    chunkPromises[name] = files.reduce(function (p, file) {
+      return p.then(function () {
+        return new Promise(function (resolve) {
+          if (file.slice(-4) === '.css') {
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = file;
+            l.onload = l.onerror = function () {
+              resolve();
+            };
+            document.head.appendChild(l);
+          } else {
+            var s = document.createElement('script');
+            s.src = file;
+            s.onload = s.onerror = function () {
+              resolve();
+            };
+            document.head.appendChild(s);
+          }
+        });
+      });
+    }, Promise.resolve());
+    return chunkPromises[name];
+  };
   A.fold = function (s) {
     return String(s || '')
       .normalize('NFD')

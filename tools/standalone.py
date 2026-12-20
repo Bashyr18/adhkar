@@ -10,6 +10,13 @@ def b64(p): return base64.b64encode(open(os.path.join(SRC, p), 'rb').read()).dec
 def sha256_csp(text): return "'sha256-%s'" % base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode('ascii')
 
 html, js, css = read('index.html'), read('app.js'), read('app.css')
+# inline any route-level lazy chunks so the standalone HTML stays 100% self-contained
+chunk_css = [read(f) for f in sorted(os.listdir(SRC)) if f.startswith('chunk-') and f.endswith('.css')]
+chunk_js = [read(f) for f in sorted(os.listdir(SRC)) if f.startswith('chunk-') and f.endswith('.js')]
+if chunk_css:
+    css = css + '\n' + '\n'.join(chunk_css)
+if chunk_js:
+    js = js + ';\n' + ';\n'.join(chunk_js)
 # fonts inside the stylesheet
 css = re.sub(r'url\((fonts/[^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,%s)' % b64(m.group(1)), css)
 # every shipped image, by the path the app asks for (A.asset)
@@ -21,7 +28,7 @@ for root, _, files in os.walk(os.path.join(SRC, 'img')):
 icon = 'data:image/svg+xml;base64,' + b64('icon.svg')
 assets['icon.svg'] = icon
 
-boot_code = 'window.ADHKAR_WEB_AUDIO=true;window.ASSETS=' + json.dumps(assets) + ';'
+boot_code = 'window.ADHKAR_WEB_AUDIO=true;window.ADHKAR_CHUNKS=null;window.ASSETS=' + json.dumps(assets) + ';'
 app_code = '\n' + js.replace('</script', '<\\/script') + '\n'
 csp = ("default-src 'none'; script-src %s %s; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; "
        "media-src https://www.hisnmuslim.com https://everyayah.com; connect-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'") % (sha256_csp(boot_code), sha256_csp(app_code))

@@ -292,7 +292,7 @@ body::before {
 }
 .mushaf .am {
   font-family: var(--f-q);
-  color: var(--gold);
+  color: var(--gold-ink);
   white-space: nowrap;
   font-size: 0.92em;
 }
@@ -561,9 +561,9 @@ body::before {
   --gold-line: rgba(58, 99, 201, 0.32);
 }
 :root[data-theme='light'][data-accent='rose'] {
-  --gold: #b8507a;
-  --gold2: #94395d;
-  --gold3: #a34468;
+  --gold: #b04872;
+  --gold2: #8c3356;
+  --gold3: #9c3d62;
   --on-gold: #fff;
   --gold-soft: rgba(184, 80, 122, 0.11);
   --gold-line: rgba(184, 80, 122, 0.32);
@@ -2391,7 +2391,7 @@ a,
   text-align: start;
 }
 .ob-extras summary::marker {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .ob-batt {
   cursor: pointer;
@@ -2581,7 +2581,7 @@ a,
   background: color-mix(in srgb, var(--gold) 9%, var(--s1));
 }
 .au[data-state='turn'] .au-lbl {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .au[data-state='turn'] .au-ring circle.v {
   stroke: var(--gold);
@@ -2704,7 +2704,7 @@ body:has(> .ob-bg) .pattern {
 }
 .jr-note {
   font-size: 13px;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 textarea.input {
   min-height: 110px;
@@ -2903,7 +2903,7 @@ textarea.input {
   overflow-wrap: anywhere;
 }
 .trv-guide .trv-place .ic:first-child {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 @media (max-width: 350px) {
   .trv-log {
@@ -3285,7 +3285,7 @@ textarea.input {
   border-color: color-mix(in srgb, var(--gold) 50%, transparent);
 }
 .dnudge.done .dn-action {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dnudge .dn-main:active {
   transform: scale(0.98);
@@ -5569,7 +5569,7 @@ html[dir='rtl'] body .tx-t {
 }
 .qz-topic.lead .t::after {
   content: '●';
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 7px;
   vertical-align: 3px;
   margin-inline-start: 6px;
@@ -6749,7 +6749,7 @@ button.ob-batt {
   margin-top: 2px;
 }
 :root[data-theme='light'] .dl-eb {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dl-leg {
   display: flex;
@@ -7079,7 +7079,7 @@ html:not(.has-rail) .view > .back {
   font-weight: 700;
 }
 :root[data-theme='light'] .dl-row.open .r {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dl-hint {
   margin: 0;
@@ -8123,7 +8123,7 @@ html.calm .hf-scrim {
   background: var(--t3);
 }
 :root[data-theme='light'] .sync-pin b {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .sync-url {
   font:
@@ -8411,7 +8411,7 @@ html.calm .sky .hr-ans.now {
   isolation: isolate;
   display: grid;
   place-items: center;
-  color: var(--gold);
+  color: var(--gold-ink);
   width: clamp(100px, 21vh, 158px);
   height: auto;
   aspect-ratio: 1;
@@ -8478,7 +8478,7 @@ html.calm .sky .hr-ans.now {
   background: transparent;
 }
 .ob-hero .ob-pills .ic {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .ob-hero .hero .small {
   margin-top: -3px;

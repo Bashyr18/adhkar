@@ -43,6 +43,7 @@
   --t3: #8a867c;
   --gold: #d9b26f;
   --gold2: #f1d59e;
+  --gold-ink: var(--gold);
   --gold3: #a8823e;
   --on-gold: #1a1206;
   --gold-soft: rgba(217, 178, 111, 0.12);
@@ -85,6 +86,7 @@
   --t3: #71695c;
   --gold: #c39448;
   --gold2: #8a6420;
+  --gold-ink: var(--gold2);
   --gold3: #b0852f;
   --on-gold: #241804;
   --gold-soft: rgba(195, 148, 72, 0.13);
@@ -3053,7 +3055,7 @@ button.card:active,
   border: 1px solid var(--gold-line);
   border-radius: 99px;
   background: color-mix(in srgb, var(--gold) 14%, transparent);
-  color: var(--gold);
+  color: var(--gold-ink);
   font: 700 12.5px var(--f-ui);
   cursor: pointer;
   animation: up-in 0.5s var(--spring, ease-out) both;
@@ -3194,7 +3196,7 @@ html.rest .rn.now svg {
   width: auto;
 }
 .rc-ck .rc-dot {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .rc-ck.ok .rc-dot {
   color: var(--jade, var(--t2));
@@ -3245,7 +3247,7 @@ html.rest .rn.now svg {
   display: flex;
   gap: 2px;
   align-items: center;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .rc-w b {
   height: 18px;

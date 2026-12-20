@@ -8,6 +8,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -28,7 +31,7 @@ jobs:
           cd tools/.node && npm ci
           pip install pillow fonttools brotli
       - name: Formatting
-        run: tools/.node/node_modules/.bin/prettier --check "web/js/*.js" "web/*.css" "tools/*.js" "ios/shim.js"
+        run: tools/.node/node_modules/.bin/prettier --check "web/js/*.js" "web/*.css" "tools/*.js" "ios/shim.js" "windows/shim.js"
       - name: Build the content
         run: |
           python tools/build_content.py
@@ -41,12 +44,42 @@ jobs:
       - name: Android, Windows and iOS bridges match
         run: node tools/bridge-check.js
 
-      - name: Compile Android resources and Java without release keys
+      - name: Compile Android, Play AAB updater gate and Wear OS without release keys
         env:
           ADHKAR_ANDROID_COMPILE_ONLY: '1'
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           bash build.sh
+          # Verify Play AAB Updater flavor compiles cleanly and contains zero APK installer bytecode
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          AJ="$ANDROID_HOME/platforms/android-36/android.jar"
+          TMP="$(mktemp -d build/playgate.XXXXXX)"
+          trap 'rm -rf -- "$TMP"' EXIT
+          mkdir -p "$TMP"/{gen,classes,wear-gen,wear-classes,wear-res/mipmap-anydpi-v26,wear-res/drawable,wear-res/drawable-nodpi,wear-res/values,wear-res/values-ar}
+          "$BT/aapt2" compile --dir android/res -o "$TMP/res.zip"
+          grep -v -E "REQUEST_INSTALL_PACKAGES|UpdateStatusReceiver" android/AndroidManifest.xml > "$TMP/AndroidManifest.play.xml"
+          "$BT/aapt2" link -o "$TMP/base.apk" -I "$AJ" --manifest "$TMP/AndroidManifest.play.xml" --java "$TMP/gen" --min-sdk-version 26 --target-sdk-version 36 --auto-add-overlay "$TMP/res.zip"
+          { find android/src "$TMP/gen" -name '*.java' | grep -v -E '/(Updater|UpdateStatusReceiver)\.java$'; echo "android/play/com/adhkar/app/Updater.java"; } > "$TMP/play-sources.txt"
+          javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$TMP/classes" "@$TMP/play-sources.txt"
+          if javap -c "$TMP/classes/com/adhkar/app/Updater.class" | grep -E "PackageInstaller|ACTION_MANAGE_UNKNOWN_APP_SOURCES|Adhkar\.apk"; then
+            echo "Play Updater bytecode must not contain PackageInstaller or APK install logic" >&2
+            exit 1
+          fi
+          # Verify Wear OS companion compiles cleanly
+          cp android/res/mipmap-anydpi-v26/* "$TMP/wear-res/mipmap-anydpi-v26/"
+          cp android/res/drawable/ic_launcher_*.xml "$TMP/wear-res/drawable/"
+          cp android/res/drawable-nodpi/ic_launcher_fg.png "$TMP/wear-res/drawable-nodpi/"
+          cp wear/res/values/strings.xml "$TMP/wear-res/values/"
+          cp wear/res/values-ar/strings.xml "$TMP/wear-res/values-ar/"
+          "$BT/aapt2" compile --dir "$TMP/wear-res" -o "$TMP/wear-res.zip"
+          "$BT/aapt2" link -o "$TMP/wear.apk" -I "$AJ" --manifest wear/AndroidManifest.xml --java "$TMP/wear-gen" --min-sdk-version 30 --target-sdk-version 36 --auto-add-overlay "$TMP/wear-res.zip"
+          { find wear/src "$TMP/wear-gen" -name '*.java'; echo "android/src/com/adhkar/app/PrayerCalc.java"; } > "$TMP/wear-sources.txt"
+          javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$TMP/wear-classes" "@$TMP/wear-sources.txt"
+      - name: Real-browser CDP checks on chunked bundle (mobile & private notebook)
+        run: |
+          python tools/bundle.py web build/ci-bundle ci
+          CDP_PROFILE="$PWD/build/ci-nb-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/notebook-check.js build/ci-notebook 9473
+          CDP_PROFILE="$PWD/build/ci-mob-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/mobile-check.js build/ci-mobile 9474
 
   windows:
     runs-on: windows-latest

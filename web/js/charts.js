@@ -7,7 +7,7 @@
   var A = window.A,
     esc = A.esc;
   var NS = 'http://www.w3.org/2000/svg';
-  A.chart = {};
+  A.chart = A.chart || {};
 
   function niceMax(v) {
     if (v <= 4) return 4;

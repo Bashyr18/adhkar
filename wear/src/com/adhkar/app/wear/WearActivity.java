@@ -1,8 +1,10 @@
 package com.adhkar.app.wear;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -13,13 +15,21 @@ import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.text.format.DateFormat;
+import android.view.Display;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.Surface;
 import android.view.View;
 import android.view.ViewConfiguration;
 
@@ -27,18 +37,22 @@ import com.adhkar.app.PrayerCalc;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /**
- * Adhkār for Wear OS (distinct package com.adhkar.app.wear, standalone OLED companion).
- * Uniquely built for circular and square wrist screens:
- *   0 — Next Prayer countdown arc, 5 prayer dots (tap dots to mark current prayer), long-press city picker
- *   1 — Rotary-crown / tap Tasbīḥ bead arc with subtle milestone haptics
- *   2 — True-north declination-corrected Wrist Qibla compass with low-pass filter & alignment glow
- * Vertical swipe up/down or rotary crown switches faces so Wear OS swipe-right-to-dismiss works naturally.
+ * Adhkār for Wear OS — OLED wrist companion (standalone APK and Play Store Wear OS AAB).
+ * Faces (vertical swipe or rotary crown):
+ *   0 — Next Prayer countdown arc, 5 prayer dots (tap lower zone to mark active prayer),
+ *       tap top city to toggle Standard / Ḥanafī ʿAṣr, long-press to switch GPS / 24 global cities.
+ *   1 — Rotary-crown / tap Tasbīḥ bead arc with milestone haptics & phrase switcher.
+ *   2 — Display-rotation-remapped, true-north declination-corrected Qibla compass with
+ *       non-gyro geomagnetic fallback, low-accuracy calibration cue & alignment glow.
  */
 public final class WearActivity extends Activity implements SensorEventListener {
     private static final int PAGE_PRAYER = 0, PAGE_TASBIH = 1, PAGE_QIBLA = 2;
+    private static final int REQ_LOC = 41;
     private static final String[] PHRASES_AR = {
             "سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ", "لَا إِلَٰهَ إِلَّا اللَّهُ", "أَسْتَغْفِرُ اللَّهَ"
     };
@@ -47,11 +61,41 @@ public final class WearActivity extends Activity implements SensorEventListener 
     };
     private static final int[] PHRASES_TGT = {33, 33, 34, 100, 100};
 
-    private static final String[] CITY_NAMES = {"Makkah", "Madīnah", "London", "Lagos", "Cairo", "Istanbul", "New York", "Kuala Lumpur"};
-    private static final double[] CITY_LAT = {21.4225, 24.4672, 51.5074, 6.5244, 30.0444, 41.0082, 40.7128, 3.1390};
-    private static final double[] CITY_LNG = {39.8262, 39.6111, -0.1278, 3.3792, 31.2357, 28.9784, -74.0060, 101.6869};
-    private static final String[] CITY_TZ = {"Asia/Riyadh", "Asia/Riyadh", "Europe/London", "Africa/Lagos", "Africa/Cairo", "Europe/Istanbul", "America/New_York", "Asia/Kuala_Lumpur"};
-    private static final String[] CITY_METHOD = {"makkah", "makkah", "mwl", "mwl", "egypt", "turkey", "isna", "jakim"};
+    private static final class City {
+        final String en, ar, tz, method, asr;
+        final double lat, lng;
+        City(String en, String ar, double lat, double lng, String tz, String method, String asr) {
+            this.en = en; this.ar = ar; this.lat = lat; this.lng = lng;
+            this.tz = tz; this.method = method; this.asr = asr;
+        }
+    }
+
+    private static final City[] CITIES = {
+            new City("Makkah", "مكة المكرمة", 21.4225, 39.8262, "Asia/Riyadh", "makkah", "std"),
+            new City("Madīnah", "المدينة المنورة", 24.4672, 39.6111, "Asia/Riyadh", "makkah", "std"),
+            new City("Riyadh", "الرياض", 24.7136, 46.6753, "Asia/Riyadh", "makkah", "std"),
+            new City("Dubai", "دبي", 25.2048, 55.2708, "Asia/Dubai", "dubai", "std"),
+            new City("Doha", "الدوحة", 25.2854, 51.5310, "Asia/Qatar", "qatar", "std"),
+            new City("Cairo", "القاهرة", 30.0444, 31.2357, "Africa/Cairo", "egypt", "std"),
+            new City("Istanbul", "إسطنبول", 41.0082, 28.9784, "Europe/Istanbul", "turkey", "std"),
+            new City("London", "لندن", 51.5074, -0.1278, "Europe/London", "mwl", "std"),
+            new City("Paris", "باريس", 48.8566, 2.3522, "Europe/Paris", "france", "std"),
+            new City("Berlin", "برلين", 52.5200, 13.4050, "Europe/Berlin", "mwl", "std"),
+            new City("Lagos", "لاغوس", 6.5244, 3.3792, "Africa/Lagos", "mwl", "std"),
+            new City("Abuja", "أبوجا", 9.0765, 7.3986, "Africa/Lagos", "mwl", "std"),
+            new City("Nairobi", "نيروبي", -1.2921, 36.8219, "Africa/Nairobi", "mwl", "std"),
+            new City("Casablanca", "الدار البيضاء", 33.5731, -7.5898, "Africa/Casablanca", "morocco", "std"),
+            new City("Karachi", "كراتشي", 24.8607, 67.0011, "Asia/Karachi", "karachi", "hanafi"),
+            new City("Lahore", "لاهور", 31.5204, 74.3587, "Asia/Karachi", "karachi", "hanafi"),
+            new City("Delhi", "دلهي", 28.6139, 77.2090, "Asia/Kolkata", "karachi", "hanafi"),
+            new City("Dhaka", "دكا", 23.8103, 90.4125, "Asia/Dhaka", "karachi", "hanafi"),
+            new City("Jakarta", "جاكرتا", -6.2088, 106.8456, "Asia/Jakarta", "kemenag", "std"),
+            new City("Kuala Lumpur", "كوالالمبور", 3.1390, 101.6869, "Asia/Kuala_Lumpur", "jakim", "std"),
+            new City("Singapore", "سنغافورة", 1.3521, 103.8198, "Asia/Singapore", "singapore", "std"),
+            new City("New York", "نيويورك", 40.7128, -74.0060, "America/New_York", "isna", "std"),
+            new City("Toronto", "تورونتو", 43.6532, -79.3832, "America/Toronto", "isna", "std"),
+            new City("Sydney", "سيدني", -33.8688, 151.2093, "Australia/Sydney", "mwl", "std")
+    };
 
     private SharedPreferences sp;
     private Vibrator vib;
@@ -60,21 +104,26 @@ public final class WearActivity extends Activity implements SensorEventListener 
     private WatchView view;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private int page = PAGE_PRAYER;
-    private int cityIdx = 0;
+    private int cityIdx = 0; /* -1 = live GPS / watch location; 0..CITIES.length-1 = curated city */
+    private String asrOverride = ""; /* "" = follow city/region default, "std" or "hanafi" */
     private int phraseIdx = 0;
     private int tasbihCount = 0;
     private float smoothHeading = 0f;
     private boolean hasHeading = false;
     private boolean lastAligned = false;
+    private int sensorAcc = SensorManager.SENSOR_STATUS_ACCURACY_HIGH;
+    private String flashHint = "";
+    private final Runnable clearHint = () -> { flashHint = ""; if (view != null) view.invalidate(); };
 
-    /* Per-minute / per-city cached calculation state to avoid per-frame allocations & OLED battery drain */
+    /* Cached per-minute / per-config prayer calculations to minimize OLED battery draw */
     private long cachedMin = -1;
-    private int cachedCity = -1;
+    private String cachedSig = "";
     private PrayerCalc.Opts cachedOpts;
     private PrayerCalc.Day cachedToday, cachedTomorrow, cachedYesterday;
     private double cachedQibla = 0;
     private float cachedDeclination = 0f;
     private SimpleDateFormat cachedTimeFmt;
+    private LocationListener pendingLoc;
 
     private final Runnable minuteTick = new Runnable() {
         @Override public void run() {
@@ -94,15 +143,44 @@ public final class WearActivity extends Activity implements SensorEventListener 
         ui.postDelayed(minuteTick, delay);
     }
 
+    private boolean isAr() {
+        return "ar".equals(Locale.getDefault().getLanguage());
+    }
+
+    private String t(String en, String ar) { return isAr() ? ar : en; }
+
+    private String digits(String s) {
+        if (!isAr()) return s;
+        StringBuilder sb = new StringBuilder(s.length());
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            sb.append(c >= '0' && c <= '9' ? (char) (0x0660 + (c - '0')) : c);
+        }
+        return sb.toString();
+    }
+
+    private void flash(String msg) {
+        flashHint = msg;
+        ui.removeCallbacks(clearHint);
+        ui.postDelayed(clearHint, 2200L);
+        if (view != null) view.invalidate();
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         sp = getSharedPreferences("adhkar_wear", MODE_PRIVATE);
         vib = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
         sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
-        if (sm != null) rotSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
-        cityIdx = sp.getInt("city", 0) % CITY_NAMES.length;
-        phraseIdx = sp.getInt("phrase", 0) % PHRASES_AR.length;
-        tasbihCount = sp.getInt("count", 0);
+        if (sm != null) {
+            rotSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+            if (rotSensor == null) rotSensor = sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
+        }
+        cityIdx = sp.getInt("city", 0);
+        if (cityIdx < -1 || cityIdx >= CITIES.length) cityIdx = 0;
+        if (cityIdx == -1 && !sp.contains("gps_lat")) cityIdx = 0;
+        asrOverride = sp.getString("asr", "");
+        phraseIdx = Math.floorMod(sp.getInt("phrase", 0), PHRASES_AR.length);
+        tasbihCount = Math.max(0, sp.getInt("count", 0));
         ensureCache(System.currentTimeMillis());
         view = new WatchView(this);
         view.setFocusable(true);
@@ -122,7 +200,9 @@ public final class WearActivity extends Activity implements SensorEventListener 
     @Override protected void onPause() {
         super.onPause();
         ui.removeCallbacks(minuteTick);
+        ui.removeCallbacks(clearHint);
         if (sm != null) sm.unregisterListener(this);
+        stopLoc();
     }
 
     private void syncSensors() {
@@ -138,20 +218,187 @@ public final class WearActivity extends Activity implements SensorEventListener 
         try { vib.vibrate(VibrationEffect.createOneShot(ms, amp)); } catch (Throwable ignored) { }
     }
 
+    private static String methodForCountry(String cc) {
+        if (cc == null) return "mwl";
+        switch (cc.toUpperCase(Locale.US)) {
+            case "SA": case "YE": case "BH": case "OM": return "makkah";
+            case "AE": return "dubai";
+            case "QA": return "qatar";
+            case "KW": return "kuwait";
+            case "EG": case "LY": case "SD": case "LB": case "SY": case "IQ": case "PS": return "egypt";
+            case "TR": return "turkey";
+            case "US": case "CA": return "isna";
+            case "PK": case "IN": case "BD": case "AF": return "karachi";
+            case "MY": case "BN": return "jakim";
+            case "SG": return "singapore";
+            case "ID": return "kemenag";
+            case "FR": return "france";
+            case "MA": return "morocco";
+            case "DZ": return "algeria";
+            case "TN": return "tunisia";
+            case "JO": return "jordan";
+            case "RU": return "russia";
+            default: return "mwl";
+        }
+    }
+
+    private static String asrForCountry(String cc) {
+        if (cc == null) return "std";
+        switch (cc.toUpperCase(Locale.US)) {
+            case "PK": case "IN": case "BD": case "AF":
+            case "AZ": case "UZ": case "TJ": case "KZ": case "KG": case "TM":
+                return "hanafi";
+            default:
+                return "std"; /* Türkiye Diyanet uses 1x standard ʿAṣr */
+        }
+    }
+
+    private boolean hasLocPerm() {
+        return checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void stopLoc() {
+        if (pendingLoc == null) return;
+        try {
+            LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+            if (lm != null) lm.removeUpdates(pendingLoc);
+        } catch (Throwable ignored) { }
+        pendingLoc = null;
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void requestWatchLocation() {
+        if (!hasLocPerm()) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+            return;
+        }
+        LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null) {
+            flash(t("Location unavailable", "الموقع غير متاح"));
+            return;
+        }
+        Location best = null;
+        for (String pr : lm.getProviders(true)) {
+            try {
+                Location l = lm.getLastKnownLocation(pr);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            } catch (Throwable ignored) { }
+        }
+        if (best != null) {
+            applyGpsLocation(best);
+            return;
+        }
+        flash(t("Locating…", "جارٍ التحديد…"));
+        stopLoc();
+        pendingLoc = new LocationListener() {
+            @Override public void onLocationChanged(Location l) {
+                stopLoc();
+                applyGpsLocation(l);
+            }
+            @Override public void onProviderDisabled(String p) {}
+            @Override public void onProviderEnabled(String p) {}
+        };
+        try {
+            String pr = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                    ? LocationManager.NETWORK_PROVIDER
+                    : LocationManager.GPS_PROVIDER;
+            lm.requestSingleUpdate(pr, pendingLoc, Looper.getMainLooper());
+        } catch (Throwable e) {
+            stopLoc();
+            flash(t("Location unavailable", "الموقع غير متاح"));
+        }
+    }
+
+    private void applyGpsLocation(Location l) {
+        final double lat = l.getLatitude(), lng = l.getLongitude();
+        final String tz = TimeZone.getDefault().getID();
+        String fallbackName = String.format(Locale.US, "%.2f°, %.2f°", lat, lng);
+        sp.edit()
+                .putInt("city", -1)
+                .putFloat("gps_lat", (float) lat)
+                .putFloat("gps_lng", (float) lng)
+                .putString("gps_tz", tz)
+                .putString("gps_name", sp.getString("gps_name", fallbackName))
+                .putString("gps_method", sp.getString("gps_method", "mwl"))
+                .putString("gps_asr", sp.getString("gps_asr", "std"))
+                .apply();
+        cityIdx = -1;
+        cachedSig = "";
+        ensureCache(System.currentTimeMillis());
+        haptic(30, 180);
+        updateA11y();
+        if (view != null) view.invalidate();
+
+        new Thread(() -> {
+            try {
+                Geocoder g = new Geocoder(getApplicationContext(), Locale.getDefault());
+                @SuppressWarnings("deprecation")
+                List<Address> list = g.getFromLocation(lat, lng, 1);
+                if (list != null && !list.isEmpty()) {
+                    Address a = list.get(0);
+                    String name = a.getLocality();
+                    if (name == null || name.isEmpty()) name = a.getSubAdminArea();
+                    if (name == null || name.isEmpty()) name = a.getAdminArea();
+                    if (name == null || name.isEmpty()) name = fallbackName;
+                    String cc = a.getCountryCode();
+                    sp.edit()
+                            .putString("gps_name", name)
+                            .putString("gps_method", methodForCountry(cc))
+                            .putString("gps_asr", asrForCountry(cc))
+                            .apply();
+                    ui.post(() -> {
+                        cachedSig = "";
+                        ensureCache(System.currentTimeMillis());
+                        updateA11y();
+                        if (view != null) view.invalidate();
+                    });
+                }
+            } catch (Throwable ignored) { }
+        }).start();
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == REQ_LOC) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) requestWatchLocation();
+            else flash(t("Using city list", "قائمة المدن"));
+        }
+    }
+
+    private String placeName() {
+        if (cityIdx == -1 && sp.contains("gps_lat")) return sp.getString("gps_name", t("My location", "موقعي"));
+        City c = CITIES[Math.max(0, Math.min(cityIdx, CITIES.length - 1))];
+        return isAr() ? c.ar : c.en;
+    }
+
     private void ensureCache(long now) {
         long min = now / 60000L;
-        if (cachedCity != cityIdx || cachedOpts == null) {
+        boolean h24 = DateFormat.is24HourFormat(this);
+        String sig = cityIdx + "|" + asrOverride + "|" + h24 + "|" + isAr() + "|"
+                + sp.getFloat("gps_lat", 0f) + "|" + sp.getFloat("gps_lng", 0f) + "|"
+                + sp.getString("gps_method", "") + "|" + sp.getString("gps_asr", "");
+        if (!sig.equals(cachedSig) || cachedOpts == null) {
             PrayerCalc.Opts o = new PrayerCalc.Opts();
-            o.lat = CITY_LAT[cityIdx];
-            o.lng = CITY_LNG[cityIdx];
-            o.tz = CITY_TZ[cityIdx];
-            o.method = CITY_METHOD[cityIdx];
+            if (cityIdx == -1 && sp.contains("gps_lat")) {
+                o.lat = sp.getFloat("gps_lat", 21.4225f);
+                o.lng = sp.getFloat("gps_lng", 39.8262f);
+                o.tz = sp.getString("gps_tz", TimeZone.getDefault().getID());
+                o.method = sp.getString("gps_method", "mwl");
+                o.asr = asrOverride.isEmpty() ? sp.getString("gps_asr", "std") : asrOverride;
+            } else {
+                City c = CITIES[Math.max(0, Math.min(cityIdx, CITIES.length - 1))];
+                o.lat = c.lat;
+                o.lng = c.lng;
+                o.tz = c.tz;
+                o.method = c.method;
+                o.asr = asrOverride.isEmpty() ? c.asr : asrOverride;
+            }
             cachedOpts = o;
             cachedQibla = PrayerCalc.qibla(o.lat, o.lng);
             cachedDeclination = new GeomagneticField((float) o.lat, (float) o.lng, 0f, now).getDeclination();
-            cachedTimeFmt = new SimpleDateFormat("h:mm a", Locale.US);
+            cachedTimeFmt = new SimpleDateFormat(h24 ? "HH:mm" : "h:mm a", Locale.US);
             cachedTimeFmt.setTimeZone(PrayerCalc.zone(o));
-            cachedCity = cityIdx;
+            cachedSig = sig;
             cachedMin = -1;
         }
         if (cachedMin != min || cachedToday == null) {
@@ -162,13 +409,33 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
     }
 
+    /** Next prayer name, timestamp, and preceding prayer boundary (handles post-midnight high-latitude Isha). */
+    private static final class NextInfo { String key; long at, prevAt; }
+    private NextInfo nextPrayer(long now) {
+        ensureCache(now);
+        NextInfo out = new NextInfo();
+        PrayerCalc.Day d = cachedToday, tm = cachedTomorrow, yd = cachedYesterday;
+        if (yd.isha > now) {
+            out.key = "isha"; out.at = yd.isha; out.prevAt = yd.maghrib;
+            return out;
+        }
+        out.key = "fajr"; out.at = tm.fajr; out.prevAt = yd.isha;
+        for (String k : PrayerCalc.ORDER) {
+            long pt = d.get(k);
+            if (pt > now && out.at == tm.fajr) { out.key = k; out.at = pt; }
+            if (pt <= now) out.prevAt = pt;
+        }
+        return out;
+    }
+
     /** Current active prayer + its civil day key (null between sunrise and dhuhr; yesterday's isha before fajr). */
     private String[] currentPrayerAndKey(long now) {
         ensureCache(now);
         PrayerCalc.Day d = cachedToday;
+        if (cachedYesterday.isha > now) return new String[]{"maghrib", PrayerCalc.key(cachedYesterday)};
         if (now < d.fajr) return new String[]{"isha", PrayerCalc.key(cachedYesterday)};
         if (now < d.sunrise) return new String[]{"fajr", PrayerCalc.key(d)};
-        if (now < d.dhuhr) return null; /* after sunrise, before dhuhr: no active obligatory prayer */
+        if (now < d.dhuhr) return null;
         String cur = "dhuhr";
         if (now >= d.isha) cur = "isha";
         else if (now >= d.maghrib) cur = "maghrib";
@@ -206,39 +473,63 @@ public final class WearActivity extends Activity implements SensorEventListener 
         view.invalidate();
     }
 
+    private String fmtTime(long ms) {
+        String s = cachedTimeFmt.format(new Date(ms));
+        if (isAr()) s = digits(s.replace("AM", "ص").replace("PM", "م"));
+        else s = s.toLowerCase(Locale.US);
+        return s;
+    }
+
     private void updateA11y() {
         if (view == null) return;
         if (page == PAGE_PRAYER) {
             long now = System.currentTimeMillis();
-            ensureCache(now);
-            String nk = "fajr";
-            long nat = cachedTomorrow.fajr;
-            for (String k : PrayerCalc.ORDER) {
-                long t = cachedToday.get(k);
-                if (t > now && nat == cachedTomorrow.fajr) { nk = k; nat = t; }
-            }
-            long remMin = Math.max(0, (nat - now + 59999L) / 60000L);
-            String cd = remMin >= 60 ? (remMin / 60) + " hours " + (remMin % 60) + " minutes" : remMin + " minutes";
-            view.setContentDescription(CITY_NAMES[cityIdx] + ". Next " + pName(nk) + " in " + cd + " at " + cachedTimeFmt.format(new Date(nat)) + ". Long press to change city.");
+            NextInfo ni = nextPrayer(now);
+            long remMin = Math.max(0, (ni.at - now + 59999L) / 60000L);
+            String cd = isAr()
+                    ? (remMin >= 60 ? digits((remMin / 60) + " ساعة و" + (remMin % 60) + " دقيقة") : digits(remMin + " دقيقة"))
+                    : (remMin >= 60 ? (remMin / 60) + " hours " + (remMin % 60) + " minutes" : remMin + " minutes");
+            view.setContentDescription(t(
+                    placeName() + ". Next " + pName(ni.key) + " in " + cd + " at " + fmtTime(ni.at) + ". Long press to change city.",
+                    placeName() + ". الصلاة القادمة " + pName(ni.key) + " بعد " + cd + " عند " + fmtTime(ni.at) + ". اضغط مطولًا لتغيير المدينة."
+            ));
         } else if (page == PAGE_TASBIH) {
-            view.setContentDescription(PHRASES_TR[phraseIdx] + ", count " + tasbihCount + " of " + PHRASES_TGT[phraseIdx] + ". Tap or turn crown to count.");
+            view.setContentDescription(t(
+                    PHRASES_TR[phraseIdx] + ", count " + tasbihCount + " of " + PHRASES_TGT[phraseIdx] + ". Tap or turn crown to count.",
+                    PHRASES_AR[phraseIdx] + "، العدد " + digits(String.valueOf(tasbihCount)) + " من " + digits(String.valueOf(PHRASES_TGT[phraseIdx])) + ". المس أو أدر التاج للعد."
+            ));
         } else {
-            view.setContentDescription("Qibla bearing " + Math.round(cachedQibla) + " degrees from true north for " + CITY_NAMES[cityIdx]);
+            view.setContentDescription(t(
+                    "Qibla bearing " + Math.round(cachedQibla) + " degrees from true north for " + placeName(),
+                    "اتجاه القبلة " + digits(String.valueOf(Math.round(cachedQibla))) + " درجة من الشمال الحقيقي لـ " + placeName()
+            ));
         }
     }
 
     @Override public void onSensorChanged(SensorEvent e) {
-        if (e.sensor.getType() != Sensor.TYPE_ROTATION_VECTOR) return;
-        float[] rm = new float[9], ori = new float[3];
+        int type = e.sensor.getType();
+        if (type != Sensor.TYPE_ROTATION_VECTOR && type != Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR) return;
+        float[] rm = new float[9], remapped = new float[9], ori = new float[3];
         SensorManager.getRotationMatrixFromVector(rm, e.values);
-        SensorManager.getOrientation(rm, ori);
+        /* Remap axes for flipped wrist / display rotation (prevents 180-degree inverted Qibla) */
+        int rot = Surface.ROTATION_0;
+        try {
+            Display disp = getDisplay();
+            if (disp != null) rot = disp.getRotation();
+        } catch (Throwable ignored) { }
+        int ax = SensorManager.AXIS_X, ay = SensorManager.AXIS_Y;
+        if (rot == Surface.ROTATION_90) { ax = SensorManager.AXIS_Y; ay = SensorManager.AXIS_MINUS_X; }
+        else if (rot == Surface.ROTATION_180) { ax = SensorManager.AXIS_MINUS_X; ay = SensorManager.AXIS_MINUS_Y; }
+        else if (rot == Surface.ROTATION_270) { ax = SensorManager.AXIS_MINUS_Y; ay = SensorManager.AXIS_X; }
+        if (SensorManager.remapCoordinateSystem(rm, ax, ay, remapped)) SensorManager.getOrientation(remapped, ori);
+        else SensorManager.getOrientation(rm, ori);
+
         float magDeg = (float) ((Math.toDegrees(ori[0]) + 360.0) % 360.0);
         float trueDeg = (magDeg + cachedDeclination + 360f) % 360f;
         if (!hasHeading) {
             smoothHeading = trueDeg;
             hasHeading = true;
         } else {
-            /* Circular low-pass filter (alpha = 0.15) to eliminate needle jitter */
             float diff = ((trueDeg - smoothHeading + 540f) % 360f) - 180f;
             smoothHeading = (smoothHeading + 0.15f * diff + 360f) % 360f;
         }
@@ -249,16 +540,19 @@ public final class WearActivity extends Activity implements SensorEventListener 
         if (view != null && page == PAGE_QIBLA) view.invalidate();
     }
 
-    @Override public void onAccuracyChanged(Sensor s, int acc) {}
+    @Override public void onAccuracyChanged(Sensor s, int acc) {
+        sensorAcc = acc;
+        if (view != null && page == PAGE_QIBLA) view.invalidate();
+    }
 
-    private static String pName(String k) {
+    private String pName(String k) {
         switch (k) {
-            case "fajr": return "Fajr";
-            case "sunrise": return "Sunrise";
-            case "dhuhr": return "Dhuhr";
-            case "asr": return "ʿAṣr";
-            case "maghrib": return "Maghrib";
-            default: return "ʿIshāʾ";
+            case "fajr": return t("Fajr", "الفجر");
+            case "sunrise": return t("Sunrise", "الشروق");
+            case "dhuhr": return t("Dhuhr", "الظهر");
+            case "asr": return t("ʿAṣr", "العصر");
+            case "maghrib": return t("Maghrib", "المغرب");
+            default: return t("ʿIshāʾ", "العشاء");
         }
     }
 
@@ -286,12 +580,20 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     updateA11y();
                     invalidate();
                 } else if (page == PAGE_PRAYER) {
-                    cityIdx = (cityIdx + 1) % CITY_NAMES.length;
-                    sp.edit().putInt("city", cityIdx).apply();
-                    ensureCache(System.currentTimeMillis());
-                    haptic(25, 160);
-                    updateA11y();
-                    invalidate();
+                    /* Cycle: Live GPS (-1) → curated global cities (0..N-1) → Live GPS */
+                    if (cityIdx == CITIES.length - 1) {
+                        requestWatchLocation();
+                    } else {
+                        cityIdx = (cityIdx < 0) ? 0 : cityIdx + 1;
+                        sp.edit().putInt("city", cityIdx).apply();
+                        cachedSig = "";
+                        ensureCache(System.currentTimeMillis());
+                        haptic(25, 160);
+                        updateA11y();
+                        invalidate();
+                    }
+                } else if (page == PAGE_QIBLA) {
+                    requestWatchLocation();
                 }
             }
         };
@@ -368,8 +670,17 @@ public final class WearActivity extends Activity implements SensorEventListener 
         private void handleTap(float y) {
             int h = getHeight();
             if (page == PAGE_PRAYER) {
-                /* Restrict prayer logging to the lower dot cluster to avoid accidental taps */
-                if (y >= h * 0.62f) {
+                if (y <= h * 0.28f) {
+                    /* Tap city header to toggle Standard (1x) vs Ḥanafī (2x) ʿAṣr */
+                    String curAsr = cachedOpts != null ? cachedOpts.asr : "std";
+                    asrOverride = "hanafi".equals(curAsr) ? "std" : "hanafi";
+                    sp.edit().putString("asr", asrOverride).apply();
+                    cachedSig = "";
+                    ensureCache(System.currentTimeMillis());
+                    haptic(20, 140);
+                    flash("hanafi".equals(asrOverride) ? t("Ḥanafī ʿAṣr", "العصر الحنفي") : t("Standard ʿAṣr", "العصر (الجمهور)"));
+                    updateA11y();
+                } else if (y >= h * 0.62f) {
                     String[] ck = currentPrayerAndKey(System.currentTimeMillis());
                     if (ck != null) {
                         String key = prayedPrefKey(ck[1], ck[0]);
@@ -399,10 +710,11 @@ public final class WearActivity extends Activity implements SensorEventListener 
             else if (page == PAGE_TASBIH) drawTasbih(cv, cx, cy, s);
             else drawQibla(cv, cx, cy, s);
 
-            /* Vertical 3-dot page indicator on the right edge */
+            /* Vertical 3-dot page indicator (trailing edge for LTR/RTL) */
+            float edgeX = isAr() ? s * 0.05f : (w - s * 0.05f);
             for (int i = 0; i < 3; i++) {
                 float py = cy + (i - 1) * (s * 0.046f);
-                cv.drawCircle(w - s * 0.05f, py, i == page ? s * 0.014f : s * 0.009f, i == page ? dotOn : dotOff);
+                cv.drawCircle(edgeX, py, i == page ? s * 0.014f : s * 0.009f, i == page ? dotOn : dotOff);
             }
         }
 
@@ -420,55 +732,52 @@ public final class WearActivity extends Activity implements SensorEventListener 
 
         private void drawPrayer(Canvas cv, float cx, float cy, int s) {
             long now = System.currentTimeMillis();
-            ensureCache(now);
-            PrayerCalc.Day d = cachedToday, tm = cachedTomorrow;
-            String nk = "fajr";
-            long nat = tm.fajr, prevAt = d.fajr;
-            for (String k : PrayerCalc.ORDER) {
-                long t = d.get(k);
-                if (t > now && nat == tm.fajr) { nk = k; nat = t; }
-                if (t <= now) prevAt = t;
-            }
-            if (now < d.fajr) prevAt = cachedYesterday.isha;
-            float frac = Math.max(0f, Math.min(1f, (float) (now - prevAt) / Math.max(1f, (float) (nat - prevAt))));
+            NextInfo ni = nextPrayer(now);
+            float frac = Math.max(0f, Math.min(1f, (float) (now - ni.prevAt) / Math.max(1f, (float) (ni.at - ni.prevAt))));
             arcFg.setColor(0xFFF1D59E);
             cv.drawArc(oval, -90f, 360f, false, arcBg);
             drawBezelTicks(cv, cx, cy, s, 8, 2);
             cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
 
-            sub.setTextSize(s * 0.062f);
-            sub.setColor(0x99F5F0E7);
-            cv.drawText(CITY_NAMES[cityIdx], cx, cy - s * 0.24f, sub);
+            sub.setTextSize(s * 0.060f);
+            sub.setColor(flashHint.isEmpty() ? 0x99F5F0E7 : 0xFFF1D59E);
+            String top = flashHint.isEmpty() ? (cityIdx == -1 ? "◎ " : "") + placeName() : flashHint;
+            cv.drawText(top, cx, cy - s * 0.24f, sub);
 
             txt.setTextSize(s * 0.115f);
             txt.setColor(0xFFF1D59E);
-            cv.drawText(pName(nk), cx, cy - s * 0.07f, txt);
+            cv.drawText(pName(ni.key), cx, cy - s * 0.07f, txt);
 
-            long remMin = Math.max(0, (nat - now + 59999L) / 60000L);
-            String cd = remMin >= 60
-                    ? String.format(Locale.US, "%dh %02dm", remMin / 60, remMin % 60)
-                    : (remMin + "m");
+            long remMin = Math.max(0, (ni.at - now + 59999L) / 60000L);
+            String cd = isAr()
+                    ? (remMin >= 60 ? digits((remMin / 60) + "س " + String.format(Locale.US, "%02d", remMin % 60) + "د") : digits(remMin + "د"))
+                    : (remMin >= 60 ? String.format(Locale.US, "%dh %02dm", remMin / 60, remMin % 60) : (remMin + "m"));
             txt.setTextSize(s * 0.145f);
             txt.setColor(0xFFF5F0E7);
             cv.drawText(cd, cx, cy + s * 0.085f, txt);
 
             sub.setTextSize(s * 0.062f);
             sub.setColor(0xB8F5F0E7);
-            cv.drawText(cachedTimeFmt.format(new Date(nat)).toLowerCase(Locale.US), cx, cy + s * 0.175f, sub);
+            cv.drawText(fmtTime(ni.at), cx, cy + s * 0.175f, sub);
 
             String[] ck = currentPrayerAndKey(now);
             if (ck != null) {
                 boolean done = sp.getBoolean(prayedPrefKey(ck[1], ck[0]), false);
                 sub.setTextSize(s * 0.052f);
                 sub.setColor(done ? 0xFF7FE0BB : 0x99F1D59E);
-                cv.drawText((done ? "✓ " : "Tap · ") + pName(ck[0]), cx, cy + s * 0.265f, sub);
+                cv.drawText((done ? "✓ " : t("Tap · ", "اضغط · ")) + pName(ck[0]), cx, cy + s * 0.265f, sub);
             }
 
-            String dk = PrayerCalc.key(d);
+            /* Before Fajr (or post-midnight Isha), show yesterday's 5 prayer dots so toggling Isha visibly lights dot 5 */
+            String dk = (cachedYesterday.isha > now || now < cachedToday.fajr)
+                    ? PrayerCalc.key(cachedYesterday)
+                    : PrayerCalc.key(cachedToday);
             float r = s * 0.022f, gap = s * 0.075f;
+            boolean rtl = isAr();
             for (int i = 0; i < PrayerCalc.PRAYERS.length; i++) {
                 boolean ok = sp.getBoolean(prayedPrefKey(dk, PrayerCalc.PRAYERS[i]), false);
-                cv.drawCircle(cx + (i - 2) * gap, cy + s * 0.34f, r, ok ? dotOn : dotOff);
+                int pos = rtl ? (2 - i) : (i - 2);
+                cv.drawCircle(cx + pos * gap, cy + s * 0.34f, r, ok ? dotOn : dotOff);
             }
         }
 
@@ -481,7 +790,6 @@ public final class WearActivity extends Activity implements SensorEventListener 
             drawBezelTicks(cv, cx, cy, s, tgt == 100 ? 10 : 11, tgt == 100 ? 5 : 11);
             cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
 
-            /* Fit Arabic phrase cleanly inside 78% of circular chord width */
             String ar = PHRASES_AR[phraseIdx];
             float arSize = s * 0.095f;
             txt.setTextSize(arSize);
@@ -493,15 +801,18 @@ public final class WearActivity extends Activity implements SensorEventListener 
 
             txt.setTextSize(s * 0.24f);
             txt.setColor(0xFFF5F0E7);
-            cv.drawText(String.valueOf(tasbihCount), cx, cy + s * 0.08f, txt);
+            cv.drawText(digits(String.valueOf(tasbihCount)), cx, cy + s * 0.08f, txt);
 
             sub.setTextSize(s * 0.062f);
             sub.setColor(0xB8F5F0E7);
-            cv.drawText(PHRASES_TR[phraseIdx] + " · " + tgt, cx, cy + s * 0.21f, sub);
+            String label = isAr()
+                    ? digits(String.valueOf(tgt)) + " · " + t("Tap top to switch", "المس الأعلى للتبديل")
+                    : PHRASES_TR[phraseIdx] + " · " + tgt;
+            cv.drawText(label, cx, cy + s * 0.21f, sub);
 
-            sub.setTextSize(s * 0.052f);
+            sub.setTextSize(s * 0.050f);
             sub.setColor(0x70F5F0E7);
-            cv.drawText("Tap / crown · hold reset", cx, cy + s * 0.31f, sub);
+            cv.drawText(t("Tap / crown · hold reset", "المس أو التاج · مطولًا للتصفير"), cx, cy + s * 0.31f, sub);
         }
 
         private void drawQibla(Canvas cv, float cx, float cy, int s) {
@@ -513,14 +824,13 @@ public final class WearActivity extends Activity implements SensorEventListener 
             cv.drawArc(oval, -90f, 360f, false, arcBg);
             if (aligned) cv.drawArc(oval, -90f, 360f, false, arcFg);
 
-            /* Subtle rotated North indicator when heading is live and clear of the Qibla pointer */
             double qFromN = Math.abs(((cachedQibla + 180.0) % 360.0) - 180.0);
             if (hasHeading && qFromN > 22.0) {
                 cv.save();
                 cv.rotate(-smoothHeading, cx, cy);
                 sub.setTextSize(s * 0.055f);
                 sub.setColor(0x88E98A8A);
-                cv.drawText("N", cx, cy - s * 0.36f, sub);
+                cv.drawText(t("N", "ش"), cx, cy - s * 0.36f, sub);
                 cv.restore();
             }
 
@@ -535,17 +845,22 @@ public final class WearActivity extends Activity implements SensorEventListener 
             cv.drawPath(arrowPath, needle);
             cv.restore();
 
-            txt.setTextSize(s * 0.105f);
+            txt.setTextSize(s * 0.102f);
             txt.setColor(aligned ? 0xFF7FE0BB : 0xFFF1D59E);
-            cv.drawText(aligned ? "Facing Qibla" : "Qibla", cx, cy - s * 0.02f, txt);
+            cv.drawText(aligned ? t("Facing Qibla", "باتجاه القبلة") : t("Qibla", "القبلة"), cx, cy - s * 0.02f, txt);
 
             txt.setTextSize(s * 0.115f);
             txt.setColor(0xFFF5F0E7);
-            cv.drawText(Math.round(cachedQibla) + "°", cx, cy + s * 0.12f, txt);
+            cv.drawText(digits(Math.round(cachedQibla) + "°"), cx, cy + s * 0.12f, txt);
 
-            sub.setTextSize(s * 0.058f);
+            sub.setTextSize(s * 0.056f);
             sub.setColor(0x99F5F0E7);
-            cv.drawText(hasHeading ? CITY_NAMES[cityIdx] : "Calibrating compass", cx, cy + s * 0.25f, sub);
+            String note;
+            if (rotSensor == null) note = t("No compass sensor", "لا توجد بوصلة");
+            else if (!hasHeading) note = t("Calibrating compass", "معايرة البوصلة");
+            else if (sensorAcc <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) note = t("Move wrist in ∞", "حرّك المعصم بشكل ∞");
+            else note = placeName();
+            cv.drawText(note, cx, cy + s * 0.25f, sub);
         }
     }
 }

@@ -602,6 +602,49 @@
         gap: 12px;
         margin-top: 30px;
       }
+      .maker-note {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        margin-top: 22px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--t3);
+      }
+      .maker-note .mn-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+        opacity: 0.85;
+        flex: none;
+      }
+      .maker-note a {
+        color: var(--t1);
+        font-weight: 600;
+        text-decoration: none;
+        border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+        padding-bottom: 1px;
+        transition:
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .maker-note a:hover,
+      .maker-note a:focus-visible {
+        color: var(--gold);
+        border-bottom-color: var(--gold);
+      }
+      .maker-note .mn-sep {
+        opacity: 0.45;
+      }
+      @media (max-width: 980px) {
+        .maker-note {
+          justify-content: center;
+        }
+      }
       .stage {
         position: relative;
         height: min(720px, 86vw);
@@ -4741,7 +4784,7 @@
         <svg class="orn" id="orn" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
         <div class="wrap">
           <div class="rv">
-            <div class="issue"><span>The Guide</span><span>Edition 14.17.0</span><span>December 2026</span></div>
+            <div class="issue"><span>The Guide</span><span>Edition 14.18.0</span><span>December 2026</span></div>
             <h1 class="mast">Adh<em>kār</em><small>Remembrance for every moment</small></h1>
             <p class="dek">
               Every screen, gesture and feature, step by step. Crafted as ṣadaqah jāriyah.
@@ -4749,7 +4792,7 @@
             <div class="dlp" role="region" aria-label="Download Adhkār">
               <div class="dlp-h">
                 <span class="dlp-k">Download Adhkar</span
-                ><span class="dlp-v"><span id="dlpVer">Version 14.17.0</span><span id="dlpCount"></span></span>
+                ><span class="dlp-v"><span id="dlpVer">Version 14.18.0</span><span id="dlpCount"></span></span>
               </div>
               <div class="dlp-grid">
                 <a class="dlp-card and" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" target="_blank" rel="noopener">
@@ -4814,6 +4857,13 @@
                     /></svg></span
                 >Take the guided tour</a
               >
+            </div>
+            <div class="maker-note" role="note" aria-label="Contact the maker for projects">
+              <span class="mn-dot" aria-hidden="true"></span>
+              <span>Crafted by Bashir Badmus — have a project in mind?</span>
+              <a href="mailto:bashyr18@gmail.com?subject=Project%20inquiry">Start a conversation <span aria-hidden="true">→</span></a>
+              <span class="mn-sep" aria-hidden="true">·</span>
+              <a href="https://www.linkedin.com/in/bashirbadmus/" target="_blank" rel="noopener">LinkedIn</a>
             </div>
           </div>
           <div class="stage rv" id="stage" aria-hidden="true">
@@ -5474,7 +5524,7 @@
           <a href="../privacy.html">Privacy</a>
         </nav>
         <p>
-          Adhkār · The Guide · Edition 14.17.0 · Phone and desktop screens are captured from the app itself; watch and iOS
+          Adhkār · The Guide · Edition 14.18.0 · Phone and desktop screens are captured from the app itself; watch and iOS
           widget previews are rendered from the companion layouts. Free and open source under GPL-3.0.
         </p>
       </footer>

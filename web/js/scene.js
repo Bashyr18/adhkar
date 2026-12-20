@@ -85,7 +85,9 @@
   }
   function art(light, n, leather) {
     var h = hourLight(n);
-    return 'img/desk/' + (light ? (h === 'day' || h === 'dawn' ? 'bright' : 'glow') : h) + '-' + leather + '.webp';
+    return A.asset(
+      'img/desk/' + (light ? (h === 'day' || h === 'dawn' ? 'bright' : 'glow') : h) + '-' + leather + '.webp'
+    );
   }
   A.notebookArt = function (n) {
     return art(A.isLight(), n, hide(n));
@@ -96,7 +98,7 @@
     var cover = document.querySelector('#app .nk img');
     if (cover) swapArt(cover, A.notebookArt(n || A.now()));
     document.querySelectorAll('#notebook [data-pic]').forEach(function (img) {
-      swapArt(img, 'img/desk/' + img.dataset.pic + '-' + (A.isLight() ? 'light' : 'dark') + '.webp');
+      swapArt(img, A.asset('img/desk/' + img.dataset.pic + '-' + (A.isLight() ? 'light' : 'dark') + '.webp'));
     });
   };
   function swapArt(img, want) {

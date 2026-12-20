@@ -973,7 +973,76 @@
         S.prefs.motion && !S.prefs.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'
     });
   };
+  var ROUTE_CHUNK = {
+    kahf: 'kahf',
+    learn: 'learn',
+    purity: 'learn',
+    learnQuiz: 'learn',
+    notebook: 'notebook',
+    insights: 'insights',
+    modesty: 'guide',
+    desk: 'desk'
+  };
+  /* Tiny core-safe helpers lifted from lazy chunks so Today/Profile/Search work before chunks load. */
+  A.refLabel = function (k) {
+    var p = String(k || '').split(':'),
+      L = {
+        abudawud: 'Abū Dāwūd',
+        bukhari: 'Bukhārī',
+        muslim: 'Muslim',
+        tirmidhi: 'Tirmidhī',
+        nasai: 'an-Nasāʾī',
+        ibnmajah: 'Ibn Mājah'
+      };
+    return (L[p[0]] || p[0]) + (p[1] ? ' ' + p[1] : '');
+  };
+  A.chart = A.chart || {};
+  A.chart.compact = function (n) {
+    return n >= 1e6
+      ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M'
+      : n >= 1000
+        ? (n / 1000).toFixed(n % 1000 ? 1 : 0).replace('.0', '') + 'K'
+        : String(Math.round(n));
+  };
+  A.notebookLink = function () {
+    var ar = A.ar();
+    return (
+      '<a class="card row press no-tr" href="#/notebook"><span class="badge s h-gold">' +
+      A.icon('shield', 's') +
+      '</span><span class="grow"><b>' +
+      (ar ? 'دفتري الخاص' : 'Private notebook') +
+      '</b><span class="muted small" style="display:block">' +
+      (ar ? 'تأملات يومية · ملاحظات خاصة · الوصية · عاداتي' : 'Reflections · Private notes · Waṣiyyah · Habits') +
+      '</span></span>' +
+      A.icon('right', 's') +
+      '</a>'
+    );
+  };
+  A.eraseNotebook = function () {
+    try {
+      localStorage.removeItem('adhkar.private.v1');
+      localStorage.removeItem('adhkar.private.bio.v1');
+      localStorage.removeItem('adhkar.private.nobio');
+    } catch (e) {}
+    if (window.__native && window.__native.lockNotebook) window.__native.lockNotebook();
+    try {
+      if (window.AndroidBridge && window.AndroidBridge.notebookBio)
+        window.AndroidBridge.notebookBio('clear', '', '', '', false);
+    } catch (e) {}
+  };
   function paint(r, opts) {
+    var need = ROUTE_CHUNK[r.name];
+    if (
+      need &&
+      window.ADHKAR_CHUNKS &&
+      window.ADHKAR_CHUNKS[need] &&
+      (!Object.prototype.hasOwnProperty.call(A.V, r.name) || (r.name === 'kahf' && !window.KAHF))
+    ) {
+      A.loadChunk(need).then(function () {
+        if (A.route().name === r.name) paint(A.route(), opts || {});
+      });
+      return;
+    }
     var fn = Object.prototype.hasOwnProperty.call(A.V, r.name) ? A.V[r.name] : A.V.today,
       key = r.name + '/' + r.a.join('/');
     var same = lastKey === key,
@@ -1558,7 +1627,7 @@
       },
       { passive: true }
     );
-    /* instant press state on finger-down (CSS :active waits for scroll disambiguation on touch) */
+    /* instant press feedback on finger-down; switch tabs on click so accidental touches can slide off */
     nav.addEventListener(
       'pointerdown',
       function (e) {
@@ -1567,17 +1636,21 @@
         var i = Array.prototype.indexOf.call(nav.querySelectorAll('a[data-tab]'), a);
         nav.style.setProperty('--i', i);
         $('.pill', nav).style.opacity = 1;
-        /* switch tabs on touch-down: no wait for the finger to lift */
-        var href = a.getAttribute('href');
-        if ((location.hash || '#/') !== href) {
-          A.tabSwitch = true;
-          A.go(href);
-        } else if (window.scrollY > 0) {
-          window.scrollTo({ top: 0, behavior: S.prefs.motion ? 'smooth' : 'auto' });
-        } /* the tab you are on: back to the top */
       },
       { passive: true }
     );
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-tab]');
+      if (!a) return;
+      e.preventDefault();
+      var href = a.getAttribute('href');
+      if ((location.hash || '#/') !== href) {
+        A.tabSwitch = true;
+        A.go(href);
+      } else if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: S.prefs.motion ? 'smooth' : 'auto' });
+      }
+    });
     /* the back pill steps aside while you read down, and returns when you scroll up */
     var lastY = 0;
     window.addEventListener(

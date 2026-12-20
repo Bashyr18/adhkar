@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 module.exports = async function (p) {
   assert.ok(
-    !process.env.CDP_ATTACH && process.env.CDP_PROFILE && /^file:.*\/web\/index\.html$/.test(process.env.CDP_ORIGIN)
+    !process.env.CDP_ATTACH && process.env.CDP_PROFILE && /^file:.*\/index\.html$/.test(process.env.CDP_ORIGIN)
   );
   const ev = p.eval;
   const resize = async (width, height) => {

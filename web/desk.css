@@ -1600,7 +1600,7 @@ html.has-rail .view > .back {
 }
 .dk-week-b b {
   font-size: 14px;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dk-bars {
   display: grid;
@@ -1649,7 +1649,7 @@ html.has-rail .view > .back {
 }
 .dk-bar.on span,
 .dk-bar.on b {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 /* You: the profile as one compact row beside its picture, the two buttons the same height */
@@ -1722,7 +1722,7 @@ html.has-rail .dk-two .medal-c {
   text-decoration: none;
 }
 .dk-ans-h a:hover {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dk-ans-row {
   display: grid;
@@ -1774,7 +1774,7 @@ html.has-rail .dk-two .medal-c {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   font-style: normal;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dk-ans-t.past {
   opacity: 0.45;
@@ -1788,7 +1788,7 @@ html.has-rail .dk-two .medal-c {
 .dk-ans-t.now .ic,
 .dk-ans-t.now em,
 .dk-ans-t.next em {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 @media (max-width: 1200px) {
   .dk-ans-row {
@@ -1807,7 +1807,7 @@ html.has-rail .view.dk-two > header.top .acts .ib[data-a='dua-add'] {
   gap: 8px;
   border: 1px solid var(--gold-line);
   border-radius: 99px;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 html.has-rail .view.dk-two > header.top .acts .ib[data-a='dua-add']::after {
   content: attr(aria-label);
@@ -1902,7 +1902,7 @@ html.has-rail #app > .view.dk-page.dk-print {
 }
 .dk-st > svg {
   flex: none;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dk-st > span {
   display: grid;
@@ -1994,7 +1994,7 @@ html.has-rail #app > .view.dk-page.dk-print {
 .dk-incl svg {
   flex: none;
   margin-top: 2px;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 .dk-pp-view {
   display: flex;
@@ -2111,7 +2111,7 @@ html.has-rail .view.dk-two > .lp-lead {
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;

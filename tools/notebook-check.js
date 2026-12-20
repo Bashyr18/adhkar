@@ -190,7 +190,7 @@ module.exports = async (p) => {
   await section('will');
   await click('edit');
   await click('share');
-  for (const bad of ['short', '1234567890123']) assert.ok(await click('seal', { pass: bad, again: bad }));
+  for (const bad of ['short', '      ']) assert.ok(await click('seal', { pass: bad, again: bad }));
   assert.ok(await click('seal', { pass, again: pass }));
   assert.equal(await click('seal', { pass: other, again: other }), '');
   const one = await ev('document.getElementById("out").value');

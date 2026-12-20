@@ -2396,8 +2396,10 @@
           if (!wrap || !box.clientWidth) return;
           /* the width of the room, or a whole A4 page (1123 px tall at full size) in the height there is */
           var zw = (box.clientWidth - 60) / 794,
-            zp = (box.clientHeight - 60) / 1123;
-          wrap.style.zoom = Math.min(1.1, Desk._ppFit === 'page' ? Math.min(zw, zp) : zw).toFixed(3);
+            zp = (box.clientHeight - 60) / 1123,
+            sc = Math.min(1.1, Desk._ppFit === 'page' ? Math.min(zw, zp) : zw);
+          wrap.style.transformOrigin = 'top center';
+          wrap.style.transform = 'scale(' + sc.toFixed(3) + ')';
         });
         fit();
         requestAnimationFrame(fit);

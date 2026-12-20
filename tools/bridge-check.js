@@ -1,26 +1,41 @@
-/* The web app talks to three native shells through one bridge (window.AndroidBridge). This check proves that every
-   method the Android app offers also exists in the Windows app (answered in windows/app/src/bridge.rs, or played by
-   windows/shim.js in the page itself) and the iOS app (answered in ios/Adhkar/Sources/BridgeHandler.swift and forwarded
-   by ios/shim.js), so a page that works on Android works on Windows and iOS too. It also checks that every
-   computer-only call desk.js and print.js make is answered.
+/* Cross-platform bridge contract verifier (v2):
+   1. Every Android @JavascriptInterface method exists in Windows (bridge.rs / windows/shim.js) and iOS (BridgeHandler.swift / ios/shim.js).
+   2. Every page call across ALL web/js/*.js (A.N.call, AndroidBridge.*, DeskBridge.*, B.* in desk/print) has a home.
+   3. Every reverse native callback (window.__native.<cb>) emitted by Android Java, Windows Rust, or iOS Swift is handled by web/js or shims.
+   4. Security invariant: lockNotebook is triggered on background/minimize on Android, Windows, and iOS.
    Run: node tools/bridge-check.js */
+'use strict';
 const fs = require('fs'),
   path = require('path');
 const R = path.join(__dirname, '..');
-const java = fs.readFileSync(path.join(R, 'android/src/com/adhkar/app/MainActivity.java'), 'utf8');
-const rs = fs.readFileSync(path.join(R, 'windows/app/src/bridge.rs'), 'utf8');
-const shim = fs.readFileSync(path.join(R, 'windows/shim.js'), 'utf8');
-const swift = fs.readFileSync(path.join(R, 'ios/Adhkar/Sources/BridgeHandler.swift'), 'utf8');
-const iosShim = fs.readFileSync(path.join(R, 'ios/shim.js'), 'utf8');
-const android = [...java.matchAll(/@JavascriptInterface\s+public\s+\S+\s+(\w+)\s*\(([^)]*)\)/g)].map((m) => m[1]);
+const read = (p) => fs.readFileSync(path.join(R, p), 'utf8');
+const listDir = (dir, ext) =>
+  fs
+    .readdirSync(path.join(R, dir))
+    .filter((f) => f.endsWith(ext))
+    .map((f) => path.join(dir, f));
+
+const java = read('android/src/com/adhkar/app/MainActivity.java');
+const rs = read('windows/app/src/bridge.rs');
+const shim = read('windows/shim.js');
+const swift = read('ios/Adhkar/Sources/BridgeHandler.swift');
+const iosShim = read('ios/shim.js');
+
+const android = [
+  ...new Set([...java.matchAll(/@JavascriptInterface\s+public\s+\S+\s+(\w+)\s*\(([^)]*)\)/g)].map((m) => m[1]))
+];
+const androidSet = new Set(android);
+
 /* the names bridge.rs answers: each arm of its match, `"a" | "b" => ...` */
 const answered = new Set();
 for (const m of rs.matchAll(/^\s*((?:"\w+"\s*\|\s*)*"\w+")\s*=>/gm))
   for (const n of m[1].matchAll(/"(\w+)"/g)) answered.add(n[1]);
+
 /* the names BridgeHandler.swift answers: each `case "a", "b":` arm */
 const iosAnswered = new Set();
 for (const m of swift.matchAll(/^\s*case\s+((?:"\w+"\s*,\s*)*"\w+")\s*:/gm))
   for (const n of m[1].matchAll(/"(\w+)"/g)) iosAnswered.add(n[1]);
+
 const list = (src, name) =>
   new Set(
     [...(src.match(new RegExp('var ' + name + ' = \\[([\\s\\S]*?)\\];')) || ['', ''])[1].matchAll(/'(\w+)'/g)].map(
@@ -32,6 +47,7 @@ const forwarded = list(shim, 'names'),
   iosForwarded = list(iosShim, 'names');
 const inShim = new Set([...shim.matchAll(/B\.(\w+)\s*=\s*function/g)].map((m) => m[1]));
 const bad = [];
+
 android.forEach((n) => {
   if (!inShim.has(n)) {
     if (!answered.has(n)) bad.push(n + ': not answered in bridge.rs');
@@ -46,22 +62,67 @@ forwarded.forEach((n) => {
 iosForwarded.forEach((n) => {
   if (!iosAnswered.has(n)) bad.push(n + ': forwarded by ios/shim.js but not answered in BridgeHandler.swift');
 });
-/* the computer's own calls, as the page makes them */
-const page = ['web/js/desk.js', 'web/js/print.js'].map((f) => fs.readFileSync(path.join(R, f), 'utf8')).join('\n');
-const used = new Set([...page.matchAll(/\b(?:B|DeskBridge)\.(\w+)\s*\(/g)].map((m) => m[1]));
-used.forEach((n) => {
-  if (!desk.has(n) && !forwarded.has(n)) bad.push(n + ': called by the page but not forwarded by windows/shim.js');
-  else if (!answered.has(n)) bad.push(n + ': called by the page but not answered in bridge.rs');
+
+/* Scan ALL web/js/*.js for bridge calls */
+const webFiles = listDir('web/js', '.js');
+const allWeb = webFiles.map(read).join('\n');
+const webBridgeCalls = new Set();
+for (const m of allWeb.matchAll(/\bA\.N\.call\(\s*['"](\w+)['"]/g)) webBridgeCalls.add(m[1]);
+for (const m of allWeb.matchAll(/\bAndroidBridge\.(\w+)\s*\(/g)) webBridgeCalls.add(m[1]);
+webBridgeCalls.forEach((n) => {
+  if (!androidSet.has(n)) bad.push(n + ': called via A.N.call/AndroidBridge in web/js but missing on Android');
 });
+
+/* Computer-only calls across web/js */
+const deskCalls = new Set();
+for (const m of allWeb.matchAll(/\bDeskBridge\.(\w+)\s*\(/g)) deskCalls.add(m[1]);
+const deskPage = ['web/js/desk.js', 'web/js/print.js'].map(read).join('\n');
+for (const m of deskPage.matchAll(/\bB\.(\w+)\s*\(/g)) deskCalls.add(m[1]);
+deskCalls.forEach((n) => {
+  if (!desk.has(n) && !forwarded.has(n) && !inShim.has(n))
+    bad.push(n + ': called by desktop page but not forwarded by windows/shim.js');
+  else if (!answered.has(n) && !inShim.has(n)) bad.push(n + ': called by desktop page but not answered in bridge.rs');
+});
+
+/* Reverse native callbacks: every __native.<name> emitted by Android, Windows or iOS must have a web/shim handler */
+const webAndShims = allWeb + '\n' + shim + '\n' + iosShim;
+const handledCallbacks = new Set();
+for (const m of webAndShims.matchAll(/\b__native\.(\w+)\s*=/g)) handledCallbacks.add(m[1]);
+for (const m of webAndShims.matchAll(/\bnat\.(\w+)\s*=/g)) handledCallbacks.add(m[1]);
+for (const m of webAndShims.matchAll(/\bover\(\s*['"](\w+)['"]/g)) handledCallbacks.add(m[1]);
+
+const nativeSources = [
+  ...listDir('android/src/com/adhkar/app', '.java'),
+  ...listDir('windows/app/src', '.rs'),
+  ...listDir('ios/Adhkar/Sources', '.swift')
+];
+const emittedCallbacks = new Set();
+nativeSources.forEach((file) => {
+  const src = read(file);
+  for (const m of src.matchAll(/__native\.(\w+)\s*\(/g)) emittedCallbacks.add(m[1]);
+});
+emittedCallbacks.forEach((cb) => {
+  if (!handledCallbacks.has(cb)) bad.push('__native.' + cb + ': emitted natively but never handled in web/js or shims');
+});
+
+/* Security invariant: notebook auto-lock on background/minimize across all three platforms */
+const winMain = read('windows/app/src/main.rs');
+const iosVC = read('ios/Adhkar/Sources/MainViewController.swift');
+if (!java.includes('__native.lockNotebook')) bad.push('Android MainActivity does not invoke __native.lockNotebook');
+if (!winMain.includes('__native.lockNotebook')) bad.push('Windows main.rs does not invoke __native.lockNotebook');
+if (!iosVC.includes('__native.lockNotebook')) bad.push('iOS MainViewController does not invoke __native.lockNotebook');
+
 console.log(
   'bridge: ' +
     android.length +
     ' Android methods, ' +
-    used.size +
-    ' computer calls; all checked against bridge.rs and BridgeHandler.swift'
+    deskCalls.size +
+    ' computer calls, ' +
+    emittedCallbacks.size +
+    ' native callbacks; all checked across Android, Windows and iOS'
 );
 if (bad.length) {
   console.log('MISSING:\n  ' + bad.join('\n  '));
   process.exit(1);
 }
-console.log('ok: every page call has a home on Android, Windows and iOS');
+console.log('ok: every page call and native callback has a home on Android, Windows and iOS');

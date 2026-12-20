@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.17.0 · build 75)
+# Google Play Listing: Adhkar (v14.18.0 · build 76)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,11 +6,11 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.17.0 (500 chars max)
-• Security & privacy: stronger Wi-Fi sync auth, longer Private Notebook passphrases, and Play-clean updates.
-• Fiqh & calendar accuracy: Türkiye Diyanet ʿAṣr, Umm al-Qurā Ramaḍān ʿIshāʾ, pre-Fajr break endings, eve-before ʿArafah & ʿĀshūrāʾ, and high-latitude midnight continuity.
-• Battery & smoothness: fixed clear-sky redraw loop, lighter background work, audio ducking, and 90s hands-free pauses.
-• Arabic & contrast polish: fixed weather labels, plurals, missing strings, and light-mode readability.
+## What's new in v14.18.0 (500 chars max)
+• Faster startup: split large modules into on-demand chunks with instant font swap and smoother mobile navigation.
+• Light-mode clarity: improved gold ink contrast across light palettes and crisp desktop scaling.
+• Wear OS upgrade: watch/phone GPS auto-location, 24 global cities, Arabic & RTL support, Standard/Ḥanafī ʿAṣr toggle, and flipped-wrist Qibla fix.
+• Cleaner, verified builds: stronger cross-platform bridge checks and Play-ready Wear OS bundle.
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -82,11 +82,11 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.17.0 (500 chars max)
-• أمان وخصوصية أعلى: مصادقة أقوى لمزامنة الواي فاي وكلمات مرور أطول للدفتر الخاص.
-• دقة فقهية وتقويمية: عصر ديانت في تركيا، عشاء أم القرى في رمضان، انتهاء العذر قبل الفجر، تذكير عشية عرفة وعاشوراء، واستمرار أذكار المساء والسفر بعد منتصف الليل.
-• بطارية وسلاسة أفضل: إصلاح إعادة رسم السماء الصافية، عمل أخف في الخلفية، وتوقّف أطول للترديد بدون لمس.
-• تحسين العربية والتباين: إصلاح «صحو» وصيغ الجمع والترجمات الناقصة ووضوح الوضع الفاتح.
+### What's new in v14.18.0 (500 chars max)
+• إقلاع أسرع: تقسيم الوحدات الكبيرة للتحميل عند الحاجة مع تحسين سرعة ظهور الخطوط والتنقّل.
+• وضوح الوضع الفاتح: تحسين تباين النص الذهبي في الألوان الفاتحة وتدرّج العرض على الحاسوب.
+• ترقية ساعة Wear OS: تحديد الموقع التلقائي عبر الساعة والهاتف، ٢٤ مدينة عالمية، واجهة عربية كاملة، تبديل العصر (الجمهور/الحنفي)، وإصلاح بوصلة القبلة عند قلب المعصم.
+• تحسين جودة البناء: فحوصات أقوى بين المنصّات وحزمة Wear OS جاهزة لمتجر Google Play.
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -179,8 +179,9 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.17.0 · build 75)
-- **App Bundle:** `dist/v14.17.0/Adhkar.aab` (versionName `14.17.0`, versionCode `75`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.18.0 · build 76)
+- **App Bundle:** `dist/v14.18.0/Adhkar.aab` (versionName `14.18.0`, versionCode `76`, Play package `com.b3labs.adhkar`)
+- **Wear OS App Bundle:** `dist/v14.18.0/Adhkar-Wear.aab` (versionName `14.18.0`, versionCode `100076`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`

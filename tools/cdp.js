@@ -2,17 +2,25 @@
    node tools/cdp.js <script.js> <outdir> [port]   The script exports async (page) => {}.  Expects the dev server on 5178. */
 const { spawn } = require('child_process'),
   fs = require('fs'),
+  os = require('os'),
   path = require('path'),
   http = require('http');
 const EDGE = [
+  process.env.CDP_BIN,
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
-].find(fs.existsSync);
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
+].find((p) => p && fs.existsSync(p));
 const [script, out, portArg] = process.argv.slice(2),
   PORT = +(portArg || process.env.CDP_PORT || 9471),
   ORIGIN = process.env.CDP_ORIGIN || 'http://localhost:5178/';
 /* CDP_PROFILE gives a run its own browser profile, so two can run at once (a film rendering, a check beside it) */
-const prof = process.env.CDP_PROFILE || path.join(process.env.TEMP, 'adhkar-cdp');
+const prof = process.env.CDP_PROFILE || path.join(process.env.TEMP || os.tmpdir(), 'adhkar-cdp');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const getJson = (u) =>
   new Promise((ok, no) =>
@@ -52,6 +60,7 @@ const getJson = (u) =>
         EDGE,
         [
           '--headless=new',
+          ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
           /* CDP_GPU=1 draws with the graphics card: WebGL and large frames, for the films */
           ...(process.env.CDP_GPU
             ? [
