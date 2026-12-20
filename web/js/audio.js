@@ -221,7 +221,8 @@
       var p = bar.querySelector('.au-dl i');
       if (p) p.style.width = (r.total ? (r.done / r.total) * 100 : 0) + '%';
       var t = bar.querySelector('.au-dl-t');
-      if (t && r.state === 'progress') t.textContent = 'Downloading ' + r.done + ' of ' + r.total;
+      if (t && r.state === 'progress')
+        t.textContent = A.T('Downloading') + ' ' + A.fmtN(r.done) + ' / ' + A.fmtN(r.total);
     }
     var all = document.querySelector('[data-au-all]');
     if (all && r.tag === 'all') {
@@ -298,6 +299,7 @@
     return G.on;
   };
   AU.setGuided = function (on, cbs) {
+    armPauseStop(false);
     if (G.on !== !!on) A.N.call('audioSession', !!on);
     G.on = !!on;
     G.rep = G.held = 0;
@@ -429,12 +431,30 @@
     var a = (W.el = new window.Audio(webUrl(W.list[W.i])));
     a.playbackRate = rate || 1;
     a.preload = 'auto';
-    var cut = W.list[W.i].t || [0, 0];
-    if (cut[0]) a.currentTime = cut[0];
-    a.onended = function () {
+    var cut = W.list[W.i].t || [0, 0],
+      done = false;
+    var seekCut = function () {
+      if (cut[0] && W.el === a) {
+        try {
+          a.currentTime = cut[0];
+        } catch (e) {}
+      }
+    };
+    if (cut[0]) {
+      if (a.readyState >= 1) seekCut();
+      else a.addEventListener('loadedmetadata', seekCut, { once: true });
+    }
+    var finish = function () {
+      if (done || W.el !== a) return;
+      done = true;
+      a.onended = null;
+      try {
+        a.pause();
+      } catch (e) {}
       W.i++;
       webNext(P.rate);
     };
+    a.onended = finish;
     a.onerror = function () {
       webStop();
       A.toast('Could not play. Check your connection and try again.', 'info');
@@ -445,8 +465,8 @@
     startWebAudio(a);
     clearInterval(W.t);
     W.t = setInterval(function () {
-      if (!W.el || !W.el.duration) return;
-      if (cut[1] && W.el.currentTime >= cut[1]) return W.el.onended();
+      if (!W.el || W.el !== a || !W.el.duration) return;
+      if (cut[1] && W.el.currentTime >= cut[1]) return finish();
       window.__native.onAudioPos(
         W.i,
         W.list.length,
@@ -539,7 +559,7 @@
       /* hands-free: a calm pause to say it, then the next time or the next dhikr. Nothing is counted here: the reader
          asks at the end */
       if (along(P.it)) return stepDone();
-      var waitG = Math.max(2800, Math.min(30000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)),
+      var waitG = Math.max(2800, Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)),
         gt0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);
@@ -600,8 +620,24 @@
     if (A.kahfMedia) A.kahfMedia('sync-stopped');
     if (A.toast) A.toast(A.T('Playback interrupted'), 'info');
   };
+  var pauseT = 0;
+  function armPauseStop(on) {
+    clearTimeout(pauseT);
+    pauseT = 0;
+    if (on && G.on) {
+      pauseT = setTimeout(function () {
+        pauseT = 0;
+        if (G.on && (!P.playing || G.held)) {
+          var stopCb = G.onStop;
+          AU.setGuided(false);
+          if (stopCb) stopCb();
+        }
+      }, 12 * 60000);
+    }
+  }
   window.__native.onAudioState = function (st) {
     if (st === 'paused') {
+      armPauseStop(true);
       if (G.on && !P.playing && !P.turnEnd && (activeBar() || {}).dataset && activeBar().dataset.state === 'paused')
         return;
       if (G.on && (P.turnEnd || !P.playing)) {
@@ -616,6 +652,7 @@
       }
       if (A.kahfMedia) A.kahfMedia('sync-paused');
     } else if (st === 'playing') {
+      armPauseStop(false);
       if (G.held) {
         holdTurn(false);
         return;

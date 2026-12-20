@@ -139,7 +139,7 @@
       h = sc.offsetHeight;
     if (!W || !w) return false;
     /* leaves and sand are as sharp at two dots to the point on a phone with little to spare */
-    var dpr = Math.min(window.devicePixelRatio || 1, A.wx && A.wx.lite ? 2 : 2.6),
+    var dpr = Math.min(window.devicePixelRatio || 1, A.wx && A.wx.lite ? 1.5 : 2.6),
       cs = getComputedStyle(sc),
       mid = parseFloat(cs.left) || 0,
       x0 = (A.ar() ? W - mid : mid) - w / 2,
@@ -678,7 +678,16 @@
         /* a tab that was left is kept a while and shown again (ui.js): its trees are kept with it */
         if (groves.length > 5)
           groves = groves.filter(function (o) {
-            return o.view.isConnected;
+            if (o.view.isConnected) return true;
+            if (eyes) eyes.unobserve(o.view);
+            if (sizes) sizes.unobserve(o.view);
+            [o.back, o.front, o.sheet].forEach(function (c) {
+              if (c) c.width = c.height = 0;
+            });
+            (o.trees || []).forEach(function (t) {
+              if (t && t.im) t.im.width = t.im.height = 0;
+            });
+            return false;
           });
         groves.push(g);
         if (eyes) eyes.observe(view);

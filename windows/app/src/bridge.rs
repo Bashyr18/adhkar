@@ -92,8 +92,12 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         }
         "audioUsage" => Some(json!(store::audio_usage())),
         "audioDownload" => {
+            static BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
             let l: Vec<Value> = serde_json::from_str(&s(0)).unwrap_or_default();
             let tag = s(1);
+            if BUSY.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                return None;
+            }
             store::CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
             std::thread::spawn(move || {
                 let total = l.len();
@@ -105,12 +109,13 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
                     report(&tag, "progress", done + failed, total);
                 }
                 if state == "done" && failed > 0 { state = if done > 0 { "partial" } else { "error" }; }
+                BUSY.store(false, std::sync::atomic::Ordering::SeqCst);
                 report(&tag, state, done, total);
             });
             None
         }
         "audioCancel" => { store::CANCEL.store(true, std::sync::atomic::Ordering::SeqCst); None }
-        "audioDeleteAll" => { post("window.Desk&&Desk.stopAudio&&Desk.stopAudio()".into()); store::audio_delete_all(); None }
+        "audioDeleteAll" => { post("window.Desk&&Desk.stopAudio&&Desk.stopAudio();window.DeskMediaClear&&DeskMediaClear()".into()); store::audio_delete_all(); None }
 
         /* updates from the release page, when you ask (update.rs) */
         "updateCan" => Some(json!(update::can())),

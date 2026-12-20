@@ -30,7 +30,7 @@
     if (h.m === 1 && h.d === 9) o.push({ fast: true, t: 'Tāsūʿāʾ', h: 'teal' });
     if (h.m === 10 && h.d >= 2 && h.d <= 7) o.push({ fast: true, t: 'Six of Shawwāl', h: 'sand' });
     if (h.d >= 13 && h.d <= 15 && h.m !== 9 && !A.noFastDay(h)) o.push({ fast: true, t: 'White Day', h: 'sand' });
-    if ((dw === 1 || dw === 4) && h.m !== 9 && !A.noFastDay(h))
+    if ((dw === 1 || dw === 4) && h.m !== 9 && !A.noFastDay(h) && !A.beforeRamadan(key, h))
       o.push({ fast: true, t: dw === 1 ? 'Monday · Sunnah fast' : 'Thursday · Sunnah fast', h: 'sand', minor: true });
     if (dw === 5) o.push({ t: 'Jumuʿah', h: 'jade', minor: true });
     return o;
@@ -455,7 +455,7 @@
           if (d > A.today()) return;
           var kind = b.dataset.fast,
             fasted = !!kind && kind !== 'missed';
-          if (fasted && A.isExcused(d)) {
+          if (fasted && A.fastExcused(d)) {
             A.toast('This day is already recorded as a break day');
             return;
           }

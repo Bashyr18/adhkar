@@ -120,7 +120,13 @@
   };
   setInterval(function () {
     var was = document.documentElement.hasAttribute('data-friday');
-    if (season() !== was) A.rerender();
+    if (
+      season() !== was &&
+      !document.querySelector('.sheet:not(.out)') &&
+      !(A.readerOpen && A.readerOpen()) &&
+      A.route().name !== 'notebook'
+    )
+      A.rerender();
   }, 60000);
 
   /* ---------- the Sunnahs of the day, each with the narration it rests on ---------- */

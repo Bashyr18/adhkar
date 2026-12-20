@@ -193,13 +193,13 @@
       d = h.d;
     if (m === 1 && d === 1) return 'newyear';
     if (m === 1 && (d === 9 || d === 10)) return 'ashura';
-    if (m === 2 && d === 1) return 'safar';
+    if (m === 2 && (d === 1 || (A.dow(key) === 3 && A.hijri(A.shift(key, 7)).m !== 2))) return 'safar';
     if (m === 3 && d === 12) return 'mawlid';
     /* the first of the month, and its first Friday with the night before it */
     if (m === 7 && (d === 1 || (d < 8 && A.dow(key) === 5))) return 'rajab';
     if (m === 7 && d === 27) return 'isra';
-    if (m === 8 && (d === 14 || d === 15)) return 'nisf';
-    if (m === 8 && d >= 29) return 'doubt';
+    if (m === 8 && d === 15) return 'nisf';
+    if (A.beforeRamadan(key, h)) return 'doubt';
     return '';
   };
   var MONTH = { 1: ['newyear', 'ashura'], 2: ['safar'], 3: ['mawlid'], 7: ['rajab', 'isra'], 8: ['nisf', 'doubt'] };

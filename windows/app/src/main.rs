@@ -399,16 +399,26 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
             WM_SIZE => {
                 /* minimised, the page is told it is not seen, so it stops drawing (its animations and clocks rest);
                    the C# control did this by itself, WebView2 under Rust has to be told */
-                if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() {
-                    let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != SIZE_MINIMIZED as usize && IsWindowVisible(hwnd).as_bool()));
-                    /* minimised, the window has no size: a page of no size counts as hidden, whatever it was told */
-                    if !(bridge::reciting() && wp.0 == SIZE_MINIMIZED as usize) { let _ = w.controller.SetBounds(ac::client_rect(hwnd)); }
-                } }
+                if let Some(a) = app() {
+                    if wp.0 == SIZE_MINIMIZED as usize {
+                        a.post("window.__native&&__native.lockNotebook&&__native.lockNotebook()");
+                    }
+                    if let Some(w) = a.web.borrow().as_ref() {
+                        let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != SIZE_MINIMIZED as usize && IsWindowVisible(hwnd).as_bool()));
+                        /* minimised, the window has no size: a page of no size counts as hidden, whatever it was told */
+                        if !(bridge::reciting() && wp.0 == SIZE_MINIMIZED as usize) { let _ = w.controller.SetBounds(ac::client_rect(hwnd)); }
+                    }
+                }
                 return LRESULT(0);
             }
             WM_SHOWWINDOW => {
                 /* hidden in the tray, likewise */
-                if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != 0 && !IsIconic(hwnd).as_bool())); } }
+                if let Some(a) = app() {
+                    if wp.0 == 0 {
+                        a.post("window.__native&&__native.lockNotebook&&__native.lockNotebook()");
+                    }
+                    if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != 0 && !IsIconic(hwnd).as_bool())); }
+                }
             }
             WM_MOVE | WM_MOVING => { if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.NotifyParentWindowPositionChanged(); } } }
             WM_EXITSIZEMOVE => { if let Some(a) = app() { a.keep_bounds(); } }
@@ -471,11 +481,13 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                 if let Some(a) = app() {
                     if !a.quitting.get() && store::flag("tray") {
                         a.keep_bounds();
+                        a.post("window.__native&&__native.lockNotebook&&__native.lockNotebook()");
                         let _ = ShowWindow(hwnd, SW_HIDE);
                         if !store::flag("trayTold") { store::set("trayTold", json!(true)); a.balloon("Adhkār is still here", "It stays in the tray for your reminders. Right-click the icon to quit."); }
                         return LRESULT(0);
                     }
                     a.keep_bounds();
+                    nudge::dismiss();
                     if let Some(p) = a.pill.borrow_mut().take() { p.close(); }
                     a.tray(false);
                     if let Some(w) = a.web.borrow_mut().take() { let _ = w.controller.Close(); }

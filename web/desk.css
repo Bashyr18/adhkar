@@ -900,6 +900,16 @@ html.has-rail .reader.dk-sess {
   font: inherit;
   font-size: 17px;
 }
+.dk-pal-in:focus-within {
+  border-bottom-color: var(--gold-line);
+  box-shadow: inset 0 -1px 0 var(--gold-line);
+}
+.dk-pal-i:focus-visible,
+.dk-rail a:focus-visible,
+.dk-rail button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
 .dk-pal-list {
   flex: 1;
   overflow-y: auto;

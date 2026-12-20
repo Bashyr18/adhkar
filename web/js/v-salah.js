@@ -1587,16 +1587,26 @@
     if (!S.travel.home) S.travel.home = { name: loc.name, lat: loc.lat, lng: loc.lng };
     if (S.calc.auto && loc.cc) {
       S.calc.method = P.methodFor(loc.cc);
-      S.calc.asr =
-        ['PK', 'IN', 'BD', 'AF', 'TR', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'].indexOf(loc.cc) >= 0 ? 'hanafi' : 'std';
+      S.calc.asr = ['PK', 'IN', 'BD', 'AF', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'].indexOf(loc.cc) >= 0 ? 'hanafi' : 'std';
     }
     A.save(true);
     if (!quiet) A.toast('Location set to ' + A.town(loc), 'pin');
   };
-  // Distance can suggest the guide. Only an explicit choice for this local day
-  // changes the lesson or allows a combined entry. Never widen A.canLog.
+  // Distance can suggest the guide. Only an explicit choice for this Islamic day
+  // (carrying through the night until Fajr for delayed Maghrib + ʿIshāʾ) changes the lesson or allows pairing.
+  function travelDay() {
+    if (!S.loc || !S.travel.day) return '';
+    var today = A.today();
+    if (S.travel.day === today) return today;
+    var y = A.shift(today, -1);
+    if (S.travel.day === y) {
+      var t = A.pday(today);
+      if (t && isFinite(t.fajr) && Date.now() < t.fajr) return y;
+    }
+    return '';
+  }
   A.travelToday = function () {
-    return !!S.loc && S.travel.day === A.today();
+    return !!travelDay();
   };
   function journeyLink(active, away) {
     if (!active && !away)
@@ -1616,11 +1626,11 @@
       (active ? 'Travelling today' : 'Travelling?') +
       '</b><span class="trv-town">' +
       town +
-      (active ? '<span>Until midnight</span>' : '<span>' + A.fmtN(away.km) + (A.ar() ? ' كم' : ' km') + '</span>') +
+      (active ? '<span>Until Fajr</span>' : '<span>' + A.fmtN(away.km) + (A.ar() ? ' كم' : ' km') + '</span>') +
       '</span></span>' +
       ic('right', 's') +
       '</button>' +
-      (active ? pairButton(A.today()) : '') +
+      (active ? pairButton(travelDay()) : '') +
       '</div>'
     );
   }
@@ -1640,8 +1650,8 @@
   function canPair(day, first) {
     if (
       !Object.prototype.hasOwnProperty.call(pairs, first) ||
-      day !== A.today() ||
       !A.travelToday() ||
+      day !== travelDay() ||
       !S.prefs.trackPrayers ||
       !A.canLog(day, first)
     )

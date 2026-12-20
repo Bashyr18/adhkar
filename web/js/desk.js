@@ -796,7 +796,7 @@
   });
   /* the times of answer move on through the day */
   setInterval(function () {
-    if (A.route().name === 'journal') wide();
+    if (roomy() && A.route().name === 'journal') wide();
   }, 60000);
   /* the page is laid out for the computer in the observer itself, which runs before the browser paints: a page
      redrawn after a tap or a toggle is never shown for a frame in its phone layout first (that frame was a flash) */
@@ -978,7 +978,9 @@
   };
 
   /* ================= Ctrl K: the app's own search, plus the places and actions ================= */
-  var pal = null;
+  var pal = null,
+    palPrevFocus = null,
+    palUntrap = null;
   function places() {
     var out = [];
     NAV.forEach(function (n, i) {
@@ -993,13 +995,16 @@
         w: (n[1] + ' ' + n[2] + ' ' + n[0]).toLowerCase()
       });
     });
-    [
+    var extras = [
       ['Morning adhkār', 'أذكار الصباح', '#/c/morning', 'sunrise'],
       ['Evening adhkār', 'أذكار المساء', '#/c/evening', 'moon'],
-      ['Private notebook', 'دفتري الخاص', '#/notebook', 'shield'],
-      ['Print and PDF', 'الطباعة وPDF', '#/desk/print', null],
-      ['This computer', 'هذا الحاسوب', '#/desk/pc', null]
-    ].forEach(function (p) {
+      ['Private notebook', 'دفتري الخاص', '#/notebook', 'shield']
+    ];
+    if (!tab) {
+      extras.push(['Print and PDF', 'الطباعة وPDF', '#/desk/print', null]);
+      extras.push(['This computer', 'هذا الحاسوب', '#/desk/pc', null]);
+    }
+    extras.forEach(function (p) {
       out.push({
         g: L('Go to', 'انتقل إلى'),
         ic: p[3] ? A.icon(p[3], 's') : ic(p[2] === '#/desk/pc' ? 'pc' : 'print'),
@@ -1059,7 +1064,10 @@
       '<span>' +
       esc(L('open', 'افتح')) +
       '</span></div></div>';
+    palPrevFocus = document.activeElement;
     document.body.appendChild(pal);
+    if (A.trapFocus) palUntrap = A.trapFocus(pal);
+    if (A.syncLayers) A.syncLayers();
     var q = $('#pal-q', pal),
       list = $('#pal-l', pal);
     function found(s) {
@@ -1171,11 +1179,19 @@
   };
   function closePal() {
     if (!pal) return;
-    var p = pal;
+    var p = pal,
+      prev = palPrevFocus;
     pal = null;
+    palPrevFocus = null;
+    if (palUntrap) {
+      palUntrap();
+      palUntrap = null;
+    }
     p.classList.remove('on');
     setTimeout(function () {
       p.remove();
+      if (A.syncLayers) A.syncLayers();
+      if (prev && prev.isConnected && prev.focus) prev.focus();
     }, 160);
   }
   /* Esc on a page with nothing open goes back, as the phone's back gesture does */

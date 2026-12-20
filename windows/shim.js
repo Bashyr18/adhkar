@@ -202,6 +202,14 @@
         return blobs[path];
       });
   });
+  window.DeskMediaClear = function () {
+    while (order.length) {
+      var old = order.shift();
+      if (blobs[old]) URL.revokeObjectURL(blobs[old]);
+      delete blobs[old];
+    }
+    blobs = {};
+  };
   var Q = { list: [], i: 0, el: null, rate: 1, t: 0, gen: 0, held: false };
   function setMsState(st) {
     try {

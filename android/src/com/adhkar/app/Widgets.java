@@ -24,11 +24,22 @@ final class Widgets {
     private static final int[] COL_N = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4};
     private static final int[] COL_T = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
 
+    private static final java.util.concurrent.ExecutorService EXEC = java.util.concurrent.Executors.newSingleThreadExecutor();
+
     /** The existing alarm can refresh the upper row even between prayer times.
      * Return no deadline when the pill is absent, paused or has no location. */
     static long updateAll(Context c) {
         try { return updateAllUnsafe(c); }
         catch (Throwable t) { android.util.Log.w("Adhkar", "widgets", t); return Long.MAX_VALUE; }
+    }
+
+    /** Offload widget bitmap rendering and prayer calculations off BroadcastReceiver's main thread. */
+    static void updateAllAsync(Context c, android.content.BroadcastReceiver.PendingResult pr) {
+        final Context app = c.getApplicationContext();
+        EXEC.execute(() -> {
+            try { updateAll(app); }
+            finally { if (pr != null) pr.finish(); }
+        });
     }
 
     static boolean enabled(Context c) { return Store.config(c).optBoolean("widgets", true); }

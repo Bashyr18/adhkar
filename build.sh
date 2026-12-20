@@ -80,16 +80,20 @@ java -jar "$BT/lib/apksigner.jar" verify --print-certs "$DIST/Adhkar.apk" | head
 if [ -f tools/.bin/bundletool.jar ]; then
   echo "[aab] Play Store bundle"
   PLAY_PKG="${PLAY_PKG:-com.b3labs.adhkar}"
-  # Play updates its own copies (and does not allow an app to install its own updates): leave out REQUEST_INSTALL_PACKAGES
-  # and use the Play Store package ID & ShareProvider authority while keeping com.adhkar.app for GitHub APK updates.
-  grep -v "REQUEST_INSTALL_PACKAGES" android/AndroidManifest.xml | sed "s/com\.adhkar\.app\.share/${PLAY_PKG}.share/g" > "$OUT/AndroidManifest.play.xml"
-  mkdir -p "$OUT/play-res/xml"
+  # Play updates its own copies (and does not allow an app to install its own updates): leave out REQUEST_INSTALL_PACKAGES,
+  # UpdateStatusReceiver, and PackageInstaller bytecode while using the Play Store package ID & ShareProvider authority.
+  grep -v -E "REQUEST_INSTALL_PACKAGES|UpdateStatusReceiver" android/AndroidManifest.xml | sed "s/com\.adhkar\.app\.share/${PLAY_PKG}.share/g" > "$OUT/AndroidManifest.play.xml"
+  mkdir -p "$OUT/play-res/xml" "$OUT/play-classes" "$OUT/play-dex"
   sed "s/android:targetPackage=\"com\.adhkar\.app\"/android:targetPackage=\"${PLAY_PKG}\"/g" android/res/xml/shortcuts.xml > "$OUT/play-res/xml/shortcuts.xml"
   "$BT/aapt2$EXE" compile --dir "$OUT/play-res" -o "$OUT/play-res.zip"
   "$BT/aapt2$EXE" link --proto-format -o "$OUT/proto.apk" -I "$AJ" --manifest "$OUT/AndroidManifest.play.xml" \
     --rename-manifest-package "$PLAY_PKG" --min-sdk-version 26 --target-sdk-version 36 \
     --version-code "$VCODE" --version-name "$VNAME" --auto-add-overlay -R "$OUT/play-res.zip" "$OUT/res.zip"
-  python tools/aab.py "$OUT/proto.apk" "$OUT/assets" "$OUT/dex/classes.dex" "$OUT/base.zip" >/dev/null
+  { grep -v -E '/(Updater|UpdateStatusReceiver)\.java$' "$OUT/sources.txt"; echo "android/play/com/adhkar/app/Updater.java"; } > "$OUT/play-sources.txt"
+  javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$OUT/play-classes" "@${OUT#"$ROOT/"}/play-sources.txt"
+  jar cf "$OUT/play-classes.jar" -C "$OUT/play-classes" .
+  java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$AJ" --output "$OUT/play-dex" "$OUT/play-classes.jar"
+  python tools/aab.py "$OUT/proto.apk" "$OUT/assets" "$OUT/play-dex/classes.dex" "$OUT/base.zip" >/dev/null
   rm -f "$DIST/Adhkar.aab"
   java -jar tools/.bin/bundletool.jar build-bundle --modules="$OUT/base.zip" --output="$DIST/Adhkar.aab"
   jarsigner -keystore "$KS_DIR/adhkar-release.jks" -storepass:env ADHKAR_SIGN_STORE -keypass:env ADHKAR_SIGN_KEY -sigalg SHA256withRSA -digestalg SHA-256 "$DIST/Adhkar.aab" adhkar >/dev/null

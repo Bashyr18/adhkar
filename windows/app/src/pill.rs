@@ -157,11 +157,11 @@ fn beads(img: &mut Img, b: &Band, phase: f64, k: f64, m: f64, ar: bool) {
         }
     }
 }
-/* the band drifts the whole time the pill is on screen: 25 frames a second while it is open, under the pointer or
-   just changed, 12 at rest; never with motion off in the app or the animations off in Windows */
+/* the band drifts at 25 FPS while the pill is open, hovered, or just changed, and rests at 0 FPS when idle;
+   never with motion off in the app or animations off in Windows */
 fn lively(s: &St) -> u32 {
     if s.hidden || !s.band.as_ref().is_some_and(|b| b.motion) || !crate::nudge::animations_on() { return 0; }
-    if s.open || s.tracking || now_ms() < s.lively_until { 40 } else { 80 }
+    if s.open || s.tracking || now_ms() < s.lively_until { 40 } else { 0 }
 }
 fn frames(s: &mut St) {
     let every = lively(s);

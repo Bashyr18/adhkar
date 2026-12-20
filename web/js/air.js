@@ -465,10 +465,13 @@
       g.view.parentNode.classList.contains('away') ||
       (idle && !clearing && !g.gain && g.settled)
     ) {
-      nap = setTimeout(function () {
-        nap = 0;
-        wake();
-      }, 500);
+      /* Rest without polling while hidden or idle; visibilitychange / user interaction / W.air() wakes it. */
+      if (!document.hidden && g.view.parentNode.classList.contains('away')) {
+        nap = setTimeout(function () {
+          nap = 0;
+          if (!document.hidden) wake();
+        }, 1000);
+      }
       return;
     }
     if (g.sized !== innerWidth + 'x' + innerHeight) measure(g.view);
@@ -531,4 +534,11 @@
   W.held = function (view) {
     return !!G && G.view === view;
   };
+  function onWake() {
+    if (!document.hidden && G && G.view && G.view.isConnected) wake();
+  }
+  document.addEventListener('visibilitychange', onWake);
+  ['pointerdown', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, onWake, { passive: true });
+  });
 })();

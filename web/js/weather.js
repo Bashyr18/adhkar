@@ -114,7 +114,8 @@
     else if (k === 73 || k === 85) set('snow', 2, 'Snow');
     else if (k === 75 || k === 86) set('snow', 3, 'Heavy snow');
     else if (k >= 95) set('rain', 3, 'Thunderstorm');
-    else w.name = w.cover > 0.88 ? 'Overcast' : w.cover > 0.6 ? 'Cloudy' : w.cover > 0.25 ? 'Partly cloudy' : 'Clear';
+    else
+      w.name = w.cover > 0.88 ? 'Overcast' : w.cover > 0.6 ? 'Cloudy' : w.cover > 0.25 ? 'Partly cloudy' : 'Clear sky';
     return w;
     function set(kind, deep, name) {
       w.kind = kind;
@@ -155,7 +156,7 @@
         : '') +
       '<a class="faint small no-tr" href="' +
       A.esc(d.refs[0].u) +
-      '" target="_blank" rel="noopener">' +
+      '" data-a="ext">' +
       A.esc(A.T(d.refs[0].l)) +
       '</a></section>'
     );

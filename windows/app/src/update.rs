@@ -134,6 +134,19 @@ pub fn get() {
         let _ = fs::create_dir_all(&dir);
         let part = dir.join(format!("Adhkar-{}.exe.part", version));
         let r = (|| -> Result<(), String> {
+            /* verify the release's signed checksum list BEFORE downloading the full executable */
+            send(json!({ "state": "verifying" }));
+            let sums = net::text(net::open(&sums_url, &host_ok)?, 200_000)?;
+            if !testing() {
+                let sig_u = sig_url.as_deref().ok_or("missing signature")?;
+                let sig_hex = net::text(net::open(sig_u, &host_ok)?, 1024)?;
+                verify_sums_sig(sums.as_bytes(), &sig_hex, &PUBKEY)?;
+            }
+            let want = sums.lines().find_map(|l| {
+                let mut p = l.trim().splitn(2, [' ', '\t']);
+                let (h, n) = (p.next()?, p.next()?.trim().trim_start_matches('*').trim());
+                if n == ASSET { Some(h.to_lowercase()) } else { None }
+            }).ok_or("no checksum")?;
             /* the file, with progress only as it rises and at most every 150 ms (the window would drown otherwise) */
             let rs = net::open(&exe_url, &host_ok)?;
             let total: u64 = rs.header("Content-Length").and_then(|v| v.parse().ok()).unwrap_or(size);
@@ -151,19 +164,7 @@ pub fn get() {
                 if pc > last_pc && last_t.elapsed().as_millis() >= 150 { last_pc = pc; last_t = std::time::Instant::now(); send(json!({ "state": "progress", "got": got, "total": total })); }
             }
             drop(o);
-            /* its fingerprint, against the release's own signed list */
             send(json!({ "state": "verifying" }));
-            let sums = net::text(net::open(&sums_url, &host_ok)?, 200_000)?;
-            if !testing() {
-                let sig_u = sig_url.as_deref().ok_or("missing signature")?;
-                let sig_hex = net::text(net::open(sig_u, &host_ok)?, 1024)?;
-                verify_sums_sig(sums.as_bytes(), &sig_hex, &PUBKEY)?;
-            }
-            let want = sums.lines().find_map(|l| {
-                let mut p = l.trim().splitn(2, [' ', '\t']);
-                let (h, n) = (p.next()?, p.next()?.trim().trim_start_matches('*').trim());
-                if n == ASSET { Some(h.to_lowercase()) } else { None }
-            }).ok_or("no checksum")?;
             if net::sha256(&part).as_deref() != Some(want.as_str()) { return Err("checksum mismatch".into()); }
             let fv = installer::file_version(&part).unwrap_or_default();
             if !installer::newer(&fv, VERSION) { return Err("not newer".into()); }

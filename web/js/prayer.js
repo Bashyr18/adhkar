@@ -124,7 +124,7 @@
         isha: M.ishaMin ? NaN : angleTime(M.isha, p.isha)
       };
     }
-    if (M.ishaMin) t.isha = t.maghrib + M.ishaMin / 60;
+    if (M.ishaMin) t.isha = t.maghrib + (M.ishaMin + (o.ramadan && o.method === 'makkah' ? 30 : 0)) / 60;
     /* high latitudes: cap fajr/isha to a portion of the night when the sun never reaches the angle */
     var night = 24 + t.sunrise - t.sunset,
       rule = o.highLat || 'angle',
@@ -235,8 +235,7 @@
     var off = o.offsets || { ds: 20, de: 15 };
     t.key = key;
     t.nextFajr = tn.fajr;
-    var nightLen = tn.fajr - t.maghrib;
-    t.midnight = t.maghrib + nightLen / 2;
+    t.midnight = tn.fajr > t.sunset ? t.sunset + Math.floor((tn.fajr - t.sunset) / 2) : NaN;
     t.lastThird = tn.fajr > t.sunset ? t.sunset + Math.floor(((tn.fajr - t.sunset) * 2) / 3) : NaN;
     t.fridayStart = t.sunset > t.asr ? Math.max(t.asr, t.sunset - 60 * 60000) : NaN;
     t.duhaStart = t.sunrise + off.ds * 60000;

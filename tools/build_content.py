@@ -318,10 +318,6 @@ add('r-iftar', title='On breaking the fast', ar=between(176, 'ذَهَبَ'), co
     tr='Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.',
     en='The thirst has gone, the veins are moistened, and the reward is certain, if Allah wills.',
     refs=[sunnah('Sunan Abī Dāwūd 2357', 'abudawud:2357'), hisn(176)], tag='Ifṭār')
-add('r-iftar2', title='Asking by His mercy', ar=between(177, 'اللَّهُمَّ'), count=1,
-    tr='Allāhumma innī as’aluka biraḥmatikal-latī wasiʿat kulla shay’in an taghfira lī.',
-    en='O Allah, I ask You by Your mercy, which encompasses all things, to forgive me.',
-    refs=[sunnah('Sunan Ibn Mājah 1753', 'ibnmajah:1753'), hisn(177)], tag='Ifṭār')
 add('r-host', title='For those who host your ifṭār', ar=between(184, 'أَفْطَرَ'), count=1,
     tr='Afṭara ʿindakumuṣ-ṣā’imūn, wa akala ṭaʿāmakumul-abrār, wa ṣallat ʿalaykumul-malā’ikah.',
     en='May fasting people break their fast with you, the righteous eat your food, and the angels pray for you.',

@@ -2971,6 +2971,52 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     vA.S.prefs.weather = was[1];
     v14.w.close();
   }
+
+  /* Phase 1 & 2 hardening regressions: i18n Clear collision & plurals, Türkiye standard ʿAṣr, pre-Fajr break end,
+     sane() array sanitization, Mid-Shaʿbān timing, and no orphaned ḍaʿīf r-iftar2 */
+  {
+    const ar = boot('2026-12-20T10:00:00Z', { ...settled, prefs: { ...settled.prefs, lang: 'ar' } }),
+      arA = ar.w.A;
+    ok(
+      arA.T('Clear sky') === 'صحو' && arA.T('Clear') === 'مسح',
+      'Arabic Clear sky (صحو) and Clear button (مسح) stay distinct'
+    );
+    ok(
+      arA.plural(8, 'rakʿah') === '٨ ركعات' && arA.T('Step 2 of 10') === 'الخطوة ٢ من ١٠',
+      'Arabic plurals and Step pattern translate cleanly'
+    );
+    ok(!ar.w.DATA.items['r-iftar2'], 'orphaned ḍaʿīf r-iftar2 is not shipped in DATA.items');
+    ar.w.close();
+
+    const tr = boot('2026-12-20T10:00:00Z', settled),
+      trA = tr.w.A;
+    trA.setLocation(
+      { name: 'Istanbul', country: 'Türkiye', cc: 'TR', lat: 41.0082, lng: 28.9784, tz: 'Europe/Istanbul' },
+      true
+    );
+    ok(trA.S.calc.method === 'turkey' && trA.S.calc.asr === 'std', 'Türkiye auto-selects Diyanet standard ʿAṣr');
+    const pre = trA.pday('2026-12-20').fajr - 1800000;
+    trA.S.excused.days['2026-12-20'] = 1;
+    trA.S.excused.ended = { '2026-12-20': pre };
+    ok(trA.fastExcused('2026-12-20') === false, 'ending a break before Fajr allows fasting that day');
+    const bad = trA.readBackup(
+      JSON.stringify({
+        app: 'adhkar',
+        state: {
+          v: 10,
+          profile: { onboarded: true },
+          counts: {},
+          saved: ['morning:1', 42, null, 'bad'],
+          tasbih: { custom: [null, { id: 'ok', ar: 'ذكر', tr: 'dhikr' }, { id: 'bad', ar: 9 }] }
+        }
+      })
+    );
+    ok(
+      bad.saved.length === 1 && bad.tasbih.custom.length === 1 && bad.tasbih.custom[0].id === 'ok',
+      'sane() strips malformed saved and tasbih.custom entries from damaged backups'
+    );
+    tr.w.close();
+  }
 }
 
 setTimeout(function () {

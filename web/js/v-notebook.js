@@ -215,7 +215,12 @@
       input('pass', txt('Password', 'كلمة المرور'), creating) +
       (creating
         ? input('again', txt('Repeat password', 'أعد كلمة المرور'), true) +
-          small(txt('Use 6–12 characters.', 'استخدم من ٦ إلى ١٢ حرفًا.'))
+          small(
+            txt(
+              'Use at least 6 characters (12+ recommended for backups).',
+              'استخدم ٦ أحرف على الأقل (يُستحسن ١٢ فأكثر للنسخ الاحتياطية).'
+            )
+          )
         : '')
     );
   }
@@ -1046,9 +1051,18 @@
         );
       if (
         get('again') &&
-        (Array.from(pass.trim()).length < 6 || Array.from(pass).length > 12 || pass !== get('again').value)
+        (Array.from(pass.trim()).length < 6 || Array.from(pass).length > 256 || pass !== get('again').value)
       )
-        return error(txt('Enter the same 6–12 characters twice.', 'أدخل كلمة مرور متطابقة من ٦ إلى ١٢ حرفًا.'));
+        return error(
+          txt(
+            'Enter the same password (at least 6 characters) twice.',
+            'أدخل كلمة مرور متطابقة من ٦ أحرف على الأقل مرتين.'
+          )
+        );
+      if (a === 'read' || a === 'import' || a === 'unlock' || a === 'seal') {
+        if (get('pass')) get('pass').value = '';
+        if (get('again')) get('again').value = '';
+      }
       if (a === 'read' || a === 'import' || a === 'unlock' || a === 'bio-open') {
         /* one derivation serves both: the notebook's key, and the copy the device keeps behind biometrics */
         var enrolling = a === 'unlock' && bioType && !bioEnabled && get('bioNext') && get('bioNext').checked,
@@ -1272,7 +1286,13 @@
               ? txt('Unmarked “' + target.name + '” · ', 'أُلغي تحديد «' + target.name + '» · ') + when
               : txt('Marked “' + target.name + '” · ', 'حُدّدت «' + target.name + '» · ') + when
           },
-          focus: '[data-nb="' + a + '"][data-id="' + hid + '"]' + (a === 'habit-day' ? '[data-day="' + day + '"]' : '')
+          focus:
+            '[data-nb="' +
+            a +
+            '"][data-id="' +
+            (window.CSS && CSS.escape ? CSS.escape(hid) : String(hid).replace(/["\\]/g, '\\$&')) +
+            '"]' +
+            (a === 'habit-day' ? '[data-day="' + day + '"]' : '')
         });
       }
       if (a === 'habit-edit') return editHabit(b.dataset.id);
@@ -1328,12 +1348,19 @@
       var list = session.value.entries.slice(),
         item = list[current];
       if (a === 'home') {
-        if (
-          get('note') &&
-          get('note').value !== (item ? item.text : '') &&
-          !window.confirm(txt('Discard your changes?', 'تجاهل التغييرات؟'))
-        )
+        if (get('note') && get('note').value !== (item ? item.text : '')) {
+          A.confirm(
+            txt('Discard your changes?', 'تجاهل التغييرات؟'),
+            txt('Your unsaved edits will be lost.', 'ستُفقد التعديلات غير المحفوظة.'),
+            txt('Discard', 'تجاهل'),
+            function () {
+              editingHabit = null;
+              home();
+            },
+            true
+          );
           return;
+        }
         editingHabit = null;
         return home();
       }

@@ -451,6 +451,7 @@ final class Overlay {
             boolean pause = pacing[0] == 1;
             if (pause) {
                 remaining[0] = Math.max(160, Math.min(rep, due[0] - now));
+                h.postDelayed(gone, 60_000);
             } else {
                 due[0] = now + remaining[0];
                 h.postAtTime(beat[0], due[0]);
@@ -522,7 +523,7 @@ final class Overlay {
         int beads;
         private long born, scattered = -2000, previous;
         private float phase, originX, originY, fill, tileTop;
-        private static final int GRAINS = 420;
+        private static final int GRAINS = 240;
         private final float[] seeds = new float[GRAINS * 4];
         private final android.graphics.Paint dust = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint wash = new android.graphics.Paint();
@@ -634,7 +635,7 @@ final class Overlay {
                 dust.setColor(alpha(i%20 == 0 ? (dress.light ? 0xff006f73 : 0xff70e3d5) : dress.acc, Math.min(.92f, opacity)));
                 cv.drawCircle(x, y, u*(.3f+d*d*.55f)*(1+bright*.48f+burst*.27f), dust);
             }
-            if (moving) postInvalidateDelayed(33);
+            if (moving) postInvalidateDelayed(age < 1.3f ? 33 : 50);
             if (tileW <= 0) return;
             float shift = (phase / 15f % 1f) * tileW * (rtl ? -1 : 1);
             for (float x = shift - tileW; x < w + tileW; x += tileW) {
@@ -856,10 +857,11 @@ final class Overlay {
      *  apps, so a single clear pixel is drawn first, then the channel's own page is opened. */
     static void openNote(Context c) {
         final Context app = c.getApplicationContext();
-        final WindowManager wm = (WindowManager) app.getSystemService(Context.WINDOW_SERVICE);
-        final View dot = new View(app);
+        final Context oc = overlayContext(app);
+        final WindowManager wm = oc == null ? null : oc.getSystemService(WindowManager.class);
+        final View dot = oc == null ? null : new View(oc);
         final Handler h = new Handler(Looper.getMainLooper());
-        if (allowed(app) && wm != null) try {
+        if (allowed(app) && wm != null && dot != null) try {
             WindowManager.LayoutParams p = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE, android.graphics.PixelFormat.TRANSLUCENT);
             wm.addView(dot, p);

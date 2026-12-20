@@ -92,7 +92,7 @@ pub fn init(a: &Rc<App>) -> std::result::Result<(), String> {
                 let u = s(|p| args.Uri(p));
                 let mut k = COREWEBVIEW2_PERMISSION_KIND::default();
                 let _ = args.PermissionKind(&mut k);
-                let allow = u.starts_with(ORIGIN) && (k == COREWEBVIEW2_PERMISSION_KIND_AUTOPLAY || k == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ);
+                let allow = u.starts_with(&format!("{}/", ORIGIN)) && (k == COREWEBVIEW2_PERMISSION_KIND_AUTOPLAY || k == COREWEBVIEW2_PERMISSION_KIND_CLIPBOARD_READ);
                 let _ = args.SetState(if allow { COREWEBVIEW2_PERMISSION_STATE_ALLOW } else { COREWEBVIEW2_PERMISSION_STATE_DENY });
             }
             Ok(())

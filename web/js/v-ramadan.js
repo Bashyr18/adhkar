@@ -332,7 +332,7 @@
     return (ks.length && tw[ks[ks.length - 1]]) || 1;
   }
   function twText(v) {
-    return v > 1 ? tx(v + ' rakʿahs', dg(v) + ' ركعة') : tx('Prayed', 'صُلّيت');
+    return v > 1 ? tx(v + ' rakʿahs', A.plural(v, 'rakʿah')) : tx('Prayed', 'صُلّيت');
   }
   function nextJuz() {
     var z = R().khatm.juz;
@@ -637,8 +637,12 @@
       k = A.today(),
       stars = '';
     if (!x) return '';
-    var on = !!S.fasts[k],
-      why = on ? null : qadaBlock(k),
+    var on = S.fasts[k] === 'sunnah',
+      why = on
+        ? null
+        : S.fasts[k]
+          ? ['Today is already logged as a fast. Change it in the calendar.', 'Already logged']
+          : qadaBlock(k),
       got = Math.min(6, x.n),
       owed = A.qadaOwed().owed;
     for (var i = 0; i < 6; i++)
@@ -1037,7 +1041,7 @@
       })
     )
       return ['Fasting is not done on this day', 'Not a day to fast'];
-    if (A.isExcused(k)) return ['You are on a break today', 'On a break today'];
+    if (A.fastExcused(k)) return ['You are on a break today', 'On a break today'];
     if (S.fasts[k]) return ['Today is already logged as a fast. Change it in the calendar.', 'Already logged'];
     return null;
   }
@@ -1082,7 +1086,7 @@
                 '" aria-pressed="' +
                 (tw === v) +
                 '" aria-label="' +
-                tx('Log ' + v + ' rakʿahs', 'سجّل ' + dg(v) + ' ركعة') +
+                tx('Log ' + v + ' rakʿahs', 'سجّل ' + A.plural(v, 'rakʿah')) +
                 '">' +
                 dg(v) +
                 '</button>'
@@ -1164,7 +1168,7 @@
         '<div class="rm-pace">' +
         tx('One juzʾ a night', 'جزء كل ليلة') +
         '</div><div class="faint small">Tap each juzʾ as you finish it.</div>';
-    else pace = '<div class="rm-pace">' + tx(read + ' juzʾ read', 'قرأت ' + dg(read) + ' جزءًا') + '</div>';
+    else pace = '<div class="rm-pace">' + tx(read + ' juzʾ read', 'قرأت ' + juzGap(read)) + '</div>';
     return (
       '<div class="sec"><h2>Qurʾān khatm</h2><span class="aside">' +
       tx(read + ' of 30', dg(read) + ' من ' + dg(30)) +
@@ -2207,7 +2211,7 @@
       eS = 42,
       eL = [];
     g.direction = 'rtl';
-    for (aS = isAr ? 98 : 92; aS >= 36; aS -= 2) {
+    for (aS = isAr ? 98 : 92; aS >= 28; aS -= 2) {
       g.font = '400 ' + aS + 'px Amiri, serif';
       aL = rmWrap(g, d.ar, tw);
       if (aL.length * aS * 1.8 <= area * (showEn ? 0.56 : 0.88)) break;
@@ -2215,7 +2219,7 @@
     if (showEn) {
       g.direction = 'ltr';
       var rem = area - aL.length * aS * 1.8 - 76;
-      for (eS = 42; eS >= 27; eS -= 2) {
+      for (eS = 42; eS >= 22; eS -= 2) {
         g.font = '500 ' + eS + 'px Quicksand, sans-serif';
         eL = rmWrap(g, '“' + d.en + '”', tw);
         if (eL.length * eS * 1.46 <= rem) break;

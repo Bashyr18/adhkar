@@ -83,7 +83,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate, CLLocatio
     }
 
     private func persistPrayed() {
-        UserDefaults.standard.set(Array(prayed.suffix(30)), forKey: "watch.prayed")
+        UserDefaults.standard.set(Array(prayed.sorted().suffix(30)), forKey: "watch.prayed")
         UserDefaults.standard.set(Array(pendingKeys), forKey: "watch.pending")
     }
 
@@ -112,10 +112,14 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate, CLLocatio
         let tm = PrayerCalc.dayAt(ms: ms, offset: 1, opts: o)
         let yd = PrayerCalc.dayAt(ms: ms, offset: -1, opts: o)
         var nk = "fajr"; var nat = tm.fajr; var prevAt = yd.isha
-        for k in PrayerCalc.order {
-            let t = d.get(k)
-            if t > ms && nat == tm.fajr { nk = k; nat = t }
-            if t <= ms { prevAt = t }
+        if yd.isha > ms {
+            nk = "isha"; nat = yd.isha; prevAt = yd.maghrib
+        } else {
+            for k in PrayerCalc.order {
+                let t = d.get(k)
+                if t > ms && nat == tm.fajr { nk = k; nat = t }
+                if t <= ms { prevAt = t }
+            }
         }
         /* Match web/Android: before Fajr = yesterday's ʿIshāʾ; between Sunrise and Dhuhr = no active obligatory prayer */
         let curP: String?

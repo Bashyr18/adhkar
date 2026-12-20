@@ -117,7 +117,10 @@
   A.plural = function (n, one, many) {
     var w = NOUN[one];
     if (!A.ar() || !w) return en.plural(n, one, many);
-    return n === 1 ? w[0] : n === 2 ? w[1] : digits(n) + ' ' + (n >= 3 && n <= 10 ? w[2] : w[0]);
+    if (n === 1) return w[0];
+    if (n === 2) return w[1];
+    var mod = Math.abs(n) % 100;
+    return digits(n) + ' ' + (n === 0 || (mod >= 3 && mod <= 10) ? w[2] : w[0]);
   };
 
   /* ---------- the dictionary ---------- */
@@ -292,7 +295,7 @@
     'NEXT PRAYER': 'الصلاة القادمة',
     'Fajr ends at sunrise': 'ينتهي الفجر عند الشروق',
     'Tap to log prayers': 'اضغط لتسجيل الصلوات',
-    counted: 'محسوبة',
+    counted: 'ذِكرًا',
     'day streak': 'أيام متتالية',
     Remembrance: 'الذكر',
     'Dhikr of the day': 'ذكر اليوم',
@@ -2237,7 +2240,43 @@
     [
       /^([\d٠-٩]+) remembrances? ready for active recall$/,
       function (m) {
-        return m[1] + ' أذكار جاهزة للمراجعة النشطة';
+        var n = parseInt(
+          String(m[1]).replace(/[٠-٩]/g, function (c) {
+            return String(c.charCodeAt(0) - 0x0660);
+          }),
+          10
+        );
+        return (isFinite(n) ? A.plural(n, 'remembrance') : m[1] + ' أذكار') + ' جاهزة للمراجعة النشطة';
+      }
+    ],
+    [
+      /^Achievement unlocked: (.+)$/,
+      function (m) {
+        return 'إنجاز جديد: ' + T(m[1]);
+      }
+    ],
+    [
+      /^Achievement: (.+)$/,
+      function (m) {
+        return 'إنجاز: ' + T(m[1]);
+      }
+    ],
+    [
+      /^Next: the adhkār after (.+)$/,
+      function (m) {
+        return 'التالي: أذكار ما بعد ' + T(m[1]);
+      }
+    ],
+    [
+      /^You are in (.+)\. Prayer times updated\.$/,
+      function (m) {
+        return 'أنت في ' + m[1] + '. حُدّثت مواقيت الصلاة.';
+      }
+    ],
+    [
+      /^Downloading ([\d٠-٩]+) of ([\d٠-٩]+)$/,
+      function (m) {
+        return 'جارٍ التنزيل ' + digits(m[1]) + ' من ' + digits(m[2]);
       }
     ],
     [
@@ -2337,7 +2376,7 @@
   var SKIP =
     '.tx-t, .rd-tr, .rd-en, .en, .tr, :not(html)[lang="ar"], .ar, script, style, input, textarea, .jr-text, .jr-note, .no-tr';
   A.localize = function (root) {
-    if (!A.ar() || !root) return;
+    if (!A.ar() || !root || typeof document === 'undefined' || !document || !document.createTreeWalker) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: function (n) {
         var p = n.parentElement;
@@ -2508,7 +2547,26 @@
     Overcast: 'غائم كليًّا',
     Cloudy: 'غائم',
     'Partly cloudy': 'غائم جزئيًّا',
-    Clear: 'صحو',
+    'Clear sky': 'صحو',
+    Step: 'الخطوة',
+    At: 'عند',
+    adhkār: 'أذكار',
+    'Not praying today?': 'هل أنتِ في عذر اليوم؟',
+    'Start a break. Your streak stays safe.': 'ابدئي فترة عذر، وتبقى سلسلتك محفوظة.',
+    'Pauses prayer tracking and reminders, protects your streak': 'يُوقف تتبع الصلوات والتذكيرات مؤقتًا ويحمي سلسلتك',
+    'Days of Ramaḍān on a break are counted here': 'أيام رمضان في فترة العذر تُحسب هنا',
+    'Log a make-up fast': 'سجّل يوم قضاء',
+    'Today’s sessions': 'جلسات اليوم',
+    'Prayer tracking is paused during your break.': 'تتبع الصلوات متوقف مؤقتًا خلال فترة العذر.',
+    'Until Fajr': 'حتى الفجر',
+    'Already logged': 'مسجّل بالفعل',
+    'Tomorrow is the Day of ʿArafah': 'غدًا يوم عرفة',
+    'Make your intention tonight to fast tomorrow: it expiates two years of sins (Muslim 1162).':
+      'انوِ الصيام الليلة لغدٍ؛ فصيامه يكفّر سنتين (مسلم ١١٦٢).',
+    'Tomorrow is ʿĀshūrāʾ': 'غدًا يوم عاشوراء',
+    'Tomorrow is Tāsūʿāʾ': 'غدًا يوم تاسوعاء',
+    'Make your intention tonight. Fasting the 10th (with the 9th) expiates the year before (Muslim 1162).':
+      'انوِ الصيام الليلة؛ فصيام العاشر (مع التاسع) يكفّر السنة التي قبله (مسلم ١١٦٢).',
     'Larger Arabic and text, higher contrast, simpler screens': 'خط أكبر وتباين أعلى وشاشات أبسط',
     'Schedule type': 'نوع الجدول',
     Offset: 'بعد الأذان',

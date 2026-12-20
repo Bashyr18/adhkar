@@ -2440,10 +2440,10 @@
         sid = SC.randHex(16),
         aesKey = null,
         active = true;
-      Promise.all([SC.authTag(code, salt), SC.deriveKey(code, salt)])
+      SC.derivePair(code, salt)
         .then(function (pair) {
-          var authTag = pair[0];
-          aesKey = pair[1];
+          var authTag = pair.authTag;
+          aesKey = pair.key;
           return SC.seal(aesKey, 'adhkar-desktop-ok|' + sid, 'adhkar-sync-v2-proof').then(function (proof) {
             return { sessionId: sid, salt: salt, authTag: authTag, proof: proof };
           });
@@ -2617,12 +2617,12 @@
               .then(function (helloRaw) {
                 var h = JSON.parse(helloRaw);
                 if (!h || h.error) throw new Error((h && h.error) || 'Could not reach computer');
-                if (h.v !== 2 || !h.sessionId || !h.salt || !h.proof)
+                if (h.v !== 3 || !h.sessionId || !h.salt || !h.proof)
                   throw new Error('Incompatible desktop sync version');
                 deskSid = h.sessionId;
-                return Promise.all([SC.deriveKey(code, h.salt), SC.authTag(code, h.salt)]).then(function (pair) {
-                  deskKey = pair[0];
-                  var authTag = pair[1];
+                return SC.derivePair(code, h.salt).then(function (pair) {
+                  deskKey = pair.key;
+                  var authTag = pair.authTag;
                   return SC.open(deskKey, h.proof, 'adhkar-sync-v2-proof').then(function (okMsg) {
                     if (okMsg !== 'adhkar-desktop-ok|' + deskSid) throw new Error('Wrong pairing code');
                     /* Step 2: Desktop verified! Now encrypt phone backup and POST /exchange */
@@ -2696,6 +2696,7 @@
     ob.extras = true;
     if (A.N.call('overlayOk') === false) {
       S.prefs.nudge.over = true;
+      A.overAsked = true;
       A.save(true);
       A.N.call('openOverlay');
     } else A.acts['nudge-over']();

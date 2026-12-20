@@ -110,7 +110,7 @@ pub fn start(init_json: String) -> Option<String> {
         auth_tag: v["authTag"].as_str()?.to_string(),
         proof: v["proof"].as_str()?.to_string(),
     };
-    if cfg.session_id.len() < 16 || cfg.auth_tag.len() != 64 || cfg.proof.len() < 16 {
+    if cfg.session_id.len() < 16 || cfg.salt.len() < 16 || cfg.auth_tag.len() != 64 || cfg.proof.len() < 16 {
         return None;
     }
     let ip = lan_ipv4();
@@ -224,13 +224,13 @@ where
     F: Fn(&str, String, Duration) -> (bool, String),
 {
     let _ = stream.set_nonblocking(false);
-    let Some(io_timeout) = remaining(deadline) else {
+    let Some(rem) = remaining(deadline) else {
         return true;
     };
-    let _ = stream.set_read_timeout(Some(io_timeout));
-    let _ = stream.set_write_timeout(Some(io_timeout));
+    let hdr_deadline = Instant::now() + rem.min(Duration::from_secs(5));
+    let _ = stream.set_write_timeout(Some(rem.min(Duration::from_secs(10))));
 
-    // Phase 1: Read headers ONLY (capped at MAX_HEADER) before touching any request body.
+    // Phase 1: Read headers ONLY (capped at MAX_HEADER and 5s budget against slowloris) before touching any body.
     let mut buf = Vec::with_capacity(2048);
     let mut tmp = [0u8; 2048];
     let mut header_end = None;
@@ -238,6 +238,11 @@ where
         if stop_flag.load(Ordering::SeqCst) || remaining(deadline).is_none() {
             return true;
         }
+        let Some(ht) = remaining(hdr_deadline) else {
+            write_resp(stream, "408 Request Timeout", r#"{"error":"Header timeout"}"#);
+            return false;
+        };
+        let _ = stream.set_read_timeout(Some(ht));
         match stream.read(&mut tmp) {
             Ok(0) => break,
             Ok(n) => {
@@ -274,7 +279,7 @@ where
     // Endpoint 1: GET /hello (mutual authentication step — returns encrypted proof, zero backup data)
     if req_line.starts_with("GET /hello ") {
         let hello = json!({
-            "v": 2,
+            "v": 3,
             "sessionId": cfg.session_id,
             "salt": cfg.salt,
             "proof": cfg.proof
@@ -310,15 +315,16 @@ where
         return false;
     }
 
-    // Phase 2: Read exact ciphertext body within remaining deadline.
+    // Phase 2: Read exact ciphertext body within bounded 15s budget (prevents slowloris stalling the session).
+    let body_deadline = deadline.min(Instant::now() + Duration::from_secs(15));
     while buf.len() < end + content_len {
         if stop_flag.load(Ordering::SeqCst) {
             write_resp(stream, "503 Service Unavailable", r#"{"error":"Sync cancelled"}"#);
             return true;
         }
-        let Some(t) = remaining(deadline) else {
-            write_resp(stream, "408 Request Timeout", r#"{"error":"Sync expired"}"#);
-            return true;
+        let Some(t) = remaining(body_deadline) else {
+            write_resp(stream, "408 Request Timeout", r#"{"error":"Sync timed out"}"#);
+            return remaining(deadline).is_none();
         };
         let _ = stream.set_read_timeout(Some(t));
         let want = (end + content_len - buf.len()).min(tmp.len());

@@ -5,7 +5,7 @@
 # Adhkār · أذكار
 
 **Remembrance for every moment: adhkār, prayer, Jumuʿah, Ramaḍān and the Hijri year.**<br>
-On Android and Windows. Works offline. No ads, no account, no tracking. Free and open source, built as ṣadaqah jāriyah.
+On Android, Wear OS, Windows (plus iOS & watchOS source builds). Works offline. No ads, no account, no tracking. Free and open source, built as ṣadaqah jāriyah.
 
 [![Download](https://img.shields.io/github/v/release/Bashyr18/adhkar?label=download&color=c79c52)](https://github.com/Bashyr18/adhkar/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Bashyr18/adhkar/total?label=downloads&color=1f7fae)](https://bashyr18.github.io/adhkar/guide/#get)
@@ -46,12 +46,12 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using, from Fajr until an hour after ʿIshāʾ: your first tap starts it, then it counts 33 at the dhikr's own pace. Tap to pause or continue, or switch off automatic counting to count one tap at a time. It fills with light as you count. Tap or shake to scatter the particles, and your count joins the Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
 - **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The reader opens directly on the remembrance, with recitation controls that show the time left and the playback pace.
-- **Hands-free.** Each dhikr is recited, the app waits while you say it, then moves to the next. It carries on with the screen off on Android and while minimised on Windows, with pause, next and stop in the notification and on your headphones. It asks whether you said them before it counts anything.
+- **Hands-free.** Recites each dhikr in sequence so you can recite along (with an optional pause after each dhikr to repeat it). It carries on with the screen off on Android and while minimised on Windows, with pause, next and stop in the notification and on your headphones. It asks whether you said them before it counts anything.
 - **Adhkār at their time, aloud.** For morning, evening and sleep, choose an ordinary reminder, a short voice, or the adhkār reciting by themselves. On Android it waits while you are on a call, praying or listening, and respects silent mode.
 - **A living sky.** The sun and the moon stand where they are over your city, the moon with its true phase. Turn on real weather and rain soaks the ground, snow settles and melts, as it is outside.
 - **Share in 4K.** A verse or duʿāʾ as a crisp picture for a status or a post.
 - **More than 34,000 cities, offline,** with a page to compare times, prayers and the moon.
-- **Travel and private notebook.** Explicit Travel mode for today shows shortening and joining guidance with confirmed pair logging. Under **You** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a different password (6–12 characters for new passwords, no password recovery; personal notes, not a legal document).
+- **Travel and private notebook.** Explicit Travel mode for today shows shortening and joining guidance with confirmed pair logging. Under **You** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document).
 - **Private.** Prayer times are worked out on the device, and nothing leaves it unless you choose to download a recitation, turn on real weather (a rounded area, about 11 km, sent to Open-Meteo.com) or run an update check.
 
 ## Download
@@ -236,10 +236,10 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 ## Sources and privacy
 
 - **Adhkār:** Arabic from the Ḥiṣn al-Muslim API (hisnmuslim.com); translation and transliteration from sunnah.com's Ḥiṣn al-Muslim.
-- **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. Sūrat al-Kahf's page layout and fonts from the Quran.com API and the King Fahd Complex (QCF v2).
+- **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. Sūrat al-Kahf's page layout and fonts from the Quran.com API and the King Fahd Complex (QCF v1).
 - **Hadith:** Arabic and the sunnah.com English from fawazahmed0/hadith-api, with grades as given on sunnah.com; only authentic narrations are used.
-- **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), and for Sūrat al-Kahf fifteen reciters to choose from (everyayah.com), downloaded only when you ask.
-- **Privacy:** prayer times, counts, logs and preferences stay on the device. The **Private notebook** is encrypted on-device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry sharing using a different password (6–12 characters for new passwords, no password recovery; personal notes, not a legal document). The only internet use is a recitation you choose to download, optional GPS place-name lookup via Android or iOS, and manual or automatic checks for updates on direct-download builds (turn automatic checks off in About). See the [privacy policy](https://bashyr18.github.io/adhkar/privacy.html).
+- **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), fifteen reciters to choose from for Sūrat al-Kahf (everyayah.com), plus bundled generated-voice dhikr/prompt clips (never used for Qurʾān), downloaded only when you ask.
+- **Privacy:** prayer times, counts, logs and preferences stay on the device. The **Private notebook** is encrypted on-device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry sharing using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document). Internet use is limited to recitations you choose to download, optional real weather via Open-Meteo.com (location rounded to ~11 km, off by default), optional GPS place-name lookup via Android or iOS, and daily version checks against GitHub Releases (turn automatic checks off in About). See the [privacy policy](https://bashyr18.github.io/adhkar/privacy.html).
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md).
 

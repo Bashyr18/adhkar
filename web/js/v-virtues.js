@@ -180,7 +180,15 @@
     if (!t) return [];
     var cached = windowDays.get(key),
       prefs = S.prefs;
-    var stamp = [prefs.hijriAdj, prefs.hijriPrev, prefs.hijriFrom, !!S.fasts[key], JSON.stringify(S.iqama)].join('|');
+    var stamp = [
+      prefs.hijriAdj,
+      prefs.hijriPrev,
+      prefs.hijriFrom,
+      !!S.fasts[key],
+      A.fastExcused(key),
+      !!(S.ramadan && S.ramadan.skip && S.ramadan.skip[key]),
+      JSON.stringify(S.iqama)
+    ].join('|');
     if (cached && cached.day === t && cached.stamp === stamp) return cached.rows;
     var rows = buildWindows(key, t);
     windowDays.set(key, { day: t, stamp: stamp, rows: rows });
@@ -197,7 +205,8 @@
         if (end > t[p]) out.push({ id: 'iqamah', from: t[p], to: end, p: p });
       });
     if (dow === 5) out.push({ id: 'friday', from: t.fridayStart, to: t.sunset });
-    if (S.fasts[key]) out.push({ id: 'fasting', from: t.fajr, to: t.maghrib });
+    var ramFasting = h.m === 9 && !A.fastExcused(key) && !(S.ramadan && S.ramadan.skip && S.ramadan.skip[key]);
+    if (S.fasts[key] || ramFasting) out.push({ id: 'fasting', from: t.fajr, to: t.maghrib });
     if (h.m === 12 && h.d === 9) out.push({ id: 'arafah', from: t.fajr, to: t.maghrib });
     var hn = A.hijri(A.shift(key, 1));
     if (hn.m === 9 && hn.d >= 21 && hn.d % 2 === 1) out.push({ id: 'qadr', from: t.sunset, to: t.nextFajr });

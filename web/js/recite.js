@@ -116,7 +116,7 @@
   };
   /* reading, or listening to something else: nothing begins over it */
   function busy() {
-    var v = document.querySelector('.reader, .kahf, .nb');
+    var v = document.querySelector('.reader, .kahf, #notebook, .nb-shell, .nb-gate');
     return !!W || AU.active() || !!v || document.documentElement.classList.contains('au-on');
   }
 
@@ -249,7 +249,7 @@
   /* the app tells the phone when something is being read, so nothing begins over it */
   var told = null;
   function reading() {
-    var r = !!document.querySelector('body > .reader, .kahf, .nb-sheet');
+    var r = !!document.querySelector('body > .reader, .kahf, #notebook, .nb-shell, .nb-gate');
     if (own() && r !== told) A.N.call('reciteReading', (told = r));
   }
   window.addEventListener('hashchange', function () {
@@ -318,7 +318,16 @@
   function when(id) {
     var n = S.notif[id];
     if (!S.notif.enabled || !n.on) return A.T('Its reminder is off');
-    if (id === 'sleep') return A.T('At') + ' ' + esc(n.at);
+    if (id === 'sleep') {
+      var hm = String(n.at || '').split(':'),
+        hh = +hm[0],
+        mm = +hm[1];
+      var lbl =
+        isFinite(hh) && isFinite(mm) && A.fmtTxt
+          ? A.fmtTxt(Date.UTC(2000, 0, 1, hh, mm) + new Date(Date.UTC(2000, 0, 1, hh, mm)).getTimezoneOffset() * 60000)
+          : A.fmtN(n.at);
+      return A.T('At') + ' ' + esc(lbl);
+    }
     var from =
       id === 'morning' ? (n.from === 'sunrise' ? 'sunrise' : 'Fajr') : n.from === 'maghrib' ? 'Maghrib' : 'ʿAṣr';
     var t = S.loc && A.pday(A.today()),

@@ -2,10 +2,12 @@ package com.adhkar.app;
 
 import android.app.Activity;
 import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.content.pm.Signature;
 import android.net.Uri;
 import android.os.Build;
@@ -44,9 +46,11 @@ final class Updater {
 
     interface Sink { void send(String js); }
 
+    private static volatile Updater active;
     private final Activity a;
     private final Sink sink;
-    private volatile boolean busy;
+    private volatile boolean busy, awaitingConfirm;
+    private volatile int activeSession = -1;
     private String apkUrl, sumsUrl, version, published;
     private long size;
 
@@ -66,7 +70,12 @@ final class Updater {
 
     private static boolean hostOk(URL u) {
         String h = u.getHost().toLowerCase(Locale.US);
-        return "https".equals(u.getProtocol()) && (h.equals("api.github.com") || h.equals("github.com") || h.endsWith(".githubusercontent.com"));
+        return "https".equals(u.getProtocol()) && (
+                h.equals("api.github.com")
+                || h.equals("github.com")
+                || h.equals("objects.githubusercontent.com")
+                || h.equals("release-assets.githubusercontent.com")
+                || h.equals("github-releases.githubusercontent.com"));
     }
     /* redirects are followed by hand, only between GitHub's own hosts */
     private static HttpURLConnection open(String url) throws Exception {
@@ -195,29 +204,73 @@ final class Updater {
         p.setAppPackageName(a.getPackageName());
         p.setSize(f.length());
         int id = pi.createSession(p);
+        active = this;
+        activeSession = id;
+        awaitingConfirm = false;
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream in = new FileInputStream(f); OutputStream out = s.openWrite(ASSET, 0, f.length())) {
                 byte[] b = new byte[65536]; int r; while ((r = in.read(b)) > 0) out.write(b, 0, r);
                 s.fsync(out);
             }
-            Intent back = new Intent(a, MainActivity.class).setAction(ACTION).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            Intent back = new Intent(a, UpdateStatusReceiver.class).setAction(ACTION);
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-            s.commit(PendingIntent.getActivity(a, 7, back, fl).getIntentSender());
+            s.commit(PendingIntent.getBroadcast(a, 7, back, fl).getIntentSender());
+        } catch (Exception e) {
+            activeSession = -1;
+            awaitingConfirm = false;
+            throw e;
         }
     }
 
-    /** MainActivity hands over the installer's answer: ask the person to confirm, or report the outcome */
+    /** If the person left the installer confirmation via Home without a terminal callback, clear the lock on resume. */
+    void onResume() {
+        if (!busy || !awaitingConfirm) return;
+        int sid = activeSession;
+        if (sid < 0 || a.getPackageManager().getPackageInstaller().getSessionInfo(sid) == null) {
+            activeSession = -1;
+            awaitingConfirm = false;
+            busy = false;
+        }
+    }
+
+    static void deliver(Context c, Intent i) {
+        Updater u = active;
+        if (u != null) u.onStatus(i);
+    }
+
+    /** Non-exported UpdateStatusReceiver hands over PackageInstaller's callback for the active session only. */
     @SuppressWarnings("deprecation")
-    void onStatus(Intent i) {
+    private void onStatus(Intent i) {
+        int sid = i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1);
+        if (!busy || activeSession < 0 || sid != activeSession) return;
         int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, -999);
         if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
             Intent confirm = Build.VERSION.SDK_INT >= 33 ? i.getParcelableExtra(Intent.EXTRA_INTENT, Intent.class) : (Intent) i.getParcelableExtra(Intent.EXTRA_INTENT);
-            if (confirm != null) try { a.startActivity(confirm); } catch (Exception e) { err("confirm"); busy = false; }
+            if (confirm != null && isSafeConfirm(confirm)) {
+                awaitingConfirm = true;
+                a.runOnUiThread(() -> {
+                    try { a.startActivity(confirm); }
+                    catch (Exception e) { activeSession = -1; awaitingConfirm = false; busy = false; err("confirm"); }
+                });
+            } else {
+                activeSession = -1; awaitingConfirm = false; busy = false; err("confirm");
+            }
             return;
         }
+        activeSession = -1;
+        awaitingConfirm = false;
         busy = false;
         if (st == PackageInstaller.STATUS_SUCCESS) { try { send(new JSONObject().put("state", "done")); } catch (Exception ignored) { } }
         else err(String.valueOf(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)));
+    }
+
+    private boolean isSafeConfirm(Intent confirm) {
+        try {
+            if (confirm.getSelector() != null) return false;
+            ResolveInfo ri = a.getPackageManager().resolveActivity(confirm, PackageManager.MATCH_DEFAULT_ONLY);
+            if (ri == null || ri.activityInfo == null) return false;
+            return (ri.activityInfo.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0;
+        } catch (Exception e) { return false; }
     }
 
     private String current() {

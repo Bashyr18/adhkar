@@ -31,8 +31,8 @@ module.exports = async (p) => {
 
   await p.wait(650);
   await p.shot('locked');
-  // New passwords must be 6-12 chars.
-  for (const bad of ['short', '1234567890123', '      ']) assert.ok(await click('unlock', { pass: bad, again: bad }));
+  // New passwords must be at least 6 chars (long passphrases supported).
+  for (const bad of ['short', '      ']) assert.ok(await click('unlock', { pass: bad, again: bad }));
   assert.ok(await click('unlock', { pass, again: 'short' }));
   assert.equal(await click('unlock', { pass, again: pass }), '');
 

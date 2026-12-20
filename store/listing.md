@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.16.0 · build 74)
+# Google Play Listing: Adhkar (v14.17.0 · build 75)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,13 +6,11 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.16.0 (500 chars max)
-• Choose a shortcut on Today for fast planning, reminders, Sunnah reminders or Explore.
-• Find everything in the app near the top of You.
-• Share eight calendar reminders as a single image, with sources and practical alternatives.
-• Shared pictures keep the app name. The download link goes in the caption.
-• Travel suggestions stay on Ṣalāh. Open the ifṭār and last ten nights duʿāʾs directly from Today.
-• Smoother animations and less work in the background.
+## What's new in v14.17.0 (500 chars max)
+• Security & privacy: stronger Wi-Fi sync auth, longer Private Notebook passphrases, and Play-clean updates.
+• Fiqh & calendar accuracy: Türkiye Diyanet ʿAṣr, Umm al-Qurā Ramaḍān ʿIshāʾ, pre-Fajr break endings, eve-before ʿArafah & ʿĀshūrāʾ, and high-latitude midnight continuity.
+• Battery & smoothness: fixed clear-sky redraw loop, lighter background work, audio ducking, and 90s hands-free pauses.
+• Arabic & contrast polish: fixed weather labels, plurals, missing strings, and light-mode readability.
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -31,7 +29,7 @@ DAILY ADHKĀR
 • Morning, evening, after prayer, before sleep, on waking, at night, at the adhān, in worry and distress, and through the day
 • Arabic from Ḥiṣn al-Muslim and the Qurʾān in Madinah Muṣḥaf style, with transliteration, translation (sunnah.com and The Clear Quran) and the grade of each hadith
 • Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr
-• Hands-free: each dhikr is recited, the app waits while you say it, then moves to the next, even with the screen off
+• Hands-free: recites each dhikr in sequence so you can follow along (or pause between each to repeat after it), even with the screen off
 • At their time: an ordinary reminder, a short voice, or the adhkār reciting by themselves
 • Share any of them as a 4K picture
 • A memorisation mode that hides the words a few at a time
@@ -43,10 +41,10 @@ TIMES TO MAKE DUʿĀʾ
 PRIVATE NOTEBOOK
 • Waṣiyyah, Habit tracker and Reflections, encrypted on this device. Optional biometric unlock on supported Android devices.
 • Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry encrypted handoff for saved notes using a different password (habits stay private on your device)
-• New passwords use 6–12 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
+• Passwords use at least 6 characters (12+ recommended for backups) and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
 PRAYER TIMES AND QIBLA
-• Accurate prayer times for more than 34,000 cities, without the internet, with 14 calculation methods
+• Accurate prayer times for more than 34,000 cities, without the internet, with 18 calculation methods
 • The sun and the moon where they are over your city and, if you turn it on, your real weather
 • Your masjid's iqāmah times, an optional takbīr from Masjid an-Nabawī, and your phone silenced during prayer if you wish
 • A Qibla compass that vibrates when you face it, and a Sun mode for phones without a compass
@@ -57,7 +55,7 @@ LEARN THE PRAYER
 • Illustrated guides to wuḍūʾ and ghusl, and a short quiz that includes sujūd as-sahw
 
 FRIDAY AND RAMAḌĀN
-• On Friday: its sunnahs, the hour when duʿāʾ is answered, and Sūrat al-Kahf in Madinah Muṣḥaf script with recitation by Mishary al-ʿAfāsī
+• On Friday: its sunnahs, the hour when duʿāʾ is answered, and Sūrat al-Kahf in Madinah Muṣḥaf script with fifteen selectable reciters
 • In Ramaḍān: suḥūr and ifṭār countdowns, your fast, tarāwīḥ and juzʾ in one tap each, the last ten nights and zakāt al-fiṭr
 • After it: the six of Shawwāl, and your make-up fasts with a weekly reminder
 
@@ -84,13 +82,11 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.16.0 (500 chars max)
-• اختر اختصارًا في صفحة اليوم لتخطيط الصيام أو التنبيهات أو التذكير بالسنة أو استكشاف التطبيق.
-• تجد «كل ما في التطبيق» في أعلى صفحة «أنت».
-• شارك ثمانية تذكيرات من التقويم، كل منها في صورة واحدة مع المصادر والبدائل من السنة.
-• يبقى اسم التطبيق على الصورة ويظهر رابط التحميل في نص المشاركة.
-• يظهر اقتراح السفر في صفحة الصلاة. افتح دعاء الإفطار ودعاء ليلة القدر من صفحة اليوم.
-• حركة أسلس وعمل أقل في الخلفية.
+### What's new in v14.17.0 (500 chars max)
+• أمان وخصوصية أعلى: مصادقة أقوى لمزامنة الواي فاي وكلمات مرور أطول للدفتر الخاص.
+• دقة فقهية وتقويمية: عصر ديانت في تركيا، عشاء أم القرى في رمضان، انتهاء العذر قبل الفجر، تذكير عشية عرفة وعاشوراء، واستمرار أذكار المساء والسفر بعد منتصف الليل.
+• بطارية وسلاسة أفضل: إصلاح إعادة رسم السماء الصافية، عمل أخف في الخلفية، وتوقّف أطول للترديد بدون لمس.
+• تحسين العربية والتباين: إصلاح «صحو» وصيغ الجمع والترجمات الناقصة ووضوح الوضع الفاتح.
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -109,7 +105,7 @@ Open source (GPL-3.0).
 • أذكار الصباح والمساء، وبعد الصلاة، وعند النوم والاستيقاظ، وفي الليل، وعند الأذان، وعند الهمّ والكرب، وأذكار اليوم والليلة
 • النص من حصن المسلم، والآيات برسم مصحف المدينة، مع النطق بالحروف اللاتينية والترجمة الإنجليزية ودرجة كل حديث
 • أذكار الصباح من الفجر إلى الظهر، وأذكار المساء من العصر
-• بدون لمس: يُتلى الذكر وينتظرك حتى تقوله ثم ينتقل إلى التالي، والشاشة مطفأة
+• بدون لمس: تُتلى الأذكار بالتتابع لتردّد معها (أو مع توقّف بعد كل ذكر لتردّده)، والشاشة مطفأة
 • عند وقتها: إشعار، أو صوت قصير، أو تبدأ الأذكار وحدها
 • مشاركة الذكر صورةً بدقة 4K
 • وضع للحفظ يُخفي الكلمات شيئًا فشيئًا
@@ -121,10 +117,10 @@ Open source (GPL-3.0).
 دفتري الخاص
 • الوصيّة ومتتبّع العادات والتأمّلات، مشفّرة على هذا الجهاز فقط وخارج النسخ العادية والمزامنة، مع فتح اختياري بالبصمة على أجهزة أندرويد المدعومة
 • نسخة احتياطية مشفّرة مستقلة ومشاركة مشفّرة لتدوينة واحدة بكلمة مرور مختلفة (وتبقى العادات خاصة على جهازك)
-• كلمات المرور الجديدة من ٦ إلى ١٢ حرفًا ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
+• كلمات المرور من ٦ أحرف على الأقل (يُستحسن ١٢ فأكثر للنسخ الاحتياطية) ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
 
 مواقيت الصلاة والقبلة
-• مواقيت دقيقة لأكثر من ٣٤ ألف مدينة دون إنترنت، بأربع عشرة طريقة حساب
+• مواقيت دقيقة لأكثر من ٣٤ ألف مدينة دون إنترنت، بثماني عشرة طريقة حساب
 • الشمس والقمر في موضعهما فوق مدينتك، وطقسك الحقيقي إن شغّلته
 • أوقات الإقامة في مسجدك، وتكبير اختياري من المسجد النبوي، وإسكات الهاتف أثناء الصلاة إن شئت
 • بوصلة قبلة تهتز حين تتجه إليها، ووضع الشمس للهواتف التي لا بوصلة فيها
@@ -135,7 +131,7 @@ Open source (GPL-3.0).
 • دليل مصوّر للوضوء والغسل، واختبار قصير يشمل سجود السهو
 
 الجمعة ورمضان
-• في يوم الجمعة: سننه، وساعة الإجابة، وسورة الكهف برسم مصحف المدينة بتلاوة مشاري العفاسي
+• في يوم الجمعة: سننه، وساعة الإجابة، وسورة الكهف برسم مصحف المدينة مع خمسة عشر قارئًا للاختيار بينهم
 • في رمضان: عدّ تنازلي للسحور والإفطار، وتسجيل الصيام والتراويح والجزء بلمسة، والعشر الأواخر وزكاة الفطر
 • وبعده: الست من شوال، وقضاء ما عليك مع تذكير أسبوعي
 
@@ -164,8 +160,8 @@ Open source (GPL-3.0).
 - **Does the app collect or share user data?** Only approximate location, optional and processed ephemerally, for real weather (off by default). Nothing else.
   - Location is used on-device to calculate prayer times and Qibla direction. It is never sent to servers of ours. Only with real weather switched on, a rounded area goes to Open-Meteo.com.
   - Counts, prayer logs, duʿāʾ journal entries, break history, and preferences remain on the device.
-  - The private notebook (daily journal, personal waṣiyyah notes and personal habits) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a separate password (6–12 characters for new passwords; passwords cannot be recovered).
-- **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted regular backup (excluding the private notebook) directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral pairing code (authenticated ECDH + AES-GCM). No internet server or cloud relay is involved.
+  - The private notebook (daily journal, personal waṣiyyah notes and personal habits) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a separate password (at least 6 characters; passwords cannot be recovered).
+- **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted regular backup (excluding the private notebook) directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral 10-character pairing code (PBKDF2-SHA256 key & auth derivation + AES-256-GCM with mutual desktop proof). No internet server or cloud relay is involved.
 - **Network use:** Only when requested by the user:
   - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
   - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in list of 34,000 cities stays 100% offline).
@@ -183,8 +179,8 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.16.0 · build 74)
-- **App Bundle:** `dist/v14.16.0/Adhkar.aab` (versionName `14.16.0`, versionCode `74`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.17.0 · build 75)
+- **App Bundle:** `dist/v14.17.0/Adhkar.aab` (versionName `14.17.0`, versionCode `75`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`

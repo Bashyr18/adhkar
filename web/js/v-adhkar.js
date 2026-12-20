@@ -495,7 +495,8 @@
   };
   // App attribution travels with the caption. Saved pictures only carry the wordmark.
   A.withAppLink = function (text) {
-    return text.trim() + '\n\n' + (A.ar() ? 'تطبيق الأذكار' : 'Adhkār') + '\n' + A.playLink;
+    var link = window.ADHKAR_DESKTOP ? 'https://bashyr18.github.io/adhkar/guide/#get' : A.playLink;
+    return text.trim() + '\n\n' + (A.ar() ? 'تطبيق الأذكار' : 'Adhkār') + '\n' + link;
   };
   /* Every share sheet sends its picture the same way: drawn again in 4K, one at a time, and a step smaller if this
      device has not the memory for it. */
@@ -504,26 +505,32 @@
     if (sending) return;
     sending = true;
     var sizes = [2, 1.5, 1],
+      guard = setTimeout(function () {
+        sending = false;
+      }, 15000),
       done = function () {
+        clearTimeout(guard);
         sending = false;
       };
-    document.fonts.ready.then(function next() {
-      var k = sizes.shift(),
-        cv = null;
-      if (!k) {
-        done();
-        return A.toast('Could not share the image');
-      }
-      try {
-        cv = make(k);
-      } catch (e) {}
-      if (!cv || !cv.width) return next();
-      A.N.shareImage(cv, save ? '' : A.withAppLink(text), save, function (ok) {
-        cv.width = cv.height = 0;
-        if (ok) done();
-        else next();
+    Promise.resolve(document.fonts && document.fonts.ready)
+      .catch(function () {})
+      .then(function next() {
+        var k = sizes.shift(),
+          cv = null;
+        if (!k) {
+          done();
+          return A.toast('Could not share the image');
+        }
+        try {
+          cv = make(k);
+        } catch (e) {}
+        if (!cv || !cv.width) return next();
+        A.N.shareImage(cv, save ? '' : A.withAppLink(text), save, function (ok) {
+          cv.width = cv.height = 0;
+          if (ok) done();
+          else next();
+        });
       });
-    });
   };
 
   function cardFrame(g, W, H, c) {
@@ -623,14 +630,14 @@
       eS,
       eL;
     g.direction = 'rtl';
-    for (aS = isAr ? 104 : 98; aS >= 38; aS -= 2) {
+    for (aS = isAr ? 104 : 98; aS >= 28; aS -= 2) {
       g.font = '400 ' + aS + 'px ' + af;
       aL = wrap(g, ar, tw);
       if (aL.length * aS * 1.8 <= area * (en ? 0.58 : 0.9)) break;
     }
     g.direction = 'ltr';
     var left = area - aL.length * aS * 1.8 - 84;
-    for (eS = 44; eS >= 28; eS -= 2) {
+    for (eS = 44; eS >= 22; eS -= 2) {
       g.font = '500 ' + eS + 'px Quicksand, sans-serif';
       eL = en ? wrap(g, '“' + en + '”', tw) : [];
       if (eL.length * eS * 1.48 <= left) break;
@@ -741,8 +748,12 @@
           end = lines.length - 1;
         if (end > 0 && g.measureText(lines[end]).width < width * 0.32) {
           var tail = lines[end - 1].split(' ');
-          while (tail.length > 2 && g.measureText(lines[end]).width < width * 0.44)
-            lines[end] = tail.pop() + ' ' + lines[end];
+          while (tail.length > 2 && g.measureText(lines[end]).width < width * 0.44) {
+            var moved = tail[tail.length - 1] + ' ' + lines[end];
+            if (g.measureText(moved).width > width) break;
+            tail.pop();
+            lines[end] = moved;
+          }
           lines[end - 1] = tail.join(' ');
         }
         lines.forEach(function (line) {

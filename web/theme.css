@@ -545,12 +545,12 @@ body::before {
   --gold-line: rgba(201, 196, 186, 0.3);
 }
 :root[data-theme='light'][data-accent='emerald'] {
-  --gold: #1f8a63;
-  --gold2: #146b4b;
-  --gold3: #187552;
+  --gold: #187a56;
+  --gold2: #125f42;
+  --gold3: #146a4a;
   --on-gold: #fff;
-  --gold-soft: rgba(31, 138, 99, 0.12);
-  --gold-line: rgba(31, 138, 99, 0.34);
+  --gold-soft: rgba(24, 122, 86, 0.12);
+  --gold-line: rgba(24, 122, 86, 0.34);
 }
 :root[data-theme='light'][data-accent='sapphire'] {
   --gold: #3a63c9;

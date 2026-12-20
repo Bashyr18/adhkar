@@ -379,7 +379,7 @@ final class Scheduler {
                     unlock = null;
                 }
                 Store.prefs(app).edit().putLong("nudgeAt", System.currentTimeMillis()).apply();
-                run(app);
+                new Thread(() -> run(app)).start();
             }
         };
         android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_USER_PRESENT);

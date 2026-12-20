@@ -173,13 +173,16 @@
       free = !A.prayerExcused(k, 'isha'),
       night = !t || at >= t.isha || at < t.fajr,
       nd = A.dayDone(n.nightKey),
+      fajrFree = !A.prayerExcused(k, 'fajr'),
+      duhaFree = !A.prayerExcused(k, 'dhuhr'),
+      fastFree = !A.fastExcused(k),
       togs = [
-        (d.fajrSunnah || (free && (!t || at >= t.fajr))) &&
+        (d.fajrSunnah || (fajrFree && (!t || at >= t.fajr))) &&
           tog('#/fajr-sunnah', 'dawn', d.fajrSunnah, 'sunrise', A.T('Fajr Sunnah')),
-        (d.duha || (free && (!t || at >= t.duhaStart))) && tog('#/duha', 'gold', d.duha, 'sun', 'Ḍuḥā'),
+        (d.duha || (duhaFree && (!t || at >= t.duhaStart))) && tog('#/duha', 'gold', d.duha, 'sun', 'Ḍuḥā'),
         (nd.witr || (free && night)) && tog('#/witr', 'indigo', nd.witr, 'moonstar', A.T('Witr')),
         (nd.night || (free && night)) && tog('#/night', 'night', nd.night, 'moon', 'Qiyām'),
-        (S.fasts[k] || (!A.noFastDay(A.hijri(k)) && !A.isExcused(k))) &&
+        (S.fasts[k] || (!A.noFastDay(A.hijri(k)) && fastFree)) &&
           tog('#/calendar', 'sand', !!S.fasts[k], 'fast', 'Fasting')
       ].filter(Boolean);
     return (
@@ -893,9 +896,10 @@
       exploreUnlocked = true;
       view.removeEventListener('touchstart', begin);
       view.removeEventListener('touchend', end);
-      view.insertAdjacentHTML('beforeend', A.exploreLink());
+      var target = view.querySelector('.dk-two > .dk-cb') || view;
+      target.insertAdjacentHTML('beforeend', A.exploreLink());
       A.N.haptic('success');
-      view.lastElementChild.scrollIntoView({
+      target.lastElementChild.scrollIntoView({
         block: 'nearest',
         behavior:
           S.prefs.motion && !S.prefs.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto'
@@ -1013,7 +1017,7 @@
         '</div><div class="grow"><div class="t">' +
         esc(A.T('Continue learning the prayer')) +
         '</div><div class="d">' +
-        esc(A.T('Step') + ' ' + (ll.i + 1) + ' ' + A.T('of') + ' ' + ll.n) +
+        esc(A.T('Step ' + (ll.i + 1) + ' of ' + ll.n)) +
         '</div></div>' +
         ic('right', 's') +
         '</a>';

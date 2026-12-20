@@ -97,8 +97,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     private boolean onNotebookPage() {
         if (!visible || web == null || isFinishing() || isDestroyed()) return false;
         String url = web.getUrl();
-        return url != null && url.startsWith(URL + "#/notebook")
-                && "/notebook".equals(Uri.parse(url).getFragment());
+        String route = url == null ? null : Uri.parse(url).getFragment();
+        return url != null && url.startsWith(URL + "#")
+                && route != null && route.matches("/*notebook(/.*)?");
     }
     private Audio audio;
     private synchronized Audio audio() { if (audio == null) audio = new Audio(this, this::js); return audio; }
@@ -170,13 +171,13 @@ public class MainActivity extends Activity implements SensorEventListener {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (HOST.equals(u.getHost())) return asset(u.getPath());
+                if ("https".equals(u.getScheme()) && HOST.equals(u.getHost())) return asset(u.getPath());
                 return blocked();
             }
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
-                if (HOST.equals(u.getHost())) return false;
+                if ("https".equals(u.getScheme()) && HOST.equals(u.getHost())) return false;
                 external(u);
                 return true;
             }
@@ -288,7 +289,6 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (Updater.ACTION.equals(i.getAction())) { updater().onStatus(i); return; }
         String r = routeOf(i);
         if (r == null) return;
         if (loaded) js("__native.onRoute(" + JSONObject.quote(r) + ")"); else pendingRoute = r;
@@ -320,7 +320,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /* ---------- lifecycle ---------- */
-    @Override protected void onResume() { super.onResume(); visible = true; Recital.attach(this); Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
+    @Override protected void onResume() { super.onResume(); visible = true; if (updater != null) updater.onResume(); Recital.attach(this); Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
     @Override protected void onPause() {
         visible = false;
         if (notebook != null) notebook.cancel();
@@ -401,7 +401,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             new Thread(() -> {
                 try (InputStream is = getContentResolver().openInputStream(uri); BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
                     StringBuilder sb = new StringBuilder(); char[] buf = new char[8192]; int n;
-                    while ((n = br.read(buf)) > 0) { sb.append(buf, 0, n); if (sb.length() > 20_000_000) break; }
+                    while ((n = br.read(buf)) > 0) { sb.append(buf, 0, n); if (sb.length() > 8_000_000) break; }
                     js("__native.onImport(" + JSONObject.quote(sb.toString()) + ")");
                 } catch (Exception e) { toast(L.t("Could not read that file", "تعذّرت قراءة الملف")); }
             }).start();

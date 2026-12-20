@@ -72,7 +72,12 @@ final class Audio {
     /* a hands-free session: one notification, audio focus and wake lock from the first dhikr to the last, so the pauses
        between recitations do not end it. The page leads; `beat` keeps it in time while its own timers are slowed. */
     private static Audio live;
-    private boolean inSession, lostFocus, waiting, sounding = true;
+    private boolean inSession, lostFocus, waiting, sounding = true, ducked;
+    private float gain = 1f;
+    private void applyGain() {
+        float eff = ducked ? gain * 0.25f : gain;
+        try { if (mp != null) mp.setVolume(eff, eff); } catch (Exception ignored) { }
+    }
     private PowerManager.WakeLock wake;
     private final Runnable beat = new Runnable() {
         @Override public void run() {
@@ -85,13 +90,18 @@ final class Audio {
         if (inSession) {
             ui.post(() -> {
                 if (change == AudioManager.AUDIOFOCUS_GAIN) {
+                    if (ducked) { ducked = false; applyGain(); }
                     /* the call or the other sound is over: carry on without a touch */
                     if (!lostFocus) return;
                     lostFocus = false;
                     if (Recital.leads(Audio.this) && !Recital.mayCarryOn()) return;
                     if (waiting) { waiting = false; start(); } else resume();
                     Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('playing')");
+                } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+                    ducked = true;
+                    applyGain();
                 } else if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    ducked = false;
                     boolean back = change != AudioManager.AUDIOFOCUS_LOSS && (sounding || lostFocus); /* already paused by you: it stays paused afterwards */
                     if (change == AudioManager.AUDIOFOCUS_LOSS) focusReq = null;
                     pause();
@@ -101,8 +111,18 @@ final class Audio {
             });
             return;
         }
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+        if (change == AudioManager.AUDIOFOCUS_GAIN) {
             ui.post(() -> {
+                if (ducked) { ducked = false; applyGain(); }
+            });
+        } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+            ui.post(() -> {
+                ducked = true;
+                applyGain();
+            });
+        } else if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+            ui.post(() -> {
+                ducked = false;
                 if (mp != null && mp.isPlaying()) {
                     pause();
                     Audio.this.sink.send("__native.onAudioState&&__native.onAudioState('paused')");
@@ -189,8 +209,7 @@ final class Audio {
     }
     boolean loaded() { return mp != null; }
     /** how loud, beside the phone's own volume */
-    private float gain = 1f;
-    void setGain(float g) { gain = Math.max(0f, Math.min(1f, g)); try { if (mp != null) mp.setVolume(gain, gain); } catch (Exception ignored) { } }
+    void setGain(float g) { gain = Math.max(0f, Math.min(1f, g)); applyGain(); }
 
     /** names (JSON array) → the subset already on the device */
     String have(String names) {

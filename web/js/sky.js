@@ -838,12 +838,14 @@
     if (cd && cd.textContent !== left) cd.textContent = left;
     /* twice a minute, and at once when the weather is another than was last drawn */
     var w = A.wx.now(),
-      tick = Math.floor(n.now / 30000) + '|' + (w ? w.got + w.kind + A.wx.held($('.sk-view', sky)) : '');
+      shown = A.wx.look(),
+      tick =
+        Math.floor(n.now / 30000) + '|' + (w ? w.got + w.kind + (shown ? A.wx.held($('.sk-view', sky)) : 'clear') : '');
     if (!first && sky._tick !== tick) {
       dress(sky, n);
       A.dressNotebook(n);
     }
-    sky._tick = w ? tick.replace('false', 'true') : tick;
+    sky._tick = shown ? tick.replace('false', 'true') : tick;
   };
 
   /* ---------- looking at another hour ---------- */

@@ -204,8 +204,15 @@ final class Recital implements Audio.Sink {
         }
         return quietEnd > t && t >= through ? quietEnd : 0;
     }
-    /* the congregation is about to stand: it waits where it is, and goes on when the quiet ends */
+    /* the congregation is about to stand: for long windows (e.g. Jumuʿah), release the wake lock and re-arm an alarm
+       for when the quiet ends; for short pauses, wait briefly in memory */
     private void hold(long until) {
+        long wait = until - System.currentTimeMillis() + 2000L;
+        if (evId != null && wait > 2 * 60000L) {
+            Scheduler.putOff(c, evId, wait);
+            end(false);
+            return;
+        }
         held = true; playing = false;
         audio.pause(); rest(); tell();
         ui.removeCallbacks(goOn);

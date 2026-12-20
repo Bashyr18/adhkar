@@ -6,5 +6,5 @@ import android.content.Context;
 
 public class AdhkarWidget extends AppWidgetProvider {
     @Override
-    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Widgets.updateAll(c); }
+    public void onUpdate(Context c, AppWidgetManager m, int[] ids) { Widgets.updateAllAsync(c, goAsync()); }
 }

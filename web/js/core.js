@@ -564,6 +564,42 @@
     s.tasbih.log = s.tasbih.log.filter(function (x) {
       return x && typeof x === 'object' && num(x.t);
     });
+    if (Array.isArray(s.tasbih.custom)) {
+      s.tasbih.custom = s.tasbih.custom.filter(function (x) {
+        return (
+          x &&
+          typeof x === 'object' &&
+          typeof x.id === 'string' &&
+          x.id.length > 0 &&
+          typeof x.ar === 'string' &&
+          typeof x.tr === 'string'
+        );
+      });
+    } else s.tasbih.custom = [];
+    s.saved = Array.isArray(s.saved)
+      ? s.saved.filter(function (x) {
+          return typeof x === 'string' && x.indexOf(':') > 0 && x.length < 120;
+        })
+      : [];
+    s.recent = Array.isArray(s.recent)
+      ? s.recent
+          .filter(function (x) {
+            return typeof x === 'string' && x.length > 0 && x.length < 80;
+          })
+          .slice(0, 30)
+      : [];
+    if (s.excused) {
+      if (Array.isArray(s.excused.cycles))
+        s.excused.cycles = s.excused.cycles.filter(function (x) {
+          return x && typeof x === 'object' && ISO_RE.test(x.from || '') && (!x.to || ISO_RE.test(x.to));
+        });
+      else s.excused.cycles = [];
+      if (Array.isArray(s.excused.nifas))
+        s.excused.nifas = s.excused.nifas.filter(function (x) {
+          return x && typeof x === 'object' && ISO_RE.test(x.from || '') && (!x.to || ISO_RE.test(x.to));
+        });
+      else s.excused.nifas = [];
+    }
     s.journal.items = s.journal.items
       .filter(function (x) {
         return x && typeof x === 'object' && typeof x.text === 'string';
@@ -1018,7 +1054,13 @@
     s.prefs.weather = S.prefs.weather;
     if (s.needsRebuild) rebuildDone(s);
     if (mode === 'merge') {
-      mergeRecords(S, s);
+      var merged = JSON.parse(JSON.stringify(S));
+      mergeRecords(merged, s);
+      if (requireStorage) localStorage.setItem(KEY, JSON.stringify(merged));
+      Object.keys(S).forEach(function (k) {
+        delete S[k];
+      });
+      Object.assign(S, merged);
     } else {
       compactCounts(s);
       if (requireStorage) localStorage.setItem(KEY, JSON.stringify(s));
@@ -1050,7 +1092,7 @@
     if (s.needsRebuild) rebuildDone(s);
     var next = JSON.parse(JSON.stringify(S));
     mergeRecords(next, s);
-    /* Merge explicitly agreed non-destructive settings: iqāmah masjid/schedule (latest timestamp wins) & custom adhkār */
+    /* Merge explicitly agreed non-destructive settings: iqāmah masjid/schedule (latest timestamp wins) */
     if (s.iqama) {
       var la = (next.iqama && next.iqama.at) || 0,
         ra = s.iqama.at || 0,
@@ -1058,27 +1100,19 @@
         localHas = !!(next.iqama && (next.iqama.masjid || next.iqama.mode === 'fixed' || next.iqama.on));
       if (ra > la || (remoteHas && !localHas && ra === la)) next.iqama = Object.assign({}, s.iqama);
     }
-    if (Array.isArray(s.custom) && s.custom.length) {
-      next.custom = next.custom || [];
-      var seenC = {};
-      next.custom.forEach(function (c) {
-        if (c && c.id) seenC[c.id] = 1;
-      });
-      s.custom.forEach(function (c) {
-        if (c && c.id && !seenC[c.id]) {
-          seenC[c.id] = 1;
-          next.custom.push(c);
-        }
-      });
-    }
-    /* Commit to durable storage BEFORE mutating live S */
-    localStorage.setItem(KEY, JSON.stringify(next));
+    /* Commit to durable storage BEFORE mutating live S (single serialization) */
+    next.savedAt = Math.max(Date.now(), (S.savedAt || 0) + 1);
+    var json = JSON.stringify(next);
+    localStorage.setItem(KEY, json);
     Object.keys(S).forEach(function (k) {
       delete S[k];
     });
     Object.assign(S, next);
     A.rev++;
-    saveNow(true);
+    A.storageOk = true;
+    clearTimeout(saveTimer);
+    A.N.sync(true);
+    mirrorSoon(json, true);
     return true;
   };
   /* End-to-end encrypted local Wi-Fi sync cryptography (PBKDF2-SHA256 + AES-256-GCM + SHA-256 verifier) */
@@ -1134,20 +1168,39 @@
       crypto.getRandomValues(r);
       return toHex(r);
     },
+    derivePair: function (code, saltHex) {
+      var enc = new TextEncoder().encode(code);
+      return crypto.subtle
+        .importKey('raw', enc, 'PBKDF2', false, ['deriveBits'])
+        .then(function (base) {
+          return crypto.subtle.deriveBits(
+            { name: 'PBKDF2', salt: fromHex(saltHex), iterations: 150000, hash: 'SHA-256' },
+            base,
+            512
+          );
+        })
+        .then(function (bits) {
+          var bytes = new Uint8Array(bits);
+          var keyBytes = bytes.slice(0, 32),
+            authBytes = bytes.slice(32, 64);
+          return crypto.subtle
+            .importKey('raw', keyBytes, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+            .then(function (key) {
+              keyBytes.fill(0);
+              var authTag = toHex(authBytes);
+              authBytes.fill(0);
+              return { key: key, authTag: authTag };
+            });
+        });
+    },
     authTag: function (code, saltHex) {
-      var enc = new TextEncoder().encode('adhkar-sync-v2-auth|' + code + '|' + saltHex);
-      return crypto.subtle.digest('SHA-256', enc).then(toHex);
+      return A.syncCrypto.derivePair(code, saltHex).then(function (p) {
+        return p.authTag;
+      });
     },
     deriveKey: function (code, saltHex) {
-      var enc = new TextEncoder().encode(code);
-      return crypto.subtle.importKey('raw', enc, 'PBKDF2', false, ['deriveKey']).then(function (base) {
-        return crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: fromHex(saltHex), iterations: 150000, hash: 'SHA-256' },
-          base,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['encrypt', 'decrypt']
-        );
+      return A.syncCrypto.derivePair(code, saltHex).then(function (p) {
+        return p.key;
       });
     },
     seal: function (key, plaintext, aad) {
@@ -1225,9 +1278,9 @@
     var opts = calcOpts(loc);
     if (loc !== S.loc && S.calc.auto && loc.cc) {
       opts.method = P.methodFor(loc.cc);
-      opts.asr =
-        ['PK', 'IN', 'BD', 'AF', 'TR', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'].indexOf(loc.cc) >= 0 ? 'hanafi' : 'std';
+      opts.asr = ['PK', 'IN', 'BD', 'AF', 'AZ', 'UZ', 'TJ', 'KZ', 'KG', 'TM'].indexOf(loc.cc) >= 0 ? 'hanafi' : 'std';
     }
+    if (opts.method === 'makkah' && A.hijri(key).m === 9) opts.ramadan = true;
     var t = P.day(key, opts);
     if (loc.tz && isFinite(t.dhuhr)) {
       var p = P.partsIn(t.dhuhr, loc.tz),
@@ -1553,6 +1606,18 @@
       .sort(function (a, b) {
         return a[1] - b[1];
       });
+    if (!seq.length) {
+      return {
+        key: key,
+        now: now,
+        t: t,
+        prev: { k: 'fajr', at: now, key: key },
+        next: { k: 'fajr', at: now + 3600000, key: key },
+        cur: null,
+        nightKey: key,
+        night: t
+      };
+    }
     var i = 1;
     while (i < seq.length && seq[i][1] <= now) i++;
     var prev = seq[i - 1],
@@ -1928,9 +1993,17 @@
     if (e.endedAt && A.keyAt(e.endedAt) === d) return e.endedAt;
     return 0;
   };
-  /* the day a break ended: it stays a break day for fasting and the streak, but the prayers from then on are hers */
+  /* the day a break ended: it stays a break day for the streak, and prayers from then on are hers; if the break ended
+     before Fajr, she can fast that day as well */
   A.breakEndedOn = function (d) {
     return !!A.breakEndedAt(d);
+  };
+  A.fastExcused = function (d) {
+    if (!A.isExcused(d)) return false;
+    var endedAt = A.breakEndedAt(d);
+    if (!endedAt || !S.loc) return true;
+    var t = A.pday(d);
+    return !(t && isFinite(t.fajr) && endedAt < t.fajr);
   };
   /* a prayer is excused unless the break ended before its time ran out (the prayer whose time she is in is prayed) */
   A.prayerExcused = function (d, p) {
@@ -1989,15 +2062,15 @@
         d = A.shift(d, 1);
       }
     }
-    Object.keys(seen).forEach(function (d) {
-      if (A.hijri(d).m === 9) brk++;
-    });
     var today = A.today(),
       ev = [];
+    Object.keys(seen).forEach(function (d) {
+      if (d <= today && A.hijri(d).m === 9 && A.fastExcused(d)) brk++;
+    });
     /* fasts owed from years before the app was used, as of the day they were entered */
     for (var b = 0; b < before; b++) ev.push([S.ramadan.owedFrom || '0', 1]);
     Object.keys(seen).forEach(function (d) {
-      if (A.hijri(d).m === 9 && d <= today) ev.push([d, 1]);
+      if (A.hijri(d).m === 9 && d <= today && A.fastExcused(d)) ev.push([d, 1]);
     });
     Object.keys(sk).forEach(function (d) {
       if (sk[d] && !seen[d] && !(S.fasts && S.fasts[d]) && d <= today && A.hijri(d).m === 9) {
@@ -2348,7 +2421,13 @@
       w = span(k);
     if (!isFinite(w.from) || !isFinite(w.to)) return { open: true };
     if (now >= w.from && now < w.to) return { open: true, until: w.to };
-    if (now < w.from) return { open: false, at: w.from, name: w.name, tomorrow: false, closed: false };
+    if (now < w.from) {
+      if (cid === 'evening') {
+        var wy = span(A.shift(k, -1));
+        if (isFinite(wy.to) && now < wy.to) return { open: true, until: wy.to };
+      }
+      return { open: false, at: w.from, name: w.name, tomorrow: false, closed: false };
+    }
     var w2 = span(A.shift(k, 1));
     return { open: false, at: w2.from, name: w2.name, tomorrow: true, closed: true };
   };
@@ -2387,6 +2466,10 @@
     /* the morning adhkār end before Dhuhr, as the sun reaches its height; the evening ones begin at ʿAṣr */
     if (now >= starts.morning && now < t.dhuhr) return 'morning';
     if (now >= starts.evening && now < t.isha + 90 * 60000) return 'evening';
+    if (now < starts.morning) {
+      var yt = A.pday(A.shift(k, -1));
+      if (yt && isFinite(yt.isha) && now < yt.isha + 90 * 60000) return 'evening';
+    }
     return null;
   };
   A.noFastDay = function (h) {
@@ -2402,14 +2485,14 @@
       out = [];
     /* a fast you planned: the evening before, to prepare; on the day, to log it */
     var plan = S.fastPlan || {};
-    if (evening && plan[A.shift(key, 1)] && !A.noFastDay(hn) && !A.isExcused(key) && !S.fasts[A.shift(key, 1)])
+    if (evening && plan[A.shift(key, 1)] && !A.noFastDay(hn) && !S.excused.on && !S.fasts[A.shift(key, 1)])
       out.push({
         h: 'sand',
         ic: 'fast',
         t: 'Tomorrow you plan to fast',
         d: 'Make your intention tonight, and eat suḥūr before Fajr.'
       });
-    if (!evening && plan[key] && !A.noFastDay(h) && !A.isExcused(key) && !S.fasts[key])
+    if (!evening && plan[key] && !A.noFastDay(h) && !A.fastExcused(key) && !S.fasts[key])
       out.push({
         h: 'sand',
         ic: 'fast',
@@ -2446,6 +2529,20 @@
           t: 'Night ' + hn.d + ' of Ramaḍān',
           d: 'The last ten nights. Keep striving in prayer, Qurʾān and duʿāʾ.'
         });
+      if (hn.m === 12 && hn.d === 9)
+        out.push({
+          h: 'goldh',
+          ic: 'sun',
+          t: 'Tomorrow is the Day of ʿArafah',
+          d: 'Make your intention tonight to fast tomorrow: it expiates two years of sins (Muslim 1162).'
+        });
+      if (hn.m === 1 && (hn.d === 9 || hn.d === 10))
+        out.push({
+          h: 'teal',
+          ic: 'moon',
+          t: hn.d === 10 ? 'Tomorrow is ʿĀshūrāʾ' : 'Tomorrow is Tāsūʿāʾ',
+          d: 'Make your intention tonight. Fasting the 10th (with the 9th) expiates the year before (Muslim 1162).'
+        });
       if (dw === 4 && !(A.jumuah && A.jumuah().on))
         out.push({
           h: 'jade',
@@ -2454,7 +2551,7 @@
           d: 'Send abundant ṣalawāt upon the Prophet ﷺ tonight and tomorrow.'
         });
     }
-    if (h.m === 9)
+    if (h.m === 9 && !(evening && hn.m === 10 && hn.d === 1))
       out.push({
         h: 'goldh',
         ic: 'moonstar',

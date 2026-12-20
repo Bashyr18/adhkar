@@ -1024,7 +1024,7 @@
     titles[location.hash || '#/'] = v.title;
     /* A device rotation can rebuild Today under the open reminder sheet. */
     if (!same || !opts.keep || !document.querySelector('.sheet:not(.out) .rem-hub')) A.closeSheets();
-    if (cur && cur.unmount) cur.unmount();
+    if (cur && cur.unmount) cur.unmount(app);
     cur = v;
     cur.key = key;
     app.className = v.bare ? 'bare' : '';
