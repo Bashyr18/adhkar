@@ -236,6 +236,18 @@
     all.forEach(function (w) {
       if (w.from > now && (!next || w.from < next.from)) next = w;
     });
+    if (!(S.iqama && S.iqama.on)) {
+      [-1, 0, 1].forEach(function (d) {
+        var t = A.pday(A.shift(k, d));
+        if (!t) return;
+        A.PRAYERS.forEach(function (p) {
+          var at = t[p];
+          if (isFinite(at) && at > now && (!next || at < next.from)) {
+            next = { id: 'iqamah', p: p, from: at, to: at + 20 * 60000, est: true };
+          }
+        });
+      });
+    }
     return { open: open, next: next };
   };
   A.answeredInfo = function (id) {

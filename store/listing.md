@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.19.0 · build 77)
+# Google Play Listing: Adhkar (v14.19.1 · build 78)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,8 +6,8 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.19.0 (500 chars max)
-Choose Smart or Discover for your Today shortcut. Screens can now recover from a failed load. On Wear OS, hold the prayer screen for a city picker and safer location updates. Add a prayer Tile or a watch-face complication. To link devices, enable Wear OS sync under You → Appearance, then choose Follow phone on the watch.
+## What's new in v14.19.1 (500 chars max)
+Fixed the Duʿāʾ times tile on Today so it always shows the next upcoming prayer duʿāʾ time (even without custom masjid iqāmah times enabled), instead of jumping to the last third of the night. Includes Smart & Discover Today shortcuts, graceful screen-load recovery, and Wear OS prayer Tile, watch-face complications, city picker, and optional phone sync.
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -79,8 +79,8 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.19.0 (500 chars max)
-اختر «ذكي» أو «اكتشف» لاختصار اليوم. يمكنك الآن إعادة المحاولة عند تعذّر فتح صفحة. على الساعة، اضغط مطولًا على شاشة الصلاة لاختيار المدينة أو تحديث الموقع. أضف بطاقة الصلاة أو معلوماتها إلى واجهة الساعة. للربط، فعّل مزامنة الساعة في إعدادات المظهر ثم اختر «اتبع الهاتف» على الساعة.
+### What's new in v14.19.1 (500 chars max)
+إصلاح زر «أوقات الدعاء» في الصفحة الرئيسية ليعرض وقت الدعاء القادم للصلاة التالية دائمًا حتى دون ضبط أوقات الإقامة، بدل القفز إلى ثلث الليل الآخر. يتضمّن اختصاري «ذكي» و«اكتشف»، واستعادة الصفحات عند تعذّر التحميل، وترقية Wear OS ببطاقة الصلاة وإضافات واجهة الساعة والمزامنة الاختيارية.
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -173,9 +173,9 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.19.0 · build 77)
-- **App Bundle:** `dist/v14.19.0/Adhkar.aab` (versionName `14.19.0`, versionCode `77`, Play package `com.b3labs.adhkar`)
-- **Wear OS App Bundle:** `dist/v14.19.0/Adhkar-Wear.aab` (versionName `14.19.0`, versionCode `100077`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.19.1 · build 78)
+- **App Bundle:** `dist/v14.19.1/Adhkar.aab` (versionName `14.19.1`, versionCode `78`, Play package `com.b3labs.adhkar`)
+- **Wear OS App Bundle:** `dist/v14.19.1/Adhkar-Wear.aab` (versionName `14.19.1`, versionCode `100078`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`

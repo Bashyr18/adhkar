@@ -2214,6 +2214,11 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     t = a.pday(key);
   const day = () => a.answerWindows(key);
   ok(!day().some((v) => v.id === 'after' || v.id === 'iqamah'), 'no synthetic after-prayer or iqāmah window');
+  const midAns = a.answered(t.fajr + 3600000);
+  ok(
+    midAns.next && midAns.next.id === 'iqamah' && midAns.next.p === 'dhuhr' && midAns.next.from === t.dhuhr,
+    'without masjid iqāmah enabled, next duʿāʾ time still surfaces the upcoming prayer adhān rather than skipping to the last third of the night'
+  );
   a.S.iqama.on = true;
   a.S.iqama.dhuhr = 1;
   a.S.notif.enabled = true;
