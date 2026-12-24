@@ -108,7 +108,7 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   vec3 col=c/PI*sunC*max(dot(n,sunD),0.)*sh;
   /* light through the grass when it stands against the sun */
   vec3 V=normalize(eye-w);col+=c*sunC*sh*pow(max(dot(-V,sunD),0.),4.)*.34*far*clamp(v.x*2.,0.,1.);
-  if(wetL+we>0.){vec3 r=reflect(-V,n);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.);col+=skyL(r)*fr*.35*max(wetL*.7,we*.6);}
+  if(wetL+we>0.){/* wet mud shines softly, in grains; it is not a row of little mirrors */vec3 nr=normalize(mix(n,normalize(vec3(L.y,1.,L.z)),.85*we));vec3 r=reflect(-V,nr);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(nr,V),0.),5.);fr=mix(fr,min(fr,.30)*(.45+.7*g3+.35*wv(w.xz*41.)),we);col+=skyL(r)*fr*.35*max(wetL*.7,we*.6);}
   col+=lampC*c*.9*exp(-max(pd,0.)*.16)*smoothstep(8.,-2.,pd-4.);
   emit(col,c,n,ao);}`],
   grass: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec2 a;uniform vec4 ring;/* cell, across, nearest, how broad */uniform float reed,inner;/* the square already drawn finely */uniform vec4 press;/* a thing lying in it */out vec3 w,n;out vec4 k;
@@ -166,6 +166,10 @@ void main(){float c=cos(at.w),s=sin(at.w);mat2 R=mat2(c,s,-s,c);vec3 p=a.xyz;p.x
   w=vec3(g2.x+p.x,g0-.06+p.y,g2.y+p.z);k=vec3(b.w,fract(at.w*3.7+a.y*.01),y/6.);gl_Position=(isCast>.5?SV:VP)*vec4(w,1.);}`,
     HEAD + NOISE + SKY + LIT + FRAME + SHOW + `in vec3 w,n;in vec3 k;uniform float isCast,snowL,bare,bud;uniform vec3 leafC,barkC;uniform float thru;void main(){if(k.x<1.&&bare>0.&&fract(k.x*61.7+k.y*7.3)<bare)discard;if(isCast>.5){o=vec4(1.);return;}if(clip>.5&&w.y<-.05)discard;vec3 V=normalize(eye-w),N=normalize(n);
   bool lf=k.x<1.;if(lf&&dot(N,V)<0.)N=-N;vec3 c=lf?leafC*mix(.62,1.30,k.x)*mix(vec3(1.),vec3(1.12,1.02,.72),k.y*.5):barkC*(.62+.6*wv(vec2(atan(n.z,n.x)*5.,w.y*9.)))*(k.x>1.5?1.35:1.);
+  /* a palm's trunk: the scar of every frond it has dropped runs round it, and fine cracks run up it */
+  if(k.x>1.1&&k.x<1.3){float an=atan(n.z,n.x),hy=k.z*6.,q=hy*10.5+.55*wv(vec2(an*1.3+9.,hy*2.3)),f=fract(q),st=hash3(vec3(floor(q),k.y,3.)).x;float near=smoothstep(26.,7.,length(eye-w)),scar=smoothstep(.16,.02,abs(f-.5));
+    float crack=smoothstep(.56,.80,wv(vec2(an*17.,hy*3.1)));N=normalize(N+vec3(0.,1.,0.)*(smoothstep(.36,.5,f)-smoothstep(.5,.66,f))*-.55*near+vec3(-n.z,0.,n.x)*(wv(vec2(an*17.+.4,hy*3.1))-wv(vec2(an*17.-.4,hy*3.1)))*.9*near);
+    c=barkC*mix(vec3(1.),vec3(1.10,1.0,.93),st)*(.80+.42*st)*(.72+.5*wv(vec2(an*5.,hy*7.)))*mix(1.,.42,scar*near)*mix(1.,.62,crack*near);c=mix(c,vec3(.30,.30,.27),.55*smoothstep(.60,.78,wv(vec2(an*2.6+4.,hy*1.7)+k.y*31.)));}
   if(k.x>2.5)c=vec3(.42,.20,.045);if(lf&&bud>0.){float pk=fract(k.x*37.1+k.y*11.);c=mix(c,mix(vec3(.80,.50,.56),vec3(.92,.80,.80),pk)*mix(.72,1.,k.x),bud*step(pk*.22,bud*.9));}vec3 lc=c;
   if(snowL>0.)c=mix(c,vec3(.8,.84,.9),snowL*smoothstep(.15,.6,N.y));
   float sh=shade(w+N*.02)*cloudShade(w);vec3 col=c/PI*(sunC*sh*max(dot(N,sunD),0.));float op=lf?mix(.42,1.,k.x):.8;

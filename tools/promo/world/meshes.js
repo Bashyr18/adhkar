@@ -19,7 +19,7 @@ const V = {
   },
   mix: (a, b, t) => a.map((x, i) => mix(x, b[i], t))
 };
-/* a list of triangles: place and give (how far it moves), normal and what it is: under 1 a leaf (how old), 1 bark, 2 pale bark, 3 fruit */
+/* a list of triangles: place and give (how far it moves), normal and what it is: under 1 a leaf (how old), 1 bark, 2 pale bark, 3 fruit, 1.2 the ringed trunk of a palm */
 function builder() {
   const a = [],
     b = [];
@@ -77,7 +77,7 @@ function palm({ h = 6, lean = 0.5, seed = 3, fronds = 44, L = 2.6, coco = 0, fru
     pts.push([lean * u * u * (coco ? 1.4 : 1), h * u, 0.1 * Math.sin(u * 3 + seed)]);
     w.push((coco ? mix(0.17, 0.095, Math.pow(u, 0.5)) + 0.13 * Math.exp(-u * 26) : mix(0.2, 0.15, u) + 0.1 * Math.exp(-u * 20)) + ring);
   }
-  B.limb(pts, w, 14, 1);
+  B.limb(pts, w, 20, 1.2);
   const C = pts[N];
   /* the boss the fronds spring from */
   B.limb([V.add(C, [0, -0.35, 0]), C, V.add(C, [0, 0.35, 0])], [0.17, 0.21, 0.05], 10, 1);

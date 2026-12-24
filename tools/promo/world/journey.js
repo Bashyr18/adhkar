@@ -73,7 +73,7 @@ const place = (reg, land, o) => {
     cirrus: 0.8,
     ...o.set,
     town: [...town(id + 'h', o.houses, o.many || 90, 60 + reg, land, o.wall, o.roof, o.areas || [[64, -320, 1, 20, 120, 0.9], [60, -300, -1, 22, 90, 0.75]]), ...yard(id + 'y', o.court || o.wall.map((x) => x * 1.15), o.court || o.wall, o.garden[0], o.garden[1], o.garden[2])[0]],
-    trees: [...yard(id + 'y', o.wall, o.wall, o.garden[0], o.garden[1], o.garden[2])[1], ...o.trees.map(([kind, leaf, bark, n, near, far], i) => wood(id + 't' + i, kind, leaf, bark, n, 11 + i * 8 + reg, land, near, far, 170)), ...(o.far ? [faraway(id + 'f', o.far[0], o.far[1], o.far[2], 80 + reg, land)] : []), ...stones(id + 's', 240, 5 + reg, land, o.stone || [0.2, 0.18, 0.16])]
+    trees: [...yard(id + 'y', o.wall, o.wall, o.garden[0], o.garden[1], o.garden[2])[1], ...o.trees.map(([kind, leaf, bark, n, near, far], i) => wood(id + 't' + i, kind, leaf, bark, n, 11 + i * 8 + reg, land, near, far, 170, -300, 0.5, o.dry)), ...(o.far ? [faraway(id + 'f', o.far[0], o.far[1], o.far[2], 80 + reg, land)] : []), ...stones(id + 's', 240, 5 + reg, land, o.stone || [0.2, 0.18, 0.16])]
   };
 };
 const BARK = [0.13, 0.1, 0.075],
@@ -82,6 +82,7 @@ const BARK = [0.13, 0.1, 0.075],
   COCO = [0.055, 0.098, 0.026];
 const LANDS = {
   java: place(5, [1.25, 560, 8.5, 1.35], {
+    dry: 13.2 /* no palm stands in the river */,
     set: { grass: [0.34, 0.5, 1, 0.05], fields: 0.0 },
     houses: ['tile0', 'tile1'],
     wall: [0.42, 0.34, 0.25],
@@ -127,6 +128,7 @@ const LANDS = {
     far: ['far', [0.036, 0.064, 0.02], 4600]
   }),
   zanzibar: place(12, [0.7, 120, 13, 4.7], {
+    dry: 19,
     set: { grass: [0.26, 0.3, 0.8, 0.12], fields: 0 },
     houses: ['flat0', 'flat1', 'flat2'],
     wall: [0.68, 0.64, 0.56],
@@ -164,7 +166,7 @@ const SHOT = {};
       moon: [-28, 24],
       night: mix(1, 0.3, dawn),
       turb: 1.5,
-      cloud: [0.2, 2300, 3000, 0.22],
+      cloud: [0, 2300, 3000, 0.22],
       cloudAt: [t * 5, 1200],
       cirrus: 0.9,
       wind: [0.5, 0.2, 0.16],

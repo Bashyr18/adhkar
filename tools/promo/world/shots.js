@@ -1,7 +1,7 @@
 /* The shots of JOURNEY.md: for each, the state of the world and the camera at a moment. */
 const riverAt = (z, land) => -47 + 13 * Math.sin(z * 0.0165 + 0.75 + land[3]) + 5 * Math.sin(z * 0.041 + 2.1 + land[3] * 3);
 /* trees stand as they do by a river: in groups, thick along the water, thinner towards the hills */
-const wood = (id, kind, leaf, bark, n, seed, land, near, far, z0 = 90, z1 = -300, thick = 0.5) => {
+const wood = (id, kind, leaf, bark, n, seed, land, near, far, z0 = 90, z1 = -300, thick = 0.5, dry = 0) => {
   const R = seeded(seed),
     at = [],
     heart = [];
@@ -9,7 +9,7 @@ const wood = (id, kind, leaf, bark, n, seed, land, near, far, z0 = 90, z1 = -300
   for (let g = 0; at.length < n && g < n * 80; g++) {
     const h = heart[Math.floor(R() * heart.length)],
       z = h[0] + (R() - 0.5) * 46 * (1.2 - thick),
-      d = Math.max(near, h[2] + (R() - 0.5) * 30 * (1.2 - thick)),
+      d = Math.max(near, dry + (dry ? 5 * Math.abs(Math.sin(g * 1.7)) : 0), h[2] + (R() - 0.5) * 30 * (1.2 - thick)),
       x = riverAt(z, land) + h[1] * d;
     if (Math.abs(x - 7.2) < 25 && z > -56 && z < 46) continue;
     if (at.some((q) => Math.hypot(q[0] - x, q[1] - z) < 2.1)) continue;
