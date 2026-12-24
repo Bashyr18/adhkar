@@ -126,11 +126,11 @@ Words, 36.5 to 39.8: *The sky over you, as it is.*
 The world stays: behind the phone it is still there, out of focus, the colour of the hour. Every screen becomes the next.
 
 **11. Keep count. 40.0 to 43.4.** A finger-tap of light. The ring takes the place of the sun behind it, fills, reaches 33.
-Words: *After each prayer, keep count.*
+Words: *Keep count after each prayer.*
 
 **12. The Qibla. 43.4 to 46.7.** The ring is the compass. It swings, hunts, settles at 46.0, and the light of the world
 behind settles with it.
-Words: *Turn until it settles: the Qibla.*
+Words: *Turn until you face the Qibla.*
 
 **13. Friday. 46.7 to 50.1.** Through the ring to the open page of al-Kahf by daylight, the words large, the near edge of
 the page soft, a square of window light moving over it.
@@ -142,7 +142,7 @@ Words: *On Friday, Sūrat al-Kahf.*
 The page's light goes amber, then the page is gone: three lanterns hang near, swinging out of step, their glass throwing
 stars of colour. Between them the valley at the last of the sun, first lamps lit. Below, small and exact, the day's
 countdown: it reaches *Break your fast* at 54.4.
-Words, 50.9 to 53.8: *In Ramaḍān, every fast.*
+Words, 50.9 to 53.8: *In Ramaḍān, count down to ifṭār.*
 At 55.1 the camera goes between the lanterns.
 
 ## The lands, 55.1 to 61.0

@@ -320,10 +320,10 @@
     SAY = [
       [13.9, 16.6, 0, 72, 'Adhkār', 'name c'],
       [PORT ? 37.4 : 36.9, 39.6, X, 400, 'The sky over you,|*as it is.*'],
-      [40.5, 43.2, X, 400, 'After each prayer,|*keep count.*'],
-      [44.0, 46.6, X, 400, 'Turn until it settles:|*the Qibla.*'],
+      [40.5, 43.2, X, 400, 'Keep count|*after each prayer.*'],
+      [44.0, 46.6, X, 400, 'Turn until you face|*the Qibla.*'],
       [47.5, 49.9, X, 400, 'On Friday,|*Sūrat al-Kahf.*'],
-      [51.3, 53.9, X, 712, 'In Ramaḍān,|*every fast.*'],
+      [51.3, 53.9, X, 712, 'In Ramaḍān,|*count down to ifṭār.*'],
       [55.7, 58.5, 0, 120, 'Every prayer,|*wherever you are.*', 'c'],
       [70.4, 73.4, 0, 800, '34,000 cities.|*One of them is yours.*', 'c dim']
     ].map((x) => {
