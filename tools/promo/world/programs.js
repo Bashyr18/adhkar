@@ -317,7 +317,7 @@ void main(){int i=gl_InstanceID;vec3 h=hash3(vec3(i%512,i/512,flakes*9.)),h2=has
   else if(k.x>3.5)c=vec3(.24,.21,.175)*(.7+.5*wv(vec2(u*2.,w.y*4.)))*(.85+.3*g3);
   else if(k.x>2.5){float r=dot(l,normalize(vec3(n.z,0.,-n.x)+1e-4));if(N.y<.97){float e=length(vec2(n.x,n.z));float dn=l.y/max(e,.2);float tx=(fract(u*3.6)-.5)*2.,tl=abs(tx);float fine=1.-smoothstep(.18,.5,fwidth(u)*3.6);vec3 T=normalize(cross(vec3(0.,1.,0.),N))*(abs(ln.x)>abs(ln.z)?-sign(ln.x):sign(ln.z));float co=fract(dn*3.1);c=roofC*mix(.70,1.25,hash3(vec3(floor(u*3.6),floor(dn*3.1),k.y*9.)).x)*(.45+.75*sqrt(max(1.-tl*tl,0.)))*(.62+.5*smoothstep(0.,.3,co));c=mix(roofC*.80*mix(.85,1.1,k.y),c,mix(.35,1.,fine));N=normalize(N+T*tx*.85*fine);}
     else c=mix(vec3(.24,.185,.125),wallC,.35)*(.75+.4*g1+.2*g2);}
-  else if(k.x>1.5){c=vec3(.018,.022,.026);float on=step(.42,hash3(vec3(floor(w.x*.35),floor(w.y*.4),floor(w.z*.35))).x);em=vec3(1.,.50,.17)*litA*1.5*on;vec3 r=reflect(-V,N);em+=skyL(vec3(r.x,abs(r.y),r.z))*(.05+.9*pow(1.-max(dot(N,V),0.),5.));}
+  else if(k.x>1.5){c=vec3(.018,.022,.026);vec3 wh=hash3(vec3(floor((k.x-1.6)*20.+.5),floor(k.y*997.),5.));float on=step(.42,wh.x);em=mix(vec3(1.,.50,.17),vec3(1.,.42,.12),wh.z)*litA*.72*on*mix(.6,1.2,wh.y)*(.62+.6*wv(vec2(u*1.7+k.y*9.,l.y*1.3)))*(.86+.24*wv(vec2(u*19.,l.y*.7+4.)));vec3 r=reflect(-V,N);em+=skyL(vec3(r.x,abs(r.y),r.z))*(.05+.9*pow(1.-max(dot(N,V),0.),5.));}
   else if(k.x>.5)c=vec3(.135,.085,.048)*(.6+.8*wv(vec2(u*14.+w.x*3.,w.y*2.)));
   c*=mix(1.,.62,wetL);c=mix(c,vec3(.8,.84,.9),snowL*smoothstep(.45,.75,N.y+.12*(g2-.5)));
   float ao=mix(.35,1.,k.z);float sh=shade(w+N*.06)*cloudShade(w);vec3 col=c/PI*sunC*sh*max(dot(N,sunD),0.)+em;

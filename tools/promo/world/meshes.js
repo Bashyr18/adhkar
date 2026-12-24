@@ -282,7 +282,7 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
     /* deep in the wall: the dark or lit pane, its frame, a sill */
     const at = (a, b, c) => (side ? [s * c, b, a] : [a, b, s * c]),
       n = side ? [s, 0, 0] : [0, 0, s];
-    B.quad(at(cx - ww, cy - hh, z + 0.012), at(cx + ww, cy - hh, z + 0.012), at(cx + ww, cy + hh, z + 0.012), at(cx - ww, cy + hh, z + 0.012), n, 0.6, 2);
+    B.quad(at(cx - ww, cy - hh, z + 0.012), at(cx + ww, cy - hh, z + 0.012), at(cx + ww, cy + hh, z + 0.012), at(cx - ww, cy + hh, z + 0.012), n, 0.6, 1.6 + 0.05 * (Math.abs(Math.round(cx * 13 + cy * 7 + z * 5)) % 16) /* each window its own number, and so its own light */);
     const bar = (a0, b0, a1, b1, t) => {
       const p = (a, b, c) => at(a, b, c);
       B.quad(p(a0, b0, z + t), p(a1, b0, z + t), p(a1, b1, z + t), p(a0, b1, z + t), n, 0.9, 1);
