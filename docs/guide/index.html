@@ -121,7 +121,7 @@
         --dim: 0.45;
         --sky: linear-gradient(#07080d, #0a0c12 40%, #17140f 60%, #4a3520 78%, #18130c 88%, var(--bg) 97%);
         /* the page is one sky from the opening to its close: no section has an edge of its own */
-        --world: linear-gradient(var(--bg), #15120d 18%, #0a1013 42%, #16120c 68%, #0c0c0f 88%, #07080d);
+        --world: linear-gradient(var(--bg), #0a1017 20%, #0d171d 46%, #13130f 74%, #0b0c0f 91%, #07080d);
         --dusk: linear-gradient(#07080d, #07080d);
         --masjid: url(shots/scene/phone-night.webp);
         --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -130,11 +130,8 @@
         --round: 28px;
         --show: Quicksand, system-ui, sans-serif;
         /* the ornament: the eight-pointed star, and the lattice it makes */
-        --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23d9b26f' stroke-width='.8'/%3E%3C/svg%3E");
-        --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3CradialGradient id='g' gradientUnits='userSpaceOnUse' cx='40' cy='40' r='24'%3E%3Cstop stop-color='%23ffe2a6' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23d9a24e' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpath d='M40.0 16.2L47.0 23.2L56.8 23.2L56.8 33.0L63.8 40.0L56.8 47.0L56.8 56.8L47.0 56.8L40.0 63.8L33.0 56.8L23.2 56.8L23.2 47.0L16.2 40.0L23.2 33.0L23.2 23.2L33.0 23.2z' fill='url(%23g)'/%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23e8c27e' stroke-width='.8' stroke-opacity='.6'/%3E%3C/svg%3E");
         --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26' fill='none' stroke='%23c9a058' stroke-width='1.3'%3E%3Cpath d='M13.0 1.0L16.5 4.5L21.5 4.5L21.5 9.5L25.0 13.0L21.5 16.5L21.5 21.5L16.5 21.5L13.0 25.0L9.5 21.5L4.5 21.5L4.5 16.5L1.0 13.0L4.5 9.5L4.5 4.5L9.5 4.5z'/%3E%3Cpath d='M13.0 7.6L14.6 9.2L16.8 9.2L16.8 11.4L18.4 13.0L16.8 14.6L16.8 16.8L14.6 16.8L13.0 18.4L11.4 16.8L9.2 16.8L9.2 14.6L7.6 13.0L9.2 11.4L9.2 9.2L11.4 9.2z' fill='%23c9a058' stroke='none'/%3E%3Cpath d='M33 13h52' stroke-opacity='.6'/%3E%3Cpath d='M96.0 9.0L97.2 10.2L98.8 10.2L98.8 11.8L100.0 13.0L98.8 14.2L98.8 15.8L97.2 15.8L96.0 17.0L94.8 15.8L93.2 15.8L93.2 14.2L92.0 13.0L93.2 11.8L93.2 10.2L94.8 10.2z'/%3E%3C/svg%3E");
         --knob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235e4515' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M10.0 1.4L12.5 3.9L16.1 3.9L16.1 7.5L18.6 10.0L16.1 12.5L16.1 16.1L12.5 16.1L10.0 18.6L7.5 16.1L3.9 16.1L3.9 12.5L1.4 10.0L3.9 7.5L3.9 3.9L7.5 3.9z'/%3E%3Ccircle cx='10' cy='10' r='2' fill='%235e4515' stroke='none'/%3E%3C/svg%3E");
-        --shine: rgb(217 170 92 / 0.17);
         --track: -0.02em;
         --d: 1;
         --start: left;
@@ -152,9 +149,6 @@
         --gold: #c39448;
         --ink: #7a5716;
         --night: 0;
-        --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23a87a34' stroke-width='.8'/%3E%3C/svg%3E");
-        --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='%231f9aa0' fill-opacity='.09'/%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23b27a24' stroke-width='.8' stroke-opacity='.5'/%3E%3C/svg%3E");
-        --shine: rgb(255 250 232 / 0.95);
         --dim: 0.1;
         --sky: linear-gradient(#e6dfd0, #efe4cf 36%, #f5dcb4 60%, #f6cf98 76%, #f3e4cb 88%, var(--bg) 97%);
         --world: linear-gradient(var(--bg), #f8efe0 18%, #f0f0e8 42%, #f7ead3 68%, #f3eadb 88%, #efe6d6);
@@ -245,72 +239,6 @@
       }
       [dir='rtl'] .ch h2::before {
         transform: scaleX(-1);
-      }
-      /* the page is plain sky. The pattern is a breath of line at the head of each part, and shows itself where
-         light falls: under the pointer, or under a finger */
-      .lamps {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        overflow: hidden;
-        pointer-events: none;
-      }
-      .girih,
-      .lume i {
-        -webkit-mask: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.4) 55%, transparent);
-        mask: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.4) 55%, transparent);
-      }
-      .lume i {
-        background: var(--leaf) 0 0 / 104px 104px;
-      }
-      .girih {
-        position: absolute;
-        z-index: -1;
-        top: -40px;
-        inset-inline-end: 0;
-        width: min(100%, 860px);
-        height: 620px;
-        background: var(--pat) 0 0 / 104px 104px;
-        opacity: 0.1;
-        pointer-events: none;
-      }
-      :root[data-theme='light'] .girih {
-        opacity: 0.2;
-      }
-      .girih.at-start {
-        inset-inline: 0 auto;
-      }
-      .lume {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 640px;
-        height: 640px;
-        background: radial-gradient(closest-side, var(--shine), transparent);
-        opacity: 0;
-        transition: opacity 0.7s;
-        will-change: transform;
-      }
-      .lume.on {
-        opacity: 1;
-        transition-duration: 0.25s;
-      }
-      .lume i {
-        position: absolute;
-        inset: 90px;
-        transition: opacity 0.5s;
-      }
-      .lume.soft i {
-        opacity: 0.42;
-      }
-      @media (hover: none) {
-        .lume {
-          width: 420px;
-          height: 420px;
-        }
-        .lume i {
-          inset: 40px;
-        }
       }
       ul,
       ol {
@@ -457,6 +385,10 @@
       :lang(ar) .mark {
         letter-spacing: 0;
       }
+      .bar .in,
+      .dock {
+        direction: ltr;
+      }
       .tools {
         display: flex;
         align-items: center;
@@ -465,7 +397,7 @@
       .bar .get {
         display: none;
       }
-      /* two switches of one make: what is on lies under the thumb, and the thumb slides */
+      /* day and night are a switch; the language is one tap, and the button names the one it leads to */
       .sw {
         appearance: none;
         position: relative;
@@ -488,7 +420,6 @@
         border-radius: 99px;
         border: 1px solid var(--line);
         background: color-mix(in srgb, var(--s1) 62%, transparent);
-        transition: background-color 0.4s;
       }
       .sw > i {
         position: absolute;
@@ -498,7 +429,6 @@
         width: 34px;
         height: 28px;
         border-radius: 99px;
-        transition: transform 0.24s var(--ease);
       }
       .sw:active > i {
         scale: 0.92;
@@ -508,30 +438,25 @@
         outline-offset: 0;
       }
       #tongue {
-        direction: ltr;
-      }
-      #tongue > i {
-        background: var(--t1);
-      }
-      :lang(ar) #tongue > i {
-        transform: translateX(34px);
-      }
-      #tongue span {
-        font-size: 12.5px;
-        font-weight: 700;
-        line-height: 1;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
         color: var(--t1);
-        opacity: 0.75;
-        transition: color 0.2s;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
       }
-      #tongue span + span {
-        font: 19px/1 Word;
-        padding-bottom: 7px;
+      #tongue span[lang] {
+        display: block;
+        font: 25px/1 Word;
+        padding-bottom: 9px;
       }
-      :root:not([lang='ar']) #tongue span:first-of-type,
-      :lang(ar) #tongue span + span {
-        color: var(--bg);
-        opacity: 1;
+      :root:not([lang='ar']) #tongue span:not([lang]),
+      :lang(ar) #tongue span[lang] {
+        display: none;
       }
       #theme {
         direction: ltr;
@@ -568,7 +493,6 @@
         border-radius: 50%;
         background: #2b2313;
         transform: translate(-28px, -6px);
-        transition: transform 0.24s var(--ease);
       }
       :root:not([data-theme='light']) #theme > i::after {
         transform: none;
@@ -585,65 +509,9 @@
           4px -8px 0 -0.7px #fff;
       }
 
-      /* where the thumb is going, before the page has followed */
-      :root #theme[data-to='light'] > i,
-      :root #theme[data-to='light'] > i::after,
-      :root #tongue[data-to='en'] > i {
-        transform: none;
-      }
-      :root #theme[data-to='light'] > i::after {
-        transform: translate(-28px, -6px);
-      }
-      :root #theme[data-to='dark'] > i {
-        transform: translateX(30px);
-      }
-      :root #theme[data-to='dark'] > i::after {
-        transform: none;
-      }
-      :root #tongue[data-to='ar'] > i {
-        transform: translateX(34px);
-      }
-      :root #tongue[data-to='en'] span:first-of-type,
-      :root #tongue[data-to='ar'] span + span {
-        color: var(--bg);
-        opacity: 1;
-      }
-      :root #tongue[data-to='ar'] span:first-of-type,
-      :root #tongue[data-to='en'] span + span {
-        color: var(--t1);
-        opacity: 0.75;
-      }
-      /* the page follows: the new light opens out from the switch (drawn in the script), so nothing ever passes through
-         grey; one language has left before the other is read */
-      ::view-transition {
-        background: var(--over, var(--bg));
-      }
-      ::view-transition-old(root),
-      ::view-transition-new(root) {
-        animation: none;
-        mix-blend-mode: normal;
-      }
-      [data-turn='tongue']::view-transition-old(root) {
-        animation: leave 0.14s ease-in both;
-      }
-      [data-turn='tongue']::view-transition-new(root) {
-        animation: arrive 0.28s 0.13s ease-out both;
-      }
-      @keyframes leave {
-        to {
-          opacity: 0;
-        }
-      }
-      @keyframes arrive {
-        from {
-          opacity: 0;
-        }
-      }
-      /* these fade by themselves when touched, but never while the page is turning */
-      [data-turn] :is(.sw, .btn, .pill, .lab, .giver, .sums button, .places li),
-      [data-turn] .sw :is(i, span),
-      [data-turn] .sw::before,
-      [data-turn] .sw > i::after {
+      /* both change the page at once: nothing on it fades or moves while they do */
+      [data-turn] :is(.btn, .pill, .lab, .giver, .sums button, .places li, .stage *),
+      [data-turn] .lit::after {
         transition: none !important;
       }
 
@@ -1701,7 +1569,7 @@
         font-size: 16px;
         line-height: 1.5;
       }
-      /* two screens, the second behind the first; a tap brings it forward */
+      /* two screens, the second behind the first. They change places by themselves while the card is read; a tap does it too */
       .duo {
         flex: 1;
         min-height: 0;
@@ -1758,7 +1626,9 @@
         background: linear-gradient(140deg, #4c4e55, #17181d 40%, #2c2e35);
         box-shadow: 0 26px 50px -22px rgb(0 0 0 / 0.75);
         transform: translateX(calc(var(--d) * -14%));
-        transition: transform 0.65s var(--ease);
+        transition:
+          transform 0.7s var(--ease),
+          z-index 0.36s;
         z-index: 1;
       }
       .ph img {
@@ -2016,11 +1886,11 @@
       /* ---------- the close: the sun goes down, and the page ends at night by the same masjid ---------- */
       .dusk {
         margin-top: -1px;
-        height: calc(var(--space) + 6svh);
+        height: calc(var(--space) * 0.6);
         background: var(--dusk);
       }
       :root[data-theme='light'] .dusk {
-        height: 74svh;
+        height: 32svh;
       }
       .dusk i {
         display: block;
@@ -2047,12 +1917,12 @@
       }
       .maker {
         --masjid: none;
-        --w: 118vw;
+        --w: 108vw;
         position: relative;
         isolation: isolate;
         overflow: clip;
         margin-top: -1px;
-        padding: 0 0 calc(var(--w) * 0.86);
+        padding: 0 0 calc(var(--w) * 0.84);
         background: linear-gradient(#07080d, #0a0c12 44%, #1a160f 64%, #5a4024 84%, #1a140c 95%, var(--bg));
       }
       .maker.near {
@@ -2104,10 +1974,13 @@
         font-size: 18px;
       }
       .maker .row {
-        margin-top: 30px;
+        gap: 10px;
+        margin-top: 24px;
       }
       .maker .btn {
         flex: 1 1 auto;
+        padding-inline: 12px;
+        font-size: 15px;
       }
       .maker .btn:not(.gold) {
         background: rgb(12 13 18 / 0.62);
@@ -2119,30 +1992,18 @@
       .maker .stars {
         bottom: 46%;
       }
-      footer::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: var(--pat) 50% 0 / 104px 104px;
-        opacity: 0.13;
-        -webkit-mask: linear-gradient(transparent, #000 40%, #000 60%, transparent);
-        mask: linear-gradient(transparent, #000 40%, #000 60%, transparent);
-        pointer-events: none;
-      }
-      footer .in {
-        position: relative;
-      }
       footer {
         position: relative;
         margin-top: -1px;
         background: var(--bg);
-        padding: 28px 0 calc(110px + env(safe-area-inset-bottom));
-        font-size: 15.5px;
+        padding: 20px 0 calc(14px + env(safe-area-inset-bottom));
+        font-size: clamp(13px, 3.8vw, 15.5px);
       }
       .foot {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 36px 24px;
+        grid-template-columns: repeat(3, auto);
+        justify-content: space-between;
+        gap: 22px 12px;
       }
       .word {
         grid-column: 1 / -1;
@@ -2180,8 +2041,9 @@
         display: flex;
         align-items: center;
         width: fit-content;
-        min-height: 42px;
+        min-height: 40px;
         text-decoration: none;
+        white-space: nowrap;
         transition: color 0.25s;
       }
       .last {
@@ -2190,18 +2052,24 @@
         align-items: center;
         justify-content: space-between;
         gap: 4px 24px;
-        margin-top: 34px;
-        padding-top: 16px;
+        margin-top: 14px;
+        padding-top: 8px;
         border-top: 1px solid var(--line);
         color: var(--t2);
         font-size: 14.5px;
       }
+      /* back to the top, once the end has been reached */
+      .up {
+        justify-content: center;
+        width: 44px;
+        min-height: 44px;
+        margin-inline-end: -10px;
+      }
       .up::after {
         content: '';
-        width: 8px;
-        height: 8px;
+        width: 9px;
+        height: 9px;
         margin-top: 5px;
-        margin-inline-start: 12px;
         border: solid var(--gold);
         border-width: 1.6px 0 0 1.6px;
         rotate: 45deg;
@@ -2259,11 +2127,14 @@
       /* Arabic stands taller, and its hand is written larger */
       :lang(ar) h1 {
         font-size: clamp(42px, 13vw, 62px);
-        line-height: 1.3;
+        line-height: 1.64;
       }
       :lang(ar) h2 {
-        font-size: clamp(42px, 6vw, 76px);
-        line-height: 1.36;
+        line-height: 1.12;
+      }
+      :lang(ar) .ch h2 {
+        font-size: clamp(37px, 4.4vw, 66px);
+        line-height: 1.02;
       }
       :lang(ar) h3 {
         line-height: 1.4;
@@ -2283,12 +2154,17 @@
       }
       :lang(ar) body {
         font-weight: 400;
-        line-height: 1.75;
+        line-height: 1.6;
       }
 
       @media (max-aspect-ratio: 1/1) and (max-height: 620px) {
         .orb {
           display: none;
+        }
+      }
+      @media (max-width: 319px) {
+        .foot {
+          grid-template-columns: 1fr 1fr;
         }
       }
       @media (max-width: 359px) {
@@ -2355,7 +2231,8 @@
           max-width: 9.6em;
         }
         :lang(ar) h1 {
-          font-size: clamp(64px, 8vw, 124px);
+          font-size: clamp(50px, 6.6vw, 99.5px);
+          line-height: 1.96;
         }
         .lead {
           margin: 20px 0 28px;
@@ -2454,14 +2331,11 @@
       @media (min-aspect-ratio: 1/1) {
         .land {
           left: auto;
-          inset-inline-end: 0;
+          right: 0;
           bottom: 0;
           width: min(68vw, (100svh - 70px) * 1.69);
           aspect-ratio: 1194 / 706;
           translate: calc(var(--x, 0) * -7px) 0;
-        }
-        [dir='rtl'] .masjid {
-          transform: scaleX(-1);
         }
         /* past the picture's edge its own olive trees and lawn go on, turned about each time; each piece lies a
            little over the next, so that no line shows between them */
@@ -2484,15 +2358,13 @@
         .land::before {
           right: calc(135.2% - 9px);
           transform: scaleX(-1);
-        }
-        [dir='rtl'] .land::before {
-          right: auto;
-          left: calc(135.2% - 9px);
-          transform: none;
+          /* the last of the trees thins out, where a window is wider than they reach */
+          -webkit-mask: linear-gradient(to left, transparent, #000 70%);
+          mask: linear-gradient(to left, transparent, #000 70%);
         }
         .orb {
           left: auto;
-          inset-inline-end: 38%;
+          right: 38%;
           top: 7%;
           width: 44px;
           height: 44px;
@@ -2548,7 +2420,7 @@
         .fund .stage {
           grid-column: 2;
           grid-row: 1 / 3;
-          margin-inline: 0 -5vw;
+          margin: 0 -5vw 0 0;
           perspective: 1500px;
         }
         .fund .mac {
@@ -2557,8 +2429,12 @@
         .fund-head {
           align-self: end;
         }
-        .fund-head h2 {
+        .fund-head h2,
+        :lang(ar) .fund-head h2 {
           font-size: clamp(38px, 3.9vw, 54px);
+        }
+        :lang(ar) .fund-head h2 {
+          line-height: 1.1;
         }
         .console {
           align-self: start;
@@ -2910,9 +2786,6 @@
         footer {
           padding: 40px 0 36px;
         }
-        .tour .girih {
-          top: 4vh;
-        }
         .dock {
           display: none;
         }
@@ -2977,7 +2850,7 @@
           font-size: min(6vw, 10.4svh);
         }
         :lang(ar) h1 {
-          font-size: min(7.6vw, 13svh);
+          font-size: min(6.6vw, 13svh);
         }
         .lead {
           margin: 12px 0 20px;
@@ -3234,6 +3107,32 @@
           }
         }
       }
+      /* Arabic on a wide screen: the words read from the right, in the same place as the English; no picture changes side */
+      @media (min-aspect-ratio: 1/1) and (min-width: 700px) {
+        [dir='rtl'] :is(.hello, .teaser, .maker) .in {
+          direction: ltr;
+        }
+        [dir='rtl'] :is(.hello, .teaser, .maker) .in > * {
+          direction: rtl;
+          width: min(620px, 46vw);
+          max-width: 100%;
+        }
+      }
+      @media (min-width: 1000px) {
+        [dir='rtl'] :is(.fund-top, .pin, .watch, .places) {
+          direction: ltr;
+        }
+        [dir='rtl'] .pin::before {
+          justify-self: end;
+        }
+        [dir='rtl'] :is(.fund-top > *, .pin h2, .say, .watch > *, .places > li) {
+          direction: rtl;
+        }
+      }
+      [dir='rtl'] .duo {
+        --d: 1;
+        direction: ltr;
+      }
       @media (prefers-reduced-motion: reduce) {
         html {
           scroll-behavior: auto;
@@ -3252,9 +3151,7 @@
       <div class="in">
         <a class="mark" href="#top"><img src="logo.webp" alt="" width="30" height="30" /><span data-t>Adhkār</span></a>
         <div class="tools">
-          <button class="sw" id="tongue" type="button" aria-label="العربية">
-            <i></i><span>EN</span><span lang="ar">ع</span>
-          </button>
+          <button id="tongue" type="button" aria-label="العربية"><span>EN</span><span lang="ar">ع</span></button>
           <button class="sw" id="theme" type="button" aria-label="Day or night"><i></i><span></span></button>
           <a class="btn get" href="#get" data-t>Get Adhkār</a>
         </div>
@@ -3312,11 +3209,7 @@
 
       <div class="world" id="world">
         <div class="stars" aria-hidden="true"></div>
-        <div class="lamps" aria-hidden="true">
-          <div class="lume" id="lume"><i></i></div>
-        </div>
         <section class="ch fund" id="mac" aria-labelledby="f-title">
-          <i class="girih" aria-hidden="true"></i>
           <div class="in">
             <div class="fund-top">
               <div class="fund-head" data-in>
@@ -3410,7 +3303,6 @@
         <!--FILM-->
 
         <section class="ch tour" id="tour">
-          <i class="girih at-start" aria-hidden="true"></i>
           <div class="in">
             <div class="rail" id="rail">
               <div class="pin t1" id="pin">
@@ -3601,7 +3493,6 @@
         </section>
 
         <section class="ch dev" id="computer">
-          <i class="girih" aria-hidden="true"></i>
           <div class="in">
             <div data-in>
               <h2 data-t>On Windows</h2>
@@ -3651,7 +3542,6 @@
         </section>
 
         <section class="ch get-it" id="get">
-          <i class="girih at-start" aria-hidden="true"></i>
           <div class="in">
             <h2 data-in data-t>Get Adhkār</h2>
             <ul class="places">
@@ -3785,7 +3675,7 @@
         </div>
       </section>
     </main>
-    <footer>
+    <footer id="end">
       <div class="in">
         <div class="foot">
           <div class="word">
@@ -3815,7 +3705,7 @@
           </nav>
         </div>
         <div class="last">
-          <span data-t>Open source under GPL-3.0.</span><a class="up" href="#top" data-t>Back to top</a>
+          <span data-t>Open source under GPL-3.0.</span><a class="up" href="#top" aria-label="Back to top"></a>
         </div>
       </div>
     </footer>
@@ -3854,16 +3744,11 @@
             localStorage.setItem('guide.' + k, v);
           } catch {}
         };
-      /* The two switches. The thumb goes over at once, on its own; what the page will need is fetched meanwhile; then the
-         page follows in one short change, with nothing on it moving by itself. `want` is where a switch is heading,
-         so that a second press while the first is under way simply turns it back. */
-      let turn = null;
-      /* the parts of the page below the screen keep their place while the page turns, and are set in the new language one
-         by one straight after it */
+      /* Day and night, and the language, change in the same moment as the tap: no fade, and nothing moves. The parts of the
+         page below the screen keep their place, and are set in the new language one by one straight after. */
       const later = {
-        parts: () => all('.world > section, .maker, footer'),
         hold: () => {
-          const low = later.parts().map((e) => [e, e.getBoundingClientRect()]);
+          const low = all('.world > section, .maker, footer').map((e) => [e, e.getBoundingClientRect()]);
           low.forEach(([e, b]) => {
             if (b.top < innerHeight - 2) return;
             e.style.containIntrinsicSize = `auto ${b.height}px`;
@@ -3879,63 +3764,22 @@
           requestAnimationFrame(() => setTimeout(later.free));
         }
       };
-      const rest = (ms) => new Promise((ok) => setTimeout(ok, ms)),
-        /* wait for these, but never for long */
-        soon = (list, ms = 900) => Promise.race([Promise.allSettled(list), rest(ms)]),
-        paint = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
-      const flip = (b, { now, other, need, change, after }) => {
-        let want = null;
-        /* a pointer on its way to the switch is warning enough to start fetching */
-        const warm = () => want || need(other(now())).catch?.(() => {});
-        b.addEventListener('pointerenter', warm);
-        b.addEventListener('focus', warm);
-        b.addEventListener('click', async () => {
-          const to = (want = other(want || now()));
-          turn?.skipTransition();
-          b.dataset.to = to;
-          await Promise.all([calm.matches || rest(230), soon([need(to)])]);
-          if (want !== to) return;
-          want = null;
-          if (to === now()) return delete b.dataset.to;
-          root.dataset.turn = b.id;
-          const go = () => {
-            change(to);
-            delete b.dataset.to;
-          };
-          if (!document.startViewTransition || calm.matches) {
-            go();
-            await paint();
-          } else {
-            const c = b.lastElementChild.getBoundingClientRect(),
-              x = c.left + c.width / 2,
-              y = c.top + c.height / 2,
-              far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-            const mine = (turn = document.startViewTransition(go));
-            if (b.id === 'theme')
-              mine.ready.then(
-                () => {
-                  const light = root.animate(
-                    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-                    {
-                      duration: 560,
-                      easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
-                      fill: 'both',
-                      pseudoElement: '::view-transition-new(root)'
-                    }
-                  );
-                  /* let go of it, or it would open the next change of language too */
-                  mine.finished.finally(() => light.cancel());
-                },
-                () => {}
-              );
-            await mine.finished.catch(() => {});
-            if (turn !== mine) return after();
-            turn = null;
-          }
-          delete root.dataset.turn;
-          after();
-        });
+      const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 600));
+      const flip = (change, after) => {
+        root.dataset.turn = '';
+        change();
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            delete root.dataset.turn;
+            after();
+          })
+        );
       };
+      /* What either button would need is fetched before it is asked for: once the page has settled, and again whenever the
+         bar is reached for. Not on a connection that is being saved. */
+      const ready = [],
+        warm = () => navigator.connection?.saveData || ready.forEach((f) => f());
+      addEventListener('load', () => idle(warm));
       /* iPhones and iPads cannot install the app yet, so there the dock leads to the fund */
       if (
         /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -4028,32 +3872,41 @@
                 s.onerror = no;
                 document.head.append(s);
               });
-        flip($('tongue'), {
-          now: () => root.lang,
-          other: (l) => (l === 'ar' ? 'en' : 'ar'),
-          need: (l) =>
-            Promise.allSettled([
-              ...(l === 'ar'
-                ? [load(), ...['Alyamama', 'Ruqaa'].map((f) => document.fonts.load('500 20px ' + f, 'أذكار'))]
-                : []),
-              ...Shots.ahead({ ar: l === 'ar' })
-            ]),
-          change: (l) => {
-            if (l === 'ar' && !window.AR) return;
-            keep('lang', l);
-            const u = new URL(location.href);
-            l === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang');
-            history.replaceState(null, '', u);
-            /* whatever was being read stays where it was */
-            const at = all('section[id], .mk').findLast((e) => e.getBoundingClientRect().top < 140) || $('scene'),
-              top = at.getBoundingClientRect().top;
-            later.hold();
-            root.lang = l;
-            root.dir = l === 'ar' ? 'rtl' : 'ltr';
-            draw();
-            scrollBy({ top: at.getBoundingClientRect().top - top, behavior: 'instant' });
-          },
-          after: () => (later.free(), Shots.rest())
+        const faces = () =>
+          Promise.allSettled(['Alyamama', 'Ruqaa'].map((f) => document.fonts.load('500 20px ' + f, 'أذكار')));
+        const speak = (l) =>
+          flip(
+            () => {
+              keep('lang', l);
+              const u = new URL(location.href);
+              l === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang');
+              history.replaceState(null, '', u);
+              /* whatever was being read stays where it was */
+              const at = all('section[id], .mk').findLast((e) => e.getBoundingClientRect().top < 140) || $('scene'),
+                top = at.getBoundingClientRect().top;
+              later.hold();
+              root.lang = l;
+              root.dir = l === 'ar' ? 'rtl' : 'ltr';
+              draw();
+              scrollBy({ top: at.getBoundingClientRect().top - top, behavior: 'instant' });
+            },
+            () => (later.free(), Shots.rest())
+          );
+        ready.push(() => {
+          if (!window.AR) load().catch(() => {});
+          faces();
+          Shots.ahead({ ar: !ar() });
+        });
+        $('tongue').addEventListener('click', async () => {
+          if (root.lang === 'ar') return speak('en');
+          if (window.AR && document.fonts.check('500 20px Ruqaa', 'أذكار')) return speak('ar');
+          /* tapped before any of it had come */
+          try {
+            await Promise.all([load(), Promise.race([faces(), new Promise((ok) => setTimeout(ok, 700))])]);
+          } catch {
+            return;
+          }
+          speak('ar');
         });
         return { L, ar, say, draw, on: (f) => (then.push(f), drawn && f()) };
       })();
@@ -4086,25 +3939,38 @@
             (!i.checkVisibility || i.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
           );
         };
-        const put = (list) => list.forEach((i) => i.getAttribute('src') !== file(i) && (i.src = file(i)));
-        const got = new Map();
+        const got = new Map(),
+          fetched = (f) => {
+            if (!got.has(f)) {
+              const n = new Image();
+              n.src = f;
+              got.set(f, n);
+              n.decode().catch(() => {});
+            }
+            return got.get(f);
+          };
+        const put = (i) => {
+          const f = file(i);
+          if (i.getAttribute('src') === f) return;
+          i.src = f;
+        };
+        /* a picture on the screen gives way to the next only when that one can be drawn */
+        const swap = (i) => {
+          const n = fetched(file(i));
+          i.decoding = 'sync';
+          n.complete
+            ? put(i)
+            : n.decode().then(
+                () => put(i),
+                () => put(i)
+              );
+        };
         return {
           day,
           /* those on the screen change with the page; the rest a moment later, out of sight */
-          draw: () => put(root.dataset.turn ? list.filter((i) => near(i)) : list),
-          rest: () => (window.requestIdleCallback || setTimeout)(() => put(list)),
-          ahead: (as) =>
-            list
-              .filter((i) => near(i))
-              .map((i) => {
-                const f = file(i, as);
-                if (!got.has(f)) {
-                  const n = new Image();
-                  n.src = f;
-                  got.set(f, n);
-                }
-                return got.get(f).decode();
-              })
+          draw: () => ('turn' in root.dataset ? list.filter((i) => near(i)).forEach(swap) : list.forEach(put)),
+          rest: () => idle(() => list.forEach((i) => near(i) || put(i))),
+          ahead: (as) => list.filter((i) => near(i)).forEach((i) => fetched(file(i, as)))
         };
       })();
       (() => {
@@ -4144,19 +4010,29 @@
         };
         Lang.on(pictures);
         set(root.dataset.theme);
-        flip($('theme'), {
-          now: () => root.dataset.theme,
-          other: (t) => (t === 'light' ? 'dark' : 'light'),
-          need: (t) => {
-            const sky = new Image();
-            sky.src = getComputedStyle(root)
-              .getPropertyValue('--masjid')
-              .replace(/.*url\(["']?|["']?\).*/g, '')
-              .replace(day() ? '-day' : '-night', t === 'light' ? '-day' : '-night');
-            return Promise.allSettled([sky.decode(), ...Shots.ahead({ light: t === 'light' })]);
-          },
-          change: (t) => (keep('theme', t), set(t)),
-          after: () => Shots.rest()
+        /* the masjid in the other light: the same picture, held back until it can be drawn */
+        const other = () => {
+          const url = getComputedStyle(root).getPropertyValue('--masjid'),
+            n = new Image();
+          n.src = url.replace(/.*url\(["']?|["']?\).*/g, '').replace(/day|night/, day() ? 'night' : 'day');
+          return [url, n];
+        };
+        let sky;
+        ready.push(() => {
+          sky = other();
+          sky[1].decode().catch(() => {});
+          Shots.ahead({ light: !day() });
+        });
+        $('theme').addEventListener('click', () => {
+          const to = day() ? 'dark' : 'light',
+            [url, n] = other();
+          if (!n.complete) {
+            root.style.setProperty('--masjid', url);
+            const go = () => root.style.removeProperty('--masjid');
+            n.decode().then(go, go);
+          }
+          keep('theme', to);
+          flip(() => set(to), Shots.rest);
         });
         sys.addEventListener('change', () => {
           let own;
@@ -4743,12 +4619,9 @@
             });
         const at = new IntersectionObserver((list) => {
           list.forEach((e) => out[e.isIntersecting ? 'add' : 'delete'](e.target.id));
-          $('dock').classList.toggle(
-            'off',
-            ['scene', 'mac', 'get', 'maker'].some((id) => out.has(id))
-          );
+          $('dock').classList.toggle('off', [...out].length > 0);
         });
-        ['scene', 'mac', 'get', 'maker'].forEach((id) => at.observe($(id)));
+        ['scene', 'mac', 'get', 'maker', 'end'].forEach((id) => at.observe($(id)));
 
         let last = scrollY,
           on = 0,
@@ -4771,13 +4644,36 @@
           bar.classList.toggle('solid', y > 30);
           /* on a phone the bar leaves as the page is read on, and comes back with the first move up */
           if (Math.abs(y - last) > 8) {
+            const hid = bar.classList.contains('away');
             bar.classList.toggle('away', !wide.matches && y > last && y > 260);
+            if (hid && !bar.classList.contains('away')) warm();
             last = y;
           }
           stage();
+          deck();
+        };
+        /* on a phone, the card being read shows its first screen, then its second, and so on until the next card */
+        let card = -1,
+          beat = 0;
+        const deck = () => {
+          if (wide.matches || calm.matches) return;
+          const n = slides.findLastIndex((s) => s.getBoundingClientRect().top < innerHeight * 0.5),
+            now = n >= 0 && rail.getBoundingClientRect().bottom > innerHeight * 0.35 ? n : -1;
+          if (now === card) return;
+          card = now;
+          clearTimeout(beat);
+          if (card < 0) return;
+          const duo = slides[card].querySelector('.duo'),
+            next = () => {
+              if (!document.hidden) duo.classList.toggle('swap');
+              beat = setTimeout(next, 2800);
+            };
+          duo.classList.remove('swap');
+          beat = setTimeout(next, 1500);
         };
         addEventListener('scroll', () => (frame ||= requestAnimationFrame(go)), { passive: true });
         go();
+        bar.addEventListener('pointerenter', warm);
         /* from the keyboard, while the tour is on the screen */
         addEventListener('keydown', (e) => {
           const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
@@ -4800,73 +4696,13 @@
         const first = tabs.findIndex((a) => a.hash === location.hash);
         if (first >= 0 && wide.matches) requestAnimationFrame(() => to(first, 'instant'));
         all('.duo').forEach((d) =>
-          d.addEventListener('click', () => wide.matches || (d.classList.toggle('swap'), knock(6)))
-        );
-      })();
-
-      /* the light on the pattern: it trails the pointer, and blooms under a finger */
-      (() => {
-        const T = 104,
-          world = $('world'),
-          lume = $('lume'),
-          leaf = lume.firstElementChild,
-          lay = (e, x, y) => (e.style.backgroundPosition = `${-(x % T)}px ${-(y % T)}px`),
-          patches = all('.girih');
-        const align = () => {
-          const w = world.getBoundingClientRect();
-          patches
-            .map((g) => [g, g.getBoundingClientRect()])
-            .forEach(([g, b]) => lay(g, Math.round(b.left - w.left), Math.round(b.top - w.top)));
-        };
-        new ResizeObserver(align).observe(world);
-        let want = null,
-          at = null,
-          frame = 0;
-        const draw = () => {
-          const w = world.getBoundingClientRect(),
-            half = lume.offsetWidth / 2,
-            to = [want[0] - w.left - half, want[1] - w.top - half];
-          at = at && !calm.matches ? at.map((n, i) => n + (to[i] - n) * 0.16) : to;
-          const [x, y] = at.map(Math.round);
-          lume.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-          lay(leaf, x + leaf.offsetLeft, y + leaf.offsetTop);
-          frame = Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.6 ? requestAnimationFrame(draw) : 0;
-        };
-        const go = () => want && (frame ||= requestAnimationFrame(draw));
-        const off = () => lume.classList.remove('on');
-        /* quieter behind words */
-        const hush = (e) =>
-          lume.classList.toggle('soft', !!e.target.closest?.('p, h2, h3, small, summary, .console, .say'));
-        if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-          addEventListener(
-            'pointermove',
-            (e) => {
-              if (!lume.classList.contains('on')) at = null;
-              want = [e.clientX, e.clientY];
-              lume.classList.add('on');
-              hush(e);
-              go();
-            },
-            { passive: true }
-          );
-          /* the page moves under a pointer that is still */
-          addEventListener('scroll', go, { passive: true });
-          root.addEventListener('pointerleave', off);
-          return;
-        }
-        let rest;
-        world.addEventListener(
-          'pointerdown',
-          (e) => {
-            at = null;
-            want = [e.clientX, e.clientY];
-            draw();
-            lume.classList.add('on');
-            hush(e);
-            clearTimeout(rest);
-            rest = setTimeout(off, 900);
-          },
-          { passive: true }
+          d.addEventListener('click', () => {
+            if (wide.matches) return;
+            /* moved by hand, it stays as it was put */
+            clearTimeout(beat);
+            d.classList.toggle('swap');
+            knock(6);
+          })
         );
       })();
 
