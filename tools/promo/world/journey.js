@@ -54,8 +54,8 @@ const flight = (K) => {
 };
 /* one flight over two lands. Between t0 and t1 the camera of the first becomes the camera of the second, and both lands are
    seen from that one path: moved over alike, turned alike, through the same lens. Then the change itself comes down the
-   valley: beyond it the new land, on this side the old */
-const joined = (A, B, t0, t1) => {
+   valley: beyond it the new land, on this side the old. aside: how far the camera steps out of the way of something near */
+const joined = (A, B, t0, t1, aside = [0, 0, 0]) => {
   const STEP = 1 / 240,
     n = Math.ceil((t1 - t0) / STEP),
     off = (c) => Math.hypot(...V.sub(c.to, c.at)),
@@ -72,7 +72,7 @@ const joined = (A, B, t0, t1) => {
       if (!way) start();
       const x = clamp((t - t0) / STEP, 0, n - 1e-6),
         i = Math.floor(x);
-      return V.mix(way[i], way[i + 1], x - i);
+      return V.add(V.mix(way[i], way[i + 1], x - i), aside, ease(t, t0, t0 + (t1 - t0) * 0.78));
     },
     set = (at, t) => {
       const a = A(t),
@@ -557,7 +557,7 @@ const RATE = 3.6,
    ragged: the sunrise is a bank of lit mist, with no edge */
 const ROUTE = [
   ['java', 'samarkand', 12.1, 13.2, [12.16, 12.98, 1.2, 1.0, 0.22]],
-  ['samarkand', 'istanbul', 23.1, 24.8, [23.6, 24.54, 0.1]],
+  ['samarkand', 'istanbul', 23.1, 24.8, [23.6, 24.54, 0.1], [1.9, 0, 0.2]] /* past the garden's tree, not through it */,
   ['cairo', 'toronto', 54.9, 55.7, [55.0, 55.54, 1.4]],
   ['toronto', 'fez', 56.05, 56.7, [56.1, 56.6, 1.4]],
   ['fez', 'timbuktu', 57.05, 57.6, [57.05, 57.52, 1.4]],
@@ -565,10 +565,10 @@ const ROUTE = [
   ['lahore', 'zanzibar', 58.4, 59.0, [58.4, 58.9, 1.4]],
   ['zanzibar', 'trondheim', 59.6, 60.9, [59.85, 60.6, 0.8]]
 ];
-for (const [a, b, t0, t1, w] of ROUTE) {
+for (const [a, b, t0, t1, w, aside] of ROUTE) {
   const A = SHOT[a],
     B = SHOT[b],
-    way = joined((t) => A(t).cam, (t) => B(t).cam, t0, t1);
+    way = joined((t) => A(t).cam, (t) => B(t).cam, t0, t1, aside);
   SHOT[a] = Object.assign((t) => (t <= t0 - 0.02 ? A(t) : { ...A(t), cam: way.a(t), ...leaving(t, w) }), A);
   SHOT[b] = Object.assign((t) => (t >= t1 + 0.02 ? B(t) : { ...B(t), cam: coming(t, w, way.b(t)) }), B);
 }

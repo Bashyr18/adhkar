@@ -110,7 +110,11 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   vec3 V=normalize(eye-w);col+=c*sunC*sh*pow(max(dot(-V,sunD),0.),4.)*.34*far*clamp(v.x*2.,0.,1.);
   float wg=wetL*mix(.06,1.,exp(-t*t*.00035))*smoothstep(.80,.97,n.y);/* wet ground gleams close by; far off it is only darker */
   if(wg+we>0.){/* wet mud shines softly, in grains; it is not a row of little mirrors */vec3 nr=normalize(mix(n,normalize(vec3(L.y,1.,L.z)),.85*we));vec3 r=reflect(-V,nr);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(nr,V),0.),5.);fr=mix(fr,min(fr,.30)*(.45+.7*g3+.35*wv(w.xz*41.)),we);col+=skyL(r)*fr*.35*max(wg*.7,we*.6);}
-  col+=lampC*c*.9*exp(-max(pd,0.)*.16)*smoothstep(8.,-2.,pd-4.);
+  /* the court's lamps. Beside them it is one light; from high above each has its own pool */
+  float high=smoothstep(20.,64.,eye.y),pool=1.;if(high>0.){float s=0.;vec2 g=(w.xz-M0.xz)/13.;for(int e=0;e<9;e++){vec2 i=floor(g)+vec2(e%3,e/3)-1.;vec3 h=hash3(vec3(i,77.));vec2 d=(g-i-.5-(h.xy-.5)*.7)*13.;s+=(.35+.9*h.z)*exp(-dot(d,d)/16.);}
+    /* and most of it lies by the walls of the masjid itself, which is what is lit */
+    s=s*.75+.9*exp(-length((w.xz-M0.xz-vec2(0.,-6.))*vec2(1.,.8))*.10);pool=mix(1.,.10+s,high);}
+  col+=lampC*c*.9*pool*exp(-max(pd,0.)*.16)*mix(smoothstep(8.,-2.,pd-4.),smoothstep(9.,-12.,pd),high);
   emit(col,c,n,ao);}`],
   grass: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec2 a;uniform vec4 ring;/* cell, across, nearest, how broad */uniform float reed,inner;/* the square already drawn finely */uniform vec4 press;/* a thing lying in it */out vec3 w,n;out vec4 k;
 void main(){int id=gl_InstanceID,N=int(ring.y);vec2 c=vec2(id%N,id/N)-ring.y*.5;gl_Position=vec4(2.,2.,2.,1.);w=n=vec3(0.);k=vec4(0.);if(all(lessThan(abs(c+.5),vec2(inner))))return;c+=floor(eye.xz/ring.x);vec3 h=hash3(vec3(c,1.+reed*5.)),h2=hash3(vec3(c,2.+reed*5.));vec2 r=(c+h.xy)*ring.x;float d=length(r-eye.xz);
@@ -204,7 +208,7 @@ void main(){vec4 L=lie(w.xz);if(L.x>.02)discard;vec3 V=normalize(eye-w);float t=
     /* broken water over the shallows and round the stones, with a thin line of it at the edge */
     float br=smoothstep(.60,.74,s+.16*sh-.05)*sh*(.55+.45*wv(vec2(f.y*.045,3.)))*smoothstep(.0,.35,wv(vec2(f.y*.03,8.))-.25);br=max(br,smoothstep(-.07,.0,L.x)*.55*smoothstep(.42,.6,s));col=mix(col,E*.50+rf*.1,clamp(br,0.,1.)*.75);}
   put(col);}`],
-  air: [FULL, HEAD + NOISE + SKY + LIT + `in vec2 uv;out vec4 o;uniform sampler2D C,D;uniform mat4 IVP;uniform vec3 eye;uniform vec4 mist,jit;/* mist: how thick, how high, haze, patchiness */uniform float weight,flash,lensW;uniform vec4 rainA;
+  air: [FULL, HEAD + NOISE + SKY + LIT + FRONT + `in vec2 uv;out vec4 o;uniform sampler2D C,D;uniform mat4 IVP;uniform vec4 mist,jit;/* mist: how thick, how high, haze, patchiness */uniform float weight,flash,lensW;uniform vec4 rainA;
 float hg(float m,float g){return (1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*m,1.5));}
 void main(){float z=texture(D,uv).r;vec3 c=texture(C,uv).rgb;vec4 a=IVP*vec4(uv*2.-1.,z*2.-1.,1.);vec3 p=a.xyz/a.w;vec4 b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 ro=eye,rd=normalize(p-b.xyz/b.w);float L=z>=1.?1e5:length(p-ro);
   /* the far air, from its own sky */
@@ -219,14 +223,14 @@ void main(){float z=texture(D,uv).r;vec3 c=texture(C,uv).rgb;vec4 a=IVP*vec4(uv*
       float d=exp(-max(q.y,0.)/mist.y);vec3 u=vec3(q.x+cw.x*.25,q.y*2.2,q.z+time*.35);float nn=textureLod(V3,u/62.,0.).a*.65+textureLod(V3,u/19.,0.).a*.35;d*=mix(1.,smoothstep(.36,.68,nn)*1.9,mist.w);
       d*=mist.x;if(d<1e-5)continue;float e=exp(-d*dt);float sh=shade(q)*cloudShade(q);S+=T*(1.-e)*(sunC*sh*ph*1.15+(aUp*.35+aHor*.65)*.9+lampC*.10*exp(-length(q-vec3(0.,3.,4.))*.10));T*=e;}
     c=c*T+S;}
-  o=vec4(min(c,vec3(400.)),1.)*weight;}`],
+  o=vec4(min(c,vec3(400.)),1.)*weight*(wave.y>0.?max(1.-beyond(p,z,uv),1e-3):1.);}`],
   /* where one land gives way to the next: 1 beyond the front, 0 on this side of it. The front has a ragged edge, as weather has */
-  front: [FULL, HEAD + NOISE + `in vec2 uv;out vec4 o;uniform sampler2D D;uniform mat4 IVP;uniform vec3 eye,fwd;uniform vec3 wave;/* where it stands, how soft, how ragged */uniform float weight;
+  front: [FULL, HEAD + NOISE + FRONT + `in vec2 uv;out vec4 o;uniform sampler2D D;uniform mat4 IVP;uniform float weight;
 void main(){float d=texture(D,uv).r;vec4 q=IVP*vec4(uv*2.-1.,d*2.-1.,1.);vec3 w=q.xyz/q.w;
-  /* the sky turns from the horizon up, as far off as its clouds are */
-  float z=d>=1.?1200./max(normalize(w-eye).y,.05):dot(w-eye,fwd);
-  float rag=d>=1.?.7*(wv(uv*vec2(7.,5.))-.5)+.35*(wv(uv*vec2(23.,17.))-.5):.7*(wv(w.xz*.09)-.5)+.35*(wv(w.xz*.4+w.y*.5)-.5);
-  o=vec4(vec3(smoothstep(wave.x-wave.y,wave.x+wave.y,log(max(z,.05))+rag*wave.z))*weight,1.);}`],
+  o=vec4(vec3(beyond(w,d,uv))*weight,1.);}`],
+  /* the land that is left, without what the front has taken: where an edge of it stands before the new sky, no rim of its own
+     bright sky may cling to it */
+  whole: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;void main(){vec4 c=texture(C,uv);o=vec4(c.rgb/max(c.a,1e-6),1.);}`],
   plain: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;void main(){o=vec4(texture(C,uv).rgb,1.);}`],
   down: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;uniform vec2 px;uniform float first;void main(){vec3 s=vec3(0.);float w=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float k=float((2-abs(x))*(2-abs(y)));vec3 c=texture(C,uv+vec2(x,y)*px).rgb;if(first>.5)k/=1.+max(c.r,max(c.g,c.b))*.25;s+=c*k;w+=k;}o=vec4(s/w,1.);}`],
   up: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;uniform vec2 px;uniform float k;void main(){vec3 s=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)s+=texture(C,uv+vec2(x,y)*px*1.2).rgb*float((2-abs(x))*(2-abs(y)))/16.;o=vec4(s*k,1.);}`],
@@ -385,6 +389,8 @@ void main(){vec3 bg=under(),c=vec3(0.);int N=abs(tip.w)+abs(tip.z)>.0015?80:16;f
   earth: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform mat4 IVP;uniform vec3 eye,sunD;uniform float weight,time;uniform sampler2D GM;
 float n3v(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);float s=0.;for(int k=0;k<8;k++){vec3 g=vec3(k&1,(k>>1)&1,k>>2);vec3 w=mix(1.-f,f,g);s+=hash3(i+g).x*w.x*w.y*w.z;}return s;}
 float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n3v(p);p=p*2.03+7.;a*=.5;}return s;}
+/* ridges: 0 in the valleys, 1 on the crests */
+float rg(vec3 p){float a=.55,s=0.,w=1.;p+=.35*vec3(n3v(p*1.7),n3v(p*1.7+9.),n3v(p*1.7+21.));for(int i=0;i<6;i++){float r=1.-abs(2.*n3v(p)-1.);r*=r;s+=a*r*w;w=clamp(r*1.6,0.,1.);p=p*2.07+5.;a*=.48;}return s;}
 void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 d=normalize(a.xyz/a.w-b.xyz/b.w),ro=eye;vec3 c=vec3(0.);
   float B=dot(ro,d),C=dot(ro,ro)-1.,h=B*B-C;float near=-B;float miss=sqrt(max(dot(ro,ro)-B*B,0.));
   /* stars */
@@ -392,14 +398,20 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 d=n
   else if(near>0.){float t=-B-sqrt(h);vec3 p=ro+d*t,n=p;float mu=dot(n,sunD);float day=smoothstep(-.10,.22,mu);vec2 m=vec2(atan(p.x,p.z)/6.2831853+.5,asin(clamp(p.y,-1.,1.))/3.14159265+.5);float L=textureLod(GM,m,0.).r;/* no coast is drawn: we have the cities, not the shore. Only their own glow lies round them */
     float r=fb(p*7.)*.5+fb(p*23.)*.5;vec3 g=vec3(.0009,.0018,.0042)*(.7+.6*r)+vec3(.0075,.0040,.0016)*L*L;
     float cl=smoothstep(.52,.78,fb(p*5.+vec3(0.,time*.004,3.)+.7*fb(p*11.)));g=mix(g,vec3(.0042,.0056,.0095),cl*.6);
+    /* the snow under a climbing eye: ranges with the moon on one side of them and fjords between, finer as the eye is nearer, so
+       that they fall away at one rate; from very high they are gone in the dark */
+    {float H=length(ro)-1.;if(H<.12){float l=log2(2.6/H),e=floor(l),q=l-e;vec3 mo=normalize(vec3(.35,.2,-.6));mo=normalize(mo-n*dot(mo,n));float hA=0.,hB=0.,lA=0.,lB=0.;
+      for(int k=0;k<2;k++){float z=exp2(e+float(k));vec3 u=p*z+(e+float(k))*3.7;float a=rg(u),b=rg(u+mo*.02);if(k==0){hA=a;lA=(a-b)/.02;}else{hB=a;lB=(a-b)/.02;}}
+      float hh=mix(hA,hB,q),li=mix(lA,lB,q);float snow=smoothstep(.20,.30,hh);vec3 s=mix(vec3(.0009,.0017,.0036),vec3(.0050,.0076,.0128)*clamp(.55+.34*li,.10,2.3),snow);
+      g=mix(g,s,smoothstep(.12,.022,H));}}
     /* thin cloud under a climbing eye: as fine as the eye is near, so that it always falls away at the same rate */
-    float H=length(ro)-1.;if(H<.3){float l=log2(.9/H),e=floor(l),q=l-e;float hz=mix(fb(p*exp2(e)+e*3.),fb(p*exp2(e+1.)+e*3.+3.),q);g=mix(g,vec3(.0052,.0085,.0135),smoothstep(.44,.80,hz)*.8*smoothstep(.3,.05,H));}
+    float H=length(ro)-1.;if(H<.3){float l=log2(.9/H),e=floor(l),q=l-e;float hz=mix(fb(p*exp2(e)+e*3.),fb(p*exp2(e+1.)+e*3.+3.),q);g=mix(g,vec3(.0052,.0085,.0135),smoothstep(.50,.84,hz)*.62*smoothstep(.3,.05,H));}
     vec3 dc=mix(vec3(.010,.028,.070),vec3(.55),cl);g+=dc*day*.8*mix(vec3(1.,.45,.18),vec3(1.),smoothstep(0.,.25,mu));
     float fr=pow(1.-max(dot(n,-d),0.),3.);g+=vec3(.016,.042,.125)*fr*(.35+2.2*smoothstep(-.35,.25,mu));c=g;}
   /* the air at the rim, brightest where dawn lies */
   if(near>0.){float hh=max(miss-1.,0.);vec3 q=normalize(ro+d*near);float mu=dot(q,sunD);float at_=exp(-hh/.0105)*step(1.,miss);float dw=smoothstep(-.42,.12,mu);c+=at_*(vec3(.040,.105,.31)*(.16+1.3*dw)+vec3(1.9,.72,.26)*pow(dw,2.5)*exp(-hh/.0045)*1.1);}
   o=vec4(c,1.)*weight;}`],
-  city: [HEAD + `in vec4 a;/* place on the globe, how many live there */uniform mat4 VP;uniform vec3 eye,sunD;uniform vec2 px;uniform float weight,size;out vec4 k;void main(){vec3 n=a.xyz;vec3 v=normalize(eye-n);float up=dot(n,v);vec4 c=VP*vec4(n*1.0004,1.);gl_Position=vec4(2.,2.,2.,1.);k=vec4(0.);if(up<=.0||c.w<=0.)return;float dist=length(eye-n);
+  city: [HEAD + `in vec4 a;/* place on the globe, how many live there */uniform mat4 VP;uniform vec3 eye,sunD;uniform vec2 px;uniform float weight,size;out vec4 k;void main(){vec3 n=a.xyz;vec3 v=normalize(eye-n);float up=dot(n,v);vec4 c=VP*vec4(n*(1.+min(.0004,(length(eye)-1.)*.1)),1.);gl_Position=vec4(2.,2.,2.,1.);k=vec4(0.);if(up<=.0||c.w<=0.)return;float dist=length(eye-n);
   float h=hash3(vec3(gl_VertexID,1.,1.)).x;float s=(.55+1.25*a.w)*size/dist*.0026/px.y;s=min(s,.0075/px.y);/* a town close below is a light, not a lake of it */float mn=1.6;float f=min(1.,s*s/(mn*mn));gl_PointSize=max(s,mn)*2.2;gl_Position=vec4(c.xy/c.w,0.,1.);float night=smoothstep(.06,-.10,dot(n,sunD));k=vec4(mix(vec3(1.,.56,.22),vec3(1.,.86,.64),h*h),0.)*(.55+2.2*a.w*a.w)*f*night*smoothstep(0.,.30,up)*weight;}`,
     `#version 300 es
 precision highp float;in vec4 k;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(k.rgb*(exp(-r*5.)*1.5+.10*(1.-r)),0.);}`],

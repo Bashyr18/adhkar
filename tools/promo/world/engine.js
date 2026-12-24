@@ -746,7 +746,7 @@ async function frame(at, W, H, N, seed = 0) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     on(R.acc);
-    full(use(program('air'), { C: R.lit.c.t, D: R.main.d.t, weight: 1 / N }));
+    full(use(program('air'), { C: R.lit.c.t, D: R.main.d.t, fwd: f, wave: s.wave || [0, 0, 0], weight: 1 / N }));
     if (s.bolt) stroke(s.bolt, r, 1 / N);
     if (s.wave) {
       on(R.veil);
@@ -771,6 +771,11 @@ function finish(s, seed) {
       }
     };
   let pic = R.acc;
+  if (s.wave) {
+    on(R.fx);
+    full(use(program('whole'), { C: pic.c.t }));
+    pic = R.fx;
+  }
   lower(pic);
   if (s.glass || s.bead) {
     const [near, soft, far] = [R.b1, R.b2, R.b4].map((x) => x.c.t);

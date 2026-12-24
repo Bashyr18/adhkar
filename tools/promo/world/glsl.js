@@ -75,6 +75,14 @@ float cloudShade(vec3 p){if(cl.x<=0.)return 1.;vec3 q=p+castD*((cl.y+300.-p.y)/m
 float shade(vec3 p){vec4 s=SVP*vec4(p,1.);vec3 u=s.xyz*.5+.5;float e=max(abs(s.x),abs(s.y));float k=e>.98||u.z>1.?1.:texture(SM,vec3(u.xy,u.z-.0006));return mix(k,1.,smoothstep(.85,.98,e));}
 vec3 amb(vec3 n){float u=.5+.5*n.y;return mix(aGnd,mix(aHor,aUp,smoothstep(.35,1.,u)),smoothstep(0.,.62,u));}
 `;
+/* where one land gives way to the next (journey.js, ROUTE). w is the point, d its depth */
+const FRONT = `uniform vec3 eye,fwd,wave;/* wave: where it stands, how soft, how ragged */
+float beyond(vec3 w,float d,vec2 uv){
+  /* the sky turns from the horizon up, as far off as its clouds are */
+  float z=d>=1.?1200./max(normalize(w-eye).y,.05):dot(w-eye,fwd);
+  float rag=d>=1.?.7*(wv(uv*vec2(7.,5.))-.5)+.35*(wv(uv*vec2(23.,17.))-.5):.7*(wv(w.xz*.09)-.5)+.35*(wv(w.xz*.4+w.y*.5)-.5);
+  return smoothstep(wave.x-wave.y,wave.x+wave.y,log(max(z,.05))+rag*wave.z);}
+`;
 const FRAME = `uniform mat4 VP;uniform vec3 eye;uniform float clip;`;
 const WIND = `uniform vec4 wd;/* the way it blows, how hard, and its own clock */uniform float blown;/* how far it has carried */
 float gust(vec2 p){vec2 q=p-wd.xy*(5.*wd.w+7.*blown);return .55*wv(q*vec2(.045))+.30*wv(q*.13+5.)+.15*wv(q*.41+11.);}
