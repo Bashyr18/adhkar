@@ -20,8 +20,8 @@ if [ -n "${DRAFT:-}" ]; then SIZE=$LOW WF=15 BLEND=4 OUT=build/film7/draft-$SHAP
 mkdir -p "$OUT" dist
 if [ -z "${SKIP_WORLD:-}" ]; then
   FPS=$WF node tools/promo/world/shoot.js film "$OUT" "$SIZE" "$BLEND" \
-    java:-12:12.95 samarkand:12.3:24.45 istanbul:23.9:38.55 cairo:49.5:55.65 toronto:55:56.55 fez:56.25:57.55 \
-    timbuktu:57.2:58.15 lahore:57.85:58.85 zanzibar:58.55:60.45 trondheim:59.9:69.25 earth:68.7:80
+    java:-12:12.95 samarkand:12.3:24.6 istanbul:23.55:38.55 cairo:49.5:55.62 toronto:54.95:56.66 fez:56.04:57.58 \
+    timbuktu:56.99:58.23 lahore:57.65:58.96 zanzibar:58.34:60.66 trondheim:59.8:69.25 earth:68.65:80
 fi
 URL="file:///$(pwd -W 2>/dev/null || pwd)/tools/promo/film.html?$Q"
 URL="${URL// /%20}"

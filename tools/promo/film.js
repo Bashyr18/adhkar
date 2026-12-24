@@ -70,35 +70,58 @@
         c.drawImage(im, 0, 0, cv.width, cv.height);
       })
     );
-  /* ---------- the filmed world: each part, when it is seen, and how long it takes to come over the one before ---------- */
+  /* ---------- the filmed world: each part, when it is seen, and how long it takes to come over the one before. Where a part
+     carries no such time it comes with the front: the frames of the land before it have beside them a picture of how far the
+     change has come (world/journey.js, ROUTE), and the times here are the front's ---------- */
   const PARTS = [
     ['java', -LEAD, 12.9, 0],
-    ['samarkand', 12.4, 24.4, 0.5],
-    ['istanbul', 24.0, 38.5, 0.4],
-    ['cairo', 49.6, 55.6, 0.9],
-    ['toronto', 55.1, 56.5, 0.3],
-    ['fez', 56.35, 57.5, 0.12],
-    ['timbuktu', 57.29, 58.1, 0.12],
-    ['lahore', 57.94, 58.8, 0.12],
-    ['zanzibar', 58.66, 60.4, 0.12],
-    ['trondheim', 60.0, 69.2, 0.4],
-    ['earth', 68.8, DUR, 0.4]
+    ['samarkand', 12.4, 24.54, 0.5],
+    ['istanbul', 23.6, 38.5, null],
+    ['cairo', 49.6, 55.54, 0.9],
+    ['toronto', 55.0, 56.6, null],
+    ['fez', 56.1, 57.52, null],
+    ['timbuktu', 57.05, 58.17, null],
+    ['lahore', 57.71, 58.9, null],
+    ['zanzibar', 58.4, 60.6, null],
+    ['trondheim', 59.85, 69.15, null],
+    ['earth', 68.7, DUR, 0.45]
   ];
   const at = (p, t) => WORLD + p[0] + '/' + String(clamp(Math.round((t + LEAD) * WF), Math.max(0, Math.ceil((p[1] + LEAD - 0.06) * WF)), Math.ceil((p[2] + LEAD) * WF) - 1)).padStart(5, '0') + '.jpg';
   const [cvA, cvB] = $('world').children;
   for (const c of [cvA, cvB]) (c.width = PORT ? 1440 : 2560), (c.height = PORT ? 2560 : 1440);
   const layers = (t) => {
     /* while the app is before us the last of the storm stays behind it, and then a morning for Friday's page */
-    const on = PARTS.filter((p) => t >= p[1] && t < p[2] + (p[0] === 'istanbul' ? 9 : 0)).map((p) => [at(p, t), p[3] ? sine(seg(t, p[1], p[1] + p[3])) : 1, p[0]]);
+    const on = PARTS.filter((p) => t >= p[1] && t < p[2] + (p[0] === 'istanbul' ? 9 : 0)).map((p, i, on) => [at(p, t), p[3] ? sine(seg(t, p[1], p[1] + p[3])) : 1, p[0], p[3] === null && i ? at(on[i - 1], t).replace('/' + on[i - 1][0] + '/', '/' + on[i - 1][0] + '-front/') : null]);
     if (t > 46.2 && t < 50.6) on.splice(1, 0, [at(PARTS[1], 19.6 + (t - 46.2) * 0.12), sine(seg(t, 46.2, 47.3)), 'morning']);
     return on.slice(-2);
   };
+  /* the next land, but only beyond the front */
+  const beyond = (im, front, w, h) => {
+    /* the front's picture is grey: its light becomes how much is seen. A filter does it, for a page opened from disk may not read pictures */
+    if (!beyond.cv) {
+      beyond.cv = document.createElement('canvas');
+      const f = document.createElement('div');
+      f.innerHTML = '<svg width="0" height="0" style="position:absolute"><filter id="front" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"/></filter></svg>';
+      document.body.appendChild(f);
+    }
+    const a = beyond.cv,
+      c = a.getContext('2d');
+    if (a.width !== w || a.height !== h) (a.width = w), (a.height = h);
+    c.globalCompositeOperation = 'copy';
+    c.filter = 'url(#front)';
+    c.drawImage(front, 0, 0, w, h);
+    c.filter = 'none';
+    c.globalCompositeOperation = 'source-in';
+    c.drawImage(im, 0, 0, w, h);
+    return a;
+  };
   const over = (cv, L, w) => {
     due.push(
-      Promise.all(L.map((l) => load(l[0]))).then((ims) => {
+      Promise.all([Promise.all(L.map((l) => load(l[0]))), L[1] && L[1][3] ? load(L[1][3]) : null]).then(([ims, front]) => {
         const c = cv.getContext('2d');
         ims.forEach((im, i) => {
           if (!im) return;
+          if (i && front) im = beyond(im, front, cv.width, cv.height);
           c.globalAlpha = i ? L[i][1] : 1;
           c.imageSmoothingQuality = 'high';
           c.drawImage(im, 0, 0, cv.width, cv.height);
@@ -355,7 +378,7 @@
       [5.9, 10.9, 'Jakarta', -6.2, 106.85, 7, 'ID', 'fajr'],
       [17.2, 19.9, 'Samarkand', 39.65, 66.96, 5, 'UZ', 'sunrise'],
       [25.2, 33.4, 'Istanbul', 41.01, 28.98, 3, 'TR', 'asr'],
-      [51.0, 55.0, 'Cairo', 30.04, 31.24, 2, 'EG', 'maghrib', '2027-02-18'],
+      [51.0, 54.62, 'Cairo', 30.04, 31.24, 2, 'EG', 'maghrib', '2027-02-18'],
       [55.3, 56.35, 'Toronto', 43.65, -79.38, -5, 'CA', 'dhuhr'],
       [56.39, 57.29, 'Fez', 34.03, -5.0, 1, 'MA', 'asr'],
       [57.33, 57.94, 'Timbuktu', 16.77, -3.01, 0, 'ML', 'asr'],

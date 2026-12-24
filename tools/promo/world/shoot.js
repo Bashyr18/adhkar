@@ -88,6 +88,11 @@ const json = (u) =>
           fs.mkdirSync(path.dirname(f), { recursive: true });
           if (fs.existsSync(f)) continue;
           fs.writeFileSync(f + '.part', await picture(`shoot(${JSON.stringify(name)},${i / fps},${W},${H},${n},${fps},${i + 12 * fps})`));
+          if (await run('!!window.VEIL')) {
+            const g = path.join(out, name + '-front', path.basename(f));
+            fs.mkdirSync(path.dirname(g), { recursive: true });
+            fs.writeFileSync(g, await picture('VEIL'));
+          }
           fs.renameSync(f + '.part', f);
           made++;
         }

@@ -11,6 +11,10 @@ since the shots were written, and `film.js`, `world/shots.js` and `film-sound.py
 - Samarkand turns through its seasons: blossom and birds, then an apricot falls from its tree beside the masjid (22.2).
 - After the lands, night in Trondheim (60 to 69.2): the moon, falling stars, the northern lights. Then the earth, and the
   mark at 74.18.
+- It is one flight. Two lands that meet share one camera path (`joined` in `world/journey.js`), and the change comes down the
+  valley: the sky turns from the horizon up, then the hills, the masjid, the ground under us. Nothing fades and nothing
+  jumps. From Trondheim the camera goes straight up, holding one rate, until the masjid's lamps are one light among the
+  cities.
 - Every sound is a field recording (NOTICE.md), placed on what is seen: thunder follows its own lightning.
 - Fewer words than written here: only the sentences in `film.js` are used.
 

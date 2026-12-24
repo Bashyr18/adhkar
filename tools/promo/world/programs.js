@@ -220,6 +220,14 @@ void main(){float z=texture(D,uv).r;vec3 c=texture(C,uv).rgb;vec4 a=IVP*vec4(uv*
       d*=mist.x;if(d<1e-5)continue;float e=exp(-d*dt);float sh=shade(q)*cloudShade(q);S+=T*(1.-e)*(sunC*sh*ph*1.15+(aUp*.35+aHor*.65)*.9+lampC*.10*exp(-length(q-vec3(0.,3.,4.))*.10));T*=e;}
     c=c*T+S;}
   o=vec4(min(c,vec3(400.)),1.)*weight;}`],
+  /* where one land gives way to the next: 1 beyond the front, 0 on this side of it. The front has a ragged edge, as weather has */
+  front: [FULL, HEAD + NOISE + `in vec2 uv;out vec4 o;uniform sampler2D D;uniform mat4 IVP;uniform vec3 eye,fwd;uniform vec2 wave;uniform float weight;
+void main(){float d=texture(D,uv).r;vec4 q=IVP*vec4(uv*2.-1.,d*2.-1.,1.);vec3 w=q.xyz/q.w;
+  /* the sky turns from the horizon up, as far off as its clouds are */
+  float z=d>=1.?1200./max(normalize(w-eye).y,.05):dot(w-eye,fwd);
+  float rag=d>=1.?.7*(wv(uv*vec2(7.,5.))-.5)+.35*(wv(uv*vec2(23.,17.))-.5):.7*(wv(w.xz*.09)-.5)+.35*(wv(w.xz*.4+w.y*.5)-.5);
+  o=vec4(vec3(smoothstep(wave.x-wave.y,wave.x+wave.y,log(max(z,.05))+rag))*weight,1.);}`],
+  plain: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;void main(){o=vec4(texture(C,uv).rgb,1.);}`],
   down: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;uniform vec2 px;uniform float first;void main(){vec3 s=vec3(0.);float w=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float k=float((2-abs(x))*(2-abs(y)));vec3 c=texture(C,uv+vec2(x,y)*px).rgb;if(first>.5)k/=1.+max(c.r,max(c.g,c.b))*.25;s+=c*k;w+=k;}o=vec4(s/w,1.);}`],
   up: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;uniform vec2 px;uniform float k;void main(){vec3 s=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)s+=texture(C,uv+vec2(x,y)*px*1.2).rgb*float((2-abs(x))*(2-abs(y)))/16.;o=vec4(s*k,1.);}`],
   film: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C,B;uniform float ex,grain,seed,bl,sat,con;uniform vec2 px;uniform vec3 tint;
@@ -344,7 +352,7 @@ void main(){float i=float(gl_InstanceID);vec3 h=hash3(vec3(i,3.,f2.x*0.+f0.w*7.)
   float th=.8+.4*wv(q*9.+k.y*5.);float glow=(.35+1.9*exp(-dot(l.xz-.0,l.xz-.0)*2.-pow(l.y+.2,2.)*3.5))*th;
   vec3 col=g*g*flame*glow*vec3(1.25,1.,.8)+g*.30*sunC/PI*max(dot(-N,sunD),0.)+env*(.04+.9*pow(1.-max(dot(N,V),0.),5.));col=mix(col,vec3(.42,.27,.11)*(env*.5+flame*.03),lead);put(col);}`],
   /* what lies on the lens or hangs before it: the picture seen again, upside down, in every drop */
-  glass: [FULL, HEAD + NOISE + `in vec2 uv;out vec4 o;uniform sampler2D C,B1,B2,B3;uniform vec2 px;uniform float time;uniform vec4 gls;/* how wet, how far the eye has come back to the glass, how fast it runs, how large */uniform vec4 bead;/* x y of the hanging drop, its size, how long its neck */
+  glass: [FULL, HEAD + NOISE + `in vec2 uv;out vec4 o;uniform sampler2D C,B1,B2,B3;uniform vec2 px;uniform float time;uniform vec4 gls;/* how wet, how far the eye has come back to the glass, how fast it runs, how large */uniform vec4 bead;/* x y of the hanging drop, its size, how long its neck */uniform vec4 tip;/* the leaf's own end, x y; how far the leaf, and the drop, move while the shutter is open */
 float cap(float r2){return sqrt(max(1.-r2,0.));}
 /* drops that stay: each cell has one, that comes, sits and dries. xy the way it leans, z how high it stands */
 vec3 still_(vec2 p,float t,float am){vec3 r=vec3(0.);vec2 i=floor(p),f=p-i;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y);vec3 h=hash3(vec3(i+g,1.)),h2=hash3(vec3(i+g,2.));if(h.z>am)continue;float life=fract(t*(.10+.12*h2.x)+h2.y);float a=smoothstep(0.,.02,life)*smoothstep(1.,.72,life);vec2 c=g+.18+.64*h.xy;float R=(.07+.27*h2.z*h2.z)*a;vec2 d=f-c;d.x*=1.+.12*sin(h.x*40.);d+=.05*vec2(wv(f*6.+h.xy*9.)-.5,wv(f*6.+h.yx*9.)-.5);float q=dot(d,d)/(R*R+1e-5);if(q<1.){float z=cap(q);if(z*R>r.z)r=vec3(d/max(R,1e-3),z*R);}}return r;}
@@ -356,7 +364,7 @@ vec3 run(vec2 p,float t,float am){vec3 r=vec3(0.);float col=floor(p.x);for(int k
 vec3 under(){float as=px.y/px.x;vec3 sharp=texture(C,uv).rgb;float f=gls.y;vec3 bg=sharp;
   if(f>0.){vec3 s=vec3(0.);float w=0.;float R=f*.030;float r0=hash3(vec3(gl_FragCoord.xy,3.)).x*6.28;for(int i=0;i<28;i++){float a=float(i)*2.39996+r0,q=sqrt((float(i)+.5)/28.);vec2 d=vec2(cos(a),sin(a))*q*R;vec2 u=uv+d*vec2(1./as,1.);vec3 c=f>.5?texture(B2,u).rgb:texture(B1,u).rgb;float k=1.+.35*max(max(c.r,c.g),c.b)*0.;s+=c*k;w+=k;}bg=mix(sharp,s/w,smoothstep(0.,.25,f));}return bg;}
 /* the water over it, at one point of a pixel */
-vec3 over(vec2 uv,vec3 bg){float as=px.y/px.x;vec2 p=vec2(uv.x*as,uv.y);
+vec3 over(vec2 uv,vec3 bg,float when){float as=px.y/px.x;vec2 p=vec2(uv.x*as,uv.y);
   vec3 r=vec3(0.);float z=gls.w;
   if(gls.x>0.){vec3 a=still_(p*7.5/z+3.,time,gls.x*.42);vec3 b=still_(p*19./z+9.,time*.8+3.,gls.x*.80);vec3 c=run(vec2(p.x*6.5/z,p.y),time*gls.z,gls.x*.8);if(a.z>0.)r=vec3(a.xy,1.);else if(b.z>0.)r=vec3(b.xy,.6);if(c.z>0.)r=vec3(c.xy,1.);}
   vec3 col=bg;
@@ -364,15 +372,15 @@ vec3 over(vec2 uv,vec3 bg){float as=px.y/px.x;vec2 p=vec2(uv.x*as,uv.y);
     /* the world stands on its head in it: ground above, sky below; its rim is dark where light is bent away, bright beneath */
     c*=mix(1.18,.10,smoothstep(.50,1.,q)*(.55+.45*smoothstep(-.6,.7,r.y)));c+=textureLod(B3,vec2(uv.x,.88),0.).rgb*(smoothstep(.20,.0,length(r.xy-vec2(-.34,.50)))*.9+.35*smoothstep(.55,.9,q)*smoothstep(-.35,-.8,r.y));float seen=smoothstep(1.,.86,q);col=mix(bg,c,seen);}
   /* one drop at the tip of a leaf */
-  if(bead.z>0.){vec2 d=(p-vec2(bead.x*as,bead.y))/bead.z;float nk=bead.w;float up=max(d.y,0.);float wd=1.-smoothstep(.15,1.25+nk,up)*.93;vec2 e=vec2(d.x/max(wd,.05),d.y>0.?d.y/(1.25+nk):d.y);float q=dot(e,e);
+  if(bead.z>0.){vec2 d=(p-vec2(bead.x*as,bead.y+tip.w*when))/bead.z;float nk=bead.w;float up=max(d.y,0.);float wd=1.-smoothstep(.15,1.25+nk,up)*.93;vec2 e=vec2(d.x/max(wd,.05),d.y>0.?d.y/(1.25+nk):d.y);float q=dot(e,e);
     /* the leaf: a long blade that comes in from above, ribbed, wet, the light behind it */
-    vec2 l=p-vec2(bead.x*as,bead.y+bead.z*(1.1+nk));float ang=.62;l=mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*l;l.x+=.22*l.y*l.y;float W=.010+.105*pow(clamp(l.y*1.5,0.,1.),.75);float ed=abs(l.x)/W;
+    vec2 l=p-vec2(tip.x*as,tip.y+tip.z*when);float ang=.62;l=mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*l;l.x+=.22*l.y*l.y;float W=.010+.105*pow(clamp(l.y*1.5,0.,1.),.75);float ed=abs(l.x)/W;
     if(l.y>-.012&&ed<1.){float rib=abs(l.x)/.006;float v=.5+.5*sin((l.y*1.-abs(l.x)*1.8)*420.);vec3 base=texture(B3,uv*vec2(1.,.6)+vec2(0.,.3)).rgb;vec3 lf=base*vec3(.20,.34,.13)*(.55+.35*v)*(.55+.6*ed);lf+=base*vec3(.7,.85,1.)*.55*smoothstep(.80,.97,ed)*(1.-smoothstep(.985,1.,ed)*.5);lf=mix(lf,base*vec3(.45,.6,.35),smoothstep(1.5,.4,rib)*.6);
       vec3 dw=still_(l*46.+3.,0.17,.62);if(dw.z>0.){float qq=dot(dw.xy,dw.xy);lf=mix(lf,texture(B2,uv-dw.xy*.10).rgb*(.35+.9*smoothstep(1.,.2,qq)),.8);lf+=base*smoothstep(.3,.0,length(dw.xy-vec2(-.35,.4)))*1.6;}col=mix(col,lf,smoothstep(1.,.965,ed)*smoothstep(-.012,-.004,l.y));}
     if(q<1.){float zc=cap(q);vec2 u=vec2(.5,.47)-e*vec2(.40/as*1.2,.44)*(1.25-.55*zc);vec3 c=textureLod(C,clamp(u,.003,.997),0.).rgb*1.25;float rim=smoothstep(.55,1.,q);c*=mix(1.,.10,rim*rim);c+=textureLod(B3,vec2(.5,.95),0.).rgb*(smoothstep(.16,.0,length(e-vec2(-.42,.40)))*2.6+.8*smoothstep(.86,.97,q)*smoothstep(1.,.97,q)*(.4+.6*max(-e.y,0.)));col=mix(col,c,smoothstep(1.,.965,q));}}
   return col;}
 /* sixteen points in every pixel: a thin wet way is a smooth line, not a row of steps */
-void main(){vec3 bg=under(),c=vec3(0.);for(int i=0;i<16;i++){vec2 q=vec2((float(i)+.5)/16.,float(((i&1)<<3)|((i&2)<<1)|((i&4)>>1)|((i&8)>>3))/16.+.03125)-.5;c+=over(uv+q*px,bg);}o=vec4(c/16.,1.);}`],
+void main(){vec3 bg=under(),c=vec3(0.);int N=abs(tip.w)+abs(tip.z)>.0015?80:16;float ph=hash3(vec3(gl_FragCoord.xy,floor(time*977.)+5000.)).x;for(int i=0;i<N;i++){vec2 q=vec2((float(i&15)+.5)/16.,float(((i&1)<<3)|((i&2)<<1)|((i&4)>>1)|((i&8)>>3))/16.+.03125)-.5;c+=over(uv+q*px,bg,(float(i)+ph)/float(N)-.5);}o=vec4(c/float(N),1.);}`],
   /* the night earth, from so high that it turns: its cities are the app's own list, each at its own place */
   earth: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform mat4 IVP;uniform vec3 eye,sunD;uniform float weight,time;uniform sampler2D GM;
 float n3v(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);float s=0.;for(int k=0;k<8;k++){vec3 g=vec3(k&1,(k>>1)&1,k>>2);vec3 w=mix(1.-f,f,g);s+=hash3(i+g).x*w.x*w.y*w.z;}return s;}
@@ -384,13 +392,15 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 d=n
   else if(near>0.){float t=-B-sqrt(h);vec3 p=ro+d*t,n=p;float mu=dot(n,sunD);float day=smoothstep(-.10,.22,mu);vec2 m=vec2(atan(p.x,p.z)/6.2831853+.5,asin(clamp(p.y,-1.,1.))/3.14159265+.5);float L=textureLod(GM,m,0.).r;/* no coast is drawn: we have the cities, not the shore. Only their own glow lies round them */
     float r=fb(p*7.)*.5+fb(p*23.)*.5;vec3 g=vec3(.0009,.0018,.0042)*(.7+.6*r)+vec3(.0075,.0040,.0016)*L*L;
     float cl=smoothstep(.52,.78,fb(p*5.+vec3(0.,time*.004,3.)+.7*fb(p*11.)));g=mix(g,vec3(.0042,.0056,.0095),cl*.6);
+    /* thin cloud under a climbing eye: as fine as the eye is near, so that it always falls away at the same rate */
+    float H=length(ro)-1.;if(H<.3){float l=log2(.9/H),e=floor(l),q=l-e;float hz=mix(fb(p*exp2(e)+e*3.),fb(p*exp2(e+1.)+e*3.+3.),q);g=mix(g,vec3(.0052,.0085,.0135),smoothstep(.44,.80,hz)*.8*smoothstep(.3,.05,H));}
     vec3 dc=mix(vec3(.010,.028,.070),vec3(.55),cl);g+=dc*day*.8*mix(vec3(1.,.45,.18),vec3(1.),smoothstep(0.,.25,mu));
     float fr=pow(1.-max(dot(n,-d),0.),3.);g+=vec3(.016,.042,.125)*fr*(.35+2.2*smoothstep(-.35,.25,mu));c=g;}
   /* the air at the rim, brightest where dawn lies */
   if(near>0.){float hh=max(miss-1.,0.);vec3 q=normalize(ro+d*near);float mu=dot(q,sunD);float at_=exp(-hh/.0105)*step(1.,miss);float dw=smoothstep(-.42,.12,mu);c+=at_*(vec3(.040,.105,.31)*(.16+1.3*dw)+vec3(1.9,.72,.26)*pow(dw,2.5)*exp(-hh/.0045)*1.1);}
   o=vec4(c,1.)*weight;}`],
   city: [HEAD + `in vec4 a;/* place on the globe, how many live there */uniform mat4 VP;uniform vec3 eye,sunD;uniform vec2 px;uniform float weight,size;out vec4 k;void main(){vec3 n=a.xyz;vec3 v=normalize(eye-n);float up=dot(n,v);vec4 c=VP*vec4(n*1.0004,1.);gl_Position=vec4(2.,2.,2.,1.);k=vec4(0.);if(up<=.0||c.w<=0.)return;float dist=length(eye-n);
-  float h=hash3(vec3(gl_VertexID,1.,1.)).x;float s=(.55+1.25*a.w)*size/dist*.0026/px.y;float mn=1.6;float f=min(1.,s*s/(mn*mn));gl_PointSize=max(s,mn)*2.2;gl_Position=vec4(c.xy/c.w,0.,1.);float night=smoothstep(.06,-.10,dot(n,sunD));k=vec4(mix(vec3(1.,.56,.22),vec3(1.,.86,.64),h*h),0.)*(.55+2.2*a.w*a.w)*f*night*smoothstep(0.,.30,up)*weight;}`,
+  float h=hash3(vec3(gl_VertexID,1.,1.)).x;float s=(.55+1.25*a.w)*size/dist*.0026/px.y;s=min(s,.0075/px.y);/* a town close below is a light, not a lake of it */float mn=1.6;float f=min(1.,s*s/(mn*mn));gl_PointSize=max(s,mn)*2.2;gl_Position=vec4(c.xy/c.w,0.,1.);float night=smoothstep(.06,-.10,dot(n,sunD));k=vec4(mix(vec3(1.,.56,.22),vec3(1.,.86,.64),h*h),0.)*(.55+2.2*a.w*a.w)*f*night*smoothstep(0.,.30,up)*weight;}`,
     `#version 300 es
 precision highp float;in vec4 k;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(k.rgb*(exp(-r*5.)*1.5+.10*(1.-r)),0.);}`],
   /* the light from all round: from each point rays go out over the half of the world it faces. One that meets something in

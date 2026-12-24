@@ -52,6 +52,54 @@ const flight = (K) => {
     };
   };
 };
+/* one flight over two lands. Between t0 and t1 the camera of the first becomes the camera of the second, and both lands are
+   seen from that one path: moved over alike, turned alike, through the same lens. Then the change itself comes down the
+   valley: beyond it the new land, on this side the old */
+const joined = (A, B, t0, t1) => {
+  const STEP = 1 / 240,
+    n = Math.ceil((t1 - t0) / STEP),
+    off = (c) => Math.hypot(...V.sub(c.to, c.at)),
+    pace = (F, t) => V.sub(F(t + STEP / 2).at, F(t - STEP / 2).at);
+  let way = null;
+  const start = () => {
+      way = [[0, 0, 0]];
+      for (let i = 0; i < n; i++) {
+        const t = t0 + (i + 0.5) * STEP;
+        way.push(V.add(way[i], V.mix(pace(A, t), pace(B, t), ease(t, t0, t1))));
+      }
+    },
+    gone = (t) => {
+      if (!way) start();
+      const x = clamp((t - t0) / STEP, 0, n - 1e-6),
+        i = Math.floor(x);
+      return V.mix(way[i], way[i + 1], x - i);
+    },
+    set = (at, t) => {
+      const a = A(t),
+        b = B(t),
+        k = ease(t, t0, t1),
+        d = mix(off(a), off(b), k),
+        dir = V.norm(V.mix(V.norm(V.sub(a.to, a.at)), V.norm(V.sub(b.to, b.at)), k));
+      return {
+        at,
+        to: V.add(at, dir, d),
+        lens: mix(a.lens, b.lens, k),
+        roll: mix(a.roll, b.roll, k),
+        focus: Math.exp(mix(Math.log(a.focus || off(a)), Math.log(b.focus || off(b)), k)),
+        open: mix(a.open || 0, b.open || 0, k)
+      };
+    };
+  return {
+    a: (t) => (t <= t0 ? A(t) : set(V.add(A(t0).at, gone(t)), t)),
+    b: (t) => (t >= t1 ? B(t) : set(V.add(B(t1).at, V.sub(gone(t), gone(t1))), t))
+  };
+};
+/* where the front stands: from beyond the hills to under the camera */
+const front = (t, [t0, t1, near]) => mix(10.9, near, clamp((t - t0) / (t1 - t0)));
+const SOFT = 0.3;
+const leaving = (t, w) => (t > w[0] - 0.05 && t < w[1] + 0.1 ? { wave: [front(t, w), SOFT] } : null);
+/* what is nearer than the front has not come yet, and does not stand in the way of what has */
+const coming = (t, w, cam) => (t < w[1] ? { ...cam, near: clamp(Math.exp(front(t, w) - SOFT - 0.6), 0.05, 5200) } : cam);
 /* the wind's own clock: what it has blown, so far, when its strength changes on the way */
 const windy = (force) => {
   const per = 60,
@@ -70,6 +118,10 @@ const seen = ([x, z], land) => {
     k = (104 - z) / 104;
   return z > 14 && z < 150 && Math.abs(x - mix(x0, 5, clamp(k))) < mix(8, 17, clamp(k));
 };
+const open = (p) => {
+  const clear = (all) => all.map((g) => (g.kind === 'court' || g.at.length < 20 ? g : { ...g, at: g.at.filter((q) => !seen(q, p.land)) }));
+  return { ...p, trees: clear(p.trees), town: clear(p.town) };
+};
 const place = (reg, land, o) => {
   const id = 'p' + reg;
   return {
@@ -86,6 +138,8 @@ const BARK = [0.13, 0.1, 0.075],
   PALMBARK = [0.2, 0.165, 0.125],
   DATE = [0.075, 0.1, 0.05],
   COCO = [0.055, 0.098, 0.026];
+/* the lands flown over without a pause (toronto to trondheim) lie on one river: where the front stands, the bend of the new is
+   the bend of the old. That is what their fourth number is for */
 const LANDS = {
   java: place(5, [1.25, 560, 8.5, 1.35], {
     dry: 13.2 /* no palm stands in the river */,
@@ -106,7 +160,7 @@ const LANDS = {
     trees: [['date0', DATE, PALMBARK, 80, 11, 140], ['date1', DATE, PALMBARK, 80, 10, 110], ['round1', [0.05, 0.085, 0.024], BARK, 40, 12, 120]],
     far: ['far', [0.04, 0.066, 0.022], 2600]
   }),
-  fez: place(2, [1.5, 480, 7, 3.1], {
+  fez: place(2, [1.5, 480, 7, 5.7], {
     set: { grass: [0.26, 0.7, 0.8, 0.45], fields: 1 },
     houses: ['flat0', 'flat1', 'flat2'],
     wall: [0.6, 0.5, 0.36],
@@ -115,7 +169,7 @@ const LANDS = {
     trees: [['round1', [0.085, 0.1, 0.055], [0.17, 0.15, 0.12], 130, 11, 170], ['cypress', [0.03, 0.055, 0.022], BARK, 50, 12, 100], ['date0', DATE, PALMBARK, 24, 10, 70]],
     far: ['far', [0.06, 0.075, 0.035], 4200]
   }),
-  timbuktu: place(1, [0.4, 60, 7.5, 0.9], {
+  timbuktu: place(1, [0.4, 60, 7.5, 5.32], {
     set: { grass: [0.1, 0, 0.7, 1], fields: 0, soil: [0.36, 0.235, 0.135, 0.92] },
     houses: ['flat0', 'flat1', 'flat2'],
     wall: [0.46, 0.3, 0.18],
@@ -124,7 +178,7 @@ const LANDS = {
     trees: [['date0', DATE, PALMBARK, 40, 10, 90], ['date1', DATE, PALMBARK, 34, 9, 80]],
     stone: [0.3, 0.2, 0.13]
   }),
-  lahore: place(4, [0.8, 260, 9, 2.6], {
+  lahore: place(4, [0.8, 260, 9, 5.06], {
     dry: 14,
     back: 6,
     set: { grass: [0.28, 0.6, 1, 0.12], fields: 1 },
@@ -135,7 +189,7 @@ const LANDS = {
     trees: [['round0', [0.045, 0.082, 0.02], BARK, 120, 11, 170], ['date0', DATE, PALMBARK, 30, 10, 90]],
     far: ['far', [0.036, 0.064, 0.02], 4600]
   }),
-  zanzibar: place(12, [0.7, 120, 13, 4.7], {
+  zanzibar: place(12, [0.7, 120, 13, 4.78], {
     dry: 19,
     back: 10 /* nor any house */,
     open: 1,
@@ -149,7 +203,8 @@ const LANDS = {
   }),
   samarkand: { ...PLACE.samarkand, reg: 6 },
   istanbul: PLACE.istanbul,
-  toronto: PLACE.toronto
+  toronto: open(north('c', 6.21)),
+  trondheim: north('t', 4.3)
 };
 /* over the river at z, so far to one side of its middle */
 const over = (l, z, y, off = 0) => [riverAt(z, LANDS[l].land) + off, y, z];
@@ -166,6 +221,23 @@ const SHOT = {};
     [8.6, [-22, 11, 52], [6, 13, 0], 27],
     [13, [-13, 13.5, 41], [7, 15, 0], 29]
   ]);
+  /* the drop swells and draws the leaf down; it lets go, grows round and falls, and the leaf springs back up */
+  const dew = (t) => {
+    if (t > -7.82) return { bead: null };
+    const off = -8.4,
+      size = (x) => 0.15 + 0.025 * ease(x, -12, -8.5) + 0.003 * Math.sin(Math.min(x, off) * 3.1),
+      neck = (x) => 0.55 * ease(x, -10.6, off) * (x > off ? Math.exp(-(x - off) * 26) : 1),
+      sag = (x) => 0.81 - 0.035 * ease(x, -12, off),
+      leaf = (x) => {
+        const f = Math.max(0, x - off);
+        return sag(x) + 0.06 * (1 - Math.exp(-9 * f) * Math.cos(30 * f)) + 5.2 * Math.max(0, f - 0.05) ** 2;
+      },
+      hung = sag(off) - size(off) * (1.1 + neck(off)),
+      drop = (x) => (x < off ? sag(x) - size(x) * (1.1 + neck(x)) : hung - 5.5 * (x - off) ** 2),
+      open = 0.5 / 30,
+      go = (f) => (t > off ? f(t + open / 2) - f(t - open / 2) : 0);
+    return { bead: [0.5, drop(t), size(t), neck(t)], tip: [0.5, leaf(t), go(leaf), go(drop)] };
+  };
   SHOT.java = (t) => {
     const dawn = ease(t, -5, 13),
       fell = Math.max(0, t + 8.4);
@@ -184,7 +256,7 @@ const SHOT = {};
       lit: mix(0.05, 0.2, ease(t, -2, 9)),
       ripple: t > -7.75 ? [over('java', 154)[0], 154, 1, t + 7.75] : [0, 0, 0, 0],
       birds: [{ at: [riverAt(108, LANDS.java.land) - 9, 5.4, 122], wide: 2.6, go: [2.2, 0.35, -8.5], t: t + 1.6, size: 0.95, n: 3, pale: 0.4, stray: 0.4 }],
-      bead: t < -7.9 ? [0.5, 0.52 - 7 * fell * fell, 0.15 + 0.025 * ease(t, -12, -8.5) + 0.004 * Math.sin(t * 3.1), 0.55 * ease(t, -10.4, -8.4) * (fell > 0 ? Math.max(0, 1 - fell * 9) : 1)] : null,
+      ...dew(t),
       blur: 1 - ease(t, -8.45, -7.8),
       cam: cam(t),
       ex: mix(mix(26, 46, ease(t, -9, -5)), 9, dawn),
@@ -411,9 +483,27 @@ const SHOT = {};
   pass('lahore', 57.98, 14, () => ({ sun: [-46, 1.2], turb: 2.6, cloud: [0.46, 1500, 2900, 0.9], lit: 0.35, mist: [0.003, 5, 1.3, 1] }), 2.6);
   pass('zanzibar', 58.7, 14, (t) => ({ sun: [-60, -5.2], moon: [30, 30], night: 0.75, cloud: [0.36, 1400, 2500, 0.8], lit: 0.12 }), 15);
 }
+/* ---------- the rise: from beside the masjid until the whole earth is seen, one movement ---------- */
+/* how high, as a logarithm: it gathers, holds one rate from the snow through to the first lights of the land, and settles */
+const RATE = 3.6,
+  RISE = (() => {
+    const from = 66,
+      per = 120,
+      sum = [0];
+    for (let i = 0; i < 15 * per; i++) {
+      const t = from + (i + 0.5) / per;
+      sum.push(sum[i] + (RATE * ease(t, 66.2, 68.2) * (1 - ease(t, 69.6, 73.5))) / per);
+    }
+    return (t) => {
+      const x = clamp((t - from) * per, 0, sum.length - 1.001),
+        i = Math.floor(x);
+      return mix(sum[i], sum[i + 1], x - i);
+    };
+  })(),
+  EARTH_R = 6371e3;
 /* ---------- the far north: the moon, falling stars, the lights ---------- */
 {
-  const N = 'toronto',
+  const N = 'trondheim',
     /* the ground before the masjid is open, so that it is seen across the river */
     clear = (all) =>
       all.map((g) => ({ ...g, id: 'no' + g.id, at: g.kind === 'court' ? g.at : g.at.filter(([x, z, k]) => !(k > 0.5 && z > 12 && z < 118 && x > riverAt(z, LANDS[N].land) + 5 && x < 44) && !(z > -60 && z <= 12 && x > -26 && x < 40)) })),
@@ -423,8 +513,19 @@ const SHOT = {};
       [61.4, over(N, 122, 5.2, 0), [-8, 16, -10], 21],
       [64, over(N, 98, 2.2, -1), [-9, 21, -10], 20],
       [66.6, over(N, 82, 2.5, -1), [-9, 29, -10], 20],
-      [69.4, over(N, 74, 7, 0), [-9, 66, -5], 20]
-    ]);
+      [69.4, over(N, 68, 2.6, -1), [-9, 33, -10], 20]
+    ]),
+    /* up, and over the masjid, which is never let go of */
+    risen = (t) => {
+      const c = cam(t);
+      if (t <= 66.02) return c;
+      const k = ease(t, 66.5, 69.0),
+        d = Math.hypot(...V.sub(c.to, c.at)),
+        high = c.at[1] + 2.5 * (Math.exp(RISE(t)) - 1),
+        at = [mix(c.at[0], 6, k), high, mix(c.at[2], 7, k)],
+        look = V.norm(V.mix(V.norm(V.sub(c.to, c.at)), V.norm(V.sub([6, 4, 0], at)), ease(t, 66.1, 68.0)));
+      return { ...c, at, to: V.add(at, look, d), roll: c.roll * (1 - k), near: Math.max(0.05, high * 0.02) };
+    };
   SHOT.trondheim = (t) => {
     const go = (a, long, from, to, much) => ({ from, to, k: ((t - a) / long) * 1.55, much: t > a && t < a + long ? much * Math.sin((Math.PI * (t - a)) / long) ** 0.5 : 0 }),
       all = [go(61.05, 0.8, [-6, 50], [9, 31], 7), go(63.3, 1.05, [42, 57], [21, 31], 10), go(64.9, 0.7, [-12, 58], [-3, 39], 6), go(66.6, 0.9, [48, 66], [30, 44], 8)];
@@ -439,16 +540,36 @@ const SHOT = {};
       cirrus: 0,
       wind: [0.6, 0.3, 0.08],
       mist: [0.0011, 3, 0.4, 1],
-      lit: 0.11,
+      /* from above the lamps are what is left: the snow goes dark round them */
+      lit: mix(mix(0.11, 0.045, ease(t, 66.6, 67.6)), 0.1, ease(t, 67.9, 68.9)),
       ground: [0.62, 0.65, 0.7],
-      aurora: ease(t, 60.4, 63.6) * 0.95,
+      aurora: ease(t, 60.4, 63.6) * 0.95 * (1 - 0.85 * ease(t, 67.7, 68.7)),
       falling: all.filter((m) => m.much > 0).slice(0, 2),
-      cam: cam(t),
-      ex: 23,
+      cam: risen(t),
+      ex: mix(23, 9, ease(t, 67.8, 69)),
       sat: 1.12,
       con: 1.16
     };
   };
+}
+/* ---------- the joins: from one land into the next without a cut ---------- */
+/* first, then; the camera passes from one to the other between; the front comes down between, and how near it ends (the
+   logarithm of metres: the last of it goes under the camera, or among the blades about it) */
+const ROUTE = [
+  ['samarkand', 'istanbul', 23.1, 24.8, [23.6, 24.54, 0.1]],
+  ['cairo', 'toronto', 54.9, 55.7, [55.0, 55.54, 1.4]],
+  ['toronto', 'fez', 56.05, 56.7, [56.1, 56.6, 1.4]],
+  ['fez', 'timbuktu', 57.05, 57.6, [57.05, 57.52, 1.4]],
+  ['timbuktu', 'lahore', 57.7, 58.25, [57.71, 58.17, 1.4]],
+  ['lahore', 'zanzibar', 58.4, 59.0, [58.4, 58.9, 1.4]],
+  ['zanzibar', 'trondheim', 59.6, 60.9, [59.85, 60.6, 0.8]]
+];
+for (const [a, b, t0, t1, w] of ROUTE) {
+  const A = SHOT[a],
+    B = SHOT[b],
+    way = joined((t) => A(t).cam, (t) => B(t).cam, t0, t1);
+  SHOT[a] = Object.assign((t) => (t <= t0 - 0.02 ? A(t) : { ...A(t), cam: way.a(t), ...leaving(t, w) }), A);
+  SHOT[b] = Object.assign((t) => (t >= t1 + 0.02 ? B(t) : { ...B(t), cam: coming(t, w, way.b(t)) }), B);
 }
 /* ---------- the earth at night ---------- */
 const onEarth = (lat, lng, r = 1) => {
@@ -483,14 +604,14 @@ async function homes() {
   window.LOG += good.length + ' cities\n';
   return { cities: new Float32Array(good.flatMap((g) => [...onEarth(g[0], g[1]), g[2]])), land: { w: 2048, h: 1024, d: land } };
 }
-/* up from the far north until the whole of it is seen, every light on it a city the app knows */
+/* on up from the far north, at the same rate, until the whole of it is seen, every light on it a city the app knows. The
+   first of them is the town just left, in the middle, where its lamps were */
 SHOT.earth = (t) => {
-  const k = 1 - Math.pow(1 - clamp((t - 68.6) / 5.2), 3),
-    far = 1 + Math.exp(mix(Math.log(0.05), Math.log(2.3), k)),
-    lat = mix(62, 22, ease(t, 68.6, 74.6)),
-    lng = mix(10.4, 34, k) - 0.8 * Math.max(0, t - 72),
-    n = onEarth(lat, lng);
-  return { at: onEarth(lat, lng, far), to: V.add([0, 0, 0], n, 0.3 * (1 - k)), up: [0.12 * (1 - k), 1, 0], lens: mix(24, 40, k), sun: onEarth(-23, 175), time: t, size: 1.15, ex: 9, con: 1.12, sat: 1.15, bloom: 0.07 };
+  const high = (2.5 * Math.exp(RISE(t))) / EARTH_R,
+    k = ease(t, 70.2, 74.2),
+    lat = mix(63.4305, 22, k),
+    lng = mix(10.3951, 34, k) - 0.8 * Math.max(0, t - 72.5) * ease(t, 72.5, 74);
+  return { at: onEarth(lat, lng, 1 + high), to: [0, 0, 0], up: [0, 1, 0], lens: mix(20, 40, ease(t, 69.8, 73.6)), sun: onEarth(-23, 175), time: t, size: 1.15, ex: 9, con: 1.12, sat: 1.15, bloom: 0.07 };
 };
 SHOT.earth.globe = true;
 async function shoot(name, t, W, H, N, fps, i) {
@@ -500,5 +621,7 @@ async function shoot(name, t, W, H, N, fps, i) {
   const
     at = (k) => f(t + ((k - 0.5) * 0.5) / fps);
   await (f.globe ? globe : frame)(at, W, H, N, i);
-  return cv.toDataURL('image/jpeg', 0.98);
+  const pic = cv.toDataURL('image/jpeg', 0.98);
+  window.VEIL = !f.globe && at(1).wave ? veil() : '';
+  return pic;
 }

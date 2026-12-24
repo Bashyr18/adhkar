@@ -162,7 +162,7 @@ bed("dawn-yell", 50.4, 55.4, -40, start=6, lo=1500, hi=6000, fin=0.8, fout=0.6)
 bed("foreststream", 58.6, 60.4, -40, start=101, hi=2400, fin=0.2, fout=0.8)
 
 # ---- Trondheim: the song stops; a river, a little wind, and the lights
-bed("wind", 60.0, 69.6, [[60, -50], [62.6, -36], [66, -34.5], [69.6, -46]], start=40, hi=900, fin=1.2, fout=1.6)
+bed("wind", 60.0, 69.9, [[60, -50], [62.6, -36], [66, -34.5], [67.6, -30], [68.7, -28], [69.9, -50]], start=40, hi=1400, fin=1.2, fout=1.2)
 bed("foreststream", 60.2, 69.4, [[60.2, -50], [62.8, -35], [67.5, -36], [69.4, -50]], start=150, lo=200, hi=5200, fin=1.2, fout=1.4)
 
 out = band(mix, 28) + band(music, 24)

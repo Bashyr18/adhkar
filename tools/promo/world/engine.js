@@ -321,7 +321,7 @@ let size = null;
 function sizeTo(W, H) {
   if (size === W + 'x' + H) return;
   size = W + 'x' + H;
-  for (const k of ['main', 'lit', 'refl', 'acc', 'fx', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6']) {
+  for (const k of ['main', 'lit', 'refl', 'acc', 'fx', 'veil', 'b0', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6']) {
     const o = R[k];
     if (!o) continue;
     gl.deleteFramebuffer(o.f);
@@ -342,6 +342,7 @@ function sizeTo(W, H) {
   R.refl = target(hdr(W >> 1, H >> 1), depthTex(W >> 1, H >> 1));
   R.acc = target(tex(W, H, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.LINEAR));
   R.fx = target(tex(W, H, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.LINEAR));
+  R.veil = target(hdr(W, H));
   for (let i = 0; i < 7; i++) R['b' + i] = target(hdr(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))));
 }
 /* a spread that fills evenly however many are taken */
@@ -494,7 +495,7 @@ async function globe(at, W, H, N, seed = 0) {
       long = 18 / s.lens,
       tx = W > H ? long : (long * W) / H,
       ty = (tx * H) / W;
-    U.VP = M4.mul(M4.persp(tx, ty, 0.01, 50, ((j[0] - 0.5) * 2) / W, ((j[1] - 0.5) * 2) / H), M4.look(s.at, f, r, u));
+    U.VP = M4.mul(M4.persp(tx, ty, Math.min(0.01, (Math.hypot(...s.at) - 1) * 0.4), 50, ((j[0] - 0.5) * 2) / W, ((j[1] - 0.5) * 2) / H), M4.look(s.at, f, r, u));
     U.IVP = M4.inv(U.VP);
     U.eye = s.at;
     U.sunD = V.norm(s.sun);
@@ -539,9 +540,11 @@ function stroke(b, r, weight) {
 /* at(k) gives the state k of the way through the time the shutter is open */
 async function frame(at, W, H, N, seed = 0) {
   sizeTo(W, H);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, R.acc.f);
   gl.clearColor(0, 0, 0, 0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
+  for (const r of [R.veil, R.acc]) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, r.f);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
   let s;
   for (let i = 0; i < N; i++) {
     s = at((i + 0.5) / N);
@@ -745,6 +748,10 @@ async function frame(at, W, H, N, seed = 0) {
     on(R.acc);
     full(use(program('air'), { C: R.lit.c.t, D: R.main.d.t, weight: 1 / N }));
     if (s.bolt) stroke(s.bolt, r, 1 / N);
+    if (s.wave) {
+      on(R.veil);
+      full(use(program('front'), { D: R.main.d.t, fwd: f, wave: s.wave, weight: 1 / N }));
+    }
     gl.disable(gl.BLEND);
     await wait();
   }
@@ -768,7 +775,7 @@ function finish(s, seed) {
   if (s.glass || s.bead) {
     const [near, soft, far] = [R.b1, R.b2, R.b4].map((x) => x.c.t);
     on(R.fx);
-    full(use(program('glass'), { C: pic.c.t, B1: near, B2: soft, B3: far, px: [1 / cv.width, 1 / cv.height], time: s.time, gls: s.glass || [0, s.blur ?? 0.8, 1, 1], bead: s.bead || [0, 0, 0, 0] }));
+    full(use(program('glass'), { C: pic.c.t, B1: near, B2: soft, B3: far, px: [1 / cv.width, 1 / cv.height], time: s.time, gls: s.glass || [0, s.blur ?? 0.8, 1, 1], bead: s.bead || [0, 0, 0, 0], tip: s.tip || [0, 0, 0, 0] }));
     pic = R.fx;
     lower(pic);
   }
@@ -783,4 +790,12 @@ function finish(s, seed) {
   on(null);
   full(use(program('film'), { C: pic.c.t, B: R.b0.c.t, px: [1 / cv.width, 1 / cv.height], ex: s.ex, grain: s.grain ?? 0.011, seed, bl: s.bloom ?? 0.05, sat: s.sat ?? 1.22, con: s.con ?? 1.18, tint: s.tint || [1, 1, 1] }));
   gl.finish();
+}
+/* the front as a picture of its own, for laying the next land over this one */
+function veil() {
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  on(null);
+  full(use(program('plain'), { C: R.veil.c.t }));
+  return cv.toDataURL('image/jpeg', 0.96);
 }
