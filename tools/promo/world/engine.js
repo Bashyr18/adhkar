@@ -425,7 +425,7 @@ function scene(s, what) {
   }
   if (!refl)
     for (const h of s.lanterns || []) {
-      q = use(program('lantern'), { hang: [...h.at, h.size], swing: [...h.swing, 0], flame: h.flame, tone: h.tone || [1, 1, 1] });
+      q = use(program('lantern'), { hang: [...h.at, h.size], swing: [...h.swing, 0, 0], flame: h.flame, tone: h.tone || [1, 1, 1] });
       const m = shape('lantern');
       gl.bindVertexArray(vao('lantern', q, [['a', m.a, 4], ['b', m.b, 4]]));
       gl.drawArrays(gl.TRIANGLES, 0, m.n);
