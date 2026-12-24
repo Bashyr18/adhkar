@@ -10,7 +10,7 @@
     />
     <meta name="author" content="Bashir Badmus" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#1f1b4c" />
+    <meta name="theme-color" content="#0d0e2a" />
     <meta property="og:title" content="Adhkār: Remembrance for every moment" />
     <meta
       property="og:description"
@@ -18,16 +18,33 @@
     />
     <meta property="og:image" content="https://bashyr18.github.io/adhkar/guide/shots/scene/wide.webp" />
     <link rel="icon" href="logo.webp" type="image/webp" />
-    <link rel="preload" as="image" href="shots/scene/phone.webp" media="(max-width: 700px)" fetchpriority="high" />
-    <link
-      rel="preload"
-      as="image"
-      href="shots/scene/wide-1600.webp"
-      media="(min-width: 700.1px)"
-      fetchpriority="high"
-    />
     <link rel="preload" as="font" type="font/woff2" href="fonts/Quicksand-400-700-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="fonts/Quicksand-400-700-names.woff2" crossorigin />
+    <script>
+      /* language and theme are settled before anything is drawn */
+      (() => {
+        const d = document,
+          root = d.documentElement,
+          kept = (k) => {
+            try {
+              return localStorage.getItem('guide.' + k);
+            } catch {}
+          };
+        const lang = new URLSearchParams(location.search).get('lang') || kept('lang') || navigator.language || 'en';
+        root.dataset.theme = kept('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        if (/^ar\b/.test(lang)) {
+          root.lang = 'ar';
+          root.dir = 'rtl';
+          d.write('<script src="ar.js"><\/script>');
+        }
+        const l = d.createElement('link');
+        l.rel = 'preload';
+        l.as = 'image';
+        l.fetchPriority = 'high';
+        l.href = `shots/scene/${matchMedia('(min-aspect-ratio: 1/1)').matches ? 'wide' : 'phone'}-${root.dataset.theme === 'light' ? 'day' : 'night'}.webp`;
+        d.head.append(l);
+      })();
+    </script>
     <style>
       @font-face {
         font-family: Quicksand;
@@ -56,47 +73,69 @@
           U+1E26-1E61, U+1E64-1E6B, U+1E6E-1E91, U+1E94-1EFF;
       }
 
+      /* the Arabic of the app's own pages; fetched only where there is Arabic to draw */
+      @font-face {
+        font-family: Plex;
+        src: url(fonts/PlexArabic-400.woff2) format('woff2');
+        font-weight: 400 599;
+        font-display: swap;
+        unicode-range: U+600-6FF, U+750-77F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+      }
+      @font-face {
+        font-family: Plex;
+        src: url(fonts/PlexArabic-700.woff2) format('woff2');
+        font-weight: 600 700;
+        font-display: swap;
+        unicode-range: U+600-6FF, U+750-77F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+      }
+
       /* the app's own colours, night then day (web/app.css) */
       :root {
         --bg: #07080d;
         --s1: #10131c;
-        --s3: #1c2130;
-        --line: rgb(240 228 206 / 0.12);
+        --s3: #262b3b;
+        --line: rgb(240 228 206 / 0.13);
         --t1: #f5f0e7;
         --t2: #b4afa5;
         --gold: #d9b26f;
         --ink: #f1d59e;
+        --night: 1;
+        --sky: linear-gradient(#0d0e2a, #272552 42%, #4b3f6d 60%, #a87a83 78%, #2a2130 88%, var(--bg) 97%);
+        --masjid: url(shots/scene/phone-night.webp);
         --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
         --pad: clamp(20px, 5vw, 64px);
         --r: 22px;
+        --d: 1;
+        --start: left;
+        --end: right;
         color-scheme: dark;
-      }
-      @media (prefers-color-scheme: light) {
-        :root:not([data-theme='dark']) {
-          --bg: #f5f1e9;
-          --s1: #fffdf9;
-          --s3: #e9e1d1;
-          --line: rgb(64 46 18 / 0.15);
-          --t1: #1c1914;
-          --t2: #5f584c;
-          --gold: #c39448;
-          --ink: #7d5a1a;
-          color-scheme: light;
-        }
       }
       :root[data-theme='light'] {
         --bg: #f5f1e9;
         --s1: #fffdf9;
-        --s3: #e9e1d1;
-        --line: rgb(64 46 18 / 0.15);
+        --s3: #e2d9c7;
+        --line: rgb(64 46 18 / 0.16);
         --t1: #1c1914;
-        --t2: #5f584c;
+        --t2: #5a5347;
         --gold: #c39448;
         --ink: #7d5a1a;
+        --night: 0;
+        --sky: linear-gradient(#8fbbdf, #bcd7ea 38%, #dfe6e3 58%, #f8e4c6 76%, #f3e9d8 88%, var(--bg) 97%);
+        --masjid: url(shots/scene/phone-day.webp);
         color-scheme: light;
       }
-      :root[data-theme='dark'] {
-        color-scheme: dark;
+      @media (min-aspect-ratio: 1/1) {
+        :root {
+          --masjid: url(shots/scene/wide-night.webp);
+        }
+        :root[data-theme='light'] {
+          --masjid: url(shots/scene/wide-day.webp);
+        }
+      }
+      [dir='rtl'] {
+        --d: -1;
+        --start: right;
+        --end: left;
       }
       * {
         box-sizing: border-box;
@@ -111,6 +150,7 @@
       body {
         font:
           500 17px/1.55 Quicksand,
+          Plex,
           system-ui,
           sans-serif;
         color: var(--t1);
@@ -163,8 +203,7 @@
         display: none !important;
       }
       #mac {
-        position: absolute;
-        top: 146svh;
+        scroll-margin-top: 24px;
       }
       .in {
         width: min(1120px, 100% - max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right)) * 2);
@@ -208,52 +247,55 @@
         inset: 0 0 auto;
         z-index: 5;
         padding-top: env(safe-area-inset-top);
-        color: #f6f1e7;
       }
       .bar .in {
-        height: 60px;
+        height: 62px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
       }
-      .bar-r {
+      .tools {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
       }
-      .theme-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
+      .tool {
+        display: grid;
+        place-items: center;
         width: 44px;
         height: 44px;
         padding: 0;
-        border-radius: 99px;
-        border: 1px solid rgb(255 255 255 / 0.24);
-        background: rgb(18 14 44 / 0.45);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        border-radius: 50%;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--s1) 66%, transparent);
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1;
         cursor: pointer;
-        transition:
-          border-color 0.2s var(--ease),
-          transform 0.18s var(--ease);
+        transition: transform 0.18s var(--ease);
       }
-      .theme-btn:active {
-        transform: scale(0.94);
+      .tool:active {
+        transform: scale(0.92);
       }
-      .theme-btn svg {
-        width: 19px;
-        height: 19px;
+      /* one letter is not worth a font */
+      .tool:lang(ar) {
+        font-family: system-ui, sans-serif;
+        font-size: 21px;
+        padding-bottom: 7px;
+      }
+      .tool svg {
+        width: 20px;
+        height: 20px;
         fill: none;
         stroke: currentColor;
         stroke-width: 1.9;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      .bar.solid .theme-btn {
-        border-color: var(--line);
-        background: var(--s1);
+      :root:not([data-theme='light']) .moon,
+      :root[data-theme='light'] .sun {
+        display: none;
       }
       .mark {
         display: flex;
@@ -267,232 +309,427 @@
       .bar .get {
         display: none;
       }
-
-      /* ---------- one continuous shot ----------
-         The opening and the fund are a single scene, held still while it is scrolled: evening over the masjid, then night,
-         the laptop coming apart under the stars, and, once it is finished, the light again. */
-      .scene {
-        --s1: rgb(20 20 44 / 0.86);
-        --s3: rgb(255 255 255 / 0.14);
-        --line: rgb(240 228 206 / 0.18);
-        --t1: #f5f0e7;
-        --t2: #c3bdb6;
-        --gold: #d9b26f;
-        --ink: #f3d9a4;
-        position: relative;
-        height: calc(100lvh + 150svh + 36px);
-        background: #07080d;
-        color: var(--t1);
-        color-scheme: dark;
+      /* day falls over night from the button that was touched */
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation: none;
+        mix-blend-mode: normal;
       }
-      .pin {
-        position: sticky;
-        top: 0;
-        height: 100lvh;
-        overflow: hidden;
+
+      /* ---------- the opening: one sky, one masjid, by day or by night ---------- */
+      .scene {
+        position: relative;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
+        background: var(--sky);
+        overflow: clip;
         isolation: isolate;
       }
-      .sky,
-      .sky img,
-      .pin canvas,
-      .shade {
+      .stars {
         position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-      }
-      .sky {
-        transform-origin: 50% 82%;
-        will-change: transform;
-      }
-      .sky img {
-        object-fit: cover;
-        object-position: 50% 100%;
-      }
-      .sky::after {
-        content: '';
-        position: absolute;
-        inset: 0;
+        inset: 0 0 48%;
+        z-index: -2;
+        opacity: var(--night);
         background:
-          linear-gradient(rgb(18 14 52 / 0.5), rgb(18 14 52 / 0.25) 45%, rgb(18 14 52 / 0) 60%),
-          linear-gradient(rgb(7 8 13 / 0) 76%, rgb(7 8 13 / 0.86) 94%);
+          radial-gradient(1.2px 1.2px at 24% 30%, #fff, transparent),
+          radial-gradient(1px 1px at 72% 62%, #fff9, transparent),
+          radial-gradient(1.6px 1.6px at 88% 18%, #ffeccb, transparent),
+          radial-gradient(1px 1px at 10% 78%, #fff8, transparent),
+          radial-gradient(1.2px 1.2px at 47% 88%, #fffb, transparent),
+          radial-gradient(1px 1px at 60% 12%, #fff9, transparent);
+        background-size: 260px 220px;
       }
-      .shade {
-        opacity: 0;
-        background: linear-gradient(#070a22, #0a0b24 40%, rgb(13 11 32 / 0.93) 68%, #07080d 92%);
-        will-change: opacity;
+      .land {
+        position: absolute;
+        z-index: -1;
+        left: 50%;
+        bottom: 46px;
+        width: min(124vw, (100svh - 392px) * 1.19);
+        aspect-ratio: 756 / 636;
+        translate: -50% 0;
       }
-      .pin canvas {
-        touch-action: pan-y;
-        cursor: grab;
+      .masjid {
+        position: absolute;
+        inset: 0;
+        background: var(--masjid) 50% 100% / 100% auto no-repeat;
       }
-      .pin canvas:active {
-        cursor: grabbing;
+      /* a crescent by night, the early sun by day */
+      .orb {
+        position: absolute;
+        left: 50%;
+        top: 6%;
+        width: 34px;
+        height: 34px;
+        margin-left: -17px;
+        border-radius: 50%;
+        box-shadow: inset -8px -4px 0 0 #f7e8c6;
+        filter: drop-shadow(0 0 12px rgb(247 226 180 / 0.7));
+        rotate: -14deg;
+      }
+      :root[data-theme='light'] .orb {
+        background: #fffaf0;
+        box-shadow:
+          0 0 26px 14px rgb(255 246 222 / 0.95),
+          0 0 110px 64px rgb(255 232 188 / 0.75);
+        filter: none;
       }
       .hello {
-        position: absolute;
-        inset: 0 0 auto;
-        z-index: 3;
-        padding-top: calc(76px + env(safe-area-inset-top));
-        pointer-events: none;
-      }
-      .hello :is(a, h1, p, span) {
-        pointer-events: auto;
-      }
-      h1 {
-        font-size: clamp(31px, 10.1vw, 46px);
-      }
-      .lead {
-        margin: 12px 0 18px;
-        max-width: 29em;
-        color: #f1ecf2;
-      }
-      .hello .row .btn:not(.gold) {
-        border-color: rgb(255 255 255 / 0.3);
-        background: rgb(18 14 44 / 0.6);
-      }
-      .hello .pc {
-        display: none;
+        padding-top: calc(74px + env(safe-area-inset-top));
       }
       .by {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        gap: 0 16px;
-        margin-top: 6px;
+        gap: 0 10px;
         font-size: 15px;
-        color: #f1ecf2;
+        font-weight: 600;
       }
       .by a {
         display: inline-flex;
         align-items: center;
         min-height: 44px;
-        font-weight: 700;
+        text-decoration: none;
       }
-      .by span {
-        display: inline-flex;
+      .by span:not(:empty)::before {
+        content: '';
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        margin-inline-end: 10px;
+        border-radius: 50%;
+        vertical-align: middle;
+        background: currentColor;
+        opacity: 0.6;
+      }
+      h1 {
+        font-size: clamp(33px, 10.2vw, 50px);
+        line-height: 1.08;
+      }
+      .lead {
+        margin: 12px 0 18px;
+        max-width: 29em;
+      }
+      .hello .pc {
+        display: none;
+      }
+      /* the fund, in one line at the foot of the opening */
+      .teaser {
+        padding-bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+      .pill {
+        display: flex;
         align-items: center;
+        gap: 14px;
+        min-height: 64px;
+        padding: 8px 18px 8px 12px;
+        padding-inline: 12px 18px;
+        border-radius: 22px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--s1) 93%, transparent);
+        box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.5);
+        text-decoration: none;
+        line-height: 1.3;
+        transition: transform 0.18s var(--ease);
       }
-
-      /* what floats over the scene: a small screen's height, so nothing hides behind the browser's own bar */
-      .hud {
-        position: absolute;
-        inset: 0 0 auto;
-        height: 100svh;
-        pointer-events: none;
+      .pill:active {
+        transform: scale(0.985);
       }
-      .hud > * {
-        position: absolute;
-        inset-inline: max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right));
+      .pill > span {
+        flex: 1;
+        min-width: 0;
       }
-      .f-head {
-        top: 0;
-        will-change: transform;
+      .pill b {
+        display: block;
       }
-      .fund-t {
-        font-size: clamp(25px, 7.2vw, 38px);
-        letter-spacing: -0.03em;
+      .pill small {
+        font-size: 14px;
+        color: var(--t2);
         font-variant-numeric: tabular-nums;
       }
-      .fund-t em {
+      .dial {
+        position: relative;
+        flex: none;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        font-size: 11.5px;
         font-style: normal;
-        color: var(--ink);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
       }
+      .dial::after {
+        content: attr(data-n);
+      }
+      .dial svg {
+        position: absolute;
+        inset: 0;
+        rotate: -90deg;
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+      }
+      [dir='rtl'] .dial svg {
+        transform: scaleY(-1);
+      }
+      .chev {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border: solid var(--ink);
+        border-width: 0 2px 2px 0;
+        rotate: 45deg;
+      }
+
+      /* ---------- the fund ---------- */
+      .fund {
+        padding: 34px 0 56px;
+        overflow: clip;
+      }
+      .fund-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+      }
+      .why {
+        margin-top: 12px;
+        max-width: 34em;
+        color: var(--t2);
+      }
+      /* the photograph of the Mac in two parts, a lid on a base, so that it opens as it is reached */
+      .stage {
+        position: relative;
+        padding: 18px 0 0;
+        isolation: isolate;
+      }
+      .glow {
+        position: absolute;
+        inset: -12% -20% 0;
+        z-index: -1;
+        background:
+          radial-gradient(48% 46% at 50% 52%, rgb(217 178 111 / 0.42), transparent),
+          radial-gradient(60% 60% at 42% 46%, rgb(120 96 214 / 0.34), transparent);
+        opacity: calc(0.35 + var(--r, 0) * 0.65);
+        transition: opacity 0.4s;
+      }
+      .mac {
+        position: relative;
+        width: min(100%, 760px);
+        margin: 0 auto;
+        aspect-ratio: 1344 / 822;
+        perspective: 1000px;
+        perspective-origin: 50% -30%;
+        transition:
+          opacity 0.35s var(--ease),
+          transform 0.5s var(--ease);
+      }
+      .lid {
+        position: absolute;
+        left: 7.74%;
+        top: 0;
+        width: 84.52%;
+        aspect-ratio: 1136 / 770;
+        transform-origin: 50% 100%;
+        transform-style: preserve-3d;
+      }
+      .lid > * {
+        position: absolute;
+        inset: 0;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+      }
+      .lid img {
+        width: 100%;
+        height: 100%;
+      }
+      .back {
+        transform: rotateY(180deg);
+      }
+      .screen {
+        position: absolute;
+        left: 1.6%;
+        right: 1.6%;
+        top: 4.9%;
+        bottom: 5.4%;
+        overflow: hidden;
+        border-radius: 0.8% 0.8% 0 0;
+      }
+      /* the screen lights from the side the page is read from: a window slides over a picture that stays where it is,
+         so nothing is painted again as it moves */
+      .lit,
+      .lit img {
+        position: absolute;
+        inset: 0;
+        transition: transform 0.45s cubic-bezier(0.3, 0.6, 0.3, 1);
+        will-change: transform;
+      }
+      .lit {
+        overflow: hidden;
+        transform: translateX(calc(var(--d) * (var(--p, 0%) - 100%)));
+      }
+      .lit img {
+        object-fit: cover;
+        object-position: 50% 0;
+        transform: translateX(calc(var(--d) * (100% - var(--p, 0%))));
+      }
+      .lit::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        inset-inline-start: auto;
+        width: 9%;
+        background: linear-gradient(to var(--end), transparent, rgb(255 214 140 / 0.22) 70%, rgb(255 236 200 / 0.95));
+        opacity: var(--edge, 1);
+        transition: opacity 0.4s;
+      }
+      .notch {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 10.9%;
+        height: 2.9%;
+        translate: -50% 0;
+        border-radius: 0 0 5px 5px;
+        background: #000;
+      }
+      .base {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+      }
+      .floor {
+        position: absolute;
+        inset: auto 3% -7%;
+        z-index: -1;
+        height: 11%;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+      }
+      /* a part looked at by itself */
+      .part {
+        position: absolute;
+        inset: 18px 0 44px;
+        display: grid;
+        grid-template: 100% / 100%;
+        place-items: center;
+        opacity: 0;
+        visibility: hidden;
+        transform: perspective(900px) rotateY(calc(var(--d) * -24deg)) scale(0.9);
+        transition:
+          opacity 0.35s var(--ease),
+          transform 0.55s var(--ease),
+          visibility 0.35s;
+      }
+      .part img {
+        max-width: 92%;
+        max-height: 100%;
+        width: auto;
+        border-radius: 18px;
+        box-shadow: 0 26px 50px -22px rgb(0 0 0 / 0.65);
+      }
+      .part[data-v='m5'] img {
+        max-height: 86%;
+        border-radius: 3px;
+        box-shadow: 0 0 90px -8px rgb(128 78 255 / 0.65);
+      }
+      .stage.close .part {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+      }
+      .stage.close .mac {
+        opacity: 0;
+        transform: scale(0.94);
+      }
+      .spec {
+        margin-top: 22px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--t2);
+      }
+
+      /* what has been given, and by what part */
       .sum {
         display: flex;
         align-items: baseline;
-        gap: 7px;
-        margin-top: 8px;
+        flex-wrap: wrap;
+        gap: 0 8px;
+        line-height: 1.25;
         color: var(--t2);
         font-variant-numeric: tabular-nums;
-        line-height: 1.2;
       }
       .sum b {
+        font-size: 30px;
+        letter-spacing: -0.02em;
+        color: var(--t1);
+      }
+      .sum em {
+        margin-inline-start: auto;
+        font-style: normal;
         font-size: 20px;
+        font-weight: 700;
         color: var(--ink);
-      }
-      /* one length for each part, as wide as its share */
-      .track {
-        display: flex;
-        gap: 3px;
-        height: 6px;
-        margin-top: 9px;
-      }
-      .track i {
-        flex: 1 1 0;
-        border-radius: 4px;
-        background: var(--s3);
-        overflow: hidden;
-      }
-      .track i::before {
-        content: '';
-        display: block;
-        height: 100%;
-        background: linear-gradient(90deg, var(--gold), var(--ink));
-        transform-origin: 0 0;
-        transform: scaleX(var(--f, 0));
-      }
-      .why {
-        margin-top: 10px;
-        max-width: 30em;
-        font-size: 15px;
-        line-height: 1.4;
-        color: var(--t2);
-        opacity: 0;
       }
       .labs {
-        inset: 0;
-        opacity: 0;
-        will-change: opacity;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        margin-top: 8px;
       }
       .lab {
-        position: absolute;
-        top: 0;
-        width: 100px;
-        height: 44px;
-        padding: 0 0 0 9px;
+        appearance: none;
+        position: relative;
+        min-width: 0;
+        min-height: 46px;
+        padding: 20px 0 0;
         border: 0;
         background: none;
-        text-align: start;
+        font-size: 11.5px;
+        font-weight: 600;
         line-height: 1.2;
-        cursor: pointer;
-        pointer-events: auto;
-        text-shadow: 0 1px 8px #07080d;
-      }
-      .lab b {
-        display: block;
-        font-size: 15px;
-      }
-      .lab span {
-        font-size: 13.5px;
+        letter-spacing: -0.03em;
         color: var(--t2);
-        font-variant-numeric: tabular-nums;
+        cursor: pointer;
       }
-      .lab.on b,
-      .lab.lit span {
+      .lab i {
+        position: absolute;
+        inset: 8px 0 auto;
+        height: 7px;
+        border-radius: 7px;
+        overflow: hidden;
+        background: var(--s3);
+      }
+      .lab i::before,
+      .lab i::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform-origin: var(--start) 50%;
+        transform: scaleX(var(--f, 0));
+        background: repeating-linear-gradient(115deg, var(--gold) 0 3px, transparent 3px 6px);
+        opacity: 0.75;
+      }
+      .lab i::after {
+        transform: scaleX(var(--g, 0));
+        background: linear-gradient(90deg, var(--gold), #e8c78b);
+        opacity: 1;
+      }
+      .lab.on {
         color: var(--ink);
-      }
-
-      /* the console: a line about what is chosen, the ruler of pretend money, and the gifts */
-      .console {
-        bottom: 0;
-        padding-bottom: 12px;
-        opacity: 0;
-        will-change: transform, opacity;
-        text-shadow: 0 1px 10px #07080d;
-      }
-      .console > * {
-        pointer-events: auto;
+        font-weight: 700;
       }
       .note {
-        min-height: 48px;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        line-height: 1.3;
-        pointer-events: none;
+        min-height: 72px;
+        margin-top: 12px;
+        line-height: 1.4;
       }
-      .note b {
-        text-wrap: balance;
+      .note b,
+      .note span {
+        display: block;
       }
       .note span {
         font-size: 15px;
@@ -500,46 +737,52 @@
       }
       .money {
         position: relative;
-        margin: 8px calc(var(--pad) * -1) 0;
+        margin: 4px calc(var(--pad) * -1) 0;
       }
       .ruler {
-        height: 72px;
+        height: 88px;
         overflow-x: auto;
         overflow-y: hidden;
         scrollbar-width: none;
         overscroll-behavior-x: contain;
-        touch-action: pan-x;
+        touch-action: pan-x pan-y;
         cursor: ew-resize;
-        -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
-        mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+        -webkit-mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+        mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
       }
-      .ruler::-webkit-scrollbar {
+      .ruler::-webkit-scrollbar,
+      .donors::-webkit-scrollbar {
         display: none;
       }
       .tape {
+        --k: var(--ink);
         position: relative;
-        height: 72px;
-        margin-left: 50%;
+        height: 88px;
+        margin-inline-start: 50%;
         background:
-          repeating-linear-gradient(90deg, rgb(243 217 164 / 0.9) 0 1.5px, transparent 1.5px 80px) 0 40px / 100% 16px
+          repeating-linear-gradient(to var(--end), var(--k) 0 1.5px, transparent 1.5px 80px) 0 48px / 100% 17px
             no-repeat,
-          repeating-linear-gradient(90deg, rgb(243 217 164 / 0.38) 0 1px, transparent 1px 8px) 0 40px / 100% 9px
-            no-repeat;
+          repeating-linear-gradient(
+              to var(--end),
+              color-mix(in srgb, var(--k) 42%, transparent) 0 1px,
+              transparent 1px 8px
+            )
+            0 48px / 100% 9px no-repeat;
       }
       /* room after the last figure, so that it too can reach the needle */
       .tape::after {
         content: '';
         position: absolute;
-        left: 100%;
+        inset-inline-start: 100%;
         width: 50vw;
         height: 1px;
       }
       .tape span {
         position: absolute;
-        top: 55px;
-        translate: -50% 0;
-        font-size: 12px;
-        line-height: 16px;
+        top: 66px;
+        translate: calc(var(--d) * -50%) 0;
+        font-size: 12.5px;
+        line-height: 18px;
         color: var(--t2);
         font-variant-numeric: tabular-nums;
       }
@@ -553,8 +796,8 @@
         align-items: center;
         pointer-events: none;
         font-weight: 700;
-        font-size: 26px;
-        line-height: 34px;
+        font-size: 30px;
+        line-height: 40px;
         letter-spacing: -0.02em;
         color: var(--ink);
         font-variant-numeric: tabular-nums;
@@ -562,7 +805,7 @@
       .needle::after {
         content: '';
         width: 3px;
-        height: 24px;
+        height: 27px;
         border-radius: 3px;
         background: linear-gradient(#f0d29b, #d9ae67);
         box-shadow: 0 0 14px 1px rgb(217 178 111 / 0.7);
@@ -578,145 +821,178 @@
       .sr:focus-visible ~ .ruler {
         outline: 2px solid var(--gold);
       }
-      .chips {
+      .acts {
         display: flex;
-        gap: 8px;
-        margin: 8px calc(var(--pad) * -1) 0;
-        padding: 2px var(--pad);
-        overflow-x: auto;
-        scrollbar-width: none;
-        overscroll-behavior-x: contain;
-        text-shadow: none;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .acts .btn {
+        flex: 1 1 auto;
+        padding: 0 18px;
+      }
+      .acts .gold {
+        flex-basis: 100%;
       }
       .donors {
         display: flex;
-        align-items: center;
         gap: 8px;
-        margin: 6px calc(var(--pad) * -1) 0;
+        margin: 10px calc(var(--pad) * -1) 0;
         padding: 2px var(--pad);
         overflow-x: auto;
         scrollbar-width: none;
         overscroll-behavior-x: contain;
-        text-shadow: none;
       }
-      .donors::-webkit-scrollbar {
-        display: none;
-      }
-      .donors-lbl {
-        flex: none;
-        font-size: 11px;
+      .donors-t {
+        margin-top: 24px;
+        font-size: 15px;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--t2);
-        padding-right: 2px;
-      }
-      .donors ol {
-        display: contents;
-      }
-      .donors li {
-        flex: none;
       }
       .chip {
-        flex: none;
         display: flex;
         align-items: center;
         gap: 8px;
-        min-height: 44px;
+        min-height: 46px;
         padding: 0 16px;
         border-radius: 99px;
-        border: 1px solid rgb(240 228 206 / 0.2);
-        background: rgb(16 18 34 / 0.72);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        font-size: 14.5px;
-        font-weight: 600;
+        border: 1px solid var(--line);
+        background: var(--s1);
+        font-size: 15px;
         white-space: nowrap;
-        text-decoration: none;
         cursor: pointer;
-        transition:
-          border-color 0.2s var(--ease),
-          background-color 0.2s var(--ease);
-      }
-      .donors .chip {
-        min-height: 42px;
-        padding: 0 14px;
-        border-color: rgb(240 228 206 / 0.13);
-        background: rgb(255 255 255 / 0.045);
-        font-size: 14px;
-        font-weight: 500;
       }
       .chip span {
         color: var(--ink);
         font-variant-numeric: tabular-nums;
       }
       .chip[aria-pressed='true'] {
-        border-color: var(--ink);
-        background: rgb(217 178 111 / 0.14);
+        border-color: var(--gold);
+        background: color-mix(in srgb, var(--gold) 16%, var(--s1));
       }
-      .chip.gold {
-        background: linear-gradient(#f0d29b, #d9ae67);
-        border-color: transparent;
-        color: #231a08;
+
+      /* the account, on a sheet that comes up under the thumb */
+      .sheet {
+        position: fixed;
+        inset: auto 0 0;
+        width: min(460px, 100%);
+        max-width: none;
+        max-height: 92svh;
+        margin: 0 auto;
+        padding: 10px 22px calc(22px + env(safe-area-inset-bottom));
+        border: 1px solid var(--line);
+        border-bottom: 0;
+        border-radius: 28px 28px 0 0;
+        background: var(--s1);
+        color: var(--t1);
+      }
+      .sheet:focus {
+        outline: none;
+      }
+      .sheet[open] {
+        animation: rise 0.42s var(--ease);
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(100%);
+        }
+      }
+      .sheet::backdrop {
+        background: rgb(4 5 12 / 0.6);
+      }
+      .grip {
+        width: 100%;
+        height: 26px;
+        margin-top: -6px;
+        display: grid;
+        place-items: center;
+        touch-action: none;
+      }
+      .grip::before {
+        content: '';
+        width: 40px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--t2);
+        opacity: 0.4;
+      }
+      .sheet header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .sheet h3 {
+        font-size: 24px;
+      }
+      .sheet p {
+        color: var(--t2);
+        font-size: 15.5px;
+      }
+      .sheet .worth:not(:empty) {
+        margin-top: 10px;
+        color: var(--ink);
         font-weight: 700;
       }
-      .acct {
-        position: absolute;
-        inset: auto 0 calc(100% + 10px);
-        padding: 16px 18px;
-        border: 1px solid rgb(217 178 111 / 0.35);
-        border-radius: var(--r);
-        background: rgb(14 16 30 / 0.96);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.72);
-        font-size: 14.5px;
-        line-height: 1.55;
-        text-shadow: none;
-        overflow-wrap: anywhere;
+      .shut {
+        width: 44px;
+        height: 44px;
+        margin-inline-end: -10px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--t2);
+        cursor: pointer;
       }
-      .acct-row {
+      .shut svg {
+        width: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      .sheet dl {
+        margin-top: 14px;
+      }
+      .sheet dl > div {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin-top: 12px;
-        padding-top: 10px;
+        min-height: 68px;
         border-top: 1px solid var(--line);
       }
-      .acct-copy {
-        min-height: 40px;
-        padding: 0 14px;
-        border-radius: 99px;
-        border: 1px solid rgb(217 178 111 / 0.45);
-        background: rgb(217 178 111 / 0.14);
-        color: var(--ink);
+      .sheet dt {
         font-size: 13.5px;
+        color: var(--t2);
+      }
+      .sheet dd {
+        width: fit-content;
+        margin: 0;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .sheet .num {
+        font-size: 22px;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      .copy {
+        flex: none;
+        min-width: 86px;
+        min-height: 44px;
+        border-radius: 99px;
+        border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+        background: color-mix(in srgb, var(--gold) 14%, transparent);
+        color: var(--ink);
+        font-size: 14.5px;
         font-weight: 700;
         cursor: pointer;
       }
-      .acct-close {
-        min-height: 40px;
-        padding: 0 12px;
-        border-radius: 99px;
-        border: 1px solid var(--line);
-        background: transparent;
-        color: var(--t2);
-        font-size: 13.5px;
-        cursor: pointer;
-      }
 
-      /* everything after the scene, drawn up over it */
       .page {
-        position: relative;
-        z-index: 2;
-        margin-top: -28px;
-        padding-top: 12px;
-        border-radius: 28px 28px 0 0;
         background: var(--bg);
       }
-      .page > :first-child {
-        border-top: 0;
+      .places li:has(.alt) {
+        padding-bottom: 8px;
       }
 
       /* the film */
@@ -787,7 +1063,6 @@
       }
       .jump::-webkit-scrollbar,
       .rail::-webkit-scrollbar,
-      .chips::-webkit-scrollbar,
       .pan::-webkit-scrollbar {
         display: none;
       }
@@ -879,8 +1154,23 @@
         height: 100%;
         border-radius: 21px;
       }
-      .ph + .ph {
-        display: none;
+      /* on a phone the second screen stands behind the first, and a tap brings it forward */
+      .duo {
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .duo .ph {
+        grid-area: 1 / 1;
+        transform: translateX(calc(var(--d) * -9%));
+        transition: transform 0.55s var(--ease);
+        box-shadow: 0 18px 36px -16px rgb(0 0 0 / 0.6);
+        z-index: 1;
+      }
+      .duo:not(.swap) .ph + .ph,
+      .duo.swap .ph:first-child {
+        transform: translateX(calc(var(--d) * 17%)) scale(0.87) rotate(calc(var(--d) * 5deg));
+        z-index: 0;
       }
       .slide h3 {
         font-size: 24px;
@@ -1036,7 +1326,7 @@
       }
       details ol {
         list-style: decimal;
-        padding-left: 1.3em;
+        padding-inline-start: 1.3em;
       }
       details li {
         margin: 6px 0;
@@ -1086,14 +1376,6 @@
         background-size: 180% 100%;
         -webkit-background-clip: text;
         background-clip: text;
-      }
-      @media (prefers-color-scheme: light) {
-        :root:not([data-theme='dark']) .maker h2 span {
-          background: linear-gradient(125deg, #1c1914 0%, #3f311c 42%, #8a6420 72%, #1c1914 100%);
-          background-size: 180% 100%;
-          -webkit-background-clip: text;
-          background-clip: text;
-        }
       }
       :root[data-theme='light'] .maker h2 span {
         background: linear-gradient(125deg, #1c1914 0%, #3f311c 42%, #8a6420 72%, #1c1914 100%);
@@ -1186,21 +1468,44 @@
         stroke-linecap: round;
       }
 
-      @media (max-width: 379px) {
-        .why {
-          font-size: 14px;
+      /* Arabic is taller, never spaced out, and never in small capitals */
+      :lang(ar) h1,
+      :lang(ar) h2,
+      :lang(ar) h3,
+      :lang(ar) b,
+      :lang(ar) .needle,
+      :lang(ar) .lab {
+        letter-spacing: 0;
+      }
+      :lang(ar) h1 {
+        line-height: 1.32;
+      }
+      :lang(ar) h2,
+      :lang(ar) h3 {
+        line-height: 1.4;
+      }
+      :lang(ar) .sheet dd {
+        letter-spacing: 0;
+      }
+
+      @media (max-aspect-ratio: 1/1) and (max-height: 620px) {
+        .orb {
+          display: none;
         }
       }
       @media (max-width: 359px) {
+        h1 {
+          font-size: 9vw;
+        }
         .hello {
-          padding-top: calc(62px + env(safe-area-inset-top));
+          padding-top: calc(60px + env(safe-area-inset-top));
         }
         .lead {
           font-size: 16px;
-          margin: 10px 0 14px;
+          margin: 8px 0 12px;
         }
         .lab {
-          width: 88px;
+          font-size: 10px;
         }
         .places .go img {
           width: 140px;
@@ -1210,27 +1515,36 @@
       /* a tablet or an unfolded phone: two things side by side */
       @media (min-width: 700px) {
         .hello {
-          padding-top: 120px;
+          padding-top: 104px;
         }
         h1 {
-          font-size: clamp(46px, 6.2vw, 88px);
+          font-size: clamp(46px, 6vw, 86px);
         }
         .lead {
           margin: 18px 0 26px;
           font-size: 20px;
         }
-        .sky img {
-          object-position: 82% 100%;
+        .land {
+          width: min(100vw, (100svh - 440px) * 1.19);
         }
-        .page {
-          margin-top: -36px;
-          border-radius: 36px 36px 0 0;
-        }
-        .lab {
-          width: 130px;
+        .pill {
+          max-width: 470px;
         }
         .film {
           padding-bottom: 72px;
+        }
+        .fund {
+          padding: 64px 0 88px;
+        }
+        .lab {
+          font-size: 14px;
+        }
+        .acts .btn,
+        .acts .gold {
+          flex: 0 1 auto;
+        }
+        .acts .gold {
+          padding: 0 34px;
         }
         .ch {
           padding: 72px 0;
@@ -1248,6 +1562,9 @@
         }
         .slide h3 {
           font-size: 30px;
+        }
+        .duo {
+          padding-inline: 34px;
         }
         .ph {
           height: 470px;
@@ -1279,6 +1596,39 @@
         footer span {
           flex: 1;
         }
+        .sheet {
+          inset: 0;
+          margin: auto;
+          height: fit-content;
+          border-bottom: 1px solid var(--line);
+          border-radius: 28px;
+        }
+        .grip {
+          display: none;
+        }
+      }
+
+      /* a wide screen: the masjid stands at one side, the words at the other */
+      @media (min-aspect-ratio: 1/1) {
+        .land {
+          left: auto;
+          inset-inline-end: 0;
+          bottom: 0;
+          width: min(86vw, (100svh - 70px) * 1.9);
+          aspect-ratio: 1344 / 706;
+          translate: none;
+        }
+        [dir='rtl'] .masjid {
+          transform: scaleX(-1);
+        }
+        .orb {
+          left: auto;
+          inset-inline-end: 34%;
+          top: 7%;
+          width: 44px;
+          height: 44px;
+          box-shadow: inset -10px -5px 0 0 #f7e8c6;
+        }
       }
 
       /* a computer */
@@ -1288,30 +1638,61 @@
         }
         .bar {
           position: sticky;
-          height: 64px;
-          margin-bottom: -64px;
-          background: linear-gradient(rgb(18 14 52 / 0.75), rgb(18 14 52 / 0));
+          height: 68px;
+          margin-bottom: -68px;
         }
         .bar .in {
-          height: 64px;
+          height: 68px;
         }
         .bar .get {
           display: inline-flex;
           min-height: 44px;
           padding: 0 20px;
           font-size: 15px;
-          border-color: rgb(255 255 255 / 0.3);
-          background: rgb(18 14 44 / 0.5);
         }
         .bar.solid {
-          background: var(--bg);
-          color: var(--t1);
+          background: color-mix(in srgb, var(--bg) 97%, transparent);
           border-bottom: 1px solid var(--line);
         }
         .bar.solid .get {
           border-color: transparent;
           background: linear-gradient(#f0d29b, #d9ae67);
           color: #231a08;
+        }
+        .hello {
+          padding-top: 124px;
+        }
+        .hello .pc {
+          display: inline-flex;
+          background: color-mix(in srgb, var(--s1) 60%, transparent);
+        }
+        .teaser {
+          padding-bottom: 34px;
+        }
+        .fund-grid {
+          grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+          grid-template-rows: auto 1fr;
+          column-gap: 64px;
+        }
+        .fund .stage {
+          grid-column: 2;
+          grid-row: 1 / 3;
+          align-self: center;
+          margin-inline-end: -4vw;
+        }
+        .money,
+        .donors {
+          margin-inline: 0;
+          padding-inline: 0;
+        }
+        .donors {
+          flex-wrap: wrap;
+        }
+        .tape::after {
+          width: 215px;
+        }
+        .lab {
+          font-size: 12.5px;
         }
         .ch {
           padding: 96px 0;
@@ -1334,7 +1715,8 @@
         }
         .jump a {
           min-height: 58px;
-          padding: 0 0 0 18px;
+          padding: 0;
+          padding-inline-start: 18px;
           border: 0;
           border-inline-start: 2px solid var(--line);
           border-radius: 0;
@@ -1352,15 +1734,24 @@
         .slide > :last-child {
           max-width: none;
         }
-        .ph + .ph {
-          display: block;
+        .duo {
+          display: flex;
+          gap: 18px;
+          padding: 0;
+          cursor: auto;
+        }
+        .duo .ph,
+        .duo .ph:first-child,
+        .duo:not(.swap) .ph + .ph {
+          transform: none;
+        }
+        .duo .ph + .ph {
           margin-top: 34px;
         }
         .ph {
           height: 460px;
         }
         .places {
-          display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr)) 156px;
           gap: 14px;
           margin-top: 32px;
@@ -1377,7 +1768,6 @@
         }
         .places .qr {
           display: flex;
-          flex-direction: column;
           align-items: center;
           justify-content: center;
           text-align: center;
@@ -1397,87 +1787,80 @@
           display: none;
         }
       }
-      /* a wide scene, or a phone on its side: words and console to the left, the laptop to the right */
-      @media (min-width: 900px), (orientation: landscape) and (max-height: 520px) {
-        .hud > :is(.f-head, .console) {
-          inset-inline: max(calc(50% - 560px), var(--pad), env(safe-area-inset-left)) auto;
-          width: min(40vw, 480px);
-        }
-        .fund-t {
-          font-size: clamp(26px, 4.4vw, 60px);
-        }
-        .why {
-          font-size: clamp(14px, 1.3vw, 17px);
-        }
-        .hello .pc {
-          display: inline-flex;
-        }
-        .money,
-        .chips,
-        .donors {
-          margin-inline: 0;
-          padding-inline: 0;
-        }
-        .tape::after {
-          width: 240px;
-        }
-        .chips,
-        .donors {
-          flex-wrap: wrap;
-          max-height: 112px;
-          overflow-y: auto;
-        }
-        .console {
-          padding-bottom: clamp(10px, 5vh, 52px);
-        }
-      }
+      /* a phone on its side */
       @media (orientation: landscape) and (max-height: 520px) {
         .hello {
           padding-top: 58px;
         }
         h1 {
-          font-size: 34px;
+          font-size: 32px;
+          max-width: 9em;
         }
         .lead {
           font-size: 15px;
           margin: 6px 0 10px;
-          max-width: 25em;
+          max-width: 24em;
         }
         .hello .btn {
           min-height: 44px;
         }
-        .fund-t {
-          font-size: 25px;
-          white-space: nowrap;
-        }
-        .why,
-        .note span,
-        .donors-lbl {
-          display: none;
-        }
-        .chips,
-        .donors {
-          flex-wrap: nowrap;
-        }
-        .lab {
-          height: 40px;
+        .pill {
+          min-height: 54px;
+          max-width: 340px;
         }
       }
       @media (hover: hover) {
         .jump a:hover,
         footer a:hover,
-        .lab:hover b {
+        .lab:hover {
           color: var(--ink);
         }
         .places li:not(.qr):hover,
-        .chip:not(.gold):hover,
-        .theme-btn:hover {
-          border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+        .chip:hover,
+        .tool:hover,
+        .pill:hover {
+          border-color: color-mix(in srgb, var(--gold) 60%, transparent);
         }
       }
-      /* moved by the scroll itself, off the main thread: cards turn as they are swiped, the computer opens as it is reached */
+      /* moved by the scroll itself, off the main thread */
       @media (prefers-reduced-motion: no-preference) {
         @supports (animation-timeline: view()) {
+          /* the masjid is left behind more slowly than the words, and the moon more slowly still */
+          .land,
+          .orb,
+          .stars {
+            animation: sink linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 100svh;
+          }
+          .land {
+            --far: 90px;
+          }
+          .orb {
+            --far: 70px;
+          }
+          .stars {
+            --far: 180px;
+          }
+          @keyframes sink {
+            to {
+              transform: translateY(var(--far));
+            }
+          }
+          /* the Mac opens as it is reached */
+          .stage {
+            view-timeline: --mac block;
+          }
+          .lid {
+            animation: open linear both;
+            animation-timeline: --mac;
+            animation-range: entry 45% cover 50%;
+          }
+          @keyframes open {
+            from {
+              transform: rotateX(-97deg);
+            }
+          }
           .slide {
             view-timeline: --slide inline;
           }
@@ -1496,8 +1879,7 @@
               transform: perspective(900px) translateX(34px) rotateY(32deg) scale(0.9);
             }
           }
-          .pan picture {
-            display: block;
+          .desk {
             transform-origin: 50% 100%;
             animation: lift linear both;
             animation-timeline: view(block);
@@ -1515,7 +1897,7 @@
           }
           @keyframes roll {
             from {
-              transform: translateX(70px) rotate(24deg);
+              transform: translateX(calc(var(--d) * 70px)) rotate(calc(var(--d) * 24deg));
             }
           }
           .maker h2 span {
@@ -1530,6 +1912,14 @@
               background-position: 100% 50%;
             }
           }
+          @media (min-width: 1000px) {
+            .land {
+              --far: 150px;
+            }
+            .lid {
+              animation-range: entry 55% cover 44%;
+            }
+          }
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1539,106 +1929,164 @@
         * {
           transition: none !important;
         }
+        .sheet[open] {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
     <header class="bar">
       <div class="in">
-        <a class="mark" href="#top"><img src="logo.webp" alt="" width="28" height="28" />Adhkār</a>
-        <div class="bar-r">
-          <button class="theme-btn" id="theme-toggle" type="button" aria-label="Switch color theme">
-            <svg viewBox="0 0 24 24" aria-hidden="true" id="theme-icon">
-              <circle cx="12" cy="12" r="4.5" />
-              <path
-                d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
-              />
+        <a class="mark" href="#top"><img src="logo.webp" alt="" width="30" height="30" /><span data-t>Adhkār</span></a>
+        <div class="tools">
+          <button class="tool" id="tongue" type="button" lang="ar" aria-label="العربية">ع</button>
+          <button class="tool" id="theme" type="button" aria-label="Day or night">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <g class="sun">
+                <circle cx="12" cy="12" r="4.4" />
+                <path
+                  d="M12 2.6v2.1M12 19.3v2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M2.6 12h2.1M19.3 12h2.1M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"
+                />
+              </g>
+              <path class="moon" d="M20.2 14.4A8.4 8.4 0 1 1 9.6 3.8a6.9 6.9 0 0 0 10.6 10.6z" />
             </svg>
           </button>
-          <a class="btn get" href="#get">Get Adhkār</a>
+          <a class="btn get" href="#get" data-t>Get Adhkār</a>
         </div>
       </div>
     </header>
     <main id="top">
       <section class="scene" id="scene">
-        <div class="pin" id="pin">
-          <picture class="sky" id="sky">
-            <source media="(max-width: 700px) and (orientation: portrait)" srcset="shots/scene/phone.webp" />
-            <img src="shots/scene/wide-1600.webp" alt="" width="1600" height="900" fetchpriority="high" />
-          </picture>
-          <div class="shade" id="shade"></div>
-          <canvas id="mac-3d" aria-hidden="true"></canvas>
-          <div class="hud" id="hud">
-            <div class="f-head" id="f-head">
-              <h2 class="fund-t">
-                iOS &amp; macOS: <em id="f-pct"><!--fund:pct-->5.6%<!--/fund--></em> funded
-              </h2>
-              <p class="sum">
-                <b id="f-have"><!--fund:have-->$357.42<!--/fund--></b>
-                <span
-                  >raised of <span id="f-goal"><!--fund:goal-->$6,399<!--/fund--></span></span
-                >
-              </p>
-              <div class="track" id="f-track" aria-hidden="true"><i></i></div>
-              <p class="why" id="f-why">
-                Apple requires a Mac to build and publish iOS, watchOS, and macOS apps. Contributions fund the MacBook
-                Pro 16" (M5 Max, 64 GB, 4 TB) powering Adhkār, Miftāḥ, Janāzah Companion, and future free Islamic apps
-                on Apple devices.
-              </p>
-            </div>
-            <div class="labs" id="f-labs"></div>
-            <div class="console" id="f-console">
-              <p class="note" aria-live="polite"><b id="f-note"></b><span id="f-wit"></span></p>
-              <div class="money" id="f-money">
-                <input
-                  class="sr"
-                  type="range"
-                  id="f-try"
-                  min="0"
-                  value="0"
-                  step="10"
-                  aria-label="Preview a contribution amount in US dollars"
-                />
-                <div class="ruler" id="f-ruler" tabindex="-1" aria-hidden="true">
-                  <div class="tape" id="f-tape"></div>
-                </div>
-                <output class="needle" id="f-out" for="f-try">$0</output>
-              </div>
-              <div class="chips" id="f-chips">
-                <button class="chip" id="f-all" type="button">Preview full build</button>
-                <button class="chip" id="f-share" type="button">Share</button>
-              </div>
-              <div class="donors">
-                <span class="donors-lbl">Contributors</span>
-                <ol id="f-gifts" aria-label="Contributors, in order received">
-                  <!--fund:gifts-->
-                  <li><b>Abu Khadeejah</b><span>$160.84</span></li>
-                  <li><b>Other gifts</b><span>$196.58</span></li>
-                  <!--/fund-->
-                </ol>
-              </div>
-            </div>
-          </div>
+        <div class="stars" aria-hidden="true"></div>
+        <div class="land" aria-hidden="true">
+          <div class="orb"></div>
+          <div class="masjid"></div>
         </div>
         <div class="hello">
           <div class="in">
-            <h1>Remembrance for every moment</h1>
-            <p class="lead">
-              Daily adhkār, offline prayer times, duʿāʾ, Jumuʿah, and Ramaḍān in one private app. Free, ad-free, with no
-              account required.
+            <div class="by"><a href="#maker" data-t>By Bashir Badmus</a><span id="count"></span></div>
+            <h1 data-t>Remembrance for every moment</h1>
+            <p class="lead" data-t>
+              Daily adhkār, prayer times, duʿāʾ, Jumuʿah and Ramaḍān in one private app. Free, no ads, no account.
             </p>
             <div class="row" id="first">
-              <a class="btn gold" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar"
+              <a class="btn gold" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t
                 >Get it on Google Play</a
               >
-              <a class="btn pc" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe"
+              <a
+                class="btn pc"
+                href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe"
+                data-t
                 >Windows</a
               >
             </div>
-            <div class="by"><a href="#maker">Built by Bashir Badmus</a><span id="count"></span></div>
           </div>
         </div>
-        <span id="mac"></span>
+        <div class="teaser">
+          <div class="in">
+            <a class="pill" href="#mac">
+              <i class="dial" aria-hidden="true"
+                ><svg viewBox="0 0 46 46">
+                  <circle cx="23" cy="23" r="20" stroke="var(--s3)" />
+                  <circle
+                    class="ring-now"
+                    cx="23"
+                    cy="23"
+                    r="20"
+                    pathLength="100"
+                    stroke="var(--gold)"
+                    stroke-dasharray="0 100"
+                  /></svg
+              ></i>
+              <span><b data-t>The iOS fund</b><small id="h-sum"></small></span>
+              <i class="chev" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="fund" id="mac" aria-labelledby="f-title">
+        <div class="in fund-grid">
+          <div class="fund-head">
+            <h2 id="f-title" data-t>Help bring Adhkār to iOS</h2>
+            <p class="why" data-t>
+              iOS apps are built and published from a Mac. This fund buys one, for Adhkār, Miftāḥ, Janāzah Companion and
+              the free Islamic apps that follow.
+            </p>
+          </div>
+          <div class="stage" id="f-stage">
+            <div class="glow" aria-hidden="true"></div>
+            <div class="mac">
+              <i class="floor" aria-hidden="true"></i>
+              <div class="lid">
+                <div class="face">
+                  <img
+                    src="shots/mac/lid.webp"
+                    alt="MacBook Pro 16-inch in Space Black"
+                    width="1136"
+                    height="770"
+                    loading="lazy"
+                  />
+                  <div class="screen">
+                    <div class="lit">
+                      <img data-p="desk/today" alt="Adhkār on its screen" width="1600" height="1000" loading="lazy" />
+                    </div>
+                    <i class="notch"></i>
+                  </div>
+                </div>
+                <img class="back" src="shots/mac/back.webp" alt="" width="707" height="497" loading="lazy" />
+              </div>
+              <img class="base" src="shots/mac/base.webp" alt="" width="1344" height="52" loading="lazy" />
+            </div>
+            <div class="part" id="f-part"></div>
+            <p class="spec" id="f-spec"></p>
+          </div>
+          <div class="console">
+            <p class="sum">
+              <b id="f-have"><!--fund:have-->$357.42<!--/fund--></b>
+              <span id="f-of"
+                >raised of
+                <!--fund:goal-->$6,399<!--/fund--></span
+              >
+              <em id="f-pct"><!--fund:pct-->5.6%<!--/fund--></em>
+            </p>
+            <div class="labs" id="f-labs" role="group" aria-label="The parts of the Mac"></div>
+            <p class="note" aria-live="polite"><b id="f-note"></b><span id="f-wit"></span></p>
+            <div class="money" id="f-money">
+              <input class="sr" type="range" id="f-try" min="0" value="0" step="10" aria-label="Try an amount" />
+              <div class="ruler" id="f-ruler" tabindex="-1" aria-hidden="true">
+                <div class="tape" id="f-tape"></div>
+              </div>
+              <output class="needle" id="f-out" for="f-try">$0</output>
+            </div>
+            <div class="acts" id="f-acts">
+              <button class="btn" id="f-all" type="button"></button>
+              <button class="btn" id="f-share" type="button" data-t>Share</button>
+            </div>
+            <p class="donors-t" data-t>Contributors</p>
+            <ol class="donors" id="f-gifts" aria-label="Contributors, in the order received">
+              <!--fund:gifts-->
+              <li><b>Abu Khadeejah</b><span>$160.84</span></li>
+              <li><b>Anonymous</b><span>$196.58</span></li>
+              <!--/fund-->
+            </ol>
+          </div>
+        </div>
+        <dialog class="sheet" id="f-sheet" autofocus aria-labelledby="f-give">
+          <div class="grip" id="f-grip" aria-hidden="true"></div>
+          <header>
+            <h3 id="f-give" data-t>Contribute</h3>
+            <form method="dialog">
+              <button class="shut" aria-label="Close">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+              </button>
+            </form>
+          </header>
+          <p data-t>By transfer to this account. Use the SWIFT code from outside Nigeria.</p>
+          <p class="worth" id="f-worth"></p>
+          <dl id="f-acct"></dl>
+        </dialog>
       </section>
 
       <div class="page">
@@ -1646,27 +2094,28 @@
 
         <section class="ch tour" id="tour">
           <div class="in">
-            <h2>Inside Adhkār</h2>
+            <h2 data-t>Inside Adhkār</h2>
             <nav class="jump" aria-label="Inside Adhkār">
-              <a href="#today">Today</a><a href="#reader">Reader</a><a href="#prayer">Prayer</a><a href="#dua">Duʿāʾ</a
-              ><a href="#friday">Jumuʿah</a><a href="#ramadan">Ramaḍān</a><a href="#around">Widgets</a
-              ><a href="#computer">Desktop</a><a href="#watch">Watch</a>
+              <a href="#today" data-t>Today</a><a href="#reader" data-t>Reader</a><a href="#prayer" data-t>Prayer</a
+              ><a href="#dua" data-t>Duʿāʾ</a><a href="#friday" data-t>Jumuʿah</a><a href="#ramadan" data-t>Ramaḍān</a
+              ><a href="#around" data-t>Widgets</a><a href="#computer" data-t>Desktop</a
+              ><a href="#watch" data-t>Watch</a>
             </nav>
             <div class="rail" id="rail" tabindex="0" role="region" aria-label="App tour, screen by screen">
               <article class="slide" id="today">
                 <div class="duo">
-                  <picture class="ph"
-                    ><source media="(prefers-color-scheme: light)" srcset="shots/light/today.webp" />
+                  <div class="ph">
                     <img
-                      src="shots/dark/today.webp"
+                      data-p="today"
                       alt="Today screen showing the next prayer over a masjid and the adhkār due now"
                       width="720"
                       height="1491"
                       loading="lazy"
-                  /></picture>
+                    />
+                  </div>
                   <div class="ph">
                     <img
-                      src="shots/dark/tracker.webp"
+                      data-p="tracker"
                       alt="Daily prayer and dhikr tracker"
                       width="720"
                       height="1491"
@@ -1675,28 +2124,22 @@
                   </div>
                 </div>
                 <div>
-                  <h3>Opens to what is due now</h3>
+                  <h3 data-t>Opens to what is due now</h3>
                   <ul class="how">
-                    <li><b>Start in one tap</b> with the play button for morning or evening adhkār.</li>
-                    <li><b>Log each prayer</b> directly from the daily timeline.</li>
-                    <li><b>Choose your masjid</b> by holding the artwork to switch between 15 scenes.</li>
+                    <li data-t><b>Begin in one tap.</b> The play button opens the morning or evening adhkār.</li>
+                    <li data-t><b>Log each prayer</b> from the same page.</li>
+                    <li data-t><b>Choose your masjid.</b> Hold the artwork to pick from 15.</li>
                   </ul>
                 </div>
               </article>
               <article class="slide" id="reader">
                 <div class="duo">
-                  <picture class="ph"
-                    ><source media="(prefers-color-scheme: light)" srcset="shots/light/reader.webp" />
-                    <img
-                      src="shots/dark/reader.webp"
-                      alt="Adhkār reader screen"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                  /></picture>
+                  <div class="ph">
+                    <img data-p="reader" alt="Adhkār reader screen" width="720" height="1491" loading="lazy" />
+                  </div>
                   <div class="ph">
                     <img
-                      src="shots/extra/handsfree-light.webp"
+                      data-p="extra/handsfree"
                       alt="Hands-free recitation session in light mode"
                       width="720"
                       height="1491"
@@ -1705,41 +2148,29 @@
                   </div>
                 </div>
                 <div>
-                  <h3>Focused, calm reading</h3>
+                  <h3 data-t>Focused, calm reading</h3>
                   <ul class="how">
-                    <li><b>Count on your fingers</b> while the app keeps your place and pace.</li>
-                    <li><b>Hands-free audio</b> recites each dhikr and pauses for you to repeat.</li>
-                    <li><b>Verified sources</b> with references and hadith grades on every entry.</li>
+                    <li data-t><b>Count on your fingers.</b> The app keeps your place and your pace.</li>
+                    <li data-t><b>Hands-free.</b> Hear each dhikr, then repeat it in the pause.</li>
+                    <li data-t><b>Every text sourced</b>, with its reference and grade.</li>
                   </ul>
                 </div>
               </article>
               <article class="slide" id="prayer">
                 <div class="duo">
-                  <picture class="ph"
-                    ><source media="(prefers-color-scheme: light)" srcset="shots/light/salah.webp" />
-                    <img
-                      src="shots/dark/salah.webp"
-                      alt="Daily prayer timetable"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                  /></picture>
                   <div class="ph">
-                    <img
-                      src="shots/dark/qibla.webp"
-                      alt="Qibla compass screen"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                    <img data-p="salah" alt="Daily prayer timetable" width="720" height="1491" loading="lazy" />
+                  </div>
+                  <div class="ph">
+                    <img data-p="qibla" alt="Qibla compass screen" width="720" height="1491" loading="lazy" />
                   </div>
                 </div>
                 <div>
-                  <h3>Offline prayer times &amp; qibla</h3>
+                  <h3 data-t>Offline prayer times &amp; qibla</h3>
                   <ul class="how">
-                    <li><b>34,000+ cities</b> calculated on your device, with no internet needed.</li>
-                    <li><b>Qibla compass</b> with gentle vibration when you face the direction.</li>
-                    <li><b>Step-by-step ṣalāh guide</b> covering every posture and supplication.</li>
+                    <li data-t><b>34,000 cities</b>, worked out on your device without internet.</li>
+                    <li data-t><b>Qibla compass</b> that vibrates gently when you face it.</li>
+                    <li data-t><b>Learn the prayer</b> step by step, with what to say in each.</li>
                   </ul>
                 </div>
               </article>
@@ -1747,7 +2178,7 @@
                 <div class="duo">
                   <div class="ph">
                     <img
-                      src="shots/dark/answered.webp"
+                      data-p="answered"
                       alt="24-hour dial of blessed times for duʿāʾ"
                       width="720"
                       height="1491"
@@ -1755,38 +2186,27 @@
                     />
                   </div>
                   <div class="ph">
-                    <img
-                      src="shots/dark/notebook.webp"
-                      alt="Private encrypted notebook"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                    <img data-p="notebook" alt="Private encrypted notebook" width="720" height="1491" loading="lazy" />
                   </div>
                 </div>
                 <div>
-                  <h3>Blessed times &amp; personal duʿāʾs</h3>
+                  <h3 data-t>The best times to ask</h3>
                   <ul class="how">
-                    <li><b>24-hour dial</b> showing blessed times from authentic hadith for your city.</li>
-                    <li><b>Personal duʿāʾ list</b> with optional reminders when each window opens.</li>
-                    <li><b>Encrypted notebook</b> kept privately on your device.</li>
+                    <li data-t><b>A dial of the day</b> with the times named in authentic hadith, for your city.</li>
+                    <li data-t><b>Your own duʿāʾ list</b>, with a reminder when each time opens.</li>
+                    <li data-t><b>A private notebook</b>, encrypted on your device.</li>
                   </ul>
                 </div>
               </article>
               <article class="slide" id="friday">
                 <div class="duo">
-                  <picture class="ph"
-                    ><source media="(prefers-color-scheme: light)" srcset="shots/friday/today-light.webp" />
-                    <img
-                      src="shots/friday/today.webp"
-                      alt="Today screen on Friday"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                  /></picture>
+                  <div class="ph">
+                    <img data-p="friday/today" alt="Today screen on Friday" width="720" height="1491" loading="lazy" />
+                  </div>
                   <div class="ph">
                     <img
-                      src="shots/friday/kahf-light.webp"
+                      data-p="friday/kahf"
+                      data-day
                       alt="Sūrat al-Kahf in muṣḥaf script"
                       width="720"
                       height="1491"
@@ -1795,41 +2215,35 @@
                   </div>
                 </div>
                 <div>
-                  <h3>Jumuʿah mode, automatically</h3>
+                  <h3 data-t>Friday has its own page</h3>
                   <ul class="how">
-                    <li><b>Sūrat al-Kahf</b> in clear muṣḥaf script, ready from Thursday Maghrib.</li>
-                    <li><b>Friday checklist</b> to track the recommended sunnahs of the day.</li>
-                    <li><b>Final-hour reminder</b> before Maghrib for the last window of duʿāʾ.</li>
+                    <li data-t><b>Sūrat al-Kahf</b> in muṣḥaf pages, ready from Thursday at Maghrib.</li>
+                    <li data-t><b>The sunnahs of the day</b> as a short checklist.</li>
+                    <li data-t><b>The last hour</b> before Maghrib, with a reminder for duʿāʾ.</li>
                   </ul>
                 </div>
               </article>
               <article class="slide" id="ramadan">
                 <div class="duo">
-                  <picture class="ph"
-                    ><source media="(prefers-color-scheme: light)" srcset="shots/ramadan/today-light.webp" />
-                    <img
-                      src="shots/ramadan/today.webp"
-                      alt="Today screen during Ramaḍān"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                  /></picture>
                   <div class="ph">
                     <img
-                      src="shots/ramadan/fasts.webp"
-                      alt="Ramaḍān fast tracker"
+                      data-p="ramadan/today"
+                      alt="Today screen during Ramaḍān"
                       width="720"
                       height="1491"
                       loading="lazy"
                     />
                   </div>
+                  <div class="ph">
+                    <img data-p="ramadan/fasts" alt="Ramaḍān fast tracker" width="720" height="1491" loading="lazy" />
+                  </div>
                 </div>
                 <div>
-                  <h3>Built for Ramaḍān and beyond</h3>
+                  <h3 data-t>Ramaḍān, day by day</h3>
                   <ul class="how">
-                    <li><b>Suḥūr and ifṭār</b> times shown clearly throughout the month.</li>
-                    <li><b>Daily log</b> for fasts, tarāwīḥ, and your daily juzʾ in one tap.</li>
-                    <li><b>After ʿĪd</b> with Shawwāl fasts and make-up tracking.</li>
+                    <li data-t><b>Suḥūr and ifṭār</b> counted down each day.</li>
+                    <li data-t><b>Fasts, tarāwīḥ and your juzʾ</b>, each logged in a tap.</li>
+                    <li data-t><b>After ʿĪd</b>, the fasts of Shawwāl and any to make up.</li>
                   </ul>
                 </div>
               </article>
@@ -1846,7 +2260,7 @@
                   </div>
                   <div class="ph">
                     <img
-                      src="shots/extra/island.webp"
+                      data-p="extra/island"
                       alt="Floating tasbīḥ bubble and prayer countdown"
                       width="720"
                       height="1491"
@@ -1855,11 +2269,11 @@
                   </div>
                 </div>
                 <div>
-                  <h3>Right on your home screen</h3>
+                  <h3 data-t>On your home screen</h3>
                   <ul class="how">
-                    <li><b>Four home widgets</b> for prayer times, tasbīḥ counting, and daily habits.</li>
-                    <li><b>Floating tasbīḥ counter</b> for quick sets of 33 over any app.</li>
-                    <li><b>Prayer countdown</b> in a compact pill near the status bar.</li>
+                    <li data-t><b>Four widgets</b> for prayer times, tasbīḥ and habits.</li>
+                    <li data-t><b>A floating counter</b> for a set of 33 over any app.</li>
+                    <li data-t><b>A prayer countdown</b> beside the status bar.</li>
                   </ul>
                 </div>
               </article>
@@ -1869,18 +2283,17 @@
 
         <section class="ch dev" id="computer">
           <div class="in">
-            <h2>On Windows</h2>
-            <p>Your full day of prayers and adhkār in one view. Press Space to count, or Ctrl+K to jump anywhere.</p>
+            <h2 data-t>On Windows</h2>
+            <p data-t>The whole day on one screen. Space counts, Ctrl+K goes anywhere.</p>
             <div class="pan">
-              <picture
-                ><source media="(prefers-color-scheme: light)" srcset="shots/desk/today-light.webp" />
-                <img src="shots/desk/today.webp" alt="Adhkār on Windows" width="1600" height="1000" loading="lazy"
-              /></picture>
+              <div class="desk">
+                <img data-p="desk/today" alt="Adhkār on Windows" width="1600" height="1000" loading="lazy" />
+              </div>
             </div>
             <div class="watch" id="watch">
               <div>
-                <h2>On Wear OS</h2>
-                <p>Prayer times, tasbīḥ, qibla direction, and Hijri moon phases on your watch.</p>
+                <h2 data-t>On Wear OS</h2>
+                <p data-t>Prayer times, tasbīḥ, qibla and the Hijri moon on your watch.</p>
               </div>
               <div class="faces">
                 <img
@@ -1911,44 +2324,48 @@
 
         <section class="ch get-it" id="get">
           <div class="in">
-            <h2>Get Adhkār</h2>
+            <h2 data-t>Get Adhkār</h2>
             <ul class="places">
               <li>
-                <h3>Android</h3>
-                <p>Android 8.0 and up.</p>
+                <h3 data-t>Android</h3>
+                <p data-t>Android 8.0 and up.</p>
                 <a class="go" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar"
                   ><img src="google-play-badge.webp" alt="Get it on Google Play" width="282" height="84" loading="lazy"
                 /></a>
-                <a class="alt" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk"
-                  >Direct APK download</a
+                <a class="alt" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk" data-t
+                  >Direct APK</a
                 >
               </li>
               <li>
-                <h3>Windows</h3>
-                <p>Windows 10 and 11.</p>
+                <h3 data-t>Windows</h3>
+                <p data-t>Windows 10 and 11.</p>
                 <a
                   class="btn gold go"
                   href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe"
+                  data-t
                   >Download</a
                 >
-                <a class="alt" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Windows.exe"
-                  >Portable version (no install)</a
+                <a
+                  class="alt"
+                  href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Windows.exe"
+                  data-t
+                  >Portable, no install</a
                 >
               </li>
               <li>
-                <h3>Wear OS</h3>
-                <p>Standalone or paired with Android.</p>
-                <a class="btn gold go" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar"
+                <h3 data-t>Wear OS</h3>
+                <p data-t>With or without your phone.</p>
+                <a class="btn gold go" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t
                   >Google Play</a
                 >
-                <a class="alt" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk"
+                <a class="alt" href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk" data-t
                   >Direct Wear APK</a
                 >
               </li>
               <li>
-                <h3>iOS &amp; macOS</h3>
-                <p>In development (<span id="g-pct">5.6%</span> funded).</p>
-                <a class="btn go" href="#mac">View iOS fund</a>
+                <h3 data-t>iOS &amp; macOS</h3>
+                <p data-t>Waiting for a Mac.</p>
+                <a class="btn go" href="#mac" data-t>See the fund</a>
               </li>
               <li class="qr">
                 <img
@@ -1958,44 +2375,46 @@
                   height="264"
                   loading="lazy"
                 />
-                Scan to open on Google Play
+                <span data-t>Scan for Google Play</span>
               </li>
             </ul>
             <div id="install">
               <details>
-                <summary>Installing the Android APK</summary>
+                <summary data-t>Installing the APK</summary>
                 <ol>
-                  <li>Open <b>Adhkar.apk</b> from your Downloads folder.</li>
-                  <li>If prompted, allow your browser to install apps, then return to the prompt.</li>
-                  <li>Tap <b>Install</b>. If Play Protect flags a direct sideload, select <b>Install anyway</b>.</li>
+                  <li data-t>Open <b>Adhkar.apk</b> from your Downloads folder.</li>
+                  <li data-t>If prompted, allow your browser to install apps, then return to the prompt.</li>
+                  <li data-t>
+                    Tap <b>Install</b>. If Play Protect flags a direct sideload, select <b>Install anyway</b>.
+                  </li>
                 </ol>
               </details>
               <details>
-                <summary>Installing on Windows</summary>
+                <summary data-t>Installing on Windows</summary>
                 <ol>
-                  <li>Run <b>Adhkar-Setup.exe</b> from your Downloads folder.</li>
-                  <li>If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.</li>
-                  <li>Follow the quick setup prompt to install.</li>
+                  <li data-t>Run <b>Adhkar-Setup.exe</b> from your Downloads folder.</li>
+                  <li data-t>If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.</li>
+                  <li data-t>Follow the quick setup prompt to install.</li>
                 </ol>
               </details>
               <details>
-                <summary>How updates work</summary>
-                <p>
+                <summary data-t>How updates work</summary>
+                <p data-t>
                   Google Play handles updates automatically. Direct APK and Windows builds notify you inside the app
                   when a new release is ready and verify the package signature before installing.
                 </p>
               </details>
               <details>
-                <summary>Privacy &amp; offline use</summary>
-                <p>
+                <summary data-t>Privacy</summary>
+                <p data-t>
                   Your prayer logs, adhkār counts, and private notes never leave your device. Internet access is only
                   used when you download recitations, enable live weather, search a city name, or check for updates.
                   <a href="../privacy.html">Read the privacy policy</a>
                 </p>
               </details>
               <details>
-                <summary>Sources &amp; verification</summary>
-                <p>
+                <summary data-t>Sources</summary>
+                <p data-t>
                   Texts and grades are drawn from Ḥiṣn al-Muslim, the Uthmani script via Quran.com, The Clear Quran by
                   Dr Mustafa Khattab, and sunnah.com.
                   <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">View full attributions</a>
@@ -2008,16 +2427,15 @@
         <section class="ch maker" id="maker">
           <div class="in">
             <span class="eyebrow">B3 Labs</span>
-            <h2><small>Designed &amp; built by</small><span>Bashir Badmus</span></h2>
-            <p>
-              Solo product designer and software engineer behind B3 Labs. Designing, illustrating, and building Adhkār,
-              Miftāḥ, Janāzah Companion, and other free, open-source Islamic apps end to end as ṣadaqah jāriyah for the
-              ummah.
+            <h2><small data-t>Designed and built by</small><span data-t>Bashir Badmus</span></h2>
+            <p data-t>
+              Independent product designer and software engineer. One person designs, illustrates and builds Adhkār,
+              Miftāḥ, Janāzah Companion and other free, open-source Islamic apps, as ṣadaqah jāriyah for the ummah.
             </p>
             <div class="row">
-              <a class="btn gold" href="https://www.linkedin.com/in/bashirbadmus/">Work with Bashir</a>
-              <a class="btn" href="https://github.com/Bashyr18/adhkar">Source on GitHub</a>
-              <a class="btn" href="https://b3templates.gumroad.com/coffee">Support the project</a>
+              <a class="btn gold" href="https://www.linkedin.com/in/bashirbadmus/" data-t>Work with Bashir</a>
+              <a class="btn" href="https://github.com/Bashyr18/adhkar" data-t>Source on GitHub</a>
+              <a class="btn" href="https://b3templates.gumroad.com/coffee" data-t>Support the project</a>
             </div>
           </div>
         </section>
@@ -2025,18 +2443,18 @@
     </main>
     <footer>
       <div class="in">
-        <span>Adhkār by Bashir Badmus. Open source under GPL-3.0.</span>
-        <a href="https://github.com/Bashyr18/adhkar/releases">Releases</a>
-        <a href="https://github.com/Bashyr18/adhkar/issues">Report an issue</a>
-        <a href="../privacy.html">Privacy</a>
+        <span data-t>Adhkār by Bashir Badmus. Open source under GPL-3.0.</span>
+        <a href="https://github.com/Bashyr18/adhkar/releases" data-t>Releases</a>
+        <a href="https://github.com/Bashyr18/adhkar/issues" data-t>Report an issue</a>
+        <a href="../privacy.html" data-t>Privacy</a>
       </div>
     </footer>
     <div class="dock off" id="dock">
-      <a class="ring" href="#mac" aria-label="iOS and macOS fund progress"
+      <a class="ring" href="#mac" aria-label="The iOS fund"
         ><svg viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="15" stroke="var(--s3)" />
           <circle
-            id="d-ring"
+            class="ring-now"
             cx="18"
             cy="18"
             r="15"
@@ -2046,380 +2464,500 @@
           /></svg
         ><span id="d-pct"></span
       ></a>
-      <a class="btn gold" id="d-get" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar"
+      <a class="btn gold" id="d-get" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t
         >Get Adhkār</a
       >
     </div>
 
     <!--fund:data--><!-- prettier-ignore -->
-    <script type="application/json" id="fund-data">{"goal":6399,"currency":"USD","item":"MacBook Pro 16-inch, M5 Max, 64 GB, 4 TB","price":"apple.com/shop, US price before tax, read 2026-12-24","updated":"2026-12-24","give":[{"label":"Contribute","lines":["Bank: Sterling Bank (Nigeria)","Account name: Bashir Badmus","Account number: 0063426644","SWIFT / BIC: NAMENGLA"]}],"parts":[{"id":"case","name":"Case","usd":300},{"id":"battery","name":"Battery","usd":500},{"id":"storage","name":"Storage","usd":1800},{"id":"memory","name":"Memory","usd":900},{"id":"chip","name":"Chip","usd":1300},{"id":"keyboard","name":"Keyboard","usd":399},{"id":"screen","name":"Screen","usd":1200}],"gifts":[{"name":"Abu Khadeejah","ngn":225000,"usd":160.84,"rate":1398.92,"date":"2026-12-24"},{"name":"Other gifts","ngn":275000,"usd":196.58,"rate":1398.92,"date":"2026-12-24"}]}</script>
+    <script type="application/json" id="fund-data">{"goal":6399,"currency":"USD","item":"MacBook Pro 16-inch, M5 Max, 64 GB, 4 TB","price":"apple.com/shop, US price before tax, read 2026-12-24","updated":"2026-12-24","give":[{"label":"Contribute","lines":["Bank: Sterling Bank (Nigeria)","Account name: Bashir Badmus","Account number: 0063426644","SWIFT / BIC: NAMENGLA"]}],"parts":[{"id":"case","name":"Case","usd":300},{"id":"battery","name":"Battery","usd":500},{"id":"storage","name":"Storage","usd":1800},{"id":"memory","name":"Memory","usd":900},{"id":"chip","name":"Chip","usd":1300},{"id":"keyboard","name":"Keyboard","usd":399},{"id":"screen","name":"Screen","usd":1200}],"gifts":[{"name":"Abu Khadeejah","ngn":225000,"usd":160.84,"rate":1398.92,"date":"2026-12-24","ar":"أبو خديجة"},{"name":"Anonymous","ngn":275000,"usd":196.58,"rate":1398.92,"date":"2026-12-24"}]}</script>
     <!--/fund-->
     <script>
-      const $ = (id) => document.getElementById(id);
-      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const $ = (id) => document.getElementById(id),
+        all = (q, from = document) => [...from.querySelectorAll(q)],
+        root = document.documentElement,
+        calm = matchMedia('(prefers-reduced-motion: reduce)'),
+        keep = (k, v) => {
+          try {
+            localStorage.setItem('guide.' + k, v);
+          } catch {}
+        };
+      /* iPhones and iPads cannot install the app yet, so there the dock leads to the fund */
+      if (
+        /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
+      ) {
+        $('d-get').textContent = 'Help bring it to iOS';
+        $('d-get').href = '#mac';
+      }
+
+      /* ---------- language ----------
+         The page is written in English. ar.js holds the Arabic of every marked line, found by its English, and is
+         fetched only when it is asked for. tools/guide-check.js fails if a line has no Arabic. */
+      const Lang = (() => {
+        const flat = (s) => s.replace(/\s+/g, ' ').trim(),
+          lines = all('[data-t]').map((e) => [e, flat(e.innerHTML)]),
+          names = ['alt', 'aria-label'].flatMap((k) =>
+            all(`[${k}]:not([${k}=""]):not(#tongue)`).map((e) => [e, k, e.getAttribute(k)])
+          ),
+          title = document.title,
+          then = [];
+        let drawn = false;
+        const ar = () => root.lang === 'ar' && !!window.AR;
+        const say = (s) => (ar() && AR.text[s]) || s;
+        const L = {
+          num: (n, o) => n.toLocaleString(ar() ? 'ar-EG' : 'en-US', o),
+          /* kept left to right as one piece, so the sign never leaves its number */
+          usd: (n) => {
+            const s = '$' + L.num(n, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+            return ar() ? '\u2066' + s + '\u2069' : s;
+          },
+          pct: (n, d = 0) => L.num(n, { minimumFractionDigits: d, maximumFractionDigits: d }) + (ar() ? '\u066A' : '%'),
+          text: new Proxy({}, { get: (_, k) => (ar() ? AR.fund[k] : EN[k]) })
+        };
+        const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));
+        const EN = {
+          downloads: (n) => L.num(n) + (n === 1 ? ' download' : ' downloads'),
+          of: (goal) => `raised of ${goal}`,
+          sum: (have, goal) => `${have} of ${goal}`,
+          left: (part, sum) => `${part}: ${sum} to go`,
+          done: (part) => `${part}: complete`,
+          gave: (name, shares) => `${name}: ${join(shares)}`,
+          thanks: 'Thank you.',
+          share: (part, n) => (n ? `${n} of the ${part.toLowerCase()}` : `the ${part.toLowerCase()}`),
+          tried: (sum, whole, bit) =>
+            `${sum} would ` +
+            [
+              whole.length > 2
+                ? `complete ${whole.length} parts`
+                : whole.length && 'complete the ' + join(whole).toLowerCase(),
+              bit && 'cover ' + bit
+            ]
+              .filter(Boolean)
+              .join(' and '),
+          rest: (sum) => `${sum} would complete the Mac`,
+          to: (pct) => `That would bring the fund to ${pct}.`,
+          worth: (sum, naira) => `${sum} is about ${naira}.`,
+          all: 'See it complete',
+          back: 'Start again',
+          copy: 'Copy',
+          copied: 'Copied',
+          link: 'Link copied'
+        };
+        const draw = () => {
+          /* the Arabic could not be fetched: the page stays whole in English */
+          if (root.lang === 'ar' && !window.AR) {
+            root.lang = 'en';
+            root.dir = 'ltr';
+          }
+          lines.forEach(([e, s]) => (e.innerHTML = say(s)));
+          names.forEach(([e, k, s]) => e.setAttribute(k, say(s)));
+          document.title = say(title);
+          const b = $('tongue');
+          b.textContent = ar() ? 'EN' : 'ع';
+          b.lang = ar() ? 'en' : 'ar';
+          b.setAttribute('aria-label', ar() ? 'English' : 'العربية');
+          drawn = true;
+          then.forEach((f) => f());
+        };
+        const load = () =>
+          window.AR
+            ? Promise.resolve()
+            : new Promise((ok, no) => {
+                const s = document.createElement('script');
+                s.src = 'ar.js';
+                s.onload = ok;
+                s.onerror = no;
+                document.head.append(s);
+              });
+        $('tongue').addEventListener('click', async () => {
+          const to = root.lang === 'ar' ? 'en' : 'ar';
+          try {
+            await load();
+          } catch {
+            return;
+          }
+          /* whatever was being read stays where it was */
+          const at = all('section[id]').find((e) => e.getBoundingClientRect().bottom > 120),
+            top = at.getBoundingClientRect().top;
+          const turn = () => {
+            root.lang = to;
+            root.dir = to === 'ar' ? 'rtl' : 'ltr';
+            draw();
+            scrollBy({ top: at.getBoundingClientRect().top - top, behavior: 'instant' });
+          };
+          turn();
+          keep('lang', to);
+          const u = new URL(location.href);
+          to === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang');
+          history.replaceState(null, '', u);
+          if (!calm.matches) document.body.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out' });
+        });
+        return { L, ar, say, draw, on: (f) => (then.push(f), drawn && f()) };
+      })();
+      const L = Lang.L;
+
+      /* ---------- day and night ---------- */
+      (() => {
+        const shots = all('[data-p]'),
+          sys = matchMedia('(prefers-color-scheme: light)'),
+          day = () => root.dataset.theme === 'light';
+        /* every screen is shown as the app looks in this language and this light; al-Kahf always by day */
+        const pictures = () =>
+          shots.forEach((i) => {
+            const p = i.dataset.p,
+              light = day() || 'day' in i.dataset,
+              ar = Lang.ar(),
+              src =
+                'shots/' +
+                (p.includes('/')
+                  ? p + (ar ? '-ar' : '') + (light ? '-light' : '')
+                  : (ar ? (light ? 'ar-light' : 'ar') : light ? 'light' : 'dark') + '/' + p) +
+                '.webp';
+            if (i.getAttribute('src') !== src) i.src = src;
+          });
+        const set = (t) => {
+          root.dataset.theme = t;
+          document.querySelector('meta[name=theme-color]').content = day() ? '#8fbbdf' : '#0d0e2a';
+          pictures();
+        };
+        Lang.on(pictures);
+        set(root.dataset.theme);
+        $('theme').addEventListener('click', async (e) => {
+          const to = day() ? 'dark' : 'light',
+            sky = new Image();
+          keep('theme', to);
+          /* the other masjid is fetched first, so the sky never opens on an empty square */
+          sky.src = getComputedStyle(root)
+            .getPropertyValue('--masjid')
+            .replace(/.*url\(["']?|["']?\).*/g, '')
+            .replace(day() ? '-day' : '-night', day() ? '-night' : '-day');
+          await Promise.race([sky.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
+          if (!document.startViewTransition || calm.matches) return set(to);
+          const b = $('theme').getBoundingClientRect(),
+            x = b.left + b.width / 2,
+            y = b.top + b.height / 2,
+            far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+          await document.startViewTransition(() => set(to)).ready;
+          root.animate(
+            { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+            { duration: 720, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
+          );
+        });
+        sys.addEventListener('change', () => {
+          let own;
+          try {
+            own = localStorage.getItem('guide.theme');
+          } catch {}
+          if (!own) set(sys.matches ? 'light' : 'dark');
+        });
+      })();
 
       /* ---------- the fund ----------
-         The figures come from fund.json; the copy above is shown at once, and stays if the file cannot be read. Both are
-         written by tools/fund.py. The laptop itself is drawn by mac.js; without WebGL its parts are still listed here. */
+         Figures come from fund.json; the copy in this page is drawn first and stays if the file cannot be read.
+         tools/fund.py keeps both the same. What has been given and what is only being tried are never mixed: the
+         total, the percentage and the solid bars are real gifts and do not move with the ruler. */
       (() => {
         const RATE = 0.8; /* pixels of ruler to a dollar */
         const WIT = {
-          case: ['Anodised aluminum body for the build machine.', 'Chassis funded. Moving inside next.'],
-          battery: [
-            'All-day battery for building and testing anywhere.',
-            'In progress toward full mobile build sessions.'
-          ],
-          storage: [
-            '4 TB storage for Xcode, simulators, and multi-app builds.',
-            'Space for Xcode, simulators, and release builds.'
-          ],
-          memory: [
-            '64 GB memory for running Xcode, simulators, and design tools together.',
-            'Memory coming online for iOS and watchOS builds.'
-          ],
-          chip: ['M5 Max processor for fast Swift compiles and previews.', 'Main processor coming online.'],
-          keyboard: [
-            'Where Adhkār, Miftāḥ, and Janāzah Companion come together for Apple devices.',
-            'Ready for the App Store release.'
-          ],
-          screen: [
-            '16-inch Liquid Retina XDR display for Arabic type and artwork.',
-            'Clear enough to inspect every Arabic diacritic.'
-          ]
+          case: 'The Space Black aluminium body.',
+          battery: 'A full day of work, even when the power is out.',
+          storage: '4 TB for Xcode, the simulators and every release.',
+          memory: '64 GB to run the tools and the simulators together.',
+          chip: 'M5 Max, for quick builds.',
+          keyboard: 'Where the apps are written.',
+          screen: 'Sharp enough to check every mark of the Arabic.'
         };
-        const usd = (n) =>
-          '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-        const cent = (n) => Math.round(n * 100) / 100;
-        const held = (n) => Math.max(0, Math.min(1, n));
-        const glide = (a, b, x) => ((x = held((x - a) / (b - a))), x * x * (3 - 2 * x));
-        const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1));
-        const low = (p) => 'the ' + p.name.toLowerCase();
-        const ruler = $('f-ruler'),
-          range = $('f-try');
-        const E = {
-          head: $('f-head'),
-          why: $('f-why'),
-          foot: $('f-console'),
-          labs: $('f-labs'),
-          shade: $('shade'),
-          sky: $('sky')
+        /* the photograph that shows a part best; the others are seen on the Mac itself */
+        const PART = {
+          case: ['back', 'mac/back', 707, 497],
+          storage: ['board', 'hw/board', 1024, 512],
+          memory: ['board', 'hw/board', 1024, 512],
+          chip: ['m5', 'mac/m5', 460, 460],
+          keyboard: ['deck', 'mac/deck', 980, 480]
         };
-        const css = (e, k, v) => {
-          v = String(v);
-          const had = (e._ = e._ || {});
-          if (had[k] !== v) e.style[k] = had[k] = v;
-        };
-        let canvas = $('mac-3d');
-        const wide = matchMedia('(min-width: 900px), (orientation: landscape) and (max-height: 520px)');
-        let F, P, have, left, give, sel, gift, labs, mac, lit, all, box, was;
+        const cent = (n) => Math.round(n * 100) / 100,
+          held = (n) => Math.max(0, Math.min(1, n)),
+          T = L.text,
+          ruler = $('f-ruler'),
+          range = $('f-try'),
+          stage = $('f-stage'),
+          sheet = $('f-sheet');
+        let F, P, have, left, give, sel, gift, labs, was, seen;
 
+        /* right to left, a scroller counts down from nothing */
+        const at = () => Math.abs(ruler.scrollLeft),
+          to = (x) => (ruler.scrollLeft = x * (root.dir === 'rtl' ? -1 : 1));
         /* how much of each part a sum fills, counted from the case up */
         const fill = (sum) => P.map((p) => held((sum - p.from) / p.usd));
+        const el = (tag, text, cls) => {
+          const e = document.createElement(tag);
+          if (text != null) e.textContent = text;
+          if (cls) e.className = cls;
+          return e;
+        };
 
         function build(data) {
           F = data;
-          let at = 0;
-          P = F.parts.map((p) => ({ ...p, from: (at += p.usd) - p.usd }));
+          let n = 0;
+          P = F.parts.map((p) => ({ ...p, from: (n += p.usd) - p.usd }));
           have = cent(F.gifts.reduce((n, g) => n + g.usd, 0));
           left = cent(Math.max(0, F.goal - have));
-          give = 0;
+          give = was = 0;
           gift = -1;
           sel = P.findIndex((p) => p.from + p.usd > have + 0.004);
           if (sel < 0) sel = P.length - 1;
-          const pct = Math.min(100, (have / F.goal) * 100).toFixed(1) + '%';
-          $('f-goal').textContent = usd(F.goal);
-          $('d-pct').textContent = $('g-pct').textContent = pct;
-          $('d-ring').setAttribute('stroke-dasharray', parseFloat(pct) + ' 100');
-          $('f-track').innerHTML = P.map((p) => `<i style="flex-grow:${+p.usd}"></i>`).join('');
+          const share = Math.min(100, (have / F.goal) * 100),
+            pct = L.pct(share, 1);
+          $('f-have').textContent = L.usd(have);
+          $('f-of').textContent = T.of(L.usd(F.goal));
+          $('f-pct').textContent = $('d-pct').textContent = pct;
+          $('h-sum').textContent = T.sum(L.usd(have), L.usd(F.goal));
+          $('f-spec').textContent = Lang.say(F.item);
+          all('.ring-now').forEach((e) => e.setAttribute('stroke-dasharray', share.toFixed(1) + ' 100'));
+          document.querySelector('.dial').dataset.n = pct;
           $('f-gifts').replaceChildren(
             ...F.gifts.map((g, i) => {
-              const li = document.createElement('li'),
-                b = document.createElement('button'),
-                name = document.createElement('b'),
-                sum = document.createElement('span');
-              b.className = 'chip';
+              const li = el('li'),
+                b = el('button', null, 'chip');
               b.type = 'button';
-              name.textContent = g.name;
-              sum.textContent = usd(g.usd);
-              b.onclick = () => ((gift = gift === i ? -1 : i), (give = 0), (ruler.scrollLeft = 0), show());
-              b.append(name, sum);
+              b.append(el('b', (Lang.ar() && g.ar) || Lang.say(g.name)), el('span', L.usd(g.usd)));
+              b.onclick = () => ((gift = gift === i ? -1 : i), (give = 0), to(0), look(), show());
               li.append(b);
               return li;
             })
           );
-          /* the ruler: a line to every ten dollars, a figure to every hundred */
           const tape = $('f-tape');
           tape.style.width = left * RATE + 'px';
           tape.replaceChildren();
           for (let n = 100; n < left - 30; n += 100) {
-            const t = document.createElement('span');
-            t.textContent = usd(n);
-            t.style.left = n * RATE + 'px';
+            const t = el('span', L.usd(n));
+            t.style.insetInlineStart = n * RATE + 'px';
             tape.append(t);
           }
           range.max = Math.ceil(left / 10) * 10;
-          ruler.scrollLeft = 0;
+          to(0);
           $('f-money').hidden = $('f-all').hidden = !left;
-          $('f-labs').replaceChildren(
-            ...P.map((p, i) => {
-              const b = document.createElement('button');
-              b.className = 'lab';
+          labs = P.map((p, i) => {
+            const b = el('button', Lang.say(p.name), 'lab');
+            b.type = 'button';
+            b.prepend(el('i'));
+            b.onclick = () => pick(i);
+            return b;
+          });
+          $('f-labs').replaceChildren(...labs);
+          ways();
+          look();
+          show();
+        }
+
+        const pick = (i) => {
+          sel = i;
+          gift = -1;
+          give = 0;
+          to(0);
+          look(P[i].id);
+          show();
+        };
+        /* one part by itself, or the whole Mac */
+        const look = (id) => {
+          const v = PART[id],
+            box = $('f-part');
+          stage.classList.toggle('close', !!v);
+          if (!v || box.dataset.v === v[0]) return;
+          const i = new Image(v[2], v[3]);
+          i.alt = '';
+          i.src = 'shots/' + v[1] + '.webp';
+          box.dataset.v = v[0];
+          box.replaceChildren(i);
+        };
+
+        /* the ways to give, from fund.json: a page to open, or an account on the sheet */
+        function ways() {
+          all('[data-way]').forEach((e) => e.remove());
+          const made = (F.give || []).map((w, n) => {
+            const link = w.url && /^https:/.test(w.url);
+            if (!link && !w.lines) return;
+            const b = el(link ? 'a' : 'button', Lang.say(w.label), n ? 'btn' : 'btn gold');
+            b.dataset.way = '';
+            if (link) b.href = w.url;
+            else {
               b.type = 'button';
-              b.append(document.createElement('b'), document.createElement('span'));
-              b.firstChild.textContent = p.name;
-              b.onclick = () => pick(i);
-              return b;
+              b.onclick = () => account(w);
+            }
+            return b;
+          });
+          $('f-acts').prepend(...made.filter(Boolean));
+        }
+        function account(w) {
+          $('f-acct').replaceChildren(
+            ...w.lines.map((line) => {
+              const [, name, value] = line.match(/^(.*?):\s*(.*)$/) || [, '', line],
+                row = el('div'),
+                text = el('div'),
+                code = /^[A-Z0-9 ]{8,}$/.test(value),
+                /* as the bank has it, in either language */
+                dd = el('dd', value, code ? 'num' : '');
+              dd.dir = 'ltr';
+              text.append(el('dt', Lang.say(name)), dd);
+              row.append(text);
+              if (code) {
+                const c = el('button', T.copy, 'copy');
+                c.type = 'button';
+                c.setAttribute('aria-label', T.copy + ' ' + Lang.say(name));
+                c.onclick = () => copy(value, c, T.copied, T.copy);
+                row.append(c);
+              }
+              return row;
             })
           );
-          labs = [...$('f-labs').children];
-          ways();
-          engrave();
-          show();
-          lay();
+          /* the sum on the ruler, in naira at the rate of the last gift that came in naira */
+          const rate = F.gifts.findLast((g) => g.rate)?.rate,
+            naira = rate && give ? Math.round((give * rate) / 1000) * 1000 : 0;
+          $('f-worth').textContent = naira
+            ? T.worth(L.usd(give), Lang.ar() ? '\u2066₦' + L.num(naira) + '\u2069' : '₦' + L.num(naira))
+            : '';
+          sheet.showModal();
         }
-        const pick = (i) => ((sel = i), (gift = -1), give && ((give = 0), (ruler.scrollLeft = 0)), show());
-
-        /* each name, on the metal it paid for */
-        function engrave() {
-          if (!mac) return;
-          let from = 0;
-          const rows = P.map(() => []);
-          F.gifts.forEach((g) => {
-            const a = fill(from),
-              b = fill((from += g.usd));
-            P.forEach((p, i) => b[i] > a[i] && rows[i].push({ name: g.name, a: a[i], b: b[i] }));
+        const copy = async (text, b, done, before) => {
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            /* no clipboard here: select it, so that it can be copied by hand */
+            const n = b.parentNode.querySelector('dd');
+            if (n) getSelection().selectAllChildren(n);
+            return;
+          }
+          navigator.vibrate?.(10);
+          b.textContent = done;
+          setTimeout(() => (b.textContent = before), 1800);
+        };
+        sheet.addEventListener('click', (e) => e.target === sheet && sheet.close());
+        /* drawn down by its grip, as a sheet on a phone is */
+        (() => {
+          const grip = $('f-grip');
+          let from = null;
+          grip.addEventListener('pointerdown', (e) => ((from = e.clientY), grip.setPointerCapture(e.pointerId)));
+          grip.addEventListener('pointermove', (e) => {
+            if (from != null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - from)}px)`;
           });
-          mac.names(rows, F.gifts.length);
-        }
+          ['pointerup', 'pointercancel'].forEach((t) =>
+            grip.addEventListener(t, (e) => {
+              if (from == null) return;
+              if (e.clientY - from > 90) sheet.close();
+              from = null;
+              sheet.style.transform = '';
+            })
+          );
+        })();
 
-        /* the ways to give, once fund.json has any */
-        function ways() {
-          document.querySelectorAll('[data-way]').forEach((e) => e.remove());
-          [...(F.give || [])].reverse().forEach((w) => {
-            if (w.url && /^https:/.test(w.url)) {
-              const a = document.createElement('a');
-              a.href = w.url;
-              a.className = 'chip gold';
-              a.textContent = w.label;
-              a.dataset.way = '';
-              $('f-chips').prepend(a);
-            } else if (w.lines) {
-              const b = document.createElement('button'),
-                t = document.createElement('div');
-              b.type = 'button';
-              b.className = 'chip gold';
-              b.textContent = w.label;
-              b.setAttribute('aria-expanded', false);
-              t.className = 'acct';
-              t.hidden = true;
-              w.lines.forEach((s) => (t.appendChild(document.createElement('div')).textContent = s));
-              const row = document.createElement('div');
-              row.className = 'acct-row';
-              const copy = document.createElement('button');
-              copy.type = 'button';
-              copy.className = 'acct-copy';
-              const acctLine = w.lines.find((s) => /\d{8,}/.test(s)),
-                acctNum = acctLine ? acctLine.match(/\d{8,}/)[0] : w.lines.join('\n');
-              copy.textContent = acctLine ? 'Copy account number' : 'Copy details';
-              copy.onclick = () =>
-                navigator.clipboard?.writeText(acctNum).then(() => {
-                  copy.textContent = 'Copied';
-                  setTimeout(() => (copy.textContent = acctLine ? 'Copy account number' : 'Copy details'), 1800);
-                });
-              const close = document.createElement('button');
-              close.type = 'button';
-              close.className = 'acct-close';
-              close.textContent = 'Close';
-              close.onclick = () => ((t.hidden = true), b.setAttribute('aria-expanded', false));
-              row.append(copy, close);
-              t.append(row);
-              b.onclick = () => b.setAttribute('aria-expanded', !(t.hidden = !t.hidden));
-              b.dataset.way = t.dataset.way = '';
-              $('f-chips').prepend(b);
-              $('f-console').append(t);
-            }
-          });
-        }
-
-        /* what is chosen now, in words, in the bar and on the laptop */
         function show() {
           const sum = cent(have + give),
-            now = fill(have);
-          let from = 0,
-            span = null;
-          lit = fill(sum);
-          all = sum >= F.goal - 0.004;
+            now = fill(have),
+            lit = fill(sum),
+            whole = sum >= F.goal - 0.004;
+          let span = null;
           if (gift >= 0) {
-            for (let i = 0; i < gift; i++) from += F.gifts[i].usd;
+            const from = F.gifts.slice(0, gift).reduce((n, g) => n + g.usd, 0);
             span = [from, from + F.gifts[gift].usd];
           } else if (give) span = [have, sum];
           const a = span && fill(span[0]),
             b = span && fill(span[1]);
           P.forEach((p, i) => {
-            const on = !span && i === sel;
+            const on = span ? b[i] - a[i] > 0.0001 : i === sel;
             labs[i].classList.toggle('on', on);
-            labs[i].classList.toggle('lit', lit[i] > 0);
-            labs[i].setAttribute('aria-pressed', on);
-            labs[i].lastChild.textContent =
-              lit[i] > 0.9999 ? 'Funded' : lit[i] ? Math.max(1, Math.floor(lit[i] * 100)) + '%' : usd(p.usd);
-            $('f-track').children[i].style.setProperty('--f', lit[i].toFixed(4));
+            labs[i].setAttribute('aria-pressed', !span && on);
+            labs[i].firstChild.style.setProperty('--g', now[i].toFixed(4));
+            labs[i].firstChild.style.setProperty('--f', lit[i].toFixed(4));
           });
-          [...$('f-gifts').querySelectorAll('button')].forEach((e, i) => e.setAttribute('aria-pressed', i === gift));
-          $('f-have').textContent = usd(sum);
-          $('f-pct').textContent = all ? '100%' : Math.min(99.9, (sum / F.goal) * 100).toFixed(1) + '%';
+          all('button', $('f-gifts')).forEach((e, i) => e.setAttribute('aria-pressed', i === gift));
+          /* the screen comes on from the side the page is read from */
+          const r = seen ? sum / F.goal : 0;
+          stage.style.setProperty('--p', (r ? Math.min(100, 5 + r * 97) : 0).toFixed(1) + '%');
+          stage.style.setProperty('--r', r.toFixed(3));
+          stage.style.setProperty('--edge', whole || !r ? 0 : 1);
+          stage.dataset.r = r.toFixed(3);
 
-          let say, wit;
+          const part = (p, n) => T.share(Lang.say(p.name), n);
+          let say,
+            wit = '';
           if (span) {
-            const did = P.map((p, i) => ({ p, d: b[i] - a[i], end: b[i] > 0.9999 })).filter((x) => x.d > 0.0001);
-            const share = (x) => (x.d > 0.9999 ? 'all' : Math.max(1, Math.round(x.d * 100)) + '%') + ' of ' + low(x.p);
+            const did = P.map((p, i) => ({ p, d: b[i] - a[i], end: b[i] > 0.9999 })).filter((x) => x.d > 0.0001),
+              much = (x) => part(x.p, x.d > 0.9999 ? '' : L.pct(Math.max(1, Math.round(x.d * 100))));
             if (gift >= 0) {
-              say = `${F.gifts[gift].name} funded ${join(did.map(share))}`;
-              wit = 'Thank you for supporting the Apple build.';
-            } else if (all) {
-              say = `+${usd(give)} reaches the goal`;
-              wit = 'Full target reached. Ready to compile and ship for iOS and macOS.';
+              const g = F.gifts[gift];
+              say = T.gave((Lang.ar() && g.ar) || Lang.say(g.name), did.map(much));
+              wit = T.thanks;
+            } else if (whole) {
+              say = T.rest(L.usd(give));
+              wit = T.to(L.pct(100));
             } else {
-              const end = did.filter((x) => x.end),
-                part = did.filter((x) => !x.end);
-              say = [
-                end.length && 'completes ' + (end.length > 2 ? end.length + ' parts' : join(end.map((x) => low(x.p)))),
-                part.length && 'covers ' + share(part[0])
-              ]
-                .filter(Boolean)
-                .join(' and ');
-              say = `+${usd(give)} ${say}`;
-              wit = 'Drag the ruler to see what a contribution unlocks.';
+              const bit = did.find((x) => !x.end);
+              say = T.tried(
+                L.usd(give),
+                did.filter((x) => x.end).map((x) => Lang.say(x.p.name)),
+                bit && much(bit)
+              );
+              wit = T.to(L.pct((sum / F.goal) * 100, 1));
             }
           } else {
             const p = P[sel],
               need = cent(p.usd * (1 - now[sel]));
-            say = need ? `${p.name}: ${usd(need)} remaining` : `${p.name}: fully funded`;
-            wit = (WIT[p.id] || ['', ''])[now[sel] ? 1 : 0];
+            say = need ? T.left(Lang.say(p.name), L.usd(need)) : T.done(Lang.say(p.name));
+            wit = Lang.say(WIT[p.id] || '');
           }
           $('f-note').textContent = say;
           $('f-wit').textContent = wit;
-          $('f-out').textContent = usd(give);
-          $('f-all').textContent = all && give ? 'Reset preview' : 'Preview full build';
+          $('f-out').textContent = L.usd(give);
+          $('f-all').textContent = whole && give ? T.back : T.all;
           range.value = give;
-          range.setAttribute('aria-valuetext', usd(give));
-          if (mac)
-            mac.set({
-              fill: lit,
-              span: a && P.map((_, i) => (b[i] > a[i] ? [a[i], b[i]] : [9, 9])),
-              sel: span ? -1 : sel,
-              all
-            });
-          /* a small knock as each part goes in */
+          range.setAttribute('aria-valuetext', $('f-out').textContent + '. ' + say);
+          /* a small knock as each part is completed */
           const done = lit.filter((n) => n > 0.9999).length;
           if (give && done > was && navigator.userActivation?.hasBeenActive)
-            navigator.vibrate?.(all ? [12, 60, 24] : 10);
+            navigator.vibrate?.(whole ? [12, 60, 24] : 10);
           was = done;
-          move();
         }
 
-        /* ---------- the shot: where the laptop stands at each point of the scroll, set out for each kind of screen ---------- */
-        function lay() {
-          const hud = $('hud'),
-            W = hud.clientWidth,
-            H = hud.clientHeight,
-            head = $('f-head').offsetHeight,
-            why = $('f-why').offsetHeight,
-            foot = $('f-console').offsetHeight,
-            side = parseFloat(getComputedStyle($('f-head')).left),
-            two = wide.matches;
-          const top = two ? Math.min(92, H * 0.13) : head + 26,
-            low = two ? H - 64 : H - foot,
-            x0 = two ? side + $('f-head').offsetWidth + 24 : 8,
-            x1 = two ? W - side : W - 6,
-            lw = labs[0].offsetWidth,
-            mid = (top + low) / 2,
-            u = Math.min((x1 - x0 - lw - (two ? 60 : 14)) / 3.7, (low - top) / 5),
-            big = Math.min((x1 - x0) / 4, (low - top) / 2.9),
-            /* as far apart as the height allows */
-            small = Math.min(W * 0.155, H * 0.08),
-            gap = Math.max(0.5, Math.min(1.05, ((low - top) / u - 2) / 5.3));
-          box = {
-            W,
-            H,
-            run: $('scene').offsetHeight - $('pin').offsetHeight - 36,
-            from: H - head + why - (two ? 34 : 22),
-            to: two ? Math.min(100, H * 0.13) : 16,
-            lx: two ? Math.min(x0 + u * 3.7 + 64, x1 - lw) : x1 - lw,
-            hero: two
-              ? { x: W * 0.775, y: H * 0.875, u: H * 0.068 }
-              : { x: W * 0.5, y: H - head + why - small * 1.44 - 18, u: small * 0.88 },
-            apart: { x: x0 + (two ? 20 : 4) + u * 1.85, y: mid, u, gap },
-            whole: { x: (x0 + x1) / 2, y: mid + big * 0.1, u: big, gap }
-          };
-          const pitch = Math.max(40, gap * 0.877 * u);
-          box.rows = P.map((_, i) => mid + ((P.length - 1) / 2 - i) * pitch);
-          labs.forEach((l, i) => (l.style.transform = `translate(${box.lx}px, ${box.rows[i] - l.offsetHeight / 2}px)`));
-          move();
-        }
-        function move() {
-          if (!box) return;
-          let s = held(scrollY / box.run);
-          if (calm.matches) s = s > 0.25 ? 1 : 0;
-          const near = glide(0.02, 0.62, s),
-            spread = glide(0.3, 0.8, s),
-            ui = glide(0.62, 0.86, s);
-          const to = all ? box.whole : box.apart,
-            mix = (k) => box.hero[k] + (to[k] - box.hero[k]) * near;
-          const names = all && mac ? 0 : ui;
-          css(E.head, 'transform', `translateY(${(box.from + (box.to - box.from) * glide(0, 0.5, s)).toFixed(1)}px)`);
-          css(E.why, 'opacity', ui.toFixed(3));
-          css(E.foot, 'opacity', ui.toFixed(3));
-          css(E.foot, 'transform', `translateY(${((1 - ui) * 40).toFixed(1)}px)`);
-          css(E.labs, 'opacity', names.toFixed(3));
-          if (E.foot.inert !== ui < 0.5) E.foot.inert = ui < 0.5;
-          if (E.labs.inert !== names < 0.5) E.labs.inert = names < 0.5;
-          if (mac)
-            mac.set({
-              spread,
-              night: near,
-              view: { x: mix('x'), y: mix('y'), u: mix('u'), gap: box.apart.gap },
-              names: { rows: box.rows, x: box.lx, show: names }
-            });
-          else {
-            css(E.shade, 'opacity', near * 0.96);
-          }
-        }
-        function frame(f) {
-          css(E.shade, 'opacity', (f.night * (0.965 - f.dawn * 0.8)).toFixed(3));
-          css(E.sky, 'transform', `scale(${(1 + f.night * 0.14 - f.dawn * 0.06).toFixed(4)})`);
-        }
-
-        /* ---------- hands ---------- */
-        const spend = () => {
-          const max = ruler.scrollWidth - ruler.clientWidth,
-            x = ruler.scrollLeft,
-            n = x > max - 3 ? left : Math.min(left, Math.round(x / RATE / 5) * 5);
-          if (n === give) return;
-          give = n;
-          if (n) gift = -1;
-          show();
-        };
-        ruler.addEventListener('scroll', spend, { passive: true });
-        range.addEventListener('input', () => (ruler.scrollLeft = range.value * RATE));
+        ruler.addEventListener(
+          'scroll',
+          () => {
+            const end = ruler.scrollWidth - ruler.clientWidth,
+              x = at(),
+              n = x > end - 3 ? left : Math.min(left, Math.round(x / RATE / 5) * 5);
+            if (n === give) return;
+            give = n;
+            if (n) {
+              gift = -1;
+              look();
+            }
+            show();
+          },
+          { passive: true }
+        );
+        range.addEventListener('input', () => to(range.value * RATE));
         let grab = null;
         ruler.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse')
-            ((grab = { x: e.clientX, at: ruler.scrollLeft }), ruler.setPointerCapture(e.pointerId));
+          if (e.pointerType !== 'mouse') return;
+          grab = { x: e.clientX, at: ruler.scrollLeft };
+          ruler.setPointerCapture(e.pointerId);
         });
         ruler.addEventListener('pointermove', (e) => grab && (ruler.scrollLeft = grab.at + grab.x - e.clientX));
         ['pointerup', 'pointercancel'].forEach((t) => ruler.addEventListener(t, () => (grab = null)));
-        /* the whole build in one press: the ruler runs, and the laptop follows it */
+
         let going = 0;
         $('f-all').addEventListener('click', () => {
           cancelAnimationFrame(going);
-          const end = all ? 0 : ruler.scrollWidth,
-            from = ruler.scrollLeft;
-          if (calm.matches || all) return (ruler.scrollLeft = end);
+          look();
+          const back = give >= left,
+            from = at(),
+            end = back ? 0 : ruler.scrollWidth - ruler.clientWidth;
+          if (calm.matches) return to(end);
           let t0;
           const go = (t) => {
             t0 = t0 || t;
-            const k = held((t - t0) / 5200);
-            ruler.scrollLeft = from + (end - ruler.clientWidth - from) * (k * k * (3 - 2 * k)) + (k === 1 ? 9 : 0);
+            const k = held((t - t0) / (back ? 900 : 3600));
+            to(from + (end - from) * (k * k * (3 - 2 * k)));
             if (k < 1) going = requestAnimationFrame(go);
           };
           going = requestAnimationFrame(go);
@@ -2427,322 +2965,95 @@
         ['pointerdown', 'wheel'].forEach((t) =>
           ruler.addEventListener(t, () => cancelAnimationFrame(going), { passive: true })
         );
-        $('f-share').addEventListener('click', async (e) => {
+        $('f-part').addEventListener('click', () => look());
+        $('f-share').addEventListener('click', (e) => {
           const url = location.href.split('#')[0] + '#mac';
-          if (navigator.share)
-            return navigator
-              .share({ title: $('f-pct').parentNode.textContent.trim().replace(/\s+/g, ' '), url })
-              .catch(() => {});
-          await navigator.clipboard.writeText(url);
-          e.target.textContent = 'Link copied';
+          if (navigator.share) navigator.share({ title: $('f-title').textContent, url }).catch(() => {});
+          else copy(url, e.target, T.link, Lang.say('Share'));
         });
-        let due = 0;
-        addEventListener(
-          'scroll',
-          () => {
-            if (!due && scrollY < box.run + box.H * 1.2) due = requestAnimationFrame(() => ((due = 0), move()));
+
+        F = JSON.parse($('fund-data').textContent);
+        Lang.on(() => build(F));
+        /* the screen lights when it is first seen */
+        new IntersectionObserver(
+          (list, io) => {
+            if (!list.some((e) => e.isIntersecting)) return;
+            seen = true;
+            io.disconnect();
+            show();
           },
-          { passive: true }
-        );
-        new ResizeObserver(() => box && lay()).observe($('hud'));
-
-        build(JSON.parse($('fund-data').textContent));
-        document.fonts.ready.then(() => (lay(), engrave()));
-
-        const code = document.createElement('script');
-        code.src = 'mac.js';
-        const boot = () => {
-          if (F.parts.length !== 7) return;
-          canvas.addEventListener('part', (e) => e.detail < P.length && pick(e.detail));
-          canvas.addEventListener('sized', lay);
-          /* a phone may take the drawing back while the page is away: begin again on a clean canvas */
-          canvas.addEventListener('webglcontextlost', (e) => (e.preventDefault(), (mac = null)));
-          canvas.addEventListener('webglcontextrestored', () => {
-            const fresh = canvas.cloneNode(false);
-            canvas.replaceWith(fresh);
-            canvas = fresh;
-            boot();
-          });
-          mac = Mac(canvas, frame);
-          if (!mac) return;
-          lay();
-          engrave();
-          show();
-          /* on the finished XDR display: macOS desktop, Xcode ("Build Succeeded"), and Adhkār in iOS Simulator */
-          const pic = document.querySelector('#sky img'),
-            app = new Image();
-          const paint = (g, w, h) => {
-            /* dark atmospheric wallpaper derived from the app's evening masjid */
-            const tall = pic.naturalHeight > pic.naturalWidth,
-              [sx, sy, sw, sh] = tall ? [0, 0.44, 1, 0.34] : [0.35, 0.1, 0.65, 0.78];
-            g.drawImage(
-              pic,
-              sx * pic.naturalWidth,
-              sy * pic.naturalHeight,
-              sw * pic.naturalWidth,
-              sh * pic.naturalHeight,
-              0,
-              0,
-              w,
-              h
-            );
-            g.fillStyle = 'rgba(7, 8, 16, 0.44)';
-            g.fillRect(0, 0, w, h);
-
-            /* macOS translucent menu bar & subtle display camera notch */
-            g.fillStyle = 'rgba(10, 12, 22, 0.76)';
-            g.fillRect(0, 0, w, 34);
-            g.fillStyle = '#06070c';
-            g.beginPath();
-            g.roundRect(w * 0.5 - 66, 0, 132, 36, [0, 0, 14, 14]);
-            g.fill();
-            g.fillStyle = 'rgba(245, 240, 231, 0.82)';
-            g.font = '700 16px Quicksand, system-ui, sans-serif';
-            g.textBaseline = 'middle';
-            g.textAlign = 'left';
-            g.fillText('Xcode   File   Product', 22, 17);
-            g.textAlign = 'right';
-            g.fillText('Adhkar.xcodeproj', w - 22, 17);
-
-            /* Xcode IDE window on the left half */
-            const wx = 34,
-              wy = 70,
-              ww = 588,
-              wh = 840;
-            g.fillStyle = 'rgba(14, 17, 27, 0.94)';
-            g.beginPath();
-            g.roundRect(wx, wy, ww, wh, 20);
-            g.fill();
-            g.strokeStyle = 'rgba(240, 228, 206, 0.16)';
-            g.lineWidth = 2;
-            g.stroke();
-
-            /* Xcode toolbar + traffic lights + green Build Succeeded pill */
-            g.fillStyle = 'rgba(22, 26, 40, 0.95)';
-            g.beginPath();
-            g.roundRect(wx, wy, ww, 58, [20, 20, 0, 0]);
-            g.fill();
-            ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => {
-              g.fillStyle = c;
-              g.beginPath();
-              g.ellipse(wx + 28 + i * 22, wy + 29, 6, 8.8, 0, 0, Math.PI * 2);
-              g.fill();
-            });
-            g.fillStyle = 'rgba(127, 224, 187, 0.14)';
-            g.beginPath();
-            g.roundRect(wx + 122, wy + 13, 350, 32, 10);
-            g.fill();
-            g.fillStyle = '#7fe0bb';
-            g.font = '700 16px Quicksand, system-ui, sans-serif';
-            g.textAlign = 'center';
-            g.fillText('Build Succeeded  |  iOS 19 Simulator', wx + 297, wy + 29);
-
-            /* sidebar & SwiftUI code lines */
-            g.fillStyle = 'rgba(255, 255, 255, 0.03)';
-            g.fillRect(wx + 1, wy + 58, 138, wh - 59);
-            const files = ['AdhkarApp.swift', 'TodayView.swift', 'PrayerEngine.swift', 'WatchComplication', 'Widgets'];
-            g.font = '600 14px Quicksand, system-ui, sans-serif';
-            g.textAlign = 'left';
-            files.forEach((f, i) => {
-              if (i === 1) {
-                g.fillStyle = 'rgba(217, 178, 111, 0.18)';
-                g.beginPath();
-                g.roundRect(wx + 10, wy + 78 + i * 44, 118, 32, 8);
-                g.fill();
-              }
-              g.fillStyle = i === 1 ? '#f1d59e' : 'rgba(245, 240, 231, 0.56)';
-              g.fillText(f, wx + 18, wy + 94 + i * 44);
-            });
-            const lines = [
-              ['#d9b26f', 0.56],
-              ['#7fe0bb', 0.72],
-              ['#b4afa5', 0.44],
-              ['#8e9bf6', 0.68],
-              ['#f1d59e', 0.82],
-              ['#b4afa5', 0.5],
-              ['#7fe0bb', 0.64],
-              ['#d9b26f', 0.4],
-              ['#8e9bf6', 0.76],
-              ['#b4afa5', 0.58],
-              ['#f1d59e', 0.46],
-              ['#7fe0bb', 0.7],
-              ['#b4afa5', 0.36]
-            ];
-            lines.forEach(([col, frac], i) => {
-              const indent = i % 4 === 0 ? 0 : i % 4 === 3 ? 18 : 34;
-              g.fillStyle = col;
-              g.globalAlpha = 0.78;
-              g.beginPath();
-              g.roundRect(wx + 166 + indent, wy + 86 + i * 48, (370 - indent) * frac, 13, 6);
-              g.fill();
-            });
-            g.globalAlpha = 1;
-
-            /* iOS Simulator running Adhkār cleanly on the right (aspect-corrected for 1.485 screen ratio) */
-            if (app.naturalWidth) {
-              const ph = h * 0.8,
-                pw = (ph * 720) / 1491 / 1.485,
-                px = w * 0.775 - pw / 2,
-                py = h * 0.11;
-              g.save();
-              g.shadowColor = 'rgba(0, 0, 0, 0.65)';
-              g.shadowBlur = 32;
-              g.fillStyle = '#090a10';
-              g.beginPath();
-              g.roundRect(px - 9, py - 14, pw + 18, ph + 28, [32, 46]);
-              g.fill();
-              g.restore();
-              g.strokeStyle = 'rgba(241, 213, 158, 0.32)';
-              g.lineWidth = 2;
-              g.beginPath();
-              g.roundRect(px - 9, py - 14, pw + 18, ph + 28, [32, 46]);
-              g.stroke();
-              g.save();
-              g.beginPath();
-              g.roundRect(px, py, pw, ph, [24, 36]);
-              g.clip();
-              g.drawImage(app, px, py, pw, ph);
-              g.restore();
-              /* subtle Dynamic Island pill */
-              g.fillStyle = '#05060a';
-              g.beginPath();
-              g.roundRect(px + pw * 0.34, py + 12, pw * 0.32, 17, 9);
-              g.fill();
-            }
-
-            /* subtle macOS dock bar at bottom */
-            g.fillStyle = 'rgba(245, 240, 231, 0.12)';
-            g.beginPath();
-            g.roundRect(w * 0.28, h - 48, w * 0.44, 34, 16);
-            g.fill();
-          };
-          const hang = () => {
-            try {
-              mac.show(paint);
-            } catch (e) {} /* a page opened from a folder may not read its own pictures */
-          };
-          pic.decode().then(hang, () => {});
-          app.onload = hang;
-          /* lazy-load studio macro hardware textures for the 3D teardown (zero bytes on initial open) */
-          const loadTex = (key, src) => {
-            const img = new Image();
-            img.onload = () => {
-              try {
-                mac.textures({ [key]: img });
-              } catch (e) {}
-            };
-            img.src = src;
-          };
-          let hwLoaded = false;
-          const loadHw = () => {
-            if (hwLoaded) return;
-            hwLoaded = true;
-            app.src = 'shots/dark/today.webp';
-            loadTex('chip', 'shots/hw/chip.webp');
-            loadTex('board', 'shots/hw/board.webp');
-          };
-          ruler.addEventListener('scroll', loadHw, { once: true });
-          addEventListener('scroll', () => scrollY > 120 && loadHw(), { passive: true });
-        };
-        code.onload = boot;
-        document.head.append(code);
-
+          { threshold: 0.45 }
+        ).observe(stage);
         fetch('fund.json', { cache: 'no-cache' })
           .then((r) => r.json())
           .then((f) => JSON.stringify(f) !== JSON.stringify(F) && build(f))
           .catch(() => {});
       })();
-
-      /* ---------- manual dark / light theme toggle ---------- */
-      (() => {
-        const root = document.documentElement,
-          btn = $('theme-toggle'),
-          icon = $('theme-icon'),
-          sysLight = matchMedia('(prefers-color-scheme: light)'),
-          sources = [...document.querySelectorAll('picture source[media*="prefers-color-scheme: light"]')];
-        const sun =
-          '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>';
-        const moon = '<path d="M20.4 14.6A8.5 8.5 0 1 1 9.4 3.6a7 7 0 0 0 11 11z"/>';
-        const isLight = () => (root.dataset.theme ? root.dataset.theme === 'light' : sysLight.matches);
-        const sync = () => {
-          const light = isLight();
-          icon.innerHTML = light ? moon : sun;
-          btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
-          if (root.dataset.theme) sources.forEach((s) => (s.media = light ? 'all' : 'not all'));
-        };
-        btn.addEventListener('click', () => {
-          root.dataset.theme = isLight() ? 'dark' : 'light';
-          sync();
-        });
-        sysLight.addEventListener('change', sync);
-        sync();
-      })();
+      Lang.draw();
 
       /* ---------- the dock and the top bar ---------- */
       (() => {
-        const out = new Set(['first', 'scene']);
-        const at = new IntersectionObserver(
-          (all) => {
-            all.forEach((e) => out[e.isIntersecting ? 'add' : 'delete'](e.target.id));
-            $('dock').classList.toggle('off', out.has('scene') || out.has('get'));
-            document.querySelector('.bar').classList.toggle('solid', !out.has('scene'));
-          },
-          { rootMargin: '-64px 0px 0px' }
-        );
-        ['scene', 'get'].forEach((id) => at.observe($(id)));
-        /* Apple devices cannot install the Android build yet, so direct them to the iOS & macOS fund */
-        if (
-          /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-          (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
-        ) {
-          $('d-get').textContent = 'Support the iOS build';
-          $('d-get').href = '#mac';
-        }
+        const out = new Set(['scene', 'first']),
+          at = new IntersectionObserver(
+            (list) => {
+              list.forEach((e) => out[e.isIntersecting ? 'add' : 'delete'](e.target.id));
+              $('dock').classList.toggle(
+                'off',
+                ['scene', 'mac', 'get'].some((id) => out.has(id))
+              );
+              document.querySelector('.bar').classList.toggle('solid', !out.has('first'));
+            },
+            { rootMargin: '-68px 0px 0px' }
+          );
+        ['scene', 'first', 'mac', 'get'].forEach((id) => at.observe($(id)));
       })();
 
       /* ---------- the tour ---------- */
       (() => {
         const rail = $('rail'),
-          tabs = [...document.querySelectorAll('.jump a')],
-          bar = tabs[0].parentNode;
+          tabs = all('.jump a'),
+          bar = tabs[0].parentNode,
+          how = () => (calm.matches ? 'auto' : 'smooth');
         const mark = (id) =>
           tabs.forEach((a) => {
             const on = a.hash === '#' + id;
             if (on === a.hasAttribute('aria-current')) return;
             a.toggleAttribute('aria-current', on);
-            if (on && bar.scrollWidth > bar.clientWidth)
-              bar.scrollTo({
-                left: a.offsetLeft - (bar.clientWidth - a.offsetWidth) / 2,
-                behavior: calm.matches ? 'auto' : 'smooth'
-              });
+            if (on && bar.scrollWidth > bar.clientWidth) {
+              const r = a.getBoundingClientRect(),
+                b = bar.getBoundingClientRect();
+              bar.scrollBy({ left: r.left + r.width / 2 - b.left - b.width / 2, behavior: how() });
+            }
           });
-        const io = new IntersectionObserver((all) => all.forEach((e) => e.isIntersecting && mark(e.target.id)), {
+        const io = new IntersectionObserver((list) => list.forEach((e) => e.isIntersecting && mark(e.target.id)), {
           root: rail,
           threshold: 0.6
         });
         tabs.forEach((a) => {
-          const to = $(a.hash.slice(1));
-          if (!rail.contains(to)) return;
-          io.observe(to);
+          const slide = $(a.hash.slice(1));
+          if (!rail.contains(slide)) return;
+          io.observe(slide);
           a.addEventListener('click', (e) => {
             e.preventDefault();
-            rail.scrollTo({
-              left: to.offsetLeft - parseFloat(getComputedStyle(rail).paddingLeft),
-              behavior: calm.matches ? 'auto' : 'smooth'
+            const r = slide.getBoundingClientRect(),
+              b = rail.getBoundingClientRect(),
+              pad = parseFloat(getComputedStyle(rail).paddingLeft);
+            rail.scrollBy({
+              left: root.dir === 'rtl' ? r.right - (b.right - pad) : r.left - (b.left + pad),
+              behavior: how()
             });
           });
         });
+        all('.duo').forEach((d) => d.addEventListener('click', () => d.classList.toggle('swap')));
       })();
 
       /* GitHub's own count of the downloads, kept daily by tools/download_stats.py */
       fetch('stats.json')
         .then((r) => r.json())
-        .then((s) => {
-          if (s.total) $('count').textContent = s.total.toLocaleString('en') + ' downloads';
-        })
+        .then((s) => s.total && Lang.on(() => ($('count').textContent = L.text.downloads(s.total))))
         .catch(() => {});
       /* the film comes from YouTube only when it is asked for */
-      document.querySelectorAll('[data-yt]').forEach((b) =>
+      all('[data-yt]').forEach((b) =>
         b.addEventListener('click', () => {
           const f = document.createElement('iframe');
           f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0';

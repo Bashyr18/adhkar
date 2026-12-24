@@ -25,7 +25,14 @@
     { "id": "screen", "name": "Screen", "usd": 1200 }
   ],
   "gifts": [
-    { "name": "Abu Khadeejah", "ngn": 225000, "usd": 160.84, "rate": 1398.92, "date": "2026-12-24" },
-    { "name": "Other gifts", "ngn": 275000, "usd": 196.58, "rate": 1398.92, "date": "2026-12-24" }
+    {
+      "name": "Abu Khadeejah",
+      "ngn": 225000,
+      "usd": 160.84,
+      "rate": 1398.92,
+      "date": "2026-12-24",
+      "ar": "أبو خديجة"
+    },
+    { "name": "Anonymous", "ngn": 275000, "usd": 196.58, "rate": 1398.92, "date": "2026-12-24" }
   ]
 }

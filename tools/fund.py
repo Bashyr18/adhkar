@@ -4,6 +4,7 @@ that file, checks it, and keeps the copy inside docs/guide/index.html (shown if 
     python tools/fund.py add "Name" 50000 NGN              a gift, at today's rate
     python tools/fund.py add "Name" 50000 NGN --rate 1400  a gift, at a rate you give (naira for one dollar)
     python tools/fund.py add Anonymous 25 USD              a gift in dollars
+    python tools/fund.py add "Name" 25 USD --ar "الاسم"      the name as the Arabic page shows it
     python tools/fund.py remove                            take the last gift back out
     python tools/fund.py goal 5399                         a new goal; the parts are scaled to it
     python tools/fund.py give "Give by card" https://…     a give button that opens a page
@@ -100,7 +101,7 @@ def save(f):
     have, goal = total(f), f['goal']
     esc = lambda s: str(s).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
     data = json.dumps(f, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    pad = '\n' + ' ' * 18
+    pad = '\n' + ' ' * 14
     gifts = ''.join(f"{pad}<li><b>{esc(g['name'])}</b><span>${g['usd']:,.2f}</span></li>" for g in f['gifts']) + pad
     for name, new in [
         ('data', f'<!-- prettier-ignore -->\n    <script type="application/json" id="fund-data">{data}</script>\n    '),
@@ -134,6 +135,7 @@ def main():
     p.add_argument('amount', type=float)
     p.add_argument('currency', type=str.upper, choices=['NGN', 'USD'])
     p.add_argument('--rate', type=float, help='naira for one dollar')
+    p.add_argument('--ar', help='the name in Arabic')
     p.add_argument('--date', default=datetime.date.today().isoformat())
     s.add_parser('remove')
     s.add_parser('goal').add_argument('usd', type=float)
@@ -152,6 +154,8 @@ def main():
         if a.currency == 'NGN':
             rate = a.rate or fetch_rate()
             g.update(ngn=whole, usd=round(a.amount / rate, 2), rate=rate)
+        if a.ar:
+            g['ar'] = a.ar.strip()
         f['gifts'].append(g)
         print(f"Added {g['name']}: ${g['usd']:,.2f}")
     elif a.do == 'remove':
