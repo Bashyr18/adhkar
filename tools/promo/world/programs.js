@@ -161,7 +161,7 @@ void main(){float c=cos(at.w),s=sin(at.w);mat2 R=mat2(c,s,-s,c);vec3 p=a.xyz;p.x
   if(k.x>2.5)c=vec3(.42,.20,.045);if(lf&&bud>0.){float pk=fract(k.x*37.1+k.y*11.);c=mix(c,mix(vec3(.80,.50,.56),vec3(.92,.80,.80),pk)*mix(.72,1.,k.x),bud*step(pk*.22,bud*.9));}vec3 lc=c;
   if(snowL>0.)c=mix(c,vec3(.8,.84,.9),snowL*smoothstep(.15,.6,N.y));
   float sh=shade(w+N*.02)*cloudShade(w);vec3 col=c/PI*(sunC*sh*max(dot(N,sunD),0.));float op=lf?mix(.42,1.,k.x):.8;
-  if(lf){col+=lc*vec3(1.05,1.15,.45)/PI*sunC*sh*thru*(.50*max(dot(-N,sunD),0.)+.75*pow(max(dot(-V,sunD),0.),5.));vec3 H=normalize(V+sunD);col+=sunC*sh*pow(max(dot(N,H),0.),38.)*.05+skyL(reflect(-V,N))*.045;}
+  if(lf){col+=lc*vec3(1.05,1.15,.45)/PI*sunC*sh*thru*(.50*max(dot(-N,sunD),0.)+.75*pow(max(dot(-V,sunD),0.),5.));vec3 H=normalize(V+sunD);col+=sunC*sh*pow(max(dot(N,H),0.),38.)*.008;/* it mirrors only the sky it can see */vec3 r=reflect(-V,N);col+=skyL(r)*.03*smoothstep(0.,.5,r.y)*k.x*k.x;}
   col+=lampC*c*.5*exp(-length(w.xz)*.05)*smoothstep(7.,0.,k.z*6.);emit(col,c,N,mix(op,1.,.3*gi));}`],
   water: [HEAD + FRAME + `in vec2 a;out vec3 w;void main(){w=vec3(eye.x+a.x,0.,eye.z+a.y);gl_Position=VP*vec4(w,1.);}`,
     HEAD + NOISE + LAND + BAKED + SKY + LIT + FRAME + WIND + SHOW + `in vec3 w;uniform sampler2D RT;uniform vec2 px;uniform vec4 ripple;/* where a drop fell, and how long ago */uniform float rainF;

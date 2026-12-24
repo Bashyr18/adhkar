@@ -206,7 +206,11 @@ function tree({ h = 8, r = 3, seed = 1, form = 'round', leaves = 26000, leaf = 0
       /* the whole crown shades itself: leaves take part of their light from which side of it they are on */
       o = V.norm(V.sub(c, [0, cy, 0])),
       nn = V.norm(V.add(n, o, form === 'column' ? 1.7 : 1.35)),
-      deep = clamp(Math.hypot(c[0] / r, (c[1] - cy) / (h * 0.42), c[2] / r)),
+      /* how near the outside of the crown: a column is measured from its own axis at that height */
+      deep =
+        form === 'column'
+          ? clamp(Math.hypot(c[0], c[2]) / (0.12 + r * Math.pow(Math.sin(Math.PI * Math.pow(clamp((c[1] / h) * 0.93 + 0.05), 0.62)), 0.8)))
+          : clamp(Math.hypot(c[0] / r, (c[1] - cy) / (h * 0.42), c[2] / r)),
       kk = clamp(mix(0.12, 0.9, deep * deep) + J(0.12), 0.02, 0.98);
     B.quad(V.add(c, x, -l), V.add(c, y, l * 0.42), V.add(c, x, l), V.add(c, y, -l * 0.42), nn, 0.12 + 0.1 * R(), kk);
   }
@@ -404,7 +408,7 @@ function court({ x = 18.5, z0 = -46, z1 = 34 }) {
   pier(-2.6, z1 - 0.22, 3.1);
   pier(2.6, z1 - 0.22, 3.1);
   /* the arch over the way in */
-  const N = 14;
+  const N = 84;
   for (let i = 0; i < N; i++) {
     const p = (t, r) => {
       const a = Math.PI * t,

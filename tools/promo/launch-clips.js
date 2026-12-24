@@ -10,6 +10,8 @@ const PLACES = {
   samarkand: { name: 'Samarkand', country: 'Uzbekistan', cc: 'UZ', lat: 39.65, lng: 66.96, tz: 'Asia/Samarkand', p: 'maghrib' },
   jakarta: { name: 'Jakarta', country: 'Indonesia', cc: 'ID', lat: -6.2, lng: 106.85, tz: 'Asia/Jakarta', p: 'isha' }
 };
+/* where the film breaks its fast */
+const CAIRO = { name: 'Cairo', country: 'Egypt', cc: 'EG', lat: 30.04, lng: 31.24, tz: 'Africa/Cairo' };
 const place = (p) =>
   `A.S.loc=${JSON.stringify({ lat: p.lat, lng: p.lng, name: p.name, city: p.name, country: p.country, cc: p.cc, src: 'city', tz: p.tz })};`;
 /* the sky with nothing over it */
@@ -102,7 +104,8 @@ L.ramadan = PHONE({
   prayed: 3,
   ms: 4400,
   /* the last seconds of the fast */
-  go: upTo('maghrib', 3200, go('#/ramadan', 2600, HERE)),
+  tz: 'Africa/Cairo',
+  go: upTo('maghrib', 3200, go('#/ramadan', 2600, HERE + place(CAIRO))),
   /* a finger draws the middle lantern aside and lets it go */
   frame: `var P=function(k,x){var e=document.querySelector('[data-lamp="1"] .lt-body');if(k==='pointerdown'){var r=e.getBoundingClientRect();window.__lx=r.left+r.width/2;window.__ly=r.top+r.height/2}
     (k==='pointerdown'?e:window).dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,clientX:window.__lx+x,clientY:window.__ly,pointerId:1,isPrimary:true,pointerType:'touch',button:0}))};

@@ -87,7 +87,7 @@ const json = (u) =>
           const f = path.join(out, name, String(i + 12 * fps).padStart(5, '0') + '.jpg');
           fs.mkdirSync(path.dirname(f), { recursive: true });
           if (fs.existsSync(f)) continue;
-          fs.writeFileSync(f + '.part', await picture(`shoot(${JSON.stringify(name)},${i / fps},${W},${H},${n},${fps},${i})`));
+          fs.writeFileSync(f + '.part', await picture(`shoot(${JSON.stringify(name)},${i / fps},${W},${H},${n},${fps},${i + 12 * fps})`));
           fs.renameSync(f + '.part', f);
           made++;
         }

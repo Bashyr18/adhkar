@@ -354,7 +354,7 @@ const SHOT = {};
         flame: (3.0 + 0.35 * Math.sin(t * 7.3 + k * 5) + 0.25 * Math.sin(t * 11.9 + k * 3)) * 0.33,
         tone
       });
-    const near = hung(3.4, -1.05, 0.12, 0.62, 0.4);
+    const near = hung(3.4, -1.05, 0.3, 0.62, 0.4);
     return {
       ...LANDS.cairo,
       time: 150 + t,
