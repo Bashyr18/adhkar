@@ -353,8 +353,10 @@ vec3 run(vec2 p,float t,float am){vec3 r=vec3(0.);float col=floor(p.x);for(int k
     float st=q*5.;float y=1.25-1.5*(floor(st)+smoothstep(.35,.95,fract(st)))/5.;float x0=c+.25+.5*z.y;float wob=.10*sin(p.y*9.+z.z*20.)+.05*sin(p.y*23.+z.y*9.);vec2 d=vec2(p.x-x0-wob,(p.y-y)*8.);float R=.15+.09*z.z;d.y*=d.y>0.?.62:1.;float qq=dot(d,d)/(R*R);if(qq<1.){float zz=cap(qq);if(zz*R>r.z)r=vec3(d/R,zz*R);}
     float up=p.y-y;if(up>0.&&up<.55){float wd=R*.42*(1.-up/.55);float e=(p.x-x0-wob)/max(wd,1e-3);if(abs(e)<1.){float zz=cap(e*e)*wd*.5;if(zz>r.z)r=vec3(e*.6,0.,zz);}
       float by=p.y*26.;float bi=floor(by);vec3 bh=hash3(vec3(c,bi,7.+n));vec2 bd=vec2((p.x-x0-wob-.05*(bh.x-.5))*1.,(fract(by)-.5)/26.*8.);float br=.030+.045*bh.y*(1.-up/.55);float bq=dot(bd,bd)/(br*br);if(bq<1.&&bh.z<.6){float zz=cap(bq)*br;if(zz>r.z)r=vec3(bd/br,zz);}}}return r;}
-void main(){float as=px.y/px.x;vec2 p=vec2(uv.x*as,uv.y);vec3 sharp=texture(C,uv).rgb;float f=gls.y;vec3 bg=sharp;
-  if(f>0.){vec3 s=vec3(0.);float w=0.;float R=f*.030;float r0=hash3(vec3(gl_FragCoord.xy,3.)).x*6.28;for(int i=0;i<28;i++){float a=float(i)*2.39996+r0,q=sqrt((float(i)+.5)/28.);vec2 d=vec2(cos(a),sin(a))*q*R;vec2 u=uv+d*vec2(1./as,1.);vec3 c=f>.5?texture(B2,u).rgb:texture(B1,u).rgb;float k=1.+.35*max(max(c.r,c.g),c.b)*0.;s+=c*k;w+=k;}bg=mix(sharp,s/w,smoothstep(0.,.25,f));}
+vec3 under(){float as=px.y/px.x;vec3 sharp=texture(C,uv).rgb;float f=gls.y;vec3 bg=sharp;
+  if(f>0.){vec3 s=vec3(0.);float w=0.;float R=f*.030;float r0=hash3(vec3(gl_FragCoord.xy,3.)).x*6.28;for(int i=0;i<28;i++){float a=float(i)*2.39996+r0,q=sqrt((float(i)+.5)/28.);vec2 d=vec2(cos(a),sin(a))*q*R;vec2 u=uv+d*vec2(1./as,1.);vec3 c=f>.5?texture(B2,u).rgb:texture(B1,u).rgb;float k=1.+.35*max(max(c.r,c.g),c.b)*0.;s+=c*k;w+=k;}bg=mix(sharp,s/w,smoothstep(0.,.25,f));}return bg;}
+/* the water over it, at one point of a pixel */
+vec3 over(vec2 uv,vec3 bg){float as=px.y/px.x;vec2 p=vec2(uv.x*as,uv.y);
   vec3 r=vec3(0.);float z=gls.w;
   if(gls.x>0.){vec3 a=still_(p*7.5/z+3.,time,gls.x*.42);vec3 b=still_(p*19./z+9.,time*.8+3.,gls.x*.80);vec3 c=run(vec2(p.x*6.5/z,p.y),time*gls.z,gls.x*.8);if(a.z>0.)r=vec3(a.xy,1.);else if(b.z>0.)r=vec3(b.xy,.6);if(c.z>0.)r=vec3(c.xy,1.);}
   vec3 col=bg;
@@ -368,7 +370,9 @@ void main(){float as=px.y/px.x;vec2 p=vec2(uv.x*as,uv.y);vec3 sharp=texture(C,uv
     if(l.y>-.012&&ed<1.){float rib=abs(l.x)/.006;float v=.5+.5*sin((l.y*1.-abs(l.x)*1.8)*420.);vec3 base=texture(B3,uv*vec2(1.,.6)+vec2(0.,.3)).rgb;vec3 lf=base*vec3(.20,.34,.13)*(.55+.35*v)*(.55+.6*ed);lf+=base*vec3(.7,.85,1.)*.55*smoothstep(.80,.97,ed)*(1.-smoothstep(.985,1.,ed)*.5);lf=mix(lf,base*vec3(.45,.6,.35),smoothstep(1.5,.4,rib)*.6);
       vec3 dw=still_(l*46.+3.,0.17,.62);if(dw.z>0.){float qq=dot(dw.xy,dw.xy);lf=mix(lf,texture(B2,uv-dw.xy*.10).rgb*(.35+.9*smoothstep(1.,.2,qq)),.8);lf+=base*smoothstep(.3,.0,length(dw.xy-vec2(-.35,.4)))*1.6;}col=mix(col,lf,smoothstep(1.,.965,ed)*smoothstep(-.012,-.004,l.y));}
     if(q<1.){float zc=cap(q);vec2 u=vec2(.5,.47)-e*vec2(.40/as*1.2,.44)*(1.25-.55*zc);vec3 c=textureLod(C,clamp(u,.003,.997),0.).rgb*1.25;float rim=smoothstep(.55,1.,q);c*=mix(1.,.10,rim*rim);c+=textureLod(B3,vec2(.5,.95),0.).rgb*(smoothstep(.16,.0,length(e-vec2(-.42,.40)))*2.6+.8*smoothstep(.86,.97,q)*smoothstep(1.,.97,q)*(.4+.6*max(-e.y,0.)));col=mix(col,c,smoothstep(1.,.965,q));}}
-  o=vec4(col,1.);}`],
+  return col;}
+/* sixteen points in every pixel: a thin wet way is a smooth line, not a row of steps */
+void main(){vec3 bg=under(),c=vec3(0.);for(int i=0;i<16;i++){vec2 q=vec2((float(i)+.5)/16.,float(((i&1)<<3)|((i&2)<<1)|((i&4)>>1)|((i&8)>>3))/16.+.03125)-.5;c+=over(uv+q*px,bg);}o=vec4(c/16.,1.);}`],
   /* the night earth, from so high that it turns: its cities are the app's own list, each at its own place */
   earth: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform mat4 IVP;uniform vec3 eye,sunD;uniform float weight,time;uniform sampler2D GM;
 float n3v(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);float s=0.;for(int k=0;k<8;k++){vec3 g=vec3(k&1,(k>>1)&1,k>>2);vec3 w=mix(1.-f,f,g);s+=hash3(i+g).x*w.x*w.y*w.z;}return s;}
