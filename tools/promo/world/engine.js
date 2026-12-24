@@ -405,10 +405,12 @@ function scene(s, what) {
     }
   }
   if (s.grass[1] > 0 && !refl) {
-    q = use(program('flower'), { ring: [0.17, 80], inner: 0, fine: 1 });
+    /* only a shot set down among the flowers needs them fine so far out */
+    const near = s.rings ? 80 : 36;
+    q = use(program('flower'), { ring: [0.17, near], inner: 0, fine: 1 });
     gl.bindVertexArray(vao('flowerF', q, [['a', shapes.flowerFB, 4]]));
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.flowerF.length / 4, 80 * 80);
-    use(q, { ring: [0.17, 420], inner: 40, fine: 0 });
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.flowerF.length / 4, near * near);
+    use(q, { ring: [0.17, 420], inner: near / 2, fine: 0 });
     gl.bindVertexArray(vao('flower', q, [['a', shapes.flowerB, 4]]));
     gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.flower.length / 4, 420 * 420);
   }
