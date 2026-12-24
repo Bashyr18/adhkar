@@ -223,7 +223,7 @@ const KINDS = {
   coco1: () => palm({ h: 7.4, lean: -1.7, seed: 12, fronds: 25, L: 3.4, coco: 1, fruit: 3 }),
   round0: () => tree({ h: 8.5, r: 3.6, seed: 4, leaves: 30000, leaf: 0.085, w: 0.24 }),
   round1: () => tree({ h: 6.2, r: 2.8, seed: 9, leaves: 24000, leaf: 0.075, w: 0.17 }),
-  poplar: () => tree({ h: 14, r: 1.15, seed: 6, form: 'column', leaves: 26000, leaf: 0.075, w: 0.17 }),
+  poplar: () => tree({ h: 14, r: 1.15, seed: 6, form: 'column', leaves: 26000, leaf: 0.075, w: 0.24, foot: 1.1 }),
   far: () => tree({ h: 8, r: 3.4, seed: 4, leaves: 1500, leaf: 0.36, w: 0.2, lod: 1 }),
   farfir: () => fir({ h: 12, r: 2.5, seed: 5, lod: 1 }),
   court: () => court({}),
@@ -242,7 +242,7 @@ const KINDS = {
   lantern: () => lantern(),
   bough: () => bough(),
   apricot: () => apricot(),
-  cypress: () => tree({ h: 11, r: 0.85, seed: 14, form: 'column', leaves: 34000, leaf: 0.05, w: 0.16 })
+  cypress: () => tree({ h: 11, r: 0.85, seed: 14, form: 'column', leaves: 34000, leaf: 0.05, w: 0.18, foot: 0.7 })
 };
 function shape(k) {
   if (shapes[k]) return shapes[k];
@@ -688,7 +688,7 @@ async function frame(at, W, H, N, seed = 0) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.lit.f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0);
     gl.viewport(0, 0, W, H);
-    full(use(program('gather'), { C: R.main.c.t, D: R.main.d.t, A: R.mA.t, NM: R.mN.t, seedf: i + seed * 64 }));
+    full(use(program('gather'), { C: R.main.c.t, D: R.main.d.t, A: R.mA.t, NM: R.mN.t, seedf: seed, turn_: i }));
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, R.main.d.t, 0);
     gl.enable(gl.DEPTH_TEST);
     if (s.fall) {

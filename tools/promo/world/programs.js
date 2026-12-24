@@ -379,11 +379,12 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 d=n
 precision highp float;in vec4 k;out vec4 o;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;o=vec4(k.rgb*(exp(-r*5.)*1.5+.10*(1.-r)),0.);}`],
   /* the light from all round: from each point rays go out over the half of the world it faces. One that meets something in
      the picture brings back that thing's own light, one that meets nothing brings back the sky's. */
-  gather: [FULL, HEAD + SKY + LIT + `in vec2 uv;out vec4 o;uniform sampler2D C,D,A,NM;uniform mat4 IVP,VP;uniform vec3 eye;uniform vec2 px;uniform vec4 jit;uniform float seedf;
+  gather: [FULL, HEAD + SKY + LIT + `in vec2 uv;out vec4 o;uniform sampler2D C,D,A,NM;uniform mat4 IVP,VP;uniform vec3 eye;uniform vec2 px;uniform vec4 jit;uniform float seedf,turn_;
 vec3 at(vec2 u,float z){vec4 a=IVP*vec4(u*2.-1.,z*2.-1.,1.);return a.xyz/a.w;}
 void main(){vec3 c=texture(C,uv).rgb;vec4 a=texture(A,uv);if(a.a<=0.){o=vec4(c,1.);return;}float z=texture(D,uv).r;vec3 p=at(uv,z),n=normalize(texture(NM,uv).xyz);float t=length(p-eye);
   vec3 L=vec3(0.);vec3 T=normalize(abs(n.y)<.9?cross(n,vec3(0.,1.,0.)):cross(n,vec3(1.,0.,0.))),B=cross(n,T);
-  for(int k=0;k<2;k++){vec3 h=hash3(vec3(gl_FragCoord.xy,seedf*2.+float(k)));float ph=6.2832*h.x,r=sqrt(h.y);vec3 d=normalize(T*r*cos(ph)+B*r*sin(ph)+n*sqrt(1.-h.y));
+  /* each point's rays are spread evenly over all its samples, from a start of its own: chance alone leaves stone in shade speckled */vec3 h0=hash3(vec3(gl_FragCoord.xy,seedf));
+  for(int k=0;k<2;k++){vec3 h=fract(h0+(turn_*2.+float(k)+.5)*vec3(.8191725134,.6710436067,.5497004779));float ph=6.2832*h.x,r=sqrt(h.y);vec3 d=normalize(T*r*cos(ph)+B*r*sin(ph)+n*sqrt(1.-h.y));
     float far=k==0?.05*t+.7:.35*t+5.;vec3 G=mix(aGnd,mix(aHor,aUp,smoothstep(0.,.7,d.y)),smoothstep(-.12,.06,d.y));float s0=h.z;vec3 q0=p+n*(.0015*t+.004);
     for(int i=0;i<14;i++){float f=(float(i)+s0)/14.;f*=f;vec3 q=q0+d*far*f;vec4 s=VP*vec4(q,1.);if(s.w<.05)break;vec3 u=s.xyz/s.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float zz=textureLod(D,u.xy,0.).r;if(zz<u.z){vec3 m=at(u.xy,zz);float gap=length(q-eye)-length(m-eye);if(gap>.0008*t&&gap<.06*t*f+.25+.25*far*f){vec4 ma=textureLod(A,u.xy,0.);G=min(textureLod(C,u.xy,0.).rgb,vec3(60.))+ma.rgb*amb(textureLod(NM,u.xy,0.).xyz)*.45;break;}}}
     L+=G*.5;}

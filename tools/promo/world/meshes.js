@@ -143,10 +143,12 @@ function palm({ h = 6, lean = 0.5, seed = 3, fronds = 44, L = 2.6, coco = 0, fru
   return B.out();
 }
 /* a tree with a crown: grown by dividing, leaves only where the twigs end */
-function tree({ h = 8, r = 3, seed = 1, form = 'round', leaves = 26000, leaf = 0.075, w = 0.2, lod = 0 }) {
+function tree({ h = 8, r = 3, seed = 1, form = 'round', leaves = 26000, leaf = 0.075, w = 0.2, lod = 0, foot = 0 }) {
   const R = seeded(seed),
     B = builder(),
     ends = [];
+  /* a column's crown: full from just above the trunk, widest a third of the way up, drawn in to the tip */
+  const girth = (u) => r * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u * 0.83 + 0.17), 0.52)), 0.8);
   const J = (k) => (R() - 0.5) * 2 * k;
   const grow = (p, d, len, wd, deep) => {
     const pts = [p],
@@ -178,14 +180,19 @@ function tree({ h = 8, r = 3, seed = 1, form = 'round', leaves = 26000, leaf = 0
     /* a leader with close upright sprays */
     const pts = [],
       ws = [];
-    for (let i = 0; i <= 12; i++) pts.push([J(0.03), (h * i) / 12, J(0.03)]), ws.push(mix(w, 0.02, i / 12));
+    /* it stands on a trunk that spreads into the ground */
+    pts.push([0, -0.25, 0], [0, 0.12, 0], [0, 0.5, 0]);
+    ws.push(w * 2, w * 1.5, w * 1.12);
+    for (let i = 1; i <= 12; i++) pts.push([J(0.03), (h * i) / 12, J(0.03)]), ws.push(mix(w, 0.02, i / 12));
     B.limb(pts, ws, 8, 1);
     for (let i = 0; i < 150; i++) {
-      const u = Math.pow((i + 0.5) / 150, 0.9),
+      const u = Math.pow((i + 0.5) / 150, 1.12),
         a = i * 2.39996,
-        o = r * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u * 0.93 + 0.05), 0.62)), 0.8);
-      const p = [0, 0.12 + u * (h - 0.62), 0],
-        e = [Math.cos(a) * o * 0.9, p[1] + 0.5 + o * 0.8, Math.sin(a) * o * 0.9];
+        o = girth(u);
+      const p = [0, foot + 0.12 + u * (h - 0.62 - foot), 0],
+        /* the lowest sprays reach out almost level, so the crown has a skirt and does not end in a point */
+        low = clamp(u * 7),
+        e = [Math.cos(a) * o * 0.9, p[1] + mix(0.05, 0.5 + o * 0.8, low), Math.sin(a) * o * 0.9];
       B.limb([p, V.mix(p, e, 0.5), e], [0.03, 0.02, 0.008], 3, 1);
       for (let k = 0; k < 4; k++) ends.push([V.mix(p, e, 0.35 + 0.22 * k), 0.5]);
     }
@@ -209,7 +216,7 @@ function tree({ h = 8, r = 3, seed = 1, form = 'round', leaves = 26000, leaf = 0
       /* how near the outside of the crown: a column is measured from its own axis at that height */
       deep =
         form === 'column'
-          ? clamp(Math.hypot(c[0], c[2]) / (0.12 + r * Math.pow(Math.sin(Math.PI * Math.pow(clamp((c[1] / h) * 0.93 + 0.05), 0.62)), 0.8)))
+          ? clamp(Math.hypot(c[0], c[2]) / (0.12 + girth(clamp((c[1] - foot) / (h - foot)))))
           : clamp(Math.hypot(c[0] / r, (c[1] - cy) / (h * 0.42), c[2] / r)),
       kk = clamp(mix(0.12, 0.9, deep * deep) + J(0.12), 0.02, 0.98);
     B.quad(V.add(c, x, -l), V.add(c, y, l * 0.42), V.add(c, x, l), V.add(c, y, -l * 0.42), nn, 0.12 + 0.1 * R(), kk);
