@@ -28,6 +28,8 @@ module.exports = async (page) => {
   if (process.env.STILLS) {
     const list = process.env.STILLS.split(',');
     for (const s of list) fs.writeFileSync(path.join(out, 's-' + (+s).toFixed(2).padStart(6, '0') + '.jpg'), await shot(+s, 92));
+    const lost = await page.eval('window.MISSING||0');
+    if (lost) console.log(lost, 'pictures were not there; one of them:', await page.eval('window.LOST'));
     console.log(list.length, 'stills,', Math.round((Date.now() - t0) / list.length), 'ms each');
     return;
   }
@@ -57,5 +59,7 @@ module.exports = async (page) => {
   }
   ff.stdin.end();
   await new Promise((r) => ff.on('close', r));
+  /* a picture that is not there leaves the one before it standing, and nobody notices until the film is out */
+  if (await page.eval('window.MISSING||0')) throw Error('missing pictures, one of them ' + (await page.eval('window.LOST')));
   console.log(process.env.OUT_FILE, 'done in', Math.round((Date.now() - t0) / 1000) + 's');
 };

@@ -316,7 +316,7 @@
     words = $('words'),
     /* in, out, x, y, what is said (a new line at |, gold between stars), kind */
     SAY = [
-      [13.9, 16.6, 0, 210, 'Adhkār', 'name c'],
+      [13.9, 16.6, 0, 72, 'Adhkār', 'name c'],
       [36.9, 39.6, X, 400, 'The sky over you,|*as it is.*'],
       [40.5, 43.2, X, 400, 'After each prayer,|*keep count.*'],
       [44.0, 46.6, X, 400, 'Turn until it settles:|*the Qibla.*'],
