@@ -548,6 +548,7 @@ async function frame(at, W, H, N, seed = 0) {
       light = around();
     }
     U.sunD = lamp;
+    U.castD = s.cast ? dir(...s.cast) : lamp;
     const T = s.sun[1] < -0.8 ? [0.0135, 0.0175, 0.027].map((x) => x * night) : through(U.sunD, U.turb).map((x) => x * 20),
       cover = s.cloud ? s.cloud[0] : 0,
       dull = clamp((cover - 0.5) * 2),

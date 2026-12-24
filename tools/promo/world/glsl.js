@@ -69,7 +69,8 @@ const LIT = `
 uniform sampler2D SL;uniform sampler2DShadow SM;uniform sampler3D V3;uniform mat4 SVP;
 uniform vec3 sunC,aUp,aHor,aGnd,lampC;uniform vec4 cl;/* cloud: cover, base, top, how dense */uniform vec4 glim;/* where the cloud has parted: x z, how wide, how much */uniform vec2 cw;uniform float time,wetL;
 vec3 skyL(vec3 d){return textureLod(SL,dirUV(d),0.).rgb;}
-float cloudShade(vec3 p){if(cl.x<=0.)return 1.;vec3 q=p+sunD*((cl.y+300.-p.y)/max(sunD.y,.08));q.xz+=cw;
+uniform vec3 castD;/* the sun the clouds' shadows are cast by: it may stand still while the sun climbs, or they would race over the land */
+float cloudShade(vec3 p){if(cl.x<=0.)return 1.;vec3 q=p+castD*((cl.y+300.-p.y)/max(castD.y,.08));q.xz+=cw;
   float n=textureLod(V3,vec3(q.x,cl.y+300.,q.z)/5600.,0.).r+.62*(textureLod(V3,vec3(q.x,3000.,q.z)/26000.,0.).a-.5);float k=mix(1.,.10,smoothstep(1.-cl.x-.04,1.-cl.x+.12,n)*min(cl.w*1.4,1.));vec2 g=(p.xz-sunD.xz*(p.y/max(sunD.y,.08))-glim.xy)/max(glim.z,1.);return mix(k,1.,glim.w*exp(-dot(g,g)*dot(g,g)));}
 float shade(vec3 p){vec4 s=SVP*vec4(p,1.);vec3 u=s.xyz*.5+.5;float e=max(abs(s.x),abs(s.y));float k=e>.98||u.z>1.?1.:texture(SM,vec3(u.xy,u.z-.0006));return mix(k,1.,smoothstep(.85,.98,e));}
 vec3 amb(vec3 n){float u=.5+.5*n.y;return mix(aGnd,mix(aHor,aUp,smoothstep(.35,1.,u)),smoothstep(0.,.62,u));}
