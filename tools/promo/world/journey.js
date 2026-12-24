@@ -64,6 +64,12 @@ const windy = (force) => {
     return mix(sum[i], sum[i + 1], x - i);
   };
 };
+/* what would stand between the camera, flying up the river, and the masjid */
+const seen = ([x, z], land) => {
+  const x0 = riverAt(104, land) + 12.5,
+    k = (104 - z) / 104;
+  return z > 14 && z < 150 && Math.abs(x - mix(x0, 5, clamp(k))) < mix(8, 17, clamp(k));
+};
 const place = (reg, land, o) => {
   const id = 'p' + reg;
   return {
@@ -72,8 +78,8 @@ const place = (reg, land, o) => {
     masjid: [6, 1.1, 0],
     cirrus: 0.8,
     ...o.set,
-    town: [...town(id + 'h', o.houses, o.many || 90, 60 + reg, land, o.wall, o.roof, o.areas || [[64, -320, 1, 20, 120, 0.9], [60, -300, -1, 22, 90, 0.75]]), ...yard(id + 'y', o.court || o.wall.map((x) => x * 1.15), o.court || o.wall, o.garden[0], o.garden[1], o.garden[2])[0]],
-    trees: [...yard(id + 'y', o.wall, o.wall, o.garden[0], o.garden[1], o.garden[2])[1], ...o.trees.map(([kind, leaf, bark, n, near, far], i) => wood(id + 't' + i, kind, leaf, bark, n, 11 + i * 8 + reg, land, near, far, 170, -300, 0.5, o.dry)), ...(o.far ? [faraway(id + 'f', o.far[0], o.far[1], o.far[2], 80 + reg, land)] : []), ...stones(id + 's', 240, 5 + reg, land, o.stone || [0.2, 0.18, 0.16])]
+    town: [...town(id + 'h', o.houses, o.many || 90, 60 + reg, land, o.wall, o.roof, o.areas || [[64, -320, 1, 20 + (o.back || 0), 120, 0.9], [60, -300, -1, 22 + (o.back || 0), 90, 0.75]]), ...yard(id + 'y', o.court || o.wall.map((x) => x * 1.15), o.court || o.wall, o.garden[0], o.garden[1], o.garden[2])[0]],
+    trees: [...yard(id + 'y', o.wall, o.wall, o.garden[0], o.garden[1], o.garden[2])[1], ...o.trees.map(([kind, leaf, bark, n, near, far], i) => wood(id + 't' + i, kind, leaf, bark, n, 11 + i * 8 + reg, land, near, far, 170, -300, 0.5, o.dry)).map((g) => (o.open ? { ...g, at: g.at.filter((q) => !seen(q, land)) } : g)), ...(o.far ? [faraway(id + 'f', o.far[0], o.far[1], o.far[2], 80 + reg, land)] : []), ...stones(id + 's', 240, 5 + reg, land, o.stone || [0.2, 0.18, 0.16])]
   };
 };
 const BARK = [0.13, 0.1, 0.075],
@@ -119,6 +125,8 @@ const LANDS = {
     stone: [0.3, 0.2, 0.13]
   }),
   lahore: place(4, [0.8, 260, 9, 2.6], {
+    dry: 14,
+    back: 6,
     set: { grass: [0.28, 0.6, 1, 0.12], fields: 1 },
     houses: ['flat0', 'flat1', 'flat2'],
     wall: [0.46, 0.24, 0.15],
@@ -129,6 +137,8 @@ const LANDS = {
   }),
   zanzibar: place(12, [0.7, 120, 13, 4.7], {
     dry: 19,
+    back: 10 /* nor any house */,
+    open: 1,
     set: { grass: [0.26, 0.3, 0.8, 0.12], fields: 0 },
     houses: ['flat0', 'flat1', 'flat2'],
     wall: [0.68, 0.64, 0.56],
