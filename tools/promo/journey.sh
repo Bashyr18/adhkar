@@ -8,6 +8,8 @@
 # 2. clips.js films the real app on a controlled clock (launch-clips.js, film-clips.js) into build/film6 and build/film7.
 # 3. film.html lays the app and the words over the world; film-render.js steps through it into ffmpeg.
 # 4. film-sound.py places the recordings, the adhan's first takbir and the nasheed; film-sound-check.py proves the result.
+# look/ holds what the film is judged with (sheets, joins laid together, stills of the page, the song's hits); world/check.py finds
+#    faults in filmed frames; pack-kit.sh copies all of it into the launch-film skill.
 # Needs node, python with numpy, ffmpeg, Microsoft Edge and a graphics card. MUSIC=path is your own copy of the track, and
 # SOUNDS=folder holds the recordings NOTICE.md names; neither is in the repository.
 set -euo pipefail
