@@ -122,11 +122,10 @@
         --sky: linear-gradient(#07080d, #0a0c12 40%, #17140f 60%, #4a3520 78%, #18130c 88%, var(--bg) 97%);
         /* the page is one sky from the opening to its close: no section has an edge of its own */
         --world: linear-gradient(var(--bg), #0a1017 20%, #0d171d 46%, #13130f 74%, #0b0c0f 91%, #07080d);
-        --dusk: linear-gradient(#07080d, #07080d);
         --masjid: url(shots/scene/phone-night.webp);
         --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
         --pad: clamp(20px, 5vw, 64px);
-        --space: clamp(92px, 13vw, 168px);
+        --space: clamp(56px, 7.6vw, 124px);
         --round: 28px;
         --show: Quicksand, system-ui, sans-serif;
         /* the ornament: the eight-pointed star, and the lattice it makes */
@@ -152,8 +151,6 @@
         --dim: 0.1;
         --sky: linear-gradient(#e6dfd0, #efe4cf 36%, #f5dcb4 60%, #f6cf98 76%, #f3e4cb 88%, var(--bg) 97%);
         --world: linear-gradient(var(--bg), #f8efe0 18%, #f0f0e8 42%, #f7ead3 68%, #f3eadb 88%, #efe6d6);
-        /* by day the sun goes down over the last stretch, and the page closes at night */
-        --dusk: linear-gradient(#efe6d6, #f0d3a5 20%, #d19c5e 42%, #7b5431 64%, #2a2017 85%, #07080d);
         --masjid: url(shots/scene/phone-day.webp);
         color-scheme: light;
       }
@@ -234,7 +231,7 @@
         display: block;
         width: 120px;
         height: 26px;
-        margin-bottom: 22px;
+        margin-bottom: clamp(12px, 1.6vw, 22px);
         background: var(--star) no-repeat;
       }
       [dir='rtl'] .ch h2::before {
@@ -696,7 +693,7 @@
       .world {
         position: relative;
         isolation: isolate;
-        padding-bottom: calc(var(--space) * 0.5);
+        padding-bottom: calc(var(--space) * 0.7 + var(--round));
         background: var(--world);
       }
       .world > .stars {
@@ -710,7 +707,7 @@
 
       /* ---------- the fund ---------- */
       .fund {
-        padding-top: clamp(56px, 8vw, 110px);
+        padding-top: clamp(36px, 6vw, 92px);
         overflow: clip;
       }
       .fund-top {
@@ -1069,7 +1066,7 @@
 
       /* the parts of the Mac: rows that open on a phone, tiles that fill on a computer */
       .parts {
-        margin-top: 44px;
+        margin-top: 32px;
         border-radius: var(--round);
         border: 1px solid var(--line);
         background: var(--s2);
@@ -1190,7 +1187,7 @@
         display: flex;
         align-items: baseline;
         gap: 10px;
-        margin-top: 56px;
+        margin-top: 36px;
         font-size: 24px;
       }
       .donors-t em {
@@ -1503,7 +1500,10 @@
 
       /* ---------- the tour: a deck of cards that is read downwards on a phone, one held stage on a computer ---------- */
       .tour h2 {
-        margin-bottom: 26px;
+        margin-bottom: 20px;
+      }
+      .slide:last-child {
+        margin-bottom: 0;
       }
       .rail {
         position: relative;
@@ -1541,8 +1541,8 @@
         display: flex;
         flex-direction: column;
         gap: 14px;
-        height: clamp(430px, 100svh - 168px, 660px);
-        margin-bottom: 26px;
+        height: clamp(430px, 100svh - 168px, 620px);
+        margin-bottom: 18px;
         padding: 28px 24px 0;
         border: 1px solid color-mix(in srgb, var(--h) 30%, var(--line));
         border-radius: 34px;
@@ -1573,7 +1573,7 @@
       .duo {
         flex: 1;
         min-height: 0;
-        padding-top: 76px;
+        padding-top: 58px;
         display: grid;
         justify-items: center;
         align-items: start;
@@ -1648,7 +1648,7 @@
       }
       .desk {
         position: relative;
-        margin-top: 34px;
+        margin-top: 24px;
       }
       .win {
         border-radius: 14px;
@@ -1670,7 +1670,7 @@
         display: flex;
         justify-content: center;
         gap: 16px;
-        margin-top: 34px;
+        margin-top: 12px;
       }
       /* a face in its case, on its strap */
       .face-w {
@@ -1702,8 +1702,8 @@
       /* ---------- getting it ---------- */
       .places {
         display: grid;
-        gap: 14px;
-        margin-top: 30px;
+        gap: 12px;
+        margin-top: 22px;
       }
       /* each place with Adhkār on it, coming in from the edge of its card */
       .places li {
@@ -1718,7 +1718,9 @@
         border-radius: var(--round);
         background:
           radial-gradient(90% 100% at 100% 100%, color-mix(in srgb, var(--h) 30%, transparent), transparent), var(--s2);
+        /* the shadows of the pictures slip past rounded corners that are only hidden, so the card is cut to its shape */
         overflow: hidden;
+        clip-path: inset(0 round var(--round));
         transition: border-color 0.3s;
       }
       [dir='rtl'] .places li {
@@ -1883,23 +1885,8 @@
         color: var(--t1);
       }
 
-      /* ---------- the close: the sun goes down, and the page ends at night by the same masjid ---------- */
-      .dusk {
-        margin-top: -1px;
-        height: calc(var(--space) * 0.6);
-        background: var(--dusk);
-      }
-      :root[data-theme='light'] .dusk {
-        height: 32svh;
-      }
-      .dusk i {
-        display: block;
-        position: relative;
-        top: 56%;
-        height: 1px;
-      }
+      /* ---------- the close: a sheet of night laid over the end of the page, with the same masjid ---------- */
       .late .bar,
-      .eve .bar,
       .maker,
       footer {
         --bg: #07080d;
@@ -1921,8 +1908,10 @@
         position: relative;
         isolation: isolate;
         overflow: clip;
-        margin-top: -1px;
-        padding: 0 0 calc(var(--w) * 0.84);
+        margin-top: calc(var(--round) * -1);
+        padding: clamp(36px, 5vw, 72px) 0 calc(var(--w) * 0.84);
+        border-top: 1px solid var(--line);
+        border-radius: var(--round) var(--round) 0 0;
         background: linear-gradient(#07080d, #0a0c12 44%, #1a160f 64%, #5a4024 84%, #1a140c 95%, var(--bg));
       }
       .maker.near {
@@ -2307,6 +2296,9 @@
         .maker .gold {
           flex: none;
         }
+        .maker h2 {
+          font-size: clamp(56px, 8vw, 116px);
+        }
         .foot {
           grid-template-columns: 1.5fr repeat(3, auto);
           gap: 32px 72px;
@@ -2460,7 +2452,7 @@
         .parts {
           display: flex;
           gap: 10px;
-          margin-top: 72px;
+          margin-top: 52px;
           border: 0;
           border-radius: 0;
           background: none;
@@ -2519,10 +2511,10 @@
         }
         /* the tour is held while it is read: the list at one side, its screens at the other */
         .tour {
-          padding-top: calc(var(--space) * 0.4);
+          padding-top: calc(var(--space) * 0.25);
         }
         .rail {
-          --leg: 58vh;
+          --leg: 50vh;
           height: calc(100vh + 6 * var(--leg));
         }
         .mk {
@@ -3652,7 +3644,6 @@
           </div>
         </section>
       </div>
-      <div class="dusk" aria-hidden="true"><i id="eve"></i></div>
 
       <section class="maker" id="maker">
         <div class="stars" aria-hidden="true"></div>
@@ -3981,9 +3972,10 @@
         const over = new Set(['scene']);
         const tint = () => {
           const top = day() ? '#e6dfd0' : '#07080d',
-            now = over.has('scene') ? top : over.has('maker') ? '#07080d' : '';
+            night = !over.has('scene') && (over.has('maker') || over.has('end')),
+            now = over.has('scene') ? top : night ? '#07080d' : '';
           root.style.setProperty('--over', now);
-          root.classList.toggle('late', !over.has('scene') && over.has('maker'));
+          root.classList.toggle('late', night);
           document.querySelector('meta[name=theme-color]').content =
             now || getComputedStyle(root).getPropertyValue('--bg').trim();
         };
@@ -3994,15 +3986,7 @@
           },
           { rootMargin: '0px 0px -92%' }
         );
-        [$('scene'), $('maker')].forEach((e) => seen.observe(e));
-        /* the last of the sunset is dark already */
-        const eve = new IntersectionObserver(
-          ([e]) => {
-            root.classList.toggle('eve', !e.isIntersecting && e.boundingClientRect.top < 0);
-          },
-          { rootMargin: '-60px 0px 0px' }
-        );
-        eve.observe($('eve'));
+        ['scene', 'maker', 'end'].forEach((id) => seen.observe($(id)));
         const set = (t) => {
           root.dataset.theme = t;
           tint();
