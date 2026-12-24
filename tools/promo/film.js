@@ -176,7 +176,7 @@
   /* nothing passes over the mushaf */
   page.d.style.zIndex = 2;
   /* the storm fills the frame; we draw back, and it was on Today all along */
-  const CARD = { x: 20.4, y: 132, w: 391.2, h: 435.6, cx: 216, cy: 349.8 },
+  const CARD = { x: 20.4, y: 132, w: 391.2, h: 454.2, cx: 216, cy: 359.1 },
     hi = el('hi', phone.d.querySelector('.face'), null, 'canvas');
   hi.width = 1600;
   hi.height = Math.round((1600 * CARD.h) / CARD.w);
@@ -204,7 +204,7 @@
           if (!im) return;
           const c = hi.getContext('2d'),
             u = hi.width / CARD.w,
-            h = Math.min(CARD.h * 1.02, Math.max(H, (W * im.height) / im.width) / s),
+            h = Math.min(Math.max(CARD.h, (CARD.w * im.height) / im.width) * 1.02, Math.max(2 * Math.max(cy, H - cy), (2 * Math.max(cx, W - cx) * im.height) / im.width) / s) /* to the edge, wherever the card has got to */,
             w = (h * im.width) / im.height;
           c.imageSmoothingQuality = 'high';
           c.drawImage(im, 0, 0, im.width, im.height, (CARD.w / 2 - w * 0.5) * u, ((CARD.h - h) / 2) * u, w * u, h * u);
@@ -319,7 +319,7 @@
     /* in, out, x, y, what is said (a new line at |, gold between stars), kind */
     SAY = [
       [13.9, 16.6, 0, 72, 'Adhkār', 'name c'],
-      [36.9, 39.6, X, 400, 'The sky over you,|*as it is.*'],
+      [PORT ? 37.4 : 36.9, 39.6, X, 400, 'The sky over you,|*as it is.*'],
       [40.5, 43.2, X, 400, 'After each prayer,|*keep count.*'],
       [44.0, 46.6, X, 400, 'Turn until it settles:|*the Qibla.*'],
       [47.5, 49.9, X, 400, 'On Friday,|*Sūrat al-Kahf.*'],
@@ -384,7 +384,7 @@
       [17.2, 19.9, 'Samarkand', 39.65, 66.96, 5, 'UZ', 'sunrise'],
       [25.2, 33.4, 'Istanbul', 41.01, 28.98, 3, 'TR', 'asr'],
       [51.0, 54.62, 'Cairo', 30.04, 31.24, 2, 'EG', 'maghrib', '2027-02-18'],
-      [55.3, 56.35, 'Toronto', 43.65, -79.38, -5, 'CA', 'dhuhr'],
+      [PORT ? 55.44 : 55.3, 56.35, 'Toronto', 43.65, -79.38, -5, 'CA', 'dhuhr'],
       [56.39, 57.29, 'Fez', 34.03, -5.0, 1, 'MA', 'asr'],
       [57.33, 57.94, 'Timbuktu', 16.77, -3.01, 0, 'ML', 'asr'],
       [57.98, 58.66, 'Lahore', 31.55, 74.34, 5, 'PK', 'maghrib'],
@@ -398,6 +398,8 @@
         m = String(d.getUTCMinutes()).padStart(2, '0');
       if (!isFinite(+v)) throw Error('no time for ' + x[2]);
       const e = el('at', words, `<i></i><b>${x[2]}</b><span>${NAMES[x[7]]} ${h % 12 || 12}:${m} ${h < 12 ? 'am' : 'pm'}</span>`);
+      /* here the phone stands where the place is named: it is named under the words */
+      if (PORT && x[2] === 'Cairo') (e.style.bottom = 'auto'), (e.style.top = '476px');
       return { e, a: x[0], b: x[1], quick: x[1] - x[0] < 1.2, text: e.textContent };
     });
   const drawWhere = (t) => {
