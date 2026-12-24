@@ -108,7 +108,8 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   vec3 col=c/PI*sunC*max(dot(n,sunD),0.)*sh;
   /* light through the grass when it stands against the sun */
   vec3 V=normalize(eye-w);col+=c*sunC*sh*pow(max(dot(-V,sunD),0.),4.)*.34*far*clamp(v.x*2.,0.,1.);
-  if(wetL+we>0.){/* wet mud shines softly, in grains; it is not a row of little mirrors */vec3 nr=normalize(mix(n,normalize(vec3(L.y,1.,L.z)),.85*we));vec3 r=reflect(-V,nr);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(nr,V),0.),5.);fr=mix(fr,min(fr,.30)*(.45+.7*g3+.35*wv(w.xz*41.)),we);col+=skyL(r)*fr*.35*max(wetL*.7,we*.6);}
+  float wg=wetL*mix(.06,1.,exp(-t*t*.00035))*smoothstep(.80,.97,n.y);/* wet ground gleams close by; far off it is only darker */
+  if(wg+we>0.){/* wet mud shines softly, in grains; it is not a row of little mirrors */vec3 nr=normalize(mix(n,normalize(vec3(L.y,1.,L.z)),.85*we));vec3 r=reflect(-V,nr);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(nr,V),0.),5.);fr=mix(fr,min(fr,.30)*(.45+.7*g3+.35*wv(w.xz*41.)),we);col+=skyL(r)*fr*.35*max(wg*.7,we*.6);}
   col+=lampC*c*.9*exp(-max(pd,0.)*.16)*smoothstep(8.,-2.,pd-4.);
   emit(col,c,n,ao);}`],
   grass: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec2 a;uniform vec4 ring;/* cell, across, nearest, how broad */uniform float reed,inner;/* the square already drawn finely */uniform vec4 press;/* a thing lying in it */out vec3 w,n;out vec4 k;
