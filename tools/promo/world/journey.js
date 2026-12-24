@@ -53,11 +53,16 @@ const flight = (K) => {
   };
 };
 /* the wind's own clock: what it has blown, so far, when its strength changes on the way */
-const windy = (force) => (t) => {
-  let s = 0;
-  const n = 60;
-  for (let i = 0; i < n; i++) s += (5 + 7 * force(((i + 0.5) / n) * t)) * (t / n);
-  return s / (5 + 7 * force(t));
+const windy = (force) => {
+  const per = 60,
+    from = -12,
+    sum = [0];
+  return (t) => {
+    const x = (t - from) * per,
+      i = Math.floor(x);
+    while (sum.length < i + 2) sum.push(sum.at(-1) + force(from + (sum.length - 0.5) / per) / per);
+    return mix(sum[i], sum[i + 1], x - i);
+  };
 };
 const place = (reg, land, o) => {
   const id = 'p' + reg;
@@ -204,6 +209,7 @@ const SHOT = {};
       (c = Math.cos(r)), (s = Math.sin(r));
       return [c * x - s * y, s * x + c * y, z];
     },
+    blew = windy((t) => ease(t, 16.7, 17.3) * (1 - ease(t, 18.7, 19.7))),
     LAND_AT = 22.2,
     FLOOR = 1.115;
   SHOT.samarkand = (t) => {
@@ -251,7 +257,8 @@ const SHOT = {};
       cloud: [0.45 + 0.27 * gale - 0.08 * warm, mix(1300, 1000, gale), 2900, 1 + 0.3 * gale],
       cloudAt: [t * 9 + 60 * ease(t, 16.7, 19.5), 3900],
       wind: [0.8, 0.3, force],
-      windClock: 60 + t * 1.1 + 2.2 * ease(t, 16.7, 19.6),
+      windClock: 60 + t * 1.1,
+      blown: 0.24 * (60 + t * 1.1) + 0.75 * blew(t),
       mist: [0.0055 * (1 - 0.7 * warm) + 0.075 * (1 - ease(t, 12.7, 14.4)) + 0.0015 * snow, 2.8 + 4 * (1 - ease(t, 12.7, 14.6)) + 12 * snow, 0.7, 0.9],
       glim: [6, 10, 110, 1 - 0.55 * gale],
       snow: white,
@@ -277,7 +284,7 @@ const SHOT = {};
       con: 1.24
     };
   };
-  SHOT.samarkand.more = (t) => (t > 20.8 ? 2.4 : 1);
+  SHOT.samarkand.more = (t) => (t > 20.8 ? 3.5 : 1);
 }
 /* ---------- wind, storm, rain, and the glass it falls on ---------- */
 {
@@ -293,7 +300,7 @@ const SHOT = {};
       [38.5, [-29, 13.6, 45], [5, 10, -4], 30]
     ]),
     force = (t) => mix(0.3, 0.62, ease(t, 24.4, 30)) + 0.62 * Math.min(1, t > 24 ? told(t).gust : 0),
-    clock = windy(force);
+    blew = windy(force);
   const eye = cam(31.42),
     fw = V.norm(V.sub(eye.to, eye.at)),
     rt = V.norm(V.cross(fw, [0, 1, 0])),
@@ -313,7 +320,7 @@ const SHOT = {};
       cloudAt: [t * 26 - 520, 5200 - t * 6],
       cirrus: 0.8 * (1 - k),
       wind: [1, 0.25, force(t)],
-      windClock: clock(t),
+      blown: 27 + blew(t),
       mist: [0.0006 + 0.0006 * r, 9, mix(0.7, 1.15, k), 1],
       wet: r * 0.8,
       rain: 0.5 * r,
@@ -324,7 +331,7 @@ const SHOT = {};
       flash: 1.5 * w.flash,
       flashAt: w.bolt ? [struck[0], 900, struck[2]] : w.at,
       bolt: w.bolt && { ...w.bolt, at: [struck[0], struck[2]] },
-      fall: r > 0.01 ? [[10, Math.round(30000 * r), 9.5, 0.013, 0]] : null,
+      fall: r > 0.01 ? [[34, Math.round(230000 * r), 9.5, 0.013, 0], [11, Math.round(90000 * r), 9.5, 0.013, 0]] : null,
       birds: [{ at: [-10, 15, 40], wide: 10, go: [-7.5, 0.5, 6], t: t - 26.4, size: 1.1, n: t > 25.5 && t < 31 ? 16 : 0, pale: 0.55, stray: 1.2 }],
       glass: t > 33.7 ? [ease(t, 33.7, 35.6), ease(t, 35.5, 37.2) * 0.85, 1, 1] : null,
       cam: cam(t, t < 25 ? { focus: 7, open: 0.012 * (1 - ease(t, 23.6, 25)) } : {}),

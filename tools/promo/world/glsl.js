@@ -75,8 +75,8 @@ float shade(vec3 p){vec4 s=SVP*vec4(p,1.);vec3 u=s.xyz*.5+.5;float e=max(abs(s.x
 vec3 amb(vec3 n){float u=.5+.5*n.y;return mix(aGnd,mix(aHor,aUp,smoothstep(.35,1.,u)),smoothstep(0.,.62,u));}
 `;
 const FRAME = `uniform mat4 VP;uniform vec3 eye;uniform float clip;`;
-const WIND = `uniform vec4 wd;/* the way it blows, how hard, and its own clock */
-float gust(vec2 p){vec2 q=p-wd.xy*wd.w*(5.+7.*wd.z);return .55*wv(q*vec2(.045))+.30*wv(q*.13+5.)+.15*wv(q*.41+11.);}
+const WIND = `uniform vec4 wd;/* the way it blows, how hard, and its own clock */uniform float blown;/* how far it has carried */
+float gust(vec2 p){vec2 q=p-wd.xy*(5.*wd.w+7.*blown);return .55*wv(q*vec2(.045))+.30*wv(q*.13+5.)+.15*wv(q*.41+11.);}
 `;
 /* what grows where: x grass height, y flowers, z reeds, w how dry */
 const GROWS = `

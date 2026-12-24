@@ -510,7 +510,7 @@ function stroke(b, r, weight) {
   const down = b.first === undefined || b.lead >= 1 ? 9 : b.lead;
   for (const [much, wide] of [
     [b.lead < 1 ? 0.6 : 34 * b.line, 1],
-    [b.lead < 1 ? 0.04 : 1.5 * b.line, 12]
+    [b.lead < 1 ? 0.03 : 0.5 * b.line, 4]
   ]) {
     use(q, { at: [b.at[0], b.at[1], 3.4, HIGH], ink: [much * weight, down, wide, 0], D: R.main.d.t, sideV: [side[0], side[2]], px: [1 / cv.width, 1 / cv.height] });
     gl.bindVertexArray(vao('bolt' + k, q, [['p', w.b, 4, 0, 32, 0], ['k', w.b, 4, 0, 32, 16]]));
@@ -586,6 +586,7 @@ async function frame(at, W, H, N, seed = 0) {
     U.flash = s.flash || 0;
     U.flashP = s.flashAt || [0, 1500, -3000];
     U.wd = [...V.norm([s.wind[0], 0, s.wind[1]]).filter((_, k) => k !== 1), s.wind[2], s.windClock ?? s.time];
+    U.blown = s.blown ?? s.wind[2] * s.time;
     U.gr = s.grass;
     U.fieldK = s.fields || 0;
     U.cirr = s.cirrus || 0;
@@ -692,11 +693,26 @@ async function frame(at, W, H, N, seed = 0) {
     if (s.fall) {
       /* rain and snow lie over what is behind them, and are hidden by what stands before them */
       const q = program('fall');
+      /* where the camera and the flakes will be at the next instant, through the same point of the lens */
+      const s2 = at((i + 1.5) / N),
+        c2 = s2.cam,
+        fn = V.norm(V.sub(c2.to, c2.at)),
+        rn = V.norm(V.cross(fn, [Math.sin(c2.roll || 0), Math.cos(c2.roll || 0), 0])),
+        un = V.cross(rn, fn),
+        fdn = c2.focus || Math.hypot(...V.sub(c2.to, c2.at)),
+        en = V.add(V.add(c2.at, rn, Math.cos(la) * lr), un, Math.sin(la) * lr),
+        gn = V.norm(V.sub(V.add(c2.at, fn, fdn), en)),
+        hn = V.norm(V.cross(gn, un)),
+        soon = {
+          VPn: M4.mul(Pm, M4.look(en, gn, hn, V.cross(hn, gn))),
+          soon: s2.time - s.time,
+          lens: [c.open || 0, fd, N]
+        };
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.depthMask(false);
       for (const b of s.fall) {
-        use(q, { box: b.slice(0, 4), flakes: b[4] });
+        use(q, { box: b.slice(0, 4), flakes: b[4], ...soon });
         gl.bindVertexArray(vao('fall', q, [['a', shapes.squareB, 2]]));
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, b[1]);
       }

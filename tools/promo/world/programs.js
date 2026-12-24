@@ -101,6 +101,7 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   float pd=pad(w.xz);if(pd<3.){vec2 q=w.xz*1.25;vec2 f=abs(fract(q)-.5);float j=smoothstep(.485,.46,max(f.x,f.y));vec3 st=soil.w>.5?soil.rgb*1.2:vec3(.31,.262,.205);vec3 pv=st*(.62+.38*j)*(.74+.4*hash3(vec3(floor(q),2.)).x)*(.84+.3*g2)*(.9+.2*g3);
     vec2 m=w.xz-M0.xz-vec2(2.1,0.);float bed=garden(w.xz);/* beds of green either side of the way to the door, edged in stone */
     float ed=smoothstep(.0,.12,bed)*smoothstep(.42,.30,bed);pv=mix(pv,st*1.35,ed);pv=mix(pv,mix(vec3(.045,.072,.020),vec3(.075,.095,.028),g2),smoothstep(.36,.46,bed));
+    if(snowL>0.){/* snow lies here too: it takes the lawns first, and leaves the stone in patches as it melts */float cv=smoothstep(0.,.30,snowL*1.45-.95*fbm(w.xz*.55,3)-.12*(1.-smoothstep(.1,.4,bed)));pv=mix(pv,vec3(.80,.84,.90)*(.93+.10*g2),cv);}
     c=mix(c,pv,smoothstep(.35,.05,pd+.25*(g2-.5)));n=normalize(mix(n,vec3(0.,1.,0.),smoothstep(1.,-1.,pd)*.9));}
   if(w.y<0.){c*=mix(vec3(1.),vec3(.42,.50,.40),min(1.,-w.y));}
   float sh=shade(w+n*.03)*cloudShade(w);float ao=mix(.42,1.,smoothstep(0.,.9,1.-clamp(v.x*2.4,0.,1.)*(1.-far)));
@@ -265,15 +266,21 @@ void main(){vec3 ro,rd;if(isCast>.5){rd=-sunD;ro=(w-M0)/1.75-rd*90.;}else{ro=(ey
     L+=mix(warm,pale,.45)*alb*lit*wash*up*1.25*a0;}
   emit(L,alb,n,mix(a0,1.,.12));}`],
   /* what falls through the air near the eye: rain as streaks, snow as flakes that wander */
-  fall: [HEAD + FRAME + `in vec2 a;uniform vec4 box;/* across, how many, speed, how long the shutter sees */uniform vec4 wd;uniform float time,flakes;uniform vec2 px;out vec2 q;out float f;out vec3 w;
-void main(){int i=gl_InstanceID;vec3 h=hash3(vec3(i%512,i/512,flakes*9.)),h2=hash3(vec3(i%512,i/512,flakes*9.+1.));float v=box.z*(.75+.5*h2.x);vec3 vel=vec3(wd.x,0.,wd.y)*wd.z*(flakes>.5?2.6:5.5)+vec3(0.,-v,0.);
-  vec3 p=h*box.x+vel*time;if(flakes>.5)p+=vec3(sin(time*(.9+h2.y)+h.x*40.),sin(time*1.3+h.y*30.)*.4,cos(time*(.8+h2.z)+h.z*40.))*.16;p=mod(p-eye,box.x)-box.x*.5;float d=length(p);p+=eye;w=p;vec4 c=VP*vec4(p,1.);gl_Position=vec4(2.,2.,2.,1.);if(c.w<.18||p.y<0.)return;
+  fall: [HEAD + FRAME + `in vec2 a;uniform vec4 box;/* across, how many, speed, how long the shutter sees */uniform vec4 wd;uniform float time,flakes,blown,soon;uniform mat4 VPn;uniform vec3 lens;uniform vec2 px;out vec2 q;out float f;out vec3 w;flat out float hs;
+void main(){int i=gl_InstanceID;vec3 h=hash3(vec3(i%512,i/512,flakes*9.)),h2=hash3(vec3(i%512,i/512,flakes*9.+1.));float v=box.z*(.75+.5*h2.x);float cy=flakes>.5?2.6:5.5;vec3 vel=vec3(wd.x,0.,wd.y)*wd.z*cy+vec3(0.,-v,0.);hs=0.;
+  /* the wind carries by what it has blown, never by its strength now times all the time gone */
+  vec3 p=h*box.x+vec3(wd.x*cy*blown,-v*time,wd.y*cy*blown);vec3 sw=vec3(0.);if(flakes>.5){float t2=time+soon;vec3 s1=vec3(sin(time*(.9+h2.y)+h.x*40.),sin(time*1.3+h.y*30.)*.4,cos(time*(.8+h2.z)+h.z*40.))*.16,s2=vec3(sin(t2*(.9+h2.y)+h.x*40.),sin(t2*1.3+h.y*30.)*.4,cos(t2*(.8+h2.z)+h.z*40.))*.16;p+=s1;sw=s2-s1;}p=mod(p-eye,box.x)-box.x*.5;float d=length(p);p+=eye;w=p;vec4 c=VP*vec4(p,1.);gl_Position=vec4(2.,2.,2.,1.);if(c.w<.18||p.y<0.)return;
   float r=(flakes>.5?.0032+.0042*h2.y*h2.y:.00075);vec2 e=vec2(r)/c.w*vec2(VP[0][0]*VP[0][0]+VP[1][0]*VP[1][0]+VP[2][0]*VP[2][0],0.);float sx=sqrt(e.x*c.w/r)*r/c.w;float asp=px.x/px.y;
   /* never thinner than the picture can hold: paler instead */
   float mn=.9*px.x;f=clamp(sx/mn,0.,1.);sx=max(sx,mn);vec2 ax=vec2(0.,sx/asp),ay=vec2(sx,0.);
-  if(flakes<.5){vec4 c2=VP*vec4(p-vel*box.w,1.);if(c2.w<.1)return;vec2 dd=(c2.xy/c2.w-c.xy/c.w)*vec2(1.,1./1.);vec2 u=dd*vec2(1.,asp>0.?1./asp:1.);float l=length(dd);ax=dd*.5;vec2 nn=normalize(vec2(-dd.y,dd.x)+1e-6);ay=nn*sx;f*=1.;}
-  q=a;gl_Position=vec4(c.xy/c.w+a.y*ax+a.x*ay,c.z/c.w,1.);f*=smoothstep(box.x*.5,box.x*.36,d)*smoothstep(.15,.5,c.w);}`,
-    HEAD + SKY + LIT + `in vec2 q;in float f;in vec3 w;uniform float flakes,flash;uniform vec4 box;out vec4 o;void main(){float r=flakes>.5?dot(q,q):q.x*q.x;float al=smoothstep(1.,flakes>.5?.35:.0,r)*f*(flakes>.5?.85:.16);if(al<.002)discard;vec3 c=flakes>2.5?vec3(.62,.24,.05)*(aUp*.5+aHor*.5+sunC*.20*cloudShade(w)):flakes>1.5?vec3(.95,.66,.70)*(aUp*.6+aHor*.5+sunC*.16*cloudShade(w)):flakes>.5?(aUp*.75+aHor*.55+sunC*.10*cloudShade(w)):(aHor*.95+aUp*.35+sunC*.08*cloudShade(w)+vec3(.7,.8,1.)*flash*.02);o=vec4(c*al,al);}`],
+  if(flakes<.5){/* the way the drop goes past the eye, the eye's own going with it */vec4 c2=VPn*vec4(p+vel*soon,1.);if(c2.w<.1)return;vec2 dd=(c.xy/c.w-c2.xy/c2.w)*box.w/soon;vec2 u=dd*vec2(1.,asp>0.?1./asp:1.);float l=length(dd);ax=dd*.5;vec2 nn=normalize(vec2(-dd.y,dd.x)+1e-6);ay=nn*sx;f*=1.;}
+  q=a;vec2 mid=c.xy/c.w;
+  if(flakes>.5){/* out of focus it is as wide as the gap to the next point on the lens; moving, as long as the way to the next instant: so the mean of them all is one soft streak */
+    float g=lens.x*abs(1./c.w-1./lens.y)*(e.x*c.w/r<=0.?0.:sqrt(VP[0][0]*VP[0][0]+VP[1][0]*VP[1][0]+VP[2][0]*VP[2][0]))*1.6/sqrt(lens.z);float s0=sx;sx=sqrt(sx*sx+g*g);f*=s0*s0/(sx*sx);
+    vec4 c2=VPn*vec4(p+vel*soon+sw,1.);vec2 dd=c2.w>.12?(c2.xy/c2.w-mid)*vec2(1.,asp):vec2(0.);float l=length(dd);if(l>.6){f=0.;l=0.;dd=vec2(0.);}vec2 u=l>1e-6?dd/l:vec2(0.,1.);hs=.5*l/sx;f*=1.57/(1.57+2.*hs);
+    ax=u*sx*(1.+hs)*vec2(1.,1./asp);ay=vec2(-u.y,u.x)*sx*vec2(1.,1./asp);mid+=.5*dd*vec2(1.,1./asp);q.y*=1.+hs;}
+  gl_Position=vec4(mid+a.y*ax+a.x*ay,c.z/c.w,1.);f*=smoothstep(box.x*.5,box.x*.36,d)*smoothstep(.15,.5,c.w);}`,
+    HEAD + SKY + LIT + `in vec2 q;in float f;in vec3 w;flat in float hs;uniform float flakes,flash;uniform vec4 box;out vec4 o;void main(){float al_=max(abs(q.y)-hs,0.);float r=flakes>.5?q.x*q.x+al_*al_:q.x*q.x;float al=smoothstep(1.,flakes>.5?.35:.0,r)*f*(flakes>.5?.85:.34);if(al<.002)discard;vec3 c=flakes>2.5?vec3(.62,.24,.05)*(aUp*.5+aHor*.5+sunC*.20*cloudShade(w)):flakes>1.5?vec3(.95,.66,.70)*(aUp*.6+aHor*.5+sunC*.16*cloudShade(w)):flakes>.5?(aUp*.75+aHor*.55+sunC*.10*cloudShade(w)):(aHor*.95+aUp*.35+sunC*.08*cloudShade(w)+vec3(.7,.8,1.)*flash*.02);o=vec4(c*al,al);}`],
   /* an apricot bough by the eye. b.w: 0 leaf, 1 twig, 2 fruit, and along it; a.w across it */
   bough: [HEAD + FRAME + `in vec4 a,b;uniform vec4 at,turn;out vec3 w,n;out vec3 k;void main(){vec3 p=a.xyz,m=b.xyz;float c=cos(turn.x),s=sin(turn.x);mat2 X=mat2(c,s,-s,c);p.yz=X*p.yz;m.yz=X*m.yz;c=cos(turn.y);s=sin(turn.y);mat2 Y=mat2(c,s,-s,c);p.xz=Y*p.xz;m.xz=Y*m.xz;c=cos(turn.z);s=sin(turn.z);mat2 Z=mat2(c,s,-s,c);p.xy=Z*p.xy;m.xy=Z*m.xy;p+=turn.w*vec3(.6,.25,.4)*dot(a.xyz,a.xyz);w=at.xyz+p*at.w;n=m;k=vec3(a.w,fract(b.w),floor(b.w+.001));gl_Position=VP*vec4(w,1.);}`,
     HEAD + NOISE + SKY + LIT + FRAME + SHOW + `in vec3 w,n;in vec3 k;uniform vec4 at;void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;float kd=floor(k.z+.5),sh=shade(w+N*.02)*cloudShade(w);sh=mix(sh,1.,.65);vec3 c,col;
