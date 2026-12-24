@@ -473,23 +473,26 @@ const blade = (seg = 4) => {
   return new Float32Array(o);
 };
 /* around, along, part (0 the stem, 1 the petals, 2 the heart), side */
-const flower = () => {
+/* fine: for the ones close by, with rounder petals, and a daisy with all of its own (part 1.25) */
+const flower = (fine) => {
   const o = [];
   for (let i = 0; i < 4; i++) {
     const a = i / 4,
       b = (i + 1) / 4;
     o.push(-1, a, 0, 0, 1, a, 0, 0, 1, b, 0, 0, -1, a, 0, 0, 1, b, 0, 0, -1, b, 0, 0);
   }
-  const P = 5,
-    S = 4,
-    A = 4;
-  for (let p = 0; p < P; p++)
-    for (let l = 0; l < S; l++)
-      for (let s = 0; s < A; s++) {
-        const an = (p / P) * TAU + (p % 2) * 0.12,
-          q = (i, j) => [an, 0.06 + (0.94 * i) / S, 1, (j / A) * 2 - 1];
-        o.push(...q(l, s), ...q(l, s + 1), ...q(l + 1, s + 1), ...q(l, s), ...q(l + 1, s + 1), ...q(l + 1, s));
-      }
+  const petals = (P, S, A, part) => {
+    for (let p = 0; p < P; p++)
+      for (let l = 0; l < S; l++)
+        for (let s = 0; s < A; s++) {
+          const an = (p / P) * TAU + (p % 2) * 0.12,
+            q = (i, j) => [an, 0.06 + (0.94 * i) / S, part, (j / A) * 2 - 1];
+          o.push(...q(l, s), ...q(l, s + 1), ...q(l + 1, s + 1), ...q(l, s), ...q(l + 1, s + 1), ...q(l + 1, s));
+        }
+  };
+  if (fine) petals(5, 9, 14, 1);
+  else petals(5, 4, 4, 1);
+  if (fine) petals(15, 5, 4, 1.25);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * TAU,
       b = ((i + 1) / 8) * TAU;
@@ -619,6 +622,10 @@ function lantern() {
    metres in size. Its fruit are drawn apart (fruit), for one of them falls. */
 const APRICOTS = [];
 function bough() {
+  const smooth = (p, q, x) => {
+    const y = Math.min(1, Math.max(0, (x - p) / (q - p)));
+    return y * y * (3 - 2 * y);
+  };
   const a = [],
     b = [],
     R = seeded(77),
@@ -629,7 +636,7 @@ function bough() {
     const f = i / 26;
     spine.push([-0.62 + 1.12 * f, 0.1 * Math.sin(f * 4.1) - 0.17 * f * f + 0.012 * Math.sin(f * 21), 0.07 * Math.sin(f * 5 + 1)]);
   }
-  const tube = (pts, r0, r1) => {
+  const tube = (pts, r0, r1, red) => {
     for (let i = 0; i + 1 < pts.length; i++)
       for (let j = 0; j < 9; j++) {
         const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([m, q]) => {
@@ -639,37 +646,41 @@ function bough() {
             h = (q / 9) * TAU,
             n = V.add(s.map((x) => x * Math.cos(h)), t, Math.sin(h)),
             r = mix(r0, r1, m / (pts.length - 1)) * (1 + 0.16 * Math.sin(m * 2.7 + q));
-          return [V.add(pts[m], n, r), n, q / 9, 1 + 0.97 * (m / pts.length)];
+          return [V.add(pts[m], n, r), n, q / 9, 1 + (red || 0.9 * (m / pts.length))];
         });
         quad(c.map((x) => x[0]), c.map((x) => x[1]), c.map((x) => x[2]), c.map((x) => x[3]));
       }
   };
   tube(spine, 0.0085, 0.003);
-  const leaf = (from, dir, up, size) => {
+  const leaf = (from, dir, up, size, id, droop, stalk) => {
     const d = V.norm(dir),
       s = V.norm(V.cross(d, up)),
       n = V.cross(s, d),
-      N = 9,
-      M = 6,
+      N = 14,
+      M = 8,
       at = (i, j) => {
         const v = i / N,
           u = (j / M) * 2 - 1,
-          w = 0.4 * Math.pow(Math.sin(Math.PI * Math.pow(v, 0.72)), 0.85) * (1 + 0.035 * Math.sin(v * 70)) * size;
-        return [V.add(V.add(V.add(from, d, (0.24 + v) * size), s, u * w), n, size * (0.2 * Math.abs(u) * Math.sin(Math.PI * v) - 0.34 * v * v + 0.03 * Math.sin(v * 9 + u * 3))), u, v];
+          /* a heart at the stalk, broad low down, drawn out to a point */
+          w = 0.47 * Math.pow(Math.sin(Math.PI * Math.pow(v, 0.6)), 0.72) * (1 - 0.3 * smooth(0.6, 1, v)) * (1 + 0.03 * Math.sin(v * 88)) * size,
+          heart = -0.09 * Math.abs(u) * (1 - smooth(0, 0.22, v));
+        return [V.add(V.add(V.add(from, d, (stalk + heart + v) * size), s, u * w), n, size * (0.13 * Math.abs(u) * Math.sin(Math.PI * v) - droop * v * v + 0.022 * Math.sin(v * 11 + u * 3 + id) * Math.abs(u))), u, v];
       },
       nn = (i, j) => V.norm(V.cross(V.sub(at(Math.min(i + 1, N), j)[0], at(Math.max(i - 1, 0), j)[0]), V.sub(at(i, Math.min(j + 1, M))[0], at(i, Math.max(j - 1, 0))[0])));
     for (let i = 0; i < N; i++)
       for (let j = 0; j < M; j++) {
         const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([x, y]) => [at(x, y), x === 0 || x === N ? n : nn(x, y)]);
-        quad(c.map((x) => x[0][0]), c.map((x) => (x[1].some((q) => !isFinite(q)) ? n : x[1])), c.map((x) => x[0][1]), c.map((x) => 0.985 * x[0][2]));
+        quad(c.map((x) => x[0][0]), c.map((x) => (x[1].some((q) => !isFinite(q)) ? n : x[1])), c.map((x) => x[0][1] + 4 * id), c.map((x) => 0.985 * x[0][2]));
       }
-    tube([from, V.add(from, d, 0.13 * size), V.add(from, d, 0.25 * size)], 0.0016, 0.0011);
+    tube([from, V.add(from, d, 0.5 * stalk * size), V.add(from, d, (stalk + 0.02) * size)], 0.0015, 0.001, 0.985);
   };
-  for (let i = 0; i < 34; i++) {
-    const f = 0.1 + 0.9 * ((i + R()) / 34),
+  /* they stand about the twig one after another, each hung on its stalk and turned its own way to the light */
+  for (let i = 0; i < 27; i++) {
+    const f = 0.04 + 0.96 * ((i + 0.7 * R()) / 27),
       p = spine[Math.min(26, Math.round(f * 26))],
-      h = i * 2.4 + R();
-    leaf(p, [0.35 + 0.5 * R(), 0.25 * Math.cos(h) - 0.5 * R(), Math.sin(h)], [0.2 * Math.sin(h), 1, 0.3 * Math.cos(h)], 0.062 + 0.034 * R());
+      h = i * 2.4 + 0.8 * R(),
+      out = 0.55 + 0.45 * R();
+    leaf(p, [0.1 + 0.55 * R(), out * Math.cos(h) - 0.42, 0.9 * out * Math.sin(h)], [0.55 * (R() - 0.5), 0.75 + 0.3 * R(), 0.9 * (R() - 0.35)], 0.058 + 0.032 * R(), i + 1, 0.08 + 0.16 * R(), 0.34 + 0.2 * R());
   }
   /* where the fruit hang */
   for (const [f, x, z, r] of [[0.3, 0.01, 0.02, 0.0235], [0.36, 0.0, -0.028, 0.022], [0.55, 0.006, 0.022, 0.0245], [0.62, -0.012, -0.018, 0.0225], [0.86, 0.0, 0.012, 0.023]]) {

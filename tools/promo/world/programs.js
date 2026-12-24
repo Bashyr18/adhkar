@@ -111,45 +111,52 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   if(wetL+we>0.){vec3 r=reflect(-V,n);r.y=abs(r.y);float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.);col+=skyL(r)*fr*.35*max(wetL*.7,we*.6);}
   col+=lampC*c*.9*exp(-max(pd,0.)*.16)*smoothstep(8.,-2.,pd-4.);
   emit(col,c,n,ao);}`],
-  grass: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec2 a;uniform vec4 ring;/* cell, across, nearest, how broad */uniform float reed;out vec3 w,n;out vec4 k;
-void main(){int id=gl_InstanceID,N=int(ring.y);vec2 c=vec2(id%N,id/N)-ring.y*.5+floor(eye.xz/ring.x);vec3 h=hash3(vec3(c,1.+reed*5.)),h2=hash3(vec3(c,2.+reed*5.));vec2 r=(c+h.xy)*ring.x;float d=length(r-eye.xz);
+  grass: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec2 a;uniform vec4 ring;/* cell, across, nearest, how broad */uniform float reed,inner;/* the square already drawn finely */uniform vec4 press;/* a thing lying in it */out vec3 w,n;out vec4 k;
+void main(){int id=gl_InstanceID,N=int(ring.y);vec2 c=vec2(id%N,id/N)-ring.y*.5;gl_Position=vec4(2.,2.,2.,1.);w=n=vec3(0.);k=vec4(0.);if(all(lessThan(abs(c+.5),vec2(inner))))return;c+=floor(eye.xz/ring.x);vec3 h=hash3(vec3(c,1.+reed*5.)),h2=hash3(vec3(c,2.+reed*5.));vec2 r=(c+h.xy)*ring.x;float d=length(r-eye.xz);
   vec4 cp=VP*vec4(r.x,eye.y-.4,r.y,1.);gl_Position=vec4(2.,2.,2.,1.);w=n=vec3(0.);k=vec4(0.);
   if(d<ring.z*(.9+.2*h.z)||cp.z<-3.||abs(cp.x)>abs(cp.w)*1.12+1.5)return;
-  float g0=lie(r).x;vec4 v=grows(r,g0);float H=reed>.5?(v.z>h.z?2.1+1.3*h2.x:0.):v.x*(.55+.75*h.z);if(H<.03)return;
+  float g0=lie(r).x;vec2 part=vec2(0.);if(press.w>0.){vec2 q=r-press.xz;float dd=length(q)+1e-5,low=smoothstep(press.w*5.,press.w*1.6,press.y-g0);r+=q/dd*max(press.w*.96-dd,0.)*low;part=q/dd*low*smoothstep(press.w*2.6,press.w,dd);}
+  vec4 v=grows(r,g0);float H=reed>.5?(v.z>h.z?2.1+1.3*h2.x:0.):v.x*(.55+.75*h.z);if(H<.03)return;
   float seedy=reed<.5&&h2.z>.90?1.:0.;H*=1.+.45*seedy;
   float an=h2.x*6.283,g=gust(r);vec2 f=vec2(cos(an),sin(an));vec2 bend=f*(.16+.34*h2.y)+wd.xy*wd.z*(.25+1.5*g)*(reed>.5?.45:1.);
-  float flut=sin(wd.w*(5.+3.*h.x)+h.y*40.)*.05*wd.z;bend+=vec2(-f.y,f.x)*flut;
+  float flut=sin(wd.w*(5.+3.*h.x)+h.y*40.)*.05*wd.z;bend+=vec2(-f.y,f.x)*flut;bend=mix(bend,part*.75,min(length(part),1.)*.45);
   float bl=length(bend);float lift=1./sqrt(1.+bl*bl*.9);float t=a.y;vec2 xz=bend*t*t*H*lift;float y=H*lift*t*(1.-.12*bl*t);
-  float wdt=ring.w*(.7+.6*h2.y)*(reed>.5?3.2:1.)*(seedy>.5?(t>.72?1.5:.45):(1.-t*t*.92));
+  float wdt=ring.w*(.7+.6*h2.y)*(reed>.5?3.2:1.)*(seedy>.5?(t<.66?.34:.34*(1.-(t-.66)/.34)+.78*pow(max(sin(PI*pow((t-.66)/.34,.72)),0.),.8)):(1.-t*t*.96));
   /* turned a little to the eye, so none is lost edge on */
   vec2 e=normalize(eye.xz-r+1e-4),s=vec2(-f.y,f.x);s=normalize(mix(s,vec2(-e.y,e.x)*sign(dot(s,vec2(-e.y,e.x))),.45));
   w=vec3(r.x+xz.x+s.x*a.x*wdt,g0-.02+y,r.y+xz.y+s.y*a.x*wdt);vec3 tg=normalize(vec3(bend.x*2.*t,1.,bend.y*2.*t));n=normalize(cross(vec3(s.x,0.,s.y),tg)+vec3(s.x,0.,s.y)*a.x*.7);
-  k=vec4(t,clamp(v.w*.7+.55*(h2.z-.5)+seedy*.6,0.,1.),h.x,g);gl_Position=VP*vec4(w,1.);}`,
+  k=vec4(t,clamp(v.w*.7+.55*(h2.z-.5)+seedy*(.18+.42*smoothstep(.4,.7,t)),0.,1.),h.x,seedy>.5?3.+a.x:0.);gl_Position=VP*vec4(w,1.);}`,
     HEAD + NOISE + SKY + LIT + SHOW + `in vec3 w,n;in vec4 k;uniform vec3 eye;uniform float snowL;void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;
-  float big=fbm(w.xz*.018+3.,3);vec3 c=mix(vec3(.030,.056,.015),vec3(.092,.118,.030),.45*k.z+.55*smoothstep(.3,.7,big));c=mix(c,vec3(.235,.190,.090),k.y*k.y);c*=mix(.42,1.20,k.x);c=mix(c,vec3(.8,.84,.9),snowL*smoothstep(.2,.7,k.x));
+  float big=fbm(w.xz*.018+3.,3);vec3 c=mix(vec3(.030,.056,.015),vec3(.092,.118,.030),.45*k.z+.55*smoothstep(.3,.7,big));c=mix(c,vec3(.235,.190,.090),k.y*k.y);c*=mix(.42,1.20,k.x);
+  /* an ear of grass: the grains lie along it in two rows, each a little proud of the next */
+  if(k.w>1.&&k.x>.66){float u=(k.x-.66)/.34,s=k.w-3.,ph=fract(u*10.+abs(s)*-.8+step(0.,s)*.5);if(abs(s)>mix(1.,.5,ph))discard;c*=mix(1.15,.55,ph)*(.7+.3*smoothstep(0.,.25,abs(s)));}
+  c=mix(c,vec3(.8,.84,.9),snowL*smoothstep(.2,.7,k.x));
   float ao=mix(.10,1.,smoothstep(0.,.85,k.x));float sh=shade(w)*cloudShade(w);vec3 nn=normalize(mix(N,vec3(0.,1.,0.),.45));
   float df=max(dot(nn,sunD),0.)*.75+.12,tr=max(dot(-N,sunD),0.)*.7+pow(max(dot(-V,sunD),0.),3.)*1.5;
   vec3 col=c/PI*(sunC*sh*(df+tr*vec3(.95,1.05,.50)*.8)*mix(.35,1.,k.x));
   vec3 H=normalize(V+sunD);col+=sunC*sh*pow(max(dot(N,H),0.),46.)*.055*k.x+skyL(reflect(-V,nn))*.035*k.x*(1.+wetL*3.)*pow(1.-max(dot(nn,V),0.),2.);
   emit(col,c,nn,mix(ao,1.,.35*gi));}`],
-  flower: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec4 a;/* around, along, part, side */uniform vec2 ring;out vec3 w,n;out vec4 k;
-void main(){int id=gl_InstanceID,N=int(ring.y);vec2 c=vec2(id%N,id/N)-ring.y*.5+floor(eye.xz/ring.x);vec3 h=hash3(vec3(c,11.)),h2=hash3(vec3(c,12.)),h3_=hash3(vec3(c,13.));vec2 r=(c+h.xy)*ring.x;gl_Position=vec4(2.,2.,2.,1.);w=n=vec3(0.);k=vec4(0.);
+  flower: [HEAD + NOISE + LAND + BAKED + FRAME + WIND + GROWS + `in vec4 a;/* around, along, part, side */uniform vec2 ring;uniform float inner,fine;out vec3 w,n;out vec4 k;
+void main(){int id=gl_InstanceID,N=int(ring.y);vec2 c=vec2(id%N,id/N)-ring.y*.5;gl_Position=vec4(2.,2.,2.,1.);w=n=vec3(0.);k=vec4(0.);if(all(lessThan(abs(c+.5),vec2(inner))))return;c+=floor(eye.xz/ring.x);vec3 h=hash3(vec3(c,11.)),h2=hash3(vec3(c,12.)),h3_=hash3(vec3(c,13.));vec2 r=(c+h.xy)*ring.x;gl_Position=vec4(2.,2.,2.,1.);w=n=vec3(0.);k=vec4(0.);
   vec4 cp=VP*vec4(r.x,eye.y-.3,r.y,1.);if(cp.z<-1.||abs(cp.x)>abs(cp.w)*1.1+1.)return;
   float g0=lie(r).x;vec4 v=grows(r,g0);if(v.y*.62<h.z||v.x<.08)return;
   float kind=wv(r*.045+80.)+.35*(h2.z-.5)>.5?0.:h2.z>.35?1.:2.;/* poppy, daisy, cornflower */
+  bool ray=a.z>1.1&&a.z<1.5,daisy=kind>.5&&kind<1.5;if(ray&&!daisy)return;if(fine>.5&&daisy&&a.z>.5&&a.z<1.1)return;
   float H=v.x*(1.05+.45*h2.x)+.06;vec2 f=vec2(cos(h2.y*6.28),sin(h2.y*6.28));float g=gust(r);vec2 bend=f*.18+wd.xy*wd.z*(.2+1.35*g)+vec2(sin(wd.w*4.1+h.x*30.),cos(wd.w*3.7+h.y*30.))*.04*wd.z;
   vec3 top=vec3(r.x+bend.x*H*.8,g0+H*(1.-.25*dot(bend,bend)),r.y+bend.y*H*.8);
   if(a.z<.5){float t=a.y;vec2 e=normalize(eye.xz-r);w=mix(vec3(r.x,g0,r.y),top,vec3(t*t,t,t*t))+vec3(-e.y,0.,e.x)*a.x*.0022;n=vec3(e.x,.3,e.y);k=vec4(3.,t,h.x,0.);}
   else{vec3 up=normalize(vec3(bend.x*.9+f.x*.35,1.,bend.y*.9+f.y*.35)),tx=normalize(cross(up,vec3(0.,0.,1.))),ty=cross(up,tx);
-    float R=(kind<.5?.042:kind<1.5?.021:.019)*(.8+.5*h3_.x);float an=a.x+h.x*6.28;float cup=kind<.5?mix(.95,.30,h3_.y):.10;float l=a.y;
-    float wd2=kind<.5?1.02:.36;an+=a.w*wd2*(kind<.5?.72*sin(min(l*1.35,1.)*1.9):.55*sqrt(max(l*(1.12-l),0.))*1.5);
+    float R=(kind<.5?.042:kind<1.5?.021:.019)*(.8+.5*h3_.x);float an=a.x+h.x*6.28;float cup=kind<.5?mix(.95,.30,h3_.y):.10;
+    /* the edge of a petal is round, a poppy's a little torn */
+    float l=a.y*(1.-(kind<.5?.11:.20)*a.w*a.w-(kind<.5?.030*sin(a.w*7.+a.x*5.+h.y*9.)+.014*sin(a.w*19.+a.x*3.):0.));
+    float wd2=kind<.5?1.02:ray?.20:.36;if(ray)R*=1.-.10*fract(a.x*3.7+h.x*5.);an+=a.w*wd2*(kind<.5?.72*sin(min(l*1.35,1.)*1.9):.55*sqrt(max(l*(1.12-l),0.))*1.5);
     float cr=kind<.5?.08*sin(a.x*9.+l*7.+a.w*3.):0.;vec3 rad=cos(an)*tx+sin(an)*ty;w=top+rad*R*l*cos(cup*l*1.3)+up*R*(l*l*cup*1.15+cr*l);
-    n=normalize(up*cos(cup*l*1.6)-rad*sin(cup*l*1.6));if(a.z>1.5){w=top+rad*R*.24*a.y+up*R*(.10+.10*(1.-a.y));n=up;}
-    k=vec4(kind+(a.z>1.5?10.:0.),l,h3_.z,0.);}
+    n=normalize(up*cos(cup*l*1.6)-rad*sin(cup*l*1.6));if(kind<.5)n=normalize(n+(ty*cos(an)-tx*sin(an))*(.20*cos(a.w*8.+a.x*5.)+.10*cos(a.w*21.+l*4.))*l);if(a.z>1.5){w=top+rad*R*.24*a.y+up*R*(.10+.10*(1.-a.y));n=up;}
+    k=vec4(kind+(a.z>1.5?10.:0.),l,h3_.z,a.w);}
   gl_Position=VP*vec4(w,1.);}`,
     HEAD + NOISE + SKY + LIT + SHOW + `in vec3 w,n;in vec4 k;uniform vec3 eye;void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;vec3 c;float tr=.6;
   if(k.x>9.){c=k.x<10.5?vec3(.018,.014,.016):vec3(.62,.36,.03);tr=0.;}else if(k.x>2.5)c=vec3(.070,.105,.028)*(.4+.8*k.y);
-  else if(k.x<.5)c=mix(vec3(.030,.004,.006),mix(vec3(.62,.040,.012),vec3(.72,.085,.020),k.z),smoothstep(.12,.34,k.y));else if(k.x<1.5)c=vec3(.74,.73,.68);else c=mix(vec3(.10,.10,.42),vec3(.17,.20,.62),k.z);
+  else if(k.x<.5)c=mix(vec3(.030,.004,.006),mix(vec3(.62,.040,.012),vec3(.72,.085,.020),k.z),smoothstep(.12,.34,k.y))*(.88+.12*sin(k.w*26.+k.z*9.)*smoothstep(1.,.3,k.y))*mix(.80,1.08,k.y);else if(k.x<1.5)c=vec3(.74,.73,.68)*(.90+.10*cos(k.w*9.))*mix(.78,1.04,k.y);else c=mix(vec3(.10,.10,.42),vec3(.17,.20,.62),k.z);
   float sh=shade(w)*cloudShade(w);vec3 col=c/PI*(sunC*sh*(max(dot(N,sunD),0.)+tr*max(dot(-N,sunD),0.)+tr*.8*pow(max(dot(-V,sunD),0.),3.)));emit(col,c,N,1.);}`],
   tree: [HEAD + NOISE + BAKED + FRAME + WIND + `in vec4 a;/* place, and how far it can move */in vec4 b;/* normal, what it is */in vec4 at;/* x z size turn */uniform mat4 SV;uniform float isCast,time;out vec3 w,n;out vec3 k;
 void main(){float c=cos(at.w),s=sin(at.w);mat2 R=mat2(c,s,-s,c);vec3 p=a.xyz;p.xz=R*p.xz;n=b.xyz;n.xz=R*n.xz;p*=at.z;vec2 g2=at.xy;float g0=lie(g2).x;
@@ -284,9 +291,9 @@ void main(){int i=gl_InstanceID;vec3 h=hash3(vec3(i%512,i/512,flakes*9.)),h2=has
   /* an apricot bough by the eye. b.w: 0 leaf, 1 twig, 2 fruit, and along it; a.w across it */
   bough: [HEAD + FRAME + `in vec4 a,b;uniform vec4 at,turn;out vec3 w,n;out vec3 k;void main(){vec3 p=a.xyz,m=b.xyz;float c=cos(turn.x),s=sin(turn.x);mat2 X=mat2(c,s,-s,c);p.yz=X*p.yz;m.yz=X*m.yz;c=cos(turn.y);s=sin(turn.y);mat2 Y=mat2(c,s,-s,c);p.xz=Y*p.xz;m.xz=Y*m.xz;c=cos(turn.z);s=sin(turn.z);mat2 Z=mat2(c,s,-s,c);p.xy=Z*p.xy;m.xy=Z*m.xy;p+=turn.w*vec3(.6,.25,.4)*dot(a.xyz,a.xyz);w=at.xyz+p*at.w;n=m;k=vec3(a.w,fract(b.w),floor(b.w+.001));gl_Position=VP*vec4(w,1.);}`,
     HEAD + NOISE + SKY + LIT + FRAME + SHOW + `in vec3 w,n;in vec3 k;uniform vec4 at;void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;float kd=floor(k.z+.5),sh=shade(w+N*.02)*cloudShade(w);sh=mix(sh,1.,.65);vec3 c,col;
-      if(kd<.5){float u=abs(k.x),v=k.y;float rib=smoothstep(.09,.0,u),vein=smoothstep(.12,.0,abs(fract(v*7.-u*1.9)-.5)-.40+.36)*.0+smoothstep(.10,.02,abs(fract(v*7.5-u*2.1)-.5));N=normalize(N+.22*vec3(vein-.5,0.,vein-.5)*(1.-rib));c=mix(vec3(.055,.125,.022),vec3(.115,.20,.040),.5+.5*sin(v*3.+at.x))*mix(1.,1.45,rib)*mix(1.,.80,vein);c=mix(c,vec3(.30,.20,.04),smoothstep(.86,1.,u)*.5);
-        col=c/PI*sunC*sh*max(dot(N,sunD),0.)+c*vec3(1.35,1.45,.4)/PI*sunC*sh*(.75*max(dot(-N,sunD),0.)+1.1*pow(max(dot(-V,sunD),0.),4.))*mix(1.,.7,rib);vec3 H=normalize(V+sunD);col+=sunC*sh*pow(max(dot(N,H),0.),46.)*.10+skyL(reflect(-V,N))*.06;}
-      else if(kd<1.5){c=mix(vec3(.10,.060,.038),vec3(.17,.12,.085),wv(vec2(k.x*9.,k.y*60.)));col=c/PI*sunC*sh*max(dot(N,sunD),0.);}
+      if(kd<.5){float id=floor((k.x+2.)/4.),u=abs(k.x-4.*id),v=k.y;vec3 hl=hash3(vec3(id,5.,2.));float rib=smoothstep(.055,.0,u),vein=smoothstep(.12,.0,abs(fract(v*7.-u*1.9)-.5)-.40+.36)*.0+smoothstep(.085,.015,abs(fract(v*7.5-u*1.9)-.5))*smoothstep(1.,.7,u);float cell=wv(vec2(u*9.+id*3.,v*26.)),puff=.5+.5*cos((v*7.5-u*1.9)*6.283);N=normalize(N+.22*vec3(vein-.5,0.,vein-.5)*(1.-rib));c=mix(vec3(.055,.125,.022),vec3(.115,.20,.040),.5+.5*sin(v*3.+at.x))*mix(.72,1.2,hl.x)*mix(vec3(1.),vec3(1.22,1.02,.7),hl.y*hl.y)*mix(1.,1.7,rib)*mix(1.,1.28,vein)*(.88+.24*cell);c=mix(c,vec3(.16,.13,.03),smoothstep(.93,1.,u)*.4);
+        col=c/PI*sunC*sh*max(dot(N,sunD),0.)+c*vec3(1.35,1.45,.4)/PI*sunC*sh*(.75*max(dot(-N,sunD),0.)+1.1*pow(max(dot(-V,sunD),0.),4.))*mix(1.,.45,rib)*mix(1.,.62,vein)*(.72+.34*puff)*(.86+.28*cell)*mix(.38,.95,hl.z);vec3 H=normalize(V+sunD);col+=sunC*sh*pow(max(dot(N,H),0.),30.)*.07+skyL(reflect(-V,N))*.05;}
+      else if(kd<1.5){c=mix(vec3(.10,.060,.038),vec3(.17,.12,.085),wv(vec2(k.x*9.,k.y*60.)));c=mix(c,vec3(.26,.075,.040),step(.95,k.y));col=c/PI*sunC*sh*max(dot(N,sunD),0.);}
       else{float cr=exp(-k.x*k.x*900.);float bl=smoothstep(-.35,.85,dot(N,normalize(vec3(.5,.35,.6)))+.35*(fbm(n.xy*3.+n.z*2.,3)-.5));c=mix(vec3(.80,.40,.075),vec3(.70,.135,.045),bl*.8);c*=mix(1.,.72,cr);c*=.93+.14*fbm(n.xz*38.+n.y*21.,2);
         float l=dot(N,sunD);col=c/PI*sunC*sh*(max(l,0.)*.85+.30*smoothstep(-.6,.6,l)*vec3(1.,.55,.3))+vec3(1.,.86,.68)*pow(1.-max(dot(N,V),0.),3.2)*(sunC*sh*.055*(.35+max(l,0.))+aUp*.16);vec3 H=normalize(V+sunD);col+=sunC*sh*pow(max(dot(N,H),0.),22.)*.028;}
       emit(col,c,N,.85);}`],

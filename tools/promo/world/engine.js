@@ -210,8 +210,12 @@ async function begin() {
   shapes.pondB = buf(shapes.pond);
   shapes.blade = blade(4);
   shapes.bladeB = buf(shapes.blade);
+  shapes.bladeF = blade(14);
+  shapes.bladeFB = buf(shapes.bladeF);
   shapes.flower = flower();
   shapes.flowerB = buf(shapes.flower);
+  shapes.flowerF = flower(true);
+  shapes.flowerFB = buf(shapes.flowerF);
   tell('shapes');
   shapes.squareB = buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]));
   shapes.one = buf(new Float32Array(72));
@@ -378,6 +382,9 @@ function scene(s, what) {
     gl.disable(gl.CULL_FACE);
   }
   drawTrees(s, false);
+  /* what has fallen lies among the blades, not through them */
+  const lying = s.fruit?.[2],
+    press = lying ? [...lying.at, lying.r] : [0, 0, 0, 0];
   if (!refl && s.grass[0] > 0) {
     q = program('grass');
     for (const r of s.rings || [
@@ -385,18 +392,28 @@ function scene(s, what) {
       [0.16, 760, 17, 0.0105],
       [0.5, 560, 56, 0.03]
     ]) {
-      use(q, { ring: r, reed: 0 });
+      /* the blades about the eye are drawn finely, the rest simply */
+      const near = r[2] ? 0 : Math.min(160, r[1]);
+      if (near) {
+        use(q, { ring: [r[0], near, 0, r[3]], reed: 0, inner: 0, press });
+        gl.bindVertexArray(vao('grassF', q, [['a', shapes.bladeFB, 2]]));
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.bladeF.length / 2, near * near);
+      }
+      use(q, { ring: r, reed: 0, inner: near / 2, press });
       gl.bindVertexArray(vao('grass', q, [['a', shapes.bladeB, 2]]));
       gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.blade.length / 2, r[1] * r[1]);
     }
   }
   if (s.grass[1] > 0 && !refl) {
-    q = use(program('flower'), { ring: [0.17, 420] });
+    q = use(program('flower'), { ring: [0.17, 80], inner: 0, fine: 1 });
+    gl.bindVertexArray(vao('flowerF', q, [['a', shapes.flowerFB, 4]]));
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.flowerF.length / 4, 80 * 80);
+    use(q, { ring: [0.17, 420], inner: 40, fine: 0 });
     gl.bindVertexArray(vao('flower', q, [['a', shapes.flowerB, 4]]));
     gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.flower.length / 4, 420 * 420);
   }
   if (s.grass[2] > 0) {
-    q = use(program('grass'), { ring: [0.16, 700, 0, 0.0042], reed: 1 });
+    q = use(program('grass'), { ring: [0.16, 700, 0, 0.0042], reed: 1, inner: 0, press });
     gl.bindVertexArray(vao('grass', q, [['a', shapes.bladeB, 2]]));
     gl.drawArraysInstanced(gl.TRIANGLES, 0, shapes.blade.length / 2, 700 * 700);
   }
