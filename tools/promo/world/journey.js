@@ -441,7 +441,7 @@ const SHOT = {};
       mist: [0.0011, 3, 0.4, 1],
       lit: 0.11,
       ground: [0.62, 0.65, 0.7],
-      aurora: ease(t, 60.4, 63.6) * 0.62,
+      aurora: ease(t, 60.4, 63.6) * 0.95,
       falling: all.filter((m) => m.much > 0).slice(0, 2),
       cam: cam(t),
       ex: 23,

@@ -53,7 +53,7 @@ vec3 fallen(vec3 d,vec4 a,vec4 b){if(b.w<=0.)return vec3(0.);vec3 ab=b.xyz-a.xyz
 vec3 lights(vec3 d){vec3 S=vec3(0.);float j=hash3(vec3(gl_FragCoord.xy,floor(jit.x*977.))).x;float tt=time*.05;
   for(int i=0;i<44;i++){float f=(float(i)+j)/44.,h=1.+1.9*f*f+.25*f;vec2 p=d.xz/(d.y+.055)*h*.42;p=mat2(.88,.47,-.47,.88)*p;
     vec2 q=p+vec2(.9*fbm(p*.42+vec2(tt,0.),3),1.5*fbm(p*.33+vec2(4.,tt*.7),3));
-    float v=fbm(vec2(q.x*.34,q.y*1.05)+vec2(tt*.6,0.),2);float sheet=exp(-abs(v-.5)*46.)+.55*exp(-abs(v-.36)*60.);
+    float v=fbm(vec2(q.x*.34,q.y*1.05)+vec2(tt*.6,0.),2);float sheet=exp(-abs(v-.5)*46.)+.55*exp(-abs(v-.36)*60.);/* a sheet is thin: where the field lies flat there is no fold, and no pool of light */float st=abs(fbm(vec2(q.x*.34,q.y*1.05+.05)+vec2(tt*.6,0.),2)-v)*20.;sheet*=1.35*smoothstep(.12,.62,st);
     float ray=.30+1.25*smoothstep(.25,.8,wv(vec2(q.x*7.5+tt*9.,q.y*1.1)))*(.5+.7*wv(vec2(q.x*23.-tt*14.,2.)));
     float up=smoothstep(0.,.045,f)*exp(-f*mix(5.2,2.6,wv(q*1.4+7.)));vec3 hue=mix(vec3(.10,1.,.42),vec3(.42,.20,.95),smoothstep(.12,.62,f));hue=mix(vec3(.75,.28,.50),hue,smoothstep(0.,.05,f));
     S+=hue*sheet*ray*up;}
@@ -96,7 +96,7 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   c=mix(c,mix(vec3(.16,.135,.115),vec3(.27,.235,.20),fbm(w.xz*vec2(.05),3))*(.8+.4*fbm(vec2(w.x+w.z,w.y*3.)*.04,3)),clamp(rk,0.,1.));
   float sn=max(snowL,smoothstep(300.,420.,w.y+60.*(g1-.5)+40.*fbm(w.xz*.006,3)));c=mix(c,vec3(.80,.84,.90),sn*smoothstep(.62,.80,n.y+.1*(g2-.5)));
   /* wet at the river's edge, and pebbles */
-  float we=smoothstep(.42,.02,w.y)*(1.-clamp(v.x*2.,0.,1.));vec2 pb=w.xz*7.;vec3 hb=hash3(vec3(floor(pb),4.));float peb=smoothstep(.42,.30,length(fract(pb)-.5+.2*(hb.xy-.5)))*step(.45,hb.z);c=mix(c,mix(vec3(.12,.10,.085),vec3(.25,.22,.19),hb.x),peb*we*exp(-t*.03));c*=mix(1.,.45,max(we,wetL*.6));
+  float we=smoothstep(.42,.02,w.y)*(1.-clamp(v.x*2.,0.,1.));vec2 pb=mat2(.83,.56,-.56,.83)*w.xz*7.+1.2*vec2(g2,wv(w.xz*4.7+9.));vec3 hb=hash3(vec3(floor(pb),4.));float pr=.10+.26*hb.x*hb.x;float peb=smoothstep(pr+.08,pr-.02,length((fract(pb)-.5+(.8-2.*pr)*(hb.xy-.5))*vec2(1.,.8+.5*hb.z)))*step(.45,hb.z)*(1.-snowL);c=mix(c,mix(vec3(.12,.10,.085),vec3(.25,.22,.19),hb.x),peb*we*exp(-t*.03));c*=mix(1.,.45,max(we,wetL*.6));
   /* the court about the masjid */
   float pd=pad(w.xz);if(pd<3.){vec2 q=w.xz*1.25;vec2 f=abs(fract(q)-.5);float j=smoothstep(.485,.46,max(f.x,f.y));vec3 st=soil.w>.5?soil.rgb*1.2:vec3(.31,.262,.205);vec3 pv=st*(.62+.38*j)*(.74+.4*hash3(vec3(floor(q),2.)).x)*(.84+.3*g2)*(.9+.2*g3);
     vec2 m=w.xz-M0.xz-vec2(2.1,0.);float bed=garden(w.xz);/* beds of green either side of the way to the door, edged in stone */
