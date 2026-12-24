@@ -1,3 +1,8 @@
+@property --y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 /* Adhkār on a computer: every desktop style, scoped under html.is-desk (set by windows/shim.js). Nothing here
    applies on a phone or in a browser. The rules: nothing touches an edge, nothing is zoomed up, panels never
    overlap the rail, and the space is used by columns that align, never by stretching one phone column. */
@@ -413,7 +418,7 @@ html.has-rail .view.dk-wide > .top,
 html.has-rail .view.dk-wide > .dk-head {
   margin-bottom: 22px;
 }
-@media (max-width: 1000px) {
+@media (max-width: 819px) {
   html.has-rail #app > .view.dk-wide {
     max-width: 760px;
   }
@@ -440,6 +445,11 @@ html.is-desk .sheet.out {
 }
 html.is-desk .sheet .grab {
   display: none;
+}
+/* the one for the masjid stands at the foot of the window, so the sky above it is seen */
+html.is-desk .sheet.see {
+  inset: auto 0 26px;
+  width: min(860px, calc(100vw - 64px));
 }
 @keyframes dkSheetIn {
   from {
@@ -491,111 +501,185 @@ html.is-desk.dropping body::after {
 }
 .db-sky {
   position: relative;
-  height: 74px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  height: 106px;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8, 14, 46, 0.3),
+      rgba(8, 14, 46, 0) 46%,
+      rgba(255, 238, 206, 0.09) 58.5%,
+      transparent 58.5%
+    ),
+    linear-gradient(var(--stops));
+}
+.db-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+.db-stars i {
+  position: absolute;
+  width: 1.4px;
+  height: 1.4px;
+  border-radius: 50%;
+  background: #fff;
+}
+.db-path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[dir='rtl'] .db-path {
+  transform: scaleX(-1);
+}
+.db-path .land {
+  fill: rgba(6, 9, 24, 0.44);
+}
+.db-path .way {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.3px;
+  vector-effect: non-scaling-stroke;
+}
+/* the prayers, beads on the sun's own path; a prayed one is full */
+.db-b {
+  position: absolute;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  border-radius: 50%;
+  background: #1a2048;
+  box-shadow: inset 0 0 0 1.6px #fff;
+}
+.db-b.sun {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  background: #fff;
+  box-shadow: none;
+}
+.db-b.prayed {
+  background: #ffe2a4;
+  box-shadow:
+    0 0 0 1.6px rgba(24, 20, 44, 0.55),
+    0 0 10px 2px rgba(255, 220, 150, 0.75);
+}
+/* now: the sun or the moon where it is, its light falling to the land */
+.db-now {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0;
+  width: 0;
+  transition:
+    inset-inline-start 0.5s var(--out),
+    --y 0.5s var(--out);
+}
+.db-now.held {
+  transition: none;
+}
+.db-now::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -0.5px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 240, 208, 0.75) var(--y), rgba(255, 240, 208, 0.3));
+}
+.db-now i {
+  position: absolute;
+  top: var(--y);
+  left: 0;
+  width: 17px;
+  height: 17px;
+  margin: -8.5px;
+  border-radius: 50%;
+}
+.db-now i.sol {
+  background: radial-gradient(circle at 42% 38%, #fff, #ffe9ad 55%, #ffc761);
+  box-shadow:
+    0 0 0 5px rgba(255, 224, 150, 0.22),
+    0 0 26px 8px rgba(255, 214, 130, 0.6);
+}
+.db-now i.lun {
+  background: radial-gradient(circle at 40% 36%, #fff, #e9e6dc 60%, #c9c8cf);
+  box-shadow:
+    0 0 0 5px rgba(214, 222, 255, 0.12),
+    0 0 22px 6px rgba(206, 216, 255, 0.4);
+}
+.db-now em {
+  position: absolute;
+  top: 9px;
+  inset-inline-start: 14px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(9, 13, 34, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(255, 232, 186, 0.3);
+  color: #ffeac0;
+  font-style: normal;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.db-now.end em {
+  inset-inline: auto 14px;
+}
+.db-names {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 6px;
+  height: 27px;
 }
 .db-p {
   position: absolute;
   top: 0;
-  bottom: 0;
-  width: 0;
-  color: #fff;
+  color: rgba(255, 255, 255, 0.76);
   text-decoration: none;
-}
-.db-p i {
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  inset-inline-start: 0;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.45);
-}
-.db-p b,
-.db-p small {
-  position: absolute;
-  inset-inline-start: 7px;
+  text-shadow: 0 1px 3px rgba(6, 9, 24, 0.55);
   white-space: nowrap;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 .db-p b {
-  top: 12px;
-  font-size: 13px;
+  display: block;
+  color: #fff;
+  font-size: 11px;
   font-weight: 700;
+  line-height: 14px;
 }
 .db-p small {
-  top: 32px;
-  font-size: 12px;
-  opacity: 0.85;
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 13px;
   font-variant-numeric: tabular-nums;
 }
-.db-p.sun b,
-.db-p.sun small {
-  opacity: 0.7;
-  font-weight: 500;
-}
-/* a crowded label takes the lower row, name only; its time is in the tooltip */
-.db-p.low b {
-  top: 44px;
-}
-.db-p.low small {
+.db-names.gone small {
   display: none;
 }
-.db-p.tuck i {
-  top: 46px;
+.db-p.sun b {
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 600;
 }
-/* a crowded label, moved along its row past its neighbour; a short rule beneath ties it to its mark */
-.db-p.nudge b,
-.db-p.nudge small {
-  transform: translateX(var(--nx));
+.db-p.cur b,
+.db-p.cur small {
+  color: #ffe2a4;
 }
-.db-p.nudge::after {
-  content: '';
-  position: absolute;
-  top: 56px;
-  inset-inline-start: 0;
-  width: calc(var(--nx) + 7px);
-  height: 1px;
-  background: rgba(255, 255, 255, 0.35);
-}
-[dir='rtl'] .db-p.nudge::after {
-  width: calc(-1 * var(--nx) + 7px);
-}
-.db-p.prayed i {
-  width: 3px;
-  margin-inline-start: -1px;
-  background: #fff;
-  border-radius: 2px;
+.db-p.mute {
+  display: none;
 }
 .db-p:hover b {
   text-decoration: underline;
-}
-.db-now {
-  position: absolute;
-  top: -6px;
-  bottom: -6px;
-  width: 2px;
-  margin-inline-start: -1px;
-  border-radius: 2px;
-  background: var(--page);
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--page) 30%, transparent),
-    0 0 18px var(--page);
-}
-.db-now em {
-  position: absolute;
-  bottom: -20px;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  font-style: normal;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--page);
-}
-[dir='rtl'] .db-now em {
-  transform: translateX(50%);
 }
 /* Friday's two hours of response: light falling into the sky, a column of gold that fades upwards with feathered
    sides and a row of beads at its foot, as on a tasbīḥ. Its name shows on hover and while the hour is here. */
@@ -633,30 +717,51 @@ html.is-desk.dropping body::after {
     animation: none;
   }
 }
+/* the times of remembrance, each a length of light in the colour of its hour, as long as it lasts */
 .db-wins {
+  container-type: inline-size;
   position: relative;
-  height: 30px;
-  margin-top: 24px;
+  height: 28px;
+  margin-top: 12px;
 }
 .db-w {
+  --w: #e8b876;
   position: absolute;
   top: 0;
-  height: 30px;
+  height: 28px;
+  line-height: 28px;
+  width: max-content;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  padding: 0 10px;
-  border-radius: 9px;
-  border: 1px solid var(--line2);
-  background: var(--s2);
-  color: var(--t2);
+  gap: 0 7px;
+  padding: 0 12px 0 10px;
+  border-radius: 99px;
+  background: linear-gradient(
+    color-mix(in srgb, var(--w) 15%, transparent),
+    color-mix(in srgb, var(--w) 9%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w) 24%, transparent);
+  color: var(--t1);
   font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
   overflow: hidden;
   transition:
-    border-color 0.2s,
-    color 0.2s,
-    background 0.2s;
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+[dir='rtl'] .db-w {
+  padding: 0 10px 0 12px;
+}
+.db-w > * {
+  position: relative;
+}
+.db-w .ic {
+  display: inline-block;
+  vertical-align: -0.18em;
+  margin-inline-end: 7px;
+  color: var(--w);
 }
 .db-w span {
   /* a block, so a window too short for its name ends in an ellipsis rather than a cut letter */
@@ -666,68 +771,123 @@ html.is-desk.dropping body::after {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.db-w span svg {
-  vertical-align: -2px;
-  margin-inline-end: 5px;
+.db-w small {
+  /* where there is no room for "until 12:45 pm" the word goes first, then the time: each drops to a line below the edge */
+  flex: 1 1 0;
+  min-width: min-content;
+  height: 28px;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-content: flex-end;
+  justify-content: flex-end;
+  gap: 0 0.3em;
+  overflow: hidden;
+  color: var(--t2);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* a time without its "until" would read as a beginning, so those two stay together */
+.db-w:is(.now, .past) small {
+  flex-wrap: nowrap;
+}
+.db-w u,
+.db-w b {
+  font-weight: inherit;
+  text-decoration: none;
+}
+.db-w.d {
+  --w: #f3cf6d;
+}
+.db-w.e {
+  --w: #c79ae0;
+}
+.db-w.n {
+  --w: #92a9f2;
 }
 .db-w:hover {
-  color: var(--t1);
-  border-color: color-mix(in srgb, var(--page) 50%, transparent);
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w) 60%, transparent);
 }
-.db-w.now {
-  color: var(--page);
-  border-color: var(--page);
-  background: color-mix(in srgb, var(--page) 12%, var(--s2));
+.db-w.past {
+  opacity: 0.58;
 }
 .db-w.done {
-  color: var(--t3);
+  opacity: 0.8;
 }
-.db-w.done svg {
+.db-w.done .ic {
   color: var(--page);
 }
+/* the one that is open now fills as its time passes */
+.db-w.now {
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w) 58%, transparent);
+}
+.db-w.now::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--p);
+  background: linear-gradient(
+    var(--to, 90deg),
+    color-mix(in srgb, var(--w) 8%, transparent),
+    color-mix(in srgb, var(--w) 38%, transparent) calc(100% - 12px),
+    transparent
+  );
+}
+[dir='rtl'] .db-w {
+  --to: 270deg;
+}
 /* windows that overlap (Ḍuḥā inside the morning) sit on a second line */
-.db-w.d {
+.db-w.d,
+.db-w.h {
   top: 34px;
 }
 .db-wins:has(.db-w.d, .db-w.h) {
-  height: 64px;
+  height: 62px;
 }
-/* Friday's hours of response, named beneath their light: a gold chip that keeps its whole name */
+/* Friday's hours of response, named beneath their light: a gold length that keeps its whole name */
 .db-w.h {
-  top: 34px;
-  width: max-content !important;
-  border-color: rgba(255, 217, 142, 0.38);
-  background: color-mix(in srgb, #ffd98e 8%, var(--s2));
-  color: color-mix(in srgb, #ffd98e 80%, var(--t1));
+  --w: #ffd98e;
 }
-.db-w.h span::before {
-  content: '✦';
-  margin-inline-end: 6px;
-  font-size: 10px;
+@container (max-width: 860px) {
+  .db-w.far {
+    display: none;
+  }
+  .db-w.e:has(+ .far) {
+    max-width: none !important;
+  }
 }
-.db-w.h.now {
-  border-color: #ffd98e;
-  background: color-mix(in srgb, #ffd98e 16%, var(--s2));
-  color: #ffe7b3;
+/* by day the same colours are written deeper, so they are not lost on paper */
+:root[data-theme='light'] .db-w {
+  --w: #b9803a;
 }
-/* pale gold is lost on paper: by day the chip is written in deep gold */
+:root[data-theme='light'] .db-w.d {
+  --w: #a97f10;
+}
+:root[data-theme='light'] .db-w.e {
+  --w: #8a5aa8;
+}
+:root[data-theme='light'] .db-w.n {
+  --w: #4e67c0;
+}
 :root[data-theme='light'] .db-w.h {
-  border-color: #c9a352;
-  background: color-mix(in srgb, #ffd98e 34%, var(--s1));
-  color: #6b4a10;
-}
-.db-w.n {
-  border-style: dashed;
+  --w: #9a6d14;
 }
 /* a foldable or small tablet: the shortest windows still show their whole name */
 @media (max-width: 820px) {
-  .db-w {
+  .db-w,
+  [dir='rtl'] .db-w {
     justify-content: center;
-    padding: 0 4px;
+    padding: 0 6px;
     font-size: 11.5px;
   }
-  .db-w.h span::before {
-    content: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .db-now {
+    transition: none;
   }
 }
 
@@ -904,9 +1064,7 @@ html.has-rail .reader.dk-sess {
   border-bottom-color: var(--gold-line);
   box-shadow: inset 0 -1px 0 var(--gold-line);
 }
-.dk-pal-i:focus-visible,
-.dk-rail a:focus-visible,
-.dk-rail button:focus-visible {
+.dk-pal-i:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: -2px;
 }
@@ -1039,7 +1197,7 @@ html.has-rail #app > .view.dk-page {
   gap: 18px;
   align-items: start;
 }
-@media (max-width: 1000px) {
+@media (max-width: 819px) {
   .dk-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1408,15 +1566,78 @@ html.is-desk .lp-dock {
 html.is-desk .lp-next {
   flex: 1;
 }
-/* a narrow window: the phone's column, still beside the rail */
-@media (max-width: 980px) {
+html.is-desk .pu {
+  --glow: color-mix(in srgb, var(--wash) 13%, transparent);
+  background: radial-gradient(60% 70% at 24% 55%, var(--glow), transparent 70%), var(--bg);
+}
+html.is-desk .pu .lp-stage {
+  background:
+    radial-gradient(70% 60% at 50% 48%, var(--glow), transparent 74%), color-mix(in srgb, var(--s1) 70%, transparent);
+}
+html.is-desk .pu .lp-halo {
+  bottom: auto;
+  top: 50%;
+  width: 78%;
+  max-width: 460px;
+  transform: translate(-50%, -50%);
+}
+/* complete: the panel stands full of still water */
+html.is-desk .pu.is-done .lp-stage {
+  height: auto;
+}
+html.is-desk .pu.is-done .pu-water {
+  height: 72%;
+}
+/* a tablet held upright, or a narrow window: one centred column, the picture large, every edge on one line */
+@media (max-width: 980px) and (min-height: 561px) {
   html.is-desk .lp {
+    --col: min(660px, 100% - 56px);
     display: flex;
-    padding: 0;
+    align-items: center;
+    padding: var(--sat) 0 0;
+  }
+  html.is-desk .lp-top,
+  html.is-desk .lp-prog,
+  html.is-desk .lp-stage,
+  html.is-desk .lp-body,
+  html.is-desk .lp-dock {
+    width: var(--col);
+    max-width: none;
+  }
+  html.is-desk .lp-body,
+  html.is-desk .lp-dock {
+    padding-inline: 0;
   }
   html.is-desk .lp-stage {
-    height: clamp(170px, 30vh, 280px);
-    margin: 4px 16px 0;
+    height: clamp(240px, 42vh, 560px);
+    margin: 12px 0 8px;
+  }
+  html.is-desk .lp.is-done .lp-stage {
+    height: 24px;
+    border-color: transparent;
+    background: none;
+  }
+  html.is-desk .pu.is-done .pu-water {
+    opacity: 0;
+  }
+}
+/* a phone on its side beside the rail */
+@media (orientation: landscape) and (max-height: 560px) {
+  html.is-desk .lp {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: 16px;
+    padding: 0 12px;
+  }
+  html.is-desk .lp-prog {
+    margin: 2px 0 0;
+  }
+  html.is-desk .lp-stage {
+    margin: 6px 0 10px;
+    border-radius: 22px;
+  }
+  html.is-desk .lp-dock {
+    padding: 6px 0 10px;
+    border-top: 0;
   }
 }
 
@@ -1466,7 +1687,7 @@ html.has-rail .view.dk-two .dk-cb > .sec:first-child,
 html.has-rail .view.dk-two .dk-ca > .sec:first-child {
   margin-top: 0;
 }
-@media (max-width: 1000px) {
+@media (max-width: 819px) {
   html.has-rail #app > .view.dk-wide.dk-two {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 18px;
@@ -1557,7 +1778,7 @@ html.has-rail .view > .back {
   border: 1px solid var(--line);
   box-shadow: 0 10px 26px -16px rgba(0, 0, 0, 0.6);
 }
-@media (max-width: 1000px) {
+@media (max-width: 819px) {
   html.has-rail #app > .view.dk-two.dk-trk {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2106,20 +2327,6 @@ html.has-rail .view.dk-two > .lp-lead {
 }
 
 /* the week with nothing counted yet: a short strip and one line of what fills it, not a tall empty box */
-.dk-week-go {
-  align-self: center;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  color: var(--gold-ink);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.dk-week-go:hover {
-  border-color: var(--gold);
-}
 .dk-week-e {
   margin: -6px 0 14px;
   color: var(--t3);
@@ -2179,4 +2386,90 @@ html.is-desk.calm .dnudge,
 html.is-desk.calm .dnudge.dn-alt {
   transform: none;
   transition: opacity 0.2s;
+}
+
+/* ---------- a tablet on its side, a foldable opened out ---------- */
+/* the reader is an open book: the words on one page, what they mean on the other */
+@media (min-width: 820px) {
+  html.is-tab .rd-page {
+    max-width: 1080px;
+  }
+  html.is-tab .rd-page:has(> .rd-r > *) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+  html.is-tab .rd-page > :not(.rd-l, .rd-r) {
+    grid-column: 1 / -1;
+  }
+  html.is-tab .rd-l {
+    position: sticky;
+    top: 0;
+  }
+  html.is-tab .rd-r > :first-child {
+    margin-top: 0;
+  }
+}
+@media (max-width: 1000px) {
+  html.has-rail .dk-two .medals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Half open like a book: nothing lies across the bend. --fs is how far the bend is from the side the page begins. */
+html.fold-v {
+  --fs: var(--fx);
+  --fe: calc(100vw - var(--fx) - var(--fw));
+}
+html.fold-v[dir='rtl'] {
+  --fs: calc(100vw - var(--fx) - var(--fw));
+  --fe: var(--fx);
+}
+html.fold-v.has-rail #app > .view.dk-wide.dk-two {
+  max-width: none;
+  grid-template-columns: calc(var(--fs) - var(--rail) - var(--dk-gut) - 14px) minmax(0, 1fr);
+  column-gap: calc(28px + var(--fw));
+}
+html.fold-v.is-tab .reader :is(.rd-body, .rd-page) {
+  max-width: none;
+}
+html.fold-v.is-tab .rd-page:has(> .rd-r > *) {
+  grid-template-columns: calc(var(--fs) - var(--rail) - var(--g) - 16px) minmax(0, 1fr);
+  column-gap: calc(32px + var(--fw));
+}
+html.fold-v.is-tab .sheet,
+html.fold-v.is-tab .sheet.see {
+  inset-inline: auto 16px;
+  margin-inline: 0;
+  width: calc(var(--fe) - 32px);
+}
+/* Half open and stood on a table: the words on the upright half, the counter under the hand on the other. */
+html.fold-h .reader .rd-dock {
+  flex: 0 0 calc(100vh - var(--fy));
+  padding-top: calc(var(--fh) + 8px);
+  align-content: center;
+}
+html.fold-h .reader .rd-dock .counter {
+  width: min(250px, calc((100vh - var(--fy)) * 0.62));
+  height: min(250px, calc((100vh - var(--fy)) * 0.62));
+}
+html.fold-h.is-tab .sheet,
+html.fold-h.is-tab .sheet.see {
+  inset-block: calc(var(--fy) + var(--fh) + 12px) 12px;
+  max-height: none;
+}
+html.fold-h .toast.hi {
+  bottom: calc(100vh - var(--fy) + 14px);
+}
+/* the callout keeps to the last column: clear of the masjid's times, and of a bend */
+@media (min-width: 820px) {
+  html.has-rail .ans-float:not([hidden]) {
+    inset-inline: auto max(var(--g), 24px);
+    margin-inline: 0;
+  }
+}
+/* the welcome's pane keeps to its own half */
+html.fold-v .ob {
+  width: min(calc(var(--fs) - 40px), 440px);
+  margin-inline: max(16px, calc((var(--fs) - 440px) / 2)) auto !important;
 }

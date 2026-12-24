@@ -156,7 +156,6 @@
     'Until Fajr': 'حتى الفجر',
     Then: 'ثم',
     'Opens tomorrow at': 'يبدأ غدًا الساعة',
-    'The fasting log opens a month before Ramaḍān.': 'يُفتح سجل الصيام قبل رمضان بشهر.',
     Next: 'التالي',
     'your pace': 'وتيرتك',
     'Normal pace': 'الوتيرة المعتادة',
@@ -168,6 +167,7 @@
     'Count on your': 'اعدد على',
     fingers: 'أصابعك',
     'Count on your right hand': 'اعدد بيدك اليمنى',
+    'The Prophet ﷺ counted tasbīḥ on the fingers of his right hand.': 'كان النبي ﷺ يعقد التسبيح بيمينه.',
     'Tap the circle to begin': 'اضغط الدائرة للبدء',
     'It fills at a natural pace, measured from real recitations. Count along on your fingers.':
       'تمتلئ بوتيرة طبيعية مقيسة من تلاوات حقيقية. اعدد معها على أصابعك.',
@@ -221,6 +221,10 @@
     Skip: 'تخطٍّ',
     Done: 'تم',
     Now: 'الآن',
+    now: 'الآن',
+    Erase: 'مسح',
+    'Erase everything?': 'مسح كل شيء؟',
+    'Heads-up before prayer': 'تنبيه قبل الصلاة',
     All: 'الكل',
     Off: 'إيقاف',
     On: 'تشغيل',
@@ -241,11 +245,8 @@
     Saved: 'المحفوظات',
     'Nothing saved yet': 'لا محفوظات بعد',
     'Tap the bookmark in the reader to keep a duʿāʾ close.': 'اضغط علامة الحفظ في القارئ لتحفظ الدعاء.',
-    'Search duʿāʾ, words, sources…': 'ابحث في الأدعية والكلمات والمصادر…',
-    'Try “sleep”, “forgive”, رب …': 'جرّب «النوم» أو «المغفرة» أو رب…',
     // greetings and Today
     'As-salāmu ʿalaykum': 'السلام عليكم',
-    'That day has not come yet': 'لم يأتِ ذلك اليوم بعد',
     'Every recitation is on this computer': 'كل التلاوات على هذا الحاسوب',
     'Adhkār booklets and the prayer timetable': 'كتيّبات الأذكار وجدول مواقيت الصلاة',
     'Plan a fast': 'انوِ صيامًا',
@@ -276,7 +277,6 @@
     'Close the day with remembrance': 'اختم يومك بالذكر',
     'fasts, tarāwīḥ, khatm': 'الصيام، التراويح، الختمة',
     'For prayer times & qibla': 'لمواقيت الصلاة والقبلة',
-    'Tomorrow is Thursday': 'غدًا الخميس',
     'Deeds are presented on Mondays and Thursdays, a Sunnah day to fast.':
       'تُعرض الأعمال يومي الاثنين والخميس، ويُسنّ صيامه.',
     'Fasting the 13th, 14th and 15th is like fasting the whole month.':
@@ -289,7 +289,7 @@
     'good morning': 'صباح الخير',
     'good afternoon': 'طاب يومك',
     'good evening': 'مساء الخير',
-    'a peaceful night': 'ليلة هانئة',
+    'Your profile': 'ملفك',
     'Welcome back': 'أهلًا بعودتك',
     'Next prayer': 'الصلاة القادمة',
     'NEXT PRAYER': 'الصلاة القادمة',
@@ -330,6 +330,7 @@
     Rise: 'شروق',
     'Prayer times': 'مواقيت الصلاة',
     Prayer: 'الصلاة',
+    Tasbīḥ: 'التسبيح',
     Prayed: 'صلّيت',
     'Prayers logged': 'الصلوات المسجلة',
     Timetable: 'الجدول',
@@ -337,9 +338,7 @@
     Location: 'الموقع',
     'Sunnah times': 'أوقات السنة',
     'Ḍuḥā window': 'وقت الضحى',
-    'Last third begins': 'يبدأ الثلث الأخير',
     'Hijri calendar': 'التقويم الهجري',
-    'Occasions · fasting': 'المناسبات · الصيام',
     'Make-up prayers': 'قضاء الصلوات',
     'Qaḍāʾ tracker': 'متابعة القضاء',
     Qaḍāʾ: 'القضاء',
@@ -399,7 +398,6 @@
     'Done · undo': 'تم · تراجع',
     'Your collection': 'مجموعتك',
     // tracker
-    'Count your remembrance': 'عدّ ذكرك',
     Phrase: 'العبارة',
     'Target 33': 'الهدف ٣٣',
     'Tracker history': 'سجل العدّاد',
@@ -429,7 +427,6 @@
     Motion: 'الحركة',
     'Animations and transitions': 'الحركات والانتقالات',
     '24-hour clock': 'نظام ٢٤ ساعة',
-    'Hijri date adjustment': 'تعديل التاريخ الهجري',
     'Arabic size': 'حجم الخط العربي',
     'Tap the Arabic to count': 'اضغط النص للعدّ',
     'Auto-advance': 'الانتقال التلقائي',
@@ -463,7 +460,6 @@
     'Minutes after the adhān': 'دقائق بعد الأذان',
     'Fine-tune': 'ضبط دقيق',
     'Where your masjid differs, follow your masjid.': 'إن خالف مسجدك فاتبع مسجدك.',
-    'Allow notifications to begin': 'اسمح بالإشعارات للبدء',
     Prayers: 'الصلوات',
     'Heads-up before each prayer': 'تنبيه قبل كل صلاة',
     'Minutes before': 'دقائق قبل',
@@ -489,19 +485,17 @@
     'Al-Kahf in the morning, the hour of response before Maghrib': 'الكهف صباحًا، وساعة الإجابة قبل المغرب',
     'Reminders may arrive a few minutes late.': 'قد تتأخر التنبيهات بضع دقائق.',
     Allow: 'سماح',
-    'Battery saving may delay reminders.': 'قد يؤخّر توفير البطارية التنبيهات.',
-    Fix: 'إصلاح',
     'Home screen': 'الشاشة الرئيسية',
-    'Prayer widget': 'أداة الصلاة',
-    'Tracker widget': 'أداة العدّاد',
-    'Adhkār widget': 'أداة الأذكار',
-    'Dhikr of the day widget': 'أداة ذكر اليوم',
-    'Countdown and today’s times': 'العدّ التنازلي ومواقيت اليوم',
+    'Mark your prayers, with a live countdown': 'علّم صلواتك، مع عدّ تنازلي حيّ',
+    'Read and count the adhkār of the hour': 'اقرأ أذكار الوقت وعُدّها',
+    'Count any dhikr': 'عُدّ أي ذكر',
+    'The moon, the month and your fasts': 'القمر والشهر وصيامك',
     'Count from your home screen': 'عُدّ من الشاشة الرئيسية',
-    'Whichever is due, with progress': 'ما حان وقته، مع التقدّم',
     'Glows at the times duʿāʾ is answered': 'يتوهّج في أوقات الإجابة',
     Shortcuts: 'الاختصارات',
     'Quick settings tile': 'مربع الإعدادات السريعة',
+    'Long-press the app icon for Morning, Evening, Tracker and Qibla':
+      'اضغط مطوّلًا على أيقونة التطبيق للصباح والمساء والعدّاد والقبلة',
     'App shortcuts': 'اختصارات التطبيق',
     Feedback: 'الملاحظات',
     'Test haptics': 'تجربة الاهتزاز',
@@ -543,6 +537,7 @@
     'Adhkār can send reminders on this device.': 'يمكن لأذكار إرسال التذكيرات على هذا الجهاز.',
     'Could not send a test reminder. Check system notification settings.':
       'تعذّر إرسال تذكير تجريبي. تحقّق من إعدادات إشعارات النظام.',
+    Change: 'تغيير',
     'Change calculation method': 'تغيير طريقة الحساب',
     'Enter coordinates': 'إدخال الإحداثيات',
     'Start after-prayer adhkār': 'ابدأ أذكار ما بعد الصلاة',
@@ -571,7 +566,6 @@
     'Between adhān and iqāmah': 'بين الأذان والإقامة',
     'With one of your duʿāʾs': 'مع أحد أدعيتك',
     'Before Maghrib on Friday': 'قبل مغرب الجمعة',
-    'Next answered time': 'وقت الإجابة القادم',
     'Write what you are asking for': 'اكتب ما تدعو به',
     'You will be reminded at the times duʿāʾ is answered.': 'سنذكّرك في أوقات الإجابة.',
     'When duʿāʾ is answered': 'متى يستجاب الدعاء',
@@ -628,8 +622,6 @@
     'The sun is below the horizon. Switch to compass mode.': 'الشمس تحت الأفق. انتقل إلى وضع البوصلة.',
     // onboarding
     'Allow notifications': 'السماح بالإشعارات',
-    'More reminder options': 'خيارات إضافية للتذكيرات',
-    'Show a floating dhikr while you use other apps.': 'اعرض ذِكرًا عائمًا أثناء استخدام التطبيقات الأخرى.',
     'Prayer times and daily adhkār': 'مواقيت الصلاة والأذكار اليومية',
     'A short remembrance while the app is open': 'ذكر قصير أثناء استخدام التطبيق',
     'Updates from the official release page': 'تحديثات من صفحة الإصدارات الرسمية',
@@ -700,14 +692,12 @@
     'Your counts, logs, profile and location are kept.': 'يبقى عدّك وسجلّك وملفك وموقعك.',
     Reset: 'إعادة الضبط',
     'A short dhikr now and then': 'ذكر قصير بين حين وآخر',
-    'Click it to count one, or its ring to be paced through 33': 'انقره لتعدّ واحدة، أو حلقته ليُعدّ معك ثلاثًا وثلاثين',
     'Also over your work': 'وفوق عملك أيضًا',
     Size: 'الحجم',
     'Auto fits it to your screen': 'التلقائي يلائمه لشاشتك',
     Regular: 'عادي',
     Large: 'كبير',
     'A short remembrance, in the window or as a Windows notification': 'ذكر قصير، في النافذة أو إشعارًا من ويندوز',
-    'Turn on reminders': 'فعّل التنبيهات',
     'Not now': 'ليس الآن',
     'All five prayers': 'الصلوات الخمس',
     'Paused automatically on break days': 'تتوقف تلقائيًا في أيام العذر',
@@ -720,9 +710,6 @@
     'May Allah make remembrance light on your tongue and heavy on your scale.':
       'جعل الله الذكر خفيفًا على لسانك ثقيلًا في ميزانك.',
     'Allow exact timing': 'اسمح بالتوقيت الدقيق',
-    'So reminders come at the minute': 'لتصل التنبيهات في وقتها',
-    'Let reminders arrive on time': 'لتصل التنبيهات في وقتها',
-    'Turn off battery saving for Adhkār': 'أوقف توفير البطارية للتطبيق',
     'Tracking and reminders paused.': 'المتابعة والتنبيهات متوقفة.',
     'Last 14 days': 'آخر ١٤ يومًا',
     'Remembrance per day': 'الذكر في اليوم',
@@ -733,11 +720,9 @@
     Streak: 'التتابع',
     Virtues: 'الفضائل',
     'Little deeds, great rewards': 'أعمال يسيرة وأجور عظيمة',
-    'Light acts, heavy rewards': 'أعمال خفيفة وأجور ثقيلة',
     'Live times from the Sunnah': 'أوقات حيّة من السنة',
     'The night': 'الليل',
     Version: 'الإصدار',
-    'Morning, evening or sleep, whichever is due, with progress': 'الصباح أو المساء أو النوم، مع التقدّم',
     // headings split around an emphasised word
     My: 'أدعيتي',
     duʿāʾs: '',
@@ -781,7 +766,6 @@
     'Calculation settings': 'إعدادات الحساب',
     'Angle-based': 'بحسب الزاوية',
     'Muslim World League': 'رابطة العالم الإسلامي',
-    'Match system · gold': 'حسب النظام · ذهبي',
     'Click sound': 'صوت النقر',
     Small: 'صغير',
     // calendar and fasting
@@ -871,7 +855,6 @@
     'Stop eating early': 'الإمساك المبكر',
     'Optional, in minutes. Eating is allowed until Fajr (Qurʾān 2:187).':
       'اختياري، بالدقائق. الأكل مباح حتى الفجر (البقرة ١٨٧).',
-    'Stop eating before Fajr': 'أمسك قبل الفجر',
     'Ramaḍān begins in': 'يبدأ رمضان بعد',
     'Qurʾān khatm': 'ختم القرآن',
     'The last ten nights': 'العشر الأواخر',
@@ -992,7 +975,6 @@
     'After ʿIshāʾ': 'بعد العشاء',
     'Fajr until Dhuhr · best before sunrise': 'من الفجر إلى الظهر · والأفضل قبل الشروق',
     'From ʿAṣr · best before Maghrib': 'من العصر · والأفضل قبل المغرب',
-    'Fajr & Maghrib · Fajr & Maghrib only': 'الفجر والمغرب فقط',
     'The final hour of Friday': 'آخر ساعة من الجمعة',
     'The Day of Rising': 'يوم القيامة',
     'The most virtuous time to pray and call upon Him': 'أفضل أوقات الصلاة والدعاء',
@@ -1008,20 +990,15 @@
     'Recite Sūrat al-Ikhlāṣ': 'اقرأ سورة الإخلاص',
     'Two words light on the tongue': 'كلمتان خفيفتان على اللسان',
     'Āyat al-Kursī before sleep': 'آية الكرسي قبل النوم',
-    'Set a real alarm in your clock app (available in the Android app)': 'اضبط منبّهًا في تطبيق الساعة',
     'Available in the Android app': 'متاح في تطبيق أندرويد',
     'Keep your remembrance safe': 'احفظ سجل أذكارك بأمان',
     'Save a copy in case you change phones.': 'احفظ نسخة تحسبًا لتغيير هاتفك.',
     'Save backup': 'حفظ نسخة',
     'Rate on Google Play': 'قيّم التطبيق على Google Play',
     'Help others discover Adhkār': 'ساعد الآخرين في اكتشاف أذكار',
-    'Home-screen widgets, quick-settings tile, app shortcuts, volume-key counting and native reminders come with the installed app.':
-      'الأدوات والاختصارات والتنبيهات تأتي مع التطبيق المثبّت.',
     'Daily adhkār, prayer times and qibla, offline.': 'أذكار اليوم ومواقيت الصلاة والقبلة دون إنترنت.',
     'Tick a deed when you do it.': 'ضع علامة على العمل حين تفعله.',
-    'Remind me with a notification': 'ذكّرني بإشعار',
     'Lā ilāha illallāhu waḥdah… 100 times': 'لا إله إلا الله وحده… ١٠٠ مرة',
-    'Allāhumma innaka ʿafuwwun…': 'اللهم إنك عفو…',
     'Lay the phone flat, away from metal. If it drifts, wave it in a figure-eight.':
       'ضع الهاتف مستويًا بعيدًا عن المعادن. وإن انحرف فحرّكه على شكل 8.',
     Ṣalāt: 'الصلاة',
@@ -1128,7 +1105,6 @@
     'e.g. Yā Ḥayyu yā Qayyūm': 'مثال: يا حي يا قيوم',
     'A hundred times': 'مئة مرة',
     '1 year': 'سنة',
-    '+ 1 year': '+ سنة',
     Progress: 'التقدّم',
     'Sunnah fast': 'صيام سنّة',
     'Make-up (qaḍāʾ)': 'قضاء',
@@ -1383,7 +1359,6 @@
     'Back to the prayer': 'العودة إلى الصلاة',
     mastered: 'متقن',
     'A mixed round': 'جولة منوّعة',
-    'Ten questions, weakest first': 'عشرة أسئلة، الأضعف أولًا',
     'Test yourself on sujūd as-sahw': 'اختبر نفسك في سجود السهو',
     Required: 'الواجب',
     once: 'مرة',
@@ -1496,7 +1471,6 @@
     'Forty days have passed': 'مضت أربعون يومًا',
     'Take ghusl and pray, even if bleeding continues.': 'اغتسلي وصلّي وإن استمر الدم.',
     'Add to make-up prayers': 'أضيفيها إلى القضاء',
-    'Ḥiṣn al-Muslim · the full entry': 'حصن المسلم · الذكر كاملًا',
     Recitation: 'التلاوة',
     deeds: 'أعمال',
     answered: 'مستجاب',
@@ -1531,6 +1505,8 @@
     /* the theme sheet */
     Auto: 'تلقائي',
     Dark: 'داكن',
+    'Widget theme': 'مظهر الأدوات',
+    Phone: 'الهاتف',
     Light: 'فاتح',
     Accent: 'اللون',
     'Adhkār needs JavaScript.': 'يحتاج التطبيق إلى جافاسكربت.',
@@ -1576,6 +1552,7 @@
     [/^Muslim (\d+)[a-z]?$/, 'مسلم '],
     [/^Abū Dāwūd (\d+)$/, 'أبو داود '],
     [/^Tirmidhī (\d+)$/, 'الترمذي '],
+    [/^Jāmiʿ at-Tirmidhī (\d+)$/, 'جامع الترمذي '],
     [/^at-Tirmidhī (\d+)$/, 'الترمذي '],
     [/^an-Nasāʾī (\d+)$/, 'النسائي '],
     [/^Ibn Mājah (\d+)$/, 'ابن ماجه '],
@@ -1583,6 +1560,24 @@
     [/^Ḥiṣn al-Muslim (\d+)$/, 'حصن المسلم ']
   ];
   var PAT = [
+    [
+      /^(Fajr|Dhuhr|ʿAṣr|Maghrib|ʿIshāʾ)(?: & (Fajr|Dhuhr|ʿAṣr|Maghrib|ʿIshāʾ))? only$/,
+      function (m) {
+        return T(m[1]) + (m[2] ? ' و' + T(m[2]) : '') + ' فقط';
+      }
+    ],
+    [
+      /^(\d+) in a day$/,
+      function (m) {
+        return m[1] + ' في اليوم';
+      }
+    ],
+    [
+      /^(\d+) minutes before$/,
+      function (m) {
+        return 'قبلها بـ' + m[1] + (+m[1] <= 10 ? ' دقائق' : ' دقيقة');
+      }
+    ],
     [
       /^Count to ([\d,]+)$/,
       function (m) {
@@ -1647,6 +1642,12 @@
       /^Ends \((\d+) min before (.+)\)$/,
       function (m) {
         return 'تنتهي (قبل ' + T(m[2]) + ' بـ' + m[1] + ' د)';
+      }
+    ],
+    [
+      /^(\d+) min after (Fajr|sunrise|ʿAṣr|Maghrib)$/,
+      function (m) {
+        return 'بعد ' + T(m[2]) + ' بـ' + m[1] + ' د';
       }
     ],
     [
@@ -2178,9 +2179,9 @@
       }
     ],
     [
-      /^Time for ʿAṣr(.*)$/,
+      /^Time for Maghrib(.*)$/,
       function (m) {
-        return 'حان وقت العصر' + (m[1] ? ' في' + m[1].replace(/^ in/, '') : '');
+        return 'حان وقت المغرب' + (m[1] ? ' في' + m[1].replace(/^ in/, '') : '');
       }
     ],
     [
@@ -2520,8 +2521,10 @@
     'Large & calm mode': 'الوضع الكبير والهادئ',
     'Real weather, when switched on': 'الطقس الحقيقي عند تشغيله',
     'Real weather': 'الطقس الحقيقي',
+    'Your tree': 'شجرتك',
+    'Grows on Today with each day you remember Allah.': 'تنمو في صفحة اليوم مع كل يوم تذكر الله فيه.',
     'The real weather, in your sky': 'طقسك الحقيقي في سمائك',
-    'Rain, snow and cloud as they are outside.': 'المطر والثلج والغيم كما هي في الخارج.',
+    'Rain, snow, dust and cloud as they are outside.': 'المطر والثلج والغبار والغيم كما هي في الخارج.',
     'Turn on': 'تشغيل',
     'Showing the real weather': 'يظهر الطقس الحقيقي',
     'Showing a clear sky': 'تظهر سماء صافية',
@@ -2544,6 +2547,10 @@
     Snow: 'ثلج',
     'Heavy snow': 'ثلج كثيف',
     Thunderstorm: 'عاصفة رعدية',
+    Dust: 'غبار',
+    'Dust haze': 'غبار عالق',
+    'Dust storm': 'عاصفة ترابية',
+    Harmattan: 'الهرمتان',
     Overcast: 'غائم كليًّا',
     Cloudy: 'غائم',
     'Partly cloudy': 'غائم جزئيًّا',
@@ -2653,6 +2660,22 @@
     'Adapts to today': 'يتكيّف مع يومك',
     'Surfaces a feature daily': 'يعرّفك بميزة كل يوم',
     'Today shortcut': 'اختصار اليوم',
+    'Your country': 'بلدك',
+    Classic: 'أصلي',
+    Sahel: 'ساحلي',
+    Maghreb: 'مغربي',
+    Ottoman: 'عثماني',
+    Mughal: 'مغولي',
+    Nusantara: 'نوسنتاري',
+    Khorasan: 'خراساني',
+    Cairo: 'قاهري',
+    Copper: 'نحاسي',
+    Najd: 'نجدي',
+    Gulf: 'خليجي',
+    Yemen: 'يمني',
+    Swahili: 'سواحلي',
+    China: 'صيني',
+    Modern: 'حديث',
     'Daily pick': 'اقتراح اليوم',
     'Changes each day': 'يتغير كل يوم',
     Explore: 'استكشف',
@@ -2691,9 +2714,7 @@
     'Say each dhikr': 'تكرار كل ذكر',
     'Its full count': 'بالعدد الكامل',
     Once: 'مرة واحدة',
-    'The recordings are not on this device yet': 'التسجيلات غير متوفرة على هذا الجهاز بعد',
     'Try it now': 'جرّب الآن',
-    'Download the full set to start automatically.': 'نزّل المجموعة كاملة لبدء القراءة تلقائيًا.',
     'On iPhone, tap the reminder, then Hands-free.': 'على الآيفون، اضغط التذكير ثم «دون لمس».',
     'Available in the installed apps.': 'متاح في التطبيقات المثبّتة.',
     'At its time, a voice can tell you, or the adhkār can begin by themselves so you say them along.':
@@ -2712,8 +2733,15 @@
     'Waits while you are on a call, praying or listening.': 'ينتظر إن كنت في مكالمة أو صلاة أو استماع.',
     'Plays while Adhkār is open or in the tray.': 'يعمل والتطبيق مفتوح أو في شريط المهام.',
     'Ready on this phone': 'جاهزية الهاتف',
-    'Exact alarms allowed': 'المنبّهات الدقيقة مسموحة',
-    'Battery optimisation off': 'تحسين البطارية متوقف',
+    'Ready on': 'جاهزية',
+    'this phone': 'الهاتف',
+    Notifications: 'الإشعارات',
+    'Exact timing': 'التوقيت الدقيق',
+    'Unrestricted battery': 'بطارية بلا تقييد',
+    'Allow battery use': 'اسمح باستخدام البطارية',
+    'Allow over other apps': 'اسمح بالظهور فوق التطبيقات',
+    'Do Not Disturb': 'عدم الإزعاج',
+    'Allow Do Not Disturb': 'اسمح بوضع «عدم الإزعاج»',
     'Settings · Reminders': 'الإعدادات · التذكيرات',
     'Back to now': 'العودة إلى الآن',
     Middle: 'منتصف الليل',
@@ -2730,13 +2758,8 @@
     Lit: 'الإضاءة',
     Moonrise: 'طلوع القمر',
     Moonset: 'غروب القمر',
-    'This shows the moon as it stands over your place. A new month begins when the crescent is sighted, not by this calculation.':
-      'يُظهر هذا حال القمر فوق مكانك. أما الشهر فيثبت برؤية الهلال لا بهذا الحساب.',
-    'Next full moon': 'البدر القادم',
-    'Next new moon': 'المحاق القادم',
     'The night of': 'ليلة',
     'Playback interrupted': 'توقّف التشغيل مؤقتًا',
-    'Waking, wuḍūʾ, home, masjid, distress': 'الاستيقاظ، الوضوء، المنزل، المسجد، الكرب',
     'Adhān to iqāmah': 'بين الأذان والإقامة',
     'After the prayer': 'بعد الصلاة',
     'Open now': 'مفتوح الآن',

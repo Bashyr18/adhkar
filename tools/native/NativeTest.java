@@ -1,6 +1,8 @@
 package com.adhkar.app;
 
 import java.nio.file.*;
+import com.adhkar.app.wear.Atlas;
+import com.adhkar.app.wear.RoundFit;
 import com.adhkar.app.wear.WearMigration;
 
 /** The parts of the Android app that need no phone: the widgets' moon against the app's own, and when the adhkār may
@@ -81,6 +83,42 @@ public final class NativeTest {
         rec = WearMigration.recordRecent(rec, "Africa/Lagos/Lagos");
         int[] rIdx = WearMigration.parseRecentIndices(rec, keys);
         ok(rIdx.length == 3 && rIdx[0] == 10 && rIdx[1] == 0 && rIdx[2] == 7, "recent cities deduplicate and keep MRU order");
+
+        // Round watch list: no row corner may leave the circle at any scroll position (Play WO-V16).
+        for (float dia : new float[]{192, 204, 213, 225, 227, 240}) {
+            float r = dia / 2f - RoundFit.EDGE;
+            boolean inside = true;
+            for (int head = 0; head < 2; head++) {
+                float w = head == 1 ? RoundFit.HEAD_W : RoundFit.ROW_W, h = head == 1 ? RoundFit.HEAD_H : RoundFit.ROW_H;
+                for (float inner = -h / 2f; inner < dia; inner += 0.5f) {
+                    float k = RoundFit.scaleInCircle(w, h, inner, r);
+                    if (k > 0 && Math.hypot(w * k / 2f, inner + h * k) > r + 0.01f) inside = false;
+                }
+            }
+            ok(inside, "every row stays inside a " + dia + "dp round screen");
+            ok(RoundFit.scaleInCircle(RoundFit.ROW_W, RoundFit.ROW_H, -RoundFit.ROW_H / 2f, r) == 1f, "the centred row is full size at " + dia + "dp");
+            ok(RoundFit.scaleInCircle(RoundFit.HEAD_W, RoundFit.HEAD_H, RoundFit.ROW_H / 2f + RoundFit.GAP, r) == 1f, "the title is whole when the list opens at " + dia + "dp");
+        }
+
+        // The watch's cities (tools/watch-cities.js): the phone's own list, methods and search.
+        Atlas atlas = new Atlas(() -> new java.io.BufferedReader(new java.io.InputStreamReader(
+                new java.io.FileInputStream(System.getProperty("cities")), java.nio.charset.StandardCharsets.UTF_8)));
+        java.util.List<Atlas.Place> hit = atlas.search("ibadan", 40);
+        ok(!hit.isEmpty() && hit.get(0).en.equals("Ibadan") && hit.get(0).tz.equals("Africa/Lagos") && hit.get(0).land.method.equals("mwl"), "Ibadan is found with its clock and method");
+        ok(atlas.search("مكه", 5).get(0).en.equals("Makkah"), "Arabic search forgives a final hāʾ");
+        ok(atlas.search("  MADINAH ", 5).get(0).en.equals("Madinah"), "search ignores case and spaces");
+        ok(atlas.search("sao paulo", 5).get(0).land.cc.equals("BR"), "search ignores accents");
+        ok(atlas.search("", 5).isEmpty() && atlas.search("zzzzqq", 5).isEmpty(), "nothing asked or nothing found is an empty list");
+        ok(atlas.search("a", 40).size() == 40, "a broad search stays short");
+        ok(atlas.land("IQ").method.equals("mwl") && atlas.land("MX").method.equals("isna") && atlas.land("UZ").method.equals("russia"), "methods match the phone's");
+        ok(atlas.land("PK").asr.equals("hanafi") && atlas.land("TR").asr.equals("std") && atlas.land("??") == null, "ʿAṣr defaults match the phone's");
+        ok(atlas.lands(false).size() > 200 && atlas.lands(true).size() > 200, "every country is listed");
+        String kept = "";
+        for (String q : new String[]{"ibadan", "kano", "ibadan", "kaduna", "jos"}) kept = Atlas.recent(kept, atlas.search(q, 1).get(0));
+        ok(kept.split("\n").length == 3 && Atlas.unpack(kept.split("\n")[0]).en.equals("Jos") && Atlas.unpack("broken") == null, "recent places keep the last three and survive bad data");
+        java.util.List<Atlas.Place> ng = atlas.in(atlas.land("NG"), 150);
+        ok(ng.size() == 150 && ng.get(0).en.equals("Lagos"), "a country's best known city leads");
+        for (Atlas.Land l : atlas.lands(false)) ok(!atlas.in(l, 1).isEmpty() && !l.ar.isEmpty(), l.cc + " has a city and an Arabic name");
 
         System.out.println("native: " + (done - bad) + " passed, " + bad + " failed; worst moon difference " + String.format("%.5f", worst));
         if (bad > 0) System.exit(1);

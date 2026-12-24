@@ -441,13 +441,6 @@
   color: var(--gold2);
   stroke-width: 1.25;
 }
-/* the raised hands carry finer lines, so they are drawn a little larger and lighter */
-.desk-row .qa .ic.cup {
-  width: 26px;
-  height: 26px;
-  margin: -2px 0;
-  stroke-width: 1.05;
-}
 /* drawn in line alone: a tinted fill makes so small an icon look heavy */
 .desk-row .ic .f {
   display: none;
@@ -526,10 +519,6 @@
   .desk-row .qa .ic {
     width: 28px;
     height: 28px;
-  }
-  .desk-row .qa .ic.cup {
-    width: 33px;
-    height: 33px;
   }
 }
 @container (min-width: 560px) {

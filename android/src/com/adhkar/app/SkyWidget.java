@@ -1,8 +1,4 @@
 package com.adhkar.app;
 
-public final class SkyWidget extends PrayerWidget {
-    @Override public void onAppWidgetOptionsChanged(android.content.Context c, android.appwidget.AppWidgetManager manager,
-                                                  int id, android.os.Bundle options) {
-        onUpdate(c,manager,new int[]{id});
-    }
-}
+/** Placed on a home screen before there were four widgets: it now shows the prayers. The launcher no longer lists it. */
+public final class SkyWidget extends PrayerWidget { }

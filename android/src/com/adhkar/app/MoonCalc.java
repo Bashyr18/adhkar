@@ -1,7 +1,7 @@
 package com.adhkar.app;
 
 /** Same periodic terms, epoch, parallax and bright limb as web/js/moon.js. */
-final class MoonCalc {
+public final class MoonCalc {
     private static final double R = Math.PI / 180;
     private static double sin(double a) { return Math.sin(a * R); }
     private static double cos(double a) { return Math.cos(a * R); }
@@ -50,8 +50,8 @@ final class MoonCalc {
       {2, 0, -2, -1, 4324},
       {2, 0, 1, 1, 4200}
     };
-    final double lit, turn, shade, north, altitude, sunAlt;
-    MoonCalc(long ms, double lat, double lng) {
+    public final double lit, turn, shade, north, altitude, sunAlt;
+    public MoonCalc(long ms, double lat, double lng) {
         double d = ms / 86400000.0 - 10957.5, T = (d + 69.0/86400) / 36525;
         double L = 218.3164477 + 481267.88123421*T - .0015786*T*T;
         double D = 297.8501921 + 445267.1114034*T - .0018819*T*T;

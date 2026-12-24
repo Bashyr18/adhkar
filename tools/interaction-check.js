@@ -36,7 +36,7 @@ module.exports = async function (page) {
   assert.ok(await ev("!!document.querySelector('[data-a=ob-done]')&&!A.S.profile.onboarded"));
   await open();
   await ev('window.__native.onInsets(28,48,0,0);true');
-  for (const action of ['next', 'name', 'gender', 'next', 'next', 'notif', 'next', 'done']) {
+  for (const action of ['next', 'gender', 'name', 'next', 'notif', 'next', 'done']) {
     await settle();
     assert.equal(await ev('document.documentElement.dataset.theme'), 'dark');
     if (action === 'gender') {
@@ -44,7 +44,7 @@ module.exports = async function (page) {
         await ev("Array.from(document.querySelectorAll('[data-a=ob-gender]'),b=>b.dataset.v).join(',')"),
         'm,f'
       );
-      assert.ok(await ev("document.querySelector('[data-a=ob-next]').disabled"));
+      assert.ok(await ev("document.querySelector('[data-a=ob-name]').disabled"));
     }
     const sel = '[data-a="ob-' + action + '"]' + (action === 'gender' ? '[data-v=f]' : '');
     const pos = await ev(
@@ -73,9 +73,9 @@ module.exports = async function (page) {
     }
     await click(sel);
   }
-  await page.wait(600);
+  await page.wait(1700);
   assert.equal(await ev('document.documentElement.dataset.theme'), 'light');
-  assert.ok(await ev("A.S.profile.onboarded&&!document.querySelector('.ob-bg')"), 'complete');
+  assert.ok(await ev("A.S.profile.onboarded&&!document.querySelector('.ob-scene')"), 'complete');
   await ev("A.S.loc={lat:6.52,lng:3.38,name:'Lagos',city:'Lagos',country:'Nigeria',src:'city',tz:1};A.save();true");
   await page.go('settings/notifications');
   await click('[data-rem-quiet] [data-a=quiet-dhikr]');
@@ -207,6 +207,6 @@ module.exports = async function (page) {
   assert.equal(await ev('A.S.prefs.pill.size'), 'regular');
   await click('[data-pill-opt=place][data-v=top]');
   assert.equal(await ev('A.S.prefs.pill.place'), 'top');
-  assert.equal(page.errs.length, 0);
+  assert.deepEqual(page.errs, []);
   console.log('Interaction checks passed');
 };

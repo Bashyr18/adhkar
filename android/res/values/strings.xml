@@ -1,26 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Adhkar</string>
-    <string name="w_prayer_pill">1. Now and next</string>
-    <string name="w_prayer_pill_d">Two prayer times and a live countdown</string>
+    <string name="w_prayer_pill">Now and next</string>
     <string name="w_pill_current">Current prayer</string>
     <string name="w_pill_preview">Next prayer</string>
     <string name="w_pill_countdown">NEXT IN</string>
-    <string name="w_prayer">2. Prayer timetable</string>
-    <string name="w_tasbih">Dhikr tracker</string>
-    <string name="w_adhkar">Adhkār now</string>
-    <string name="w_adhkar_d">Morning, evening or sleep adhkār, whichever is due, with your progress</string>
+    <string name="w_prayer">Prayer</string>
+    <string name="w_tasbih">Tasbīḥ</string>
+    <string name="w_adhkar">Adhkār</string>
+    <string name="w_adhkar_d">Read and count the adhkār of the hour</string>
     <string name="w_dhikr">Dhikr of the day</string>
-    <string name="w_dhikr_d">A daily remembrance, and the times when duʿāʾ is answered</string>
-    <string name="w_prayer_d">Next prayer with a live countdown</string>
-    <string name="w_tasbih_d">Your dhikr today and the numbers the Sunnah sets</string>
+    <string name="w_prayer_d">Mark your prayers, with a live countdown to each</string>
+    <string name="w_tasbih_d">Count any dhikr</string>
     <string name="tile">Tracker</string>
     <string name="sc_morning">Morning adhkār</string>
     <string name="sc_evening">Evening adhkār</string>
     <string name="sc_tasbih">Tracker</string>
     <string name="sc_qibla">Qibla</string>
     <string name="w_sky">Living sky</string>
-    <string name="w_sky_d">The next prayer over your local sky</string>
-    <string name="w_moon">Moon and Hijri date</string>
-    <string name="w_moon_d">Moon phase, illumination and Hijri date</string>
+    <string name="w_moon">Hijri calendar</string>
+    <string name="w_moon_d">The moon, the Hijri month and your fasts</string>
+    <string name="w_prev">Previous</string>
+    <string name="w_next">Next</string>
+    <string name="w_undo">Undo</string>
+    <string name="w_reset">Reset</string>
 </resources>

@@ -68,6 +68,70 @@
     c.stroke(new Path2D(p.d));
     c.restore();
   }
+  /* the capsule's glass: light falls on its upper edge, its rim has depth, and a warmth rises from its foot. Everything
+     that changes with height lies within one corner of either end, so the card can grow between them without a seam. */
+  function glass(c, x, y, w, h, r, T, dark, live) {
+    var g, a, b;
+    function pool(cx, cy, rx, ry, col, al) {
+      c.save();
+      c.translate(cx, cy);
+      c.scale(1, ry / rx);
+      var p = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+      p.addColorStop(0, col);
+      p.addColorStop(0.45, 'color-mix(in srgb, ' + col + ' 42%, transparent)');
+      /* never quite 0%: that is transparent black, and greys the way there */
+      p.addColorStop(1, 'color-mix(in srgb, ' + col + ' 0.4%, transparent)');
+      c.globalAlpha = al;
+      c.fillStyle = p;
+      c.fillRect(-rx, -rx, rx * 2, rx * 2);
+      c.restore();
+    }
+    c.save();
+    round(c, x, y, w, h, r);
+    c.clip();
+    g = c.createLinearGradient(0, y, 0, y + h);
+    a = r / h;
+    g.addColorStop(0, T.top);
+    g.addColorStop(a, T.bg);
+    g.addColorStop(1 - a, T.bg);
+    g.addColorStop(1, T.bg2);
+    c.fillStyle = g;
+    c.fillRect(x, y, w, h);
+    pool(x + w * 0.3, y, w * 0.52, r, '#ffffff', dark ? 0.11 : 0.9);
+    pool(x + w * 0.74, y + h, w * 0.56, r, live ? '#7fd8b4' : T.gold, dark ? 0.26 : 0.2);
+    /* the rim: a darker band inside the edge, as thick glass has */
+    c.lineWidth = 7;
+    c.strokeStyle = dark ? 'rgba(0,0,0,.13)' : 'rgba(120,92,40,.045)';
+    round(c, x, y, w, h, r);
+    c.stroke();
+    c.lineWidth = 3.4;
+    c.stroke();
+    c.restore();
+    /* its edge, brightest where the light falls */
+    b = c.createLinearGradient(0, y, 0, y + h);
+    b.addColorStop(0, live ? 'rgba(231,207,146,.62)' : dark ? T.edge : T.goldLine);
+    b.addColorStop(a, live ? 'rgba(231,207,146,.34)' : T.goldLine);
+    b.addColorStop(1 - a, live ? 'rgba(231,207,146,.34)' : T.goldLine);
+    b.addColorStop(1, live ? 'rgba(231,207,146,.5)' : T.edge);
+    c.lineWidth = 1;
+    c.strokeStyle = b;
+    round(c, x + 0.5, y + 0.5, w - 1, h - 1, r - 0.5);
+    c.stroke();
+    /* a glint along the top, and its faint answer below */
+    g = c.createLinearGradient(x + r * 0.5, 0, x + w - r * 0.5, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.24, dark ? 'rgba(255,255,255,.5)' : 'rgba(255,255,255,1)');
+    g.addColorStop(0.62, dark ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.7)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.save();
+    c.beginPath();
+    c.rect(x, y, w, r * 0.62);
+    c.clip();
+    c.strokeStyle = g;
+    round(c, x + 1.4, y + 1.4, w - 2.8, h - 2.8, r - 1.4);
+    c.stroke();
+    c.restore();
+  }
   function badge(c, cx, cy, r, name, T, frac, done) {
     c.beginPath();
     c.arc(cx, cy, r, 0, Math.PI * 2);
@@ -111,7 +175,7 @@
     return s + '…';
   }
 
-  function paint(info, open, preview, native) {
+  function paint(info, open, preview, native, bare) {
     var compact = size(info);
     var cs = getComputedStyle(document.documentElement),
       dark = document.documentElement.dataset.theme !== 'light',
@@ -132,6 +196,14 @@
       onGold: tok(cs, '--on-gold', '#1a1206'),
       goldLine: tok(cs, '--gold-line', 'rgba(217,178,111,.32)'),
       soft: tok(cs, '--gold-soft', 'rgba(217,178,111,.12)'),
+      top: live
+        ? dark
+          ? '#123830'
+          : '#f7fcf8'
+        : dark
+          ? 'color-mix(in srgb, ' + tok(cs, '--s3', '#1b2130') + ' 78%, ' + tok(cs, '--s1', '#10131c') + ')'
+          : '#ffffff',
+      edge: 'color-mix(in srgb, ' + tok(cs, '--gold2', '#f1d59e') + ' 46%, transparent)',
       line: tok(cs, '--line2', 'rgba(240,228,206,.12)'),
       track: dark ? 'rgba(240,228,206,.1)' : 'rgba(64,46,18,.1)'
     };
@@ -140,7 +212,7 @@
     var c = cv.getContext('2d');
     c.scale(S, S);
     c.textBaseline = 'alphabetic';
-    var rad = open ? 26 : HEAD / 2;
+    var rad = HEAD / 2; /* the same corners open and closed, so one grows into the other */
     /* the shadow, then the card: the app's surface, its hairline of gold */
     c.save();
     c.shadowColor = dark ? 'rgba(0,0,0,.55)' : 'rgba(60,44,16,.22)';
@@ -150,27 +222,25 @@
     c.fillStyle = T.bg;
     c.fill();
     c.restore();
-    var g = c.createLinearGradient(0, M, 0, M + H);
-    g.addColorStop(0, T.bg);
-    g.addColorStop(1, T.bg2);
-    round(c, M, M, W, H, rad);
-    c.fillStyle = g;
-    c.fill();
-    c.lineWidth = 1;
-    c.strokeStyle = live ? 'rgba(231,207,146,.5)' : T.goldLine;
-    round(c, M + 0.5, M + 0.5, W - 1, H - 1, rad);
-    c.stroke();
-    /* The beadwork. On Windows the pill draws it itself (pill.rs), so it can drift while the pill is open or under
-       the pointer; the settings illustration bakes it in. */
+    glass(c, M, M, W, H, rad, T, dark, live);
+    /* The grains and the light of the wait. On Windows the pill draws them itself (pill.rs), so they can drift; the
+       settings illustration bakes them in. */
     if (!native) {
       c.save();
+      round(c, M, M, W, H, rad);
       c.clip();
       c.translate(M, M);
       if (ar) {
         c.translate(W, 0);
         c.scale(-1, 1);
       }
-      A.lightBand(c, W, HEAD, T.gold, info.ring || 0);
+      A.dustBand(
+        c,
+        W,
+        HEAD,
+        T.gold2,
+        info.since && info.at > info.since ? (Date.now() - info.since) / (info.at - info.since) : 0
+      );
       c.restore();
     }
     /* the head: a badge (with the ring of the adhkār of the hour), the next prayer and its Arabic name */
@@ -233,12 +303,14 @@
     var out = { rows: [], cd: { x: ar ? W + 2 * M - right : right, base: base, ar: ar } };
     /* the day, opened: the Friday hours, the morning and evening adhkār, a fast you planned */
     if (open) {
-      c.beginPath();
-      c.moveTo(M + 18, M + HEAD + 0.5);
-      c.lineTo(M + W - 18, M + HEAD + 0.5);
-      c.strokeStyle = T.line;
-      c.stroke();
-      rows.forEach(function (r, i) {
+      if (!native) {
+        c.beginPath();
+        c.moveTo(M + rad, M + HEAD - 0.5);
+        c.lineTo(M + W - rad, M + HEAD - 0.5);
+        c.strokeStyle = T.line;
+        c.stroke();
+      }
+      (bare ? [] : rows).forEach(function (r, i) {
         var y = M + HEAD + i * ROW + 4,
           ry = y + ROW / 2,
           rx = M + 16 + 16;
@@ -246,6 +318,7 @@
           (c.beginPath(),
             c.moveTo(M + 64, y + 0.5),
             c.lineTo(M + W - 18, y + 0.5),
+            (c.lineWidth = 1),
             (c.strokeStyle = T.line),
             c.stroke());
         badge(c, ar ? W + 2 * M - rx : rx, ry, 15, r.icon, T, r.frac, r.done);
@@ -311,13 +384,15 @@
 
   /* the dhikr that comes over your work (windows/app/src/nudge.rs): its words drawn here in the app's own fonts, as
      white shapes the Windows app colours and lights itself, so it can show them while this page sleeps */
-  function mask(text, font, max, h, base, dir) {
+  /* `up`: room above and below the line for the marks, which the layout does not count */
+  function mask(text, font, max, h, base, dir, up) {
+    up = up || 0;
     var cv = document.createElement('canvas'),
       c = cv.getContext('2d');
     c.font = font;
     var w = Math.min(Math.ceil(c.measureText(text).width) + 4, max);
     cv.width = Math.max(1, w * S);
-    cv.height = h * S;
+    cv.height = (h + 2 * up) * S;
     c = cv.getContext('2d');
     c.scale(S, S);
     c.font = font;
@@ -325,8 +400,8 @@
     c.fillStyle = '#fff';
     c.textBaseline = 'alphabetic';
     c.textAlign = dir === 'rtl' ? 'right' : 'left';
-    c.fillText(text, dir === 'rtl' ? w - 2 : 2, base, w - 4);
-    return { img: cv.toDataURL('image/png').split(',')[1], w: w, h: h };
+    c.fillText(text, dir === 'rtl' ? w - 2 : 2, base + up, w - 4);
+    return { img: cv.toDataURL('image/png').split(',')[1], w: w, h: h + 2 * up, up: up };
   }
   A.paintNudge = function (phrases, ar) {
     return Promise.all([
@@ -340,8 +415,8 @@
     ]).then(function () {
       var cs = getComputedStyle(document.documentElement),
         dark = document.documentElement.dataset.theme !== 'light',
-        MAXW = 268,
-        ui = ar ? '700 9.5px "Plex Arabic", Quicksand' : '700 9.5px Quicksand';
+        MAXW = 262,
+        ui = ar ? '700 9px "Plex Arabic", Quicksand' : '700 9px Quicksand';
       /* the dhikr over your work is drawn at three times the size: scaled down to any screen it stays sharp */
       S = 3;
       try {
@@ -363,21 +438,22 @@
             accent2: tok(cs, '--gold2', '#f1d59e')
           },
           phrases: phrases.map(function (p) {
-            var tr = ar ? null : mask(p.tr, '700 11.5px Quicksand', MAXW, 16, 12),
+            var tr = ar ? null : mask(p.tr, '700 11px Quicksand', MAXW, 15, 11),
               en =
                 !ar && (p.tr + p.en).length <= 50
-                  ? mask('·  ' + p.en.replace(/\.$/, ''), '600 11.5px Quicksand', MAXW - tr.w - 4, 16, 12)
+                  ? mask('·  ' + p.en.replace(/\.$/, ''), '600 11px Quicksand', MAXW - tr.w - 4, 15, 11)
                   : null;
+            /* the translation comes along only where it fits whole */
+            if (en && en.w >= MAXW - tr.w - 4) en = null;
             return {
               id: p.id,
-              ar: mask(p.ar, '700 24px Amiri', MAXW, 34, 24, 'rtl'),
+              ar: mask(p.ar, ar ? '700 24px Amiri' : '700 21px Amiri', MAXW, ar ? 34 : 28, ar ? 24 : 20, 'rtl', 14),
               tr: tr,
               en: en
             };
           }),
           today: mask(ar ? 'اليوم' : 'today', ui, 44, 13, 10),
           count: mask(ar ? 'عُدّ' : 'count', ui, 44, 13, 10),
-          pace: mask(ar ? 'ابدأ' : 'begin', ui, 44, 13, 10),
           of33: mask(ar ? 'من ٣٣' : 'of 33', ui, 44, 13, 10),
           digits: atlas(!!ar, '#fff', 14)
         };
@@ -391,13 +467,13 @@
       return { img: face.img, width: face.w / S };
     });
   };
-  /* what the Windows app needs to draw the beadwork as fx.js does (A.lightBand): its ink as RGB, whether the face is
-     light, where the count stands, and whether it may move */
+  /* what the Windows app needs to draw the grains as fx.js does (islandDust): their ink as RGB, whether the face is
+     light, and whether they may move */
   function band(cs, info) {
     var c = document.createElement('canvas').getContext('2d'),
       rgb = [217, 178, 111];
     if (c) {
-      c.fillStyle = tok(cs, '--gold', '#d9b26f');
+      c.fillStyle = tok(cs, document.documentElement.dataset.theme === 'light' ? '--gold' : '--gold2', '#f1d59e');
       var m = /^#([0-9a-f]{6})$/i.exec(c.fillStyle) || [];
       if (m[1])
         rgb = [0, 2, 4].map(function (i) {
@@ -407,9 +483,6 @@
     return {
       rgb: rgb,
       light: document.documentElement.dataset.theme === 'light',
-      count: (info.ring || 0) * 33,
-      w: W,
-      h: HEAD,
       motion: !!info.motion
     };
   }
@@ -420,6 +493,7 @@
         live = !!(info.friday && info.friday.live),
         a = paint(info, false, false, true),
         b = paint(info, true, false, true),
+        shell = paint(info, true, false, true, true),
         at = atlas(
           info.lang === 'ar',
           live ? tok(cs, '--gold2', '#f1d59e') : tok(cs, '--t1', '#f5f0e7'),
@@ -432,8 +506,10 @@
         hover: info.hover !== false,
         lang: info.lang,
         target: live ? info.friday.until : info.at,
+        since: (live ? info.friday.from : info.since) || 0,
         closed: { img: a.img, w: a.w, h: a.h },
         open: { img: b.img, w: b.w, h: b.h, rows: b.rows },
+        shell: shell.img,
         cd: a.cd,
         head: HEAD,
         margin: M,

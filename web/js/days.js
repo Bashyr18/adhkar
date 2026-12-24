@@ -209,7 +209,7 @@
     return (
       '<button type="button" class="occ slim press h-teal day-truth" data-a="day-truth" data-id="' +
       id +
-      '"><span class="badge s">' +
+      '"><span class="badge b-s">' +
       ic('book', 's') +
       '</span><span class="grow no-tr"><span class="t">' +
       esc(L(x.t[0], x.t[1])) +

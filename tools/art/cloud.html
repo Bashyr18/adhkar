@@ -63,7 +63,7 @@
         vec3 p=rd*t;p.z+=3.;float d=dens(p,true);if(d<=.003)continue;
         float r=length(rd.xz)*t,part=smoothstep(CUT-.9,CUT+.9,r);d*=far>.5?part:1.-part;if(d<=.003)continue;
         if(dist<0.)dist=t;
-        float s=0.,st=.035;vec3 q=p;for(int k=0;k<7;k++){q+=L*st;s+=dens(q,k<3)*st;st*=1.5;}
+        float s=0.,st=.022;vec3 q=p;for(int k=0;k<11;k++){float u=h1(vec3(gl_FragCoord.yx*1.3+float(i)*.7,frame*13+k));s+=dens(q+L*st*u,k<5)*st;q+=L*st;st*=1.32;}
         float y=clamp((p.y-B)/H,0.,1.);
         float lit=exp(-s*11.)*.74+exp(-s*2.6)*.26;
         float pw=1.-.55*exp(-d*5.);
@@ -163,7 +163,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     }
-    const L = Object.assign({ cover: 0.57, seed: 0.7 }, LIGHT[light], more),
+    const L = Object.assign({ cover: 0.57, seed: 0.08 }, LIGHT[light], more),
       lap = Math.round(w / 7),
       W = w + lap,
       u = (k) => gl.getUniformLocation(P, k),

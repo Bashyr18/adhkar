@@ -194,6 +194,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             public void onPageFinished(WebView v, String url) {
                 loaded = true;
                 pushInsets();
+                pushSeam();
                 if (pendingRoute != null) { js("__native.onRoute(" + JSONObject.quote(pendingRoute) + ")"); pendingRoute = null; }
             }
         });
@@ -201,12 +202,23 @@ public class MainActivity extends Activity implements SensorEventListener {
             @Override public void onPermissionRequest(PermissionRequest r) { r.deny(); }
         });
         root.setOnApplyWindowInsetsListener((v, ins) -> { lastInsets = ins; pushInsets(); return ins; });
+        Fold.watch(this, bend -> { seam = bend; pushSeam(); });
 
         String route = routeOf(getIntent());
         if (saved == null) web.loadUrl(URL + (route != null ? route : ""));
         else web.restoreState(saved);
     }
 
+    /* the bend of a folding phone: the page keeps its columns either side of it (ui.js) */
+    private Fold.Seam seam;
+    private void pushSeam() {
+        if (!loaded) return;
+        if (seam == null) { js("__native.onFold&&__native.onFold(null)"); return; }
+        float dp = getResources().getDisplayMetrics().density;
+        js("__native.onFold&&__native.onFold({x:" + Math.round(seam.at.left / dp) + ",y:" + Math.round(seam.at.top / dp)
+                + ",w:" + Math.round(seam.at.width() / dp) + ",h:" + Math.round(seam.at.height() / dp)
+                + ",half:" + seam.half + ",gap:" + seam.gap + "})");
+    }
     private WindowInsets lastInsets;
     private void pushInsets() {
         if (lastInsets == null || web == null) return;
@@ -330,8 +342,18 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (island) setIsland(false);
         super.onPause(); stopCompass(); setKeepAwake(false); stopPreview();
     }
+    /* out of sight the page comes to rest, its timers with it, once it has had a moment to save; a recitation keeps it awake */
+    private final Runnable rest = new Runnable() {
+        @Override public void run() {
+            if (web == null) return;
+            if (Audio.sessionOn() || Recital.on()) { ui.postDelayed(this, 60000); return; }
+            web.onPause(); web.pauseTimers();
+        }
+    };
+    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(rest); ui.postDelayed(rest, 3000); }
+    @Override protected void onStart() { super.onStart(); ui.removeCallbacks(rest); if (web != null) { web.resumeTimers(); web.onResume(); } }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
-    @Override protected void onDestroy() { Recital.detach(this); stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { Recital.detach(this); stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { ui.removeCallbacks(rest); web.resumeTimers(); web.destroy(); web = null; } super.onDestroy(); }
 
     /* back: Android 12 and older call onBackPressed; Android 13 and later go through Back (predictive back) */
     private final Back back = new Back(this, new Back.Host() {
@@ -662,10 +684,23 @@ public class MainActivity extends Activity implements SensorEventListener {
             android.os.PowerManager pm = getSystemService(android.os.PowerManager.class);
             return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
         }
+        /* the app's own battery page, where the choice is; Android's long list only where that page is missing */
         @JavascriptInterface public void openBattery() {
             ui.post(() -> {
-                try { startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); toast(L.t("Choose Adhkār, then Don't optimise", "اختر التطبيق ثم «عدم التحسين»")); }
-                catch (Exception e) { try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()))); } catch (Exception ignored) { } }
+                Uri me = Uri.parse("package:" + getPackageName());
+                Intent[] ways = {
+                        new Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", me),
+                        new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+                        new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me)
+                };
+                for (int i = 0; i < ways.length; i++) {
+                    if (i == 0 && Build.VERSION.SDK_INT < 31) continue;
+                    try {
+                        startActivity(ways[i]);
+                        toast(i == 1 ? L.t("Choose Adhkār, then Don't optimise", "اختر التطبيق ثم «عدم التحسين»") : i == 0 && Build.VERSION.SDK_INT < 34 ? L.t("Choose Unrestricted", "اختر «غير مقيّد»") : i == 0 ? L.t("Background usage, then Unrestricted", "الاستخدام في الخلفية ثم «غير مقيّد»") : L.t("Battery, then Unrestricted", "البطارية ثم «غير مقيّد»"));
+                        return;
+                    } catch (Exception ignored) { }
+                }
             });
         }
         /* first view painted: release the splash */
@@ -789,15 +824,21 @@ public class MainActivity extends Activity implements SensorEventListener {
             JSONObject t = Store.config(MainActivity.this).optJSONObject("tasbih");
             return Store.takeTracker(MainActivity.this, t == null ? null : t.optString("id", null));
         }
+        @JavascriptInterface public void shelf(String name, String json) {
+            syncExec.execute(() -> { Shelf.put(MainActivity.this, name, json); Widgets.update(MainActivity.this, "book".equals(name) ? Widgets.ADHKAR : Widgets.DAYS); });
+        }
+        @JavascriptInterface public String takeShelfEvents() { return Shelf.take(MainActivity.this); }
         @JavascriptInterface public String takeWidgetEvents() { return Store.takeEvents(MainActivity.this); }
         @JavascriptInterface public boolean pinWidget(String kind) {
             if (!Widgets.enabled(MainActivity.this)) return false;
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
             if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
-            Class<?> w = "sky".equals(kind) ? SkyWidget.class : "moon".equals(kind) ? MoonWidget.class
-                    : "prayer-pill".equals(kind) ? PrayerPillWidget.class : "tasbih".equals(kind) ? TasbihWidget.class
-                    : "adhkar".equals(kind) ? AdhkarWidget.class : "dhikr".equals(kind) ? DhikrWidget.class : PrayerWidget.class;
-            try { return m.requestPinAppWidget(new ComponentName(MainActivity.this, w), null, null); }
+            Class<?> w = "days".equals(kind) ? MoonWidget.class : "tasbih".equals(kind) ? TasbihWidget.class
+                    : "adhkar".equals(kind) ? AdhkarWidget.class : PrayerWidget.class;
+            android.os.Bundle face = new android.os.Bundle();
+            try { face.putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, Widgets.preview(MainActivity.this, w)); }
+            catch (RuntimeException e) { android.util.Log.w("Adhkar", "Widget preview", e); }
+            try { return m.requestPinAppWidget(new ComponentName(MainActivity.this, w), face, null); }
             catch (IllegalStateException e) { return false; }
         }
         @JavascriptInterface public void volumeKeys(boolean on) { volumeKeys = on; }

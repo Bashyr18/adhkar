@@ -43,15 +43,29 @@
     home: 'M3.5 11.2 12 4.5l8.5 6.7M5.6 9.6V19.5h12.8V9.6M10 19.5v-5.2h4v5.2',
     book: 'M12 6.6C10 5.1 7.4 4.6 4 4.6v13.2c3.4 0 6 .5 8 2 2-1.5 4.6-2 8-2V4.6c-3.4 0-6 .5-8 2zM12 6.6v13.2',
     beads:
-      'M12 3.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM6.6 5.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM17.4 5.6a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM4.4 10.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM19.6 10.9a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM6.6 16.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM17.4 16.2a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM12 17.4v4.2M10.2 21.6h3.6',
+      'M8.51 13.83a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM6.26 11.4a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM5.5 8.18a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM6.43 5a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM8.8 2.69a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM12 1.85a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM15.2 2.69a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM17.57 5a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM18.5 8.18a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM17.74 11.4a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM15.49 13.83a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM12 15.8v2.4M12 18.2l-1.7 3.4M12 18.2l1.7 3.4',
     mosque:
-      'M3 21h18M5.5 21v-9M18.5 21v-9M5.5 12h13M7.5 12c0-3.4 2-5.1 4.5-6.6 2.5 1.5 4.5 3.2 4.5 6.6M12 5.4V2.6M10.9 3.4h2.2M10 21v-3a2 2 0 0 1 4 0v3M2.5 21V9l1-1.6 1 1.6v12M19.5 21V9l1-1.6 1 1.6v12',
+      'M2.4 20.5h19.2M4.2 20.5v-8.3h10.8v8.3M4.2 12.2c0-3.7 2.8-5 5.4-7.6 2.6 2.6 5.4 3.9 5.4 7.6M9.6 4.6V2.7M7.8 20.5v-2.4a1.8 1.8 0 0 1 3.6 0v2.4M18.1 20.5V8.4l1.3-2.7 1.3 2.7v12.1M17.4 11.4h4',
     user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1-3.7 4-5.5 7.5-5.5s6.5 1.8 7.5 5.5',
     sunrise: 'M3 18h18M6 14.5a6 6 0 0 1 12 0M12 3v5M9.2 5.8 12 3l2.8 2.8M4.5 11.5l1.4.8M19.5 11.5l-1.4.8M7 21.5h10',
     sunset: 'M3 18h18M6 14.5a6 6 0 0 1 12 0M12 8V3M9.2 5.2 12 8l2.8-2.8M4.5 11.5l1.4.8M19.5 11.5l-1.4.8M7 21.5h10',
     sun: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
     cloud: 'M7.2 17.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z',
-    rain: 'M7.2 15.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7zM8.6 18.3l-.9 2.4M12.6 18.3l-.9 2.4M16.6 18.3l-.9 2.4',
+    rain: 'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5zM8.4 18.4l-.8 2.4M12.3 18.4l-.8 2.4M16.2 18.4l-.8 2.4',
+    /* the weather outside: weather.js shows the one that is there now */
+    wxday:
+      'M7.2 19.8a3.7 3.7 0 0 1-.4-7.4 5.1 5.1 0 0 1 9.8 1.2 3.1 3.1 0 0 1-.4 6.2zM12.9 7.3a3.7 3.7 0 1 1 5.5 4.5M16.4 2v.9M20.9 3.9l-.65.65M22.8 8.4h-.9M11.9 3.9l.65.65M20.9 12.9l-.5-.5',
+    wxnight:
+      'M7.2 19.8a3.7 3.7 0 0 1-.4-7.4 5.1 5.1 0 0 1 9.8 1.2 3.1 3.1 0 0 1-.4 6.2zM13.1 7.1a5.3 5.3 0 0 1 4-4.4 4.3 4.3 0 0 0 5.2 5.8 5.3 5.3 0 0 1-3 3.7',
+    wxstorm:
+      'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5zM12.7 17l-2.2 2.7h2.9l-2 2.6M7.9 18.2l-.7 2.1M16.8 18.2l-.7 2.1',
+    wxsnow:
+      'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5zM7.6 18.5h.01M11.9 19.6h.01M16.2 18.5h.01M9.6 21.9h.01M14.3 21.9h.01',
+    wxfog:
+      'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5zM4.6 18.4h9.8M17.6 18.4h1.8M7.4 21.2h1.4M11.8 21.2h6.6',
+    wxdust:
+      'M2.8 8.6h9.8a2.45 2.45 0 1 0-2.3-3.3M2.8 12.2h14.8a2.75 2.75 0 1 1-2.6 3.7M2.8 15.8h7.6M5.4 19.6h.01M9.2 20.8h.01M12.6 19.4h.01M18.6 7.4h.01M21 9.2h.01',
+    wxoff: 'M8.9 6.3a5.4 5.4 0 0 1 8 2.6 3.3 3.3 0 0 1 2 5.4M15.6 15.4H6.9a3.9 3.9 0 0 1-.4-7.8M4 3.6l16 16.8',
     drop: 'M12 3.2c3.4 4 5.8 7 5.8 10.3a5.8 5.8 0 0 1-11.6 0C6.2 10.2 8.6 7.2 12 3.2zM9.3 14a2.8 2.8 0 0 0 2.4 2.7',
     shower:
       'M5 20.5V7.2a3.4 3.4 0 0 1 6.6-1.1M8.2 10a4.4 4.4 0 0 1 8.2-2.7zM11.3 13l-.6 1.6M15 11.2l-.6 1.6M18.4 12.4l-.6 1.6M13.6 16.4l-.6 1.6M17 16l-.6 1.6',
@@ -97,7 +111,7 @@
     finger:
       'M6.2 18.2c.9-1.8 1.2-3.7 1.2-6.2a4.6 4.6 0 0 1 9.2 0c0 1.2 0 2.3-.2 3.4M12 11.8c0 3.6-.6 6.3-2.1 8.8M16 18.2c-.2.9-.5 1.7-.8 2.5M4.4 15.2c.2-1 .3-2 .3-3.2a7.3 7.3 0 0 1 11.6-5.9M18.5 8.7c.5 1 .8 2.1.8 3.3 0 1.5-.1 2.9-.3 4.2',
     shield: 'M12 2.8 4.5 5.6V11c0 4.9 3.2 8.6 7.5 10.2 4.3-1.6 7.5-5.3 7.5-10.2V5.6z',
-    star: 'M12 2.5l2.4 5.6 5.6-2.1-2.1 5.6 5.6 2.4-5.6 2.4 2.1 5.6-5.6-2.1L12 21.5l-2.4-5.6-5.6 2.1 2.1-5.6L.5 12l5.6-2.4L4 4l5.6 2.1z',
+    star: 'M12 2.6L14.75 5.35L18.65 5.35L18.65 9.25L21.4 12L18.65 14.75L18.65 18.65L14.75 18.65L12 21.4L9.25 18.65L5.35 18.65L5.35 14.75L2.6 12L5.35 9.25L5.35 5.35L9.25 5.35z',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5v.5',
     mail: 'M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5zM3.5 6.5l8.5 6.5 8.5-6.5',
     coffee:
@@ -114,7 +128,8 @@
     upload: 'M12 15V3M7.5 7.5 12 3l4.5 4.5M4 20.5h16',
     trash: 'M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3',
     edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
-    kaaba: 'M4 7.5 12 4l8 3.5v10L12 21l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v10M4 11.2l8 3.5 8-3.5',
+    kaaba:
+      'M4 7.5 12 4l8 3.5v9.6L12 20.6l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9.6M4 10.6l8 3.5 8-3.5M14.4 19.5v-3.6l2.4-1.1v3.7',
     alarm: 'M12 6.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 10v3.5l2.5 1.5M3.5 6 7 3M20.5 6 17 3',
     chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
     bars: 'M4.6 12.5h3v6h-3zM10.5 5.5h3v13h-3zM16.4 9.5h3v9h-3zM3 21.5h18',
@@ -123,10 +138,8 @@
       'M12 3a9 9 0 0 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1-.8-1.4-.8-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M17 12h.01',
     globe:
       'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z',
-    cupped:
-      'M4.2 21.54C4.66 20.4 5.34 19.54 5.09 18.2C4.83 16.83 3.8 15.4 3.8 13.4C3.8 11.69 4.09 10.26 4.26 9.06C4.43 7.86 5.69 7.57 6.2 8.71C6.43 9.29 6.26 11.69 6.29 13.06M5.46 7.63C6.14 6.26 6.86 4.89 7.4 3.86C7.86 3.06 8.91 3.46 8.6 4.43C8.03 6.26 6.89 7.86 6.34 9.06M8.66 3.86C8.94 2.89 9.46 2.31 9.97 2.43C10.77 2.66 11.29 4.11 11.2 5.4C11 7.4 10.14 9.4 9.71 11.6M10.26 3.86C9.91 5.97 8.57 8.54 8.14 10.77M7.43 12.26C9.14 13.57 10.2 15.11 10.14 16.89C10.09 18.6 9.29 19.83 9.14 21.54M19.8 21.54C19.34 20.4 18.66 19.54 18.91 18.2C19.17 16.83 20.2 15.4 20.2 13.4C20.2 11.69 19.91 10.26 19.74 9.06C19.57 7.86 18.31 7.57 17.8 8.71C17.57 9.29 17.74 11.69 17.71 13.06M18.54 7.63C17.86 6.26 17.14 4.89 16.6 3.86C16.14 3.06 15.09 3.46 15.4 4.43C15.97 6.26 17.11 7.86 17.66 9.06M15.34 3.86C15.06 2.89 14.54 2.31 14.03 2.43C13.23 2.66 12.71 4.11 12.8 5.4C13 7.4 13.86 9.4 14.29 11.6M13.74 3.86C14.09 5.97 15.43 8.54 15.86 10.77M16.57 12.26C14.86 13.57 13.8 15.11 13.86 16.89C13.91 18.6 14.71 19.83 14.86 21.54',
     hands:
-      'M8 21v-5.5L4.6 9.8a1.5 1.5 0 0 1 2.5-1.6L10 12V4.5a1.3 1.3 0 0 1 2.6 0V12M16 21v-5.5l3.4-5.7a1.5 1.5 0 0 0-2.5-1.6L14 12',
+      'M3.2 21.8C4.5 20.4 4.7 19.1 4.1 17.6C3 14.9 2.2 13.2 2.4 10.8L2.6 9.1C2.8 7.4 5.3 7.4 5.4 9.2L5.5 12.4M5 7.8L6.9 4.1C7.4 3.1 8.6 2.9 9.2 3.8M7.7 10.8L8.9 4.6C9.4 1.7 11.4 2 10.9 5.2C10.5 7.6 10.4 9.5 9.8 11.4M6.9 12.9C9 13.8 9.9 15.6 9.6 17.7L8.9 21.8M20.8 21.8C19.5 20.4 19.3 19.1 19.9 17.6C21 14.9 21.8 13.2 21.6 10.8L21.4 9.1C21.2 7.4 18.7 7.4 18.6 9.2L18.5 12.4M19 7.8L17.1 4.1C16.6 3.1 15.4 2.9 14.8 3.8M16.3 10.8L15.1 4.6C14.6 1.7 12.6 2 13.1 5.2C13.5 7.6 13.6 9.5 14.2 11.4M17.1 12.9C15 13.8 14.1 15.6 14.4 17.7L15.1 21.8',
     leaf: 'M5 19C5 10 10 4.5 20 4c-.5 10-6 15-15 15zM5 19l7-7',
     eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11.5v1',
@@ -135,21 +148,49 @@
     moonstar:
       'M19 15.5A8 8 0 1 1 8.5 5a6.5 6.5 0 0 0 10.5 10.5zM17 3l.7 1.8L19.5 5.5l-1.8.7L17 8l-.7-1.8-1.8-.7 1.8-.7z',
     tracker:
-      'M12 3.5a8.5 8.5 0 1 0 8.5 8.5M12 3.5V6M20.5 12H18M17.4 6.6l-1.7 1.7M12 12l3.4-3.4M12 13.7a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4',
+      'M13.2 3.6a8.5 8.5 0 1 0 7.2 7.2M18.2 3.9a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8zM8.4 12.2l2.5 2.5 4.6-4.9',
     insights: 'M4 19V5M4 19h16M7.5 15l3.5-4.5 3 2.5 4.5-6M18.5 7h-2.5M18.5 7v2.5',
-    level: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM3 12h4M17 12h4',
-    fast: 'M5 12a7 7 0 1 0 14 0M3 12h18M8 8.5c1.2-1.4 2.5-2 4-2s2.8.6 4 2M12 3v3',
-    table: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14'
+    fast: 'M3.6 12.8h16.8c-.2 3.5-2.2 5.9-5.2 7H8.8c-3-1.1-5-3.5-5.2-7zM9 21.5h6M15.4 7.6a3.9 3.9 0 1 1-3.5-5.3 3.1 3.1 0 0 0 3.5 5.3z',
+    table: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14',
+    tap: 'M9.4 13.4V7.2a1.55 1.55 0 0 1 3.1 0v4.6l4.7 1.2a2.3 2.3 0 0 1 1.7 2.7l-.7 3.4a2.3 2.3 0 0 1-2.3 1.9h-3.7a3 3 0 0 1-2.5-1.3l-3.4-5a1.4 1.4 0 0 1 2.2-1.7zM6.6 9.4a4.9 4.9 0 1 1 8.7 0',
+    fingers:
+      'M7.6 13V6.4a1.3 1.3 0 0 1 2.6 0V4.7a1.3 1.3 0 0 1 2.6 0v1.1a1.3 1.3 0 0 1 2.6 0v2a1.3 1.3 0 0 1 2.6 0v7a6.3 6.3 0 0 1-6.3 6.3c-2.6 0-4.1-1.1-5.4-3.2l-2.5-4.1a1.4 1.4 0 0 1 2.4-1.5zM10.2 6.4v4.8M12.8 5.8v5.4M15.4 7.8v3.6',
+    wudu: 'M2.8 14.6h2.7c1.2 0 2.1.3 3 1l1 .7h3.4a1.5 1.5 0 0 1 0 3H9.4M14 18.3l4.5-2.2a1.5 1.5 0 0 1 1.5 2.6l-5.4 2.8c-1 .5-2 .6-3.1.3l-4.3-1.2H2.8M13.6 2.8c2 2.4 3.1 4 3.1 5.6a3.1 3.1 0 0 1-6.2 0c0-1.6 1.1-3.2 3.1-5.6z',
+    give: 'M2.8 14.6h2.7c1.2 0 2.1.3 3 1l1 .7h3.4a1.5 1.5 0 0 1 0 3H9.4M14 18.3l4.5-2.2a1.5 1.5 0 0 1 1.5 2.6l-5.4 2.8c-1 .5-2 .6-3.1.3l-4.3-1.2H2.8M13.6 3.4a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2zM13.6 6v3',
+    dates:
+      'M12.4 2.8c-.4 2.2-1.9 3.8-4.6 5M12.4 2.8c.2 2.8 1.3 4.7 3.6 6.2M12.4 2.8h2.8M7.6 7.8c-1.7 0-3 2.3-3 5.1s1.3 5.1 3 5.1 3-2.3 3-5.1-1.3-5.1-3-5.1zM16.2 9c-1.7 0-3 2.3-3 5.1s1.3 5.1 3 5.1 3-2.3 3-5.1-1.3-5.1-3-5.1zM7.4 11.2c-.4 1-.4 2.4 0 3.4M16 12.4c-.4 1-.4 2.4 0 3.4',
+    quran:
+      'M12 5C10.2 3.7 7.6 3.3 4.4 3.5v9.7c3.2-.2 5.8.2 7.6 1.5 1.8-1.3 4.4-1.7 7.6-1.5V3.5C16.4 3.3 13.8 3.7 12 5zM12 5v9.7M5.4 17l13.2 4.2M18.6 17 5.4 21.2',
+    minbar:
+      'M2.6 20.6h18.8M4.2 20.6v-3.3h3.5V14h3.5v-3.3h3.4M14.6 20.6V8.8h5.2v11.8M14 8.8c0-2 1.6-2.9 3.2-4.6 1.6 1.7 3.2 2.6 3.2 4.6zM17.2 4.2V2.6',
+    mat: 'M5.8 4.4h12.4v15.2H5.8zM9 16.6v-5.2c0-2 1.6-2.7 3-4.2 1.4 1.5 3 2.2 3 4.2v5.2zM7.8 2.4v2M12 2.4v2M16.2 2.4v2M7.8 19.6v2M12 19.6v2M16.2 19.6v2',
+    hourglass:
+      'M6 3.2h12M6 20.8h12M7.5 3.2v3.2c0 2.6 3.4 3.5 3.4 5.6s-3.4 3-3.4 5.6v3.2M16.5 3.2v3.2c0 2.6-3.4 3.5-3.4 5.6s3.4 3 3.4 5.6v3.2M9.7 6.9h4.6',
+    lock: 'M7 10.4h10a1.8 1.8 0 0 1 1.8 1.8v6.4a1.8 1.8 0 0 1-1.8 1.8H7a1.8 1.8 0 0 1-1.8-1.8v-6.4A1.8 1.8 0 0 1 7 10.4zM8 10.4V7.6a4 4 0 0 1 8 0v2.8M12 14.4v2.2',
+    qibla: 'M7.9 6.1a8.1 8.1 0 1 0 8.2 0M9.4 2.4h5.2v5.2H9.4zM9.4 4.5h5.2M12 17.4v-6.2M9.3 13.7 12 11l2.7 2.7',
+    garment:
+      'M9.2 2.8 4.8 5.2 6 10.8l2-.6-1.2 11h10.4L16 10.2l2 .6 1.2-5.6-4.4-2.4c-.5 1-1.5 1.6-2.8 1.6s-2.3-.6-2.8-1.6zM12 4.4v6',
+    archive: 'M3.8 4.4h16.4v4.4H3.8zM5.2 8.8v10.8h13.6V8.8M12 11.6v5M9.8 14.6l2.2 2.2 2.2-2.2',
+    print:
+      'M7 8.6V3.4h10v5.2M7 17.2H5.2a1.8 1.8 0 0 1-1.8-1.8v-5a1.8 1.8 0 0 1 1.8-1.8h13.6a1.8 1.8 0 0 1 1.8 1.8v5a1.8 1.8 0 0 1-1.8 1.8H17M7 13.6h10v7H7zM17.2 11.2h.01',
+    notebook:
+      'M6.4 3.2h10.8a1.6 1.6 0 0 1 1.6 1.6v14.4a1.6 1.6 0 0 1-1.6 1.6H6.4zM6.4 3.2v17.6M4.4 7h3.8M4.4 12h3.8M4.4 17h3.8M12.4 3.2v6.4l1.7-1.4 1.7 1.4V3.2'
   };
   /* duotone layer: a soft tinted fill beneath the line drawing */
   var FILL = {
     home: 'M5.6 9.6 12 4.9l6.4 4.7v9.9H5.6z',
     book: 'M12 6.6C10 5.1 7.4 4.6 4 4.6v13.2c3.4 0 6 .5 8 2z',
     tracker: 'M12 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4z',
-    mosque: 'M7.5 12c0-3.4 2-5.1 4.5-6.6 2.5 1.5 4.5 3.2 4.5 6.6z',
+    mosque: 'M4.2 12.2c0-3.7 2.8-5 5.4-7.6 2.6 2.6 5.4 3.9 5.4 7.6z',
     user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
     sun: 'M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z',
-    rain: 'M7.2 15.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.3 3.4 3.4 0 0 1-.4 6.7z',
+    rain: 'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5z',
+    cloud: 1,
+    wxday: 'M7.2 19.8a3.7 3.7 0 0 1-.4-7.4 5.1 5.1 0 0 1 9.8 1.2 3.1 3.1 0 0 1-.4 6.2z',
+    wxnight: 'M7.2 19.8a3.7 3.7 0 0 1-.4-7.4 5.1 5.1 0 0 1 9.8 1.2 3.1 3.1 0 0 1-.4 6.2z',
+    wxstorm: 'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5z',
+    wxsnow: 'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5z',
+    wxfog: 'M6.9 15.4a3.9 3.9 0 0 1-.4-7.8 5.4 5.4 0 0 1 10.4 1.3 3.3 3.3 0 0 1-.4 6.5z',
     moon: 1,
     moonstar: 1,
     bell: 'M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z',
@@ -166,7 +207,7 @@
     cal: 'M4 6h16v4H4z',
     kaaba: 'M4 7.5 12 4l8 3.5-8 3.5z',
     insights: 'M7.5 15l3.5-4.5 3 2.5 4.5-6V19H7.5z',
-    fast: 'M5 12a7 7 0 1 0 14 0z',
+    fast: 'M3.6 12.8h16.8c-.2 3.5-2.2 5.9-5.2 7H8.8c-3-1.1-5-3.5-5.2-7z',
     bed: 'M3 15h18v4H3z',
     clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
     alarm: 'M12 6.5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z',
@@ -175,14 +216,32 @@
     sunset: 'M6 14.5a6 6 0 0 1 12 0z',
     widget: 'M4 4h7v7H4z',
     leaf: 1,
-    level: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
     gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
     mail: 'M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5z',
     palette: 1,
     globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
-    hands: 'M10 12V4.5a1.3 1.3 0 0 1 2.6 0V12z',
-    stop: 1
+    hands:
+      'M3.2 21.8C4.5 20.4 4.7 19.1 4.1 17.6C3 14.9 2.2 13.2 2.4 10.8L2.6 9.1C2.7 8.3 3.3 7.9 4 7.9L5 7.8L6.9 4.1C7.4 3.1 8.4 2.9 9.2 3.8C9.7 2 11.4 2.2 10.9 5.2C10.5 7.6 10.4 9.5 9.8 11.4L8.7 14.1C9.6 15.2 9.8 16.4 9.6 17.7L8.9 21.8ZM20.8 21.8C19.5 20.4 19.3 19.1 19.9 17.6C21 14.9 21.8 13.2 21.6 10.8L21.4 9.1C21.3 8.3 20.7 7.9 20 7.9L19 7.8L17.1 4.1C16.6 3.1 15.6 2.9 14.8 3.8C14.3 2 12.6 2.2 13.1 5.2C13.5 7.6 13.6 9.5 14.2 11.4L15.3 14.1C14.4 15.2 14.2 16.4 14.4 17.7L15.1 21.8Z',
+    stop: 1,
+    tap: 'M9.4 13.4V7.2a1.55 1.55 0 0 1 3.1 0v4.6l4.7 1.2a2.3 2.3 0 0 1 1.7 2.7l-.7 3.4a2.3 2.3 0 0 1-2.3 1.9h-3.7a3 3 0 0 1-2.5-1.3l-3.4-5a1.4 1.4 0 0 1 2.2-1.7z',
+    fingers:
+      'M7.6 13V6.4a1.3 1.3 0 0 1 2.6 0V4.7a1.3 1.3 0 0 1 2.6 0v1.1a1.3 1.3 0 0 1 2.6 0v2a1.3 1.3 0 0 1 2.6 0v7a6.3 6.3 0 0 1-6.3 6.3c-2.6 0-4.1-1.1-5.4-3.2l-2.5-4.1a1.4 1.4 0 0 1 2.4-1.5z',
+    wudu: 'M13.6 2.8c2 2.4 3.1 4 3.1 5.6a3.1 3.1 0 0 1-6.2 0c0-1.6 1.1-3.2 3.1-5.6z',
+    give: 'M13.6 3.4a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2z',
+    dates:
+      'M7.6 7.8c-1.7 0-3 2.3-3 5.1s1.3 5.1 3 5.1 3-2.3 3-5.1-1.3-5.1-3-5.1zM16.2 9c-1.7 0-3 2.3-3 5.1s1.3 5.1 3 5.1 3-2.3 3-5.1-1.3-5.1-3-5.1z',
+    quran: 'M12 5C10.2 3.7 7.6 3.3 4.4 3.5v9.7c3.2-.2 5.8.2 7.6 1.5z',
+    minbar: 'M14 8.8c0-2 1.6-2.9 3.2-4.6 1.6 1.7 3.2 2.6 3.2 4.6z',
+    mat: 'M9 16.6v-5.2c0-2 1.6-2.7 3-4.2 1.4 1.5 3 2.2 3 4.2v5.2z',
+    hourglass: 'M7.5 20.8v-1.6c0-1.6 2-2.2 4.5-2.2s4.5.6 4.5 2.2v1.6z',
+    lock: 'M7 10.4h10a1.8 1.8 0 0 1 1.8 1.8v6.4a1.8 1.8 0 0 1-1.8 1.8H7a1.8 1.8 0 0 1-1.8-1.8v-6.4A1.8 1.8 0 0 1 7 10.4z',
+    qibla: 'M9.4 2.4h5.2v5.2H9.4z',
+    garment:
+      'M9.2 2.8 4.8 5.2 6 10.8l2-.6-1.2 11h10.4L16 10.2l2 .6 1.2-5.6-4.4-2.4c-.5 1-1.5 1.6-2.8 1.6s-2.3-.6-2.8-1.6z',
+    archive: 'M3.8 4.4h16.4v4.4H3.8z',
+    print: 'M7 13.6h10v7H7z',
+    notebook: 'M6.4 3.2h10.8a1.6 1.6 0 0 1 1.6 1.6v14.4a1.6 1.6 0 0 1-1.6 1.6H6.4z'
   };
   /* an icon's stroke and fill paths, for drawing it on a canvas (the desktop pill) */
   A.iconPaths = function (n) {
@@ -197,7 +256,8 @@
     return (
       '<svg class="ic' +
       (n === 'left' || n === 'right' ? ' flip' : '') +
-      (cls ? ' ' + cls : '') +
+      /* "s" is also the grey second line of a row: a small icon must never take its colour */
+      (cls ? ' ' + cls.replace(/\bs\b/, 'i-s') : '') +
       '" viewBox="0 0 24 24" aria-hidden="true">' +
       (fd ? '<path class="f" d="' + fd + '"/>' : '') +
       '<path d="' +
@@ -235,6 +295,8 @@
         autoLoc: true,
         imsak: 0,
         theme: 'auto',
+        /* the home-screen widgets: 'app' keeps to the app's own theme, 'auto' to the phone's */
+        wTheme: 'app',
         ar: 24,
         arV: 0,
         tr: true,
@@ -242,7 +304,10 @@
         h24: false,
         haptics: true,
         motion: true,
+        /* the masjid on Today: 'auto' is that of the country, or one of js/land.js */
+        masjid: 'auto',
         weather: false,
+        tree: true,
         /* with the weather switched on: 'real' shows it in the sky, 'clear' keeps the sky clear */
         wxSky: 'real',
         calm: false,
@@ -442,6 +507,8 @@
     if (s.calc.asr !== 'std' && s.calc.asr !== 'hanafi') s.calc.asr = 'std';
     if (!Object.prototype.hasOwnProperty.call(HIGHLATS, s.calc.highLat)) s.calc.highLat = 'angle';
     if (!Object.prototype.hasOwnProperty.call(THEMES_OK, s.prefs.theme)) s.prefs.theme = 'auto';
+    if (s.prefs.wTheme !== 'app' && !Object.prototype.hasOwnProperty.call(THEMES_OK, s.prefs.wTheme))
+      s.prefs.wTheme = 'app';
     if (!Object.prototype.hasOwnProperty.call(ACCENTS, s.prefs.accent)) s.prefs.accent = 'gold';
     var rc = s.prefs.recite;
     ['morning', 'evening', 'sleep'].forEach(function (id) {
@@ -1426,6 +1493,10 @@
     if (!isFinite(ms)) return '·';
     return A.fmtT(ms, 'bare') + (S.prefs.h24 ? '' : A.parts(ms).h < 12 ? ' am' : ' pm');
   };
+  /* from one time to another, each kept whole where the line breaks */
+  A.span = function (from, to) {
+    return '<span class="t-sp"><span>' + A.fmtTxt(from) + ' →</span> <span>' + A.fmtTxt(to) + '</span></span>';
+  };
   A.fmtDur = function (ms, long) {
     var m = Math.max(0, Math.floor(ms / 60000)),
       h = Math.floor(m / 60);
@@ -2258,7 +2329,7 @@
       name: 'Five Pillars',
       d: 'After-ṣalāh adhkār for all five prayers in a day',
       h: 'jade',
-      ic: 'mosque',
+      ic: 'mat',
       ok: function (x) {
         return x.fiveDay;
       }
@@ -2601,7 +2672,7 @@
       if (dw === 4 && !(A.jumuah && A.jumuah().on))
         out.push({
           h: 'jade',
-          ic: 'mosque',
+          ic: 'minbar',
           t: 'The night of Jumuʿah',
           d: 'Send abundant ṣalawāt upon the Prophet ﷺ tonight and tomorrow.'
         });
@@ -2644,7 +2715,7 @@
     if (dw === 5 && !(A.jumuah && A.jumuah().on))
       out.push({
         h: 'jade',
-        ic: 'mosque',
+        ic: 'minbar',
         t: 'Jumuʿah',
         d: 'Read Sūrat al-Kahf, send abundant ṣalawāt, and seek the hour of response before Maghrib.'
       });
@@ -2673,6 +2744,13 @@
 
   /* ================= native bridge ================= */
   var B = window.AndroidBridge || null;
+  /* the sessions a widget can read and count, and what it was last given */
+  var SHELF = ['morning', 'evening', 'sleep'].concat(
+      ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (p) {
+        return 'salah-' + p;
+      })
+    ),
+    shelved = {};
   function call(fn) {
     if (!B || typeof B[fn] !== 'function') return undefined;
     try {
@@ -2778,6 +2856,11 @@
         'sync',
         JSON.stringify({
           wear: !!S.prefs.wearSync,
+          /* the masjid of Today, for the picture on the home screen */
+          land: (function () {
+            var l = A.land && A.land.now();
+            return l ? { dir: l.id, sheet: l.trees, trees: A.grove.rows(l.grove), cord: l.cord, lamp: l.lamp } : null;
+          })(),
           wearFast: !!S.fastPlan[A.shift(key, 1)],
           name: S.profile.name,
           gender: S.profile.gender || '',
@@ -2821,19 +2904,43 @@
               }, {})
             };
           })(),
+          theme: S.prefs.theme,
+          wTheme: S.prefs.wTheme,
           accent:
             { gold: '#f1d59e', emerald: '#9ee6c6', sapphire: '#b5c9fa', rose: '#f6c1d1', pearl: '#ece8df' }[
               S.prefs.accent
             ] || '#f1d59e',
           tasbih: tp && A.trkSync ? A.trkSync() : null,
           prog: prog,
+          /* what has been said today of each session, for the widget that reads them */
+          cnt: (function () {
+            var o = {};
+            SHELF.forEach(function (ck) {
+              var c = ck.indexOf('salah-') === 0 ? 'salah' : ck,
+                m = null;
+              A.items(c, c === 'salah' ? ck.slice(6) : null).forEach(function (it) {
+                var n = A.cnt(key, ck, it.id);
+                if (n) (m = m || (o[ck] = {}))[it.id] = n;
+              });
+            });
+            return o;
+          })(),
+          fingers: A.pace ? A.pace.on() : true,
+          fastOff: A.fastExcused(key),
           iqama: S.iqama,
           silence: S.profile.onboarded ? S.silence : Object.assign({}, S.silence, { on: false }),
           jumuah: (function () {
             var j = S.jumuah || {},
               f = A.jumuah ? A.jumuah() : {};
-            return { overlay: j.overlay !== false, kahf: f.on && f.rec && f.rec.kahf ? f.key : '' };
+            return {
+              overlay: j.overlay !== false,
+              khutbah: j.khutbah || 0,
+              kahf: f.on && f.rec && f.rec.kahf ? f.key : ''
+            };
           })(),
+          /* a fast being kept today outside Ramaḍān: Maghrib is its ifṭār on the phone and its widgets */
+          fastToday:
+            (S.fasts[key] || (S.fastPlan || {})[key]) && !A.noFastDay(A.hijri(key)) && !A.fastExcused(key) ? key : '',
           fastPlan: Object.keys(S.fastPlan || {}).filter(function (k) {
             return k > key && !A.noFastDay(A.hijri(k)) && !S.fasts[k];
           }),
@@ -2871,17 +2978,126 @@
               return d ? d.text.slice(0, 160) : '';
             })()
           },
-          dod: dz
-            ? {
-                ar: dz.it.ar,
-                en: dz.it.en,
-                src: dz.it.refs && dz.it.refs[0] ? dz.it.refs[0].l : '',
-                route: '#/r/' + dz.c.id + '/' + dz.i + (dz.c.perPrayer ? '/fajr' : '')
-              }
-            : null
+          dod:
+            dz && A.ar()
+              ? Object.assign({}, dz, { src: A.T(dz.src) })
+              : dz
+                ? {
+                    ar: dz.it.ar,
+                    en: dz.it.en,
+                    src: dz.it.refs && dz.it.refs[0] ? dz.it.refs[0].l : '',
+                    route: '#/r/' + dz.c.id + '/' + dz.i + (dz.c.perPrayer ? '/fajr' : '')
+                  }
+                : null
         })
       );
+      A.N.shelf();
     }, 400),
+    /* the words of the sessions and the days of the calendar, kept beside the widgets so that they read, count and plan
+       with the app closed. Each is handed over only when it has changed. */
+    shelf: A.debounce(function () {
+      if (!B || typeof B.shelf !== 'function' || window.ADHKAR_DESKTOP || window.ADHKAR_IOS) return;
+      var put = function (name, o) {
+        var s = JSON.stringify(o);
+        if (shelved[name] === s) return;
+        shelved[name] = s;
+        call('shelf', name, s);
+      };
+      if (shelved.lang !== (A.ar() ? 'ar' : 'en')) {
+        shelved.lang = A.ar() ? 'ar' : 'en';
+        var items = {},
+          sets = {};
+        SHELF.forEach(function (ck) {
+          var p = ck.indexOf('salah-') === 0 ? ck.slice(6) : null,
+            c = A.col(p ? 'salah' : ck);
+          sets[ck] = {
+            t: p ? (A.ar() ? 'بعد ' : 'After ') + A.T(P.NAMES[p]) : A.T(c.title),
+            i: A.items(c.id, p).map(function (it) {
+              items[it.uid] = items[it.uid] || {
+                t: A.T(it.title || ''),
+                ar: it.ar,
+                en: A.ar() ? '' : it.en || '',
+                s: it.refs && it.refs[0] ? A.T(it.refs[0].l) : '',
+                q: it.quran ? 1 : 0
+              };
+              return [it.uid, it.id, it.kind === 'open' ? 1 : it.target, it.kind === 'flag' ? 1 : 0];
+            })
+          };
+        });
+        put('book', { sets: sets, items: items });
+      }
+      var from = A.shift(A.today(), -62),
+        days = [];
+      for (var i = 0; i < 170; i++) {
+        var d = A.shift(from, i),
+          h = A.hijri(d),
+          oc = A.dayOcc ? A.dayOcc(d) : [],
+          top = oc[0];
+        days.push([
+          d,
+          h.d,
+          h.m,
+          h.y,
+          top ? A.T(top.t) : '',
+          top && !top.minor ? top.h : '',
+          (oc.some(function (o) {
+            return o.nofast;
+          })
+            ? 1
+            : 0) |
+            (oc.some(function (o) {
+              return o.fast;
+            })
+              ? 2
+              : 0) |
+            (A.isExcused(d) ? 4 : 0),
+          S.fasts[d] || '',
+          (S.fastPlan || {})[d] || ''
+        ]);
+      }
+      put('days', { days: days });
+    }, 900),
+    /* what the widgets did with a session or a fast, each held to the rule the app itself keeps */
+    shelfEvents: function () {
+      var raw = call('takeShelfEvents'),
+        ev;
+      try {
+        ev = JSON.parse(raw || '[]');
+      } catch (e) {
+        ev = [];
+      }
+      if (!Array.isArray(ev)) return 0;
+      var changed = 0;
+      ev.forEach(function (x) {
+        if (!x || !/^\d{4}-\d\d-\d\d$/.test(x.d || '')) return;
+        if (x.k === 'cnt') {
+          if (SHELF.indexOf(x.ck) < 0 || x.d > A.today()) return;
+          var p = x.ck.indexOf('salah-') === 0 ? x.ck.slice(6) : null,
+            it = A.items(p ? 'salah' : x.ck, p).filter(function (y) {
+              return y.id === x.id;
+            })[0],
+            n = Math.round(+x.n || 0);
+          if (!it || !n) return;
+          A.setCnt(x.d, x.ck, it.id, A.clamp(A.cnt(x.d, x.ck, it.id) + n, 0, it.target || 100000));
+          changed++;
+        } else if (x.k === 'fast') {
+          if (x.on && (A.noFastDay(A.hijri(x.d)) || A.fastExcused(x.d))) return;
+          var ram = A.isRamadan(x.d),
+            plan = (S.fastPlan = S.fastPlan || {});
+          if (x.d > A.today()) {
+            if (x.on) plan[x.d] = plan[x.d] || (ram ? 'ramadan' : 'sunnah');
+            else delete plan[x.d];
+          } else if (x.on) {
+            S.fasts[x.d] = S.fasts[x.d] || plan[x.d] || (ram ? 'ramadan' : 'sunnah');
+            delete plan[x.d];
+            if (S.ramadan.skip) delete S.ramadan.skip[x.d];
+          } else delete S.fasts[x.d];
+          changed++;
+        }
+      });
+      if (changed) A.save(true);
+      return changed;
+    },
     /* prayers logged from the home-screen widget */
     widgetEvents: function () {
       var raw = call('takeWidgetEvents');

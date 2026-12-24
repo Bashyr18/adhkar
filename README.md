@@ -5,7 +5,8 @@
 # Adhkār · أذكار
 
 **Remembrance for every moment: adhkār, prayer, Jumuʿah, Ramaḍān and the Hijri year.**<br>
-On Android, Wear OS, Windows (plus iOS & watchOS source builds). Works offline. No ads, no account, no tracking. Free and open source, built as ṣadaqah jāriyah.
+On Android, Wear OS and Windows. Works offline. No ads, no account, no tracking.<br>
+Designed and built by [Bashir Badmus](https://www.linkedin.com/in/bashirbadmus/) as ṣadaqah jāriyah.
 
 [![Download](https://img.shields.io/github/v/release/Bashyr18/adhkar?label=download&color=c79c52)](https://github.com/Bashyr18/adhkar/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Bashyr18/adhkar/total?label=downloads&color=1f7fae)](https://bashyr18.github.io/adhkar/guide/#get)
@@ -43,12 +44,13 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count. The basmalah always stands on its own line. No music: only the human adhān.
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, pages for ʿĪd morning and the six of Shawwāl, make-up fasts with a weekly reminder, and the Hijri calendar with its Sunnah fasts.
-- **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using, from Fajr until an hour after ʿIshāʾ: your first tap starts it, then it counts 33 at the dhikr's own pace. Tap to pause or continue, or switch off automatic counting to count one tap at a time. It fills with light as you count. Tap or shake to scatter the particles, and your count joins the Tracker. Allow it once from the card on Today. On Fridays and in Ramaḍān it wears the day's colours.
+- **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using. Your first tap starts it, then it counts 33 at the dhikr's own pace. Tap to pause, shake to scatter the light, and your count joins the Tracker.
+- **Four widgets that work by themselves.** Prayer, Adhkār, Tasbīḥ and Calendar. Mark a prayer, turn to the next dhikr, count, or tick a fast without opening the app, in the light or dark you choose.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
 - **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The reader opens directly on the remembrance, with recitation controls that show the time left and the playback pace.
 - **Hands-free.** Recites each dhikr in sequence so you can recite along (with an optional pause after each dhikr to repeat it). It carries on with the screen off on Android and while minimised on Windows, with pause, next and stop in the notification and on your headphones. It asks whether you said them before it counts anything.
 - **Adhkār at their time, aloud.** For morning, evening and sleep, choose an ordinary reminder, a short voice, or the adhkār reciting by themselves. On Android it waits while you are on a call, praying or listening, and respects silent mode.
-- **A living sky.** The sun and the moon stand where they are over your city, the moon with its true phase. Turn on real weather and rain soaks the ground, snow settles and melts, as it is outside.
+- **A living sky.** The sun and the moon stand where they are over your city, the moon with its true phase. Fifteen masjids stand beneath it, yours chosen by your country, each with the trees, birds and seasons of its region. Turn on real weather and rain runs down the glass, snow settles, frost forms and dust blows through, as it is outside.
 - **Share in 4K.** A verse or duʿāʾ as a crisp picture for a status or a post.
 - **More than 34,000 cities, offline,** with a page to compare times, prayers and the moon.
 - **Travel and private notebook.** Explicit Travel mode for today shows shortening and joining guidance with confirmed pair logging. Under **You** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document).
@@ -58,12 +60,15 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 
 | | |
 |---|---|
-| **Android** 8 or newer, phones, tablets and foldables | **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar)**: free, and Play keeps it up to date. Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 12 MB), open it on the phone and allow the install. |
-| **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 14 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
+| **Android** 8 or newer, phones, tablets and foldables | **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar)**: free, and Play keeps it up to date. Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 25 MB), open it on the phone and allow the install. |
+| **Wear OS** 3 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar) on the watch, with tiles and watch-face complications, or [`Adhkar-Wear.apk`](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk). |
+| **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 25 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
 
 Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
 
-**Two short films** show it at work, each 50 seconds and composed for its own frame: the film ([16:9](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-film-50s-16x9.mp4) · [4:5](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-film-50s-4x5.mp4) · [9:16](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-film-50s-9x16.mp4)) and the Ramaḍān film ([16:9](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-ramadan-50s-16x9.mp4) · [4:5](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-ramadan-50s-4x5.mp4) · [9:16](https://github.com/Bashyr18/adhkar/releases/download/v13.10/Adhkar-ramadan-50s-9x16.mp4)). Smaller copies for sharing are on the [films' release page](https://github.com/Bashyr18/adhkar/releases/tag/v13.10). The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows each install screen, step by step.
+<!--FILM-->
+
+The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows how to install it, step by step.
 
 ### Is it safe?
 
@@ -75,8 +80,6 @@ Installing from Google Play needs no extra step. If you download a file from thi
 - **On Android:** Android asks once to allow your browser to install apps, then **Install**. If Play Protect offers to scan it, let it; if it says it doesn't recognise the developer, choose **Install anyway**.
 - **On Windows:** if Windows says it protected your PC, click **More info**, check the name reads `Adhkar-Setup.exe`, then **Run anyway**.
 
-<a href="https://bashyr18.github.io/adhkar/guide/#install"><img src="docs/screens/guide-install.webp" alt="Installing, step by step, in the guide: the screens you will see on a real phone" width="100%"></a>
-
 ### Updates
 
 You do not need to look for updates. Once a day the app asks GitHub for the number of the latest release, and when there is a newer one it offers it to you; a small gold **Update** key also stays on Today (and in the rail on a computer) until you take it. The file comes from the release page and is checked against its SHA-256 before anything changes; on Android, Android itself refuses an update not signed with the same key. A copy from Google Play is sent to its page there, and Play updates it.
@@ -87,15 +90,7 @@ You do not need to look for updates. Once a day the app asks GitHub for the numb
 
 **[Open the guide →](https://bashyr18.github.io/adhkar/guide/)**
 
-Every screen of the app, on the phone and the computer, with each feature marked and explained step by step.
-
-| | |
-|---|---|
-| **Thirteen chapters** | From Today to the home-screen widgets, in the order you meet them. |
-| **Guided tours** | Press **Walk me through** on any screen and the guide shows each step in turn. |
-| **Phone and computer** | Each chapter shows the phone screen and, beneath it, the same page laid out on a computer. |
-| **Day, night and Arabic** | The same pages in the light theme, the dark theme and in العربية. |
-| **Made for your phone too** | On a phone the screen stays pinned while its steps scroll beneath it; screens and steps swipe. |
+What Adhkār does and how to use it, on one page that is quick to read on a phone or a computer.
 
 ## A look inside
 
@@ -159,7 +154,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <table>
 <tr>
 <td width="33%"><img src="docs/guide/shots/friday/today.webp" alt="Today on a Friday"></td>
-<td width="33%"><img src="docs/guide/shots/friday/kahf.webp" alt="Sūrat al-Kahf"></td>
+<td width="33%"><img src="docs/guide/shots/friday/kahf-light.webp" alt="Sūrat al-Kahf"></td>
 <td width="33%"><img src="docs/guide/shots/ramadan/today.webp" alt="Today in Ramaḍān"></td>
 </tr>
 <tr>
@@ -190,7 +185,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 <tr>
 <td><b>The floating reminder</b><br>A small dhikr that appears over other apps now and then and counts 33 at your pace after your first tap; tap again to pause or continue, or shake to scatter the particles.</td>
 <td><b>Dressed for the day</b><br>On Jumuʿah and through Ramaḍān the reminder wears the day's colours, and Friday's reminders follow its two hours of response.</td>
-<td><b>On the home screen</b><br>The full prayer timetable, the adhkār that are due, a daily remembrance with links to active duʿāʾ windows, and a slim two-row Now and next widget showing the current prayer (or sunrise and the night midpoint) and the next prayer with a live countdown.</td>
+<td><b>On the home screen</b><br>Four widgets that work where they are: mark a prayer, turn to the next dhikr, count, or tick a fast.</td>
 </tr>
 </table>
 
@@ -215,7 +210,7 @@ Every screen of the app, on the phone and the computer, with each feature marked
 </tr>
 </table>
 
-Also on Windows: **the pill**, a small capsule at the top of the screen like a notch that keeps the next prayer counting down while you work, even with the app minimised; **the on-screen dhikr**, which grows out of the pill every so often in one of five lights (Nūr, Misbaḥa, Nafas, Qalam, Ufuq): it counts 33 at your pace as it opens (a click pauses it), with a band of light drifting beneath the words, and the pill's own band drifts the whole time; the adhān's takbīr at each prayer, even when the app is minimised or in the tray; thirty days of backups; and text size from 90% to 150%.
+Also on Windows: **the pill**, a small glass capsule at the top of the screen that keeps the next prayer counting down while you work; **the on-screen dhikr**, which opens from it and counts 33 at your pace; the adhān's takbīr at each prayer, even from the tray; thirty days of backups; and text from 90% to 150%.
 
 ### By day, by night, and in Arabic
 
@@ -285,21 +280,20 @@ You can also run `python -I tools/build_ios.py --stage-only` on Windows or Linux
 ### The guide and these pictures
 
 ```bash
-node tools/guide-shots.js               # every screenshot in the guide, from the app itself (phone, desktop, Friday, Ramaḍān)
+node tools/guide-shots.js               # every screenshot in the guide, from the app itself, several browsers at once
 node tools/cdp.js tools/guide-preview.js build/preview   # pictures of the guide (CDP_ORIGIN=file:///…/docs/guide/index.html)
 python -I tools/readme_images.py        # docs/screens/*.webp, composed from those
 ```
 
-### The promotional films
+### The film
 
 ```bash
-node tools/guide-shots.js promo-extra promo-friday promo-ramadan   # the films' own screens, from the app (with a seeded Ramaḍān day 11)
-bash tools/promo/general.sh             # the 50-second film, any time of year: 9:16, 4:5 and 16:9, each framed for its shape
-bash tools/promo/ramadan.sh             # the 50-second Ramaḍān film, in the same three shapes
-bash tools/promo/film.sh                # the earlier 45-second film (tools/promo/ad.html)
+bash tools/promo/journey.sh                 # films the world, then the app, and joins them with the sound: 16:9 into dist/
+SHAPE=tall bash tools/promo/journey.sh      # the 9:16 cut, framed on its own
+DRAFT=1 bash tools/promo/journey.sh         # small and quick, to judge movement and timing
 ```
 
-Each script writes a master, a lighter `-share` copy and a `-sfx` copy (sound design only) per shape to `dist/`. The 4:5 and 16:9 cuts reframe every scene for their shape (`focus.feed` and `focus.land`), so phones stay whole in 16:9 and the desktop app fills the frame.
+The land, sky, water and weather are drawn by the film's own renderer (`tools/promo/world/`), with the app's masjids, its cities in their true places and its real screens on a controlled clock. `tools/promo/JOURNEY.md` is the shooting script. The song and the field recordings are not in the repository.
 
 ### Download counts
 
@@ -312,10 +306,12 @@ Once a day, `.github/workflows/stats.yml` keeps GitHub's release download counts
 | `node tools/test.js` | Content: every item against its source, hadith grades, Sūrat al-Kahf's pages, prayer times against references, the JavaScript and Java prayer engines to the minute |
 | `node tools/smoke.js` | The interface: boots the real app in jsdom in both languages, opens every screen and drives the actions |
 | `node tools/bridge-check.js` | Every bridge method the Android app has also exists in the Windows app |
+| `bash tools/rest-check.sh` | A page left alone draws nothing: every animated page at two sizes, watched until it rests |
+| `node tools/cdp.js tools/gpu-check.js build` | The sky, its rain and its trees come back when the phone takes the graphics card away (`CDP_GPU=1`) |
 | `node tools/cdp.js tools/desk-sweep.js build/sweep` | Every desktop screen, in English and Arabic at 1333 × 790 and 1600 × 1000: script errors and anything wider than the window (`CDP_ORIGIN=file:///…/web/index.html?desk`) |
 | `prettier --check` | Formatting, as the CI runs it |
 
-All of them run on every push and pull request.
+The first three, the formatting and the browser checks run on every push and pull request.
 
 ## Where things live
 
@@ -339,7 +335,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Read the principles first: religious tex
 
 ## The maker
 
-Made by **Bashir Badmus** as ṣadaqah jāriyah. Questions, ideas and corrections are welcome on [LinkedIn](https://www.linkedin.com/in/bashirbadmus/) or as a [GitHub issue](https://github.com/Bashyr18/adhkar/issues). Please remember the makers, and everyone whose work went into its sources, in your duʿāʾ.
+**Bashir Badmus** designs and builds Adhkār: the interface, the illustrated skies and masjids, the apps, the films and the guide. It is given as ṣadaqah jāriyah. Questions, ideas and corrections are welcome on [LinkedIn](https://www.linkedin.com/in/bashirbadmus/) or as a [GitHub issue](https://github.com/Bashyr18/adhkar/issues). Please remember the makers, and everyone whose work went into its sources, in your duʿāʾ.
 
 ## Buy me a coffee
 

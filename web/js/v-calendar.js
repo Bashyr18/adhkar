@@ -285,7 +285,7 @@
             u.o.h +
             '" data-a="cal-day" data-k="' +
             u.d +
-            '"><span class="badge s">' +
+            '"><span class="badge b-s">' +
             ic(u.o.h === 'rose' ? 'star' : u.o.h === 'teal' ? 'moon' : 'cal', 's') +
             '</span><div class="grow"><div class="t">' +
             esc(u.o.t) +

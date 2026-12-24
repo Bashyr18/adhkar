@@ -78,7 +78,7 @@
       : nx
         ? '<a class="card row jr-next press" href="' +
           esc(nx.route) +
-          '"><span class="badge s h-indigo">' +
+          '"><span class="badge b-s h-indigo">' +
           ic('clock', 's') +
           '</span><div class="grow" style="min-width:0"><div class="faint small">Next · 24-hour dial</div><div style="font-weight:700">' +
           esc(nx.t) +
@@ -134,7 +134,7 @@
     if (!A.N.has) h += '<p class="faint small" style="margin:4px 6px">Install the Adhkār app for reminders.</p>';
     else if (!S.notif.enabled) h += '<p class="faint small" style="margin:4px 6px">Reminders are off in Settings.</p>';
     h +=
-      '<a class="card coll press h-indigo" href="#/answered"><div class="badge s">' +
+      '<a class="card coll press h-indigo" href="#/answered"><div class="badge b-s">' +
       ic('book', 's') +
       '</div><div class="grow"><div class="t">When duʿāʾ is answered</div><div class="s">The times and states from the authentic Sunnah</div></div>' +
       ic('right', 's') +

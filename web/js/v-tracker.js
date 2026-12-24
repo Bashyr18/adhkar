@@ -211,6 +211,11 @@
         tr.live = 0;
         return;
       }
+      if (e.k === 'pick') return void pick(e.id);
+      if (e.k === 'target') {
+        if (TARGETS.indexOf(+e.n) >= 0) tr.target = +e.n;
+        return;
+      }
       var n = Math.max(0, Math.min(10000, Math.round(+e.n || 0)));
       if (!n || !byId(e.id)) return;
       credit(e.id, n, /^\d{4}-\d\d-\d\d$/.test(e.d || '') ? e.d : k);
@@ -240,6 +245,21 @@
       goal: sn.goal || 0,
       after: sn.after || 0,
       fingers: A.pace.on(),
+      /* every phrase, so that the widget changes from one to the next by itself */
+      all: phrases().map(function (x) {
+        var s = SUNNAH[x.id] || {};
+        return {
+          id: x.id,
+          ar: x.ar || '',
+          tr: x.tr,
+          n: todayOf(x.id),
+          goal: s.goal || 0,
+          after: s.after || 0,
+          target: s.goal || s.after || (TARGETS.indexOf(x.n) >= 0 ? x.n : tr.target || 0),
+          round: roundOf(x)
+        };
+      }),
+      targets: TARGETS,
       goals: Object.keys(SUNNAH)
         .filter(function (id) {
           return SUNNAH[id].goal && byId(id);
@@ -275,7 +295,7 @@
             when = (k === A.today() ? 'Today' : A.fmtDate(k, 'short')) + ' · ' + A.fmtTxt(s.t);
           void d;
           return (
-            '<div class="li"><span class="badge s h-teal">' +
+            '<div class="li"><span class="badge b-s h-teal">' +
             ic('tracker', 's') +
             '</span><div class="grow"><div class="t clamp1">' +
             esc(names[s.id] || 'Custom') +
@@ -397,8 +417,8 @@
           ' <button type="button" class="linkbtn" data-a="count-tour">' +
           A.T('How it works') +
           '</button></p>'
-        : '<button type="button" class="ct-banner" data-a="count-tour"><span class="badge s">' +
-          ic('hands', 's') +
+        : '<button type="button" class="ct-banner" data-a="count-tour"><span class="badge b-s">' +
+          ic('fingers', 's') +
           '</span><span class="grow"><b>' +
           A.T('New to counting on your fingers?') +
           '</b><span>' +
@@ -693,6 +713,14 @@
   };
   A.acts['trk-stats'] = function () {
     A.go('#/insights/tracker');
+  };
+  A.acts['w-theme'] = function (el) {
+    S.prefs.wTheme = el.dataset.v;
+    A.$$('[data-a="w-theme"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b === el);
+    });
+    A.N.haptic('tick');
+    A.save(true);
   };
   A.acts['pin-widget'] = function (el) {
     if (!S.prefs.widgets || window.ADHKAR_DESKTOP || window.ADHKAR_IOS) return;

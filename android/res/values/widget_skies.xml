@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- where the app follows the phone, its launcher turns these over by itself -->
+    <dimen name="widget_radius">26dp</dimen>
+    <drawable name="widget_sky_dawn">@drawable/widget_sky_dawn_l</drawable>
+    <drawable name="widget_sky_day">@drawable/widget_sky_day_l</drawable>
+    <drawable name="widget_sky_asr">@drawable/widget_sky_asr_l</drawable>
+    <drawable name="widget_sky_dusk">@drawable/widget_sky_dusk_l</drawable>
+    <drawable name="widget_sky_night">@drawable/widget_sky_night_l</drawable>
+    <drawable name="widget_sky_answer">@drawable/widget_sky_answer_l</drawable>
+    <drawable name="widget_sky_ramadan">@drawable/widget_sky_ramadan_l</drawable>
+    <drawable name="widget_sky_friday">@drawable/widget_sky_friday_l</drawable>
+    <drawable name="widget_btn">@drawable/widget_btn_l</drawable>
+    <drawable name="widget_tile">@drawable/widget_tile_l</drawable>
+    <drawable name="widget_go">@drawable/widget_go_l</drawable>
+    <drawable name="widget_flat">@drawable/widget_flat_l</drawable>
+    <drawable name="widget_day">@drawable/widget_day_l</drawable>
+    <drawable name="widget_pill">@drawable/widget_pill_l</drawable>
+    <drawable name="widget_pill_icon">@drawable/widget_pill_icon_l</drawable>
+</resources>

@@ -130,11 +130,13 @@
   padding: 6px 16px;
   flex: none;
   border-radius: 99px;
+}
+#notebook .nb-bar .btn:not(.pri) {
   color: var(--t1);
   background: var(--s1);
   border: 1px solid var(--line);
 }
-#notebook .nb-bar [data-nb='overview'] {
+#notebook .nb-bar :is([data-nb='overview'], [data-nb='home']) {
   padding-inline-start: 10px;
 }
 #notebook .nb-shell,
@@ -742,11 +744,166 @@ html.is-desk #notebook .nb-undo {
 [dir='rtl'] #notebook .nb-next-in {
   animation: nb-prev 0.26s var(--ease);
 }
-#notebook .nb-editor {
-  gap: 12px;
+/* the page one writes on: ruled paper, as long as what is written */
+#notebook .nb-sheet {
+  --rule: color-mix(in srgb, var(--gold2) 13%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: linear-gradient(168deg, color-mix(in srgb, var(--gold2) 5%, var(--s1)), var(--s1) 55%);
+  box-shadow: 0 18px 40px -24px #000a;
 }
-#notebook .nb-editor .field {
-  gap: 6px;
+:root[data-theme='light'] #notebook .nb-sheet {
+  background: linear-gradient(168deg, #fffefa, #fdf8ec);
+  box-shadow: 0 16px 34px -22px rgba(90, 64, 20, 0.45);
+}
+#notebook .nb-sheet-top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+}
+#notebook .nb-sheet-top b {
+  display: block;
+  font: 700 17px/1.3 var(--f-ui);
+}
+#notebook .nb-sheet-top small {
+  display: block;
+  font: 600 12px/1.4 var(--f-ui);
+  color: var(--t2);
+}
+#notebook .nb-sheet-top .nb-icon-btn:last-child {
+  margin-inline-end: -10px;
+}
+#notebook .nb-question {
+  margin: 0;
+  font: 600 14px/1.45 var(--f-ui);
+  color: var(--gold2);
+}
+#notebook .nb-sheet .field {
+  gap: 0;
+}
+#notebook .nb-sheet textarea {
+  display: block;
+  width: 100%;
+  min-height: clamp(192px, calc(100svh - 470px), 640px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+  color: var(--t1);
+  font-size: 16.5px;
+  line-height: 32px;
+  background: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px);
+}
+#notebook .nb-sheet textarea:focus-visible {
+  outline: 0;
+}
+#notebook .nb-sheet:focus-within {
+  --rule: color-mix(in srgb, var(--gold2) 24%, transparent);
+  border-color: color-mix(in srgb, var(--gold2) 34%, transparent);
+}
+#notebook .nb-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#notebook .nb-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--s1);
+  color: var(--t3);
+}
+#notebook .nb-find:focus-within {
+  border-color: color-mix(in srgb, var(--gold2) 45%, transparent);
+}
+#notebook .nb-find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--t1);
+  font: 500 15px var(--f-ui);
+}
+#notebook .nb-entry[hidden],
+#notebook .nb-mon[hidden] {
+  display: none;
+}
+#notebook .nb-mon {
+  grid-column: 1/-1;
+  margin: 8px 4px 0;
+}
+#notebook .nb-month {
+  padding: 14px 14px 12px;
+}
+#notebook .nb-month small {
+  font: 600 12px var(--f-ui);
+  color: var(--t2);
+}
+#notebook .nb-cells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px 0;
+  margin-top: 10px;
+  justify-items: center;
+}
+#notebook .nb-cells span {
+  padding-bottom: 4px;
+  font: 600 11px var(--f-ui);
+  color: var(--t3);
+}
+#notebook .nb-cell {
+  position: relative;
+  z-index: 0;
+  width: 44px;
+  max-width: 100%;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--t2);
+  font: 600 13px var(--f-ui);
+  font-variant-numeric: tabular-nums;
+}
+#notebook .nb-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 34px;
+  height: 34px;
+  margin: auto;
+  border-radius: 50%;
+  transition:
+    background 0.2s,
+    scale 0.2s var(--ease);
+}
+#notebook .nb-cell.is-today {
+  color: var(--t1);
+}
+#notebook .nb-cell.is-today::before {
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+}
+#notebook .nb-cell.is-done {
+  color: var(--gold2);
+}
+#notebook .nb-cell.is-done::before {
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+#notebook .nb-cell:active::before {
+  scale: 0.86;
 }
 #notebook .nb-error:empty + .nb-bar {
   margin-block: -6px -2px;
@@ -782,22 +939,6 @@ html.is-desk #notebook .nb-undo {
   background: var(--gold-soft);
   border-color: var(--gold);
   color: var(--gold2);
-}
-#notebook .nb-editor textarea {
-  resize: none;
-  height: clamp(128px, 26svh, 360px);
-  min-height: 128px;
-  max-height: 62svh;
-  field-sizing: content;
-  line-height: 1.65;
-}
-#notebook .nb-editor-actions {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 6px;
-}
-#notebook .nb-editor-actions .btn {
-  margin: 0;
 }
 #notebook .nb-foot {
   display: flex;
@@ -888,13 +1029,12 @@ html.is-desk #notebook .nb-undo {
   color: var(--gold2);
 }
 @media (max-height: 690px) {
-  #notebook .nb-editor {
+  #notebook .nb-sheet {
     gap: 8px;
-    padding: 12px;
+    padding: 12px 14px;
   }
-  #notebook .nb-editor textarea {
-    height: 20svh;
-    min-height: 100px;
+  #notebook .nb-sheet textarea {
+    min-height: 160px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

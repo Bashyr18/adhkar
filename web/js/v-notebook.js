@@ -7,11 +7,12 @@
     slot = 'adhkar.private.v1',
     biometricSlot = 'adhkar.private.bio.v1', // only the public salt of the opted-in notebook
     biometricNo = 'adhkar.private.nobio', // they said no once: the offer is no longer ticked for them
+    draftSlot = 'adhkar.private.draft.v1', // unfinished writing, sealed with the notebook's own key
     vault = 'ADK1',
     shared = 'ADKITEM1',
     DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
     DOW_AR = ['أح', 'اث', 'ثل', 'أر', 'خم', 'جم', 'سب'];
-  // Keep unfinished writing across a screen lock, encrypted in memory only.
+  // Unfinished writing outlives a lock, and the app being closed: always encrypted, here and on the device.
   var draft;
   function txt(en, ar) {
     return A.ar() ? ar : en;
@@ -150,6 +151,15 @@
       .replace(/^[^,،]*[,،]\s*/, '')
       .replace(/[\d٠-٩]+\s*/, '');
   }
+  function monthOf(day) {
+    /* the month alone, and its year once that is over */
+    var name = A.fmtDate(day)
+      .replace(/^[^,،]*[,،]\s*/, '')
+      .replace(/[\d٠-٩]+\s*/, '');
+    return day.slice(0, 4) === A.today().slice(0, 4)
+      ? name
+      : name + ' ' + (A.ar() ? A.arDigits(day.slice(0, 4)) : day.slice(0, 4));
+  }
   function dayMap(days) {
     var m = {};
     for (var i = 0; i < days.length; i++) m[days[i]] = true;
@@ -226,8 +236,8 @@
   }
   A.notebookLink = function () {
     return (
-      '<a class="card row press no-tr" href="#/notebook"><span class="badge s h-gold">' +
-      A.icon('shield', 's') +
+      '<a class="card row press no-tr" href="#/notebook"><span class="badge b-s h-gold">' +
+      A.icon('lock', 's') +
       '</span><span class="grow"><b>' +
       title() +
       '</b><span class="muted small" style="display:block">' +
@@ -267,9 +277,19 @@
     localStorage.removeItem(slot);
     localStorage.removeItem(biometricNo);
     if (window.__native && window.__native.lockNotebook) window.__native.lockNotebook();
+    /* a draft still being sealed must not land after it */
+    if (draft)
+      draft.data.then(function () {
+        localStorage.removeItem(draftSlot);
+      });
+    localStorage.removeItem(draftSlot);
     draft = null;
     forgetBiometrics();
   };
+  /* which state of the notebook a draft was written over */
+  function mark(snapshot) {
+    return snapshot.slice(-40);
+  }
   A.V.notebook = function () {
     var root,
       session,
@@ -290,7 +310,8 @@
       live = false,
       /* a prompt was shown since the notebook was last open: it is not raised again by itself */
       asked = false,
-      askTimer = 0;
+      askTimer = 0,
+      keepTimer = 0;
     var cancel = btn('home', txt('Cancel', 'إلغاء'), 'ghost'),
       lock = btn('lock', txt('Lock', 'قفل'), 'ghost nb-lock');
     function get(id) {
@@ -313,6 +334,31 @@
     function error(msg) {
       var el = get('nbError');
       if (el) el.textContent = msg;
+    }
+    function unfinished() {
+      var note = session && get('note'),
+        was = note && session.value.entries[current];
+      return note && note.value && (!was || note.value !== was.text) ? note.value : '';
+    }
+    function sealDraft(text) {
+      var over = mark(snapshot);
+      return seal('ADKDRAFT1', { index: current, kind: kind, text: text }, session.key, session.salt)
+        .then(function (data) {
+          localStorage.setItem(draftSlot, over + '|' + data);
+          return data;
+        })
+        .catch(function () {
+          return null;
+        });
+    }
+    /* a moment after each pause in the writing */
+    function keepDraft() {
+      clearTimeout(keepTimer);
+      keepTimer = setTimeout(function () {
+        var text = unfinished();
+        if (text) sealDraft(text);
+        else if (session) localStorage.removeItem(draftSlot);
+      }, 800);
     }
     function touch() {
       clearTimeout(timer);
@@ -418,19 +464,9 @@
       cancelBiometric();
       clearTimeout(askTimer);
       if (session && get('note')) {
-        var text = get('note').value,
-          original = session.value.entries[current];
-        draft =
-          text && (!original || text !== original.text)
-            ? {
-                version: snapshot,
-                data: seal('ADKDRAFT1', { index: current, kind: kind, text: text }, session.key, session.salt).catch(
-                  function () {
-                    return null;
-                  }
-                )
-              }
-            : null;
+        var text = unfinished();
+        clearTimeout(keepTimer);
+        draft = text ? { version: snapshot, data: sealDraft(text) } : null;
       }
       ++epoch;
       clearTimeout(timer);
@@ -460,7 +496,7 @@
           '<div class="nk nb-cover"><img src="' +
           A.notebookArt(A.now()) +
           '" alt=""></div><span class="badge h-gold">' +
-          (bio ? bioIcon() : A.icon('shield')) +
+          (bio ? bioIcon() : A.icon('lock')) +
           '</span>' +
           (first
             ? small(
@@ -704,6 +740,47 @@
         '</div></article>'
       );
     }
+    /* five weeks of one habit, today last: a missed mark can be set right */
+    function month(h) {
+      var today = A.today(),
+        done = dayMap(h.days),
+        kept = 0,
+        cells = '';
+      for (var i = 34; i >= 0; i--) {
+        var d = A.shift(today, -i),
+          on = !!done[d];
+        kept += on;
+        cells +=
+          '<button type="button" class="nb-cell' +
+          (on ? ' is-done' : '') +
+          (i ? '' : ' is-today') +
+          '" data-nb="habit-day" data-id="' +
+          A.esc(h.id) +
+          '" data-day="' +
+          d +
+          '" aria-pressed="' +
+          on +
+          '" aria-label="' +
+          A.esc((i ? '' : txt('Today, ', 'اليوم، ')) + A.fmtDate(d, 'short')) +
+          '">' +
+          A.fmtN(+d.slice(8)) +
+          '</button>';
+      }
+      return (
+        '<section class="card nb-month"><div class="spread"><h2 class="eyebrow">' +
+        txt('The last five weeks', 'آخر خمسة أسابيع') +
+        '</h2><small>' +
+        A.plural(kept, 'day') +
+        '</small></div><div class="nb-cells">' +
+        weekDays(today)
+          .map(function (d) {
+            return '<span aria-hidden="true">' + dayShort(d) + '</span>';
+          })
+          .join('') +
+        cells +
+        '</div></section>'
+      );
+    }
     function habitsSection() {
       var habits = session.value.habits;
       return (
@@ -753,6 +830,51 @@
         '</button>'
       );
     }
+    function byMonth(rows) {
+      var last = '',
+        many = rows[0].entry.day.slice(0, 7) !== rows[rows.length - 1].entry.day.slice(0, 7);
+      return rows
+        .map(function (row) {
+          var m = row.entry.day.slice(0, 7),
+            head = many && m !== last ? '<h3 class="eyebrow nb-mon">' + A.esc(monthOf(row.entry.day)) + '</h3>' : '';
+          last = m;
+          return head + entryCard(row);
+        })
+        .join('');
+    }
+    function finder() {
+      return (
+        '<label class="nb-find">' +
+        A.icon('search', 's') +
+        '<input id="nbFind" type="search" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' +
+        txt('Find an entry', 'ابحث في التدوينات') +
+        '" aria-label="' +
+        txt('Find an entry', 'ابحث في التدوينات') +
+        '"></label><p class="nb-none" id="nbNone" hidden>' +
+        txt('Nothing found', 'لا نتائج') +
+        '</p>'
+      );
+    }
+    function plain(t) {
+      return t
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+        .replace(/[ʿʾ’'`]/g, '')
+        .toLowerCase();
+    }
+    function look() {
+      var q = plain(get('nbFind').value.trim()),
+        any = false;
+      root.querySelectorAll('.nb-entry').forEach(function (el) {
+        var hit = !q || plain(session.value.entries[+el.dataset.index].text).includes(q);
+        el.hidden = !hit;
+        any = any || hit;
+      });
+      root.querySelectorAll('.nb-mon').forEach(function (h) {
+        h.hidden = !!q;
+      });
+      get('nbNone').hidden = any;
+    }
     function entriesSection() {
       var will = section === 'will',
         rows = rowsOf(section),
@@ -768,7 +890,7 @@
                   '<button type="button" data-nb="starter" data-template="' +
                   i +
                   '">' +
-                  A.icon(['table', 'shield', 'book'][i], 's') +
+                  A.icon(['table', 'lock', 'book'][i], 's') +
                   '<span>' +
                   p[0] +
                   '</span></button>'
@@ -786,7 +908,7 @@
             A.icon('edit', 's') +
             '</button>') +
         (rows.length
-          ? '<div class="nb-list">' + rows.map(entryCard).join('') + '</div>'
+          ? (rows.length > 5 ? finder() : '') + '<div class="nb-list">' + byMonth(rows) + '</div>'
           : will
             ? '<p class="nb-none">' +
               txt('What is owed, and where your signed will is held.', 'الحقوق، ومكان حفظ وصيتك الموقّعة.') +
@@ -871,6 +993,8 @@
     function home(opts) {
       opts = opts || {};
       editingHabit = null;
+      clearTimeout(keepTimer);
+      localStorage.removeItem(draftSlot);
       var body = !section ? overview() : section === 'habits' ? habitsSection() : entriesSection(),
         shell = section && root.querySelector('.nb-shell:not([data-in="home"])'),
         from = shell ? SECTIONS.indexOf(shell.dataset.in) : -1,
@@ -918,6 +1042,16 @@
         old = Array.from(root.querySelectorAll(section ? '[data-habit]' : '[data-row]')).find(function (el) {
           return (el.dataset.habit || el.dataset.row) === hid;
         });
+      if (h && editingHabit === hid) {
+        root.querySelector('.nb-month').outerHTML = month(h);
+        showUndo();
+        var cell = root.querySelector(focus);
+        if (cell) {
+          cell.classList.add('pop');
+          cell.focus({ preventScroll: true });
+        }
+        return;
+      }
       if (!h || !old) return home({ keepScroll: true });
       old.outerHTML = section ? habitCard(h) : habitRow(h);
       root.querySelectorAll('[data-live]').forEach(function (el) {
@@ -938,19 +1072,25 @@
       editingHabit = hid;
       addingHabit = false;
       render(
-        '<div class="spread nb-bar"><b>' +
-          txt('Edit habit', 'تعديل العادة') +
-          '</b>' +
+        '<div class="spread nb-bar">' +
+          btn('home', A.icon('left', 's') + txt('Back', 'رجوع'), 'ghost sm') +
+          '<span class="nb-bar-end">' +
           lock +
-          '</div><div class="card col">' +
+          btn('habit-save', txt('Save', 'حفظ'), 'pri sm') +
+          '</span></div><div class="card col">' +
           textInput('habitName', txt('Habit name', 'اسم العادة'), h.name, '') +
           small(txt('Habits are never shared.', 'لا تُشارك العادات أبدًا.')) +
-          btn('habit-save', txt('Save', 'حفظ'), 'pri') +
-          cancel +
           '</div>' +
+          month(h) +
           btn('habit-remove', txt('Remove habit', 'حذف العادة'), 'warn'),
-        { focus: '#habitName', selectEnd: true }
+        {}
       );
+    }
+    /* the sheet is as long as what is written on it (browsers without field-sizing) */
+    function fit(note) {
+      if (!note || (window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'))) return;
+      note.style.height = 'auto';
+      note.style.height = note.scrollHeight + 'px';
     }
     function edit(index, type) {
       current = index;
@@ -958,14 +1098,40 @@
       section = kind === 'will' ? 'will' : 'day';
       addingHabit = false;
       editingHabit = null;
+      root.closest('.view').classList.add('nb-in');
       var x = session.value.entries[index],
         will = kind === 'will';
       render(
-        '<div class="spread nb-bar"><b>' +
-          label(kind) +
-          '</b>' +
+        '<div class="spread nb-bar">' +
+          btn('home', A.icon('left', 's') + txt('Back', 'رجوع'), 'ghost sm') +
+          '<span class="nb-bar-end">' +
           lock +
-          '</div><div class="card col nb-editor">' +
+          btn('save', txt('Save', 'حفظ'), 'pri sm') +
+          '</span></div><div class="nb-editor nb-sheet nb-rise"><div class="nb-sheet-top"><div class="grow"><b>' +
+          A.esc(A.fmtDate(x ? x.day : A.today())) +
+          '</b><small>' +
+          A.esc(A.hijriText(x ? x.day : A.today())) +
+          '</small></div>' +
+          (x
+            ? '<button type="button" class="nb-icon-btn" data-nb="share" aria-label="' +
+              txt('Share this saved entry', 'مشاركة هذه التدوينة المحفوظة') +
+              '">' +
+              A.icon('share', 's') +
+              '</button><button type="button" class="nb-icon-btn" data-nb="delete" aria-label="' +
+              txt('Delete entry', 'حذف التدوينة') +
+              '">' +
+              A.icon('trash', 's') +
+              '</button>'
+            : '') +
+          '</div>' +
+          (kind === 'note'
+            ? ''
+            : '<p class="nb-question" id="nbQuestion" aria-live="polite">' +
+              (will
+                ? txt('What should my family know?', 'ماذا أريد أن تعرف أسرتي؟')
+                : txt('What did I send ahead today?', 'ماذا قدّمت اليوم؟')) +
+              '</p>') +
+          area('note', '<span class="sr">' + label(kind) + '</span>', x ? x.text : '') +
           (kind === 'note'
             ? ''
             : '<div class="nb-prompts">' +
@@ -974,27 +1140,17 @@
                   return btn('prompt', p[0], 'sec sm', ' data-prompt="' + i + '" aria-pressed="false"');
                 })
                 .join('') +
-              '</div><p class="muted small" id="nbQuestion" aria-live="polite">' +
-              (will
-                ? txt('What should my family know?', 'ماذا أريد أن تعرف أسرتي؟')
-                : txt('What did I send ahead today?', 'ماذا قدّمت اليوم؟')) +
-              '</p>') +
-          area('note', A.fmtDate(x ? x.day : A.today(), 'short'), x ? x.text : '') +
-          (will
-            ? small(txt('Personal notes only · Bukhārī 2738', 'ملاحظات شخصية فقط · البخاري ٢٧٣٨'))
-            : kind === 'day'
-              ? small(txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨'))
-              : '') +
-          '<div class="nb-editor-actions">' +
-          btn('save', txt('Save', 'حفظ'), 'pri') +
-          cancel +
-          '</div></div>' +
-          (x
-            ? btn('share', txt('Share this saved entry', 'مشاركة هذه التدوينة المحفوظة')) +
-              btn('delete', txt('Delete entry', 'حذف التدوينة'), 'ghost')
-            : '')
+              '</div>' +
+              small(
+                will
+                  ? txt('Personal notes only · Bukhārī 2738', 'ملاحظات شخصية فقط · البخاري ٢٧٣٨')
+                  : txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨')
+              )) +
+          '</div>'
       );
       if (x) get('note').value = x.text;
+      fit(get('note'));
+      if (!x && matchMedia('(pointer: fine)').matches) get('note').focus({ preventScroll: true });
     }
     function output(data, personal) {
       render(
@@ -1130,20 +1286,27 @@
         var parsed = parseVault(result.value);
         if (a === 'import' && snapshot === null) return save(parsed, result.key, result.salt, id);
 
-        if (draft && draft.version === snapshot) {
-          var data = await draft.data;
-          if (id !== epoch) return;
-          if (data) {
-            var d = (await open('ADKDRAFT1', data, null, result.key)).value;
-            if (id !== epoch) return;
-            session = { key: result.key, salt: result.salt, value: parsed };
-            draft = null;
-            edit(d.index, d.kind);
-            get('note').value = d.text;
-            return;
-          }
-        }
+        var kept = localStorage.getItem(draftSlot),
+          cut = kept ? kept.indexOf('|') : -1,
+          data = draft ? await draft.data : cut > 0 ? kept.slice(cut + 1) : null,
+          same = draft ? draft.version === snapshot : cut > 0 && kept.slice(0, cut) === mark(snapshot),
+          d = null;
         draft = null;
+        if (id !== epoch) return;
+        if (data)
+          try {
+            d = (await open('ADKDRAFT1', data, null, result.key)).value;
+          } catch (e) {
+            /* it belongs to another notebook */
+          }
+        if (id !== epoch) return;
+        if (d) {
+          session = { key: result.key, salt: result.salt, value: parsed };
+          edit(same ? d.index : -1, d.kind);
+          get('note').value = d.text;
+          fit(get('note'));
+          return;
+        }
         session = { key: result.key, salt: result.salt, value: parsed };
         return home();
       }
@@ -1454,7 +1617,13 @@
         SECTIONS.forEach(function (type) {
           new Image().src = picture(type);
         });
-        root.oninput = touch;
+        root.oninput = function (e) {
+          touch();
+          if (e.target.id === 'note') {
+            fit(e.target);
+            keepDraft();
+          } else if (e.target.id === 'nbFind') look();
+        };
         root.onkeydown = function (e) {
           if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT') {
             var id = e.target.id;

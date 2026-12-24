@@ -1,31 +1,32 @@
-/* Pictures of the guide itself, for the README.
-     CDP_ORIGIN=file:///…/docs/guide/index.html node tools/cdp.js tools/guide-preview.js build/preview
-   Saves cover.png (the opening, dark) and install.png (installing, step by step) at 1440 x 900. */
+/* Pictures of the guide itself: cover.png for the README (tools/readme_images.py), and the whole page at a phone's and a
+   computer's width for looking over.
+     CDP_ORIGIN=file:///…/docs/guide/index.html node tools/cdp.js tools/guide-preview.js build/preview */
 const fs = require('fs'),
   path = require('path');
 module.exports = async (page) => {
   const out = process.argv[3];
   fs.mkdirSync(out, { recursive: true });
-  await page.send('Page.addScriptToEvaluateOnNewDocument', {
-    source:
-      "try{localStorage.setItem('adhkar-guide-theme','dark');localStorage.setItem('adhkar-guide-lang','en')}catch(e){}"
-  });
-  await page.size(1440, 900, 1);
-  await page.send('Page.navigate', { url: process.env.CDP_ORIGIN });
-  await page.wait(3500);
-  const at = async (sel, name, before) => {
-    if (before) await page.eval(before);
-    for (let i = 0; i < 2; i++) {
-      await page.eval(
-        `(function(){var e=document.querySelector(${JSON.stringify(sel)});if(e)e.scrollIntoView({block:'start'});document.querySelectorAll('.rv').forEach(function(x){x.classList.add('in')});return 1})()`
-      );
-      await page.wait(1200);
-    }
-    const r = await page.send('Page.captureScreenshot', { format: 'png' });
+  const save = async (name, more) => {
+    const r = await page.send('Page.captureScreenshot', { format: 'png', ...more });
     fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(r.result.data, 'base64'));
     console.log('preview', name);
   };
-  await at('body', 'cover');
-  await at('#install', 'install', "instTab('a');1");
-  await at('#ch-today .spread', 'spread');
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  for (const [name, w, h] of [
+    ['cover', 1440, 900],
+    ['phone', 390, 844],
+    ['small', 320, 640]
+  ]) {
+    await page.size(w, h, name === 'cover' ? 1.5 : 1);
+    await page.send('Page.navigate', { url: process.env.CDP_ORIGIN });
+    await page.wait(1500);
+    if (name === 'cover') await save('cover');
+    await page.eval("document.querySelectorAll('img').forEach(i=>i.loading='eager');1");
+    await page.wait(1500);
+    const tall = await page.eval('document.documentElement.scrollHeight');
+    await save(name + '-page', {
+      captureBeyondViewport: true,
+      clip: { x: 0, y: 0, width: w, height: tall, scale: name === 'cover' ? 0.5 : 1 }
+    });
+  }
 };

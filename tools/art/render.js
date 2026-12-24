@@ -1,5 +1,5 @@
 /* Renders the app's pictures from their models and saves PNGs; tools/art/pack.py packs them as WebP.
-   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|cloud|friday> <outdir> [jobs.json] */
+   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cloud|friday|lantern> <outdir> [jobs.json] */
 const { spawn } = require('child_process'),
   fs = require('fs'),
   path = require('path'),
@@ -9,12 +9,51 @@ const EDGE = [
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
 ].find(fs.existsSync);
 const set = process.argv[2],
-  page = { sections: 'notebook', today: 'sky', trees: 'palm' }[set] || set,
+  page = { sections: 'notebook', today: 'sky', lands: 'sky', trees: 'palm', groves: 'palm' }[set] || set,
   out = path.resolve(process.argv[3]),
   PORT = 9600 + (process.pid % 300);
 /* the five lights of the day, and the place in rain and in snow, by day and by night */
 const LIGHTS = ['night', 'blue', 'rise', 'noon', 'set'],
   WEATHER = ['wet', 'wetn', 'snow', 'snown'];
+/* which trees stand in each land: '' is the date palm */
+const LANDS = {
+  '': '',
+  sahel: '',
+  maghreb: 'maghreb',
+  ottoman: 'ottoman',
+  mughal: 'south',
+  nusantara: 'coco',
+  khorasan: 'khorasan',
+  cairo: '',
+  west: 'cool',
+  najd: '',
+  gulf: '',
+  yemen: '',
+  swahili: 'coco',
+  china: 'sakura',
+  modern: 'cool'
+};
+const GROVES = {
+  maghreb: 'maghreb',
+  ottoman: 'ottoman',
+  south: 'south',
+  coco: 'coco',
+  cool: 'cool',
+  khorasan: 'khorasan',
+  sakura: 'sakura'
+};
+/* the kinds that are in a grove beyond the five, and those that bear fruit, which is drawn by itself */
+const MORE = { ottoman: 1, south: 1, coco: 1, khorasan: 1, sakura: 1 },
+  FRUIT = { '': [0, 1, 2], maghreb: [0, 2], south: [1, 2], khorasan: [2, 3] };
+const grove = (g) =>
+  LIGHTS.concat(WEATHER).flatMap((light) =>
+    [0, 1, 2, 3, 4, 5].slice(0, MORE[g] ? 6 : 5).flatMap((i) =>
+      ['back', 'front'].concat((FRUIT[g] || []).includes(i) ? 'fruit' : []).map((part) => ({
+        name: (g || 'palm') + i + '-' + part + '-' + light,
+        args: [light, i, part, 66.4].concat(g ? [g] : [])
+      }))
+    )
+  );
 const JOBS = {
   notebook: () =>
     ['brown', 'green', 'indigo', 'rose', 'pearl'].flatMap((leather) =>
@@ -49,27 +88,65 @@ const JOBS = {
   /* the masjid on Today, and the Ḥaram for the first days of Dhul-Ḥijjah, in the five lights the day passes through */
   today: () =>
     ['masjid', 'sand', 'haram', 'court'].flatMap((place) =>
-      LIGHTS.concat(place === 'masjid' ? WEATHER : place === 'sand' ? WEATHER.concat('mirror', 'mirrorn', 'chart') : []).map((light) => ({
+      LIGHTS.concat(
+        place === 'masjid' ? WEATHER : place === 'sand' ? WEATHER.concat('mirror', 'mirrorn', 'chart') : []
+      ).map((light) => ({
         name: place + '-' + light,
         args: [light, place].concat(place === 'sand' || place === 'court' ? [2400, 585, 110] : [1000, 1038, 170])
       }))
     ),
   /* the palms about the masjid, each in two parts, for the wind to move */
-  trees: () =>
-    LIGHTS.concat(WEATHER).flatMap((light) =>
-      [0, 1, 2].flatMap((i) =>
-        ['back', 'front'].map((part) => ({ name: 'palm' + i + '-' + part + '-' + light, args: [light, i, part, 66.4] }))
-      )
+  trees: () => grove(''),
+  /* the trees of the other lands, and their shadows: groves first, then tools/art/shape.py, then lands */
+  groves: () => Object.values(GROVES).flatMap(grove),
+  /* the masjid of each land and the ground it stands on, as LANDS in sky.html; the first has the ground above */
+  lands: () =>
+    Object.keys(LANDS).flatMap((land) =>
+      LIGHTS.concat(WEATHER)
+        .map((light) => ({
+          name: (land || 'classic') + '_masjid-' + light,
+          args: [light, 'masjid', 1120, 1163, 180, land]
+        }))
+        .concat(
+          land
+            ? LIGHTS.concat(WEATHER, 'mirror', 'mirrorn').map((light) => ({
+                name: land + '_sand-' + light,
+                args: [light, 'sand', 2400, 585, 100, land].concat(LANDS[land] ? [{ shape: LANDS[land] }] : [])
+              }))
+            : []
+        )
     ),
   /* the clouds that cross it, by day, at sunset and in moonlight */
   cloud: () =>
     ['noon', 'set', 'night', 'storm', 'stormn'].flatMap((light) =>
       ['near', 'far'].map((deep) => ({ name: 'cloud-' + light + '-' + deep, args: [light, deep, 2400, 960, 64] }))
     ),
+  /* the lanterns of the Ramaḍān card: two makes, whole and broken, by night and by day; a tassel and two links of chain */
+  lantern: () =>
+    ['night', 'day'].flatMap((light) =>
+      [0, 1]
+        .flatMap((kind) => [0, 1].map((broken) => [(broken ? 'broken' : 'whole') + kind, kind, 0, broken, 320, 560]))
+        .concat([
+          ['tassel', 0, 1, 0, 140, 420],
+          ['chain', 0, 2, 0, 120, 240]
+        ])
+        .map((j) => ({ name: j[0] + '-' + light, args: [light].concat(j.slice(1), 1500) }))
+    ),
   /* the card that leads Friday, for the dark theme and the light */
   friday: () => ['dark', 'light'].map((light) => ({ name: light, args: [light, 1200, 800, 700] }))
 };
-const jobs = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : JOBS[set]();
+/* a job may name a grove whose shadows fall on the ground: the picture is sent with it */
+const shape = (g) =>
+  'data:image/png;base64,' +
+  fs.readFileSync(path.join(process.env.ART_SHAPES || out, 'shape-' + g + '.png')).toString('base64');
+let jobs = process.argv[4] ? JSON.parse(fs.readFileSync(process.argv[4], 'utf8')) : JOBS[set]();
+/* a set may be shared out: PART=0/2 draws the first half of it */
+if (process.env.PART) {
+  const [i, n] = process.env.PART.split('/').map(Number);
+  jobs = jobs.filter((_, k) => Math.floor((k * n) / jobs.length) === i);
+}
+jobs = jobs.filter((x) => !fs.existsSync(path.join(out, x.name + '.png')) || !process.env.RESUME);
+jobs.forEach((x) => (x.args = x.args.map((a) => (a && a.shape ? shape(a.shape) : a))));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const json = (u) =>
   new Promise((ok, no) =>
@@ -98,6 +175,10 @@ const json = (u) =>
       '--disable-sync',
       /* a laptop would otherwise give it the slower graphics chip */
       '--force-high-performance-gpu',
+      /* the long programs are made ready in seconds this way, not minutes */
+      '--use-angle=vulkan',
+      '--enable-features=Vulkan',
+      '--ignore-gpu-blocklist',
       '--remote-debugging-port=' + PORT,
       '--user-data-dir=' + path.join(process.env.TEMP, 'adhkar-art', String(process.pid)),
       file
@@ -127,23 +208,37 @@ const json = (u) =>
   const send = (method, params) =>
     new Promise((r) => ((pend[++id] = r), ws.send(JSON.stringify({ id, method, params }))));
   await wait(500);
+  /* the graphics process may start twice, and the page's canvas is lost with the first of them */
+  const lost = async () => {
+    const r = await send('Runtime.evaluate', {
+      expression: "typeof gl!=='undefined'&&gl.isContextLost()",
+      returnByValue: true
+    });
+    if (!r.result.result.value) return false;
+    await send('Page.reload', {});
+    await wait(1500);
+    return true;
+  };
+  for (let i = 0; i < 6 && (await lost()); i++);
   try {
     for (const j of jobs) {
       const s = Date.now();
-      const r = await send('Runtime.evaluate', {
-        expression: 'render(...' + JSON.stringify(j.args) + ').then((s) => (window.OUT = s).length)',
-        awaitPromise: true,
-        returnByValue: true
-      });
+      const draw = () =>
+        send('Runtime.evaluate', {
+          expression: 'render(...' + JSON.stringify(j.args) + ').then((s) => (window.OUT = s).length)',
+          awaitPromise: true,
+          returnByValue: true
+        });
+      let r = await draw();
+      for (let i = 0; i < 4 && typeof r.result.result.value !== 'number' && (await lost()); i++) r = await draw();
       /* a large picture is read back in pieces: the connection takes only so much at once */
       const len = r.result.result.value;
       let v = len;
       if (typeof len === 'number') {
         v = '';
         for (let at = 0; at < len; at += 2e6)
-          v += (
-            await send('Runtime.evaluate', { expression: `OUT.slice(${at}, ${at + 2e6})`, returnByValue: true })
-          ).result.result.value;
+          v += (await send('Runtime.evaluate', { expression: `OUT.slice(${at}, ${at + 2e6})`, returnByValue: true }))
+            .result.result.value;
       }
       if (typeof v !== 'string') throw Error(JSON.stringify(r.result.exceptionDetails || r).slice(0, 1500));
       fs.writeFileSync(path.join(out, j.name + '.png'), Buffer.from(v.split(',')[1], 'base64'));

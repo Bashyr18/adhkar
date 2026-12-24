@@ -1,7 +1,7 @@
 """The README's pictures, composed from the guide's own screenshots (docs/guide/shots, made by tools/guide-shots.js)
 and from pictures of the guide (build/preview, made by tools/guide-preview.js).
     python -I tools/readme_images.py
-Writes docs/screens/hero.webp, guide.webp, guide-install.webp and themes.webp."""
+Writes docs/screens/hero.webp, guide.webp and themes.webp."""
 import os
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -110,7 +110,7 @@ for i, n in enumerate(['light/today', 'dark/reader', 'ar/today', 'ramadan/today'
 save(c, 'themes.webp')
 
 # the guide, open in a browser
-for src, name in [('cover', 'guide.webp'), ('install', 'guide-install.webp')]:
+for src, name in [('cover', 'guide.webp')]:
     f = os.path.join(PREV, src + '.png')
     if not os.path.exists(f):
         print('missing', f, '(run tools/guide-preview.js first)')

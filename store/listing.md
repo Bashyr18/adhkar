@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.19.1 · build 78)
+# Google Play Listing: Adhkar (v14.20.0 · build 79)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,8 +6,13 @@ Adhkar
 ## Short description (80 chars max — 76 chars)
 Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 
-## What's new in v14.19.1 (500 chars max)
-Fixed the Duʿāʾ times tile on Today so it always shows the next upcoming prayer duʿāʾ time (even without custom masjid iqāmah times enabled), instead of jumping to the last third of the night. Includes Smart & Discover Today shortcuts, graceful screen-load recovery, and Wear OS prayer Tile, watch-face complications, city picker, and optional phone sync.
+## What's new in v14.20.0 (500 chars max)
+• 15 masjids on Today, each with its own trees, ground and seasons. Yours follows your country, or choose one
+• Watch: new faces, the moon and Hijri month, prayer and tasbīḥ Tiles, watch-face complications, 34,000 cities, and lists that fit round screens
+• Four widgets that work by themselves: mark a prayer, turn the dhikr, count, tick a fast
+• Wuḍūʾ and ghusl count each wash with you
+• Rain, frost and dust as they are outside
+• Ramaḍān lanterns, a calmer Notebook, and layouts for foldables
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
@@ -18,15 +23,17 @@ FLOATING REMINDER
 • Tap to pause, swipe up to close
 
 WIDGETS
-• Slim two-row Now and next widget showing the current prayer (or sunrise and the midpoint of the night) and the next prayer with a live countdown
-• The full prayer timetable for the day
-• Dhikr of the day, Adhkār now and a dhikr tracker, plus a Quick Settings tile
+• Prayer: the next prayer with a live countdown and the day's times. Tap one to mark it
+• Adhkār: read, turn and count the adhkār of the hour
+• Tasbīḥ: count from the home screen
+• Calendar: the Hijri month, the white days and your fasts
+• Light, dark or matched to the app, in every size, plus a Quick Settings tile
 
 DAILY ADHKĀR
 • Morning, evening, after prayer, before sleep, on waking, at night, at the adhān, in worry and distress, and through the day
 • Arabic from Ḥiṣn al-Muslim and the Qurʾān in Madinah Muṣḥaf style, with transliteration, translation (sunnah.com and The Clear Quran) and the grade of each hadith
 • Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr
-• Hands-free: recites each dhikr in sequence so you can follow along (or pause between each to repeat after it), even with the screen off
+• Hands-free: recites each dhikr in sequence so you can follow along, even with the screen off
 • At their time: an ordinary reminder, a short voice, or the adhkār reciting by themselves
 • Share any of them as a 4K picture
 • A memorisation mode that hides the words a few at a time
@@ -37,15 +44,21 @@ TIMES TO MAKE DUʿĀʾ
 
 PRIVATE NOTEBOOK
 • Waṣiyyah, Habit tracker and Reflections, encrypted on this device. Optional biometric unlock on supported Android devices.
-• Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry encrypted handoff for saved notes using a different password (habits stay private on your device)
-• Passwords use at least 6 characters (12+ recommended for backups) and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
+• Kept out of standard backups and Wi-Fi sync, with its own encrypted backup and encrypted sharing of single notes
+• Passwords use at least 6 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
 PRAYER TIMES AND QIBLA
 • Accurate prayer times for more than 34,000 cities, without the internet, with 18 calculation methods
-• The sun and the moon where they are over your city and, if you turn it on, your real weather
+• The sun and moon where they are, above one of 15 masjids, with your real weather if you turn it on
 • Your masjid's iqāmah times, an optional takbīr from Masjid an-Nabawī, and your phone silenced during prayer if you wish
 • A Qibla compass that vibrates when you face it, and a Sun mode for phones without a compass
 • Explicit Travel mode for today with shortening and joining guidance, confirmed pair logging and a private record of prayers to make up
+
+WEAR OS
+• Next prayer, today's times, tasbīḥ, Qibla and the moon on your wrist
+• Tiles for the next prayer and your tasbīḥ
+• Watch face complications: next prayer, time remaining, sunrise, Hijri date, ifṭār and tasbīḥ
+• More than 34,000 cities with search, the watch's location, or follow your phone
 
 LEARN THE PRAYER
 • Every prayer from Fajr to Witr, step by step, with its pillars, obligations and sunnahs and the evidence for each
@@ -79,8 +92,13 @@ Open source (GPL-3.0).
 أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
 
 
-### What's new in v14.19.1 (500 chars max)
-إصلاح زر «أوقات الدعاء» في الصفحة الرئيسية ليعرض وقت الدعاء القادم للصلاة التالية دائمًا حتى دون ضبط أوقات الإقامة، بدل القفز إلى ثلث الليل الآخر. يتضمّن اختصاري «ذكي» و«اكتشف»، واستعادة الصفحات عند تعذّر التحميل، وترقية Wear OS ببطاقة الصلاة وإضافات واجهة الساعة والمزامنة الاختيارية.
+### What's new in v14.20.0 (500 chars max)
+• ١٥ مسجدًا في صفحة اليوم، لكلٍّ أشجاره وأرضه وفصوله، بحسب بلدك أو باختيارك
+• الساعة: واجهات جديدة، والقمر والشهر الهجري، وبطاقتا الصلاة والتسبيح، وإضافات لواجهة الساعة، و٣٤ ألف مدينة، وقوائم تلائم الشاشات الدائرية
+• أربع ودجات تعمل من الشاشة الرئيسية: سجّل صلاة، وقلّب الذكر، وعُدّ، وسجّل صيامك
+• الوضوء والغسل يعدّان الغسلات معك
+• المطر والصقيع والغبار كما هي في الخارج
+• فوانيس رمضان، ودفتر أهدأ، وتصميم للأجهزة القابلة للطي
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -91,9 +109,11 @@ Open source (GPL-3.0).
 • المس للإيقاف المؤقت، واسحب للأعلى للإغلاق
 
 الودجت
-• ودجت «الآن والتالية» بصفّين يعرض الصلاة الحالية (أو الشروق ومنتصف الليل) والصلاة التالية مع عدّ تنازلي مباشر
-• جدول صلوات اليوم كاملًا
-• ذكر اليوم، وأذكار الآن، وعدّاد الذكر، مع زر في الإعدادات السريعة
+• الصلاة: الصلاة التالية بعدّ تنازلي مباشر ومواقيت اليوم. المس صلاةً لتسجيلها
+• الأذكار: اقرأ أذكار الوقت وقلّبها وعُدّها
+• التسبيح: عُدّ من الشاشة الرئيسية
+• التقويم: الشهر الهجري والأيام البيض وصيامك
+• فاتح أو داكن أو مثل التطبيق، بكل المقاسات، مع زر في الإعدادات السريعة
 
 أذكار موثوقة
 • أذكار الصباح والمساء، وبعد الصلاة، وعند النوم والاستيقاظ، وفي الليل، وعند الأذان، وعند الهمّ والكرب، وأذكار اليوم والليلة
@@ -115,10 +135,16 @@ Open source (GPL-3.0).
 
 مواقيت الصلاة والقبلة
 • مواقيت دقيقة لأكثر من ٣٤ ألف مدينة دون إنترنت، بثماني عشرة طريقة حساب
-• الشمس والقمر في موضعهما فوق مدينتك، وطقسك الحقيقي إن شغّلته
+• الشمس والقمر في موضعهما فوق مسجد من خمسة عشر مسجدًا، وطقسك الحقيقي إن شغّلته
 • أوقات الإقامة في مسجدك، وتكبير اختياري من المسجد النبوي، وإسكات الهاتف أثناء الصلاة إن شئت
 • بوصلة قبلة تهتز حين تتجه إليها، ووضع الشمس للهواتف التي لا بوصلة فيها
 • وضع سفر صريح لليوم مع إرشادات القصر والجمع وتسجيل الجمع بعد التأكيد، وسجل خاص لقضاء الصلوات
+
+على ساعتك (Wear OS)
+• عدّ تنازلي للصلاة القادمة، وأوقات اليوم، وعدّاد للتسبيح، وبوصلة للقبلة، والقمر على معصمك
+• بطاقتان (Tiles) للصلاة القادمة والتسبيح بسحبة من واجهة الساعة
+• ست إضافات لواجهة الساعة (Complications): الصلاة القادمة، والوقت المتبقي، والشروق، والتاريخ الهجري، والإفطار، والتسبيح
+• أكثر من ٣٤ ألف مدينة مع البحث، أو موقع الساعة، أو اتبع هاتفك
 
 تعلّم الصلاة
 • كل صلاة من الفجر إلى الوتر خطوة بخطوة، بأركانها وواجباتها وسننها ودليل كلٍّ منها
@@ -159,7 +185,7 @@ Open source (GPL-3.0).
 - **Network use:** Only when requested by the user:
   - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
   - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in list of 34,000 cities stays 100% offline).
-  - Real weather on Today (off by default): the place rounded to one decimal (about 11 km) goes to `api.open-meteo.com` over HTTPS for the present weather. No identifier is sent. **Data safety form:** declare Approximate location, shared/collected for app functionality, optional, processed ephemerally.
+  - Real weather on Today (off by default): the place rounded to one decimal (about 11 km) goes to `api.open-meteo.com` and `air-quality-api.open-meteo.com` over HTTPS for the present weather and dust. No identifier is sent. **Data safety form:** declare Approximate location, shared/collected for app functionality, optional, processed ephemerally.
   - Once a day the app asks GitHub for the version number of the latest release, sending nothing about the user. A Play Store build never downloads or installs an update itself: it opens its page on Google Play.
 - **Is data encrypted in transit?** Not applicable (no account or server of our own; the optional weather request uses HTTPS). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
 - **Can users request deletion?** Yes: Settings › Backup & data › Erase all data, or uninstall the app.
@@ -173,15 +199,15 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.19.1 · build 78)
-- **App Bundle:** `dist/v14.19.1/Adhkar.aab` (versionName `14.19.1`, versionCode `78`, Play package `com.b3labs.adhkar`)
-- **Wear OS App Bundle:** `dist/v14.19.1/Adhkar-Wear.aab` (versionName `14.19.1`, versionCode `100078`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.20.0 · build 79)
+- **App Bundle:** `dist/v14.20.0/play/phone-release.aab` (versionName `14.20.0`, versionCode `79`, Play package `com.b3labs.adhkar`)
+- **Wear OS App Bundle:** `dist/v14.20.0/play/watch-release.aab` (versionName `14.20.0`, versionCode `100079`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
 - **Tablet screenshots, 7-inch and 10-inch (6 × 3840×2160, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
 - **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880), closed 10:16 (2400×3840), plus one more 1:1 and 4:3
-- **Wear OS screenshots (4 × 512×512, 1:1 RGB PNG, frameless):** `dist/play-assets/wear/01-wear-prayer.png` … `04-wear-arabic.png`
+- **Wear OS screenshots (8 × 480×480, 1:1 RGB PNG, frameless, captured from the watch app):** `dist/play-assets/wear/01-wear-prayer.png` … `08-wear-moon.png`
 - **Rebuild them:** `GS_4K=1 node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
 - **Promo video:** https://www.youtube.com/watch?v=LoAVhXS15D4 (Sunnah Tidings), from `dist/Adhkar-Launch-1440p.mp4`
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4

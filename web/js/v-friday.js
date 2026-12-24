@@ -242,6 +242,20 @@
   function state(f) {
     var now = Date.now();
     if (!f.on) return null;
+    /* the evening before is for tonight's deeds: tomorrow's khuṭbah waits beneath them */
+    if (f.phase === 'night') {
+      var kp = J().kahf;
+      return {
+        k: 'night',
+        t: 'Tonight',
+        big: !f.rec.kahf
+          ? A.T('Al-Kahf') + (kp.page ? ' ' + A.fmtN(kp.page + 1) + '/' + A.fmtN(12) : '')
+          : !f.rec.salawat
+            ? A.T('Ṣalawāt')
+            : A.T('Ready for Jumuʿah'),
+        d: khutbahOn(f)
+      };
+    }
     if (f.now === 'last')
       return {
         k: 'last',
@@ -258,7 +272,15 @@
       at: f.last.from
     };
   }
+  function khutbahOn(f) {
+    return (
+      (A.today() === f.key ? A.T('Khuṭbah today') : A.T('Khuṭbah tomorrow')) +
+      (A.ar() ? '، ' : ', ') +
+      A.fmtTxt(f.minbar.from).replace(' ', '\u00a0')
+    );
+  }
   function countdown(st) {
+    if (st.big) return st.big;
     var left = st.at - Date.now();
     return st.k === 'last' ? A.fmtCountdown(Math.max(0, left)) : A.fmtTxt(st.at);
   }
@@ -273,11 +295,15 @@
     return (
       '<a class="card fr-hero press" href="#/jumuah"><div class="fr-art" aria-hidden="true"><i></i></div>' +
       '<div class="fr-h"><div class="eyebrow">' +
-      esc(A.T('Yawm al-Jumuʿah')) +
-      '</div><div class="fr-ar" lang="ar">يوم الجمعة</div></div>' +
+      esc(A.T(st.k === 'night' ? 'The night of Jumuʿah' : 'Yawm al-Jumuʿah')) +
+      '</div><div class="fr-ar" lang="ar">' +
+      (st.k === 'night' ? 'ليلة الجمعة' : 'يوم الجمعة') +
+      '</div></div>' +
       '<div class="fr-st"><div class="muted small">' +
       esc(A.T(st.t)) +
-      '</div><div class="fr-cd num" data-fr-cd>' +
+      '</div><div class="fr-cd num' +
+      (st.big ? ' word' : '') +
+      '" data-fr-cd>' +
       esc(countdown(st)) +
       '</div><div class="muted small">' +
       esc(A.T(st.d)) +
@@ -285,7 +311,7 @@
       '<div class="fr-chips"><span class="chip' +
       (f.rec.kahf ? ' on' : '') +
       '">' +
-      ic(f.rec.kahf ? 'check' : 'book', 'xs') +
+      ic(f.rec.kahf ? 'check' : 'quran', 'xs') +
       esc(A.T('Al-Kahf')) +
       (f.rec.kahf || !kp.page ? '' : ' · ' + A.fmtN(kp.page + 1) + '/' + A.fmtN(12)) +
       '</span><span class="chip' +
@@ -307,7 +333,8 @@
     if (!cd) return;
     var f = A.jumuah(),
       st = state(f);
-    if (st) cd.textContent = A.T(countdown(st));
+    var now = st && A.T(countdown(st));
+    if (now && cd.textContent !== now) cd.textContent = now;
   };
 
   /* ---------- the Jumuʿah page ---------- */
@@ -331,7 +358,7 @@
       '<em lang="ar">الجمعة</em></h1></div></header>';
     if (!S.loc)
       h +=
-        '<a class="card row press" href="#/location"><span class="badge s">' +
+        '<a class="card row press" href="#/location"><span class="badge b-s">' +
         ic('pin', 's') +
         '</span><div class="grow"><div style="font-weight:700">' +
         A.T('Set your location') +
@@ -340,6 +367,8 @@
         '</div></div>' +
         ic('right', 's') +
         '</a>';
+    var night = f.on && f.phase === 'night',
+      day1 = '';
     /* the day at a glance: Fajr to Maghrib, the two hours lit */
     if (t) {
       var a = t.fajr,
@@ -350,7 +379,7 @@
         mb = { from: t.dhuhr + j.khutbah * MIN },
         ls = { from: t.fridayStart, to: t.sunset },
         now = Date.now();
-      h +=
+      day1 +=
         '<section class="card fr-day"><div class="fr-line"><span class="fr-win ls' +
         (f.now === 'last' ? ' now' : '') +
         '" style="inset-inline-start:' +
@@ -384,7 +413,7 @@
         exc = A.prayerExcused(key, 'dhuhr'),
         prd = (S.prayed[key] || {}).dhuhr,
         can = f.on && S.prefs.trackPrayers !== false && Date.now() >= t.dhuhr && !exc;
-      h +=
+      day1 +=
         '<section class="card fr-pray' +
         (prd ? ' on' : '') +
         '">' +
@@ -398,7 +427,7 @@
             '">' +
             (prd ? ic('check', 's') : '') +
             '</button>'
-          : '<span class="fr-pi">' + ic('mosque', 's') + '</span>') +
+          : '<span class="fr-pi">' + ic('minbar', 's') + '</span>') +
         '<div class="grow"><div class="t">' +
         esc(A.T(sis ? 'Jumuʿah or Ẓuhr' : 'Ṣalāt al-Jumuʿah')) +
         ' <span class="fr-pt">' +
@@ -424,6 +453,8 @@
       read = Object.keys(j.days).filter(function (d) {
         return j.days[d].kahf;
       }).length;
+    if (!night) h += day1;
+    else h += sec('Tonight');
     h +=
       '<a class="card fr-kahf press" href="#/kahf"><div class="fr-kahf-a" lang="ar">الكهف</div><div class="grow"><div class="eyebrow">' +
       esc(A.T('Every Friday')) +
@@ -450,19 +481,14 @@
         return s.opt;
       });
     var row = function (s) {
-      var on = !!rec[s.x.id];
+      var on = !!rec[s.x.id],
+        ahead = night && !NIGHT[s.x.id];
       return (
         '<div class="fr-s' +
         (on ? ' on' : '') +
-        '"><button type="button" class="fr-tk" data-a="fr-tick" data-k="' +
-        s.x.id +
-        '" role="checkbox" aria-checked="' +
-        on +
-        '" aria-label="' +
-        esc(A.T(s.x.t)) +
         '">' +
-        (on ? ic('check', 's') : '') +
-        '</button><div class="grow"><div class="t">' +
+        (ahead ? '<span class="fr-pi">' + ic(AHEAD[s.x.id], 's') + '</span>' : tick(s, on)) +
+        '<div class="grow"><div class="t">' +
         (s.x.id === 'ghusl' ? '<a class="gold" href="#/purity/ghusl">' + esc(A.T(s.x.t)) + '</a>' : esc(A.T(s.x.t))) +
         '</div><div class="s">' +
         esc(A.T(s.x.d)) +
@@ -475,15 +501,57 @@
         '</button></div>'
       );
     };
+    var tick = function (s, on) {
+      return (
+        '<button type="button" class="fr-tk" data-a="fr-tick" data-k="' +
+        s.x.id +
+        '" role="checkbox" aria-checked="' +
+        on +
+        '" aria-label="' +
+        esc(A.T(s.x.t)) +
+        '">' +
+        (on ? ic('check', 's') : '') +
+        '</button>'
+      );
+    };
+    /* the night carries its own two and the last third; what belongs to the day is laid out for tomorrow */
+    if (night) {
+      var third = A.pday(A.shift(key, -1)).lastThird;
+      h +=
+        '<div class="card pad0 fr-list">' +
+        main
+          .filter(function (s) {
+            return s.x.id === 'salawat';
+          })
+          .map(row)
+          .join('') +
+        '<a class="fr-s press" href="#/night"><span class="fr-pi">' +
+        ic('moonstar', 's') +
+        '</span><div class="grow"><div class="t">' +
+        esc(A.T('The last third of the night')) +
+        '</div><div class="s">' +
+        esc(A.T('From') + ' ' + A.fmtTxt(third)) +
+        '</div></div>' +
+        ic('right', 's') +
+        '</a></div>' +
+        sec(A.today() === key ? 'Today' : 'Tomorrow') +
+        day1;
+      main = main.filter(function (s) {
+        return !NIGHT[s.x.id];
+      });
+    }
     var dc = doneCount(rec);
     h +=
-      '<div class="sec"><h2>' +
-      esc(A.T('The Sunnahs of the day')) +
-      '</h2><span class="aside">' +
-      A.fmtN(dc.n) +
-      ' / ' +
-      A.fmtN(dc.of) +
-      '</span></div><div class="card pad0 fr-list">' +
+      (night
+        ? ''
+        : '<div class="sec"><h2>' +
+          esc(A.T('The Sunnahs of the day')) +
+          '</h2><span class="aside">' +
+          A.fmtN(dc.n) +
+          ' / ' +
+          A.fmtN(dc.of) +
+          '</span></div>') +
+      '<div class="card pad0 fr-list">' +
       main.map(row).join('') +
       '</div>';
     if (opt.length)
@@ -521,7 +589,7 @@
       '<div class="set"><div class="grow"><div class="t">' +
       esc(A.T('Friday reminders')) +
       '</div><div class="s">' +
-      esc(A.T('Al-Kahf in the morning, the last hour before Maghrib')) +
+      esc(A.T('From Thursday night to the last hour before Maghrib')) +
       '</div></div><div class="ctl">' +
       A.sw(A.remindersOn() && N.friday && N.friday.on, 'fr-notif') +
       '</div></div>' +
@@ -557,12 +625,19 @@
       }
     };
   };
+  var NIGHT = { kahf: 1, salawat: 1 },
+    AHEAD = { hour: 'hands', ghusl: 'shower', siwak: 'leaf', early: 'mosque', listen: 'minbar' };
+  function sec(t) {
+    return '<div class="sec"><h2>' + esc(A.T(t)) + '</h2></div>';
+  }
   function hourRow(cls, title, sub, w, on) {
     return (
       '<div class="fr-hr ' +
       cls +
       (on ? ' now' : '') +
-      '"><i></i><div class="grow"><div class="t">' +
+      '"><i>' +
+      ic(cls === 'mb' ? 'minbar' : 'hourglass', 's') +
+      '</i><div class="grow"><div class="t">' +
       esc(A.T(title)) +
       (on ? ' <span class="fr-live">' + esc(A.T('Now')) + '</span>' : '') +
       '</div><div class="s">' +
@@ -654,7 +729,7 @@
           )
         ) +
         '</p><a class="btn ghost sm" href="#/learn/jumuah">' +
-        ic('mosque', 's') +
+        ic('minbar', 's') +
         '<span>' +
         esc(A.T('Learn the Jumuʿah prayer')) +
         '</span></a>'
@@ -881,7 +956,7 @@
         A.save();
         setTimeout(function () {
           if (A.route().name === 'kahf')
-            A.toast(A.T('Tap the page to read it full screen. Hold a verse to open it.'), 'book');
+            A.toast(A.T('Tap the page to read it full screen. Hold a verse to open it.'), 'quran');
         }, 900);
       }
     } else {
@@ -1544,7 +1619,10 @@
       'min after Dhuhr': 'د بعد الظهر',
       'min before Dhuhr': 'د قبل الظهر',
       'Friday reminders': 'تذكيرات الجمعة',
-      'Al-Kahf in the morning, the last hour before Maghrib': 'الكهف صباحًا، وآخر ساعة قبل المغرب',
+      'From Thursday night to the last hour before Maghrib': 'من ليلة الجمعة إلى آخر ساعة قبل المغرب',
+      'Khuṭbah tomorrow': 'الخطبة غدًا',
+      'Khuṭbah today': 'الخطبة اليوم',
+      'Ready for Jumuʿah': 'مستعدّ للجمعة',
       'The hour, over other apps': 'الساعة فوق التطبيقات الأخرى',
       'A card on screen when the last hour begins': 'بطاقة على الشاشة حين تبدأ آخر ساعة',
       'These are for the night and day of Jumuʿah': 'هذه لليلة الجمعة ويومها',

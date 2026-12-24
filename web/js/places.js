@@ -166,7 +166,7 @@
   };
   A.compareLink = function () {
     return (
-      '<a class="card coll press h-indigo" href="#/cities"><span class="badge s">' +
+      '<a class="card coll press h-indigo" href="#/cities"><span class="badge b-s">' +
       A.icon('globe', 's') +
       '</span><div class="grow"><div class="t">Compare cities</div><div class="s">Time, prayer, moon</div></div></a>'
     );

@@ -106,6 +106,7 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_tasbih" />
         </receiver>
 
+        <receiver android:name=".WidgetTap" android:exported="false" />
         <receiver android:name=".UpdateStatusReceiver" android:exported="false" />
 
         <service android:name=".ReciteService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
@@ -118,5 +119,7 @@
 
         <provider android:name=".ShareProvider" android:authorities="com.adhkar.app.share"
             android:exported="false" android:grantUriPermissions="true" />
+        <!-- where a folding phone bends (Fold.java); a phone that does not fold has no such library -->
+        <uses-library android:name="androidx.window.extensions" android:required="false" />
     </application>
 </manifest>

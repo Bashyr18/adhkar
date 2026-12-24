@@ -302,7 +302,7 @@
       A.N.haptic('tick');
       if (o.onStart) o.onStart();
       if (!o.it.ms && !S.hints.countTut)
-        A.hint('pace-tap', A.T('Tap the circle as you finish each one to move ahead. Hold it to pause.'), 'hands');
+        A.hint('pace-tap', A.T('Tap the circle as you finish each one to move ahead. Hold it to pause.'), 'tap');
       run.raf = requestAnimationFrame(frame);
       return;
     }

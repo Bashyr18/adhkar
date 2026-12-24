@@ -28,14 +28,16 @@ final class Scheduler {
 
     static final String CH_PRAYER = "prayer_tap", CH_ADHAN = "prayer_adhan", CH_ADHKAR = "adhkar", CH_SUNNAH = "sunnah";
     static boolean prayerCh(String ch) { return CH_PRAYER.equals(ch) || CH_ADHAN.equals(ch); }
-    static final String ACTION_TICK = "com.adhkar.app.TICK", ACTION_SNOOZE = "com.adhkar.app.SNOOZE", ACTION_SNOOZED = "com.adhkar.app.SNOOZED";
+    static final String ACTION_TICK = "com.adhkar.app.TICK", ACTION_SUN = "com.adhkar.app.SUN", ACTION_SEEN = "com.adhkar.app.SEEN", ACTION_SNOOZE = "com.adhkar.app.SNOOZE", ACTION_SNOOZED = "com.adhkar.app.SNOOZED";
     private static final long MIN = 60000L;
 
     static final String ACTION_PRAYED_N = "com.adhkar.app.PRAYED_FROM_NOTIFICATION";
     static final class Ev {
         final String id, ch, title, text, route, action, actionRoute; final long at; final boolean snooze;
-        long expires;
+        long expires, gone;
         boolean countdown;
+        /* the notice leaves by itself once what it says is no longer true: a prayer's with the next, a window's as it closes */
+        Ev until(long end) { gone = end; return this; }
         String clockTitle;
         Ev advance(String prayer) { clockTitle = prayer; return this; }
         Ev(String id, long at, String ch, String title, String text, String route, String action, String actionRoute, boolean snooze) {
@@ -44,7 +46,7 @@ final class Scheduler {
         }
         /* a reminder belongs to its window: one that would only come after the window has closed (a morning reminder
            set later than Dhuhr) never fires, rather than calling you to something whose time has gone */
-        Ev through(long end) { expires = end > at ? end : at; return this; }
+        Ev through(long end) { expires = end > at ? end : at; gone = expires; return this; }
         Ev countdown(long end) { countdown = true; return through(end); }
     }
 
@@ -142,26 +144,27 @@ final class Scheduler {
         boolean fri0 = dw0.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY, sis = "f".equals(cfg.optString("gender"));
         JSONObject rm = n.optJSONObject("ramadan");
         boolean isRamadanDay = Store.hijriMonth(cfg, d.y, d.m, d.d) == 9;
-        boolean ramIftar = rm != null && rm.optBoolean("iftar", true) && isRamadanDay && !cfg.optBoolean("excused", false);
+        boolean ramIftar = rm != null && rm.optBoolean("iftar", true) && (isRamadanDay || Store.fastPlanned(cfg, d)) && !cfg.optBoolean("excused", false);
         boolean maghribMerged = false;
         for (String k : PrayerCalc.PRAYERS) {
             long at = d.get(k);
             String nm = fri0 && k.equals("dhuhr") ? (sis ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")) : Store.name(k);
             if (pr != null && pr.optBoolean(k, false)) {
-                long end = Math.min(at + 45 * MIN, d.nextFajr);
+                long close = d.nextFajr;
                 for (String boundary : PrayerCalc.ORDER) {
                     long t = d.get(boundary);
-                    if (t > at) end = Math.min(end, t);
+                    if (t > at) close = Math.min(close, t);
                 }
+                long end = Math.min(at + 45 * MIN, close);
                 if (k.equals("maghrib") && ramIftar) {
                     maghribMerged = true;
                     out.add(new Ev("p-maghrib-" + key, at, atTime, L.t("Maghrib & Ifṭār · ", "المغرب والإفطار · ") + Store.fmtTime(cfg, o, at),
                             L.t("Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ"),
-                            "#/ramadan", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false).through(end));
+                            isRamadanDay ? "#/ramadan" : "#/", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false).through(end).until(close));
                 } else {
                     out.add(new Ev("p-" + k + "-" + key, at, atTime, nm + " · " + Store.fmtTime(cfg, o, at),
                             L.t("It is time for " + nm + (place.isEmpty() ? "" : " in " + place) + ". Then the adhkār after the prayer.", "حان وقت " + nm + (place.isEmpty() ? "" : " في " + place) + "، ثم أذكار بعد الصلاة."),
-                            "#/salah", L.t("After-prayer adhkār", "أذكار بعد الصلاة"), "#/r/salah/0/" + k, false).through(end));
+                            "#/salah", L.t("After-prayer adhkār", "أذكار بعد الصلاة"), "#/r/salah/0/" + k, false).through(end).until(close));
                 }
                 if (pre > 0) out.add(new Ev("q-" + k + "-" + key, at - pre * MIN, CH_PRAYER, L.t(nm + " in " + pre + " minutes", nm + " بعد " + L.n(pre) + " دقيقة"),
                         Store.fmtTime(cfg, o, at) + L.t(" · a moment to make wuḍūʾ", " · وقت للوضوء"), "#/salah", null, null, false).advance(nm).through(at));
@@ -239,9 +242,10 @@ final class Scheduler {
         if (rm != null) {
             PrayerCalc.Day nx = PrayerCalc.dayAt(now, off + 1, o);
             long imsak = cfg.optInt("imsak", 0) * MIN;
-            if (rm.optBoolean("suhoor", true) && !cfg.optBoolean("excused", false) && Store.hijriMonth(cfg, nx.y, nx.m, nx.d) == 9)
+            boolean ramTomorrow = Store.hijriMonth(cfg, nx.y, nx.m, nx.d) == 9;
+            if (rm.optBoolean("suhoor", true) && !cfg.optBoolean("excused", false) && (ramTomorrow || Store.fastPlanned(cfg, nx)))
                 out.add(new Ev("rs-" + key, nx.fajr - imsak - rm.optInt("suhoorMin", 45) * MIN, CH_ADHKAR, L.t("Suḥūr", "السحور"),
-                        L.t("Eat before " + Store.fmtTime(cfg, o, nx.fajr - imsak) + ". There is blessing in suḥūr.", "تسحّر قبل " + Store.fmtTime(cfg, o, nx.fajr - imsak) + "، فإن في السحور بركة."), "#/ramadan", null, null, false));
+                        L.t("Eat before " + Store.fmtTime(cfg, o, nx.fajr - imsak) + ". There is blessing in suḥūr.", "تسحّر قبل " + Store.fmtTime(cfg, o, nx.fajr - imsak) + "، فإن في السحور بركة."), ramTomorrow ? "#/ramadan" : "#/", null, null, false));
             int tenth = Store.hijriMonth(cfg, nx.y, nx.m, nx.d) == 9 ? Store.hijriDay(cfg, nx.y, nx.m, nx.d) : 0;
             if (rm.optBoolean("ten", true) && tenth >= 21)
                 out.add(new Ev("rt-" + key, d.maghrib + 45 * MIN, CH_SUNNAH, L.t("Night " + tenth + " of Ramaḍān", "ليلة " + L.n(tenth) + " من رمضان"),
@@ -267,15 +271,24 @@ final class Scheduler {
             }
             if (!maghribMerged && ramIftar)
                 out.add(new Ev("ri-" + key, d.maghrib, CH_PRAYER, L.t("Ifṭār · ", "الإفطار · ") + Store.fmtTime(cfg, o, d.maghrib),
-                        L.t("Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ"), "#/ramadan", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false));
+                        L.t("Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ"), isRamadanDay ? "#/ramadan" : "#/", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false));
         }
         JSONObject fr = n.optJSONObject("friday");
         Calendar dow = Calendar.getInstance(PrayerCalc.zone(o)); dow.setTimeInMillis(d.dhuhr);
         boolean friday = dow.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
         JSONObject ju = cfg.optJSONObject("jumuah");
         boolean kahfRead = ju != null && key.equals(ju.optString("kahf"));
-        if (fr != null && fr.optBoolean("on") && friday && !kahfRead)
+        boolean frOn = fr != null && fr.optBoolean("on");
+        PrayerCalc.Day morrow = PrayerCalc.dayAt(now, off + 1, o);
+        long khutbah = (ju == null ? 0 : ju.optInt("khutbah")) * MIN;
+        if (frOn && dow.get(Calendar.DAY_OF_WEEK) == Calendar.THURSDAY && !(ju != null && PrayerCalc.key(morrow).equals(ju.optString("kahf"))))
+            out.add(new Ev("fn-" + key, d.isha + 20 * MIN, CH_SUNNAH, L.t("The night of Jumuʿah", "ليلة الجمعة"),
+                    L.t("Sūrat al-Kahf and ṣalawāt. Khuṭbah tomorrow at " + Store.fmtTime(cfg, o, morrow.dhuhr + khutbah) + ".", "سورة الكهف والصلاة على النبي ﷺ. الخطبة غدًا " + Store.fmtTime(cfg, o, morrow.dhuhr + khutbah) + "."),
+                    "#/jumuah", L.t("Read al-Kahf", "اقرأ الكهف"), "#/kahf", false).through(d.nextFajr));
+        if (frOn && friday && !kahfRead)
             out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Read Sūrat al-Kahf and send abundant ṣalawāt upon the Prophet ﷺ.", "اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ."), "#/kahf", L.t("Read al-Kahf", "اقرأ الكهف"), "#/kahf", false).through(d.maghrib));
+        else if (frOn && friday && !sis)
+            out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Ghusl, siwāk, and go early. Khuṭbah at " + Store.fmtTime(cfg, o, d.dhuhr + khutbah) + ".", "الغسل والسواك والتبكير. الخطبة " + Store.fmtTime(cfg, o, d.dhuhr + khutbah) + "."), "#/jumuah", null, null, false).through(d.dhuhr + khutbah));
         if (friday && d.fridayStart > 0 && ((fr != null && fr.optBoolean("on")) || jFri))
             out.add(new Ev("fh-" + key, d.fridayStart, CH_SUNNAH, L.t("Friday duʿāʾ", "دعاء الجمعة"),
                     L.t("Seek the hour of response before sunset · ", "تحرّ ساعة الإجابة قبل الغروب · ") + Store.fmtTime(cfg, o, d.sunset),
@@ -491,29 +504,38 @@ final class Scheduler {
         sp.edit().putString("nightWakeChoice", wakeChoice)
                 .putString("reminderPlan", plan.toString()).remove("lastFired").putBoolean("notifWasEnabled", isEnabled).putStringSet("firedReminders", fired)
                 .putLong("nextReminderAt", next == Long.MAX_VALUE || nm == null || !nm.areNotificationsEnabled() ? 0 : next).apply();
-        next = Math.min(next, pillRefresh);
+        next = Math.min(next, silence(c, cfg, o, now));
+        /* what is only seen (the widgets' faces, the floating dhikr) never wakes a sleeping phone: it comes with the screen */
+        long seen = Math.min(pillRefresh, nudge(c, cfg, o, now));
         long previousIsha = PrayerCalc.dayAt(now, -1, o).isha;
-        if (previousIsha > now) next = Math.min(next, previousIsha);
+        if (previousIsha > now) seen = Math.min(seen, previousIsha);
         for (int off = 0; off <= 1; off++) {
             PrayerCalc.Day d = PrayerCalc.dayAt(now, off, o);
-            for (String k : PrayerCalc.ORDER) { long t = d.get(k); if (t > now && t < next) next = t; }
+            for (String k : PrayerCalc.ORDER) { long t = d.get(k); if (t > now && t < seen) seen = t; }
             long[] extra = {d.lastThird, d.fridayStart, d.sunset, d.fajr + 20 * MIN, d.dhuhr + 20 * MIN, d.asr + 20 * MIN, d.maghrib + 20 * MIN, d.isha + 20 * MIN};
-            for (long t : extra) if (t > now + 5000 && t < next) next = t;
+            for (long t : extra) if (t > now + 5000 && t < seen) seen = t;
         }
         // Retire the widget's time label at the same instant as the dial, including custom iqamah times.
-        if (Widgets.enabled(c) && android.appwidget.AppWidgetManager.getInstance(c)
-                .getAppWidgetIds(new android.content.ComponentName(c, DhikrWidget.class)).length > 0) {
+        if (Widgets.enabled(c) && Widgets.shown(c, Widgets.ADHKAR)) {
             Widgets.Window active = Widgets.activeWindow(cfg, o, now);
-            if (active != null) next = Math.min(next, active.end);
+            if (active != null) seen = Math.min(seen, active.end);
         }
-        next = Math.min(next, silence(c, cfg, o, now));
-        next = Math.min(next, nudge(c, cfg, o, now));
         Calendar mid = Calendar.getInstance(PrayerCalc.zone(o)); mid.setTimeInMillis(now); mid.add(Calendar.DATE, 1);
         mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 5); mid.set(Calendar.MILLISECOND, 0);
-        next = Math.min(next, mid.getTimeInMillis());
+        seen = Math.min(seen, mid.getTimeInMillis());
         if (am == null) return;
-        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, tick);
+        /* The picture on the home screen follows the sun. This one never wakes the phone: it rings when next in use. */
+        PendingIntent sun = PendingIntent.getBroadcast(c, 2, new Intent(c, AlarmReceiver.class).setAction(ACTION_SUN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (Widgets.skyShown(c)) am.setWindow(AlarmManager.RTC, now + 20 * MIN, 10 * MIN, sun);
+        else am.cancel(sun);
+        boolean exactly = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        if (next == Long.MAX_VALUE) am.cancel(tick);
+        else if (exactly) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, tick);
         else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, tick);
+        PendingIntent face = PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (seen >= next) am.cancel(face);   /* the reminder's own ring draws them too */
+        else if (exactly) am.setExact(AlarmManager.RTC, seen, face);
+        else am.setWindow(AlarmManager.RTC, seen, 10 * MIN, face);
     }
 
     static synchronized void postSnooze(Context c, String id) {
@@ -541,6 +563,39 @@ final class Scheduler {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
+    /** Opened out, a prayer's notice shows the masjid in the light of that prayer. */
+    private static void scene(Context c, Notification.Builder b, Ev e) {
+        try {
+            JSONObject cfg = Store.config(c);
+            PrayerCalc.Opts o = Store.opts(cfg);
+            if (o == null) return;
+            android.graphics.Bitmap art = SkyArt.draw(c, 400, 200, PrayerCalc.dayAt(e.at, 0, o), e.at, new MoonCalc(e.at, o.lat, o.lng), false, 0, 0);
+            Notification.BigPictureStyle style = new Notification.BigPictureStyle().bigPicture(art).setSummaryText(e.text);
+            if (Build.VERSION.SDK_INT >= 31) style.setContentDescription(e.title);
+            b.setStyle(style);
+        } catch (Throwable t) { android.util.Log.w("Adhkar", "notice picture", t); }
+    }
+
+    /** The app's own mark for what the notice is about. */
+    private static int mark(Ev e) {
+        switch (e.id.substring(0, Math.max(0, e.id.indexOf('-')))) {
+            case "m": return R.drawable.ic_sc_morning;
+            case "e": return R.drawable.ic_sc_evening;
+            case "s": return R.drawable.ic_n_sleep;
+            case "d": return R.drawable.ic_n_sun;
+            case "n": case "rt": return R.drawable.ic_n_night;
+            case "ja": return R.drawable.ic_n_dua;
+            case "fp": case "wd": case "rs": case "rg": case "rq": return R.drawable.ic_n_fast;
+            case "ri": return R.drawable.ic_n_dates;
+            case "rz": return R.drawable.ic_n_give;
+            case "fn": return R.drawable.ic_n_quran;
+            case "fk": return "#/kahf".equals(e.route) ? R.drawable.ic_n_quran : R.drawable.ic_n_minbar;
+            case "fh": return R.drawable.ic_n_hour;
+            case "q": return R.drawable.ic_n_wudu;
+            default: return e.countdown ? R.drawable.ic_sc_tasbih : 0;
+        }
+    }
+
     static boolean post(Context c, Ev e) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || !nm.areNotificationsEnabled()) return false;
@@ -556,10 +611,7 @@ final class Scheduler {
         if (remaining <= 0) return false;
         // Android updates the clock without waking the app every second.
         boolean advance = e.clockTitle != null;
-        // Match the app's existing morning/evening glyphs. Keep system layout and accessibility.
-        int mark = e.id.startsWith("m-") ? R.drawable.ic_sc_morning
-                : e.id.startsWith("e-") ? R.drawable.ic_sc_evening
-                : e.countdown ? R.drawable.ic_sc_tasbih : 0;
+        int mark = mark(e);
         if (mark != 0) b.setLargeIcon(android.graphics.drawable.Icon.createWithResource(c, mark));
         if (e.countdown || advance) {
             if (advance) b.setContentTitle(e.clockTitle);
@@ -581,7 +633,9 @@ final class Scheduler {
                 } catch (Throwable ignored) { }
             }
         }
-        if (advance || e.countdown || CH_ADHKAR.equals(e.ch)) b.setTimeoutAfter(remaining);
+        long leaves = Math.max(e.expires, e.gone) - System.currentTimeMillis();
+        if (e.gone > 0 || CH_ADHKAR.equals(e.ch)) b.setTimeoutAfter(leaves);
+        if (e.id.startsWith("p-")) scene(c, b, e);
         Notification.WearableExtender wear = new Notification.WearableExtender();
         if (e.countdown && e.route.startsWith("#/answered/")) {
             Notification.Action dial = new Notification.Action.Builder(null, L.t("Open dial", "افتح القرص"),

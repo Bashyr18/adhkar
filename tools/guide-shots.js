@@ -1,26 +1,21 @@
 /* Every screenshot in the guide and the README, from the app itself with a month of sample use.
-     node tools/guide-shots.js [group ...]       (groups: dark light ar friday friday-light ramadan desk desk-light desk-ar,
-                                                   promo-extra promo-friday promo-ramadan)
-   Each group is one run of headless Edge (tools/cdp.js) with its own theme, language and, for Friday and Ramaḍān,
+     node tools/guide-shots.js                   the pictures the guide, the README and the store cards use (USED, below)
+     node tools/guide-shots.js group ...         every picture of those groups (the earlier films in tools/promo use some)
+   Groups run side by side, GS_JOBS at a time (6). Each group is one run of headless Edge (tools/cdp.js) with its own theme, language and, for Friday and Ramaḍān,
    a clock set to such a day, so those modes appear exactly as they do on that day. Phone screens are 360 x 746 at
    2x (saved 720 x 1491), desktop screens 1600 x 1000. Output: docs/guide/shots/<group>/<name>.webp.
    GS_4K=1 takes the same screens for adverts and films: phones at 2160 x 4476, desktops at 3840 x 2400, into
    dist/stills-4k/<group>/<name>.webp. GS_WEB=<folder> then names a copy of web/ holding larger pictures. */
-const { execFileSync } = require('child_process');
+const { execFileSync, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
 const ROOT = path.join(__dirname, '..');
 const HI = !!process.env.GS_4K;
 const SHOTS = HI ? path.join(ROOT, 'dist', 'stills-4k') : path.join(ROOT, 'docs', 'guide', 'shots');
-/* GS_ORIGIN: the same pages from a local server, where the ground of the weather can be drawn */
-const ORIGIN =
-  process.env.GS_ORIGIN ||
-  'file:///' +
-    path
-      .join(process.env.GS_WEB || path.join(ROOT, 'web'), 'index.html')
-      .replace(/\\/g, '/')
-      .replace(/ /g, '%20');
+/* the pages come from a server of this script's own (tools/serve.js says why) */
+const PORT = 5190,
+  ORIGIN = process.env.GS_ORIGIN || 'http://localhost:' + PORT + '/index.html';
 
 /* name, route, and an optional step to run once the page is there */
 const PHONE = {
@@ -86,8 +81,33 @@ const NEW = {
   cities: '#/cities'
 };
 /* the theme sheet, opened from Today's palette button */
-const SHEET = { 'theme-sheet': '#/|[data-a="theme"]' };
+const SHEET = { 'theme-sheet': '#/|[data-a="theme"]', masjids: 'masjids' };
+/* what is published: the default run takes these and no others */
+const USED = {
+  scene: 'wide,tall',
+  dark: 'today,reader,salah,qibla,answered,notebook,tracker,collection,learn-fajr,wudu',
+  light: 'today,collection,salah',
+  ar: 'today,answered',
+  new: 'rain,snow,voice',
+  island: 'island',
+  'island-friday': 'island',
+  handsfree: 'handsfree',
+  'handsfree-light': 'handsfree',
+  friday: 'today',
+  'friday-light': 'today,kahf',
+  ramadan: 'today,fasts,nights',
+  'ramadan-light': 'today',
+  'ramadan-eid': 'month',
+  desk: 'today,tracker,reader,print'
+};
 const GROUPS = {
+  /* the app's own sky at dusk, with nothing over it: the guide opens on it */
+  scene: {
+    theme: 'dark',
+    scene: true,
+    /* the window, and what of it is kept */
+    shots: { wide: [[1200, 675, 2]], tall: [[1200, 980, 2.5], { x: 660, y: 0, width: 452, height: 980, scale: 1 }] }
+  },
   /* every screen in all three: the guide's Day / Night and English / العربية switches change every picture */
   dark: { theme: 'dark', shots: Object.keys(PHONE) },
   light: { theme: 'light', shots: Object.keys(PHONE) },
@@ -362,7 +382,7 @@ function sample(now, g) {
     ...extra,
     v: 10,
     profile: { name: 'Bashir', hue: 'gold', since: iso(new Date(now - 40 * 864e5)), onboarded: true, gender: 'm' },
-    loc: { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', src: 'city', tz: 1 },
+    loc: { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', cc: 'NG', src: 'city', tz: 1 },
     prefs: Object.assign(
       { theme: g.theme, lang: g.ar ? 'ar' : null },
       g.phone && { recite: { morning: { mode: 'auto', times: 'full' }, evening: { mode: 'voice', times: 'full' } } }
@@ -396,6 +416,28 @@ const BRIDGE = `window.AndroidBridge=new Proxy({weather(){},audioHave(q){return 
 /* the Ramaḍān page's parts, each scrolled to the top of the screen, for the guide */
 const PARTS = { fasts: 'rm-fasts', taraweeh: 'rm-tw', khatm: 'rm-kh', nights: 'rm-ten', qada: 'rm-qada' };
 
+/* the sky by itself: the welcome's stage (web/js/sky.js) with the page taken away. GS_MASJID, GS_HOUR (minutes after
+   Maghrib) and GS_CITY="lat,lng" change what stands in it */
+async function scenes(page, shots, dir) {
+  const [lat, lng] = (process.env.GS_CITY || '41.01,28.98').split(','),
+    mins = +(process.env.GS_HOUR || 16);
+  await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  for (const [name, [size, clip]] of Object.entries(shots)) {
+    await page.size(...size);
+    await page.eval(
+      `(function(){A.stage.end();document.getElementById('app').style.display='none';
+        document.querySelectorAll('body>nav,body>aside,.tabbar,#rail').forEach(function(e){e.style.display='none'});
+        A.S.loc={lat:${lat},lng:${lng},name:'',city:'',country:'',cc:'TR',src:'city',tz:'Europe/Istanbul'};
+        ${process.env.GS_MASJID ? `A.S.prefs.masjid='${process.env.GS_MASJID}';` : ''}
+        A.stage.to(function(t){return +t.maghrib+${mins}*60000});A.stage.foot(innerHeight);return 1})()`
+    );
+    await page.wait(6000);
+    const r = await page.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip }) });
+    fs.writeFileSync(path.join(dir, name + '.png'), Buffer.from(r.result.data, 'base64'));
+    console.log('scene', name);
+  }
+}
+
 /* one group, inside headless Edge */
 async function run(page) {
   const name = process.env.GS_GROUP,
@@ -423,10 +465,16 @@ async function run(page) {
     const only = process.env.GS_ONLY.split(',');
     Object.keys(shots).forEach((k) => only.indexOf(k) < 0 && delete shots[k]);
   }
+  if (g.scene) return scenes(page, shots, dir);
   /* start from Today so every page is reached the way a person reaches it */
   await page.eval("location.hash='#/';1");
   await page.wait(1200);
   for (const [shot, route] of Object.entries(shots)) {
+    /* from Today each time, so the key back names it */
+    if (route.indexOf('#/') === 0) {
+      await page.eval("location.hash='#/';1");
+      await page.wait(500);
+    }
     if (route === 'pal') {
       await page.eval("location.hash='#/';1");
       await page.wait(1200);
@@ -469,13 +517,19 @@ async function run(page) {
     } else if (route.indexOf('wx:') === 0) {
       await page.eval(
         `(function(){var s=A.S,c=${route.slice(3)},n=Math.floor(Date.now()/1000);
-          s.loc={lat:51.5,lng:-0.12,name:'London',city:'London',country:'United Kingdom',src:'city',tz:'Europe/London'};
-          s.prefs.weather=true;s.hints.wx=s.hints.overlayNote=1;A.save(true);location.hash='#/';
+          s.loc={lat:51.5,lng:-0.12,name:'London',city:'London',country:'United Kingdom',cc:'GB',src:'city',tz:'Europe/London'};
+          s.prefs.weather=true;s.hints.wx=s.hints.overlayNote=1;A.save(true);location.hash='#/';A.wx.refresh(true);
           __native.onWeather(JSON.stringify({current:{time:n,weather_code:c,temperature_2m:c>70?-2:9,cloud_cover:95,
             wind_speed_10m:16,precipitation:0.5,snow_depth:c>70?0.06:0},
             hourly:{time:[n-7200,n-3600],precipitation:c>70?[0,0]:[2,3]}}));A.rerender();return 1})()`
       );
       await page.wait(7000);
+    } else if (route === 'masjids') {
+      /* the masjids to choose from, opened from the masjid on Today */
+      await page.eval('A.closeSheets();location.hash="#/";1');
+      await page.wait(1200);
+      await page.eval('A.land.sheet();1');
+      await page.wait(1600);
     } else if (route === 'travel') {
       await page.eval(
         '(function(){A.S.travel=A.S.travel||{};A.S.travel.day=A.today();A.save(true);if(location.hash==="#/salah")A.rerender();else location.hash="#/salah";return 1})()'
@@ -618,37 +672,43 @@ async function run(page) {
 if (process.env.GS_GROUP) module.exports = run;
 else {
   /* the runner: each group in its own browser, then every PNG to WebP (phone shots cropped to 720 x 1491) */
-  const want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(GROUPS);
-  /* headless Edge now and then stops answering mid-group: give each group six minutes, and one more try */
-  for (const [gi, name] of want.entries()) {
-    for (let attempt = 1; attempt <= 2; attempt++) {
-      try {
-        execFileSync(
-          process.execPath,
-          /* each group and try on a port and a profile of its own, so a browser that outlives its run never blocks the next */
-          [
-            path.join(__dirname, 'cdp.js'),
-            __filename,
-            path.join(ROOT, 'build', 'shots'),
-            String(9471 + gi * 2 + attempt - 1)
-          ],
-          {
-            stdio: 'inherit',
-            timeout: 6 * 60 * 1000,
-            killSignal: 'SIGKILL',
-            env: Object.assign({}, process.env, {
-              GS_GROUP: name,
-              CDP_ORIGIN: ORIGIN,
-              CDP_PROFILE: path.join(process.env.TEMP, 'adhkar-shots', process.pid + '-' + gi + '-' + attempt)
-            })
-          }
-        );
-        break;
-      } catch (e) {
-        console.log(name, 'stopped answering' + (attempt === 1 ? '; once more' : '; skipped'));
-      }
-    }
-  }
+  const named = process.argv.slice(2),
+    queue = (named.length ? named : Object.keys(USED)).map((name, i) => ({ name, i, attempt: 1 }));
+  /* headless Edge now and then stops answering mid-group: give each group six minutes, and one more try, on a port and
+     a profile of its own, so a browser that outlives its run never blocks the next */
+  const one = (job) =>
+    new Promise((ok) => {
+      const args = [path.join(__dirname, 'cdp.js'), __filename, path.join(ROOT, 'build', 'shots')];
+      const child = spawn(process.execPath, args.concat(String(9471 + job.i * 2 + job.attempt - 1)), {
+        stdio: 'inherit',
+        timeout: 6 * 60 * 1000,
+        killSignal: 'SIGKILL',
+        env: Object.assign({}, process.env, named.length ? {} : { GS_ONLY: USED[job.name] }, {
+          GS_GROUP: job.name,
+          CDP_ORIGIN: ORIGIN,
+          CDP_PROFILE: path.join(process.env.TEMP, 'adhkar-shots', process.pid + '-' + job.i + '-' + job.attempt)
+        })
+      });
+      child.on('exit', (code) => {
+        if (code) {
+          console.log(job.name, 'stopped answering' + (job.attempt === 1 ? '; once more' : '; skipped'));
+          if (job.attempt++ === 1) queue.push(job);
+        }
+        ok();
+      });
+    });
+  const worker = async () => {
+    while (queue.length) await one(queue.shift());
+  };
+  const web = process.env.GS_WEB || path.join(ROOT, 'web');
+  (process.env.GS_ORIGIN ? Promise.resolve() : require('./serve')(web, PORT)).then(async (server) => {
+    await Promise.all(Array.from({ length: +process.env.GS_JOBS || 6 }, worker));
+    if (server) server.close();
+    convert();
+  });
+}
+/* PNG to WebP, all processors at once */
+function convert() {
   execFileSync(
     'python',
     [
@@ -656,12 +716,14 @@ else {
       '-c',
       `
 import glob, os
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-for f in glob.glob(${JSON.stringify(SHOTS.replace(/\\/g, '/'))} + '/*/*.png'):
+def one(f):
     im = Image.open(f).convert('RGB')
     if im.width == 720 and not f.endswith('-full.png'): im = im.crop((0, 0, 720, 1491))
-    im.save(f[:-4] + '.webp', quality=${HI ? 95 : 86}, method=${HI ? 4 : 6})
+    im.save(f[:-4] + '.webp', quality=${HI ? 95 : 84}, method=${HI ? 4 : 6})
     os.remove(f)
+with ThreadPoolExecutor(8) as ex: list(ex.map(one, glob.glob(${JSON.stringify(SHOTS.replace(/\\/g, '/'))} + '/*/*.png')))
 `
     ],
     { stdio: 'inherit' }

@@ -32,7 +32,10 @@
   --hz: 92px;
   --mw: clamp(150px, 46cqi, 200px);
   --ah: clamp(112px, 34cqi, 150px);
-  --mx: 77%;
+  /* never past the card's edge, however narrow the card */
+  --mx: min(77%, 100% - var(--mw) * 0.5 - 3px);
+  /* how far in the day's way begins: on a wide card, past the words */
+  --in: 0cqi;
   --hl: calc(var(--hz) - 5px + var(--mw) * 0.135);
   position: absolute;
   inset: 0;
@@ -173,7 +176,7 @@
 /* ---------- the path, the sun and the moon ---------- */
 .sk-box {
   position: absolute;
-  inset-inline: 0;
+  inset-inline: var(--in) 0;
   /* Keep the whole disc above the rendered ridge. Reduce the travel by the same
      amount so noon stays clear of the countdown, even at narrow widths. */
   --lift: clamp(40px, 8cqi, 56px);
@@ -185,6 +188,10 @@
 .sk-orb {
   position: absolute;
   inset: 0;
+}
+.sk-path.cut {
+  -webkit-mask-image: radial-gradient(circle at var(--at), transparent 17px, #000 18px);
+  mask-image: radial-gradient(circle at var(--at), transparent 17px, #000 18px);
 }
 .sk-path svg {
   width: 100%;
@@ -397,7 +404,7 @@
 }
 @keyframes sunbreath {
   50% {
-    opacity: 0.56;
+    opacity: var(--dim, 0.56);
   }
 }
 .sk-moon {
@@ -409,6 +416,9 @@
   height: 34px;
   margin: -17px;
   overflow: visible;
+}
+.sk-moon .moon image {
+  filter: sepia(calc(var(--amber, 0) * 0.85)) saturate(calc(1 + var(--amber, 0) * 1.1));
 }
 /* its light on the air round it, as strong as the moon is full */
 .sk-moon > i {
@@ -435,8 +445,7 @@
   scale: -1 1;
 }
 .sk-land,
-.sk-stone,
-.sk-hung {
+.sk-stone {
   position: absolute;
   inset: 0;
 }
@@ -449,8 +458,7 @@
   isolation: isolate;
 }
 .sk-land img,
-.sk-stone img,
-.sk-hung {
+.sk-stone img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -483,13 +491,13 @@
     opacity: 0.12;
   }
   44% {
-    opacity: 0.8;
+    opacity: calc(0.8 * var(--v1, 1));
   }
   58% {
-    opacity: 0.4;
+    opacity: calc(0.4 * var(--v2, 1));
   }
   70% {
-    opacity: 0.7;
+    opacity: calc(0.7 * var(--v2, 1));
   }
 }
 @keyframes skBlow {
@@ -499,6 +507,27 @@
   to {
     transform: none;
   }
+}
+/* on Friday the great door stands open and the hall is lit, by day too */
+.sk-door {
+  position: absolute;
+  left: 57%;
+  top: 84.6%;
+  width: 5.6%;
+  height: 12.6%;
+}
+.sk-door i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50% 50% 0 0/26% 26% 0 0;
+  background: linear-gradient(#ffe7b4, #ffd58a 62%, #f3b45e);
+  opacity: 0.92;
+}
+.sk-door::before {
+  content: '';
+  position: absolute;
+  inset: -34% -150% -46%;
+  background: radial-gradient(closest-side, rgba(255, 196, 107, 0.6), transparent);
 }
 /* after dark the light of the hall falls on the ground before it, unsteady as a flame is */
 .sk-lamps {
@@ -512,14 +541,6 @@
   inset: 0;
   background: radial-gradient(closest-side, rgba(255, 184, 96, 0.5), transparent);
   animation: sn-lamp 5.4s ease-in-out infinite;
-}
-.sc-lamp {
-  fill: #ffe0a0;
-  opacity: calc(0.45 + var(--lit, 0) * 0.55);
-}
-.sc-halo {
-  fill: #ffc766;
-  opacity: calc(var(--lit, 0) * 0.26);
 }
 /* where the birds cross: grove.js measures from here */
 .sk-flock {
@@ -596,8 +617,14 @@
 [dir='rtl'] .cl {
   scale: -1 1;
 }
-/* the sand deepens under the times: its own shade by day, the night's after dark */
+@property --dirt {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2b1b10;
+}
+/* the ground deepens under the times: its own shade by day, the night's after dark */
 .sk-shade {
+  transition: --dirt 0.36s;
   position: absolute;
   inset: auto 0 0;
   height: calc(var(--hz) + 14px);
@@ -607,7 +634,8 @@
         in srgb,
         color-mix(
             in srgb,
-            color-mix(in srgb, #2b1b10, #1b2431 calc(var(--snow, 0) * 100%)) calc(100% - var(--lit, 0) * 100%),
+            color-mix(in srgb, var(--dirt, #2b1b10), #1b2431 calc(var(--snow, 0) * 100%))
+              calc(100% - var(--lit, 0) * 100%),
             color-mix(in srgb, var(--k1, #0b1030) 60%, #070813)
           )
           62%,
@@ -642,6 +670,17 @@
   opacity: 0.82;
 }
 /* beside the place: which sky is shown, the real one or the clear one */
+.sky .hij .d-s {
+  display: none;
+}
+@container (max-width: 330px) {
+  .sky .hij .d-l {
+    display: none;
+  }
+  .sky .hij .d-s {
+    display: inline;
+  }
+}
 .sk-side {
   display: flex;
   align-items: center;
@@ -669,8 +708,8 @@
   transform: scale(0.9);
 }
 .sk-mode svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
 }
 .sk-mode::after {
   content: '';
@@ -687,7 +726,7 @@
   position: absolute;
   inset: auto 10px 12px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   gap: 4px;
   padding: 4px;
   border-radius: 17px;
@@ -720,6 +759,18 @@
   padding-inline: 10px 14px;
   background: #ffe2a6;
   color: #241a08;
+}
+@container (max-width: 420px) {
+  .sk-try .off {
+    padding-inline: 14px;
+  }
+  .sk-try .off span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 /* the place, in clear glass; easier to press than it looks */
 .sky .meta .loc {
@@ -813,17 +864,18 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin-inline: -6px;
+  gap: 2px;
+  margin-inline: -7px;
   text-align: center;
 }
 .sky .times button {
   position: relative;
   min-width: 0;
-  min-height: 46px;
-  padding: 6px 0 5px;
-  border-radius: 13px;
+  min-height: 50px;
+  padding: 7px 0 11px;
+  border-radius: 14px;
   font: 700 clamp(9px, 2.85cqi, 11px)/1.2 var(--f-ui);
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
   color: rgba(255, 255, 255, 0.82);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   transition:
@@ -846,9 +898,60 @@
   background: rgba(255, 255, 255, 0.15);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
+.sky .times i {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #ffdf9c;
+  box-shadow: 0 0 7px rgba(255, 219, 146, 0.8);
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity 0.3s,
+    scale 0.4s var(--out);
+}
+.sky .times .ok i {
+  opacity: 1;
+  scale: 1;
+}
+.sky .times .cur i {
+  left: 13px;
+  right: 13px;
+  bottom: 6px;
+  width: auto;
+  height: 2px;
+  margin: 0;
+  background: linear-gradient(currentColor, currentColor) 0 0 / calc(var(--u, 0) * 100%) 100% no-repeat
+    rgba(255, 255, 255, 0.24);
+  box-shadow: none;
+  opacity: 1;
+  scale: 1;
+}
+[dir='rtl'] .sky .times .cur i {
+  background-position: 100% 0;
+}
+/* prayed, while its time is still here: the bead rides at the end of the line */
+.sky .times .cur.ok i::after {
+  content: '';
+  position: absolute;
+  top: -1.5px;
+  inset-inline-start: calc(var(--u, 0) * 100% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffdf9c;
+  box-shadow: 0 0 7px rgba(255, 219, 146, 0.9);
+}
 .sky.looking .times .cur:not(.peek) {
   background: none;
   box-shadow: none;
+}
+.sky.looking .times .cur:not(.peek) i {
+  opacity: 0;
 }
 .sky .times .peek {
   background: rgba(255, 255, 255, 0.2);
@@ -894,6 +997,7 @@
     --mw: clamp(200px, 33cqi, 280px);
     --ah: clamp(190px, 31cqi, 250px);
     --mx: 79%;
+    --in: 18cqi;
   }
   .sk-hand {
     height: clamp(112px, 21cqi, 190px);
@@ -915,6 +1019,10 @@
   }
   .sk-sun b {
     --d: calc(30px + var(--low, 0) * 16px);
+  }
+  .sk-path.cut {
+    -webkit-mask-image: radial-gradient(circle at var(--at), transparent 23px, #000 24px);
+    mask-image: radial-gradient(circle at var(--at), transparent 23px, #000 24px);
   }
   .sk-moon .moon {
     width: 46px;
@@ -961,11 +1069,15 @@
   }
   .sky .times button {
     font-size: 13px;
-    min-height: 54px;
+    min-height: 58px;
   }
   .sky .times b {
     font-size: 18px;
     margin-top: 4px;
+  }
+  .sk-path.cut {
+    -webkit-mask-image: radial-gradient(circle at var(--at), transparent 27px, #000 28px);
+    mask-image: radial-gradient(circle at var(--at), transparent 27px, #000 28px);
   }
   .sk-moon .moon {
     width: 54px;
@@ -1097,6 +1209,7 @@
   text-align: center;
   color: var(--gold2);
 }
+.sk-marks .gone,
 .sk-marks .hid em {
   opacity: 0;
 }
@@ -1142,6 +1255,35 @@
     color-mix(in srgb, #8b96a3, #a8958b calc(var(--eve, 0) * 46%)),
     #161b26 calc(var(--lit, 0) * 100%)
   );
+}
+/* dust: tawny by day, copper at sunset, brown by night */
+.sk-view.dusty {
+  --wg: color-mix(
+    in srgb,
+    color-mix(in srgb, #d3b98f, #c9895a calc(var(--eve, 0) * 60%)),
+    #241c17 calc(var(--lit, 0) * 100%)
+  );
+}
+.dusty .wx-over {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--wg), #f3e6cd calc(46% - var(--lit, 0) * 42%)) var(--hl),
+    var(--wg) calc(var(--hl) + 40cqi),
+    color-mix(in srgb, var(--wg) 78%, #6d7f94)
+  );
+}
+.dusty .wx-haze {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--wg) 40%, transparent),
+    color-mix(in srgb, var(--wg), #f0e0c2 calc(30% - var(--lit, 0) * 28%)) calc(var(--hl) + 1cqi),
+    color-mix(in srgb, var(--wg) 62%, transparent) calc(var(--hl) + 26cqi),
+    color-mix(in srgb, var(--wg) 20%, transparent)
+  );
+}
+/* no sharp rays through dust */
+.dusty .sk-glare b {
+  opacity: 0.3;
 }
 /* the cloud that covers the whole sky: before the sun and the stars, behind the nearer cloud */
 .wx-over {
@@ -1194,6 +1336,14 @@
   width: 100%;
   height: 100%;
 }
+.sk-wx > .wx-frost {
+  /* white shows more against the night */
+  opacity: calc(1 - var(--lit, 0) * 0.4);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .wx-ground {
   z-index: 3;
 }
@@ -1221,6 +1371,112 @@
   animation-duration: 210s;
   animation-direction: reverse;
 }
+.dusty .wx-fog i {
+  opacity: calc(0.5 - var(--lit, 0) * 0.3);
+  animation-duration: 58s;
+}
+.dusty .wx-fog i + i {
+  animation-duration: 84s;
+  animation-direction: normal;
+}
+/* the wind gets up, carries a sheet of dust across, and leaves the air clearer behind it for a while */
+.wx-dust {
+  position: absolute;
+  inset: 0;
+}
+.dusty .wx-haze {
+  animation: wxClear calc(var(--gd, 9s) * 1.8) ease-in-out var(--gw, 0s) both;
+}
+.wx-gust {
+  inset: 12% auto 8% 0;
+  width: 170%;
+  opacity: 0;
+  animation: wxGust var(--gd, 9s) linear var(--gw, 0s) both;
+}
+/* and from the other side, turned about the middle of the frame */
+.leftward .wx-gust {
+  scale: -1 1;
+  transform-origin: 29.4% 50%;
+}
+.wx-gust.now {
+  animation: wxPuff 3.4s cubic-bezier(0.3, 0.1, 0.5, 1) both;
+}
+.dusty {
+  --gr: 232, 206, 164;
+}
+.dusty.dark {
+  --gr: 122, 98, 76;
+}
+@keyframes wxGust {
+  0% {
+    opacity: 0;
+    transform: translate3d(-100%, 0, 0);
+  }
+  42% {
+    opacity: var(--gp, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(62%, 0, 0);
+  }
+}
+@keyframes wxPuff {
+  0% {
+    opacity: 0;
+    transform: translate3d(-90%, 0, 0);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(62%, 0, 0);
+  }
+}
+@keyframes wxClear {
+  0%,
+  12%,
+  100% {
+    opacity: var(--haze, 0);
+  }
+  48%,
+  62% {
+    opacity: calc(var(--haze, 0) * (1 - 0.62 * var(--gp, 1)));
+  }
+}
+/* rain on the glass (js/weather.js) */
+.wx-run {
+  position: absolute;
+  width: 48px;
+  opacity: calc(0.8 - var(--lit, 0) * 0.34);
+  pointer-events: none;
+}
+.wx-run div {
+  position: absolute;
+  inset: 0;
+}
+/* the clip rides above the drop, and uncovers the streak as it goes down */
+.wx-run div > div {
+  top: -100%;
+  bottom: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 44px);
+  mask-image: linear-gradient(transparent, #000 44px);
+}
+.wx-run canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wx-run i {
+  left: 0;
+  top: 0;
+  border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%;
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.95) 0 9%, transparent 22%),
+    linear-gradient(to bottom, rgba(20, 28, 40, 0.42), rgba(160, 174, 190, 0.3) 45%, rgba(255, 255, 255, 0.72));
+  box-shadow: 0 0.6px 1px rgba(12, 18, 28, 0.35);
+}
 @keyframes wxDrift {
   from {
     transform: translate3d(-900px, 0, 0);
@@ -1229,24 +1485,42 @@
     transform: none;
   }
 }
-/* lightning far off, inside the cloud, and the little of it that reaches the ground */
-.wx-back i,
-.sk-wx .wx-lume {
-  inset: 0;
+/* a storm (js/storm.js): the cloud base that darkens as it comes over, with the paler air left under it; the light in the
+   cloud, shown only while there is some; and the edge that light puts on the masjid */
+.wx-dark {
   position: absolute;
+  inset: 0;
   opacity: 0;
-}
-.wx-flash {
-  background:
-    radial-gradient(34cqi 20cqi at var(--fx, 50%) 34%, rgba(236, 240, 255, 0.9), transparent),
-    radial-gradient(90cqi 52cqi at var(--fx, 50%) 30%, rgba(176, 190, 240, 0.6), transparent);
-}
-.wx-lume {
-  background: #cdd7ff;
+  transition: opacity 5s linear;
+  /* near black and thin, so the cloud keeps its form under it */
+  background: linear-gradient(
+    to top,
+    transparent var(--hl),
+    rgba(6, 12, 20, 0.34) calc(var(--hl) + 12cqi),
+    rgba(6, 12, 20, 0.62) calc(var(--hl) + 34cqi),
+    rgba(4, 9, 16, 0.72)
+  );
 }
 .wx-back canvas {
+  visibility: hidden;
+}
+/* a sheet of heavier rain, carried across the land by a gust (js/storm.js) */
+.sk-wx .wx-sheet {
+  bottom: calc(var(--hl) * 0.55);
+  left: 0;
+  width: max(96cqi, 420px);
+  height: calc(100% - var(--hl) * 0.55);
   opacity: 0;
 }
+.sk-stone .wx-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+[dir='rtl'] .wx-back,
 [dir='rtl'] .sk-wx {
   scale: -1 1;
 }
@@ -1283,13 +1557,15 @@
   display: block;
 }
 /* calm, or motion off: the cloud and the haze say it; nothing falls */
-.calm :is(.sk-wx > canvas, .wx-back) {
+.calm :is(.sk-wx > canvas, .wx-back canvas, .wx-rim, .wx-sheet) {
   display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sk-wx > canvas,
-  .wx-back {
+  .wx-back canvas,
+  .wx-sheet,
+  .wx-rim {
     display: none;
   }
   .sk-view *,

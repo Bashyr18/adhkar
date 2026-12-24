@@ -1,8 +1,8 @@
 /* A gentle on-screen dhikr: every few minutes while the app is open, a short remembrance appears near the top of the screen (on a computer, in
    a lower corner clear of the next-prayer pill).
-   On a phone or tablet it grows out of the camera like an island while the status bar steps aside, and a flick upwards
-   sends it back. Tap to pause or continue a paced round, or count once in manual mode. Hold the ring for the Tracker; × or time
-   lets it go. */
+   On a phone or tablet it grows out of the camera like an island while the status bar steps aside. It follows the
+   finger: upwards sends it back, sideways brings another dhikr until the counting begins. Tap to pause or continue a paced
+   round, or count once in manual mode. Hold the ring for the Tracker; × or time lets it go. */
 (function () {
   'use strict';
   var A = window.A,
@@ -21,6 +21,22 @@
   ];
   /* a set of tasbīḥ, as after the prayer */
   var SET = 33;
+  /* the island's ring is a misbaḥa: thirty-three beads, a larger one closing each eleven */
+  function beads() {
+    var s = '';
+    for (var i = 0; i < SET; i++) {
+      var a = ((i + 1) / SET) * Math.PI * 2;
+      s +=
+        '<circle cx="' +
+        (20 + 17.4 * Math.sin(a)).toFixed(2) +
+        '" cy="' +
+        (20 - 17.4 * Math.cos(a)).toFixed(2) +
+        '" r="' +
+        ((i + 1) % 11 ? 0.95 : 1.55) +
+        '"/>';
+    }
+    return s;
+  }
   var el = null,
     hideT = 0,
     islandOffT = 0,
@@ -57,6 +73,13 @@
       tr.pd[k][id] = (tr.pd[k][id] || 0) + n;
       A.save();
     };
+  function motionOn() {
+    return (
+      !!S.prefs.motion &&
+      !document.documentElement.classList.contains('calm') &&
+      !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)
+    );
+  }
   function phrase() {
     var list = (window.DATA.tasbih || []).filter(function (t) {
       return ORDER.indexOf(t.id) >= 0;
@@ -92,7 +115,7 @@
         !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       if (el.dispose) el.dispose();
       if (settle) el.classList.add('settle');
-      el.classList.remove('in');
+      el.classList.remove('in', 'drag');
       el.inert = true;
       var e = el;
       el = null;
@@ -136,22 +159,38 @@
     if (window.ADHKAR_DESKTOP && S.prefs.pill && S.prefs.pill.place === 'corner') el.classList.add('dn-alt');
     el.setAttribute('role', 'group');
     el.setAttribute('aria-label', A.T('On-screen dhikr'));
-    var en = p.en ? String(p.en).replace(/\.$/, '') : '',
-      sub = A.ar() ? '' : island && en && (p.tr + en).length <= 34 ? p.tr + ' · ' + en : p.tr,
-      /* the island never counts before you do: it asks, and the first tap begins (or counts one, in tap-only mode) */
-      auto = island && S.prefs.nudge.auto !== false,
-      ask = A.T(auto ? 'Tap to begin' : 'Tap to count'),
-      wait = island ? (A.ar() ? ask : p.tr + ' · ' + ask) : '';
+    /* the island never counts before you do: it asks, and the first tap begins (or counts one, in tap-only mode) */
+    var auto = island && S.prefs.nudge.auto !== false,
+      ask = A.T(auto ? 'Tap to begin' : 'Tap to count');
+    function lines(p) {
+      var en = p.en ? String(p.en).replace(/\.$/, '') : '';
+      return {
+        sub: A.ar()
+          ? island
+            ? A.T(auto ? 'Tap to pause' : 'Tap to count')
+            : ''
+          : island && en && (p.tr + en).length <= 34
+            ? p.tr + ' · ' + en
+            : p.tr,
+        wait: island ? (A.ar() ? ask : p.tr + ' · ' + ask) : '',
+        short: p.tr,
+        label: auto
+          ? (A.ar() ? p.ar : p.tr) + ' · ' + ask
+          : A.ar()
+            ? 'عُدّ ' + p.ar + ' مرة واحدة'
+            : 'Count ' + p.tr + ' once'
+      };
+    }
+    var say = lines(p),
+      sub = say.sub,
+      wait = say.wait;
     if (island) {
       el.classList.add('waiting');
       if (auto) el.classList.add('auto');
-      if (A.ar()) sub = A.T(auto ? 'Tap to pause' : 'Tap to count');
     }
     el.innerHTML =
       '<button type="button" class="dn-main" aria-label="' +
-      esc(
-        auto ? (A.ar() ? p.ar : p.tr) + ' · ' + ask : A.ar() ? 'عُدّ ' + p.ar + ' مرة واحدة' : 'Count ' + p.tr + ' once'
-      ) +
+      esc(say.label) +
       '"><span class="dn-ar ar" lang="ar" dir="rtl">' +
       esc(p.ar) +
       '</span>' +
@@ -174,9 +213,11 @@
       esc(auto ? (A.ar() ? 'عُدّ ٣٣ على مهلك' : 'Count 33 at your pace') : island ? ask : A.T('Open the Tracker')) +
       '">' +
       (island
-        ? '<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="dn-rt" cx="20" cy="20" r="17"/><circle class="dn-rf" cx="20" cy="20" r="17" pathLength="100"/></svg>' +
+        ? '<svg class="dn-beads" viewBox="0 0 40 40" aria-hidden="true">' +
+          beads() +
+          '<path class="dn-ok" d="M14.4 20.6l3.9 3.9 7.6-8.6" pathLength="1"/></svg>' +
           ic('tracker', 's') +
-          '<b class="dn-n" aria-hidden="true"></b><span class="dn-state" aria-hidden="true"></span>'
+          '<b class="dn-n" aria-hidden="true"><i></i></b><span class="dn-state" aria-hidden="true"></span>'
         : ic('right', 's')) +
       '</button><button type="button" class="dn-x" aria-label="' +
       esc(A.T('Dismiss')) +
@@ -187,7 +228,7 @@
     if (A.localize) A.localize(el);
     var mine = el,
       n = 0;
-    mine.light = A.weave(mine, true);
+    mine.light = A.weave(mine);
     if (island) {
       clearTimeout(islandOffT);
       islandOffT = 0;
@@ -210,6 +251,8 @@
        while you keep counting, and at the end of the set it glows once and folds away */
     var go = mine.querySelector('.dn-go'),
       num = mine.querySelector('.dn-n'),
+      digits = num && num.firstChild,
+      ring = mine.querySelectorAll('.dn-beads circle'),
       action = mine.querySelector('.dn-action');
     /* the first tap begins a round at the dhikr's own pace, as on the computer: one each turn, another tap pauses it
        and the next carries on. In tap-only mode each tap counts one. Holding the ring opens the Tracker */
@@ -225,6 +268,7 @@
     mine.dispose = function () {
       clearTimeout(beatT);
       clearTimeout(holdT);
+      clearTimeout(swapT);
     };
     function schedule(delay) {
       due = performance.now() + delay;
@@ -243,6 +287,63 @@
       go.setAttribute('aria-label', label);
       action.textContent = pacing === 2 ? A.T('Paused') + ' · ' + A.T('Continue') : tally;
     }
+    /* the number rolls on: the last one leaves upwards as the next arrives from beneath */
+    function roll(n) {
+      if (!num) return;
+      num.dataset.was = digits.textContent;
+      digits.textContent = A.fmtN(n);
+      num.classList.remove('roll');
+      void num.offsetWidth;
+      num.classList.add('roll');
+    }
+    /* sideways, before the counting begins: another dhikr takes its place */
+    var swapT = 0;
+    function undrag() {
+      main.style.removeProperty('--dx');
+      main.style.removeProperty('--fade');
+    }
+    function another(dir) {
+      if (el !== mine || !island || n || pacing || swapT) return;
+      var next = phrase();
+      if (!next) return;
+      A.N.haptic('tick');
+      clearTimeout(hideT);
+      undrag();
+      mine.style.setProperty('--dir', String(dir));
+      mine.classList.add('out');
+      var quick = !motionOn();
+      swapT = setTimeout(
+        function () {
+          swapT = 0;
+          if (el !== mine) return;
+          p = next;
+          it = p;
+          rep = Math.max(650, (A.pace ? A.pace.rep(it) : 2000) || 2000);
+          remaining = rep;
+          var say = lines(p),
+            tr = main.querySelector('.dn-tr');
+          main.setAttribute('aria-label', say.label);
+          main.querySelector('.dn-ar').textContent = p.ar;
+          if (tr) {
+            tr.dataset.short = A.ar() ? say.sub : say.short;
+            tr.dataset.full = say.sub;
+            tr.dataset.wait = say.wait;
+          }
+          mine.classList.add('fit');
+          place();
+          mine.classList.add('from');
+          mine.classList.remove('out');
+          void main.offsetWidth;
+          mine.classList.remove('from');
+          setTimeout(function () {
+            mine.classList.remove('fit');
+          }, 380);
+          release();
+          shown();
+        },
+        quick ? 0 : 150
+      );
+    }
     /* the first tap: the prompt gives its place back to the words */
     function begin() {
       if (!mine.classList.contains('waiting')) return;
@@ -250,6 +351,7 @@
       A.placeNudge();
     }
     function toggle() {
+      if (swapT) return;
       begin();
       clearTimeout(beatT);
       clearTimeout(hideT);
@@ -262,7 +364,7 @@
       }
       mine.classList.add('counting', 'pacing');
       mine.classList.toggle('paused', pacing === 2);
-      num.textContent = A.fmtN(n);
+      digits.textContent = A.fmtN(n);
       if (mine.light && mine.light.pause) mine.light.pause(pacing === 2);
       describe();
     }
@@ -272,26 +374,26 @@
       step();
     });
     function step() {
+      if (swapT) return;
       begin();
       n++;
       var full = n >= SET;
       A.trkAddPhrase(p.id, 1);
-      A.N.haptic(full ? 'success' : 'tick');
+      /* a firmer touch closes each eleven, as the larger bead does in the hand */
+      A.N.haptic(full ? 'success' : n % 11 ? 'tick' : 'click');
       if (A.fx && A.fx.click) A.fx.click();
       mine.classList.add('counting');
       mine.classList.toggle('done', full);
-      mine.style.setProperty('--k', String(n / SET));
       if (mine.light) mine.light.beat(n);
-      if (num) {
-        num.textContent = A.fmtN(n);
-        num.classList.remove('bump');
-        void num.offsetWidth;
-        num.classList.add('bump');
-      }
+      if (ring[n - 1]) ring[n - 1].classList.add('on');
+      roll(n);
       action.textContent = full ? A.T('Counted') + ' · ' + A.fmtN(n) : A.fmtN(n) + ' / ' + A.fmtN(SET);
       if (pacing && !full) describe();
       else if (!island) go.setAttribute('aria-label', A.T('Open the Tracker') + ' · ' + A.fmtN(n));
       if (full) {
+        /* in Arabic the line beneath is what a tap does, and now it does nothing more */
+        var line = island && A.ar() && main.querySelector('.dn-tr');
+        if (line) line.textContent = A.T('Counted');
         main.setAttribute('aria-disabled', 'true');
         if (island) {
           go.setAttribute('aria-disabled', 'true');
@@ -345,34 +447,81 @@
       if (event.key === 'Escape') {
         event.stopPropagation();
         dismiss();
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        if (n || pacing || !island) return;
+        event.preventDefault();
+        another(event.key === 'ArrowLeft' ? -1 : 1);
       }
     });
-    /* a flick upwards sends it back into the camera */
-    var y0 = null,
+    /* it goes with the finger: upwards it narrows towards the camera, and far enough, or fast enough, it goes; let go
+       before then it springs back. Sideways the words go with it, and another dhikr comes. */
+    var from = null,
+      axis = '',
       swiped = false;
+    function drop() {
+      var was = axis;
+      from = null;
+      axis = '';
+      mine.classList.remove('drag');
+      /* on its way out it keeps going from where the finger left it */
+      if (el !== mine) return;
+      ['--dy', '--sq'].forEach(function (k) {
+        mine.style.removeProperty(k);
+      });
+      if (was !== 'x') undrag();
+      setTimeout(function () {
+        swiped = false;
+      }, 0);
+    }
     mine.addEventListener('pointerdown', function (e) {
-      y0 = e.clientY;
+      if (!island || !e.isPrimary) return;
+      from = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      axis = '';
       swiped = false;
     });
     mine.addEventListener('pointermove', function (e) {
-      if (y0 == null || !island) return;
-      if (Math.abs(e.clientY - y0) > 8) clearTimeout(holdT);
-      var dy = Math.min(0, e.clientY - y0);
-      mine.style.setProperty('--dy', dy + 'px');
-      if (dy < -28) {
+      if (!from || !e.isPrimary) return;
+      var dx = e.clientX - from.x,
+        dy = e.clientY - from.y;
+      if (!axis) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        clearTimeout(holdT);
+        axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
         swiped = true;
-        y0 = null;
-        dismiss();
+        mine.classList.add('drag');
+        try {
+          mine.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+      if (axis === 'y') {
+        /* down it gives a little and no more */
+        mine.style.setProperty('--dy', (dy < 0 ? dy * 0.55 : 9 * (1 - Math.exp(-dy / 46))).toFixed(1) + 'px');
+        mine.style.setProperty('--sq', Math.min(1, Math.max(0, -dy) / 90).toFixed(3));
+        if (dy < -72) {
+          from = null;
+          dismiss();
+        }
+      } else if (!n && !pacing) {
+        main.style.setProperty('--dx', (dx * 0.7).toFixed(1) + 'px');
+        main.style.setProperty('--fade', Math.max(0.12, 1 - Math.abs(dx) / 110).toFixed(2));
       }
     });
-    ['pointerup', 'pointercancel'].forEach(function (t) {
-      mine.addEventListener(t, function () {
-        y0 = null;
-        mine.style.removeProperty('--dy');
-        setTimeout(function () {
-          swiped = false;
-        }, 0);
-      });
+    mine.addEventListener('pointerup', function (e) {
+      if (!from) return drop();
+      var dx = e.clientX - from.x,
+        dy = e.clientY - from.y,
+        ms = Math.max(1, e.timeStamp - from.t),
+        was = axis;
+      if (was === 'y' && (dy < -34 || (dy < -14 && -dy / ms > 0.4))) dismiss();
+      drop();
+      if (el !== mine) return;
+      if (was === 'x' && !n && !pacing && (Math.abs(dx) > 46 || (Math.abs(dx) > 18 && Math.abs(dx) / ms > 0.4)))
+        return another(dx < 0 ? -1 : 1);
+      undrag();
+    });
+    mine.addEventListener('pointercancel', function () {
+      axis = '';
+      drop();
     });
     function release() {
       /* a round at your pace keeps it until the round ends or is paused */

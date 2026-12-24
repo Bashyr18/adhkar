@@ -1,4 +1,4 @@
-/* Generates crisp, authentic 2x WebP product visuals of the new v14.x native companion builds:
+/* Generates crisp 2x WebP product visuals of the native companion builds:
      - docs/guide/shots/watch/wear-trio.webp        (3 Wear OS circular OLED faces: Prayer, Tasbīḥ, Qibla)
      - docs/guide/shots/watch/apple-watch-trio.webp (3 Apple Watch curved OLED faces: Prayer, Tasbīḥ, Qibla)
      - docs/guide/shots/watch/ios-widgets.webp      (iOS Home Widgets, Lock Screen gauges & Dynamic Island)
@@ -15,6 +15,9 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(TMP, { recursive: true });
 
 const FONTS = path.join(ROOT, 'docs', 'guide', 'fonts').replace(/\\/g, '/').replace(/ /g, '%20');
+
+/* the Wear OS faces are the watch app itself, captured on a round watch */
+const WEAR = path.join(__dirname, 'art', 'watch').replace(/\\/g, '/').replace(/ /g, '%20');
 
 const HTML = `<!doctype html>
 <html lang="en">
@@ -38,6 +41,7 @@ body{background:#07080d;color:#f5f0e7;font-family:'Quicksand',system-ui,sans-ser
 .aw-shell{width:316px;height:372px;border-radius:74px;padding:14px;background:linear-gradient(155deg,#3e4350,#111319 42%,#282c36);box-shadow:0 30px 70px -20px rgba(0,0,0,.95),0 0 0 2px rgba(255,255,255,.11) inset;position:relative;}
 .aw-shell::after{content:'';position:absolute;right:-9px;top:96px;width:10px;height:66px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,#646a7b,#20232b,#4e5463);}
 .aw-face{width:100%;height:100%;border-radius:60px;background:#000;position:relative;overflow:hidden;display:grid;place-items:center;}
+.wear-face img{position:absolute;inset:0;width:100%;height:100%;}
 .face-svg{position:absolute;inset:0;width:100%;height:100%;}
 .face-txt{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;}
 .city{font-size:16px;font-weight:600;color:rgba(245,240,231,.6);}
@@ -92,53 +96,15 @@ body{background:#07080d;color:#f5f0e7;font-family:'Quicksand',system-ui,sans-ser
 
 <div class="card" id="wear-trio">
   <div class="w-col">
-    <div class="wear-shell" id="wear-prayer"><div class="wear-face">
-      <svg class="face-svg" viewBox="0 0 312 312">
-        <circle cx="156" cy="156" r="142" fill="none" stroke="rgba(241,213,158,.18)" stroke-width="11"/>
-        <circle cx="156" cy="156" r="142" fill="none" stroke="#f1d59e" stroke-width="11" stroke-linecap="round" stroke-dasharray="892" stroke-dashoffset="268" transform="rotate(-90 156 156)"/>
-        <g id="wt1"></g>
-      </svg>
-      <div class="face-txt">
-        <div class="city">Makkah</div>
-        <div class="pname">Maghrib</div>
-        <div class="cd">42m</div>
-        <div class="tm">6:21 pm</div>
-        <div class="mark">✓ ʿAṣr</div>
-        <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-      </div>
-    </div></div>
+    <div class="wear-shell" id="wear-prayer"><div class="wear-face"><img src="file:///${WEAR}/01-wear-prayer.png" alt=""></div></div>
     <div class="w-cap">Prayer Arc</div>
   </div>
   <div class="w-col">
-    <div class="wear-shell" id="wear-tasbih"><div class="wear-face">
-      <svg class="face-svg" viewBox="0 0 312 312">
-        <circle cx="156" cy="156" r="142" fill="none" stroke="rgba(241,213,158,.18)" stroke-width="11"/>
-        <circle cx="156" cy="156" r="142" fill="none" stroke="#f1d59e" stroke-width="11" stroke-linecap="round" stroke-dasharray="892" stroke-dashoffset="210" transform="rotate(-90 156 156)"/>
-        <g id="wt2"></g>
-      </svg>
-      <div class="face-txt">
-        <div class="ar-p" lang="ar" dir="rtl">سُبْحَانَ اللَّهِ</div>
-        <div class="cnt">25</div>
-        <div class="tr-s">Subḥānallāh · 33</div>
-        <div class="hint">Tap / crown · hold reset</div>
-      </div>
-    </div></div>
+    <div class="wear-shell" id="wear-tasbih"><div class="wear-face"><img src="file:///${WEAR}/03-wear-tasbih.png" alt=""></div></div>
     <div class="w-cap">Rotary Tasbīḥ</div>
   </div>
   <div class="w-col">
-    <div class="wear-shell" id="wear-qibla"><div class="wear-face">
-      <svg class="face-svg" viewBox="0 0 312 312">
-        <circle cx="156" cy="156" r="142" fill="none" stroke="rgba(127,224,187,.24)" stroke-width="11"/>
-        <circle cx="156" cy="156" r="142" fill="none" stroke="#7fe0bb" stroke-width="11" stroke-linecap="round"/>
-        <polygon points="156,28 138,72 174,72" fill="#7fe0bb"/>
-        <text x="236" y="76" font-size="16" font-weight="700" fill="rgba(233,138,138,.78)" text-anchor="middle">N</text>
-      </svg>
-      <div class="face-txt">
-        <div class="q-lbl">Facing Qibla</div>
-        <div class="q-deg">63°</div>
-        <div class="city" style="margin-top:6px">Lagos · True North</div>
-      </div>
-    </div></div>
+    <div class="wear-shell" id="wear-qibla"><div class="wear-face"><img src="file:///${WEAR}/04-wear-qibla.png" alt=""></div></div>
     <div class="w-cap">Wrist Qibla</div>
   </div>
 </div>
@@ -236,15 +202,6 @@ body{background:#07080d;color:#f5f0e7;font-family:'Quicksand',system-ui,sans-ser
 </div>
 
 <script>
-function ticks(id){
-  var g = document.getElementById(id), s = '';
-  for(var i=0;i<12;i++){
-    var a = (i*30 - 90)*Math.PI/180, r1=124, r2=131;
-    s += '<line x1="'+(156+Math.cos(a)*r1).toFixed(1)+'" y1="'+(156+Math.sin(a)*r1).toFixed(1)+'" x2="'+(156+Math.cos(a)*r2).toFixed(1)+'" y2="'+(156+Math.sin(a)*r2).toFixed(1)+'" stroke="'+(i%3===0?'rgba(241,213,158,.42)':'rgba(245,240,231,.2)')+'" stroke-width="'+(i%3===0?2.4:1.4)+'" stroke-linecap="round"/>';
-  }
-  g.innerHTML = s;
-}
-ticks('wt1'); ticks('wt2');
 </script>
 </body></html>`;
 

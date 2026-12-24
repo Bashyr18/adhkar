@@ -19,21 +19,23 @@ mkdir -p "$ROOT/build" "$DIST"
 OUT="$(mktemp -d "$ROOT/build/wear.XXXXXXXX")"
 case "$OUT" in "$ROOT/build"/wear.*) trap 'rm -rf -- "$OUT"' EXIT ;; *) exit 1 ;; esac
 EXE=""; [ -f "$BT/aapt2.exe" ] && EXE=".exe"
-mkdir -p "$OUT"/{gen,classes,dex,res/mipmap-anydpi-v26,res/drawable,res/drawable-nodpi,res/values,res/values-ar}
+mkdir -p "$OUT"/{gen,classes,dex,res/mipmap-anydpi-v26,res/drawable,res/drawable-nodpi,res/font}
 
 cp android/res/mipmap-anydpi-v26/* "$OUT/res/mipmap-anydpi-v26/"
 cp android/res/drawable/ic_launcher_*.xml "$OUT/res/drawable/"
 cp android/res/drawable-nodpi/ic_launcher_fg.png "$OUT/res/drawable-nodpi/"
-cp wear/res/values/strings.xml "$OUT/res/values/"
-cp wear/res/values-ar/strings.xml "$OUT/res/values-ar/"
+cp android/res/font/*.ttf "$OUT/res/font/"
+cp -r wear/res/. "$OUT/res/"
+cp web/img/today/moon.webp "$OUT/res/drawable-nodpi/"
 
 "$BT/aapt2$EXE" compile --dir "$OUT/res" -o "$OUT/res.zip"
+node tools/watch-cities.js "$OUT/assets/cities.txt"
 "$BT/aapt2$EXE" link -o "$OUT/base.apk" -I "$AJ" --manifest wear/AndroidManifest.xml \
   --java "$OUT/gen" --min-sdk-version 30 --target-sdk-version 36 \
   --version-code "$VCODE" --version-name "$VNAME" --auto-add-overlay "$OUT/res.zip"
 
 find wear/src "${OUT#"$ROOT/"}"/gen -name '*.java' > "$OUT/sources.txt"
-echo "android/src/com/adhkar/app/PrayerCalc.java" >> "$OUT/sources.txt"
+printf '%s\n' android/src/com/adhkar/app/{PrayerCalc,MoonCalc}.java >> "$OUT/sources.txt"
 javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$OUT/classes" "@${OUT#"$ROOT/"}/sources.txt"
 
 jar cf "$OUT/classes.jar" -C "$OUT/classes" .
@@ -43,7 +45,8 @@ import sys, zipfile, shutil
 shutil.copyfile(sys.argv[1], sys.argv[3])
 with zipfile.ZipFile(sys.argv[3], 'a', zipfile.ZIP_DEFLATED) as z:
     z.write(sys.argv[2], 'classes.dex')
-" "$OUT/base.apk" "$OUT/dex/classes.dex" "$OUT/packed.apk"
+    z.write(sys.argv[4], 'assets/cities.txt')
+" "$OUT/base.apk" "$OUT/dex/classes.dex" "$OUT/packed.apk" "$OUT/assets/cities.txt"
 "$BT/zipalign$EXE" -p -f 4 "$OUT/packed.apk" "$OUT/aligned.apk"
 
 export ADHKAR_SIGN_STORE="$(sed -n 's/^storePassword=//p' "$KS_DIR/keystore.properties" | tr -d '\r')"
@@ -66,8 +69,7 @@ if [ -f tools/.bin/bundletool.jar ]; then
   "$BT/aapt2$EXE" link --proto-format -o "$OUT/wear-proto.apk" -I "$AJ" --manifest wear/AndroidManifest.xml \
     --rename-manifest-package "$PLAY_PKG" --min-sdk-version 30 --target-sdk-version 36 \
     --version-code "$WEAR_PLAY_VCODE" --version-name "$VNAME" --auto-add-overlay "$OUT/res.zip"
-  mkdir -p "$OUT/empty-assets"
-  python tools/aab.py "$OUT/wear-proto.apk" "$OUT/empty-assets" "$OUT/dex/classes.dex" "$OUT/wear-base.zip" >/dev/null
+  python tools/aab.py "$OUT/wear-proto.apk" "$OUT/assets" "$OUT/dex/classes.dex" "$OUT/wear-base.zip" >/dev/null
   rm -f "$DIST/Adhkar-Wear.aab"
   java -jar tools/.bin/bundletool.jar build-bundle --modules="$OUT/wear-base.zip" --output="$DIST/Adhkar-Wear.aab"
   jarsigner -keystore "$KS_DIR/adhkar-release.jks" -storepass:env ADHKAR_SIGN_STORE -keypass:env ADHKAR_SIGN_KEY \

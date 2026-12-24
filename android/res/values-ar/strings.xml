@@ -1,26 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">الأذكار</string>
-    <string name="w_prayer_pill">١. الآن والتالية</string>
-    <string name="w_prayer_pill_d">وقتا الصلاة والعدّ التنازلي للصلاة التالية</string>
+    <string name="w_prayer_pill">الآن والتالية</string>
     <string name="w_pill_current">الصلاة الحالية</string>
     <string name="w_pill_preview">الصلاة التالية</string>
     <string name="w_pill_countdown">المتبقي</string>
-    <string name="w_prayer">٢. جدول الصلاة</string>
-    <string name="w_tasbih">عدّاد الذكر</string>
-    <string name="w_adhkar">أذكار الآن</string>
-    <string name="w_adhkar_d">أذكار الصباح أو المساء أو النوم، أيّها حان وقته، مع تقدّمك</string>
+    <string name="w_prayer">الصلاة</string>
+    <string name="w_tasbih">التسبيح</string>
+    <string name="w_adhkar">الأذكار</string>
+    <string name="w_adhkar_d">اقرأ أذكار الوقت وعُدّها</string>
     <string name="w_dhikr">ذكر اليوم</string>
-    <string name="w_dhikr_d">ذكر يومي، وأوقات إجابة الدعاء</string>
-    <string name="w_prayer_d">الصلاة القادمة مع عدّ تنازلي</string>
-    <string name="w_tasbih_d">ذكرك اليوم والأعداد التي حدّدتها السنة</string>
+    <string name="w_prayer_d">علّم صلواتك، مع عدّ تنازلي لكل صلاة</string>
+    <string name="w_tasbih_d">عُدّ أي ذكر</string>
     <string name="tile">العدّاد</string>
     <string name="sc_morning">أذكار الصباح</string>
     <string name="sc_evening">أذكار المساء</string>
     <string name="sc_tasbih">العدّاد</string>
     <string name="sc_qibla">القبلة</string>
     <string name="w_sky">السماء الآن</string>
-    <string name="w_sky_d">الصلاة القادمة والسماء في مدينتك</string>
-    <string name="w_moon">القمر والتاريخ الهجري</string>
-    <string name="w_moon_d">طور القمر وإضاءته والتاريخ الهجري</string>
+    <string name="w_moon">التقويم الهجري</string>
+    <string name="w_moon_d">القمر والشهر الهجري وصيامك</string>
+    <string name="w_prev">السابق</string>
+    <string name="w_next">التالي</string>
+    <string name="w_undo">تراجع</string>
+    <string name="w_reset">إعادة</string>
 </resources>

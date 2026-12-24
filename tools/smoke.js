@@ -428,7 +428,10 @@ const fresh = boot('2026-11-02T09:00:00Z');
 for (let i = 0; i < 6; i++) {
   const h = visit(fresh, '#/welcome');
   ok(/class="ob/.test(h), 'onboarding step ' + i);
-  const nx = fresh.w.document.querySelector('[data-a="ob-next"], [data-a="ob-notif"]');
+  const doc = fresh.w.document,
+    who = doc.querySelector('[data-a="ob-gender"]');
+  if (who) who.click();
+  const nx = doc.querySelector('[data-a="ob-name"], [data-a="ob-next"], [data-a="ob-notif"]');
   if (!nx) break;
   try {
     nx.click();
@@ -449,7 +452,7 @@ for (let i = 0; i < 6; i++) {
   find('back').click();
   find('back').click();
   ok(!!find('quick'), 'back from quick setup returns to the welcome screen');
-  for (let i = 0; i < 5; i++) w.A.obNext();
+  for (let i = 0; i < 4; i++) w.A.obNext();
   ok(!!find('try') && !w.document.querySelector('.ct-hand,.ct-ref,.ct-demo'), 'practice waits for Try it');
   find('try').click();
   ok(
@@ -475,13 +478,23 @@ for (let i = 0; i < 6; i++) {
       requestNotifications: () => {
         requests++;
         return false;
-      }
+      },
+      notificationState: () => JSON.stringify({ granted: phone.granted, exact: phone.exact, nextAt: 0 }),
+      batteryOk: () => phone.battery,
+      overlayOk: () => phone.over,
+      dndOk: () => phone.quiet,
+      openSettings: (which) => opened.push(which),
+      openBattery: () => opened.push('battery'),
+      openOverlay: () => opened.push('over'),
+      openDndAccess: () => opened.push('quiet')
     };
   };
+  const phone = { granted: false, exact: false, battery: false, over: false, quiet: false },
+    opened = [];
   const env = boot('2026-11-24T12:00:00Z', null, install),
     w = env.w,
     A = w.A;
-  for (let i = 0; i < 4; i++) A.obNext();
+  for (let i = 0; i < 3; i++) A.obNext();
   const doc = w.document;
   ok(
     doc.querySelector('[data-a="ob-reminders"]').getAttribute('aria-checked') === 'true' &&
@@ -497,7 +510,42 @@ for (let i = 0; i < 6; i++) {
   doc.querySelector('[data-a="ob-notif"]').click();
   ok(doc.querySelector('[data-a="ob-notif"]').disabled, 'permission prompt stays on the reminder step');
   w.__native.onPermission('notifications', false);
-  ok(!!doc.querySelector('[data-a="ob-notif"]'), 'permission result leaves setup on reminders');
+  const missing = () => doc.querySelectorAll('.ob-check .rc-ck:not(.ok)').length,
+    button = (n) => doc.querySelector('.ob-check [data-a="' + n + '"]');
+  ok(missing() === 4 && !!button('os-settings'), 'a refusal shows what the phone has not allowed');
+  ok(!!button('ob-next') && !button('ob-allow'), 'with notifications refused nothing more is asked');
+  A.acts['ob-back']();
+  ok(!!doc.querySelector('[data-a="ob-notif"]'), 'back from the list returns to the choices');
+  phone.granted = true;
+  doc.querySelector('[data-a="ob-notif"]').click();
+  ok(missing() === 3 && requests === 1, 'an allowed phone is not asked again');
+  button('ob-allow').click();
+  ok(opened.join() === 'exact', 'exact timing is asked for first');
+  phone.exact = true;
+  w.__native.onResume();
+  ok(missing() === 2, 'coming back shows what was allowed');
+  button('ob-allow').click();
+  button('ob-allow').click();
+  ok(opened.join() === 'exact,battery,over' && !button('ob-allow'), 'each permission is asked for once');
+  ok(!!button('ob-next') && missing() === 2, 'setup goes on, whatever was refused');
+  phone.battery = phone.over = true;
+  w.__native.onResume();
+  ok(!missing() && !button('ob-allow'), 'with everything allowed only Continue is left');
+  A.S.silence.on = true;
+  ok(
+    A.phoneMissing()
+      .map((x) => x.id)
+      .join() === 'quiet',
+    'Do Not Disturb is asked for only when silencing is on'
+  );
+  A.S.silence.on = false;
+  A.S.loc = { name: 'Lagos', country: 'Nigeria', cc: 'NG', lat: 6.45, lng: 3.39, tz: 'Africa/Lagos', src: 'city' };
+  phone.exact = false;
+  ok(/data-w="exact"/.test(A.V.salah([]).html), 'Ṣalāh says when reminders may be late');
+  ok(/rc-ck/.test(A.V.settings(['notifications']).html), 'Reminders lists what the phone must allow');
+  phone.exact = true;
+  ok(!/rc-ck/.test(A.V.settings(['notifications']).html), 'with nothing missing the list is not shown');
+  A.S.loc = null;
   ok(requests === 1 && A.S.notif.enabled, 'the default choice prompts once and system denial is independent');
   A.S.notif.enabled = false;
   A.S.prefs.widgets = false;
@@ -636,6 +684,31 @@ for (let i = 0; i < 6; i++) {
     visit(env, '#/purity/' + kind + '/' + (max + 1));
     ok(!!doc.querySelector('.pu .lp-done'), kind + ' has a completion view');
   }
+  /* a washing step counts its three washes, and Next stands out once they are done */
+  visit(env, '#/purity/wudu/3');
+  {
+    const doc = w.document,
+      drops = () =>
+        doc.querySelectorAll('.pu .lp-fig, .pu [data-a="pu-wash"]').length &&
+        doc.querySelectorAll('.pu [data-a="pu-wash"]');
+    ok(drops().length > 0, 'a washing step has its counter');
+    const key = () => drops()[0].getAttribute('aria-label') + drops()[0].outerHTML;
+    const was = key();
+    A.acts['pu-wash'](drops()[0]);
+    ok(key() !== was, 'a touch counts a wash');
+  }
+  /* choosing a masjid is kept, and "your country" follows the place again */
+  {
+    const was = A.S.prefs.masjid;
+    A.S.prefs.masjid = 'ottoman';
+    ok(
+      A.land.id() === 'ottoman' && A.land.pic('masjid-noon') === 'ottoman/masjid-noon',
+      'a chosen masjid is the one shown'
+    );
+    A.S.prefs.masjid = 'auto';
+    ok(A.land.id() === A.land.local(), 'the masjid follows the country again');
+    A.S.prefs.masjid = was;
+  }
   /* the dock steps through, and the other lesson slides in place from the opening page */
   visit(env, '#/purity/wudu');
   A.acts['pu-next']();
@@ -646,6 +719,17 @@ for (let i = 0; i < 6; i++) {
     w.document.getElementById('puT').textContent === 'Ghusl' && w.document.querySelectorAll('#puP i').length === 6,
     'choosing ghusl switches the lesson in place'
   );
+  /* with no name set, the greeting and the profile are Arabic too */
+  {
+    const was = A.S.profile.name;
+    A.S.profile.name = '';
+    A.S.prefs.lang = 'ar';
+    ok(
+      !/Welcome/.test(visit(env, '#/')) && !/Your profile/.test(visit(env, '#/profile')),
+      'Arabic has no English headings'
+    );
+    A.S.profile.name = was;
+  }
   A.S.prefs.lang = 'ar';
   visit(env, '#/purity/ghusl/4');
   ok(
@@ -1802,15 +1886,20 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     win.AndroidBridge = {};
   });
   const a = w.A;
-  for (let i = 0; i < 3; i++) a.obNext();
+  for (let i = 0; i < 2; i++) a.obNext();
   const { document } = w;
   ok(!document.querySelector('[data-a="pick-city"][data-ob]'), 'onboarding defers the city list');
   document.querySelector('#obBrowse').click();
   const city = document.querySelector('[data-a="pick-city"][data-ob]');
   if (city) city.click();
   ok(
-    !!city && !!document.querySelector('.ob-times') && !!document.querySelector('[data-a="coords"]'),
-    'city selection shows prayer preview and coordinates'
+    !!city && !!document.querySelector('.ob-times') && !document.querySelector('[data-a="coords"]'),
+    'choosing a city shows its prayer times and puts the search away'
+  );
+  document.querySelector('[data-a="ob-find"]').click();
+  ok(
+    !!document.querySelector('[data-a="coords"]') && !!document.querySelector('#obq'),
+    'Change brings the search back'
   );
   a.obNext();
   const sw = document.querySelector('[data-a="ob-prayers"]');
@@ -2067,7 +2156,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     !!doc.querySelector('.rm-arc [data-rm-orb]') && !!doc.querySelector('[data-rm-cd]'),
     'the Ramaḍān card has its live countdown and the arc of the fast'
   );
-  ok(doc.querySelectorAll('.rm-sky .rn.now').length === 1, 'tonight is marked among the last ten nights');
+  ok(doc.querySelectorAll('.rm-ten .rn.now').length === 1, 'tonight is marked among the last ten nights');
   ok(
     doc.querySelector('.rm-dua .ar').textContent === env.w.DATA.items['r-qadr'].ar,
     'the duʿāʾ of Laylat al-Qadr is shown from the verified data'
@@ -2955,6 +3044,21 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       wx.ground().soak === 1 && wx.ground().pool > 0.2 && wx.ground().snow === 0,
       'hours of rain soak the sand and stand in it'
     );
+    const leans = (from) => {
+      told({ wind_direction_10m: from }, [2, 3]);
+      return [0, 9e3, 21e3, 34e3, 52e3, 77e3].map((ms) => wx.side(ms));
+    };
+    ok(
+      leans(90).every((v) => v > 0.8) &&
+        leans(270).every((v) => v < -0.8) &&
+        leans(180).every((v) => Math.abs(v) < 0.4),
+      'the rain leans the way the wind truly blows, and falls straight when it blows at the eye'
+    );
+    ok(new Set(leans(180).map((v) => v.toFixed(2))).size > 4, 'the wind is never quite steady');
+    ok(
+      leans(null).every((v) => v > 0.8),
+      'a wind of unknown direction has one'
+    );
     told({ weather_code: 0, cloud_cover: 5, temperature_2m: 30, wind_speed_10m: 20 }, [4, 0, 0, 0, 0, 0]);
     ok(
       wx.ground().pool === 0 && wx.ground().soak < 0.5 && wx.rainCard() === '',
@@ -2968,13 +3072,220 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     ok(wx.now() === null, 'the weather of one place is never shown over another');
     told({ time: Math.floor(v14.w.Date.now() / 1000) - 3 * 3600 }, [1]);
     ok(wx.now() === null, 'weather three hours old is not shown');
+    /* dust is read from the air, never from the cloud; rain and fog come before it */
+    const month = v14.w.Date.prototype.getMonth,
+      dusty = (dust, code, wind, m) => {
+        v14.w.Date.prototype.getMonth = () => m;
+        wx.refresh(true);
+        v14.w.__native.onWeather(
+          JSON.stringify({
+            air: { current: { dust } },
+            current: {
+              time: Math.floor(v14.w.Date.now() / 1000),
+              weather_code: code,
+              cloud_cover: 5,
+              wind_speed_10m: wind,
+              temperature_2m: 28
+            }
+          })
+        );
+        const n = wx.now();
+        return n && n.name;
+      };
+    vA.S.loc = { lat: 12, lng: 8.5, name: 'Kano', country: 'Nigeria', tz: 1 };
+    ok(dusty(291, 0, 12, 11) === 'Harmattan', 'winter dust over West Africa is the harmattan');
+    ok(!wx.look(1).deck && wx.look(1).clear > 0.5, 'dust pales the sun and hides it behind no cloud');
+    ok(
+      dusty(291, 0, 12, 5) === 'Dust haze' && dusty(1500, 0, 40, 5) === 'Dust storm',
+      'other dust is named for itself'
+    );
+    ok(
+      dusty(291, 63, 12, 11) === 'Rain' && dusty(20, 0, 12, 11) === 'Clear sky',
+      'rain and clean air stay what they are'
+    );
+    v14.w.Date.prototype.getMonth = month;
     const look = v14.w.document.createElement('button');
     look.dataset.k = 'rain';
     vA.acts['wx-try'](look);
     ok(/^Preview · /.test(wx.say()) && wx.rainCard() === '', 'a preview says so, and never claims that it is raining');
     vA.S.loc = was[0];
+    /* The storm: told from a seed and the clock, so all of it can be proved here without drawing any */
+    const st = wx.storm,
+      tell = (seed, strong, thunder, until) => {
+        const one = st.make(seed, strong, thunder),
+          all = { gusts: new Set(), strikes: new Set() };
+        for (let t = 0; t <= until; t += 5) {
+          one.till(t);
+          one.gusts.forEach((x) => all.gusts.add(x));
+          one.strikes.forEach((x) => all.strikes.add(x));
+        }
+        return { gusts: [...all.gusts], strikes: [...all.strikes] };
+      },
+      times = (x) =>
+        JSON.stringify([x.gusts.map((g) => [g.at, g.much]), x.strikes.map((s) => [s.at, s.ground, s.hits])]);
+    ok(
+      times(tell(7, 0.8, true, 600)) === times(tell(7, 0.8, true, 600)) &&
+        times(tell(7, 0.8, true, 600)) !== times(tell(8, 0.8, true, 600)),
+      'one seed tells one storm, and another tells another'
+    );
+    let most = 0,
+      shy = 1e9,
+      bolts = 0,
+      sheets = 0;
+    for (let seed = 1; seed <= 120; seed++) {
+      const all = tell(seed * 7919, (seed % 11) / 10, true, 900);
+      const hits = all.strikes.flatMap((s) => s.hits.map((h) => h.at)).sort((a, b) => a - b);
+      hits.forEach((at, i) => {
+        let n = 0;
+        for (let k = i; k < hits.length && hits[k] <= at + 1; k++) n++;
+        most = Math.max(most, n);
+        if (i) shy = Math.min(shy, at - hits[i - 1]);
+      });
+      bolts += all.strikes.filter((s) => s.ground).length;
+      sheets += all.strikes.filter((s) => !s.ground).length;
+    }
+    ok(most <= 3 && shy >= 0.149, 'never more than three flashes in any one second ' + most + ' ' + shy.toFixed(3));
+    ok(bolts > 0 && sheets > bolts * 2, 'most of the light stays in the cloud ' + bolts + ' ' + sheets);
+    const kinds = [
+      { thunder: true, code: 95, wind: 10, rate: 1 },
+      { thunder: true, code: 95, wind: 42, rate: 3 },
+      { thunder: true, code: 96, wind: 42, rate: 3 },
+      { thunder: true, code: 99, wind: 70, rate: 12 }
+    ].map(st.strength);
+    ok(
+      kinds[0] > 0 && kinds[0] < 0.3 && kinds.every((k, i) => !i || k > kinds[i - 1]) && kinds[3] === 1,
+      'a mild storm is a quiet one, and only a severe one is severe ' + kinds
+    );
+    ok(
+      tell(5, 0.22, true, 1800).strikes.length < tell(5, 1, true, 1800).strikes.length,
+      'and it flashes less often than a severe one'
+    );
+    ok(
+      !st.strength({ wind: 37 }) && !st.strength({ wind: 10, rate: 20 }) && st.strength({ wind: 60 }) > 0,
+      'an ordinary wind, or rain however hard, is no storm'
+    );
+    const windy = tell(5, st.strength({ wind: 60 }), false, 600);
+    ok(windy.gusts.length > 20 && !windy.strikes.length, 'a strong wind alone has gusts and never a flash');
+    const gale = st.make(3, 1, true).till(0),
+      first = gale.gusts[0].at,
+      at = (s, m) => gale.gust(first + s, m || 0);
+    ok(
+      at(0) === 0 && at(1.6) > at(0.5) && at(1.6) > at(4) && at(4) > 0.3 * at(1.6),
+      'a gust gets up quickly and dies away slowly'
+    );
+    ok(Math.abs(at(1.5) - at(1.5 + 13 / st.PACE, 13)) < 1e-9, 'and crosses the land at its own pace');
+    /* no light may jump, and none is ever brighter than whole */
+    const lamp = {};
+    let peak = 0,
+      dark = 0;
+    for (let t = 0; t < 120; t += 0.01) {
+      const l = gale.till(t).light(t, lamp);
+      peak = Math.max(peak, l.sky, l.line);
+      if (!l.s) dark++;
+    }
+    ok(peak > 0.5 && peak <= 1 && dark > 12000 * 0.6, 'the sky is dark for most of a storm ' + peak + ' ' + dark);
+    /* a channel keeps to the open sky it is given, comes down to the ground, and turns as real ones do */
+    let kept = true,
+      turns = 0,
+      count = 0;
+    const ink = new Float32Array(760 * 48);
+    for (let seed = 1; seed < 200; seed++) {
+      const c = st.channel(ink, { seed: seed * 104729 }, 150, 40, 300, 60, 260, 3);
+      const p = c.path,
+        foot = p[p.length - 1];
+      if (Math.abs(foot[1] - 300) > 1 || c.n > 760 || p.some((q) => q[0] < 50 || q[0] > 270 || q[1] > 304))
+        kept = false;
+      for (let i = 2; i < p.length; i++) {
+        const a = Math.atan2(p[i - 1][0] - p[i - 2][0], p[i - 1][1] - p[i - 2][1]),
+          b = Math.atan2(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+        turns += Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a)));
+        count++;
+      }
+    }
+    const turn = (turns / count) * 57.3;
+    ok(kept, 'a stroke keeps to the open sky and ends at the ground');
+    ok(turn > 9 && turn < 24, 'and turns about sixteen degrees from step to step ' + turn.toFixed(1));
     vA.S.prefs.weather = was[1];
     v14.w.close();
+  }
+
+  /* The picture of the sky keeps to the sky: its height by season, the far north, the moon, and cloud */
+  {
+    const at = (iso, lat) => {
+        const e = boot(iso, {
+          ...settled,
+          loc: { lat, lng: 3, name: 'Here', city: 'Here', country: '', src: 'city', tz: 1 },
+          prefs: { ...settled.prefs, weather: false }
+        });
+        e.view = e.w.document.querySelector('[data-sky] .sk-view');
+        e.shown = () =>
+          [...e.view.querySelectorAll('.sk-stone [data-l]:not(.coat)')]
+            .filter((i) => i.style.opacity !== '0')
+            .map((i) => i.dataset.l);
+        return e;
+      },
+      noon = at('2026-12-21T11:50:00Z', 69.65),
+      late = at('2026-06-21T00:10:00Z', 69.65),
+      eve = at('2027-01-11T18:20:00Z', 6.5);
+    ok(
+      noon.w.A.noonSun(noon.w.Date.now()) < 0 && Math.round(eve.w.A.noonSun(eve.w.Date.now())) === 62,
+      'the height of the noon sun follows the season and the place'
+    );
+    ok(!noon.shown().includes('noon'), 'a polar noon without a sun is drawn in twilight');
+    ok(
+      !late.shown().includes('night') && !late.view.classList.contains('dark'),
+      'a midnight sun is not drawn as night'
+    );
+    ok(
+      /translate3d/.test(eve.view.querySelector('[data-sky-moon]').style.transform) &&
+        !!eve.view.querySelector('[data-sky-gleam] path') &&
+        eve.view.querySelector('[data-sky-path]').classList.contains('cut'),
+      'a young moon shines through cloud, and the line of its way passes behind it'
+    );
+    ok(eve.shown().includes('set'), 'a clear evening is lit by the set sun');
+    const k = eve.w.document.createElement('button');
+    k.dataset.k = 'storm';
+    eve.w.A.acts['wx-try'](k);
+    ok(!eve.shown().includes('set'), 'under a full cover no gold reaches the ground');
+    /* rain on the glass and wind in the dust answer a touch, and leave nothing behind them */
+    {
+      const wx = eve.w.A.wx,
+        view = eve.view,
+        glass = () => view.querySelectorAll('.wx-run').length;
+      ok(!wx.touch(view, 100, 100) && !glass(), 'without animation no drop is left standing on the glass');
+      const P = eve.w.Element.prototype,
+        was = P.animate,
+        ctx = eve.w.HTMLCanvasElement.prototype.getContext,
+        ends = [];
+      P.animate = () => {
+        const a = { playState: 'running' };
+        ends.push(a);
+        return a;
+      };
+      const pen = new Proxy({}, { get: (o, n) => (n in o ? o[n] : () => ({ addColorStop() {} })) });
+      eve.w.HTMLCanvasElement.prototype.getContext = () => pen;
+      Object.defineProperty(view, 'clientHeight', { value: 380, configurable: true });
+      Object.defineProperty(view, 'clientWidth', { value: 360, configurable: true });
+      ok(wx.touch(view, 100, 100) && glass() === 1, 'a touch on wet glass sets a drop running');
+      for (let i = 0; i < 20; i++) wx.run(view);
+      ok(glass() <= 6, 'the glass never holds more than six drops');
+      ends.forEach((a) => a.onfinish && a.onfinish());
+      ok(!glass(), 'a drop that has dried is taken away');
+      eve.w.HTMLCanvasElement.prototype.getContext = ctx;
+      k.dataset.k = 'dust';
+      eve.w.A.acts['wx-try'](k);
+      ok(!!view.querySelector('.wx-dust .wx-haze') && !view.querySelector('canvas.wx-run'), 'dust hangs in one sheet');
+      ok(wx.touch(view, 100, 100) && !wx.touch(view, 100, 100), 'a touch in dust raises one gust at a time');
+      k.dataset.k = 'fog';
+      eve.w.A.acts['wx-try'](k);
+      ok(!wx.touch(view, 100, 100) && !view.querySelector('.wx-dust, .wx-gust'), 'fog is left as it was');
+      if (was) P.animate = was;
+      else delete P.animate;
+    }
+    [noon, late, eve].forEach((e) => {
+      ok(!e.errors.length, 'the sky is drawn without an error ' + e.errors.join(' '));
+      e.w.close();
+    });
   }
 
   /* Phase 1 & 2 hardening regressions: i18n Clear collision & plurals, Türkiye standard ʿAṣr, pre-Fajr break end,
@@ -3062,6 +3373,140 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     ok(!/Travelling\?/.test(salahQuiet), 'repeated Not travelling today dismissals quiet automatic travel resurfacing');
     tr.w.close();
   }
+}
+
+/* 14.20.0: what the widgets do with a session or a fast, the fasting day, the night's rail, the welcome's stage, a bend
+   in the screen, and times that keep whole */
+{
+  const calls = [];
+  let shelf = [];
+  const env = boot('2026-12-24T12:00:00Z', settled, (w) => {
+      w.AndroidBridge = new Proxy(
+        {},
+        {
+          get: (o, n) =>
+            typeof n === 'string'
+              ? (...a) => {
+                  calls.push([n, ...a]);
+                  if (n === 'takeShelfEvents') return JSON.stringify(shelf);
+                  return n === 'has' ? true : null;
+                }
+              : undefined
+        }
+      );
+    }),
+    a = env.w.A,
+    S = a.S,
+    k = a.today(),
+    first = a.items('morning')[0];
+  visit(env, '#/');
+  const take = (...ev) => {
+    shelf = ev;
+    const n = a.N.shelfEvents();
+    shelf = [];
+    return n;
+  };
+  const was = a.cnt(k, 'morning', first.id);
+  ok(
+    take({ k: 'cnt', d: k, ck: 'morning', id: first.id, n: 1 }) === 1 &&
+      a.cnt(k, 'morning', first.id) === Math.min(first.target, was + 1),
+    'a count made on the widget reaches the session'
+  );
+  take({ k: 'cnt', d: k, ck: 'morning', id: first.id, n: 9999 });
+  ok(a.cnt(k, 'morning', first.id) === first.target, 'and never passes the number narrated');
+  take({ k: 'cnt', d: k, ck: 'morning', id: first.id, n: -9999 });
+  ok(a.cnt(k, 'morning', first.id) === 0, 'nor falls below none');
+  ok(
+    take(
+      { k: 'cnt', d: a.shift(k, 1), ck: 'morning', id: first.id, n: 1 },
+      { k: 'cnt', d: k, ck: 'nowhere', id: first.id, n: 1 },
+      { k: 'cnt', d: 'x', ck: 'morning', id: first.id, n: 1 },
+      null
+    ) === 0,
+    'tomorrow, an unknown session and a broken line are left alone'
+  );
+  const later = a.shift(k, 4);
+  take({ k: 'fast', d: later, on: 1 });
+  ok(S.fastPlan[later] === 'sunnah' && !S.fasts[later], 'a fast marked ahead on the widget is planned, not kept');
+  take({ k: 'fast', d: later, on: 0 });
+  ok(!S.fastPlan[later], 'and can be taken back');
+  let eid = k;
+  while (!a.noFastDay(a.hijri(eid))) eid = a.shift(eid, 1);
+  ok(take({ k: 'fast', d: eid, on: 1 }) === 0 && !(S.fastPlan || {})[eid], 'no fast can be set on a day of ʿĪd');
+
+  /* the fasting day, from the evening before to its end */
+  const t = a.pday(k);
+  S.fasts[k] = 'sunnah';
+  const at = (ms) => (a.fastDay(ms) || {}).k || '';
+  ok(at(t.fajr - 3600000) === 'suhur', 'before Fajr the day of a fast is at suḥūr');
+  ok(at(t.dhuhr) === 'fast' && a.fastDay(t.dhuhr).at === t.maghrib, 'then the fast, to Maghrib');
+  ok(at(t.maghrib + 60000) === 'done' && at(t.isha + 60000) === '', 'then its close, and nothing after ʿIshāʾ');
+  delete S.fasts[k];
+  ok(!at(t.dhuhr), 'a day without a fast has no card');
+
+  /* the night: each part on the rail, and the moon at the moment itself */
+  visit(env, '#/night');
+  const doc = env.w.document;
+  ok(
+    doc.querySelectorAll('#ntl .st').length === 5 && !doc.querySelector('#ntl .now'),
+    'by day the night waits, unlit, with its five marks'
+  );
+  /* times keep whole where a line breaks */
+  ok((a.span(t.fajr, t.sunrise).match(/<span>/g) || []).length === 2, 'each end of a span of time is kept whole');
+
+  /* a bend in the screen */
+  const root = doc.documentElement,
+    bend = env.w.__native.onFold;
+  bend({ x: 420, y: 0, w: 0, h: 700, half: true, gap: false });
+  ok(
+    root.classList.contains('fold-v') && root.style.getPropertyValue('--fx') === '420px',
+    'half open like a book: two pages'
+  );
+  bend({ x: 0, y: 420, w: 700, h: 0, half: true, gap: false });
+  ok(root.classList.contains('fold-h') && !root.classList.contains('fold-v'), 'stood on a table: above and below');
+  bend({ x: 420, y: 0, w: 0, h: 700, half: false, gap: false });
+  ok(!root.classList.contains('fold-v') && !root.classList.contains('fold-h'), 'flat and without a gap: one page');
+  bend({ x: 420, y: 0, w: 24, h: 700, half: false, gap: true });
+  ok(root.classList.contains('fold-v'), 'two screens with a gap: two pages');
+  bend(null);
+  ok(!root.classList.contains('fold-v') && !root.style.getPropertyValue('--fx'), 'and nothing is left behind');
+
+  /* a look for the widgets of their own */
+  S.prefs.wTheme = 'light';
+  ok(
+    a.readBackup(JSON.stringify({ app: 'adhkar', state: S })).prefs.wTheme === 'light',
+    'the widgets keep their own look'
+  );
+  ok(
+    a.readBackup(JSON.stringify({ app: 'adhkar', state: { ...S, prefs: { ...S.prefs, wTheme: 'nonsense' } } })).prefs
+      .wTheme === 'app',
+    'an unknown look falls back to the app’s'
+  );
+  ok(!env.errors.length, 'no page error along the way ' + env.errors.join(' ').slice(0, 300));
+  env.w.close();
+
+  const night = boot('2026-12-24T23:40:00Z', settled),
+    nt = night.w.A.pday(night.w.A.now().nightKey);
+  visit(night, '#/night');
+  const nd = night.w.document,
+    row = nd.querySelector('#ntl .st.on'),
+    p = row && parseFloat(row.style.getPropertyValue('--p'));
+  ok(
+    nd.querySelectorAll('#ntl .now').length === 1 && row.contains(nd.querySelector('#ntl .now')) && p > 0 && p < 1,
+    'by night the moon stands on the part that is passing'
+  );
+  ok(nd.querySelectorAll('#ntl .st.past').length >= 2 && nt.maghrib < nt.nextFajr, 'and what has passed is lit');
+  night.w.close();
+
+  const fresh = boot('2026-12-24T12:00:00Z', null);
+  visit(fresh, '#/welcome');
+  ok(!!fresh.w.document.querySelector('body > .ob-scene .sk-view'), 'the welcome stands under one sky');
+  fresh.w.A.acts['ob-next']();
+  ok(
+    fresh.w.document.querySelectorAll('body > .ob-scene').length === 1 && !fresh.errors.length,
+    'and it is the same sky at the next step ' + fresh.errors.join(' ').slice(0, 300)
+  );
+  fresh.w.close();
 }
 
 setTimeout(function () {

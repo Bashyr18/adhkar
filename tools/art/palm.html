@@ -5,16 +5,87 @@
      (each a golden turn from the last, the young ones upright, the old ones hanging), and dates beneath. Lit by the same
      five lights as the masjid. Each is drawn in two parts, the trunk with the fronds behind it and the fronds before it, so
      the wind can move them a little apart.
-     render(light, kind, part, unit): a PNG, unit pixels to the metre; the foot stands at BOX. tools/art/pack.py packs them. -->
+     render(light, kind, part, unit, grove): a PNG, unit pixels to the metre; the foot stands at BOX. tools/art/pack.py packs them. -->
 <canvas id="c"></canvas>
 <script>
   /* the space each picture takes, in metres: to the left of the foot, the right, above and below */
-  const BOX = [2.5, 2.5, 7.4, 0.15];
+  let BOX = [2.5, 2.5, 7.4, 0.15];
   const KIND = [
     { h: 4.9, lean: -0.5, seed: 3, n: 46, L: 1.5, dates: 5 },
     { h: 3.7, lean: 0.4, seed: 8, n: 40, L: 1.34, dates: 3 },
-    { h: 5.6, lean: -0.26, seed: 21, n: 50, L: 1.56, dates: 6 }
+    { h: 5.6, lean: -0.26, seed: 21, n: 50, L: 1.56, dates: 6 },
+    /* the offshoots that come up round an old palm's foot, and the grass of the sand */
+    { h: 0.3, lean: 0.1, seed: 31, n: 30, L: 1.22, dates: 0 },
+    { form: 'grass', h: 0.6, r: 0.5, seed: 33, n: 380, col: [0.28, 0.225, 0.108] }
   ];
+  /* The trees of other lands: three to a grove, then what grows low between them, a bush and a tuft of grass, and last what
+     some have besides: a tree again in its blossom (the same seed, so the same tree), or the banana of the shore. Those with
+     a crown are given its form, the size of a leaf, how many, and the colour of leaf and bark; fleck: flowers among the
+     leaves, and how many are left as leaf; crop: how many fruits hang in it and how large. */
+  const TUFT = (seed, h, col) => ({ form: 'grass', h, r: 0.5, seed, n: 480, col }),
+    LOW = (seed, h, r, col, more) => ({ form: 'bush', h, r, seed, leaf: 0.054, n: 9500, col, bark: [0.15, 0.115, 0.085], w: 0.03, ...more }),
+    DATE = { h: 5.9, lean: -0.3, seed: 21, n: 44, L: 1.5, dates: 5 },
+    JUDAS = { form: 'round', h: 3.9, r: 1.75, seed: 71, leaf: 0.066, n: 34000, col: [0.1, 0.165, 0.05], bark: [0.13, 0.1, 0.09], w: 0.13 },
+    FLAME = { form: 'round', h: 4.7, r: 2.55, seed: 73, leaf: 0.06, n: 60000, col: [0.088, 0.17, 0.042], bark: [0.21, 0.17, 0.14], w: 0.18 },
+    CHERRY = { form: 'round', h: 4.5, r: 2.2, seed: 35, leaf: 0.064, n: 44000, col: [0.092, 0.168, 0.044], bark: [0.12, 0.085, 0.08], w: 0.17 },
+    APRICOT = { form: 'round', h: 3.9, r: 1.75, seed: 77, leaf: 0.064, n: 36000, col: [0.1, 0.17, 0.045], bark: [0.14, 0.1, 0.08], w: 0.14, crop: [70, 0.05] },
+    PLANE = { form: 'round', h: 6.3, r: 2.6, seed: 79, leaf: 0.084, n: 44000, col: [0.1, 0.168, 0.046], bark: [0.36, 0.33, 0.26], w: 0.24 };
+  const GROVE = {
+    maghreb: [
+      { form: 'round', h: 3.2, r: 1.4, seed: 81, leaf: 0.056, n: 34000, col: [0.055, 0.118, 0.032], bark: [0.17, 0.13, 0.1], w: 0.11, dense: 1, crop: [95, 0.062] },
+      { form: 'gnarl', h: 3.7, r: 1.75, seed: 9, leaf: 0.052, n: 34000, col: [0.128, 0.178, 0.098], bark: [0.19, 0.16, 0.125], w: 0.2 },
+      DATE,
+      LOW(45, 0.9, 0.85, [0.1, 0.13, 0.066]),
+      TUFT(47, 0.55, [0.2, 0.175, 0.07])
+    ],
+    ottoman: [
+      { form: 'column', h: 6.7, r: 0.52, seed: 4, leaf: 0.04, n: 42000, col: [0.052, 0.1, 0.044], bark: [0.16, 0.115, 0.08], w: 0.1 },
+      PLANE,
+      JUDAS,
+      LOW(45, 0.9, 0.85, [0.082, 0.135, 0.05]),
+      TUFT(47, 0.5, [0.082, 0.13, 0.036]),
+      { ...JUDAS, col: [0.66, 0.19, 0.42], leaf: 0.05, n: 40000, petal: 1 }
+    ],
+    south: [
+      FLAME,
+      { form: 'round', h: 4.4, r: 1.85, seed: 19, leaf: 0.07, n: 42000, col: [0.066, 0.132, 0.034], bark: [0.14, 0.1, 0.075], w: 0.16, dense: 1, crop: [60, 0.07, 1.4] },
+      DATE,
+      LOW(49, 1.05, 0.9, [0.085, 0.155, 0.04]),
+      TUFT(51, 0.6, [0.078, 0.124, 0.034]),
+      { ...FLAME, fleck: [0.86, 0.11, 0.02], many: 0.36, petal: 1 }
+    ],
+    coco: [
+      { h: 5.6, lean: -1.25, seed: 3, n: 25, L: 1.78, dates: 3, coco: 1 },
+      { h: 4.3, lean: 0.95, seed: 8, n: 23, L: 1.62, dates: 2, coco: 1 },
+      { h: 6.1, lean: -0.7, seed: 21, n: 27, L: 1.74, dates: 3, coco: 1 },
+      LOW(53, 0.95, 0.95, [0.075, 0.16, 0.042], { leaf: 0.075, n: 6500 }),
+      TUFT(55, 0.66, [0.062, 0.128, 0.03]),
+      { h: 1.15, lean: 0.12, seed: 83, n: 11, L: 1.3, dates: 0, coco: 1, banana: 1 }
+    ],
+    cool: [
+      { form: 'round', h: 5.6, r: 2.3, seed: 7, leaf: 0.068, n: 60000, col: [0.092, 0.16, 0.04], bark: [0.15, 0.12, 0.095], w: 0.21 },
+      { form: 'airy', h: 5.9, r: 1.2, seed: 12, leaf: 0.06, n: 23000, col: [0.14, 0.21, 0.052], bark: [0.62, 0.6, 0.56], w: 0.085, birch: 1 },
+      { form: 'round', h: 4.7, r: 1.75, seed: 23, leaf: 0.066, n: 39900, col: [0.11, 0.178, 0.044], bark: [0.15, 0.12, 0.095], w: 0.15 },
+      LOW(57, 0.95, 0.95, [0.085, 0.15, 0.042]),
+      TUFT(59, 0.5, [0.074, 0.13, 0.032])
+    ],
+    khorasan: [
+      PLANE,
+      { form: 'column', h: 6.9, r: 0.7, seed: 16, leaf: 0.06, n: 38400, col: [0.11, 0.172, 0.048], bark: [0.3, 0.28, 0.23], w: 0.1 },
+      APRICOT,
+      LOW(61, 1.35, 0.95, [0.085, 0.15, 0.045], { n: 11000, crop: [26, 0.062] }),
+      TUFT(63, 0.58, [0.15, 0.15, 0.056]),
+      { ...APRICOT, col: [0.84, 0.66, 0.66], leaf: 0.052, petal: 1, crop: 0 }
+    ],
+    sakura: [
+      { form: 'pads', h: 5.3, r: 2.0, seed: 28, leaf: 0.082, n: 34000, col: [0.055, 0.115, 0.045], bark: [0.24, 0.125, 0.08], w: 0.16, needle: 1 },
+      CHERRY,
+      { form: 'round', h: 6.1, r: 1.5, seed: 85, leaf: 0.06, n: 42000, col: [0.13, 0.2, 0.05], bark: [0.2, 0.16, 0.13], w: 0.15 },
+      LOW(65, 0.85, 0.9, [0.075, 0.14, 0.045], { fleck: [0.62, 0.16, 0.27], many: 0.86 }),
+      TUFT(67, 0.52, [0.08, 0.13, 0.036]),
+      { ...CHERRY, col: [0.7, 0.4, 0.485], leaf: 0.062, n: 52000, petal: 1 }
+    ]
+  };
   const LIGHT = {
     night: { d: [-0.75, 0.6, 0.35], sun: [0.1, 0.14, 0.3], fill: [0.012, 0.017, 0.05], lit: 1 },
     blue: { d: [-0.6, 0.5, 0.4], sun: [0.11, 0.12, 0.24], fill: [0.08, 0.085, 0.18], lit: 0.8 },
@@ -42,8 +113,273 @@
       .map((x) => Math.round(255 * Math.pow(clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)), 1 / 2.2)))
       .join() +
     ')';
-  async function render(light, kind, part, U) {
-    const K = KIND[kind],
+  /* A tree with a crown: masses of leaf borne on branches. Each mass is a shell of leaves; how much light reaches a leaf is
+     found by looking back through the others towards the sun, and up towards the sky. */
+  function crown({ K, T, S, g, X, Y, rnd, shade, things, part, sun }) {
+    const mass = [],
+      R = K.r,
+      f = K.form,
+      TAU = Math.PI * 2,
+      ball = (x, y, z, a, b, c) => mass.push({ c: [x, y, z], r: [a, b, c || a] }),
+      jit = (k) => (rnd() - 0.5) * k,
+      /* a tuft of leaf is never one ball: it is a low dome with smaller ones about its upper side */
+      tuft = (c, r, flat) => {
+        ball(c[0], c[1], c[2], r, r * flat);
+        for (let i = 0; i < 4; i++) {
+          const a = rnd() * TAU,
+            q = r * (0.42 + 0.2 * rnd());
+          ball(c[0] + Math.cos(a) * r * 0.78, c[1] + r * flat * (0.05 + 0.62 * rnd()), c[2] + Math.sin(a) * r * 0.7, q, q * (0.6 + 0.24 * rnd()));
+        }
+      },
+      /* boughs: from, bend, to, thickness at each end */
+      boughs = [];
+    let fork = K.h * 0.34;
+    const side = rnd() > 0.5 ? 1 : -1,
+      W = K.w,
+      foot = [side * (f === 'gnarl' ? 0.3 : f === 'pads' ? 0.3 : f === 'column' ? 0 : 0.1), 0, 0];
+    if (f === 'column') {
+      /* close upright sprays, each its own flame, so that the edge is feathered and never turned on a lathe */
+      fork = 0.45;
+      const slim = K.r < 0.7,
+        N = slim ? 88 : 74;
+      for (let i = 0; i < N; i++) {
+        const u = Math.pow((i + 0.5) / N, 0.94),
+          w = R * Math.pow(Math.sin(Math.PI * Math.pow(clamp(u * 0.93 + 0.05), slim ? 0.58 : 0.7)), 0.8) * (0.82 + 0.4 * rnd()),
+          a = i * 2.39996 + jit(0.6),
+          q = Math.max(0.07, w * (0.28 + 0.2 * rnd()));
+        ball(Math.cos(a) * w * 0.66, 0.42 + u * (K.h - 0.75), Math.sin(a) * w * 0.66, q, q * (slim ? 2.3 : 1.9));
+      }
+      for (let i = 0; i < 9; i++) ball(jit(0.05), 0.7 + (i / 9) * (K.h - 1.1), 0, R * 0.42 * Math.sin(Math.PI * (0.16 + (i / 9) * 0.8)), K.h * 0.08);
+      ball(jit(0.05), K.h - 0.28, 0, 0.055, 0.32);
+      ball(0.05, K.h - 0.5, 0, 0.07, 0.26);
+    } else if (f === 'pads') {
+      /* a pine of the hills: a trunk that bends twice, level boughs held out from it, and needles in shelves along each */
+      fork = K.h * 0.38;
+      foot[1] = fork;
+      const trunk = (u) => [foot[0] * (1 - u) * 1.05 - 0.16 * side * Math.sin(u * 5), mix(fork, K.h - 0.25, u), 0],
+        N = 13;
+      for (let i = 0; i < N; i++) {
+        const u = Math.pow(i / (N - 1), 0.9),
+          a = i * 2.6 + 0.4 + jit(0.4),
+          d = R * mix(0.98, 0.24, u) * (0.8 + 0.3 * rnd()),
+          p0 = trunk(u * 0.94),
+          t = [p0[0] + Math.cos(a) * d, p0[1] + 0.12 + 0.12 * rnd() - (1 - u) * 0.08, Math.sin(a) * d * 0.7];
+        boughs.push([p0, [mix(p0[0], t[0], 0.5), p0[1] + 0.22, t[2] * 0.4], t, W * mix(0.42, 0.2, u), W * 0.08]);
+        const n = Math.round(mix(5, 3, u));
+        for (let j = 0; j < n; j++) {
+          const v = n === 1 ? 1 : mix(0.46, 1.04, j / (n - 1));
+          const q = R * mix(0.21, 0.17, u) * (0.75 + 0.5 * rnd());
+          tuft([mix(p0[0], t[0], v) + jit(0.14), mix(p0[1], t[1], v) + 0.12 + jit(0.08), mix(0, t[2], v) + jit(0.3)], q, 0.4);
+        }
+      }
+      tuft([trunk(1)[0], K.h - 0.18, 0], R * 0.17, 0.62);
+      K.trunk = trunk;
+    } else if (f === 'bush') {
+      fork = 0.05;
+      const N = 16;
+      for (let i = 0; i < N; i++) {
+        const a = i * 2.39996 + jit(0.6),
+          d = R * Math.sqrt((i + 0.2) / N) * 0.8,
+          top = K.h * Math.sqrt(Math.max(0.1, 1 - Math.pow(d / R, 2))) * (0.62 + 0.42 * rnd()),
+          q = R * (0.17 + 0.12 * rnd());
+        tuft([Math.cos(a) * d, Math.max(q * 0.4, top - q), Math.sin(a) * d * 0.7], q, 0.9);
+        ball(Math.cos(a) * d, top * 0.3, Math.sin(a) * d * 0.7, q * 1.25, top * 0.4);
+      }
+    } else {
+      /* A broad tree, grown as one grows: a leader and boughs that leave the trunk at different heights, each dividing, and
+         leaf only where the twigs end. No two sides are alike, and the sky comes in between the boughs. */
+      const airy = f === 'airy',
+        old = f === 'gnarl',
+        N = airy ? 13 : old ? 8 : K.dense ? 11 : 10;
+      fork = K.h * (old ? 0.26 : airy ? 0.24 : 0.25);
+      foot[1] = fork;
+      const cy = fork + (K.h - fork) * (old ? 0.5 : 0.46),
+        up = K.h - cy - 0.16,
+        down = cy - fork * (old ? 1.2 : 1.06),
+        heavy = rnd() * TAU;
+      for (let i = 0; i < N; i++) {
+        const u = i / (N - 1),
+          a = i * 2.39996 + jit(0.7),
+          /* the first goes up, the last nearly level */
+          el = airy ? mix(1.4, -0.35, u) : mix(1.36, -0.3, Math.pow(u, 0.85)) + jit(0.24),
+          big = (0.86 + 0.2 * rnd()) * (1 + 0.13 * Math.cos(a - heavy)),
+          dir = [Math.cos(el) * Math.cos(a), Math.sin(el), Math.cos(el) * Math.sin(a) * 0.86],
+          t = [dir[0] * R * big * 0.72, cy + dir[1] * (dir[1] > 0 ? up : down) * big * 0.76, dir[2] * R * 0.7],
+          from = airy ? [foot[0] * 0.5, mix(fork, K.h * 0.82, 1 - u), 0] : [foot[0] * (1 - 0.3 * rnd()), fork + (i % 3) * 0.16 * (K.h / 5), 0],
+          bend = [mix(from[0], t[0], 0.6), mix(from[1], t[1], airy ? 0.75 : 0.36), t[2] * 0.4];
+        boughs.push([from, bend, t, W * (airy ? 0.3 : mix(0.66, 0.3, u)), W * 0.1]);
+        const n = airy ? 4 : K.dense ? 8 : 7;
+        for (let j = 0; j < n; j++) {
+          const b = a + jit(airy ? 2.4 : 3.4),
+            v = j < 2 ? 0.62 : 1,
+            s = [mix(from[0], t[0], v), mix(from[1], t[1], v), t[2] * v],
+            e = R * (0.16 + 0.24 * rnd()),
+            q = add(s, [Math.cos(b) * e, (rnd() - 0.42) * R * (airy ? 0.38 : 0.62), Math.sin(b) * e * 0.8]);
+          if (j) boughs.push([s, [mix(s[0], q[0], 0.4), mix(s[1], q[1], 0.7), q[2]], q, W * 0.13, W * 0.03]);
+          if (airy) {
+            /* the birch hangs: its twigs trail from the bough's end */
+            const r = R * (0.15 + 0.08 * rnd());
+            ball(q[0], q[1], q[2], r, r * 1.1);
+            ball(q[0] + jit(0.12), q[1] - r * 1.5, q[2], r * 0.72, r * 1.6);
+          } else tuft(q, R * (old ? 0.175 : 0.2) * (0.8 + 0.55 * rnd()), old ? 0.7 : 0.88);
+        }
+      }
+      if (!airy) ball(0, cy, -0.2, R * (K.dense ? 0.56 : 0.4), up * (K.dense ? 0.66 : 0.5));
+    }
+    /* leaves, on the shells and turned mostly outward */
+    const total = mass.reduce((t, m) => t + m.r[0] * m.r[1], 0),
+      leaves = [];
+    mass.forEach((m) => {
+      const n = Math.round((K.n * m.r[0] * m.r[1]) / total);
+      for (let i = 0; i < n; i++) {
+        /* more above than beneath: a tuft is open to the light and hollow under it */
+        const y = f === 'column' ? 2 * rnd() - 1 : 1 - 1.5 * Math.pow(rnd(), 1.15),
+          a = rnd() * 7,
+          q = Math.sqrt(Math.max(0, 1 - y * y)),
+          d = [q * Math.cos(a), y, q * Math.sin(a)],
+          e = 0.55 + 0.5 * Math.pow(rnd(), 0.55) + (rnd() > 0.9 ? 0.2 : 0);
+        leaves.push({
+          p: [m.c[0] + d[0] * m.r[0] * e, m.c[1] + d[1] * m.r[1] * e - (f === 'airy' ? rnd() * 0.3 : 0), m.c[2] + d[2] * m.r[2] * e],
+          n: unit(add(d, [rnd() - 0.5, rnd() * 0.7, rnd() - 0.5], 1.15))
+        });
+      }
+    });
+    /* how thick with leaf each part of the air is */
+    const C = 0.17,
+      grid = new Map(),
+      cell = (p) => ((Math.floor(p[0] / C) + 40) << 14) | ((Math.floor(p[1] / C) + 4) << 7) | (Math.floor(p[2] / C) + 40),
+      area = (K.leaf * K.leaf * (K.needle ? 0.3 : 0.62)) / (C * C);
+    leaves.forEach((l) => grid.set(cell(l.p), (grid.get(cell(l.p)) || 0) + area));
+    const reach = (p, d, n) => {
+      let t = 0;
+      for (let i = 1; i <= n; i++) t += grid.get(cell(add(p, d, C * (i + 0.15)))) || 0;
+      return Math.exp(-t * (f === 'column' ? 0.4 : 0.46));
+    };
+    /* the trunk and its limbs: strokes of bark, round to the light */
+    const limb = (a, b, c, w0, w1, z0) => {
+      const L = Math.hypot(...add(c, a, -1)),
+        N = Math.max(8, Math.round(L * 34)),
+        at = (t) => [0, 1, 2].map((i) => (1 - t) * (1 - t) * a[i] + 2 * t * (1 - t) * b[i] + t * t * c[i]);
+      for (let j = 0; j < N; j++) {
+        const t = j / N,
+          p = at(t),
+          p2 = at((j + 1.35) / N),
+          w = mix(w0, w1, Math.pow(t, 0.8));
+        if (z0 === undefined && part !== 'fruit' && p[2] > 0.1 !== (part === 'front')) continue;
+        if (z0 !== undefined && part !== 'back') continue;
+        const dx = p2[0] - p[0],
+          dy = p2[1] - p[1],
+          l = Math.hypot(dx, dy) || 1,
+          ox = dy / l,
+          oy = -dx / l,
+          M = w > 0.05 ? 12 : 5,
+          deep = clamp(0.25 + 0.85 * reach(p, sun, 7));
+        const rough = Array.from({ length: M }, () => rnd());
+        things.push({
+          z: z0 === undefined ? p[2] - 0.05 : z0 + j * 0.0001,
+          draw() {
+            for (let i = 0; i < M; i++) {
+              const s0 = -Math.cos((i / M) * Math.PI),
+                s1 = -Math.cos(((i + 1.15) / M) * Math.PI),
+                m = (s0 + s1) / 2,
+                n = unit([ox * m, oy * m + 0.1, Math.sqrt(Math.max(0, 1 - m * m))]),
+                furrow = K.birch ? (Math.sin(p[1] * 9 + Math.sin(p[1] * 31) * 2) > 0.8 - 0.25 * rough[i] ? 0.16 : 1) : 0.68 + 0.5 * Math.abs(Math.sin(i * 2.4 + p[1] * 1.2 + rough[i] * 1.1));
+              g.fillStyle = film(shade(K.bark.map((x) => x * furrow), n, deep, p[1]));
+              g.beginPath();
+              g.moveTo(X([p[0] + ox * s0 * w]), Y([0, p[1] + oy * s0 * w]));
+              g.lineTo(X([p[0] + ox * s1 * w]), Y([0, p[1] + oy * s1 * w]));
+              g.lineTo(X([p2[0] + ox * s1 * w]), Y([0, p2[1] + oy * s1 * w]));
+              g.lineTo(X([p2[0] + ox * s0 * w]), Y([0, p2[1] + oy * s0 * w]));
+              g.fill();
+            }
+          }
+        });
+      }
+    };
+    if (f === 'column') limb([0, -0.05, 0], [0, 1, 0], [0, K.h * 0.8, 0], W, 0.02, -9);
+    else if (f !== 'bush') {
+      limb([0, -0.05, 0], [-foot[0] * (f === 'gnarl' ? 0.7 : 0.5), fork * 0.55, 0], foot, W, W * (f === 'pads' ? 0.8 : 0.56), -9);
+      if (f === 'gnarl') {
+        limb([0.2 * side, -0.05, 0], [0.02 * side, fork * 0.5, 0], [foot[0] * 1.2, fork * 1.05, 0], W * 0.72, W * 0.4, -9.1);
+        limb([-0.12 * side, -0.05, 0], [0.14 * side, fork * 0.6, 0], [foot[0] * 0.5, fork * 1.1, 0], W * 0.6, W * 0.36, -8.9);
+      }
+      /* the roots spread a little as they enter the ground */
+      [-1.7, -0.9, 1, 1.8].forEach((k) => limb([W * k, -0.06, 0], [W * k * 0.42, 0.05, 0], [W * k * 0.16, 0.42 + 0.1 * rnd(), 0], W * 0.22, W * 0.46, -9.2));
+      if (f === 'airy') limb(foot, [foot[0] * 0.2, K.h * 0.7, 0], [0, K.h * 0.93, 0], W * 0.72, 0.02, -8.5);
+      if (f === 'pads') {
+        const M = 7;
+        for (let i = 0; i < M; i++) limb(K.trunk(i / M), K.trunk((i + 0.5) / M), K.trunk((i + 1) / M), W * mix(0.8, 0.16, i / M), W * mix(0.8, 0.16, (i + 1) / M), -8.5);
+      }
+    }
+    boughs.forEach((b) => limb(...b));
+    if (K.crop && part === 'fruit')
+      for (let i = 0; i < K.crop[0]; i++) {
+        /* they hang beneath the tufts, to the outside and to the front */
+        const m = mass[Math.floor(rnd() * mass.length)],
+          a = rnd() * Math.PI,
+          d = [Math.cos(a), -0.35 - 0.5 * rnd(), Math.sin(a) * 0.9],
+          p = [m.c[0] + d[0] * m.r[0] * 0.7, m.c[1] + d[1] * m.r[1] * 0.75, m.c[2] + d[2] * m.r[2] * 0.9 + 0.1],
+          r = K.crop[1] * (0.84 + 0.3 * rnd()),
+          deep = clamp(0.4 + 0.7 * reach(p, sun, 5)),
+          tone = 0.86 + 0.24 * rnd();
+        if (p[1] < 0.2) continue;
+        things.push({
+          z: p[2],
+          fruit: 1,
+          draw() {
+            berry(g, X(p), Y(p), r, K.crop[2] || 1.06, S, (x, n, q) => shade([x, x, x], unit(n), deep * q, p[1]), tone);
+          }
+        });
+      }
+    leaves.forEach((l) => {
+      const tone = 0.7 + 0.6 * rnd(),
+        turn = rnd() * 7,
+        warm = rnd(),
+        q = rnd();
+      if (part !== 'fruit' && l.p[2] > 0.06 !== (part === 'front')) return;
+      const s = reach(l.p, sun, 9),
+        sky = reach(l.p, [0, 1, 0], 7) * 0.6 + reach(l.p, unit([-0.5, 0.5, 0.7]), 6) * 0.4,
+        n = l.n,
+        alb = K.fleck && q > K.many ? K.fleck : [K.col[0] * tone * (0.9 + 0.35 * warm), K.col[1] * tone, K.col[2] * tone * (1.1 - 0.4 * warm)],
+        a = shade(alb, n, clamp(0.04 + s), l.p[1], true),
+        b = shade(alb, n, clamp(0.02 + sky * 0.8), l.p[1], true),
+        /* the sun as far as it comes through, the sky as far as that does */
+        col = a.map((x, i) => (mix(b[i] * 0.62, x, clamp(s * 0.9 + 0.1)) * mix(0.5, 1.12, sky)) * 1.16),
+        sheen = Math.pow(clamp(n[1]), 6) * (T.wet ? 0.26 : 0.05) * sky,
+        ink = film(col.map((x, m) => x + sheen * (T.fill[m] * 1.5 + T.sun[m] * 0.1 * s)));
+      things.push({
+        z: l.p[2],
+        draw() {
+          const L = K.leaf * (0.75 + 0.5 * q) * S * (K.fleck && q > K.many ? 0.8 : 1),
+            w = L * (K.needle ? 0.13 : K.petal ? 0.44 : 0.3) * (0.45 + 0.55 * Math.abs(n[2])),
+            c = Math.cos(turn),
+            d = Math.sin(turn),
+            x = X(l.p),
+            y = Y(l.p);
+          g.fillStyle = ink;
+          g.beginPath();
+          g.moveTo(x - c * L * 0.5, y - d * L * 0.5);
+          g.quadraticCurveTo(x - d * w, y + c * w, x + c * L * 0.5, y + d * L * 0.5);
+          g.quadraticCurveTo(x + d * w, y - c * w, x - c * L * 0.5, y - d * L * 0.5);
+          g.fill();
+        }
+      });
+    });
+  }
+  /* a fruit, round to the light. It is drawn pale: grove.js gives it the colour of its season */
+  function berry(g, x, y, r, tall, S, lit, tone) {
+    const q = g.createRadialGradient(x - r * 0.4 * S, y - r * 0.5 * S, 0, x, y, r * 1.6 * S);
+    q.addColorStop(0, film(lit(0.95 * tone, [-0.4, 0.6, 0.7], 1)));
+    q.addColorStop(0.55, film(lit(0.5 * tone, [0, 0.2, 1], 0.9)));
+    q.addColorStop(1, film(lit(0.26 * tone, [0.4, -0.3, 0.8], 0.6)));
+    g.fillStyle = q;
+    g.beginPath();
+    g.ellipse(x, y, r * S, r * tall * S, 0, 0, 7);
+    g.fill();
+  }
+  async function render(light, kind, part, U, grove) {
+    BOX = grove ? [3.3, 3.3, 7.4, 0.15] : [2.5, 2.5, 7.4, 0.15];
+    const K = grove ? GROVE[grove][kind] : KIND[kind],
       T = LIGHT[light],
       S = U * 3,
       cv = document.createElement('canvas');
@@ -57,7 +393,9 @@
     const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
     const at = (u) => [K.lean * u * u, K.h * u, 0],
       top = at(1),
-      wide = (u) => mix(0.15, 0.1, Math.pow(u, 0.7)) + 0.07 * Math.exp(-u * 16) + 0.035 * ease(0.86, 1, u);
+      wide = (u) =>
+        K.banana ? mix(0.12, 0.08, u) :
+        K.coco ? mix(0.105, 0.062, u) + 0.075 * Math.exp(-u * 18) + 0.02 * ease(0.93, 1, u) : mix(0.15, 0.1, Math.pow(u, 0.7)) + 0.07 * Math.exp(-u * 16) + 0.035 * ease(0.86, 1, u);
     g.lineCap = 'round';
     /* what lands on a thing: the sun past whatever shades it, the sky, and the hall's lamps from below after dark */
     const shade = (alb, n, deep, y, thin) => {
@@ -72,11 +410,86 @@
         back = thin ? Math.pow(Math.max(0, -sun[2]), 1.5) * 0.34 * Math.pow(deep, 2) : 0,
         sky = (0.55 + 0.45 * n[1]) * (0.35 + 0.65 * deep) * 2.3,
         warm = T.lit * 0.34 * Math.exp(-Math.max(y, 0) * 0.42) * (0.55 + 0.45 * n[2]);
-      return alb.map((a, i) => a * (T.sun[i] * s * 0.86 + T.fill[i] * sky) + [0.13, 0.12, 0.02][i] * T.sun[i] * back + a * [1, 0.56, 0.22][i] * warm);
+      return alb.map((a, i) => a * (T.sun[i] * s * 0.86 + T.fill[i] * sky) + (K.petal ? [0.2, 0.09, 0.11] : [0.13, 0.12, 0.02])[i] * T.sun[i] * back + a * [1, 0.56, 0.22][i] * warm);
     };
     const things = [];
+    const finish = () => {
+      /* the third part is the fruit alone, less whatever hangs before it */
+      things
+        .sort((a, b) => a.z - b.z)
+        .forEach((t) => {
+          if (part === 'fruit') g.globalCompositeOperation = t.fruit ? 'source-over' : 'destination-out';
+          t.draw();
+        });
+      const out = document.createElement('canvas');
+      out.width = Math.round(cv.width / 3);
+      out.height = Math.round(cv.height / 3);
+      const o = out.getContext('2d');
+      o.imageSmoothingQuality = 'high';
+      o.drawImage(cv, 0, 0, out.width, out.height);
+      return out.toDataURL('image/png');
+    };
+    if (K.form === 'grass') {
+      if (part === 'front') {
+        for (let i = 0; i < K.n; i++) {
+          const a = rnd() * 7,
+            d = K.r * Math.sqrt(rnd()) * 0.5,
+            x = Math.cos(a) * d,
+            z = Math.sin(a) * d,
+            h = K.h * (0.35 + 0.65 * rnd()) * (1 - 0.5 * (d / K.r)),
+            out = x * (0.7 + 1.1 * rnd()) + (rnd() - 0.5) * 0.2,
+            tone = 0.6 + 0.7 * rnd(),
+            ink = [0.42, 0.8, 1.1].map((k) => film(shade(K.col.map((c, m) => c * tone * k * (m === 1 && rnd() > 0.7 ? 1.12 : 1)), unit([out, 0.7, 0.5]), k, h * k, true)));
+          things.push({
+            z,
+            draw() {
+              const b = 0.0105 * S,
+                q = g.createLinearGradient(0, Y([0, 0]), 0, Y([0, h]));
+              q.addColorStop(0, ink[0]);
+              q.addColorStop(0.45, ink[1]);
+              q.addColorStop(1, ink[2]);
+              g.fillStyle = q;
+              g.beginPath();
+              g.moveTo(X([x]) - b, Y([0, -0.03]));
+              g.quadraticCurveTo(X([x + out * 0.2]) - b, Y([0, h * 0.8]), X([x + out]), Y([0, h]));
+              g.quadraticCurveTo(X([x + out * 0.2]) + b, Y([0, h * 0.74]), X([x]) + b, Y([0, -0.03]));
+              g.fill();
+            }
+          });
+        }
+      }
+      return finish();
+    }
+    if (K.form) {
+      crown({ K, T, S, g, X, Y, rnd, shade, things, part, sun });
+      return finish();
+    }
     /* ---- the trunk: rows of old leaf bases, winding round it ---- */
-    if (part === 'back') {
+    if (part === 'back' && K.coco) {
+      /* a bare grey stem, ringed where each frond fell */
+      const N = 260;
+      for (let j = 0; j < N; j++) {
+        const u = j / N,
+          c = at(u),
+          w = wide(u),
+          ring = 0.5 + 0.5 * Math.sin(u * 150 + 2 * Math.sin(u * 23));
+        things.push({
+          z: -50 + j * 0.001,
+          draw() {
+            const M = 14;
+            for (let i = 0; i < M; i++) {
+              const a = ((i + 0.5) / M - 0.5) * Math.PI,
+                k = (0.72 + 0.36 * ring) * (0.9 + 0.2 * rnd()),
+                n = unit([Math.sin(a), 0.1, Math.cos(a)]);
+              g.fillStyle = film(shade((K.banana ? [0.17, 0.2, 0.075] : [0.25, 0.205, 0.155]).map((x) => x * k), n, u > 0.9 ? 0.5 : 1, c[1]));
+              const x0 = Math.sin(a - Math.PI / M / 2) * w,
+                x1 = Math.sin(a + Math.PI / M / 2) * w;
+              g.fillRect(X([c[0] + x0, 0]), Y([0, c[1]]) - (K.h / N) * S - 1, (x1 - x0) * S + 1, (K.h / N) * S + 2);
+            }
+          }
+        });
+      }
+    } else if (part === 'back') {
       const rows = Math.round(K.h * 8);
       for (let j = 0; j < rows; j++)
         for (let i = 0; i < 9; i++) {
@@ -114,9 +527,9 @@
     for (let i = 0; i < K.n; i++) {
       const age = i / (K.n - 1),
         az = i * 2.39996 + (rnd() - 0.5) * 0.3,
-        el = mix(1.34, -0.42, Math.pow(age, 0.78)) + (rnd() - 0.5) * 0.3,
+        el = mix(1.34, K.coco ? -0.3 : -0.42, Math.pow(age, 0.78)) + (rnd() - 0.5) * 0.3,
         L = K.L * mix(0.72, 1, ease(0, 0.28, age)) * (0.9 + 0.2 * rnd()),
-        droop = mix(0.2, 0.52, ease(0, 0.5, age)) * (0.85 + 0.35 * rnd()) * (1 - 0.35 * ease(0.75, 1, age)),
+        droop = (K.coco ? 1.32 : 1) * mix(0.2, 0.52, ease(0, 0.5, age)) * (0.85 + 0.35 * rnd()) * (1 - 0.35 * ease(0.75, 1, age)),
         dir = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)],
         curl = (rnd() - 0.5) * 0.3,
         sideways = [-Math.sin(az), 0, Math.cos(az)],
@@ -132,7 +545,7 @@
           tan = unit(add(pos(Math.min(1, t + 0.02)), pos(t - 0.02), -1)),
           /* the crown shades itself: less light the deeper in and the lower down */
           deep = clamp(0.02 + 0.6 * ease(0.08, 0.9, t) + 0.46 * ease(-0.5, 1.2, el) - 0.3 * ease(0, 1, -dir[2]), 0.06, 1);
-        if (front !== (part === 'front')) continue;
+        if (part !== 'fruit' && front !== (part === 'front')) continue;
         /* the rib */
         const p2 = pos(Math.min(1, t + 1.2 / N));
         things.push({
@@ -150,17 +563,17 @@
         const up = unit(cross(cross(tan, [0, 1, 0]), tan).map((x) => x * (tan[1] > 0.98 ? 0 : 1)));
         const sd = unit(cross(tan, Math.hypot(...up) > 0.5 ? up : [0, 0, 1]));
         for (const s of [-1, 1]) {
-          const len = 0.47 * Math.pow(Math.sin(Math.PI * clamp(0.1 + t * 0.83)), 0.62) * (0.84 + 0.32 * rnd()) * (K.L / 1.9),
-            ang = mix(0.98, 0.42, t) + (rnd() - 0.5) * 0.2,
-            lift = 0.42 + (rnd() - 0.5) * 0.5,
+          const len = (K.banana ? 0.36 : K.coco ? 0.56 : 0.47) * Math.pow(Math.sin(Math.PI * clamp(0.1 + t * 0.83)), 0.62) * (0.84 + 0.32 * rnd()) * (K.L / 1.9),
+            ang = K.banana ? mix(1.3, 0.8, t) + (rnd() - 0.5) * 0.06 : mix(0.98, 0.42, t) + (rnd() - 0.5) * 0.2,
+            lift = K.banana ? 0.2 : 0.42 + (rnd() - 0.5) * 0.5,
             out = unit(add(add(tan.map((x) => x * Math.cos(ang)), sd, s * Math.sin(ang) * Math.cos(lift)), up, Math.sin(ang) * Math.sin(lift))),
             a = p,
             b = add(add(a, out, len * 0.55), [0, -1, 0], len * 0.05),
             c = add(add(a, out, len), [0, -1, 0], len * (0.2 + 0.1 * rnd() + dry * 0.5)),
             n = unit(cross(out, tan)),
             nn = n[1] < 0 ? n.map((x) => -x) : n,
-            j = tone * (0.82 + 0.36 * rnd()),
-            alb = [mix(0.105, 0.27, dry) * j, mix(0.145, 0.2, dry) * j, mix(0.06, 0.1, dry) * j],
+            j = tone * (K.banana ? 1.05 + 0.16 * rnd() : 0.82 + 0.36 * rnd()),
+            alb = [mix(K.coco ? 0.085 : 0.105, 0.27, dry) * j, mix(K.coco ? 0.155 : 0.145, 0.2, dry) * j, mix(K.coco ? 0.04 : 0.06, 0.1, dry) * j],
             col = shade(alb, nn, deep, b[1], true);
           /* a waxy leaf catches the sky where it turns to it */
           const sheen = Math.pow(clamp(nn[1]), T.wet ? 3 : 6) * (T.wet ? 0.3 : 0.16) * deep;
@@ -168,7 +581,7 @@
           things.push({
             z: b[2],
             draw() {
-              const w = 0.0098 * S,
+              const w = (K.banana ? 0.02 : 0.0098) * S,
                 dx = X(c) - X(a),
                 dy = Y(c) - Y(a),
                 l = Math.hypot(dx, dy) || 1,
@@ -190,9 +603,48 @@
       const az = ((i + 0.3) / K.dates) * Math.PI * 2,
         f = Math.sin(az) > 0;
       const bunch = Array.from({ length: 46 }, () => [rnd(), rnd(), rnd(), rnd()]);
-      if (f !== (part === 'front')) continue;
+      if (K.coco ? f !== (part === 'front') : part !== 'fruit') continue;
       const a = add(top, [0, 0.02, 0]),
-        e = add(top, [Math.cos(az) * 0.36, -0.2, Math.sin(az) * 0.36]);
+        e = add(top, K.coco ? [Math.cos(az) * 0.36, -0.2, Math.sin(az) * 0.36] : [Math.cos(az) * 0.4, -0.12, Math.sin(az) * 0.4]);
+      if (!K.coco) {
+        /* A bunch of dates: a golden stalk arches out under the fronds and parts into strands, and each strand is hung with
+           fruit from its middle to its end, amber above and ripening to red-brown below. */
+        const ripe = 0.25 + 0.6 * rnd(),
+          reach = K.h > 4.5 ? 1 : 0.86,
+          strands = Array.from({ length: 20 }, () => [(rnd() - 0.5) * 0.4, 0.4 + 0.3 * rnd(), (rnd() - 0.5) * 0.4, rnd()]).sort((m, n) => m[2] - n[2]);
+        things.push({
+          z: Math.sin(az) * (f ? 0.86 : 0.3),
+          fruit: 1,
+          draw() {
+            const line = (w, c) => {
+              g.strokeStyle = film(shade(c, [0, 0.5, 0.8], 0.85, a[1]));
+              g.lineWidth = w * S;
+            };
+            line(0.034, [0.62, 0.52, 0.34]);
+            g.beginPath();
+            g.moveTo(X(a), Y(a));
+            g.quadraticCurveTo(X(e) - (X(e) - X(a)) * 0.2, Y(a) - 0.12 * S, X(e), Y(e));
+            g.stroke();
+            strands.forEach((t) => {
+              const at = (u) => add(e, [t[0] * Math.pow(u, 0.6) * reach, -t[1] * u * reach, t[2] * u]);
+              line(0.009, [0.6, 0.5, 0.32]);
+              g.beginPath();
+              g.moveTo(X(e), Y(e));
+              g.quadraticCurveTo(X(at(0.3)), Y(at(0.2)), X(at(1)), Y(at(1)));
+              g.stroke();
+              for (let j = 0; j < 13; j++) {
+                const u = 0.3 + (0.72 * j) / 12,
+                  p = add(at(u), [(j % 2 ? 1 : -1) * 0.017 + (rnd() - 0.5) * 0.012, 0, 0]),
+                  /* the lower are the riper, and so the deeper */
+                  k = 1.08 - 0.4 * clamp(ripe * 0.6 + (u - 0.5) * 0.6 + (rnd() - 0.5) * 0.5),
+                  lit = 0.5 + 0.5 * clamp(0.5 + t[2] * 1.6);
+                berry(g, X(p), Y(p), 0.0175 * (0.9 + 0.25 * rnd()), 1.55, S, (x, n, d) => shade([x, x, x], unit(n), lit * d, p[1]), k);
+              }
+            });
+          }
+        });
+        continue;
+      }
       things.push({
         z: Math.sin(az) * 0.3,
         draw() {
@@ -202,23 +654,24 @@
           g.moveTo(X(a), Y(a));
           g.quadraticCurveTo(X(e), Y(a) - 0.08 * S, X(e), Y(e));
           g.stroke();
-          bunch.forEach((q) => {
-            const p = add(e, [(q[0] - 0.5) * 0.2 * (1 - q[1] * 0.5), -q[1] * 0.42, (q[2] - 0.5) * 0.2]);
-            g.fillStyle = film(shade([0.3 * (0.6 + q[3]), 0.12 * (0.6 + q[3]), 0.03], unit([q[0] - 0.5, 0.5, 0.6]), 0.6, p[1]));
-            g.beginPath();
-            g.ellipse(X(p), Y(p), 0.014 * S, 0.023 * S, 0, 0, 7);
-            g.fill();
-          });
+          if (K.coco) {
+            /* a cluster of green nuts */
+            bunch.slice(0, 7).forEach((q, m) => {
+              const p = add(e, [(q[0] - 0.5) * 0.3, 0.02 - q[1] * 0.2, 0]),
+                d = 0.075 + 0.02 * q[2];
+              const f2 = g.createRadialGradient(X(p) - d * 0.35 * S, Y(p) - d * 0.4 * S, 0, X(p), Y(p), d * 1.15 * S),
+                c = [0.14 + 0.1 * q[3], 0.17, 0.045];
+              f2.addColorStop(0, film(shade(c, unit([-0.4, 0.6, 0.6]), 0.75, p[1])));
+              f2.addColorStop(1, film(shade(c.map((x) => x * 0.45), [0.3, -0.5, 0.6], 0.3, p[1])));
+              g.fillStyle = f2;
+              g.beginPath();
+              g.ellipse(X(p), Y(p), d * 0.88 * S, d * 1.08 * S, 0, 0, 7);
+              g.fill();
+            });
+          }
         }
       });
     }
-    things.sort((a, b) => a.z - b.z).forEach((t) => t.draw());
-    const out = document.createElement('canvas');
-    out.width = Math.round(cv.width / 3);
-    out.height = Math.round(cv.height / 3);
-    const o = out.getContext('2d');
-    o.imageSmoothingQuality = 'high';
-    o.drawImage(cv, 0, 0, out.width, out.height);
-    return out.toDataURL('image/png');
+    return finish();
   }
 </script>

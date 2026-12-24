@@ -25,7 +25,7 @@
   }
   function point(icon, title, note, key, extra) {
     return (
-      '<div class="gd-pt"><span class="badge s">' +
+      '<div class="gd-pt"><span class="badge b-s">' +
       ic(icon, 's') +
       '</span><div class="grow"><div class="t">' +
       esc(title) +
@@ -50,7 +50,7 @@
     ],
     ['spark', 'Not an adornment in itself', 'The covering itself does not draw attention.', null],
     ['shield', 'Thick, not transparent', 'Nothing beneath it shows through.', null],
-    ['heart', 'Loose, not tight', 'It does not describe the shape of the body.', null],
+    ['garment', 'Loose, not tight', 'It does not describe the shape of the body.', null],
     ['leaf', 'Not perfumed outside the home', null, 'abudawud:4173'],
     ['user', 'Not resembling the dress of men', null, 'bukhari:5885'],
     ['globe', 'Not resembling the dress particular to non-Muslims', null, 'abudawud:4031'],

@@ -24,6 +24,11 @@ The prayer-time takbīr (`android/res/raw/adhan_takbir.ogg`) is the opening of t
 
 The film's adhān (`tools/promo/adhan-madinah-opening.ogg`, its first 44 seconds) is Sheikh Faisal Noman's Maghrib adhān at Masjid an-Nabawī, 1 August 2009, from the archive.org item "MadinahAzanByFaisalNoman", marked public domain.
 
+The film's weather and birds are real field recordings, none of them in the repository:
+
+- United States National Park Service, public domain: [Yellowstone Sound Library](https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm) and the [NPS sound gallery](https://www.nps.gov/subjects/sound/gallery.htm) (thunder, rain, a stream, crickets, two dawn choruses, a thrush)
+- [BigSoundBank](https://bigsoundbank.com/droit.html), by Joseph Sardin, CC0: numbers 0124, 0147, 0595, 0740, 0908, 1290, 1384, 1385, 1387, 1450, 1667, 1839, 2713, 2718, 2891, 3113, 3179 and 3184 (rain, wind, thunder, drops, grass, a stream, a robin, wings)
+
 ## Fonts
 
 Bundled in `web/fonts/` and `docs/guide/fonts/`, each under the SIL Open Font License 1.1 (https://openfontlicense.org):
@@ -44,4 +49,4 @@ Additional place names, coordinates, countries and time zones are derived from [
 
 ## Weather
 
-The optional real weather on Today comes from [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app asks its free service for non-commercial use, with the place rounded to one decimal, and shows the answer as a drawn sky.
+The optional real weather on Today comes from [Open-Meteo.com](https://open-meteo.com/), its dust from the Copernicus Atmosphere Monitoring Service through the same provider, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app asks its free service for non-commercial use, with the place rounded to one decimal, and shows the answer as a drawn sky.

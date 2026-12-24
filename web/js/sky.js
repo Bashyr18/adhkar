@@ -120,12 +120,14 @@
       if (!q) return;
       /* the brightest are set apart, each flickering by itself: quick and deep near the ground, where its light comes
          through the most air, slow and steady overhead */
-      if (s[2] < 2.2 && q[0] > 4 && q[0] < w - 4) sparks.push([s[2], q, s[3], i]);
+      /* none of them stands among the words */
+      var words = q[1] < 150 && (flip > 0 ? q[0] < 215 : q[0] > w - 215);
+      if (s[2] < 2.2 && q[0] > 4 && q[0] < w - 4 && !words) sparks.push([s[2], q, s[3], i]);
       /* dimmer near the ground, where the air is thick */
-      var a = Math.min(1, 0.22 + q[2] / 24) * A.clamp(1.06 - s[2] * 0.155, 0.12, 1),
+      var a = Math.min(1, 0.22 + q[2] / 24) * A.clamp(1.06 - s[2] * 0.155, 0.12, 1) * (words ? 0.45 : 1),
         r = Math.max(0.42, 1.72 - s[2] * 0.26),
         g = pens[i % 3];
-      if (s[2] < 1.6) {
+      if (s[2] < 1.6 && !words) {
         var f = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], r * 4.6);
         f.addColorStop(0, 'rgba(' + s[3] + ',.42)');
         f.addColorStop(1, 'rgba(' + s[3] + ',0)');
@@ -173,10 +175,20 @@
   /* ---------- the hour ---------- */
   /* Which two of the five pictures the hour lies between, and how far it has gone from one to the other. They are laid
      one over the other, so the stone turns from blue to gold as slowly as the sky does. */
-  function stoneLight(n) {
+  function stoneLight(n, grey) {
     if (!n.t) return ['night', 'night', 0];
     var t = n.t,
-      steps = [
+      /* under a full cover no gold reaches the ground: the day only greys into the blue hour and out of it */
+      steps = (grey && [
+        [t.fajr + 10 * MIN, 'night'],
+        [t.sunrise - 10 * MIN, 'blue'],
+        [t.sunrise + 40 * MIN, 'noon'],
+        [t.maghrib - 30 * MIN, 'noon'],
+        [t.maghrib + 12 * MIN, 'blue'],
+        [t.isha - 10 * MIN, 'night'],
+        [t.nextFajr + 10 * MIN, 'night'],
+        [t.nextFajr + 60 * MIN, 'blue']
+      ]) || [
         [t.fajr - 20 * MIN, 'night'],
         [t.fajr + 10 * MIN, 'blue'],
         [t.sunrise, 'rise'],
@@ -190,11 +202,12 @@
         [t.nextFajr + 10 * MIN, 'blue']
       ],
       i = 0;
+    for (var j = 1; j < steps.length; j++) steps[j][0] = Math.max(steps[j][0], steps[j - 1][0]);
     if (n.now < steps[0][0]) return ['night', 'night', 0];
     while (i < steps.length - 2 && steps[i + 1][0] <= n.now) i++;
     var a = steps[i],
       b = steps[i + 1];
-    return [a[1], b[1], a[1] === b[1] ? 0 : +A.clamp((n.now - a[0]) / (b[0] - a[0]), 0, 1).toFixed(3)];
+    return [a[1], b[1], a[1] === b[1] ? 0 : +A.clamp((n.now - a[0]) / Math.max(1, b[0] - a[0]), 0, 1).toFixed(3)];
   }
   /* 0 while the sun is well up, 1 from shortly before it sets until it has risen again */
   function evening(n) {
@@ -233,8 +246,7 @@
   }
   /* the sun climbs as high as the season lets it: nearly overhead in the tropics, low over a northern winter */
   function noonHeight(n) {
-    var dec = Moon.sun(n.t.dhuhr).dec;
-    return 0.6 + 0.4 * Math.sin((Math.max(4, 90 - Math.abs(S.loc.lat - dec)) * Math.PI) / 180);
+    return 0.3 + 0.7 * Math.sin((Math.max(2, A.noonSun(n.t.dhuhr)) * Math.PI) / 180);
   }
   /* the moon's crossings of the horizon, remembered: moving the sky asks for them at every frame */
   var passes = [],
@@ -285,11 +297,13 @@
       (cls || '') +
       '" viewBox="-52 -52 104 104" aria-hidden="true" focusable="false"><defs><filter id="' +
       id +
-      'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter><clipPath id="' +
+      'b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' +
+      A.clamp(m.lit * 7, 0.3, 1.6).toFixed(2) +
+      '"/></filter><clipPath id="' +
       id +
       'c"><circle r="50"/></clipPath><mask id="' +
       id +
-      '" maskUnits="userSpaceOnUse" x="-52" y="-52" width="104" height="104"><circle r="50" fill="#fff" fill-opacity=".1"/><g clip-path="url(#' +
+      '" maskUnits="userSpaceOnUse" x="-52" y="-52" width="104" height="104"><circle r="50" fill="#fff" style="fill-opacity:var(--earth,.1)"/><g clip-path="url(#' +
       id +
       'c)"><path d="' +
       lit +
@@ -301,7 +315,17 @@
       id +
       ')"><image href="img/today/moon.webp" x="-50" y="-50" width="100" height="100" transform="rotate(' +
       m.north.toFixed(1) +
-      ')"/></g></svg>'
+      ')"/></g>' +
+      /* sunlight on it: a young crescent is thin, and yet the brightest thing in the evening sky */
+      '<path d="' +
+      lit +
+      '" fill="#fffaeb" fill-opacity="' +
+      (0.16 + 0.74 * Math.pow(1 - m.lit, 3)).toFixed(2) +
+      '" filter="url(#' +
+      id +
+      'b)" transform="rotate(' +
+      m.shade.toFixed(1) +
+      ')"/></svg>'
     );
   };
   A.moonNow = function (ms) {
@@ -331,49 +355,132 @@
     return '<img alt="" decoding="async" draggable="false" data-l="' + light + '" src="' + artSrc(kind, light) + '">';
   }
   function artSrc(kind, light) {
-    return 'img/today/' + kind + '-' + light + '.webp';
+    return 'img/today/' + A.land.pic(kind + '-' + light) + '.webp';
   }
-  function scene(n) {
+  /* the masjid on its ground, with the trees behind it and before it */
+  function place(n) {
     var season = A.season(n.key),
       haram = season === 'hajj',
+      land = A.land.now(),
       l = stoneLight(n),
       two = function (kind) {
         return art(kind, l[0]) + (l[1] !== l[0] ? art(kind, l[1]) : '');
       },
-      hung =
-        season === 'ramadan' || season === 'eid'
-          ? A.lampCord(50, 119, 86, 76, 7, season === 'eid' ? 9 : 5, season !== 'eid') +
-            A.lampCord(86, 76, 141, 60, 13, season === 'eid' ? 12 : 6, season !== 'eid')
-          : '',
-      door =
-        season === 'friday'
-          ? /* on Friday the great door stands open and the hall is lit, by day too */
-            '<defs><radialGradient id="sk-d"><stop stop-color="#ffc46b"/><stop offset="1" stop-color="#ffc46b" stop-opacity="0"/></radialGradient></defs>' +
-            '<path d="M91 162v-15q0-5 4.600-7.500 4.600 2.500 4.600 7.500v15z" fill="#ffdf9c" opacity=".9"/><ellipse cx="95.600" cy="152" rx="13" ry="18" fill="url(#sk-d)" opacity=".55"/>'
-          : '';
+      box = function (cls, kind) {
+        return '<div class="' + cls + '" data-art="' + kind + '">' + two(kind) + '</div>';
+      };
+    return (
+      '<div class="sk-scene">' +
+      box('sk-land', haram ? 'court' : 'sand') +
+      A.grove.html(0) +
+      box('sk-stone', haram ? 'haram' : 'masjid') +
+      (season === 'friday' ? '<div class="sk-door"><i></i></div>' : '') +
+      (haram ? '' : A.grove.html(1) + (land.sandy ? '<div class="sk-veil"><i></i></div>' : '')) +
+      '<i class="sk-lamps"></i></div>'
+    );
+  }
+  function scene(n) {
     return (
       '<div class="sk-view" aria-hidden="true" data-season="' +
-      season +
+      A.season(n.key) +
       '"><div class="stars"><canvas></canvas><canvas></canvas><canvas></canvas><div class="sparks"></div></div><i class="sk-fall"></i><i class="sk-air"></i>' +
       cloud('far') +
       '<div class="sk-box"><div class="sk-path" data-sky-path></div><div class="sk-orb sk-moon" data-sky-moon></div><div class="sk-orb sk-sun" data-sky-sun><i class="glow"></i><b></b></div></div><i class="wx-over"></i>' +
       cloud('near') +
-      '<div class="wx-back"></div>' +
-      '<div class="sk-flock"></div><div class="sk-scene"><div class="sk-land" data-art="' +
-      (haram ? 'court' : 'sand') +
-      '">' +
-      two(haram ? 'court' : 'sand') +
-      '</div>' +
-      A.grove.html(0) +
-      '<div class="sk-stone" data-art="' +
-      (haram ? 'haram' : 'masjid') +
-      '">' +
-      two(haram ? 'haram' : 'masjid') +
-      '</div>' +
-      (hung || door ? '<svg class="sk-hung" viewBox="0 0 160 166" focusable="false">' + hung + door + '</svg>' : '') +
-      (haram ? '' : A.grove.html(1) + '<div class="sk-veil"><i></i></div>') +
-      '<i class="sk-lamps"></i></div><div class="sk-wx"></div><div class="sk-box"><div class="sk-orb sk-glare" data-sky-glare><i></i><b></b><b></b></div><div class="sk-marks" data-sky-marks></div></div><div class="sk-shade"></div></div>'
+      '<div class="sk-box"><div class="sk-orb sk-moon sk-gleam" data-sky-gleam></div></div><div class="wx-back"></div>' +
+      '<div class="sk-flock"></div>' +
+      place(n) +
+      '<div class="sk-wx"></div><div class="sk-box"><div class="sk-orb sk-glare" data-sky-glare><i></i><b></b><b></b></div><div class="sk-marks" data-sky-marks></div></div><div class="sk-shade" style="--dirt:' +
+      (A.season(n.key) === 'hajj' ? '#2b1b10' : A.land.now().dirt) +
+      '"></div></div>'
     );
+  }
+  /* ---------- from one masjid to another ---------- */
+  /* the light the scene is in at this moment, whichever hour is being looked at */
+  function hourNow() {
+    if (stage) return stage.n;
+    var n = A.now();
+    return look && !look.leaving ? day0(look.n, look.ms) : n;
+  }
+  /* every picture the chosen land needs at this hour, fetched and made ready to be shown */
+  A.sceneNeeds = function () {
+    var wx = A.wx.look(1),
+      l = stoneLight(lightAt(hourNow()), !!wx && wx.deck),
+      ground = A.wx.ground(),
+      n = l[2] > 0.5 ? l[1] : l[0],
+      dark = n === 'night' || n === 'blue' ? 'n' : '',
+      trees = A.land.now().trees + '-',
+      out = [];
+    [l[0], l[1]].forEach(function (x) {
+      out.push(artSrc('sand', x), artSrc('masjid', x), trees + x);
+    });
+    if (ground.soak > 0.02)
+      out.push(
+        artSrc('sand', 'wet' + dark),
+        artSrc('sand', 'mirror' + dark),
+        artSrc('masjid', 'wet' + dark),
+        trees + 'wet' + dark
+      );
+    if (ground.snow > 0.004)
+      out.push(artSrc('sand', 'snow' + dark), artSrc('masjid', 'snow' + dark), trees + 'snow' + dark);
+    return out.filter(function (x, i) {
+      return out.indexOf(x) === i;
+    });
+  };
+  /* The new masjid is laid over the old one, already drawn, and comes up while the old goes down behind it: nothing is
+     seen half made, and the sky, the birds, the wind and the weather go on through it. */
+  A.sceneSwap = function () {
+    var sky = stage ? stage.el : $('[data-sky]'),
+      view = sky && $('.sk-view', sky),
+      old = view && $('.sk-scene:not(.was)', view);
+    if (!old || A.season() === 'hajj') return;
+    /* one still going is let go at once */
+    view.querySelectorAll('.sk-scene.was').forEach(gone);
+    A.wx.turn(view);
+    old.classList.add('was');
+    old.querySelectorAll('[data-art]').forEach(function (b) {
+      b.removeAttribute('data-art');
+    });
+    old.insertAdjacentHTML('afterend', place(hourNow()));
+    var now = old.nextElementSibling;
+    now.style.opacity = 0;
+    A.grove.turn(view, A.land.now().trees + '-');
+    $('.sk-shade', view).style.setProperty('--dirt', A.land.now().dirt);
+    dress(sky, hourNow());
+    var quick = still() || !now.animate;
+    Promise.all(
+      [].map.call(now.querySelectorAll('img'), function (i) {
+        return i.decode ? i.decode().catch(function () {}) : 0;
+      })
+    ).then(function () {
+      /* one picture drawn unseen, so that the first one seen costs nothing */
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (!now.isConnected || now.classList.contains('was')) return;
+          now.style.opacity = '';
+          if (quick) return gone(old);
+          now.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.3,0,.3,1)' });
+          var out = old.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 320,
+            delay: 110,
+            easing: 'cubic-bezier(.4,0,.6,1)',
+            fill: 'forwards'
+          });
+          out.onfinish = function () {
+            gone(old);
+          };
+          /* a phone that is put away in the middle of it never finishes it */
+          setTimeout(gone, 900, old);
+        });
+      });
+    });
+  };
+  function gone(el) {
+    if (!el.isConnected) return;
+    el.querySelectorAll('canvas').forEach(function (c) {
+      c.width = c.height = 0;
+    });
+    el.remove();
   }
   /* the pictures for an hour: the upper one clears over the lower. One not yet fetched is decoded before it shows. */
   function setArt(view, l) {
@@ -427,45 +534,75 @@
   function move(el, x, y) {
     el.style.transform = 'translate3d(' + x.toFixed(2) + '%,' + y.toFixed(2) + '%,0)';
   }
+  /* Far north and south the timetable borrows its hours, while the sun may not rise at all, or never set. The light is
+     then taken from the sun itself: twilight through a polar noon, a low gold sun at midnight. */
+  function lightAt(n) {
+    if (!n.t) return n;
+    var t = n.t,
+      alt = Moon.horizon(Moon.sun(n.now), n.now, S.loc.lat, S.loc.lng).alt,
+      byDay = n.now >= t.sunrise && n.now < t.maghrib,
+      early = n.now < t.dhuhr,
+      ms = 0;
+    if (byDay && alt < -2.5) {
+      var down = Math.min(1, -alt / 18);
+      ms = early ? t.sunrise - down * (t.sunrise - t.fajr) : t.maghrib + down * (t.isha - t.maghrib + 30 * MIN);
+    } else if (!byDay && alt > 1.5)
+      ms = early ? t.sunrise + Math.min(80, 15 + alt * 6) * MIN : t.maghrib - Math.min(80, 30 + alt * 4) * MIN;
+    return ms ? { key: n.key, t: t, now: ms } : n;
+  }
   /* all that the hour changes, put on the picture */
   function dress(sky, n) {
     var view = $('.sk-view', sky),
       st = sky.style,
-      cols = A.skyColors(n),
+      seenBy = lightAt(n),
+      cols = A.skyColors(seenBy),
       q = function (s) {
         return $(s, view);
       };
     ['--k1', '--k2', '--k3', '--k4'].forEach(function (v, i) {
       st.setProperty(v, cols[i]);
     });
-    var lit = A.lampLight(n),
-      eve = evening(n),
-      dark = starLight(n),
+    var lit = A.lampLight(seenBy),
+      eve = evening(seenBy),
+      dark = starLight(seenBy),
       /* the weather is this minute's: as the sky is moved to another hour it clears away */
       wx = A.wx.look(1 - A.clamp(Math.abs(n.now - Date.now()) / (25 * MIN), 0, 1)),
-      clear = wx ? 1 - Math.min(1, wx.over * 1.15) : 1;
+      clear = wx ? wx.clear : 1;
     st.setProperty('--lit', lit);
     st.setProperty('--eve', eve);
     /* only the clouds of this light are drawn, or two kinds while one turns into the other */
-    var deck = !!wx && wx.over > 0.6;
+    var deck = !!wx && wx.deck;
     view.classList.toggle('c-d', !deck && eve < 1);
     view.classList.toggle('c-s', !deck && eve > 0 && lit < 1);
     view.classList.toggle('c-n', !deck && lit > 0);
     view.classList.toggle('c-o', deck);
     view.classList.toggle('dark', lit > 0.5);
+    /* by day the lamps are out, and their flicker is not kept going */
+    var lamps = q('.sk-scene:not(.was) .sk-lamps');
+    if (lamps) lamps.style.display = lit > 0 ? '' : 'none';
     weather(view, wx, lit);
     dark *= clear;
-    q('.stars').style.opacity = dark;
+    /* a bright moon drowns the faint stars */
+    var moon = A.moonNow(n.now);
+    q('.stars').style.opacity = (dark * (1 - 0.3 * moon.lit * A.clamp(moon.alt / 20, 0, 1))).toFixed(3);
     if (dark && S.loc) stars(q('.stars'), n.now);
     view.classList.toggle('night', dark > 0.5);
 
-    var light = stoneLight(n);
+    var light = stoneLight(seenBy, deck);
     setArt(view, light);
     A.grove.set(view, light, {
       day: !!n.t && solarPass(n.now).up,
       night: lit,
+      grove: A.land.now().grove,
+      cord: A.land.now().cord,
+      hung: A.festoon(n.key, A.land.now().lamp),
+      year: A.treeYear(n.now),
       wet: view.classList.contains('wet'),
-      wind: wx && wx.w ? wx.w.wind : 0
+      wind: wx && wx.w ? wx.w.wind : 0,
+      storm: !!wx && A.wx.storm.strength(wx.w) > 0,
+      own: A.ownTree(),
+      seen: S.hints.tree,
+      onOwn: stage ? null : A.ownSeen
     });
     if (!n.t) return;
     var t = n.t,
@@ -473,7 +610,10 @@
       day = sp.up,
       tall = noonHeight(n),
       f = day ? fraction(sp, n.now) : n.now < t.dhuhr ? 0 : 1,
-      high = Math.sin(Math.PI * A.clamp(f, 0, 1)),
+      /* how near the ground the sun truly stands: large and amber there, small and white overhead */
+      low = day
+        ? Math.pow(A.clamp(1 - Moon.horizon(Moon.sun(n.now), n.now, S.loc.lat, S.loc.lng).alt / 24, 0, 1), 2).toFixed(3)
+        : 1,
       sun = q('[data-sky-sun]'),
       p = arcPt(f, tall),
       /* for a little while on either side of the day its light still stands over the place it left */
@@ -483,20 +623,26 @@
     sun.style.opacity = day ? clear.toFixed(3) : 0;
     sun.style.visibility = day && clear > 0.01 ? '' : 'hidden';
     view.classList.toggle('day', day);
-    sun.style.setProperty('--low', Math.pow(1 - high, 3).toFixed(3));
+    sun.style.setProperty('--low', low);
     /* the glare is in the eye, not in the sky: it falls over whatever stands before the sun */
     var glare = q('[data-sky-glare]');
     move(glare, p[0], day ? p[1] : 100);
     glare.style.opacity = day ? (clear * (0.55 + 0.45 * Math.min(1, (1 - f) * 9, f * 9))).toFixed(3) : 0;
     view.classList.toggle('glaring', day && clear > 0.02);
-    glare.style.setProperty('--low', Math.pow(1 - high, 3).toFixed(3));
-    st.setProperty('--sx', Math.round(day || near ? p[0] : A.ar() ? 20 : 80) + '%');
+    glare.style.setProperty('--low', low);
+    var sx = Math.round(day || near ? p[0] : A.ar() ? 20 : 80);
+    view.style.setProperty(
+      '--sx',
+      'calc(' + sx + '% + var(--in) * ' + ((A.ar() ? -sx : 100 - sx) / 100).toFixed(2) + ')'
+    );
     /* the air is brightest round the sun, wherever it stands */
     st.setProperty('--sh', day ? (1 - p[1] / 100).toFixed(2) : 0);
     /* the moon where it is, if it is up */
     var box = q('[data-sky-moon]'),
+      gleam = q('[data-sky-gleam]'),
+      way = q('[data-sky-path]'),
       mp = moonPass(n.now),
-      m = A.moonNow(n.now),
+      m = moon,
       gap = Math.min(m.turn, 360 - m.turn),
       show = mp.up && m.lit > 0.008 && (!day || gap > 18);
     moonAt = null;
@@ -506,16 +652,46 @@
         key = Math.round(m.lit * 200) + '|' + Math.round(m.shade / 2) + '|' + Math.round(m.north / 2);
       if (box._key !== key) {
         box.innerHTML = '<i></i>' + A.moonSVG(m);
+        gleam.innerHTML = A.moonSVG(m);
         box._key = key;
       }
       move(box, mq[0], mq[1]);
+      move(gleam, mq[0], mq[1]);
+      gleam.style.opacity = day ? 0 : (clear * 0.58).toFixed(3);
+      gleam.style.setProperty('--earth', 0);
+      /* the line of its way passes behind it */
+      way.style.setProperty('--at', mq[0].toFixed(1) + '% ' + mq[1].toFixed(1) + '%');
       moonAt = mq[0];
       box.style.opacity = (clear * (day ? 0.16 + 0.3 * m.lit * (1 - near * 0.2) : 1)).toFixed(3);
       box.style.setProperty('--full', m.lit.toFixed(2));
-    } else box.style.opacity = 0;
+      /* the rest of its face shows only once the sky behind it is dark */
+      box.style.setProperty('--earth', (0.03 + 0.07 * dark).toFixed(3));
+      /* rising and setting it is amber, as the sun is */
+      var amber = day ? 0 : A.clamp(1 - m.alt / 16, 0, 1).toFixed(2);
+      box.style.setProperty('--amber', amber);
+      gleam.style.setProperty('--amber', amber);
+    } else box.style.opacity = gleam.style.opacity = 0;
+    way.classList.toggle('cut', show && !day);
+    gleam.style.visibility = +gleam.style.opacity > 0.01 ? '' : 'hidden';
     /* a sheet that cannot be seen is not kept */
     box.style.visibility = +box.style.opacity > 0.01 ? '' : 'hidden';
     path(q('[data-sky-path]'), q('[data-sky-marks]'), n, day, tall, f);
+  }
+  /* A strong wind carries the cloud over faster, and all of it goes the way the wind goes. The clouds move by themselves;
+     only their pace is set, when it changes. */
+  function drift(view, pace) {
+    pace = Math.round(pace * 4) / 4;
+    if ((view._pace || 1) === pace) return;
+    view._pace = pace;
+    view.querySelectorAll('.cl i, .sk-veil i').forEach(function (i) {
+      (i.getAnimations ? i.getAnimations() : []).forEach(function (a) {
+        if (a.animationName !== 'skDrift' && a.animationName !== 'skBlow') return;
+        /* Backwards it would run out at its beginning: it is first set many rounds on, at the same place in its round. */
+        if (pace < 0 && a.playbackRate > 0 && a.currentTime !== null)
+          a.currentTime = +a.currentTime + 4000 * a.effect.getTiming().duration;
+        a.updatePlaybackRate(pace);
+      });
+    });
   }
   /* the weather's own layers, drawn by weather.js; the picture only says how strong they are */
   function weather(view, wx, lit) {
@@ -526,10 +702,11 @@
     st.setProperty('--haze', wx ? wx.haze.toFixed(3) : 0);
     st.setProperty('--cv', wx ? wx.cloud.toFixed(3) : 1);
     st.setProperty('--wk', wx ? wx.k.toFixed(3) : 0);
-    st.setProperty('--lean', w ? (-2 - 13 * Math.min(1, w.wind / 55)).toFixed(1) + 'deg' : '0deg');
     view.classList.toggle('wx', !!w);
+    view.classList.toggle('dusty', !!(w && w.kind === 'dust'));
     view.classList.toggle('wet', !!(w && (w.kind === 'rain' || w.kind === 'snow')));
-    view.classList.toggle('windy', !!(w && w.wind > 32));
+    var left = !!w && Math.sin((w.from * Math.PI) / 180) < 0;
+    view.classList.toggle('leftward', left);
     if (w) {
       A.wx.build(view, w);
       coat(view, lit);
@@ -540,6 +717,7 @@
       });
     }
     A.wx.air(view, wx, lit);
+    drift(view, (w && A.wx.storm.strength(w) > 0 ? 1 + w.wind / 24 : 1) * (left ? -1 : 1));
     var bar = $('[data-sky-try]', view.parentNode);
     if (bar) {
       var on = w && w.demo ? w.demo : '';
@@ -555,6 +733,7 @@
       var t = A.wx.say();
       if (say.textContent !== t) say.textContent = t;
     }
+    A.wx.mark(view.parentNode);
   }
   /* the masjid and the palms in the rain and under snow, laid over them in their own light; how far they show is
      the ground's to say (air.js) */
@@ -664,6 +843,7 @@
       over.innerHTML = day ? '' : marks + '<u></u>';
     }
     if (day) {
+      over.style.opacity = 1;
       /* the light it leaves behind it on the way it has come */
       var g = A.clamp(sunFraction, 0, 1),
         run = el.querySelector('.run'),
@@ -678,9 +858,14 @@
         m.classList.toggle('past', +m.dataset.f <= f);
         /* a name gives way to the moon */
         m.classList.toggle('hid', moonAt != null && Math.abs(parseFloat(m.style.left) - moonAt) < 13);
+        m.classList.toggle('gone', moonAt != null && Math.abs(parseFloat(m.style.left) - moonAt) < 6);
       });
+      /* the night is over at Fajr, and its marks go with it */
+      over.style.opacity = n.now < n.t.dhuhr ? A.clamp(1 - (n.now - n.t.fajr) / (12 * MIN), 0, 1).toFixed(2) : 1;
       var u = over.querySelector('u'),
         o = spot(f);
+      /* the moon itself marks the hour while it stands there */
+      u.classList.toggle('gone', moonAt != null && Math.abs(o[0] - moonAt) < 5.5);
       u.style.left = o[0].toFixed(2) + '%';
       u.style.top = o[1].toFixed(2) + '%';
     }
@@ -751,7 +936,11 @@
     el.querySelectorAll('.sk-view.lib').forEach(function (view) {
       var dawn = view.classList.contains('day'),
         l = dawn ? 'rise' : 'blue';
-      A.grove.set(view, [l, l, 0], { night: dawn ? 0 : 1 });
+      A.grove.set(view, [l, l, 0], {
+        night: dawn ? 0 : 1,
+        grove: A.land.now().grove,
+        year: A.treeYear(Date.now())
+      });
     });
   };
 
@@ -764,9 +953,11 @@
     h +=
       '<div class="meta"><a class="hij press" href="#/calendar"><b>' +
       esc(A.hijriText(n.key)) +
-      '</b><small>' +
+      '</b><small><span class="d-l">' +
       esc(A.fmtDate(n.key)) +
-      '</small><small class="wx-say" data-sky-wx></small></a><div class="sk-side">' +
+      '</span><span class="d-s" aria-hidden="true">' +
+      esc(A.fmtDate(n.key, A.ar() ? '' : 'short')) +
+      '</span></small><small class="wx-say" data-sky-wx></small></a><div class="sk-side">' +
       A.wx.button() +
       '<a class="loc" href="#/location">' +
       ic('pin', 'xs') +
@@ -801,7 +992,7 @@
         (k === 'sunrise' ? 'Shurūq' : A.pName(k, n.key, true)) +
         '<b>' +
         A.fmtT(n.t[k], 'bare') +
-        '</b></button>'
+        '</b><i aria-hidden="true"></i></button>'
       );
     }).join('');
     return h + '</div><div class="sk-try" role="group" data-sky-try hidden></div></section>';
@@ -839,6 +1030,7 @@
     var cd = $('[data-sky-cd] b', sky),
       left = A.fmtCountdown(n.next.at - n.now);
     if (cd && cd.textContent !== left) cd.textContent = left;
+    marks(sky, n);
     /* twice a minute, and at once when the weather is another than was last drawn */
     var w = A.wx.now(),
       shown = A.wx.look(),
@@ -850,6 +1042,19 @@
     }
     sky._tick = shown ? tick.replace('false', 'true') : tick;
   };
+
+  /* under the times: how far the one we are in has gone, and a bead for each prayer already prayed */
+  function marks(sky, n) {
+    var pr = (A.S.prefs.trackPrayers && A.S.prayed[n.key]) || {},
+      u = n.prev && n.next.at > n.prev.at ? A.clamp((n.now - n.prev.at) / (n.next.at - n.prev.at), 0, 1) : 0,
+      sig = Object.keys(pr).join() + u.toFixed(3);
+    if (sky._marks === sig) return;
+    sky._marks = sig;
+    sky.querySelectorAll('.times button').forEach(function (b) {
+      b.classList.toggle('ok', !!pr[b.dataset.k]);
+      if (b.classList.contains('cur')) b.style.setProperty('--u', u.toFixed(3));
+    });
+  }
 
   /* ---------- looking at another hour ---------- */
   var look = null;
@@ -1013,8 +1218,38 @@
     /* What is in the sky answers a touch: the sun flares, the flock takes fright and gathers again, the moon opens, and
        after dark a star falls where you touched. */
     // The high arc on tablets extends above the drag pad. Keep links and prayer buttons independent.
-    sky.addEventListener('pointerdown', function () {
+    /* held a moment, the scene offers the other masjids */
+    var hold = 0,
+      at = null,
+      letGo = function () {
+        clearTimeout(hold);
+        at = null;
+      };
+    sky.addEventListener('pointerdown', function (e) {
       sky._dragged = false;
+      letGo();
+      if (e.button || e.target.closest('button,a')) return;
+      at = [e.clientX, e.clientY];
+      hold = setTimeout(function () {
+        if (!at || sky._dragged || !sky.isConnected) return;
+        sky._dragged = true;
+        from = at = null;
+        A.N.haptic('tick');
+        A.land.sheet();
+      }, 480);
+    });
+    sky.addEventListener(
+      'pointermove',
+      function (e) {
+        if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 8) letGo();
+      },
+      { passive: true }
+    );
+    ['pointerup', 'pointercancel'].forEach(function (k) {
+      sky.addEventListener(k, letGo);
+    });
+    sky.addEventListener('contextmenu', function (e) {
+      if (!e.target.closest('a')) e.preventDefault();
     });
     sky.addEventListener('click', function (e) {
       if (e.target.closest('button,a') || sky._dragged) return;
@@ -1030,8 +1265,13 @@
       if ((lit === false || lit > 20) && (hit = A.grove.touch(view, e.clientX, e.clientY, 'close'))) A.N.haptic('tick');
       else if (moon.style.opacity > 0.1 && far($('svg', moon)) < 34) A.acts.moon();
       else if (lit !== false && lit < 46) flare(sky);
-      else if ((hit = A.grove.touch(view, e.clientX, e.clientY))) A.N.haptic('tick');
-      else if (view.classList.contains('night')) fall(view, e);
+      else if ((hit = A.grove.touch(view, e.clientX, e.clientY))) {
+        A.N.haptic('tick');
+        if (hit === 'own') A.toast(A.T('Your tree') + ' · ' + A.plural(A.treeDays(), 'day'), 'leaf');
+      } else if (!still() && A.wx.touch(view, e.clientX, e.clientY)) {
+        A.N.haptic('tick');
+        A.grove.gust(view);
+      } else if (view.classList.contains('night') && !view.classList.contains('c-o')) fall(view, e);
       else if (!still() && view.animate) {
         A.grove.gust(view);
         // Add to the running drift, preserving its phase and depth.
@@ -1066,6 +1306,41 @@
       sky.classList.remove('flare');
     }, 2600);
   }
+  /* what comes round again never comes round the same: the star falls elsewhere, or not at all, and the sand lifts
+     more or less than it did. Each is changed while it cannot be seen. */
+  function again(e) {
+    var el = e.target,
+      rnd = Math.random;
+    if (e.animationName === 'skFall') {
+      if (el.classList.contains('now')) return;
+      el.style.visibility = rnd() < 0.4 ? 'hidden' : '';
+      el.style.top = (4 + rnd() * 26).toFixed(1) + '%';
+      el.style.left = (38 + rnd() * 52).toFixed(1) + '%';
+      el.style.rotate = (-14 - rnd() * 26).toFixed(0) + 'deg';
+      el.style.width = (54 + rnd() * 52).toFixed(0) + 'px';
+      if (e.type === 'animationstart' && !el._set) {
+        el._set = true;
+        el.style.animationDelay = (-6 - rnd() * 30).toFixed(1) + 's';
+      }
+    } else if (e.animationName === 'sunbreath') el.style.setProperty('--dim', (0.52 + rnd() * 0.24).toFixed(2));
+    else if (e.animationName === 'sn-lamp') {
+      /* the flame dips as it likes */
+      el.style.setProperty('--f1', (0.58 + rnd() * 0.34).toFixed(2));
+      el.style.setProperty('--f2', (0.52 + rnd() * 0.36).toFixed(2));
+    } else if (e.type === 'animationstart' && /^(skDrift|rays)$/.test(e.animationName)) {
+      /* the clouds and the rays keep going while the app is shut: they are never found where they always begin.
+         The second delay is for the flare a touch lays over the rays. */
+      if (el._set || e.pseudoElement) return;
+      el._set = true;
+      var turn = e.animationName === 'rays' ? (el.nextElementSibling ? 150 : 110) : el.closest('.far') ? 472 : 156;
+      el.style.animationDelay = (-((Date.now() / 1000) % turn)).toFixed(2) + 's, 0s';
+    } else if (e.animationName === 'skGust') {
+      el.style.setProperty('--v1', (0.3 + rnd() * 0.85).toFixed(2));
+      el.style.setProperty('--v2', (0.2 + rnd() * 1.05).toFixed(2));
+    }
+  }
+  document.addEventListener('animationstart', again);
+  document.addEventListener('animationiteration', again);
   function fall(view, e) {
     if (still() || !view.animate) return;
     var r = view.getBoundingClientRect(),
@@ -1088,6 +1363,163 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && look) leave();
   });
+
+  /* ---------- the sky the welcome is set in ---------- */
+  /* One sky behind every step (js/v-profile.js): it opens in the night before Fajr and moves on with each answer, until
+     it is this very hour over the place that was chosen, with that country's own masjid. It then draws in to the card
+     that opens Today. Before a place is known the hours are those of the clock's own part of the world. */
+  var stage = null;
+  function placed(fn) {
+    if (S.loc) return fn();
+    var tz = -new Date().getTimezoneOffset() / 60;
+    S.loc = { name: '', lat: 21.4, lng: Math.max(-179, Math.min(179, tz * 15)), tz: tz };
+    try {
+      return fn();
+    } finally {
+      S.loc = null;
+    }
+  }
+  function stageAt(ms) {
+    if (!stage) return;
+    stage.ms = ms;
+    stage.n = placed(function () {
+      return day0(A.now(), ms);
+    });
+    placed(function () {
+      dress(stage.el, stage.n);
+    });
+  }
+  A.stage = {
+    /* the hour is asked for as a function of the day's times; without one, it is now */
+    to: function (hour) {
+      var t = placed(function () {
+          return A.now().t;
+        }),
+        to = hour ? hour(t) : Date.now();
+      if (!stage) {
+        var el = document.createElement('div');
+        el.className = 'sky ob-scene';
+        el.setAttribute('aria-hidden', 'true');
+        stage = { el: el, ms: to, land: A.land.id(), n: day0(A.now(), to) };
+        stage.n.t = t;
+        el.innerHTML = placed(function () {
+          return scene(stage.n);
+        });
+        document.body.insertBefore(el, document.body.firstChild);
+        stageAt(to);
+        readyArt($('.sk-view', el));
+        return;
+      }
+      cancelAnimationFrame(stage.raf);
+      var me = stage,
+        from = me.ms,
+        t0 = 0,
+        span = still() ? 1 : Math.min(2400, 1300 + Math.abs(to - from) / 30000);
+      /* another country, another masjid */
+      if (A.land.id() !== me.land) {
+        me.land = A.land.id();
+        placed(A.land.ready).then(function () {
+          if (stage === me && me.land === A.land.id()) placed(A.sceneSwap);
+        });
+      }
+      if (Math.abs(to - from) < MIN) return stageAt(to);
+      (function step(ts) {
+        if (stage !== me) return;
+        if (ts && !t0) t0 = ts;
+        var k = span === 1 ? 1 : A.clamp((ts - t0 || 0) / span, 0, 1);
+        stageAt(from + (to - from) * (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2));
+        if (k < 1) me.raf = requestAnimationFrame(step);
+      })(0);
+    },
+    /* its foot stands where the words begin */
+    foot: function (y, dim) {
+      if (!stage) return;
+      stage.el.style.setProperty('--foot', Math.round(y) + 'px');
+      stage.el.classList.toggle('dim', !!dim);
+      /* the first time it is simply there */
+      if (!stage.set) {
+        stage.set = true;
+        void stage.el.offsetWidth;
+        stage.el.classList.add('set');
+      }
+    },
+    touch: function (x, y) {
+      var view = stage && $('.sk-view', stage.el);
+      if (!view) return;
+      if (
+        placed(function () {
+          return A.grove.touch(view, x, y);
+        })
+      )
+        A.N.haptic('tick');
+      else if (view.classList.contains('night')) fall(view, { clientX: x, clientY: y });
+      else if (!still()) A.grove.gust(view);
+    },
+    end: function (card) {
+      if (!stage) return;
+      var el = stage.el,
+        r = card && card.getBoundingClientRect(),
+        box = el.getBoundingClientRect();
+      cancelAnimationFrame(stage.raf);
+      stage = null;
+      if (!r || still() || !el.animate) return gone(el);
+      el.classList.add('leaving');
+      /* It draws in to the card of Today and gives way to it, its masjid coming to rest on the masjid there. */
+      var here = $('.sk-scene', el),
+        there = card.querySelector('.sk-scene'),
+        a = here && here.getBoundingClientRect(),
+        b = there && there.getBoundingClientRect(),
+        k = 1,
+        ox = 0,
+        oy = 0,
+        dx = 0,
+        dy = 0,
+        px = function (v) {
+          return Math.max(0, v).toFixed(0) + 'px ';
+        },
+        /* where a point of the screen lies on the scene once it has moved */
+        ux = function (x) {
+          return ox + (x - box.left - dx - ox) / k;
+        },
+        uy = function (y) {
+          return oy + (y - box.top - dy - oy) / k;
+        },
+        rest = getComputedStyle(el).transform;
+      if (a && b && a.width && b.width) {
+        k = b.width / a.width;
+        ox = a.left + a.width / 2 - box.left;
+        oy = a.bottom - box.top;
+        dx = b.left + b.width / 2 - box.left - ox;
+        dy = b.bottom - box.top - oy;
+        /* a narrow scene would not reach across the card: it stays where it is */
+        if (ux(r.left) < 0 || ux(r.right) > box.width) ((k = 1), (ox = oy = dx = dy = 0));
+      }
+      if (rest === 'none') rest = '';
+      el.style.transformOrigin = ox + 'px ' + oy + 'px';
+      el.animate(
+        [
+          { clipPath: 'inset(0 0 0 0 round 0)', opacity: 1, transform: rest || 'none' },
+          { opacity: 1, offset: 0.55 },
+          {
+            clipPath:
+              'inset(' +
+              px(uy(r.top)) +
+              px(box.width - ux(r.right)) +
+              px(box.height - uy(r.bottom)) +
+              px(ux(r.left)) +
+              'round ' +
+              Math.round(28 / k) +
+              'px)',
+            transform:
+              'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) ' + rest + ' scale(' + k.toFixed(4) + ')',
+            opacity: 0
+          }
+        ],
+        { duration: 760, easing: 'cubic-bezier(.4,0,.1,1)', fill: 'forwards' }
+      );
+      setTimeout(gone, 800, el);
+    }
+  };
 
   /* ---------- the moon, up close ---------- */
   A.acts.moon = function () {

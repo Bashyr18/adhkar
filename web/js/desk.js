@@ -522,7 +522,7 @@
           '</span><b>' +
           esc(dayName(best[0])) +
           '</b></div>'
-        : '<a class="dk-week-go" href="#/tracker">' + esc(L('Open the tracker', 'افتح العدّاد')) + '</a>') +
+        : '') +
       '</div>' +
       (sum
         ? ''
@@ -998,7 +998,7 @@
     var extras = [
       ['Morning adhkār', 'أذكار الصباح', '#/c/morning', 'sunrise'],
       ['Evening adhkār', 'أذكار المساء', '#/c/evening', 'moon'],
-      ['Private notebook', 'دفتري الخاص', '#/notebook', 'shield']
+      ['Private notebook', 'دفتري الخاص', '#/notebook', 'notebook']
     ];
     if (!tab) {
       extras.push(['Print and PDF', 'الطباعة وPDF', '#/desk/print', null]);
@@ -1261,7 +1261,7 @@
       cur = 'midnight';
       at = active.midnight;
     }
-    return { cur: cur, at: at, next: next, nextAt: nextAt };
+    return { cur: cur, at: at, start: start, next: next, nextAt: nextAt };
   }
   function pairNowLabel(pair) {
     if (!pair || !pair.cur || !pair.at) return '';
@@ -1344,6 +1344,7 @@
         nameAr: nk === 'dhuhr' && A.dow(A.keyAt(nat)) === 5 ? 'الجمعة' : PAR[nk] || '',
         time: L('at ', '') + A.fmtTxt(nat),
         at: nat,
+        since: (pair && pair.start) || 0,
         icon: nk === 'sunrise' ? 'sunrise' : 'mosque',
         motion:
           !!S.prefs.motion &&
@@ -1360,6 +1361,7 @@
     if (active) {
       o.friday = {
         live: true,
+        from: active.from,
         until: active.to,
         kicker: L('TIME FOR DUʿĀʾ', 'وقت للدعاء'),
         title: A.answerCountdownTitle(active)
@@ -1372,6 +1374,21 @@
         right: L('Open dial', 'افتح القرص'),
         live: true,
         route: A.answerRoute(active)
+      });
+    }
+    /* the prayer whose time it is: one click marks it, without leaving the work beneath */
+    var ck = pair && ({ fajrEnd: 'fajr', sunrise: 'fajr', midnight: 'isha' }[pair.cur] || pair.cur),
+      cd = pair && pair.start && A.keyAt(pair.start);
+    if (ck && cd && S.prefs.trackPrayers && A.canLog(cd, ck)) {
+      var done = !!(S.prayed[cd] || {})[ck];
+      o.rows.push({
+        icon: 'mosque',
+        title: pname(ck, pair.start),
+        sub: done ? L('Prayed', 'صلّيت') : A.fmtTxt(pair.start),
+        right: done ? '' : L('Prayed', 'صلّيت'),
+        chip: true,
+        done: done,
+        route: done ? 'salah' : 'do:pray/' + ck + '/' + cd
       });
     }
     (pp.adhkar ? ['morning', 'evening'] : []).forEach(function (id) {
@@ -1388,7 +1405,7 @@
         sub: p.complete
           ? L('Complete · mā shāʾ Allāh', 'اكتملت · ما شاء الله')
           : shut
-            ? L('Opens ', 'يبدأ ') + A.gateShort(g)
+            ? L('Opens ', 'يبدأ ') + A.gateShort(g).replace(/^Tomorrow/, 'tomorrow')
             : (sess === id ? L('Now · ', 'الآن · ') : '') + A.fmtN(p.done) + ' / ' + A.fmtN(p.total),
         right: p.complete || shut ? '' : L(p.started ? 'Continue' : 'Begin', p.started ? 'تابع' : 'ابدأ'),
         chip: true,
@@ -1397,8 +1414,18 @@
         route: 'c/' + id
       });
     });
-    var tm = A.shift(k, 1);
-    if (pp.fast && S.fastPlan && S.fastPlan[tm])
+    var tm = A.shift(k, 1),
+      fd = pp.fast && A.fastDay && A.fastDay();
+    if (fd && fd.k !== 'done' && fd.d === k) {
+      if (nk === 'maghrib' && !active) o.icon = 'dates';
+      o.rows.push({
+        icon: fd.k === 'fast' ? 'fast' : 'moon',
+        title: L('You are fasting today', 'أنت صائم اليوم'),
+        sub: (fd.k === 'fast' ? L('Ifṭār ', 'الإفطار ') : L('Suḥūr ends ', 'ينتهي السحور ')) + A.fmtTxt(fd.at),
+        right: '',
+        route: 'today'
+      });
+    } else if (pp.fast && S.fastPlan && S.fastPlan[tm])
       o.rows.push({
         icon: 'fast',
         title: L('Tomorrow you plan to fast', 'غدًا تنوي الصيام'),
@@ -1772,17 +1799,27 @@
   Desk.nativeNudge = function () {
     return !tab && !!B.deskNudgeNow && (S.prefs.nudge.style || 'misbaha') !== 'notification';
   };
-  /* the pill was dragged away from the top or the corner: it is free now */
   /* the Windows app asks for a fresh pill when its countdown runs out (the page may be resting while hidden) */
   Desk.pillNow = function () {
     Desk._pillSig = '';
     nextToHost();
   };
-  Desk.pillFree = function () {
-    pillPrefs().place = 'free';
+  /* dragged: it is free now, or back in its place at the top or the corner */
+  Desk.pillAt = function (place) {
+    pillPrefs().place = place;
     A.save();
     Desk._pillSig = '';
     if (A.route().raw === 'desk/pc') A.rerender();
+  };
+  /* a line of the pill that is done where it stands: pray/dhuhr/2026-12-25 */
+  Desk.pillDo = function (what) {
+    var p = String(what).split('/');
+    if (p[0] === 'pray' && A.canLog(p[2], p[1]) && !(S.prayed[p[2]] || {})[p[1]]) {
+      (S.prayed[p[2]] = S.prayed[p[2]] || {})[p[1]] = Date.now();
+      A.save();
+      if (['today', 'salah', ''].indexOf(A.route().raw) >= 0) A.rerender();
+    }
+    Desk.pillNow();
   };
   var sync0 = A.N.sync;
   var syncDesk = A.debounce(function () {
@@ -1800,7 +1837,7 @@
     var sk = $('.rl-sky');
     if (sk) sk.style.setProperty('--sky', sky(Date.now()));
     var band = $('.dk-day');
-    if (band && A.route().name === 'today') {
+    if (band && A.route().name === 'today' && !$('.db-now.held', band)) {
       band.outerHTML = dayBand();
       declutter($('.dk-day'));
     }
@@ -2262,7 +2299,7 @@
       [
         'family',
         L('Weekly family chart', 'جدول الأسرة الأسبوعي'),
-        'star',
+        'table',
         L('7-day prayer & adhkār sheet', 'ورقة الصلوات والأذكار لسبعة أيام')
       ],
       [
@@ -2516,6 +2553,8 @@
 
   /* the day band: the whole day from Fajr to the next Fajr at a glance, its prayers and the times of its
      remembrance laid on the sky, with now marked. Only a wide screen can show a day this way. */
+  var DB_T = 106 /* the picture's height, and where its horizon lies: the names stand in the land beneath it */,
+    DB_H = 62;
   function dayBand() {
     if (!S.loc) return '';
     var k = A.today(),
@@ -2543,65 +2582,152 @@
     var done = A.dayDone(k),
       ms = N.morning && N.morning.from === 'sunrise' ? t.sunrise : t.fajr,
       es = N.evening && N.evening.from === 'maghrib' ? t.maghrib : t.asr;
-    /* the sky behind, its stops at the day's own times */
-    var stops = [
-      [a, SKY.dawn[0]],
-      [t.sunrise, SKY.dawn[1]],
-      [(t.sunrise + t.dhuhr) / 2, SKY.day[0]],
-      [t.dhuhr, SKY.day[1]],
-      [t.asr, SKY.day[0]],
-      [t.maghrib, SKY.after[0]],
-      [(t.maghrib + t.isha) / 2, SKY.dusk[0]],
-      [t.isha, SKY.night[1]],
-      [b, SKY.night[0]]
-    ]
-      .map(function (q) {
-        return q[1] + ' ' + x(q[0]).toFixed(2) + '%';
+    /* the sky behind, its colours at the day's own times: dawn warms from indigo through rose, dusk cools back */
+    var f = function (p, q, u) {
+        return p + (q - p) * u;
+      },
+      stops = [
+        [a, '#1b2150'],
+        [f(a, t.sunrise, 0.5), '#524a86'],
+        [f(a, t.sunrise, 0.82), '#b8708a'],
+        [t.sunrise, '#f0a677'],
+        [f(t.sunrise, t.dhuhr, 0.1), '#f1cfa2'],
+        [f(t.sunrise, t.dhuhr, 0.26), '#a9cce6'],
+        [f(t.sunrise, t.dhuhr, 0.6), '#5f9fdc'],
+        [t.dhuhr, '#4a8dd2'],
+        [f(t.dhuhr, t.asr, 0.6), '#5f9fdc'],
+        [f(t.asr, t.maghrib, 0.35), '#a3c8e2'],
+        [f(t.asr, t.maghrib, 0.72), '#efcd9a'],
+        [t.maghrib, '#ee955f'],
+        [f(t.maghrib, t.isha, 0.32), '#a85f80'],
+        [f(t.maghrib, t.isha, 0.66), '#4d3f7c'],
+        [t.isha, '#1f2358'],
+        [f(t.isha, b, 0.4), '#0c1132'],
+        [f(t.isha, b, 0.86), '#0f1640'],
+        [b, '#1b2150']
+      ]
+        .map(function (q) {
+          return q[1] + ' ' + x(q[0]).toFixed(2) + '%';
+        })
+        .join(',');
+    /* the sun's own path over this place today, and beneath the land by night */
+    var top = 1,
+      low = 1,
+      alt = function (ms) {
+        return window.Prayer.sunAzAlt(ms, S.loc.lat, S.loc.lng).alt;
+      },
+      pts = [];
+    for (var i = 0; i <= 120; i++) {
+      var al = alt(a + (span * i) / 120);
+      pts.push(al);
+      top = Math.max(top, al);
+      low = Math.min(low, al);
+    }
+    var y = function (al) {
+      return al >= 0 ? DB_H - (al / top) * (DB_H - 15) : DB_H + (al / low) * 9;
+    };
+    var path = pts
+      .map(function (al, j) {
+        return (j ? 'L' : 'M') + ((j / 120) * 1000).toFixed(1) + ' ' + y(al).toFixed(1);
       })
-      .join(',');
-    var win = function (cls, from, to, label, ar, href, isDone) {
+      .join('');
+    /* a few stars, each always in its own place, over the hours that are dark */
+    var stars = '',
+      dark = [t.isha, b];
+    for (var q = 1; q < 34; q++) {
+      /* by chance, not in rows, yet the same each time */
+      var r = [12.9898, 78.233, 37.719].map(function (m) {
+          var v = Math.sin(q * m) * 43758.5453;
+          return v - Math.floor(v);
+        }),
+        r1 = r[0],
+        r2 = r[1],
+        r3 = r[2];
+      stars +=
+        '<i style="inset-inline-start:' +
+        x(f(dark[0], dark[1], 0.03 + r1 * 0.94)).toFixed(2) +
+        '%;top:' +
+        (6 + r2 * 42).toFixed(1) +
+        'px;opacity:' +
+        (0.25 + r3 * 0.65).toFixed(2) +
+        (r3 > 0.8 ? ';scale:1.7' : '') +
+        '"></i>';
+    }
+    var hm = function (ms) {
+      return esc(A.fmtTxt(ms));
+    };
+    var win = function (cls, from, to, label, ar, href, isDone, room, wide) {
       if (!isFinite(from) || !isFinite(to) || to <= from) return '';
+      var on = now >= from && now < to;
       return (
         '<a class="db-w ' +
         cls +
         (isDone ? ' done' : '') +
-        (now >= from && now < to ? ' now' : '') +
+        (on ? ' now' : now >= to ? ' past' : '') +
         '" href="' +
         href +
-        '" style="inset-inline-start:' +
-        x(from).toFixed(2) +
-        '%;width:' +
-        (x(to) - x(from)).toFixed(2) +
-        '%" title="' +
+        '" style="' +
+        (cls === 'n' ? 'inset-inline-end:0' : 'inset-inline-start:' + x(from).toFixed(2) + '%') +
+        ';min-width:' +
+        (wide = wide || x(to) - x(from)).toFixed(2) +
+        '%;max-width:' +
+        (wide + (room || 0)).toFixed(2) +
+        '%' +
+        (on ? ';--p:' + (((now - from) / (to - from)) * 100).toFixed(1) + '%' : '') +
+        '" title="' +
         esc(L(label, ar) + ' · ' + A.fmtTxt(from) + ' → ' + A.fmtTxt(to)) +
         '"><span>' +
-        (isDone ? A.icon('check', 'xs') : '') +
+        A.icon(isDone ? 'check' : { m: 'sunrise', d: 'sun', e: 'sunset', n: 'moonstar', h: 'hands' }[cls], 'xs') +
         esc(L(label, ar)) +
-        '</span></a>'
+        '</span><small>' +
+        (now >= from
+          ? '<u>' + esc(L('until', 'حتى')) + '</u><b>' + hm(to)
+          : '<u>' + esc(L('from', 'من')) + '</u><b>' + hm(from)) +
+        '</b></small></a>'
       );
     };
-    var marks = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha']
-      .map(function (p) {
-        var prayed = p !== 'sunrise' && S.prayed[k] && S.prayed[k][p];
-        return (
-          '<a class="db-p' +
-          (p === 'sunrise' ? ' sun' : '') +
-          (prayed ? ' prayed' : '') +
-          '" href="#/salah" style="inset-inline-start:' +
-          x(t[p]).toFixed(2) +
-          '%"><i></i><b>' +
-          esc(pname(p, t[p])) +
-          '</b><small>' +
-          esc(A.fmtTxt(t[p])) +
-          '</small></a>'
-        );
-      })
-      .join('');
+    var list = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'],
+      cur = '';
+    list.forEach(function (p) {
+      if (p !== 'sunrise' && now >= t[p] && now < b) cur = p;
+    });
+    if (cur === 'fajr' && now >= t.sunrise) cur = '';
+    var beads = '',
+      marks = list
+        .map(function (p) {
+          var prayed = p !== 'sunrise' && S.prayed[k] && S.prayed[k][p],
+            c = (p === 'sunrise' ? ' sun' : '') + (prayed ? ' prayed' : '') + (p === cur ? ' cur' : '');
+          beads +=
+            '<i class="db-b' +
+            c +
+            '" style="inset-inline-start:clamp(9px,' +
+            x(t[p]).toFixed(2) +
+            '%,calc(100% - 9px));top:' +
+            y(alt(t[p])).toFixed(1) +
+            'px"></i>';
+          return (
+            '<a class="db-p' +
+            c +
+            '" href="#/salah" style="inset-inline-start:' +
+            x(t[p]).toFixed(2) +
+            '%"><b>' +
+            esc(pname(p, t[p])) +
+            '</b><small>' +
+            hm(t[p]) +
+            '</small></a>'
+          );
+        })
+        .join('');
     var inDay = now >= a && now < b;
     /* on Friday the two hours of response fall into the sky as columns of light, from the minbar through the prayer
        (about forty minutes) and the last hour before sunset, each named beneath with the day's other windows */
     var hours = '',
-      chips = '',
+      under = [['d', t.duhaStart, t.duhaEnd, 'Ḍuḥā', 'الضحى', '#/duha', !!S.duha[k]]],
+      /* on a short summer's night the last third still has the width of its name */
+      third = isFinite(t.lastThird) ? Math.min(t.lastThird, b - span * 0.155) : b,
+      eEnd = Math.min(t.isha + 90 * 60000, third - span * 0.01),
+      /* the empty night between the evening's remembrance and the last third: either may lean into it to be read whole */
+      spare = Math.max(0, x(third) - x(eEnd)),
       J = A.jumuah ? A.jumuah(Math.max(now, a)) : null;
     if (J && J.on && J.key === k)
       [
@@ -2627,69 +2753,183 @@
               A.fmtTxt(w[1])
           ) +
           '"><i></i></span>';
-        chips += win('h', w[0], w[1], w[2], w[3], '#/jumuah', false);
+        under.push(['h', w[0], w[1], w[2], w[3], '#/jumuah', false, 40]);
       });
+    var over = [
+      ['m', ms, t.dhuhr, 'Morning adhkār', 'أذكار الصباح', '#/c/morning', done.morning],
+      ['e', es, eEnd, 'Evening adhkār', 'أذكار المساء', '#/c/evening', done.evening, spare * 0.42],
+      ['n', t.lastThird, b, 'Last third', 'الثلث الأخير', '#/night', false, spare * 0.55, x(b) - x(third)]
+    ];
+    /* the one open now and the one that comes next. The second line shows only these; the first does where it is narrow */
+    var near = function (list, w) {
+      if (now >= w[2]) return false;
+      if (now >= w[1]) return true;
+      return !list.some(function (o) {
+        return o[1] > now && o[1] < w[1];
+      });
+    };
     return (
       '<section class="dk-day" aria-label="' +
       esc(L('The day', 'اليوم')) +
-      '"><div class="db-sky" style="background:linear-gradient(' +
+      '"><div class="db-sky" data-a0="' +
+      a +
+      '" data-b0="' +
+      b +
+      '" style="--stops:' +
       /* the sky runs the way the page reads: Fajr at the start in either language */
       (document.documentElement.dir === 'rtl' ? '270deg' : '90deg') +
-      ',' +
+      ' in oklab,' +
       stops +
-      ')">' +
+      '"><div class="db-stars" aria-hidden="true">' +
+      stars +
+      '</div>' +
       hours +
-      marks +
+      '<svg class="db-path" viewBox="0 0 1000 ' +
+      DB_T +
+      '" preserveAspectRatio="none" aria-hidden="true"><path class="land" d="M0 ' +
+      DB_H +
+      'H1000V' +
+      DB_T +
+      'H0z"/><path class="way" d="' +
+      path +
+      '"/></svg>' +
+      beads +
       (inDay
-        ? '<span class="db-now" style="inset-inline-start:' +
+        ? '<span class="db-now" data-now="' +
+          now +
+          '" style="inset-inline-start:' +
           x(now).toFixed(2) +
-          '%"><em>' +
-          esc(L('Now', 'الآن')) +
+          '%;--y:' +
+          y(alt(now)).toFixed(1) +
+          'px"><i class="' +
+          (alt(now) > -0.8 ? 'sol' : 'lun') +
+          '"></i><em>' +
+          hm(now) +
           '</em></span>'
         : '') +
-      '</div><div class="db-wins">' +
-      win('m', ms, t.dhuhr, 'Morning adhkār', 'أذكار الصباح', '#/c/morning', done.morning) +
-      win('d', t.duhaStart, t.duhaEnd, 'Ḍuḥā', 'الضحى', '#/duha', !!S.duha[k]) +
-      win('e', es, t.isha + 90 * 60000, 'Evening adhkār', 'أذكار المساء', '#/c/evening', done.evening) +
-      win('n', t.lastThird, b, 'Last third', 'الثلث الأخير', '#/night', false) +
-      chips +
+      /* past midnight these are yesterday's prayers: named, but their times would sit beside today's, a minute apart */
+      '<div class="db-names' +
+      (A.keyAt(now) === k ? '' : ' gone') +
+      '">' +
+      marks +
+      '</div></div><div class="db-wins">' +
+      over
+        .map(function (w) {
+          return win.apply(null, w).replace('db-w ', near(over, w) ? 'db-w ' : 'db-w far ');
+        })
+        .join('') +
+      under
+        .filter(function (w) {
+          return near(under, w);
+        })
+        .map(function (w) {
+          return win.apply(null, w);
+        })
+        .join('') +
       '</div></section>'
     );
   }
-  /* prayers close together (Maghrib and ʿIshāʾ, an hour apart) would print over each other: a label that would
-     touch its neighbour drops to a second row, its time kept in the tooltip */
+  /* the names stand in the land under the sky, each at its bead. Where two are close (Maghrib and ʿIshāʾ), the first moves back just
+     enough for both to be read, or the second moves on; a prayer keeps its name always, sunrise only where there is room */
   function declutter(band) {
     if (!band) return;
-    var marks = $$('.db-p', band),
-      rtl = document.documentElement.dir === 'rtl',
-      prev = null;
-    var box = band.getBoundingClientRect();
-    marks.forEach(function (m) {
-      m.classList.remove('low', 'tuck', 'nudge');
-      m.style.removeProperty('--nx');
+    var rtl = document.documentElement.dir === 'rtl',
+      under = $$('.db-w.d, .db-w.h', band),
+      box = $('.db-names', band).getBoundingClientRect(),
+      GAP = 9;
+    /* on the second line the one to come makes way for the one that is open */
+    if (under[1]) {
+      under[1].style.translate = '';
+      var one = under[0].getBoundingClientRect(),
+        two = under[1].getBoundingClientRect(),
+        by = 6 - (rtl ? one.left - two.right : two.left - one.right);
+      if (by > 0) under[1].style.translate = (rtl ? -by : by) + 'px';
+    }
+    var all = $$('.db-p', band).map(function (m) {
+      m.style.translate = '';
+      m.classList.remove('mute');
       m.title = $('b', m).textContent + ' · ' + $('small', m).textContent;
+      var r = m.getBoundingClientRect(),
+        at = rtl ? box.right - r.right : r.left - box.left;
+      return { m: m, at: at, w: r.width, x: at, sun: m.classList.contains('sun') };
     });
-    marks.forEach(function (m) {
-      var r = $('b', m).getBoundingClientRect(),
-        sm = $('small', m).getBoundingClientRect(),
-        a = Math.min(r.left, sm.left),
-        b = Math.max(r.right, sm.right);
-      var hits = prev && (rtl ? b + 8 > prev[0] : a < prev[1] + 8),
-        tick = m.getBoundingClientRect().left;
-      /* a mark whose line would run past the end of the label before it starts beneath that label */
-      if (prev && (rtl ? tick > prev[0] - 12 : tick < prev[1] + 12)) m.classList.add('tuck');
-      if (hits) {
-        /* crowded: keep it on the same row, its name and time set just past the label before it; only if there is
-           no room for that does it take the lower row */
-        var dx = rtl ? prev[0] - 14 - b : prev[1] + 14 - a,
-          fits = rtl ? a + dx >= box.left + 8 : b + dx <= box.right - 8;
-        if (fits) {
-          m.classList.add('nudge');
-          m.style.setProperty('--nx', dx + 'px');
-          prev = [a + dx, b + dx];
-        } else m.classList.add('low');
-      } else prev = [a, b];
+    var set = function () {
+      var end = box.width - 12;
+      for (var i = all.length - 1; i >= 0; i--) {
+        all[i].x = Math.min(all[i].at, end - all[i].w);
+        end = all[i].x - GAP;
+      }
+      for (i = 0, end = 12; i < all.length; i++) {
+        all[i].x = Math.max(all[i].x, end);
+        end = all[i].x + all[i].w + GAP;
+      }
+      return all.every(function (o) {
+        return o.x > o.at - o.w && o.x < o.at + 14;
+      });
+    };
+    if (!set()) {
+      all = all.filter(function (o) {
+        if (o.sun) o.m.classList.add('mute');
+        return !o.sun;
+      });
+      set();
+    }
+    all.forEach(function (o) {
+      var d = o.x - o.at;
+      if (Math.abs(d) > 0.5) o.m.style.translate = (rtl ? -d : d).toFixed(1) + 'px 0';
     });
+    slide(band);
+  }
+  /* the pointer slides along the day: the light goes with it and the time is read from it; it goes home when you leave */
+  function slide(band) {
+    var sk = $('.db-sky', band),
+      n = $('.db-now', band);
+    if (!sk || !n) return;
+    var a = +sk.dataset.a0,
+      b = +sk.dataset.b0,
+      em = $('em', n),
+      orb = $('i', n),
+      /* the time is read on whichever side of the light has room for it */
+      late = function (u) {
+        return (1 - u) * sk.clientWidth < 84;
+      };
+    var put = function (ms) {
+      var u = (ms - a) / (b - a),
+        d = wayY(band, u);
+      n.style.insetInlineStart = (u * 100).toFixed(2) + '%';
+      n.style.setProperty('--y', d.toFixed(1) + 'px');
+      n.classList.toggle('end', late(u));
+      em.textContent = A.fmtTxt(ms);
+      orb.className = window.Prayer.sunAzAlt(ms, S.loc.lat, S.loc.lng).alt > -0.8 ? 'sol' : 'lun';
+    };
+    n.classList.toggle('end', late((+n.dataset.now - a) / (b - a)));
+    sk.onpointermove = function (e) {
+      var r = sk.getBoundingClientRect(),
+        u = (e.clientX - r.left) / r.width;
+      if (document.documentElement.dir === 'rtl') u = 1 - u;
+      n.classList.add('held');
+      put(a + A.clamp(u, 0, 1) * (b - a));
+    };
+    sk.onpointerleave = function () {
+      n.classList.remove('held');
+      put(+n.dataset.now);
+    };
+  }
+  /* the height of the sun's path at a point of the day, from the drawn line itself */
+  function wayY(band, u) {
+    var way = $('.db-path .way', band),
+      p =
+        way._p ||
+        (way._p = way
+          .getAttribute('d')
+          .slice(1)
+          .split('L')
+          .map(function (q) {
+            return +q.split(' ')[1];
+          })),
+      i = Math.min(p.length - 2, Math.floor(u * (p.length - 1))),
+      f = u * (p.length - 1) - i;
+    return p[i] + (p[i + 1] - p[i]) * f;
   }
   function placeDayBand() {
     var v = $('#app > .view.dk-wide');
@@ -2781,8 +3021,14 @@
   document.addEventListener('click', function () {
     setTimeout(sessionPane, 250);
   });
+  var refit = 0;
   addEventListener('resize', function () {
     sessionPane();
+    /* turned, folded or drawn wider: the names on the day's sky find their room again */
+    clearTimeout(refit);
+    refit = setTimeout(function () {
+      declutter($('.dk-day'));
+    }, 120);
   });
 
   /* ================= start ================= */

@@ -60,7 +60,7 @@
       '<h1' +
       (S.profile.name ? ' class="no-tr"' : '') +
       '>' +
-      esc(S.profile.name || 'Your profile') +
+      esc(S.profile.name || A.T('Your profile')) +
       '</h1><div class="s">Striving since ' +
       esc(sinceText()) +
       (S.loc ? ' · ' + esc(A.town(S.loc)) : '') +
@@ -91,8 +91,8 @@
           ? 'evening'
           : 'morning'; /* the adhkār of this part of the day */
       h +=
-        '<div class="card col first-week h-gold"><span class="badge s">' +
-        ic('spark', 's') +
+        '<div class="card col first-week h-gold"><span class="badge b-s">' +
+        ic('book', 's') +
         '</span><div class="t">Your record begins today</div><div class="s">Your streak, sessions and prayers appear here as you go.</div><div class="row" style="gap:8px;flex-wrap:wrap"><a class="chip" href="#/c/' +
         due +
         '">' +
@@ -173,9 +173,9 @@
                 ? 'Screen & feedback'
                 : 'Home-screen widgets, shortcuts, haptics'
         ],
-        ['data', 'shield', 'sand', 'Backup & data', 'Export, import, reset'],
-        ['print', 'book', 'dawn', 'Print and PDF', 'Adhkār booklets and the prayer timetable'],
-        ['modesty', 'shield', 'rose', 'Dress & ʿawrah', 'From the Qurʾān and Sunnah'],
+        ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
+        ['print', 'print', 'dawn', 'Print and PDF', 'Adhkār booklets and the prayer timetable'],
+        ['modesty', 'garment', 'rose', 'Dress & ʿawrah', 'From the Qurʾān and Sunnah'],
         ['about', 'info', 'indigo', 'About, sources & contact', 'References, privacy, feedback']
       ]
         .map(function (r) {
@@ -427,7 +427,7 @@
     return rows;
   }
   /* The host owns the schedule. Never infer an alert from a prayer time alone. */
-  function agenda(ns) {
+  function agenda(ns, listed) {
     var now = Date.now(),
       tomorrow = A.shift(A.today(), 1);
     if (!A.N.has)
@@ -441,7 +441,7 @@
         '</span></div>'
       );
     var mute = (ns && ns.muted) || [],
-      blocked = ns && ns.granted === false;
+      blocked = ns && ns.granted === false; /* listed: the page itself has the row that asks for exact timing */
     var rows =
       ns && Array.isArray(ns.upcoming)
         ? ns.upcoming.filter(function (r) {
@@ -462,7 +462,7 @@
       ? ''
       : blocked || mute.length
         ? 'notifications'
-        : ns && ns.exact === false
+        : !listed && ns && ns.exact === false
           ? 'exact'
           : '';
     var h = '<div class="rem-plan">';
@@ -605,7 +605,7 @@
     var plan = $('[data-rem-plan]'),
       controls = $('[data-rem-controls]'),
       quiet = $('[data-rem-quiet]');
-    if (plan) updateRegion(plan, agenda(A.N.notifState()));
+    if (plan) updateRegion(plan, agenda(A.N.notifState(), plan.dataset.remPlan === 'listed'));
     if (controls) updateRegion(controls, dhikrControls());
     if (quiet) updateRegion(quiet, quietControl(true));
     var bell = $('[data-a="reminders"]');
@@ -798,6 +798,12 @@
             '</div></div><span class="faint">' +
             ic('right', 's') +
             '</span></button>',
+          '<button type="button" class="set" data-a="masjid"><span class="grow"><span class="t">Masjid</span></span><span class="s">' +
+            esc(A.land.label()) +
+            '</span>' +
+            ic('right', 's') +
+            '</button>',
+          row('Your tree', 'Grows on Today with each day you remember Allah.', swPref('tree')),
           '<button type="button" class="set" data-a="today-shortcut"><span class="grow"><span class="t">Today shortcut</span></span><span class="s">' +
             esc(A.shortcutLabel()) +
             '</span>' +
@@ -805,7 +811,7 @@
             '</button>',
           row('Motion', 'Animations and transitions', swPref('motion')),
           A.wx.can()
-            ? row('Real weather', 'Rain, snow and cloud as they are outside.', swPref('weather')) + A.wx.tryRow()
+            ? row('Real weather', 'Rain, snow, dust and cloud as they are outside.', swPref('weather')) + A.wx.tryRow()
             : '',
           window.ADHKAR_WEAR
             ? row(
@@ -1029,11 +1035,7 @@
             ic('bell', 's') +
             '</button>'
         );
-      if (en && A.N.call('batteryOk') === false)
-        warn +=
-          '<div class="rd-note">' +
-          ic('alarm', 's') +
-          '<div>Battery saving may delay reminders. <button type="button" class="gold" style="font-weight:800" data-a="ob-battery">Fix</button></div></div>';
+      if (en && A.phoneMissing().length) warn += group('Ready on this phone', A.phoneRows());
       if (!en) return ['Reminders', group('', rows) + nudgeSettings()];
       var pr = A.PRAYERS.map(function (k) {
         return row(P.NAMES[k], '', A.sw(N.prayers[k], 'notif-prayer', ' data-k="' + k + '"'));
@@ -1052,8 +1054,8 @@
       pr.push(row('Heads-up before each prayer', 'Minutes before', pick('pick-pre', N.pre ? N.pre + ' min' : 'Off')));
       return [
         'Reminders',
-        '<div data-rem-plan>' +
-          agenda(ns) +
+        '<div data-rem-plan="listed">' +
+          agenda(ns, true) +
           '</div>' +
           group('', rows) +
           warn +
@@ -1138,7 +1140,7 @@
                         ? [
                             A.N.call('dndOk') === false
                               ? '<button type="button" class="set" data-a="dnd-access"><span class="badge h-sand">' +
-                                ic('shield', 's') +
+                                ic('belloff', 's') +
                                 '</span><div class="grow"><div class="t">Allow Do Not Disturb access</div><div class="s">One-time permission</div></div>' +
                                 ic('right', 's') +
                                 '</button>'
@@ -1204,56 +1206,50 @@
           [row('Home-screen widgets', 'Show live information on widgets you add', swPref('widgets'))].concat(
             S.prefs.widgets
               ? [
-                  '<button type="button" class="set" data-a="pin-widget" data-w="prayer-pill"><span class="badge h-jade">' +
-                    ic('mosque', 's') +
-                    '</span><div class="grow"><div class="t">' +
-                    (A.ar() ? '١. الآن والتالية' : '1. Now and next') +
-                    '</div><div class="s">' +
-                    (A.ar() ? 'وقتا الصلاة والعدّ التنازلي للصلاة التالية' : 'Two prayer times and a live countdown') +
-                    '</div></div>' +
-                    ic('plus', 's') +
-                    '</button>',
-                  '<button type="button" class="set" data-a="pin-widget" data-w="sky"><span class="badge h-indigo">' +
-                    ic('sunrise', 's') +
-                    '</span><div class="grow"><div class="t">' +
-                    (A.ar() ? 'السماء الآن' : 'Living sky') +
-                    '</div><div class="s">' +
-                    (A.ar() ? 'الصلاة القادمة والسماء في مدينتك' : 'The next prayer over your local sky') +
-                    '</div></div>' +
-                    ic('plus', 's') +
-                    '</button>',
-                  '<button type="button" class="set" data-a="pin-widget" data-w="moon"><span class="badge h-indigo">' +
-                    ic('moon', 's') +
-                    '</span><div class="grow"><div class="t">' +
-                    (A.ar() ? 'القمر والتاريخ الهجري' : 'Moon and Hijri date') +
-                    '</div><div class="s">' +
-                    (A.ar() ? 'طور القمر وإضاءته والتاريخ الهجري' : 'Moon phase, illumination and Hijri date') +
-                    '</div></div>' +
-                    ic('plus', 's') +
-                    '</button>',
-                  '<button type="button" class="set" data-a="pin-widget" data-w="prayer"><span class="badge h-jade">' +
-                    ic('mosque', 's') +
-                    '</span><div class="grow"><div class="t">' +
-                    (A.ar() ? '٢. جدول الصلاة' : '2. Prayer timetable') +
-                    '</div><div class="s">Countdown and today’s times</div></div>' +
-                    ic('plus', 's') +
-                    '</button>',
-                  '<button type="button" class="set" data-a="pin-widget" data-w="tasbih"><span class="badge h-teal">' +
-                    ic('tracker', 's') +
-                    '</span><div class="grow"><div class="t">Tracker widget</div><div class="s">Count from your home screen</div></div>' +
-                    ic('plus', 's') +
-                    '</button>',
-                  '<button type="button" class="set" data-a="pin-widget" data-w="adhkar"><span class="badge h-gold">' +
-                    ic('sun', 's') +
-                    '</span><div class="grow"><div class="t">Adhkār widget</div><div class="s">Whichever is due, with progress</div></div>' +
-                    ic('plus', 's') +
-                    '</button>',
-                  '<button type="button" class="set" data-a="pin-widget" data-w="dhikr"><span class="badge h-indigo">' +
-                    ic('spark', 's') +
-                    '</span><div class="grow"><div class="t">Dhikr of the day widget</div><div class="s">Glows at the times duʿāʾ is answered</div></div>' +
-                    ic('plus', 's') +
-                    '</button>'
+                  ['prayer', 'mosque', 'jade', 'Prayer', 'Mark your prayers, with a live countdown'],
+                  ['adhkar', 'sun', 'gold', 'Adhkār', 'Read and count the adhkār of the hour'],
+                  ['tasbih', 'beads', 'teal', 'Tasbīḥ', 'Count any dhikr'],
+                  ['days', 'moon', 'indigo', 'Hijri calendar', 'The moon, the month and your fasts']
                 ]
+                  .map(function (x) {
+                    return (
+                      '<button type="button" class="set" data-a="pin-widget" data-w="' +
+                      x[0] +
+                      '"><span class="badge h-' +
+                      x[2] +
+                      '">' +
+                      ic(x[1], 's') +
+                      '</span><div class="grow"><div class="t">' +
+                      x[3] +
+                      '</div><div class="s">' +
+                      x[4] +
+                      '</div></div>' +
+                      ic('plus', 's') +
+                      '</button>'
+                    );
+                  })
+                  .concat([
+                    '<div class="set"><div class="grow"><div class="t">Widget theme</div></div><div class="seg sm">' +
+                      [
+                        ['app', 'App'],
+                        ['auto', 'Phone'],
+                        ['light', 'Light'],
+                        ['dark', 'Dark']
+                      ]
+                        .map(function (x) {
+                          return (
+                            '<button type="button" data-a="w-theme" data-v="' +
+                            x[0] +
+                            '" aria-pressed="' +
+                            (S.prefs.wTheme === x[0]) +
+                            '">' +
+                            x[1] +
+                            '</button>'
+                          );
+                        })
+                        .join('') +
+                      '</div></div>'
+                  ])
               : []
           )
         ) +
@@ -1695,31 +1691,136 @@
     );
   };
 
+  /* ================= what the phone must allow =================
+     Only what the reminders you have on really need. Each says itself whether the phone allows it; the same rows
+     stand in setup, in Reminders and in Voice and recitation. */
+  A.phoneNeeds = function () {
+    if (!A.N.has) return [];
+    var ns = A.N.notifState() || {},
+      battery = A.N.call('batteryOk'),
+      over = A.N.call('overlayOk'),
+      quiet = A.N.call('dndOk'),
+      n = S.prefs.nudge,
+      out = [
+        {
+          id: 'notifications',
+          ok: S.notif.enabled && ns.granted !== false,
+          t: 'Notifications',
+          go: 'Allow notifications',
+          a: S.notif.enabled ? 'os-settings' : 'notif-master',
+          w: 'notifications'
+        }
+      ];
+    if (window.ADHKAR_IOS || window.ADHKAR_DESKTOP) return out;
+    if (typeof ns.exact === 'boolean')
+      out.push({
+        id: 'exact',
+        ok: ns.exact,
+        t: 'Exact timing',
+        go: 'Allow exact timing',
+        a: 'os-settings',
+        w: 'exact'
+      });
+    if (typeof battery === 'boolean')
+      out.push({
+        id: 'battery',
+        ok: battery,
+        t: 'Unrestricted battery',
+        go: 'Allow battery use',
+        a: 'ob-battery'
+      });
+    if (typeof over === 'boolean' && n.on && n.over)
+      out.push({ id: 'over', ok: over, t: 'Over other apps', go: 'Allow over other apps', a: 'over-allow' });
+    if (typeof quiet === 'boolean' && S.silence.on)
+      out.push({ id: 'quiet', ok: quiet, t: 'Do Not Disturb', go: 'Allow Do Not Disturb', a: 'dnd-access' });
+    return out;
+  };
+  A.phoneMissing = function () {
+    return A.phoneNeeds().filter(function (x) {
+      return !x.ok;
+    });
+  };
+  A.phoneRows = function () {
+    return A.phoneNeeds().map(function (x) {
+      return (
+        '<div class="set rc-ck' +
+        (x.ok ? ' ok' : '') +
+        '"><span class="rc-dot">' +
+        ic(x.ok ? 'check' : 'info', 's') +
+        '</span><div class="grow"><div class="t">' +
+        A.T(x.t) +
+        '</div></div>' +
+        (x.ok
+          ? ''
+          : '<div class="ctl"><button type="button" class="btn sec sm" data-a="' +
+            x.a +
+            '"' +
+            (x.w ? ' data-w="' + x.w + '"' : '') +
+            ' aria-label="' +
+            esc(A.T(x.go)) +
+            '">' +
+            A.T('Allow') +
+            '</button></div>') +
+        '</div>'
+      );
+    });
+  };
+
   /* ================= onboarding =================
-     Calm scenes: welcome, name, about you, location, reminders, a short practice of counting on the fingers,
-     recitations, ready. Quick setup keeps location, reminders and the summary. */
+     One sky, from the night before Fajr to this very hour (A.stage in sky.js), and before it one question at a time:
+     welcome, about you, location, reminders, a short practice of counting on the fingers, recitations, ready. Quick
+     setup keeps location, reminders and the summary. The buttons stay where they are from the first to the last. */
   var ob = { step: 0 },
-    OB_STEPS = ['Name', 'About you', 'Location', 'Reminders', 'Counting', 'Recitations', 'Ready'],
-    OB_GLOW = ['gold', 'gold', 'rose', 'jade', 'sapphire', 'jade', 'gold', 'gold'];
+    OB_STEPS = ['About you', 'Location', 'Reminders', 'Counting', 'Recitations', 'Ready'],
+    LAST = OB_STEPS.length,
+    /* the hour of the sky behind each */
+    OB_HOURS = [
+      function (t) {
+        return t.fajr - 42 * 60000;
+      },
+      function (t) {
+        return t.fajr + (t.sunrise - t.fajr) * 0.62;
+      },
+      function (t) {
+        return t.sunrise + 34 * 60000;
+      },
+      function (t) {
+        return t.maghrib - 44 * 60000;
+      },
+      function (t) {
+        return t.maghrib + 16 * 60000;
+      },
+      function (t) {
+        return t.isha - 12 * 60000;
+      }
+    ];
   function prayerPreview(t) {
     if (!t) return '';
+    var next = (A.now().next || {}).k;
     return (
       '<div class="ob-times">' +
       A.PRAYERS.map(function (p) {
-        return '<div><span>' + esc(A.T(P.NAMES[p])) + '</span><b>' + A.fmtT(t[p]) + '</b></div>';
+        return (
+          '<div' +
+          (p === next ? ' class="on"' : '') +
+          '><span>' +
+          esc(A.T(P.NAMES[p])) +
+          '</span><b>' +
+          A.fmtT(t[p]) +
+          '</b></div>'
+        );
       }).join('') +
       '</div>'
     );
   }
   /* the recitations step is only offered where audio can be downloaded (the app, not a browser) */
   var obSkip = function (n) {
-    return (
-      (ob.quick && (n === 1 || n === 2 || n === 5 || n === 6)) ||
-      (n === 6 && !(A.audio && A.audio.ok() && !A.audio.web))
-    );
+    return (ob.quick && (n === 1 || n === 4 || n === 5)) || (n === 5 && !(A.audio && A.audio.ok() && !A.audio.web));
   };
   A.obNext = function () {
-    ob.step = Math.min(7, ob.step + 1);
+    ob.check = false;
+    ob.back = false;
+    ob.step = Math.min(LAST, ob.step + 1);
     while (obSkip(ob.step)) ob.step++;
     A.N.haptic('tick');
     A.rerender();
@@ -1746,11 +1847,7 @@
           return '<i class="' + (i < pos ? 'on' : '') + (i === pos - 1 ? ' cur' : '') + '"></i>';
         })
         .join('') +
-      '</div></div>' +
-      (n === 5 && ob.practice ? '' : '<div class="ob-sky" aria-hidden="true"></div>') +
-      '<div class="eyebrow">' +
-      OB_STEPS[n - 1] +
-      '</div><h1>' +
+      '</div></div><h1>' +
       title +
       '</h1>' +
       (lead ? '<p class="lead">' + lead + '</p>' : '')
@@ -1762,288 +1859,256 @@
       A.T('Assalāmu ʿalaykum') + (n ? (A.ar() ? '، ' : ', ') + '<b dir="auto" class="no-tr">' + esc(n) + '</b>' : '')
     );
   }
-  function batteryCard(ns) {
-    var st = A.N.call('batteryOk'),
-      h = '';
-    if (ns && ns.exact === false)
-      h +=
-        '<button type="button" class="card row ob-batt" data-a="os-settings" data-w="exact"><span class="badge h-gold">' +
-        ic('clock', 's') +
-        '</span><div class="grow"><div style="font-weight:700">Allow exact timing</div><div class="muted small">So reminders come at the minute</div></div>' +
-        ic('right', 's') +
-        '</button>';
-    if (st !== false) return h;
-    return h + batteryRow();
-  }
-  function batteryRow() {
-    return (
-      '<button type="button" class="card row ob-batt" data-a="ob-battery"><span class="badge h-sand">' +
-      ic('alarm', 's') +
-      '</span><div class="grow"><div style="font-weight:700">Let reminders arrive on time</div><div class="muted small">Turn off battery saving for Adhkār</div></div>' +
-      ic('right', 's') +
-      '</button>'
-    );
+  function obFoot(h) {
+    return '<div class="foot">' + h + '</div></div>';
   }
   A.V.welcome = function () {
     if (S.profile.onboarded) return { redirect: '#/' };
-    if (ob.step !== 5) ob.practice = false;
+    if (ob.step !== 4) ob.practice = false;
     var st = ob.step,
       h = '',
       W = window.DATA.welcome;
-    var bg = '<div class="ob-bg g-' + OB_GLOW[st] + '" aria-hidden="true"></div>';
     if (st === 0) {
       h =
-        '<div class="ob ob-hero">' +
-        bg +
-        '<div class="ob-lang"><button type="button" class="chip ob-fast" data-a="ob-quick">Quick setup</button><button type="button" class="chip no-tr" data-a="lang" data-v="' +
+        '<div class="ob ob-hero"><div class="ob-lang"><button type="button" class="chip ob-fast" data-a="ob-quick">Quick setup</button><button type="button" class="chip no-tr" data-a="lang" data-v="' +
         (A.ar() ? 'en' : 'ar') +
         '">' +
         (A.ar() ? 'English' : 'العربية') +
-        '</button></div><div class="hero"><div class="logo">' +
-        '</div><div class="mushaf" style="padding:0"><p class="ayat ob-ayah"><span class="ay">' +
+        '</button></div><p class="ayat ob-ayah"><span class="ay">' +
         esc(W.ar) +
-        '</span></p></div><h1 class="no-tr">' +
-        /* in Arabic the verse itself stands above, from the verified text; the heading is the app's own line, never a
-           verse typed by hand */
-        (A.ar() ? 'ذكر <em>لكل لحظة</em>' : 'Hearts find rest in the <em>remembrance</em> of Allah') +
-        '</h1><p class="faint small no-tr">' +
+        '</span></p>' +
+        /* in Arabic the verse itself stands above, from the verified text */
+        (A.ar() ? '' : '<h1 class="no-tr">Hearts find rest in the <em>remembrance</em> of Allah</h1>') +
+        '<p class="ob-src no-tr">' +
         (A.ar() ? 'الرعد ١٣:٢٨' : 'Ar-Raʿd 13:28') +
-        '</p><div class="ob-pills"><span class="chip">' +
-        ic('book', 'xs') +
-        'Adhkār</span><span class="chip">' +
-        ic('mosque', 'xs') +
-        'Prayer times</span><span class="chip">' +
-        ic('compass', 'xs') +
-        'Qibla</span><span class="chip">' +
-        ic('shield', 'xs') +
-        'Private</span></div></div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-next">Bismillāh, let us begin</button><button type="button" class="btn ghost" data-a="import">Restore a backup</button></div></div>';
+        '</p><div class="ob-pills">' +
+        [
+          ['book', 'Adhkār'],
+          ['mosque', 'Prayer times'],
+          ['qibla', 'Qibla'],
+          ['lock', 'Private']
+        ]
+          .map(function (x) {
+            return '<span>' + ic(x[0], 's') + '<b>' + x[1] + '</b></span>';
+          })
+          .join('') +
+        '</div>' +
+        obFoot(
+          '<button type="button" class="btn pri wide" data-a="ob-next">Bismillāh, let us begin</button><button type="button" class="btn ghost" data-a="import">Restore a backup</button>'
+        );
     } else if (st === 1) {
+      var g = S.profile.gender,
+        who = function (v, icon, t, s) {
+          return (
+            '<button type="button" class="choice' +
+            (g === v ? ' on' : '') +
+            '" data-a="ob-gender" data-v="' +
+            v +
+            '" aria-pressed="' +
+            (g === v) +
+            '">' +
+            ic(icon) +
+            '<b>' +
+            t +
+            '</b><span>' +
+            s +
+            '</span><i class="tick">' +
+            ic('check', 'xs') +
+            '</i></button>'
+          );
+        };
       h =
         '<div class="ob ob-step">' +
-        bg +
-        obHead(1, 'What should we <em>call you?</em>', '') +
-        '<div class="ob-name"><div class="ob-preview"><span class="ob-ini" id="obIni">' +
-        esc(((S.profile.name || '').trim()[0] || '').toUpperCase()) +
-        '</span><span id="obHi">' +
-        greet(S.profile.name) +
-        '</span></div>' +
-        '<label class="obfield"><input id="obName" maxlength="40" placeholder=" " value="' +
+        obHead(1, 'What should we <em>call you?</em>', '<span id="obHi">' + greet(S.profile.name) + '</span>') +
+        '<div class="col"><label class="obfield"><input id="obName" maxlength="40" placeholder=" " value="' +
         esc(S.profile.name) +
-        '" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"><span>Your name</span></label></div>' +
-        '<div class="foot"><button type="button" class="btn pri wide" data-a="ob-name">Continue</button><button type="button" class="btn ghost" data-a="ob-next">Skip</button></div></div>';
+        '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"><span>Your name</span></label><div class="grid2">' +
+        who('m', 'mosque', 'Brother', 'Prayer tracking every day') +
+        who('f', 'moonstar', 'Sister', 'Includes break days') +
+        '</div></div>' +
+        obFoot(
+          '<button type="button" class="btn pri wide" data-a="ob-name"' +
+            (g === 'm' || g === 'f' ? '' : ' disabled') +
+            '>Continue</button>'
+        );
     } else if (st === 2) {
-      var g = S.profile.gender;
+      var where = S.loc && S.loc.lat + ',' + S.loc.lng;
+      if (ob.where !== where) ob.find = false;
+      ob.where = where;
+      var find = !S.loc || ob.find;
       h =
         '<div class="ob ob-step">' +
-        bg +
-        obHead(2, 'A little <em>about you</em>', '') +
-        '<div class="col" style="gap:12px">' +
-        '<div class="grid2"><button type="button" class="choice' +
-        (g === 'm' ? ' on' : '') +
-        '" data-a="ob-gender" data-v="m" aria-pressed="' +
-        (g === 'm') +
-        '"><span class="badge h-jade">' +
-        ic('user') +
-        '</span><b>Brother</b><span>Prayer tracking every day</span><i class="tick">' +
-        ic('check', 'xs') +
-        '</i></button><button type="button" class="choice' +
-        (g === 'f' ? ' on' : '') +
-        '" data-a="ob-gender" data-v="f" aria-pressed="' +
-        (g === 'f') +
-        '"><span class="badge h-rose">' +
-        ic('user') +
-        '</span><b>Sister</b><span>Includes break days</span><i class="tick">' +
-        ic('check', 'xs') +
-        '</i></button></div>' +
-        (g === 'f'
-          ? '<div class="card col h-rose glowcard ob-reveal"><div class="row"><span class="badge s">' +
-            ic('moonstar', 's') +
-            '</span><div class="grow"><div style="font-weight:700">Break from ṣalāh</div><div class="muted small">Prayer tracking pauses. Your streak is safe.</div></div></div></div>'
-          : '') +
-        '</div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-next"' +
-        (g === 'm' || g === 'f' ? '' : ' disabled') +
-        '>Continue</button></div></div>';
-    } else if (st === 3) {
-      var t = S.loc ? A.pday(A.today()) : null;
-      h =
-        '<div class="ob ob-step">' +
-        bg +
-        obHead(3, 'Where do you <em>pray?</em>', 'For prayer times and the qibla.') +
-        '<div class="col" style="gap:14px">' +
+        obHead(2, 'Where do you <em>pray?</em>', S.loc ? '' : 'For prayer times and the qibla.') +
+        '<div class="col">' +
         (S.loc
-          ? '<div class="card col ob-place ob-reveal"><div class="row"><div class="badge h-jade">' +
-            ic('check') +
-            '</div><div class="grow"><div style="font-weight:700">' +
+          ? '<div class="card col ob-place"><div class="row">' +
+            ic('pin') +
+            '<div class="grow"><b>' +
             esc(A.town(S.loc)) +
-            '</div><div class="faint small">' +
+            '</b><button type="button" class="ob-how" data-a="pick-method" aria-label="Change calculation method">' +
             esc(P.METHODS[S.calc.method].name) +
-            '</div></div></div>' +
-            prayerPreview(t) +
-            (A.wx.can()
+            ic('down', 'xs') +
+            '</button></div>' +
+            (find ? '' : '<button type="button" class="btn sec sm" data-a="ob-find">Change</button>') +
+            '</div>' +
+            prayerPreview(A.pday(A.today())) +
+            (A.wx.can() && !find
               ? '<div class="list ob-weather">' +
-                row('Real weather', 'Rain, snow and cloud as they are outside.', swPref('weather')) +
+                row('Real weather', 'Rain, snow, dust and cloud as they are outside.', swPref('weather')) +
                 '</div>'
               : '') +
-            '<button type="button" class="btn ghost sm" data-a="pick-method">Change calculation method</button>' +
             '</div>'
           : '') +
-        '<button type="button" class="btn ' +
-        (S.loc ? 'sec' : 'pri') +
-        ' wide" data-a="ob-locate">' +
-        ic('locate', 's') +
-        (S.loc ? 'Update to my current location' : 'Use my current location') +
-        '</button><label class="search">' +
-        ic('search', 's') +
-        '<input id="obq" type="search" placeholder="Or search ' +
-        A.cityTotal.toLocaleString('en') +
-        ' cities" aria-label="Search cities" enterkeyhint="search"></label>' +
-        '<div class="ob-city-actions"><button type="button" class="btn ghost sm" id="obBrowse" aria-controls="obl" aria-expanded="false">Browse cities</button>' +
-        '<button type="button" class="btn ghost sm" data-a="coords">Enter coordinates</button></div><div class="card pad0 cities" hidden><div class="list" id="obl"></div></div></div><div class="foot"><button type="button" class="btn ' +
-        (S.loc ? 'pri' : 'ghost') +
-        ' wide" data-a="ob-next">' +
-        (S.loc ? 'Continue' : 'Skip for now') +
-        '</button></div></div>';
-    } else if (st === 4) {
+        (find
+          ? '<button type="button" class="btn ' +
+            (S.loc ? 'sec' : 'pri') +
+            ' wide" data-a="ob-locate">' +
+            ic('locate', 's') +
+            'Use my current location</button><label class="search">' +
+            ic('search', 's') +
+            '<input id="obq" type="search" placeholder="Or search ' +
+            A.cityTotal.toLocaleString('en') +
+            ' cities" aria-label="Search cities" enterkeyhint="search"></label>' +
+            '<div class="card pad0 cities" hidden><div class="list" id="obl"></div></div>' +
+            '<div class="ob-city-actions"><button type="button" class="btn ghost sm" id="obBrowse" aria-controls="obl" aria-expanded="false">Browse cities</button>' +
+            '<button type="button" class="btn ghost sm" data-a="coords">Enter coordinates</button></div>'
+          : '') +
+        '</div>' +
+        obFoot(
+          '<button type="button" class="btn ' +
+            (S.loc ? 'pri' : 'ghost') +
+            ' wide" data-a="ob-next">' +
+            (S.loc ? 'Continue' : 'Skip for now') +
+            '</button>'
+        );
+    } else if (st === 3) {
       var N = S.notif,
         permission = A.N.has && N.enabled ? A.N.notifState() : null,
         granted = permission && permission.granted,
-        overlay = S.prefs.nudge.on && A.N.has ? A.N.call('overlayOk') : null,
-        quiet = S.loc && A.N.has ? A.N.call('dndOk') : null;
-      h =
-        '<div class="ob ob-step">' +
-        bg +
-        obHead(4, 'Gentle <em>reminders</em>', '') +
-        '<div class="col" style="gap:12px">' +
-        (A.N.has && N.enabled && S.loc
-          ? '<div class="ob-notif" aria-hidden="true"><span class="badge s h-gold">' +
-            ic('mosque', 's') +
-            '</span><div class="grow"><b>ʿAṣr</b><span>Time for ʿAṣr' +
-            (S.loc ? ' in ' + esc(A.town(S.loc)) : '') +
-            '</span></div><span class="faint small">now</span></div>'
-          : '') +
-        '<div class="card pad0"><div class="list">' +
-        (A.N.has ? row('Reminders', 'Prayer times and daily adhkār', A.sw(N.enabled, 'ob-reminders')) : '') +
-        (A.N.has && N.enabled
-          ? row(
-              'Prayer times',
-              S.profile.gender === 'f' ? 'Paused automatically on break days' : 'All five prayers',
-              A.sw(
-                A.PRAYERS.some(function (p) {
-                  return N.prayers[p];
-                }),
-                'ob-prayers'
-              )
-            ) +
-            row(
-              'Morning adhkār',
-              N.morning.after + ' min after Fajr',
-              A.sw(N.morning.on, 'ob-tog', ' data-k="morning"')
-            ) +
-            row(
-              'Evening adhkār',
-              N.evening.after + ' min after ʿAṣr',
-              A.sw(N.evening.on, 'ob-tog', ' data-k="evening"')
-            ) +
-            row('Jumuʿah', 'Al-Kahf and ṣalawāt', A.sw(N.friday.on, 'ob-tog', ' data-k="friday"'))
-          : '') +
-        row(
-          'On-screen dhikr',
-          window.ADHKAR_DESKTOP
-            ? 'A short remembrance, in the window or as a Windows notification'
-            : 'A short remembrance while the app is open',
-          A.sw(S.prefs.nudge.on, 'nudge-on')
-        ) +
-        '</div></div>' +
-        (granted ? batteryCard(permission) : '') +
-        (N.enabled && ob.denied && !granted
-          ? '<button type="button" class="card row ob-batt" data-a="os-settings" data-w="notifications">' +
-            ic('bell', 's') +
-            '<span class="grow">Allow notifications in system settings</span>' +
-            ic('right', 's') +
-            '</button>'
-          : '') +
-        (typeof overlay === 'boolean' || typeof quiet === 'boolean'
-          ? '<details class="card pad0 ob-extras"' +
-            (ob.extras ? ' open' : '') +
-            '><summary>More reminder options</summary><div class="list">' +
-            (typeof overlay === 'boolean'
-              ? row(
-                  'Also over other apps',
-                  'Show a floating dhikr while you use other apps.',
-                  A.sw(overlay && S.prefs.nudge.over, 'ob-overlay')
+        quiet = S.loc && A.N.has ? A.N.call('dndOk') : null,
+        next = ob.check ? obNeed() : null;
+      if (ob.check)
+        h =
+          '<div class="ob ob-step ob-check">' +
+          obHead(3, 'Ready on <em>this phone</em>', '') +
+          '<div class="card pad0"><div class="list">' +
+          A.phoneRows().join('') +
+          '</div></div>' +
+          obFoot(
+            '<button type="button" class="btn pri wide" data-a="' +
+              (next ? 'ob-allow' : 'ob-next') +
+              '">' +
+              (next ? next.go : 'Continue') +
+              '</button>' +
+              (next ? '<button type="button" class="btn ghost" data-a="ob-next">Skip for now</button>' : '')
+          );
+      else
+        h =
+          '<div class="ob ob-step">' +
+          (A.N.has && N.enabled && S.loc
+            ? '<div class="ob-notif" aria-hidden="true"><span class="badge b-s h-gold">' +
+              ic('mosque', 's') +
+              '</span><div class="grow"><b>Maghrib</b><span>Time for Maghrib in ' +
+              esc(A.town(S.loc)) +
+              '</span></div><span class="faint small">now</span></div>'
+            : '') +
+          obHead(3, 'Gentle <em>reminders</em>', '') +
+          '<div class="card pad0"><div class="list">' +
+          (A.N.has ? row('Reminders', 'Prayer times and daily adhkār', A.sw(N.enabled, 'ob-reminders')) : '') +
+          (A.N.has && N.enabled
+            ? row(
+                'Prayer times',
+                S.profile.gender === 'f' ? 'Paused automatically on break days' : 'All five prayers',
+                A.sw(
+                  A.PRAYERS.some(function (p) {
+                    return N.prayers[p];
+                  }),
+                  'ob-prayers'
                 )
-              : '') +
-            (typeof quiet === 'boolean'
-              ? row('Silence my phone', 'From the iqāmah. Alarms still ring.', A.sw(quiet && S.silence.on, 'ob-quiet'))
-              : '') +
-            '</div></details>'
-          : '') +
-        '</div><div class="foot"><button type="button" class="btn pri wide" data-a="ob-notif"' +
-        (ob.waiting ? ' disabled' : '') +
-        '>' +
-        (N.enabled && A.N.has && !granted && !ob.asked ? 'Allow notifications' : 'Continue') +
-        '</button>' +
-        (N.enabled && A.N.has && !granted && !ob.asked && !ob.waiting
-          ? '<button type="button" class="btn ghost" data-a="ob-later">Skip for now</button>'
-          : '') +
-        '</div></div>';
-    } else if (st === 5) {
+              ) +
+              row(
+                'Morning adhkār',
+                N.morning.after + ' min after Fajr',
+                A.sw(N.morning.on, 'ob-tog', ' data-k="morning"')
+              ) +
+              row(
+                'Evening adhkār',
+                N.evening.after + ' min after ʿAṣr',
+                A.sw(N.evening.on, 'ob-tog', ' data-k="evening"')
+              ) +
+              row('Jumuʿah', 'Al-Kahf and ṣalawāt', A.sw(N.friday.on, 'ob-tog', ' data-k="friday"'))
+            : '') +
+          row(
+            'On-screen dhikr',
+            window.ADHKAR_DESKTOP
+              ? 'A short remembrance, in the window or as a Windows notification'
+              : 'A short remembrance while the app is open',
+            A.sw(S.prefs.nudge.on, 'nudge-on')
+          ) +
+          (typeof quiet === 'boolean'
+            ? row('Silence my phone', 'From the iqāmah. Alarms still ring.', A.sw(S.silence.on, 'ob-quiet'))
+            : '') +
+          '</div></div>' +
+          obFoot(
+            '<button type="button" class="btn pri wide" data-a="ob-notif"' +
+              (ob.waiting ? ' disabled' : '') +
+              '>' +
+              (N.enabled && A.N.has && !granted ? 'Allow notifications' : 'Continue') +
+              '</button>' +
+              (N.enabled && A.N.has && !granted && !ob.waiting
+                ? '<button type="button" class="btn ghost" data-a="ob-later">Skip for now</button>'
+                : '')
+          );
+    } else if (st === 4) {
       /* counting on the fingers, practised once with the real circle */
       h =
         '<div class="ob ob-step ob-count">' +
-        bg +
         obHead(
-          5,
+          4,
           'Count on your <em>fingers</em>',
           ob.practice ? '' : 'Count on your right hand. The circle keeps the pace.'
         ) +
         (ob.practice ? A.pace.tourHtml(true) : '') +
-        '<div class="foot">' +
-        (ob.practice
-          ? ''
-          : '<button type="button" class="btn pri wide" data-a="ob-try">' + A.T('Try it') + '</button>') +
-        '<button type="button" class="btn ghost" data-a="ob-next">' +
-        A.T(S.hints.countTut ? 'Continue' : 'Skip for now') +
-        '</button></div></div>';
-    } else if (st === 6) {
+        obFoot(
+          (ob.practice
+            ? ''
+            : '<button type="button" class="btn pri wide" data-a="ob-try">' + A.T('Try it') + '</button>') +
+            '<button type="button" class="btn ghost" data-a="ob-next">' +
+            A.T(S.hints.countTut ? 'Continue' : 'Skip for now') +
+            '</button>'
+        );
+    } else if (st === 5) {
       var miss = A.audio.missing(),
         all = A.audio.all();
       h =
         '<div class="ob ob-step">' +
-        bg +
-        obHead(6, 'Hear every dhikr', 'Download once, then listen offline.') +
-        '<div class="col" style="gap:12px">' +
-        '<div class="card col ob-au"><div class="row"><span class="badge s h-gold">' +
-        ic('download', 's') +
-        '</span><div class="grow"><div style="font-weight:700">' +
+        obHead(5, 'Hear every dhikr', 'Download once, then listen offline.') +
+        '<div class="card col ob-au"><div class="row">' +
+        ic(miss.length ? 'download' : 'check') +
+        '<div class="grow"><b>' +
         (miss.length
           ? A.plural(miss.length, 'recording') + ' · ' + A.audio.mb(A.audio.bytes(miss))
           : A.T('Every recitation is on your phone')) +
-        '</div><div class="muted small">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</div></div>' +
-        (miss.length ? '' : ic('check', 's')) +
-        '</div>' +
+        '</b><div class="muted small">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</div></div></div>' +
         '<div class="au-dl ob-au-bar" data-au-all><i style="width:' +
         Math.round(((all.length - miss.length) / Math.max(1, all.length)) * 100) +
         '%"></i></div><div class="faint small" data-au-all-t>' +
         (miss.length ? A.T('Best on Wi-Fi') : '') +
-        '</div></div></div>' +
-        '<div class="foot">' +
-        (miss.length
-          ? '<button type="button" class="btn pri wide" data-a="ob-audio">' +
-            ic('download', 's') +
-            A.T('Download all') +
-            '</button><button type="button" class="btn ghost" data-a="ob-next">' +
-            A.T('Later') +
-            '</button>'
-          : '<button type="button" class="btn pri wide" data-a="ob-next">Continue</button>') +
-        '</div></div>';
+        '</div></div>' +
+        obFoot(
+          miss.length
+            ? '<button type="button" class="btn pri wide" data-a="ob-audio">' +
+                ic('download', 's') +
+                A.T('Download all') +
+                '</button><button type="button" class="btn ghost" data-a="ob-next">' +
+                A.T('Later') +
+                '</button>'
+            : '<button type="button" class="btn pri wide" data-a="ob-next">Continue</button>'
+        );
     } else {
       var nm = (S.profile.name || '').trim().split(/\s+/)[0];
       h =
-        '<div class="ob ob-ready">' +
-        bg +
-        '<div class="hero"><div class="logo">' +
-        '</div><div class="eyebrow">All set</div><h1>' +
+        '<div class="ob ob-ready"><h1>' +
         (nm
           ? A.T('Bismillāh') + (A.ar() ? '، ' : ', ') + '<em dir="auto" class="no-tr">' + esc(nm) + '</em>'
           : '<em>Bismillāh</em>') +
@@ -2065,43 +2130,76 @@
                   : 'Reminders on'
           ]
         ]
-          .map(function (x, i) {
-            return '<div style="--i:' + i + '">' + ic(x[0], 's') + '<span>' + esc(x[1]) + '</span></div>';
+          .map(function (x) {
+            return '<div>' + ic(x[0], 's') + '<span>' + esc(x[1]) + '</span></div>';
           })
           .join('') +
-        '</div></div>' +
-        '<div class="foot"><button type="button" class="btn pri wide" data-a="ob-done">Enter Adhkār</button>' +
-        (A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && S.prefs.widgets
-          ? '<button type="button" class="btn ghost" data-a="pin-widget" data-w="adhkar">Add the Adhkār widget</button>'
-          : '') +
-        '</div></div>';
+        '</div>' +
+        obFoot(
+          '<button type="button" class="btn pri wide" data-a="ob-done">Enter Adhkār</button>' +
+            (A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && S.prefs.widgets
+              ? '<button type="button" class="btn ghost" data-a="pin-widget" data-w="adhkar">Add the Adhkār widget</button>'
+              : '')
+        );
     }
     return {
       html: h,
       title: 'Welcome',
       bare: true,
       mount: function (el) {
-        /* the glow lives on the page itself so nothing clips it; it carries over between scenes */
-        var glow = $('.ob-bg', el),
-          old = document.querySelector('body > .ob-bg');
-        if (glow) {
-          if (old) {
-            old.className = glow.className;
-            glow.remove();
-          } else document.body.appendChild(glow);
-        }
-        var box = $('.ob', el);
+        var box = $('.ob', el),
+          head = $('.ob-ayah, h1', box),
+          turned = ob.last !== st;
         box.dataset.step = st;
-        var extras = $('.ob-extras', box);
-        if (extras)
-          extras.addEventListener('toggle', function () {
-            if (extras.isConnected) ob.extras = extras.open;
-          });
-        this.light = A.weave($('.ob .logo, .ob-sky, .ob-count .ct-stage', el), false);
-        if (ob.last !== st || ob.practice) {
-          window.scrollTo(0, 0);
-          ob.last = st;
-        }
+        /* a step arrives from the side it was asked for; a choice made within one moves nothing */
+        if (turned) box.classList.add(ob.back ? 'from-back' : 'from-next');
+        if (turned || ob.practice) window.scrollTo(0, 0);
+        ob.last = st;
+        /* the place is known: its own masjid, in the light there now */
+        A.stage.to(st === LAST || (st === 2 && S.loc) ? null : OB_HOURS[st]);
+        var stand = function () {
+          if (!head.isConnected) return;
+          var y = head.offsetTop,
+            p = head;
+          while ((p = p.offsetParent)) y += p.offsetTop;
+          A.stage.foot(y, ob.practice);
+        };
+        stand();
+        /* a list with more below fades at its foot */
+        var list0 = $('.card.pad0', box),
+          more = function () {
+            list0.classList.toggle('more', list0.scrollHeight - list0.scrollTop > list0.clientHeight + 6);
+          };
+        if (list0) (more(), list0.addEventListener('scroll', more, { passive: true }));
+        /* on a wide screen the pane fits what each step holds, and passes from one height to the next */
+        var tall = box.offsetHeight,
+          was = ob.tall;
+        ob.tall = tall;
+        if (
+          turned &&
+          was &&
+          was !== tall &&
+          S.prefs.motion &&
+          innerWidth >= 560 &&
+          box.animate &&
+          !S.prefs.calm &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+          box.animate(
+            [
+              { height: was + 'px', overflow: 'clip' },
+              { height: tall + 'px', overflow: 'clip' }
+            ],
+            {
+              duration: 460,
+              easing: 'cubic-bezier(.2,.75,.15,1)'
+            }
+          );
+        if (window.ResizeObserver) (this.fit = new ResizeObserver(stand)).observe(box);
+        /* a touch on the sky, where there is nothing else to touch */
+        box.parentElement.addEventListener('click', function (e) {
+          if (!e.target.closest('button,a,input,label,.card,.ct')) A.stage.touch(e.clientX, e.clientY);
+        });
         var q = $('#obq', el);
         if (q) {
           var browse = $('#obBrowse', el),
@@ -2131,24 +2229,19 @@
         }
         var nm = $('#obName', el);
         if (nm) {
-          var live = function () {
-            var v = nm.value;
-            $('#obHi', el).innerHTML = greet(v);
-            $('#obIni', el).textContent = (v.trim()[0] || '').toUpperCase();
-            box.classList.toggle('named', !!v.trim());
-          };
-          nm.addEventListener('input', live);
-          live();
-          nm.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-              e.preventDefault();
-              A.acts['ob-name']();
-            }
+          nm.addEventListener('input', function () {
+            $('#obHi', el).innerHTML = greet(nm.value);
           });
+          nm.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if ($('[data-a="ob-name"]', el).disabled) nm.blur();
+            else A.acts['ob-name']();
+          });
+          /* A touch keyboard must open only on request. Desktop focus keeps the full layout. */
+          if (!nm.value && window.matchMedia && window.matchMedia('(pointer:fine)').matches)
+            nm.focus({ preventScroll: true });
         }
-        /* A touch keyboard must open only on request. Desktop focus keeps the full layout. */
-        if (nm && !nm.value && window.matchMedia && window.matchMedia('(pointer:fine)').matches)
-          nm.focus({ preventScroll: true });
         if ($('.ct', el)) {
           this.practice = true;
           A.pace.tourMount(el, A.obNext, 'Continue', true);
@@ -2156,7 +2249,7 @@
       },
       unmount: function () {
         if (this.practice) A.pace.stop();
-        if (this.light) this.light.stop();
+        if (this.fit) this.fit.disconnect();
       }
     };
   };
@@ -2177,6 +2270,12 @@
       A.rerender();
       return;
     }
+    if (ob.check) {
+      ob.check = false;
+      A.rerender();
+      return;
+    }
+    ob.back = true;
     ob.step = Math.max(0, ob.step - 1);
     while (obSkip(ob.step)) ob.step--;
     if (!ob.step) ob.quick = false;
@@ -2189,7 +2288,7 @@
     var g = el.nextElementSibling;
     if (g) g.textContent = A.T('Continue');
     A.audio.getAll(function () {
-      if (ob.step === 6 && document.querySelector('.ob-au')) A.rerender();
+      if (ob.step === 5 && document.querySelector('.ob-au')) A.rerender();
     });
   };
   A.acts['ob-name'] = function () {
@@ -2204,11 +2303,20 @@
     S.profile.gender = el.dataset.v;
     A.save();
     A.N.haptic('tick');
+    el.parentNode.querySelectorAll('.choice').forEach(function (b) {
+      b.classList.toggle('on', b === el);
+      b.setAttribute('aria-pressed', b === el);
+    });
+    $('[data-a="ob-name"]').disabled = false;
+  };
+  A.acts['ob-find'] = function () {
+    ob.find = true;
     A.rerender();
   };
   A.acts['ob-locate'] = function (el) {
     el.innerHTML = '<span class="spin"></span>Locating…';
     A.locateMe(function () {
+      ob.find = false;
       A.rerender();
     });
   };
@@ -2680,9 +2788,17 @@
     S.profile.onboarded = true;
     ob.step = 0;
     ob.quick = false;
-    ob.extras = ob.denied = ob.asked = false;
+    ob.check = ob.tried = ob.last = ob.find = null;
     A.save(true);
     A.applyTheme();
+    /* once Today stands, the sky of the welcome draws in to its card */
+    var over = function () {
+      requestAnimationFrame(function () {
+        A.stage.end($('[data-sky]'));
+      });
+    };
+    window.addEventListener('hashchange', over, { once: true });
+    setTimeout(over, 700);
     A.go('#/', true);
     if (A.upd) A.upd.autoCheck();
     setTimeout(function () {
@@ -2694,7 +2810,6 @@
   }
   A.acts['ob-reminders'] = function () {
     S.notif.enabled = !S.notif.enabled;
-    if (!S.notif.enabled) ob.asked = ob.denied = false;
     A.save();
     A.rerender();
   };
@@ -2703,36 +2818,48 @@
     A.save();
     A.obNext();
   };
-  A.acts['ob-overlay'] = function () {
-    ob.extras = true;
-    if (A.N.call('overlayOk') === false) {
-      S.prefs.nudge.over = true;
-      A.overAsked = true;
-      A.save(true);
-      A.N.call('openOverlay');
-    } else A.acts['nudge-over']();
-  };
   A.acts['ob-quiet'] = function () {
-    ob.extras = true;
-    if (S.silence.on && A.N.call('dndOk') === false) A.N.call('openDndAccess');
-    else A.acts['silence-on']();
+    S.silence.on = !S.silence.on;
+    A.save();
+    A.N.haptic('tick');
+    A.rerender();
   };
+  /* the next thing the phone has not allowed and was not yet asked for here; each is asked once, then you go on */
+  function obNeed() {
+    var miss = A.phoneMissing(),
+      tried = ob.tried || {};
+    /* with notifications refused the rest would change nothing: the row stays, and you go on */
+    if (miss[0] && miss[0].id === 'notifications' && tried.notifications) return null;
+    return miss.filter(function (x) {
+      return !tried[x.id];
+    })[0];
+  }
+  A.acts['ob-allow'] = function () {
+    var x = obNeed();
+    if (!x) return A.obNext();
+    ob.tried = ob.tried || {};
+    ob.tried[x.id] = 1;
+    A.N.haptic('tick');
+    A.acts[x.a]({ dataset: { w: x.w || '' } });
+    A.rerender();
+  };
+  /* reminders chosen: what is still missing is shown once, all together; with nothing missing, straight on */
+  function obCheck() {
+    if (!A.phoneMissing().length) return A.obNext();
+    ob.check = true;
+    A.rerender();
+  }
   A.acts['ob-notif'] = function () {
-    if (!A.N.has || !S.notif.enabled || ob.asked || (A.N.notifState() || {}).granted) {
-      A.obNext();
-      return;
-    }
+    if (!A.N.has || !S.notif.enabled) return A.obNext();
+    if ((A.N.notifState() || {}).granted) return obCheck();
     if (ob.waiting) return;
     ob.waiting = true;
     A.rerender();
     A.enableNotifs(function (granted) {
       ob.waiting = false;
-      ob.asked = S.notif.enabled;
-      ob.denied = S.notif.enabled && !granted;
-      if (ob.step === 4 && !S.profile.onboarded) {
-        // Show remaining timing options before leaving the step.
-        A.rerender();
-      }
+      if (ob.step !== 3 || S.profile.onboarded) return;
+      ob.tried = granted ? {} : { notifications: 1 };
+      obCheck();
     }, true);
   };
   A.acts['ob-done'] = obFinish;

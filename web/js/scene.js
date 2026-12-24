@@ -25,46 +25,82 @@
       down = (t.sunrise + 5 * MIN - n.now) / (50 * MIN);
     return +A.clamp(n.now < t.dhuhr ? down : up, 0, 1).toFixed(2);
   };
-  /* a line of lamps hung between two points, sagging as a cord does */
-  A.lampCord = cord;
-  function cord(x1, y1, x2, y2, sag, count, lantern) {
-    var s =
-      '<path d="M' +
-      x1 +
-      ' ' +
-      y1 +
-      'Q' +
-      (x1 + x2) / 2 +
-      ' ' +
-      ((y1 + y2) / 2 + sag * 2) +
-      ' ' +
-      x2 +
-      ' ' +
-      y2 +
-      '" fill="none" stroke="#ffe2a6" stroke-opacity=".4" stroke-width=".6"/>';
-    for (var i = 1; i < count; i++) {
-      var f = i / count,
-        g = 1 - f,
-        x = g * g * x1 + 2 * f * g * ((x1 + x2) / 2) + f * f * x2,
-        y = g * g * y1 + 2 * f * g * ((y1 + y2) / 2 + sag * 2) + f * f * y2;
-      s += lantern
-        ? '<g transform="translate(' +
-          x.toFixed(1) +
-          ' ' +
-          y.toFixed(1) +
-          ')"><circle class="sc-halo" cy="5" r="6"/><path d="M0 0v2M-1.6 2h3.2l1 1.6v3.6L1.2 9h-2.4l-1.4-1.8V3.6z" class="sc-lamp"/></g>'
-        : '<circle class="sc-halo" cx="' +
-          x.toFixed(1) +
-          '" cy="' +
-          (y + 1).toFixed(1) +
-          '" r="3"/><circle class="sc-lamp" cx="' +
-          x.toFixed(1) +
-          '" cy="' +
-          (y + 1).toFixed(1) +
-          '" r="1"/>';
-    }
-    return s;
-  }
+  /* What a festival hangs from the roof to the crescent and on to the minaret; grove.js draws it, each land with its own
+     lamps. In the last ten nights of Ramaḍān there are more, and brighter. */
+  A.festoon = function (key, lamp) {
+    var h = A.hijri(key || A.today());
+    if (h.m === 9) return { kind: lamp, more: h.d > 20 ? 2 : 0, bright: h.d > 20 ? 1.35 : 1 };
+    if (h.m === 10 && h.d === 1) return { kind: lamp, cloth: 'fitr' };
+    if (h.m === 12 && h.d >= 10 && h.d <= 13) return { kind: lamp, cloth: 'adha' };
+    return null;
+  };
+  /* The tree of one's own on Today grows with the days on which Allah was remembered: a sprout on the first, whole after
+     forty. A day missed takes nothing from it. */
+  var FULL = 40,
+    memo = null;
+  A.treeDays = function () {
+    var from = [S.tasbih.days, S.done, S.prayed, S.duha, S.nights],
+      sig = from
+        .map(function (o) {
+          return Object.keys(o || {}).length;
+        })
+        .join();
+    if (memo && memo.sig === sig) return memo.n;
+    var days = {};
+    from.forEach(function (o) {
+      Object.keys(o || {}).forEach(function (k) {
+        if (o[k] && /^\d{4}-\d{2}-\d{2}/.test(k)) days[k.slice(0, 10)] = 1;
+      });
+    });
+    memo = { sig: sig, n: Object.keys(days).length };
+    return memo.n;
+  };
+  A.ownTree = function () {
+    if (S.prefs.tree === false) return null;
+    var n = A.treeDays(),
+      k = 0.05 + 0.95 * Math.pow(Math.min(1, (n - 1) / (FULL - 1)), 0.82);
+    /* it is a sprout or it is a tree, and rests at neither's edge */
+    return n ? +(k > 0.2 && k < 0.26 ? 0.26 : k).toFixed(4) : 0;
+  };
+  /* what has been seen grown is not grown again */
+  A.ownSeen = function (k) {
+    if (S.hints.tree === k) return;
+    S.hints.tree = k;
+    A.save();
+  };
+  /* the day of the year as the trees count it: in the south it is half a year on */
+  A.yearDay = function (ms) {
+    var d = new Date(ms),
+      day = (d - new Date(d.getFullYear(), 0, 1)) / 86400000;
+    return S.loc && S.loc.lat < 0 ? (day + 182.6) % 365.25 : day;
+  };
+  /* The year of the trees that keep one, by the date and the half of the earth: leaf is how far they have turned, from 0
+     to 1, and below 0 how fresh the green of spring is. Near the equator there is no such year. */
+  A.treeYear = function (ms) {
+    var lat = S.loc ? S.loc.lat : 0;
+    if (Math.abs(lat) < 30) return null;
+    var day = A.yearDay(ms);
+    /* the farther north, the sooner it turns and the later it wakes */
+    var far = (Math.abs(lat) - 45) * 0.9,
+      at = [
+        [0, 0.62],
+        [66 + far, 0.5],
+        [96 + far, -0.5],
+        [118 + far, -1],
+        [172, 0],
+        [258 - far, 0],
+        [298 - far, 1],
+        [330, 0.86],
+        [366, 0.62]
+      ];
+    for (var i = 1; i < at.length; i++)
+      if (day <= at[i][0]) {
+        var a = at[i - 1],
+          b = at[i];
+        return { leaf: +(a[1] + ((b[1] - a[1]) * (day - a[0])) / (b[0] - a[0])).toFixed(2) };
+      }
+    return { leaf: 0 };
+  };
   /* The journal on its desk, rendered by tools/art/notebook.html. In the dark theme the same leather book is seen in
      the four lights of the day; in the light theme it lies on pale oak, in full day or in the gold of the evening. */
   function hourLight(n) {

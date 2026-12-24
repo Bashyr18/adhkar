@@ -57,7 +57,7 @@ jobs:
           AJ="$ANDROID_HOME/platforms/android-36/android.jar"
           TMP="$(mktemp -d build/playgate.XXXXXX)"
           trap 'rm -rf -- "$TMP"' EXIT
-          mkdir -p "$TMP"/{gen,classes,wear-gen,wear-classes,wear-res/mipmap-anydpi-v26,wear-res/drawable,wear-res/drawable-nodpi,wear-res/values,wear-res/values-ar}
+          mkdir -p "$TMP"/{gen,classes,wear-gen,wear-classes,wear-res/mipmap-anydpi-v26,wear-res/drawable,wear-res/drawable-nodpi,wear-res/font}
           "$BT/aapt2" compile --dir android/res -o "$TMP/res.zip"
           grep -v -E "REQUEST_INSTALL_PACKAGES|UpdateStatusReceiver" android/AndroidManifest.xml > "$TMP/AndroidManifest.play.xml"
           "$BT/aapt2" link -o "$TMP/base.apk" -I "$AJ" --manifest "$TMP/AndroidManifest.play.xml" --java "$TMP/gen" --min-sdk-version 26 --target-sdk-version 36 --auto-add-overlay "$TMP/res.zip"
@@ -71,11 +71,12 @@ jobs:
           cp android/res/mipmap-anydpi-v26/* "$TMP/wear-res/mipmap-anydpi-v26/"
           cp android/res/drawable/ic_launcher_*.xml "$TMP/wear-res/drawable/"
           cp android/res/drawable-nodpi/ic_launcher_fg.png "$TMP/wear-res/drawable-nodpi/"
-          cp wear/res/values/strings.xml "$TMP/wear-res/values/"
-          cp wear/res/values-ar/strings.xml "$TMP/wear-res/values-ar/"
+          cp android/res/font/*.ttf "$TMP/wear-res/font/"
+          cp -r wear/res/. "$TMP/wear-res/"
+          cp web/img/today/moon.webp "$TMP/wear-res/drawable-nodpi/"
           "$BT/aapt2" compile --dir "$TMP/wear-res" -o "$TMP/wear-res.zip"
           "$BT/aapt2" link -o "$TMP/wear.apk" -I "$AJ" --manifest wear/AndroidManifest.xml --java "$TMP/wear-gen" --min-sdk-version 30 --target-sdk-version 36 --auto-add-overlay "$TMP/wear-res.zip"
-          { find wear/src "$TMP/wear-gen" -name '*.java'; echo "android/src/com/adhkar/app/PrayerCalc.java"; } > "$TMP/wear-sources.txt"
+          { find wear/src "$TMP/wear-gen" -name '*.java'; printf '%s\n' android/src/com/adhkar/app/{PrayerCalc,MoonCalc}.java; } > "$TMP/wear-sources.txt"
           javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$TMP/wear-classes" "@$TMP/wear-sources.txt"
       - name: Real-browser CDP checks on chunked bundle (mobile & private notebook)
         run: |

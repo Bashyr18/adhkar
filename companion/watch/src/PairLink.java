@@ -8,11 +8,14 @@ import org.json.JSONObject;
 
 public final class PairLink extends Transport {
     private static final Class<?>[] COMPLICATIONS = {
-        Face.class, Face.Remaining.class, Face.Sunrise.class, Face.Hijri.class, Face.Iftar.class
+        Face.class, Face.Remaining.class, Face.Sunrise.class, Face.Hijri.class, Face.Iftar.class, Face.Tasbih.class
     };
     static void refreshSurfaces(Context c) {
         Context app = c.getApplicationContext();
-        try { TileService.getUpdater(app).requestUpdate(PrayerTile.class); } catch (Throwable ignored) {}
+        try {
+            TileService.getUpdater(app).requestUpdate(PrayerTile.class);
+            TileService.getUpdater(app).requestUpdate(TasbihTile.class);
+        } catch (Throwable ignored) {}
         for (Class<?> cls : COMPLICATIONS) {
             try {
                 ComplicationDataSourceUpdateRequester.create(app, new ComponentName(app, cls)).requestUpdateAll();
@@ -69,7 +72,7 @@ public final class PairLink extends Transport {
     }
     private static void apply(SharedPreferences sp,JSONObject data) throws Exception {
         JSONObject loc=data.getJSONObject("loc"), calc=data.getJSONObject("calc"), t=data.getJSONObject("phrase");
-        SharedPreferences.Editor e=sp.edit().putString("placeId","gps").putBoolean("applied",true).putInt("hijriAdj",data.optInt("adj")).putString("hold",data.optString("hold"))
+        SharedPreferences.Editor e=sp.edit().remove("gps_fixed").remove("gps_ar").putString("placeId","gps").putBoolean("applied",true).putInt("hijriAdj",data.optInt("adj")).putString("hold",data.optString("hold"))
             .putBoolean("phoneArLang","ar".equals(data.optString("lang"))).putBoolean("track",data.optBoolean("track"))
             .putString("fastDate",data.optBoolean("fast")?data.optString("date"):"")
             .putLong("gps_at",System.currentTimeMillis()).putString("highLat",calc.optString("highLat","angle"));

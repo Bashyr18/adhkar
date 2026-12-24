@@ -6,11 +6,11 @@
         android:layout_gravity="center_vertical" android:minHeight="48dp"
         android:gravity="center_vertical" android:orientation="horizontal"
         android:paddingStart="7dp" android:paddingEnd="12dp"
-        android:background="@drawable/widget_prayer_pill_bg">
+        android:background="@drawable/widget_pill">
         <FrameLayout android:id="@+id/pill_badge" android:layout_width="36dp" android:layout_height="36dp"
             android:layout_marginEnd="6dp" android:importantForAccessibility="noHideDescendants">
-            <ImageView android:layout_width="27dp" android:layout_height="27dp" android:layout_gravity="center"
-                android:padding="5dp" android:background="@drawable/widget_prayer_pill_icon_bg" android:src="@drawable/ic_prayer_mosque" />
+            <ImageView android:id="@+id/pill_mark" android:layout_width="27dp" android:layout_height="27dp" android:layout_gravity="center"
+                android:padding="5dp" android:background="@drawable/widget_pill_icon" android:src="@drawable/ic_prayer_mosque" />
             <ProgressBar android:id="@+id/pill_arc" style="@android:style/Widget.ProgressBar.Horizontal"
                 android:layout_width="match_parent" android:layout_height="match_parent" android:max="1000"
                 android:progressDrawable="@drawable/widget_pill_arc" />
@@ -21,31 +21,31 @@
                 android:fontFamily="@font/quicksand_bold" android:textColor="@color/prayer_pill_ink"
                 android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical|start"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="14sp"
-                android:autoSizeStepGranularity="1dp" android:ellipsize="end" android:text="@string/w_pill_current" />
+                android:autoSizeStepGranularity="1dp" android:ellipsize="end" android:text="@string/w_pill_current" android:fallbackLineSpacing="false" />
             <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="19dp"
                 android:fontFamily="@font/quicksand_bold" android:textColor="@color/prayer_pill_accent"
                 android:includeFontPadding="false" android:maxLines="1" android:gravity="center_vertical|start"
                 android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="14sp"
-                android:autoSizeStepGranularity="1dp" android:ellipsize="end" android:text="@string/w_pill_preview" />
+                android:autoSizeStepGranularity="1dp" android:ellipsize="end" android:text="@string/w_pill_preview" android:fallbackLineSpacing="false" />
         </LinearLayout>
         <LinearLayout android:id="@+id/pill_times" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:orientation="vertical" android:gravity="end">
-            <TextView android:id="@+id/pill_now_at" style="@style/PrayerPillTime" android:textColor="@color/prayer_pill_muted"/>
-            <TextView android:id="@+id/at" style="@style/PrayerPillTime" android:textColor="@color/prayer_pill_accent"/>
+            <TextView android:id="@+id/pill_now_at" style="@style/PrayerPillTime" android:textColor="@color/prayer_pill_muted" android:fallbackLineSpacing="false" />
+            <TextView android:id="@+id/at" style="@style/PrayerPillTime" android:textColor="@color/prayer_pill_accent" android:fallbackLineSpacing="false" />
         </LinearLayout>
         <TextView android:id="@+id/pill_divider" android:visibility="gone" android:layout_width="1dp" android:layout_height="26dp"
             android:layout_marginStart="11dp" android:layout_marginEnd="11dp" android:importantForAccessibility="no"
-            android:background="@color/prayer_pill_edge" android:alpha="0.6"/>
+            android:background="@color/prayer_pill_edge" android:alpha="0.6" android:fallbackLineSpacing="false" />
         <LinearLayout android:id="@+id/pill_timer" android:visibility="gone" android:minWidth="48dp" android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:gravity="center" android:orientation="vertical">
             <TextView android:id="@+id/pill_caption" android:layout_width="wrap_content" android:layout_height="16dp"
                 android:gravity="center" android:fontFamily="@font/quicksand_bold" android:textColor="@color/prayer_pill_muted"
                 android:includeFontPadding="false" android:textSize="10dp" android:letterSpacing="0.035"
-                android:maxLines="1" android:text="@string/w_pill_countdown"/>
+                android:maxLines="1" android:text="@string/w_pill_countdown" android:fallbackLineSpacing="false" />
             <Chronometer android:id="@+id/countdown" android:layout_width="wrap_content" android:layout_height="22dp"
                 android:gravity="center" android:includeFontPadding="false" android:fontFamily="@font/quicksand_bold"
                 android:fontFeatureSettings="tnum" android:textColor="@color/prayer_pill_accent" android:textSize="15dp"
-                android:maxLines="1" android:textDirection="ltr" />
+                android:maxLines="1" android:textDirection="ltr" android:fallbackLineSpacing="false" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

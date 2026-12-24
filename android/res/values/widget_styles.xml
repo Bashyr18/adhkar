@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- one set of words, buttons and margins for the four widgets -->
+    <style name="W"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:includeFontPadding">false</item><item name="android:maxLines">1</item><item name="android:ellipsize">end</item><item name="android:textAlignment">viewStart</item></style>
+    <style name="W.Label"><item name="android:textColor">#CCF5F0E7</item><item name="android:textSize">12sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
+    <style name="W.Big"><item name="android:textColor">#FFFDF8</item><item name="android:textSize">26sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
+    <style name="W.Mid"><item name="android:textColor">#FFF5F0E7</item><item name="android:textSize">15sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
+    <style name="W.Go"><item name="android:textColor">#FFF1D59E</item><item name="android:textSize">14sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
+    <style name="WRound"><item name="android:layout_width">40dp</item><item name="android:layout_height">40dp</item><item name="android:background">@drawable/widget_btn</item><item name="android:scaleType">center</item></style>
+</resources>

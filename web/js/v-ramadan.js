@@ -185,6 +185,39 @@
       cx = (ARC.x0 + ARC.x1) / 2;
     return [u * u * ARC.x0 + 2 * u * f * cx + f * f * ARC.x1, u * u * ARC.y + 2 * u * f * ARC.cy + f * f * ARC.y];
   }
+  /* tonight's moon, lit and turned as it is over this place */
+  function nightMoon() {
+    var m = A.moonNow();
+    return (
+      '<circle class="dim" r="8"/><path class="orb" d="' +
+      moonPath(8, A.clamp(m.lit, 0.03, 1)) +
+      '" transform="rotate(' +
+      m.shade.toFixed(0) +
+      ')"/>'
+    );
+  }
+  /* a moon of radius r, lit as far as `lit` (0 to 1) on its right-hand side */
+  function moonPath(r, lit) {
+    return (
+      'M0 ' +
+      -r +
+      'A' +
+      r +
+      ' ' +
+      r +
+      ' 0 0 1 0 ' +
+      r +
+      'A' +
+      (r * Math.abs(1 - 2 * lit)).toFixed(2) +
+      ' ' +
+      r +
+      ' 0 0 ' +
+      (lit < 0.5 ? 0 : 1) +
+      ' 0 ' +
+      -r +
+      'z'
+    );
+  }
   function arcSvg(ph, f) {
     var d = 'M' + ARC.x0 + ' ' + ARC.y + 'Q' + (ARC.x0 + ARC.x1) / 2 + ' ' + ARC.cy + ' ' + ARC.x1 + ' ' + ARC.y,
       p = arcPt(f),
@@ -212,28 +245,65 @@
       ' ' +
       p[1].toFixed(1) +
       ')"><circle class="halo" r="15"/>' +
-      (night
-        ? '<path class="orb" d="M2.5-7.5a7.5 7.5 0 1 0 5 13A6 6 0 1 1 2.5-7.5z"/>'
-        : '<circle class="orb" r="6.5"/>') +
+      (night ? nightMoon() : '<circle class="orb" r="6.5"/>') +
       '</g></svg>'
     );
   }
-  /* the month at a glance, one pill a day */
+  /* the sky warms over the last two hours of the fast, and for a little after dawn */
+  function glow(ph, now) {
+    if (ph.kind !== 'iftar') return (0.5 * A.clamp(1 - (now - ph.from) / (50 * MIN), 0, 1)).toFixed(2);
+    return Math.max(
+      A.clamp(1 - (ph.at - now) / (120 * MIN), 0, 1),
+      0.6 * A.clamp(1 - (now - ph.from) / (100 * MIN), 0, 1)
+    ).toFixed(2);
+  }
+  /* the time left and the light on its arc, moved without drawing the page again */
+  function move(hero, ph, now) {
+    var cd = $('[data-rm-cd]', hero),
+      remaining = clock(ph.at - now),
+      f = A.clamp((now - ph.from) / (ph.at - ph.from), 0, 1),
+      fil = $('[data-rm-fil]', hero),
+      orb = $('[data-rm-orb]', hero),
+      p = arcPt(f),
+      offset = (100 - f * 100).toFixed(2),
+      pos = 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')';
+    var lit = $('.rm-low', hero);
+    if (lit) lit.style.setProperty('--g', glow(ph, now));
+    if (cd && cd.textContent !== remaining) cd.textContent = remaining;
+    if (fil && fil.style.strokeDashoffset !== String(+offset)) fil.style.strokeDashoffset = offset;
+    if (orb && orb.getAttribute('transform') !== pos) orb.setAttribute('transform', pos);
+  }
+  /* shared with the fasts outside Ramaḍān (v-fast.js) */
+  A.fastArc = { svg: arcSvg, clock: clock, imsak: imsak, move: move };
+  /* the month at a glance: every night's own moon, from the crescent to the last thin edge, gold where the day was fasted */
   function strip(info) {
     var k = A.today(),
+      south = S.loc && S.loc.lat < 0,
       h = '';
     for (var i = 0; i < info.len; i++) {
-      var d = A.shift(info.start, i);
-      h += '<i class="' + (dayState(d, k) || 'nf') + (d === k ? ' today' : '') + '" style="--i:' + i + '"></i>';
+      var d = A.shift(info.start, i),
+        turn = (i + 0.9) / 29.53,
+        lit = (1 - Math.cos(turn * 2 * Math.PI)) / 2;
+      h +=
+        '<i class="' +
+        (dayState(d, k) || 'nf') +
+        (d === k ? ' today' : '') +
+        '" style="--i:' +
+        i +
+        '"><svg viewBox="-6 -6 12 12"><circle r="5"/><path d="' +
+        moonPath(5, A.clamp(lit, 0.07, 1)) +
+        '"' +
+        (turn > 0.5 !== !!south ? ' transform="scale(-1 1)"' : '') +
+        '/></svg></i>';
     }
-    return '<div class="rm-strip" aria-hidden="true">' + h + '</div>';
+    return '<div class="rm-moons" aria-hidden="true">' + h + '</div>';
   }
   /* The note is a separate link, so the rest of Today's card can still open Ramaḍān. */
   function noteFor(ph, k, t, now) {
     if (!t) return ['#/location', 'pin', 'Set your location for suḥūr and ifṭār times'];
     var off = A.isExcused(k) || (S.ramadan.skip && S.ramadan.skip[k]);
     if (!off && now >= t.maghrib - 30 * MIN && now < t.maghrib + 15 * MIN)
-      return ['#/r/ramadan/1', 'hands', 'The duʿāʾ for breaking the fast'];
+      return ['#/r/ramadan/1', 'dates', 'The duʿāʾ for breaking the fast'];
     var before = now < t.fajr;
     if ((before || now >= t.maghrib) && ph.kind !== 'eid') {
       var night = A.hijri(before ? k : A.shift(k, 1));
@@ -243,6 +313,10 @@
     }
     return null;
   }
+  /* the first quarter of an hour after Maghrib belongs to breaking the fast, not to the next countdown */
+  function breaking(k, t, now) {
+    return !!t && now >= t.maghrib && now < t.maghrib + 15 * MIN && !A.isExcused(k) && !R().skip[k];
+  }
   function heroState(ph) {
     var k = A.today(),
       t = A.pday(k),
@@ -250,7 +324,10 @@
       note = noteFor(ph, k, t, now);
     return {
       note: note,
-      key: [ph ? ph.kind : '', t && now >= t.fajr, t && now >= t.isha, note ? note[0] : ''].join('|')
+      eat: breaking(k, t, now),
+      key: [breaking(k, t, now), ph ? ph.kind : '', t && now >= t.fajr, t && now >= t.isha, note ? note[0] : ''].join(
+        '|'
+      )
     };
   }
   function heroHtml(inPage) {
@@ -261,9 +338,15 @@
       now = Date.now(),
       state = heroState(ph);
     var h =
-      '<div class="card col h-gold glowcard rm-hero" data-rm-kind="' +
+      '<div class="card col h-gold glowcard rm-hero' +
+      (state.eat ? ' eat' : '') +
+      '" data-rm-kind="' +
       state.key +
-      '">' +
+      '"><i class="rm-low' +
+      (ph && ph.kind !== 'iftar' ? ' night' : '') +
+      '" style="--g:' +
+      (ph ? glow(ph, now) : 0) +
+      '"></i>' +
       (A.lanterns ? A.lanterns() : '') +
       (inPage ? '' : '<a class="col rm-lead press" href="#/ramadan">') +
       '<div class="rm-top"><div class="eyebrow">Ramaḍān · day ' +
@@ -275,9 +358,17 @@
       var f = A.clamp((now - ph.from) / (ph.at - ph.from), 0, 1);
       h +=
         '<div class="spread rm-cdrow"><div class="grow"><div class="rm-cdl">' +
-        (ph.kind === 'iftar' ? (exc ? 'Maghrib in' : 'Ifṭār in') : ph.kind === 'eid' ? 'Fajr in' : 'Suḥūr ends in') +
-        '</div><div class="num rm-cd" data-rm-cd>' +
-        clock(ph.at - now) +
+        (state.eat
+          ? tx('Maghrib', 'المغرب') + '</div><div class="rm-cd rm-eat">' + tx('Break your fast', 'أفطِر')
+          : (ph.kind === 'iftar'
+              ? exc
+                ? 'Maghrib in'
+                : 'Ifṭār in'
+              : ph.kind === 'eid'
+                ? 'Fajr in'
+                : 'Suḥūr ends in') +
+            '</div><div class="num rm-cd" data-rm-cd>' +
+            clock(ph.at - now)) +
         '</div></div>' +
         (exc ? '<span class="chip">On a break</span>' : '') +
         '</div>' +
@@ -402,7 +493,7 @@
       tile(
         'rm-tw-now',
         v,
-        'mosque',
+        'mat',
         tx('Tarāwīḥ', 'التراويح'),
         v
           ? twText(v)
@@ -414,7 +505,7 @@
     tile(
       'rm-juz-now',
       jt || !nj,
-      'book',
+      'quran',
       jt || nj ? tx('Juzʾ ' + (jt || nj), 'الجزء ' + dg(jt || nj)) : tx('Khatm', 'الختمة'),
       jt ? tx('Read today', 'قُرئ اليوم') : nj ? tx('Tap when read', 'اضغط بعد قراءته') : tx('Complete', 'تمّت')
     );
@@ -474,7 +565,7 @@
     return (
       '<' +
       tag +
-      '><div class="badge s" style="--h:var(--goldh)">' +
+      '><div class="badge b-s" style="--h:var(--goldh)">' +
       ic(icon, 's') +
       '</div><div class="grow"><div class="t">' +
       t +
@@ -599,7 +690,7 @@
     if (!y || R().fitr[y] || (h.m === 9 && h.d < 28)) return '';
     return slim(
       'a class="occ slim rm-line press h-gold" href="#/ramadan"',
-      'hands',
+      'give',
       'Zakāt al-fiṭr',
       tx('Give it before the ʿĪd prayer', 'تُؤدّى قبل صلاة العيد')
     );
@@ -732,7 +823,7 @@
     var info = A.ramadanInfo();
     if (!info.on)
       return info.daysTo > 0 && info.daysTo <= 30
-        ? '<a class="occ slim rm-line press h-gold" href="#/ramadan"><div class="badge s" style="--h:var(--goldh)">' +
+        ? '<a class="occ slim rm-line press h-gold" href="#/ramadan"><div class="badge b-s" style="--h:var(--goldh)">' +
             ic('moonstar', 's') +
             '</div><div class="grow"><div class="t">Ramaḍān in ' +
             A.plural(info.daysTo, 'day') +
@@ -744,6 +835,7 @@
   };
   A.ramadanTick = function (el) {
     var hero = $('.rm-hero', el);
+    if (A.lampsTick) A.lampsTick();
     if (!hero) return;
     var ph = phase();
     /* Fajr or Maghrib came, or a note is due: the page is drawn again for the new part of the day */
@@ -752,17 +844,7 @@
       return;
     }
     if (!ph) return;
-    var cd = $('[data-rm-cd]', hero);
-    var remaining = clock(ph.at - Date.now());
-    if (cd && cd.textContent !== remaining) cd.textContent = remaining;
-    var f = A.clamp((Date.now() - ph.from) / (ph.at - ph.from), 0, 1),
-      fil = $('[data-rm-fil]', hero),
-      orb = $('[data-rm-orb]', hero),
-      p = arcPt(f);
-    var offset = (100 - f * 100).toFixed(2),
-      pos = 'translate(' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')';
-    if (fil && fil.style.strokeDashoffset !== String(+offset)) fil.style.strokeDashoffset = offset;
-    if (orb && orb.getAttribute('transform') !== pos) orb.setAttribute('transform', pos);
+    move(hero, ph, Date.now());
   };
 
   /* ---------- the page's cards ---------- */
@@ -954,6 +1036,16 @@
       tx(A.plural(info.daysTo, 'day') + ' until Ramaḍān', A.plural(info.daysTo, 'day') + ' حتى رمضان')
     );
   };
+  function qadaPace(gap) {
+    return gap < 1
+      ? tx('Fast each day you can before Ramaḍān', 'صُم ما استطعت قبل رمضان')
+      : gap === 1
+        ? tx('One a day finishes before Ramaḍān', 'صيام كل يوم يُتمّها قبل رمضان')
+        : tx(
+            'One every ' + gap + ' days finishes before Ramaḍān',
+            'صيام يوم كل ' + A.plural(gap, 'day') + ' يُتمّها قبل رمضان'
+          );
+  }
   function qadaCard(info) {
     var q = A.qadaOwed(),
       /* fasts owed from before the app was used are entered here, between one Ramaḍān and the next */
@@ -1018,6 +1110,7 @@
         ? tx(q.made + ' of ' + q.missed + ' made up', 'قُضي ' + dg(q.made) + ' من ' + dg(q.missed))
         : why.join(' · ')) +
       '</div></div></div>' +
+      (q.owed && !info.on ? '<p class="rm-pace small">' + qadaPace(Math.floor(info.daysTo / q.owed)) + '</p>' : '') +
       foot +
       earlier +
       '</div>'
@@ -1227,7 +1320,7 @@
     var it = window.DATA && window.DATA.items['r-qadr'],
       g = A.grade ? A.grade('tirmidhi:3513') : '';
     return (
-      '<div class="sec"><h2>The last ten nights</h2></div><div class="card col rm-ten"><div class="rm-sky">' +
+      '<div class="sec"><h2>The last ten nights</h2></div><div class="card col rm-ten"><div class="rm-glow">' +
       sky +
       '</div><div class="rm-tn"><div class="rm-tt">' +
       head +
@@ -1259,6 +1352,34 @@
 
   /* full page. What matters at this point of the season comes first: the day's row through the month, the last ten
      nights and zakāt al-fiṭr when they come, ʿĪd and the six of Shawwāl after it, make-up fasts before the next. */
+  /* the months still to pass, today's place in the first of them, and the crescent at the end */
+  function road(hj) {
+    var n = (9 - hj.m + 12) % 12,
+      few = n <= 3,
+      k = A.today(),
+      h = '';
+    for (var i = 0; i < n; i++) {
+      var first = A.shift(k, i ? Math.round(29.53 * i) + 15 - hj.d : 0),
+        name = A.hijri(first);
+      h +=
+        '<span' +
+        (i ? '' : ' class="now" style="--p:' + ((hj.d / 29.53) * 100).toFixed(1) + '%"') +
+        '><i></i>' +
+        (few || !i
+          ? '<em>' + (i ? esc(tx(name.name, name.ar)) : dg(hj.d) + ' ' + esc(tx(hj.name, hj.ar))) + '</em>'
+          : '') +
+        '</span>';
+    }
+    return (
+      '<div class="rm-road" aria-hidden="true">' +
+      h +
+      '<b><svg viewBox="-6 -6 12 12"><circle r="5"/><path d="' +
+      moonPath(5, 0.1) +
+      '"/></svg><em>' +
+      tx('Ramaḍān', 'رمضان') +
+      '</em></b></div>'
+    );
+  }
   A.V.ramadan = function () {
     var info = A.ramadanInfo(),
       k = A.today(),
@@ -1283,9 +1404,11 @@
         A.plural(info.daysTo, 'day') +
         '</div><div class="muted small">' +
         esc(A.fmtDate(info.start)) +
-        '</div></div><span class="badge">' +
-        ic('moonstar') +
-        '</span></div></div>';
+        '</div></div>' +
+        A.moonSVG(A.moonNow(), 'rm-moon') +
+        '</div>' +
+        road(hj) +
+        '</div>';
     if (info.on) {
       h += heroHtml(true) + A.ramadanNow() + A.rmRows([A.sightingRow(), A.gapsRow(true)]);
       if (eve) h += eidCard() + fitrCard();
@@ -1314,7 +1437,7 @@
         daily;
     h +=
       '<a class="card coll press h-gold" href="#/c/ramadan"><div class="badge">' +
-      ic('book') +
+      ic('quran') +
       '</div><div class="grow"><div class="t">Ramaḍān duʿāʾs</div><div class="s">The crescent, ifṭār and the last ten</div></div>' +
       ic('right', 's') +
       '</a>';
@@ -1433,7 +1556,7 @@
       A.rerender();
       A.N.haptic('heavy');
       A.fx.done();
-      A.toast('Khatm complete. May Allah accept it from you.', 'book');
+      A.toast('Khatm complete. May Allah accept it from you.', 'quran');
     });
   };
   A.acts['rm-imsak'] = function (el) {
@@ -1870,7 +1993,7 @@
     if (!info.on && !eid) {
       if (!inPage) return '';
       return (
-        '<div class="card row h-gold rm-daily-cta"><span class="badge s">' +
+        '<div class="card row h-gold rm-daily-cta"><span class="badge b-s">' +
         ic('share', 's') +
         '</span><div class="grow"><div class="t">Daily cards · Day 1 to Shawwāl</div><div class="faint small">Authentic daily reminders from Day 1 to the last ten nights, ʿĪd al-Fiṭr and Shawwāl</div></div><button type="button" class="btn sec sm" data-a="rm-share" data-i="0">Browse cards</button></div>'
       );

@@ -340,7 +340,7 @@
   function card(id) {
     var p = pref()[id],
       h =
-        '<div class="card rc-card"><div class="rc-h"><span class="badge s">' +
+        '<div class="card rc-card"><div class="rc-h"><span class="badge b-s">' +
         ic(id === 'morning' ? 'sunrise' : id === 'evening' ? 'sunset' : 'moon', 's') +
         '</span><div class="grow"><b>' +
         A.T(NAME[id]) +
@@ -408,25 +408,6 @@
     }
     return h + '</div>';
   }
-  function check(ok, t, act, data) {
-    return (
-      '<div class="set rc-ck' +
-      (ok ? ' ok' : '') +
-      '"><span class="rc-dot">' +
-      ic(ok ? 'check' : 'info', 's') +
-      '</span><div class="grow"><div class="t">' +
-      A.T(t) +
-      '</div></div>' +
-      (ok
-        ? ''
-        : '<div class="ctl"><button type="button" class="btn sec sm" data-a="' +
-          act +
-          '"' +
-          (data || '') +
-          '>Fix</button></div>') +
-      '</div>'
-    );
-  }
   A.settingSections.recite = function () {
     var U = A.settingsUI,
       r = pref(),
@@ -442,15 +423,14 @@
           ) +
           '</p>'
       ];
-    var ns = A.N.notifState() || {},
-      h =
-        '<p class="rc-lead">' +
-        A.T('Choose what happens at the time of each.') +
-        '</p>' +
-        IDS.map(card).join('') +
-        '<a class="btn ghost wide" href="#/settings/notifications">' +
-        ic('clock', 's') +
-        'Change reminder times</a>';
+    var h =
+      '<p class="rc-lead">' +
+      A.T('Choose what happens at the time of each.') +
+      '</p>' +
+      IDS.map(card).join('') +
+      '<a class="btn ghost wide" href="#/settings/notifications">' +
+      ic('clock', 's') +
+      'Change reminder times</a>';
     if (auto) {
       h +=
         U.group('How it plays', [
@@ -484,17 +464,7 @@
         ) +
         '</p>';
     }
-    if (A.recite.on() && own())
-      h += U.group('Ready on this phone', [
-        check(
-          S.notif.enabled && ns.granted !== false,
-          'Reminders are on',
-          ns.granted === false ? 'os-settings' : 'notif-master',
-          ' data-w="notifications"'
-        ),
-        check(ns.exact !== false, 'Exact alarms allowed', 'os-settings', ' data-w="exact"'),
-        check(A.N.call('batteryOk') !== false, 'Battery optimisation off', 'ob-battery')
-      ]);
+    if (A.recite.on() && own()) h += U.group('Ready on this phone', A.phoneRows());
     return ['Voice and recitation', h];
   };
   function saved() {

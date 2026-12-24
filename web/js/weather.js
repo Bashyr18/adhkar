@@ -43,6 +43,16 @@
       localStorage.removeItem(KEY);
     } catch (e) {}
   };
+  /* How much of the wind goes across the picture, whose left is the east: 1 all of it to the right, -1 to the left, and
+     about nothing when it blows towards the eye or away, and the rain falls straight. It is never quite steady: over a
+     minute or so it veers and backs a few degrees. */
+  W.side = function (ms) {
+    var w = W.now();
+    if (!w) return 1;
+    var t = W.storm.hold !== null ? W.storm.hold : ms / 1000,
+      from = (w.from == null ? 90 : w.from) + 13 * Math.sin(t * 0.083) + 8 * Math.sin(t * 0.21 + 2);
+    return Math.sin((from * Math.PI) / 180);
+  };
   function here0() {
     return round(S.loc.lat) + ',' + round(S.loc.lng);
   }
@@ -76,7 +86,7 @@
     if (want.place !== here0()) return W.refresh(true);
     failed = 0;
     var was = W.now();
-    last = read(c);
+    last = read(c, r.air && r.air.current && r.air.current.dust);
     last.land = ledger(r, last);
     last.lat = round(S.loc.lat);
     last.lng = round(S.loc.lng);
@@ -86,7 +96,14 @@
     if (A.skyWeather) A.skyWeather(!was || was.kind !== last.kind);
   };
   /* the World Meteorological Organization's code for present weather, put simply */
-  function read(c) {
+  /* West Africa in the months of the harmattan, the dry wind that carries the Sahara's dust down to the coast */
+  function harmattan() {
+    var l = S.loc,
+      m = new Date().getMonth();
+    return !!l && l.lat > 4 && l.lat < 24 && l.lng > -18 && l.lng < 24 && (m > 9 || m < 3);
+  }
+  /* dust: how much of it the air carries, in micrograms to the cubic metre */
+  function read(c, dust) {
     var k = c.weather_code,
       num = function (v) {
         return typeof v === 'number' && isFinite(v) ? v : 0;
@@ -96,9 +113,12 @@
         got: Date.now(),
         kind: '',
         deep: 0,
+        code: k,
         thunder: k >= 95,
         cover: A.clamp(num(c.cloud_cover) / 100, 0, 1),
         wind: num(c.wind_speed_10m),
+        /* where it blows from, in degrees; not told, from the east */
+        from: typeof c.wind_direction_10m === 'number' ? num(c.wind_direction_10m) : 90,
         temp: num(c.temperature_2m),
         rate: num(c.precipitation) * 4,
         name: ''
@@ -114,7 +134,10 @@
     else if (k === 73 || k === 85) set('snow', 2, 'Snow');
     else if (k === 75 || k === 86) set('snow', 3, 'Heavy snow');
     else if (k >= 95) set('rain', 3, 'Thunderstorm');
-    else
+    else if (dust >= (harmattan() ? 80 : 150)) {
+      var thick = dust >= 1000 ? 2 : dust >= 400 ? 1 : 0;
+      set('dust', thick, thick > 1 && w.wind >= 30 ? 'Dust storm' : harmattan() ? 'Harmattan' : 'Dust haze');
+    } else
       w.name = w.cover > 0.88 ? 'Overcast' : w.cover > 0.6 ? 'Cloudy' : w.cover > 0.25 ? 'Partly cloudy' : 'Clear sky';
     return w;
     function set(kind, deep, name) {
@@ -137,7 +160,7 @@
       d = window.DATA.rain;
     if (!w || w.demo || w.kind !== 'rain' || !d) return '';
     return (
-      '<section class="card col rain-card"><div class="row"><span class="badge s h-teal">' +
+      '<section class="card col rain-card"><div class="row"><span class="badge b-s h-teal">' +
       A.icon('rain', 's') +
       '</span><div class="grow"><b>' +
       A.T('It is raining') +
@@ -165,12 +188,12 @@
   W.askCard = function (days) {
     if (!W.can() || !S.loc || S.prefs.weather || S.hints.wx || days < 2) return '';
     return (
-      '<div class="card col"><div class="row"><span class="badge s h-teal">' +
-      A.icon('rain', 's') +
+      '<div class="card col"><div class="row"><span class="badge b-s h-teal">' +
+      A.icon('wxday', 's') +
       '</span><div class="grow"><b>' +
       A.T('The real weather, in your sky') +
       '</b><div class="faint small">' +
-      A.T('Rain, snow and cloud as they are outside.') +
+      A.T('Rain, snow, dust and cloud as they are outside.') +
       '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="wx-later">' +
       A.T('Not now') +
       '</button><button type="button" class="btn pri sm" data-a="wx-on">' +
@@ -196,10 +219,27 @@
 
   /* a look at it from Settings, for half a minute: named a preview for as long as it shows, and never kept */
   var KINDS = {
-      rain: ['Rain', { weather_code: 63, wind_speed_10m: 16, temperature_2m: 12 }, { soak: 1, pool: 0.5, snow: 0 }],
-      storm: ['Storm', { weather_code: 95, wind_speed_10m: 42, temperature_2m: 14 }, { soak: 1, pool: 0.85, snow: 0 }],
-      snow: ['Snow', { weather_code: 73, wind_speed_10m: 9, temperature_2m: -3 }, { soak: 0, pool: 0, snow: 7 }],
-      fog: ['Fog', { weather_code: 45, wind_speed_10m: 3, temperature_2m: 7 }, { soak: 0.4, pool: 0, snow: 0 }]
+      rain: [
+        'Rain',
+        { weather_code: 63, wind_speed_10m: 16, wind_direction_10m: 245, temperature_2m: 12 },
+        { soak: 1, pool: 0.5, snow: 0 }
+      ],
+      storm: [
+        'Storm',
+        { weather_code: 95, wind_speed_10m: 42, wind_direction_10m: 80, temperature_2m: 14, precipitation: 3 },
+        { soak: 1, pool: 0.85, snow: 0 }
+      ],
+      snow: [
+        'Snow',
+        { weather_code: 73, wind_speed_10m: 9, wind_direction_10m: 300, temperature_2m: -3 },
+        { soak: 0, pool: 0, snow: 7 }
+      ],
+      fog: ['Fog', { weather_code: 45, wind_speed_10m: 3, temperature_2m: 7 }, { soak: 0.4, pool: 0, snow: 0 }],
+      dust: [
+        'Dust',
+        { weather_code: 0, wind_speed_10m: 18, wind_direction_10m: 45, temperature_2m: 24, dust: 600 },
+        { soak: 0, pool: 0, snow: 0 }
+      ]
     },
     ends = 0;
   W.tryRow = function () {
@@ -244,7 +284,7 @@
       return;
     }
     clearTimeout(ends);
-    demo = read(Object.assign({ cloud_cover: 96 }, k[1]));
+    demo = read(Object.assign({ cloud_cover: k[1].dust ? 10 : 96 }, k[1]), k[1].dust);
     demo.demo = el.dataset.k;
     demo.land = Object.assign({}, k[2]);
     A.N.haptic('tick');
@@ -278,8 +318,9 @@
         .join('') +
       '<button type="button" class="off" data-a="wx-try" data-k="">' +
       A.icon('close', 'xs') +
+      '<span>' +
       A.T('Done') +
-      '</button>'
+      '</span></button>'
     );
   };
 
@@ -289,18 +330,39 @@
   W.sky = function () {
     return S.prefs.weather ? (S.prefs.wxSky === 'clear' ? 'clear' : 'real') : 'off';
   };
+  /* the mark of the weather outside: by day or by night, and by what falls */
+  W.icon = function () {
+    var w = W.now(),
+      t = S.loc && A.pday(A.today()),
+      now = Date.now(),
+      day = !t || !isFinite(t.maghrib) || (now >= t.sunrise && now < t.maghrib);
+    if (!w) return 'wxoff';
+    if (w.thunder) return 'wxstorm';
+    if (w.kind) return { rain: 'rain', snow: 'wxsnow', fog: 'wxfog', dust: 'wxdust' }[w.kind];
+    return w.cover > 0.6 ? 'cloud' : w.cover > 0.25 ? (day ? 'wxday' : 'wxnight') : day ? 'sun' : 'moon';
+  };
   W.button = function () {
     if (!W.can() || !S.loc) return '';
     var real = W.sky() === 'real';
     return (
-      '<button type="button" class="sk-mode" data-a="wx-sky" aria-pressed="' +
+      '<button type="button" class="sk-mode" data-i="' +
+      (real ? W.icon() : 'wxoff') +
+      '" data-a="wx-sky" aria-pressed="' +
       real +
       '" aria-label="' +
       A.esc(A.T(real ? 'Showing the real weather' : 'Showing a clear sky')) +
       '">' +
-      A.icon(real ? 'rain' : 'cloud', 's') +
+      A.icon(real ? W.icon() : 'wxoff', 's') +
       '</button>'
     );
+  };
+  /* the button keeps up with the sky: the weather turns, the sun goes down */
+  W.mark = function (box) {
+    var b = box && box.querySelector('.sk-mode'),
+      i = W.sky() === 'real' ? W.icon() : 'wxoff';
+    if (!b || b.dataset.i === i) return;
+    b.dataset.i = i;
+    b.innerHTML = A.icon(i, 's');
   };
   A.acts['wx-sky'] = function (el) {
     var to = W.sky() === 'real' ? 'clear' : 'real';
@@ -310,7 +372,7 @@
       A.sheet(
         A.T('The real weather, in your sky'),
         '<p class="muted" style="margin:0">' +
-          A.T('Rain, snow and cloud as they are outside.') +
+          A.T('Rain, snow, dust and cloud as they are outside.') +
           '</p><button type="button" class="btn pri" data-a="wx-on">' +
           A.T('Turn on') +
           '</button>' +
@@ -330,7 +392,10 @@
       was = document.querySelector('.sk-mode');
       if (was) was.focus({ preventScroll: true });
     }
-    A.toast(A.T(to === 'real' ? 'Showing the real weather' : 'Showing a clear sky'), to === 'real' ? 'rain' : 'cloud');
+    A.toast(
+      A.T(to === 'real' ? 'Showing the real weather' : 'Showing a clear sky'),
+      to === 'real' ? W.icon() : 'wxoff'
+    );
   };
 
   /* ---------- how much of it the picture shows ---------- */
@@ -342,7 +407,8 @@
     var c = A.clamp((w.cover - 0.45) / 0.5, 0, 1),
       over = c * c * (3 - 2 * c) * 0.86,
       haze = over * 0.1,
-      cloud = Math.min(1, 0.1 + w.cover * 1.3);
+      cloud = Math.min(1, 0.1 + w.cover * 1.3),
+      clear = -1;
     if (w.kind === 'rain') {
       over = Math.max(over, 0.72 + 0.07 * w.deep);
       haze = 0.2 + 0.1 * w.deep;
@@ -352,10 +418,24 @@
     } else if (w.kind === 'fog') {
       over = Math.max(over, 0.74);
       haze = 0.56;
+    } else if (w.kind === 'dust') {
+      /* no cloud, but the air itself: the sky goes pale and tawny, and the sun a white disc in it */
+      over = [0.32, 0.45, 0.62][w.deep];
+      haze = [0.3, 0.44, 0.62][w.deep];
+      clear = [0.86, 0.68, 0.38][w.deep];
     }
     /* under a full cover the loose cloud is grey against grey */
     cloud *= 1 - 0.5 * over;
-    return { w: w, k: k, over: over * k, haze: haze * k, cloud: 1 + (cloud - 1) * k };
+    return {
+      w: w,
+      k: k,
+      over: over * k,
+      haze: haze * k,
+      cloud: 1 + (cloud - 1) * k,
+      deck: clear < 0 && over * k > 0.6,
+      /* how much of the sun, the moon and the stars still comes through */
+      clear: clear < 0 ? 1 - Math.min(1, over * k * 1.15) : 1 + (clear - 1) * k
+    };
   };
 
   W.lite = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
@@ -363,26 +443,270 @@
   W.build = function (view, w) {
     var front = view.querySelector('.sk-wx'),
       back = view.querySelector('.wx-back'),
-      key = w.kind + w.deep + w.thunder;
+      key = w.kind + w.deep + w.thunder + W.cold(w);
     if (front._key === key) return;
     front._key = key;
     front.innerHTML =
-      '<i class="wx-haze"></i>' +
+      (w.kind === 'dust'
+        ? '<div class="wx-dust"><i class="wx-haze"></i><div class="wx-fog"><i></i><i></i></div></div>'
+        : '<i class="wx-haze"></i>') +
       (w.kind === 'fog' ? '<div class="wx-fog"><i></i><i></i></div>' : '') +
-      (w.kind === 'rain' || w.kind === 'snow' ? '<canvas></canvas>' : '') +
-      (w.thunder ? '<i class="wx-lume"></i>' : '');
-    back.innerHTML = w.thunder ? '<i class="wx-flash"></i><canvas></canvas>' : '';
+      (w.kind === 'rain' || w.kind === 'snow' ? '<canvas></canvas>' : '');
+    back.innerHTML = w.thunder ? '<i class="wx-dark"></i><canvas></canvas>' : '';
+    W.frost(view, front, w, !S.prefs.motion || S.prefs.calm || matchMedia('(prefers-reduced-motion: reduce)').matches);
     front.querySelectorAll('.wx-fog i').forEach(function (el, i) {
-      bank(el, 31 + i * 57);
+      bank(el, 31 + i * 57, w.kind === 'dust' ? '226,196,150' : '255,255,255');
+    });
+    var air = front.querySelector('.wx-dust');
+    if (!air) return;
+    blow(air, true);
+    air.addEventListener('animationend', function (e) {
+      if (e.animationName === 'wxClear') blow(air);
     });
   };
+  /* ---------- rain on the glass ---------- */
+  /* A drop gathers, holds, and runs: slow, then all at once, bending a little, leaving its water behind it. The streak
+     then dries from the top. It is drawn once and only moved, so it costs the phone nothing while it runs. */
+  var lately = [];
+  function place(wide) {
+    for (var i = 0, x; i < 6; i++) {
+      x = (0.03 + Math.random() * 0.94) * wide;
+      if (
+        lately.every(function (o) {
+          return Math.abs(o - x) > wide * 0.09;
+        })
+      )
+        break;
+    }
+    lately = lately.concat(x).slice(-3);
+    return x;
+  }
+  W.run = function (view, x, y) {
+    var front = view.querySelector('.sk-wx'),
+      w = W.now(),
+      H = view.clientHeight,
+      wide = view.clientWidth;
+    if (!front || !w || !front.animate || front.querySelectorAll('.wx-run').length >= (W.lite ? 2 : 4)) return false;
+    var by = x === undefined,
+      rnd = Math.random,
+      /* many small, a few large; some only stand there and dry */
+      size = by ? 2.4 + Math.pow(rnd(), 2) * 4.2 : 5.4 + rnd() * 1.6,
+      stays = by && rnd() < 0.3,
+      top = by ? H * (0.02 + rnd() * 0.6) : y,
+      len = Math.round(Math.min(H * (0.14 + Math.pow(rnd(), 1.3) * 0.56) * (by ? 1 : 1.2), H - top)),
+      box = document.createElement('div'),
+      cv = document.createElement('canvas'),
+      dpr = Math.min(window.devicePixelRatio || 1, W.lite ? 1.5 : 2),
+      half = 24,
+      a = rnd() * 6.3,
+      b = 24 + rnd() * 40,
+      c = 8 + rnd() * 11,
+      sway = 0.8 + rnd() * 2,
+      ink0 = 0.42 + rnd() * 0.4,
+      lean = W.side(performance.now()) * Math.min(1, w.wind / 55) * (6 + rnd() * 8),
+      g,
+      i;
+    if (len < 40) return false;
+    var bend = function (d) {
+      return (
+        lean * (d / len) + Math.min(1, d / 30) * (sway * Math.sin(a + d / b) + sway * 0.45 * Math.sin(a * 2.3 + d / c))
+      );
+    };
+    cv.width = half * 2 * dpr;
+    cv.height = len * dpr;
+    g = cv.getContext('2d');
+    if (!g) return false;
+    g.scale(dpr, dpr);
+    /* the streak: a dark edge, a light edge, and beads left standing in it */
+    [
+      [-0.3, 'rgba(18,26,38,', 0.17],
+      [0.28, 'rgba(255,255,255,', 0.26]
+    ].forEach(function (e) {
+      var ink = g.createLinearGradient(0, 0, 0, len);
+      ink.addColorStop(0, e[1] + '0)');
+      ink.addColorStop(0.18, e[1] + (e[2] * ink0 * 0.6).toFixed(3) + ')');
+      ink.addColorStop(1, e[1] + (e[2] * ink0).toFixed(3) + ')');
+      g.strokeStyle = ink;
+      g.lineWidth = size * 0.24;
+      g.beginPath();
+      for (var d = 0; d <= len; d += 3) g.lineTo(half + bend(d) + e[0] * size, d);
+      g.stroke();
+    });
+    for (i = rnd() * 4; i < len / 24; i += 0.6 + rnd() * 1.6) {
+      var d = len * (0.12 + rnd() * 0.8),
+        r = size * (0.14 + rnd() * 0.16);
+      g.fillStyle = 'rgba(18,26,38,.22)';
+      g.beginPath();
+      g.arc(half + bend(d), d, r + 0.4, 0, 6.3);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)';
+      g.beginPath();
+      g.arc(half + bend(d) + r * 0.25, d + r * 0.3, r * 0.6, 0, 6.3);
+      g.fill();
+    }
+    box.className = 'wx-run';
+    box.innerHTML = '<div><div></div><i></i></div>';
+    var fall = box.firstChild,
+      clip = fall.firstChild,
+      bead = fall.lastChild;
+    clip.appendChild(cv);
+    box.style.cssText =
+      'left:' + ((by ? place(wide) : x) - half).toFixed(1) + 'px;top:' + top.toFixed(1) + 'px;height:' + len + 'px';
+    bead.style.width = size + 'px';
+    bead.style.height = size * 1.25 + 'px';
+    bead.style.margin = -size * 0.7 + 'px 0 0 ' + (half - size / 2) + 'px';
+    front.appendChild(box);
+    if (stays) {
+      clip.remove();
+      bead.animate(
+        [
+          { opacity: 0, transform: 'scale(.2)' },
+          { opacity: 0.9, transform: 'none', offset: 0.2 },
+          { opacity: 0.8, transform: 'scale(1,1.08)', offset: 0.6 },
+          { opacity: 0, transform: 'scale(.7)' }
+        ],
+        { duration: 3200 + rnd() * 4200, easing: 'ease-out', fill: 'forwards' }
+      ).onfinish = function () {
+        box.remove();
+      };
+      return true;
+    }
+    /* how it runs: caught, then let go, never twice the same */
+    var n = 28,
+      at = [0],
+      down = [],
+      up = [],
+      drop = [],
+      pace = [];
+    for (i = 0; i < 9; i++) pace[i] = 0.06 + Math.pow(rnd(), 2.2);
+    for (i = 1; i <= n; i++) {
+      var u = (i / n) * 7.99,
+        v = u | 0,
+        m = (1 - Math.cos((u - v) * Math.PI)) / 2;
+      at[i] = at[i - 1] + pace[v] * (1 - m) + pace[v + 1] * m;
+    }
+    for (i = 0; i <= n; i++) {
+      var to = (at[i] / at[n]) * len,
+        quick = i ? Math.min(1, ((at[i] - at[i - 1]) / at[n]) * n * 0.45) : 0,
+        thin = 1 - 0.45 * (i / n);
+      down.push({ transform: 'translate3d(0,' + to.toFixed(2) + 'px,0)' });
+      up.push({ transform: 'translate3d(0,' + (len - to).toFixed(2) + 'px,0)' });
+      drop.push({
+        transform:
+          'translate3d(' +
+          bend(to).toFixed(2) +
+          'px,0,0) scale(' +
+          (thin * (1 - 0.14 * quick)).toFixed(3) +
+          ',' +
+          (thin * (1 + 0.5 * quick)).toFixed(3) +
+          ')'
+      });
+    }
+    var hold = by ? 500 + rnd() * 2200 : 260 + rnd() * 160,
+      time = A.clamp((len / (34 + size * 9 + rnd() * 50)) * 1000, 900, 6000),
+      dry = { delay: hold + time + rnd() * 700, duration: 1700 + rnd() * 2600, easing: 'ease-in', fill: 'forwards' },
+      go = { delay: hold, duration: time, fill: 'both' };
+    bead.animate(
+      [
+        { opacity: 0, scale: 0.2 },
+        { opacity: 1, scale: 1 }
+      ],
+      { duration: hold, easing: 'ease-out' }
+    );
+    bead.animate(drop, go);
+    fall.animate(down, go);
+    cv.animate(up, go);
+    bead.animate([{ opacity: 1 }, { opacity: 0 }], { delay: hold + time, duration: 700, fill: 'forwards' });
+    clip.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        { transform: 'translate3d(0,' + len + 'px,0)', opacity: 0 }
+      ],
+      dry
+    ).onfinish = function () {
+      box.remove();
+    };
+    cv.animate([{ transform: 'none' }, { transform: 'translate3d(0,' + -len + 'px,0)' }], dry);
+    return true;
+  };
+  /* how long until the next one, in seconds */
+  W.nextRun = function (w) {
+    if (Math.random() < 0.16) return 0.2 + Math.random() * 0.5;
+    return Math.min(12, 0.3 - Math.log(Math.random() || 1) * [5.5, 3.6, 2.5, 1.7][w.deep] * (W.lite ? 1.6 : 1));
+  };
+  /* the glass answers a finger: a drop gathers under it and runs; frost melts and its water runs; in dust, a gust
+     clears the air */
+  W.touch = function (view, px, py) {
+    var w = view.classList.contains('wx') && W.now(),
+      r = view.getBoundingClientRect(),
+      x = A.ar() ? r.right - px : px - r.left;
+    if (!w) return false;
+    if (W.melt(view, x, py - r.top)) return W.run(view, x, py - r.top) || true;
+    if (w.kind !== 'rain' && w.kind !== 'dust') return false;
+    if (w.kind === 'rain') return W.run(view, x, py - r.top);
+    var air = view.querySelector('.wx-dust');
+    if (!air || !air.animate || (air._gust && air._gust.playState === 'running')) return false;
+    var puff = gust('wx-gust now');
+    air.parentNode.appendChild(puff);
+    puff.addEventListener('animationend', function () {
+      puff.remove();
+    });
+    air._gust = air.animate(
+      [{ opacity: 1 }, { opacity: 0.3, offset: 0.35 }, { opacity: 0.38, offset: 0.55 }, { opacity: 1 }],
+      {
+        duration: 8000,
+        easing: 'ease-in-out'
+      }
+    );
+    return true;
+  };
+  /* ---------- wind in the dust ---------- */
+  /* no two gusts alike: each has its own strength, length and shape, and the lull before it is its own */
+  function wisps() {
+    var rnd = Math.random,
+      out = [];
+    for (var i = 3 + ((rnd() * 4) | 0); i > 0; i--)
+      out.push(
+        'radial-gradient(' +
+          (22 + rnd() * 30).toFixed(0) +
+          '% ' +
+          (7 + rnd() * 12).toFixed(0) +
+          '% at ' +
+          (28 + rnd() * 44).toFixed(0) +
+          '% ' +
+          (12 + rnd() * 78).toFixed(0) +
+          '%, rgba(var(--gr), ' +
+          (0.18 + rnd() * 0.24).toFixed(2) +
+          '), transparent)'
+      );
+    return out.join(',');
+  }
+  function gust(cls) {
+    var i = document.createElement('i');
+    i.className = cls;
+    i.style.background = wisps();
+    return i;
+  }
+  function blow(air, first) {
+    var rnd = Math.random,
+      st = air.style,
+      haze = air.querySelector('.wx-haze'),
+      old = air.querySelector('.wx-gust');
+    st.setProperty('--gd', (6.5 + rnd() * 8).toFixed(1) + 's');
+    st.setProperty('--gw', (first ? 0.5 + rnd() * 3 : 1 + Math.min(20, -Math.log(rnd() || 1) * 7)).toFixed(1) + 's');
+    st.setProperty('--gp', (0.4 + rnd() * 0.6).toFixed(2));
+    if (old) old.remove();
+    haze.replaceWith(haze.cloneNode());
+    air.appendChild(gust('wx-gust'));
+  }
+
   /* a bank of fog, drawn once: many soft breaths of it, meeting its own end */
   var banks = {};
-  function bank(el, seed) {
+  function bank(el, seed, rgb) {
     var use = function (u) {
       el.style.backgroundImage = u;
     };
-    if (banks[seed]) return use(banks[seed]);
+    if (banks[seed + rgb]) return use(banks[seed + rgb]);
     var w = 900,
       h = 150,
       c = document.createElement('canvas'),
@@ -405,15 +729,15 @@
         g.translate(x + k * w, y);
         g.scale(2.6, 1);
         var s = g.createRadialGradient(0, 0, 0, 0, 0, z);
-        s.addColorStop(0, 'rgba(255,255,255,.15)');
-        s.addColorStop(1, 'rgba(255,255,255,0)');
+        s.addColorStop(0, 'rgba(' + rgb + ',.15)');
+        s.addColorStop(1, 'rgba(' + rgb + ',0)');
         g.fillStyle = s;
         g.fillRect(-z, -z, z * 2, z * 2);
         g.restore();
       }
     }
     c.toBlob(function (b) {
-      if (b) use((banks[seed] = 'url(' + URL.createObjectURL(b) + ')'));
+      if (b) use((banks[seed + rgb] = 'url(' + URL.createObjectURL(b) + ')'));
     });
   }
 

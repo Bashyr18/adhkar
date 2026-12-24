@@ -130,13 +130,13 @@
 /* a flame's small unrest, not a pulse */
 @keyframes sn-lamp {
   18% {
-    opacity: 0.72;
+    opacity: var(--f1, 0.72);
   }
   31% {
     opacity: 0.95;
   }
   52% {
-    opacity: 0.62;
+    opacity: var(--f2, 0.62);
   }
   77% {
     opacity: 1;

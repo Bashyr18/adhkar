@@ -170,6 +170,11 @@
     return '';
   };
   B.notebookBio = function () {};
+  // There are no home-screen widgets to keep the sessions for.
+  B.shelf = function () {};
+  B.takeShelfEvents = function () {
+    return '[]';
+  };
   names.concat(desk).forEach(function (n) {
     D[n] = B[n] = function () {
       return call(n, Array.prototype.slice.call(arguments));

@@ -318,7 +318,7 @@
       '</div></div>';
     if (last && last.i > 0 && Date.now() - last.at < 12 * 3600000 && PR[last.p])
       h +=
-        '<button type="button" class="card coll press lp-resume" data-a="lp-resume"><span class="badge s">' +
+        '<button type="button" class="card coll press lp-resume" data-a="lp-resume"><span class="badge b-s">' +
         ic('play', 's') +
         '</span><div class="grow"><div class="t">Continue ' +
         esc(pname(last.p)) +
@@ -331,7 +331,7 @@
         '</button>';
     if (g === 'f' && A.isExcused(A.today()))
       h +=
-        '<div class="occ h-rose"><div class="badge s" style="--h:var(--rose)">' +
+        '<div class="occ h-rose"><div class="badge b-s" style="--h:var(--rose)">' +
         ic('moonstar', 's') +
         '</div><div class="grow"><div class="t">On a break from ṣalāh</div><div class="d">Learning is still rewarded, and there is nothing to make up.</div></div></div>';
     h +=
@@ -403,7 +403,7 @@
       '</button>';
     var nt = notes(g, p);
     h +=
-      '<details class="card pad0 lp-notes"><summary><span class="badge s">' +
+      '<details class="card pad0 lp-notes"><summary><span class="badge b-s">' +
       ic(g === 'f' ? 'heart' : 'user', 's') +
       '</span><span class="grow"><b>' +
       (g === 'f' ? 'For sisters' : 'For brothers') +
@@ -438,7 +438,7 @@
         '</div>';
       if (!all.seen) {
         h +=
-          '<div class="card qz-dash qz-new"><div class="qz-new-h"><span class="badge s">' +
+          '<div class="card qz-dash qz-new"><div class="qz-new-h"><span class="badge b-s">' +
           ic('spark', 's') +
           '</span><div class="grow"><div class="t">' +
           A.T('How well do you know the prayer?') +
@@ -546,10 +546,10 @@
       }
     }
     h +=
-      '<div class="grid2 lp-tools"><button type="button" class="card coll press" data-a="lp-sahw"><span class="badge s">' +
+      '<div class="grid2 lp-tools"><button type="button" class="card coll press" data-a="lp-sahw"><span class="badge b-s">' +
       ic('info', 's') +
       '</span><div class="grow"><div class="t">A mistake in prayer</div><div class="s">Sujūd as-sahw</div></div></button>' +
-      '<a class="card coll press" href="#/c/inprayer"><span class="badge s">' +
+      '<a class="card coll press" href="#/c/inprayer"><span class="badge b-s">' +
       ic('book', 's') +
       '</span><div class="grow"><div class="t">Practise the words</div><div class="s">Listen and memorise</div></div></a></div>';
     return { html: h, title: 'Learn the prayer', tab: 3 };
@@ -610,15 +610,9 @@
             : check('wait', 'clock', 'Not yet time', P.NAMES[tk] + ' begins at ' + A.fmtTxt(t))
         );
       out.push(
-        check(
-          'ok',
-          'compass',
-          'Facing the qibla',
-          Math.round(P.qibla(S.loc.lat, S.loc.lng)) + '° from north',
-          '#/qibla'
-        )
+        check('ok', 'qibla', 'Facing the qibla', Math.round(P.qibla(S.loc.lat, S.loc.lng)) + '° from north', '#/qibla')
       );
-    } else out.push(check('ok', 'compass', 'Facing the qibla', 'Set your location to find it', '#/location'));
+    } else out.push(check('ok', 'qibla', 'Facing the qibla', 'Set your location to find it', '#/location'));
     out.push(
       check(
         'ok',
@@ -635,7 +629,7 @@
   }
   function note(icon, t, key) {
     return (
-      '<div class="gd-pt"><span class="badge s">' +
+      '<div class="gd-pt"><span class="badge b-s">' +
       ic(icon, 's') +
       '</span><div class="grow"><div class="t">' +
       esc(t) +
@@ -662,13 +656,13 @@
               'Your prayer at home is better for you, and the masjid is not barred to you',
               'abudawud:567'
             ),
-            note('hands', 'Behind an imam, alert him by clapping', 'bukhari:1203'),
-            note('star', 'In congregation, the best rows for women are the last', 'muslim:440')
+            note('fingers', 'Behind an imam, alert him by clapping', 'bukhari:1203'),
+            note('mat', 'In congregation, the best rows for women are the last', 'muslim:440')
           ]
         : [
             note('user', 'Keep the shoulders covered', 'bukhari:359'),
-            note('hands', 'Behind an imam, alert him by saying Subḥānallāh', 'bukhari:1203'),
-            note('star', 'The best rows for men are the first', 'muslim:440')
+            note('wave', 'Behind an imam, alert him by saying Subḥānallāh', 'bukhari:1203'),
+            note('mat', 'The best rows for men are the first', 'muslim:440')
           ];
     if (p === 'jumuah')
       out.unshift(
@@ -1024,7 +1018,7 @@
       '<a class="btn pri wide" href="' +
       (fard || p === 'jumuah' ? '#/r/salah/0/' + tk : '#/c/salah') +
       '">' +
-      ic('mosque', 's') +
+      ic('book', 's') +
       'Adhkār after the prayer</a>';
     if (canLog)
       h +=

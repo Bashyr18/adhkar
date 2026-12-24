@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a prayer whose time has not come: a small dot, nothing to press yet -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="5dp"><shape android:shape="oval"><size android:width="3dp" android:height="3dp" /><solid android:color="#66F5F0E7" /></shape></inset>

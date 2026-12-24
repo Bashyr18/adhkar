@@ -150,6 +150,8 @@
     'sync',
     'takeTrackerEvents',
     'takeWidgetEvents',
+    'shelf',
+    'takeShelfEvents',
     'pinWidget',
     'volumeKeys',
     'audioHold',

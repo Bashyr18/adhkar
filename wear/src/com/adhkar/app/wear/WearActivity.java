@@ -33,6 +33,7 @@ import android.view.Surface;
 import android.view.View;
 import android.view.ViewConfiguration;
 
+import com.adhkar.app.MoonCalc;
 import com.adhkar.app.PrayerCalc;
 
 import java.text.SimpleDateFormat;
@@ -44,22 +45,23 @@ import java.util.TimeZone;
 /**
  * Adhkār for Wear OS — OLED wrist companion (standalone APK and Play Store Wear OS AAB).
  * Faces (vertical swipe or rotary crown):
- *   0 — Next Prayer countdown arc, 5 prayer dots (tap lower zone to mark active prayer),
- *       tap top city to toggle Standard / Ḥanafī ʿAṣr, long-press to switch GPS / 24 global cities.
- *   1 — Rotary-crown / tap Tasbīḥ bead arc with milestone haptics & phrase switcher.
- *   2 — Display-rotation-remapped, true-north declination-corrected Qibla compass with
- *       non-gyro geomagnetic fallback, low-accuracy calibration cue & alignment glow.
+ *   0 - The day as a ring, midnight at the top, one arc to each prayer time; the next prayer counts down
+ *       within it. Tap the button to mark the prayer, tap the city to change it.
+ *   1 - Today's times.
+ *   2 - Tasbīḥ: a ring of beads, one to each count, with the crown or a tap.
+ *   3 - Qibla: a compass rose corrected for display rotation and true north.
+ *   4 - The moon as it stands tonight, within the Hijri month: a bead to each of its days.
  */
 public final class WearActivity extends Activity implements SensorEventListener {
-    private static final int PAGE_PRAYER = 0, PAGE_TASBIH = 1, PAGE_QIBLA = 2;
-    private static final int REQ_LOC = 41;
-    private static final String[] PHRASES_AR = {
+    private static final int PAGE_PRAYER = 0, PAGE_TIMES = 1, PAGE_TASBIH = 2, PAGE_QIBLA = 3, PAGE_MOON = 4, PAGES = 5;
+    private static final int REQ_LOC = 41, REQ_SEARCH = 42;
+    static final String[] PHRASES_AR = {
             "سُبْحَانَ اللَّهِ", "الْحَمْدُ لِلَّهِ", "اللَّهُ أَكْبَرُ", "لَا إِلَٰهَ إِلَّا اللَّهُ", "أَسْتَغْفِرُ اللَّهَ"
     };
-    private static final String[] PHRASES_TR = {
+    static final String[] PHRASES_TR = {
             "Subḥānallāh", "Alḥamdulillāh", "Allāhu akbar", "Lā ilāha illallāh", "Astaghfirullāh"
     };
-    private static final int[] PHRASES_TGT = {33, 33, 34, 100, 100};
+    static final int[] PHRASES_TGT = {33, 33, 34, 100, 100};
 
     private static final class City {
         final String en, ar, tz, method, asr;
@@ -127,7 +129,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
     private int locationRequest;
     private final Runnable locationTimeout = () -> {
         stopLoc();
-        flash(t("No fix · choose a city", "اختر مدينة"));
+        flash(t("No location found", "تعذّر التحديد"));
         if(!sp.contains("placeId")) places();
     };
 
@@ -152,17 +154,31 @@ public final class WearActivity extends Activity implements SensorEventListener 
         view.invalidate();
     }
 
-    private android.app.AlertDialog picker;
+    private RoundPicker picker;
     @Override protected void onDestroy(){
-        if(picker!=null)picker.dismiss();
+        if(picker!=null){picker.setOnDismissListener(null);picker.dismiss();}
         super.onDestroy();
     }
+    /** A list of choices; swiping one away returns to the list before it. */
+    private void pick(String title, java.util.List<String> labels, java.util.List<String> notes, int current, java.util.List<Runnable> actions, Runnable back) {
+        if (isFinishing() || isDestroyed()) return;
+        final boolean[] picked = {false};
+        picker = new RoundPicker(this, title, labels, notes, current, i -> {
+            picked[0] = true;
+            ui.post(actions.get(i));
+        });
+        picker.setOnDismissListener(d -> { if (!picked[0] && back != null) back.run(); });
+        picker.show();
+    }
+
     private void places() {
         if(isFinishing() || isDestroyed() || (picker!=null && picker.isShowing()))return;
-        boolean phone=sp.contains("phoneSnapshot");
         java.util.ArrayList<String> labels = new java.util.ArrayList<>();
         java.util.ArrayList<Runnable> actions = new java.util.ArrayList<>();
-        if(phone) {
+        boolean paired = sp.getBoolean("paired",false), chosen = sp.contains("placeId"), fixed = sp.getBoolean("gps_fixed",false);
+        int current = -1;
+        if(sp.contains("phoneSnapshot")) {
+            if (paired) current = 0;
             labels.add(t("Follow phone", "اتبع الهاتف"));
             actions.add(() -> {
                 sp.edit().putBoolean("paired",true).putLong("pairStart",System.currentTimeMillis()).putBoolean("applied",false).putBoolean("localPhrase",false).remove("asr").apply();
@@ -171,47 +187,135 @@ public final class WearActivity extends Activity implements SensorEventListener 
                 recreate();
             });
         }
+        if (chosen && !paired && cityIdx == -1 && !fixed) current = labels.size();
         labels.add(t("Use location", "موقعي"));
         actions.add(this::requestWatchLocation);
-        labels.add(t("Regional ʿAṣr", "العصر المحلي"));
-        actions.add(() -> {
-            asrOverride="";
-            sp.edit().remove("asr").apply();
-            cachedSig="";
-            ensureCache(System.currentTimeMillis());
-            PairLink.refreshSurfaces(WearActivity.this);
-            view.invalidate();
-            if(!sp.contains("placeId")) ui.post(this::places);
+        labels.add(t("Search", "بحث"));
+        actions.add(this::searchCities);
+        labels.add(t("All countries", "كل البلدان"));
+        actions.add(this::countries);
+        java.util.HashSet<String> seen = new java.util.HashSet<>();
+        for (String line : sp.getString("recentAtlas", "").split("\n")) {
+            Atlas.Place p = Atlas.unpack(line);
+            if (p == null) continue;
+            seen.add(p.en);
+            if (chosen && !paired && fixed && cityIdx == -1 && p.en.equals(sp.getString("gps_name", ""))) current = labels.size();
+            labels.add(p.name(isAr()));
+            actions.add(() -> choose(p));
+        }
+        java.util.ArrayList<Integer> order = new java.util.ArrayList<>();
+        for (int idx : WearMigration.parseRecentIndices(sp.getString("recentCities", ""), allCityKeys())) order.add(idx);
+        for (int i = 0; i < CITIES.length; i++) if (!order.contains(i)) order.add(i);
+        for (int idx : order) {
+            if (seen.contains(CITIES[idx].en)) continue;
+            if (chosen && !paired && cityIdx == idx) current = labels.size();
+            labels.add(isAr() ? CITIES[idx].ar : CITIES[idx].en);
+            actions.add(() -> selectCity(idx));
+        }
+        if (chosen) {
+            boolean hanafi = cachedOpts != null && "hanafi".equals(cachedOpts.asr);
+            int top = sp.contains("phoneSnapshot") ? 4 : 3;
+            labels.add(top, hanafi ? t("Standard ʿAṣr", "العصر (الجمهور)") : t("Ḥanafī ʿAṣr", "العصر الحنفي"));
+            actions.add(top, () -> setAsr(hanafi ? "std" : "hanafi"));
+            if (current >= top) current++;
+            if (!asrOverride.isEmpty()) {
+                labels.add(top + 1, t("Regional ʿAṣr", "العصر المحلي"));
+                actions.add(top + 1, () -> setAsr(""));
+                if (current > top) current++;
+            }
+        }
+        pick(t("Choose location","اختر الموقع"), labels, null, current, actions, () -> { if(!sp.contains("placeId")) finish(); });
+    }
+
+    private void setAsr(String v) {
+        asrOverride = v;
+        if (v.isEmpty()) sp.edit().remove("asr").apply(); else sp.edit().putString("asr", v).apply();
+        cachedSig = "";
+        ensureCache(System.currentTimeMillis());
+        haptic(20, 140);
+        flash("hanafi".equals(cachedOpts.asr) ? t("Ḥanafī ʿAṣr", "العصر الحنفي") : t("Standard ʿAṣr", "العصر (الجمهور)"));
+        PairLink.refreshSurfaces(this);
+        updateA11y();
+    }
+
+    private final Atlas atlas = new Atlas(() -> new java.io.BufferedReader(
+            new java.io.InputStreamReader(getAssets().open("cities.txt"), java.nio.charset.StandardCharsets.UTF_8), 1 << 15));
+    private interface Read<T> { T run() throws java.io.IOException; }
+    /** Reads the city list off the main thread, then shows what it found. */
+    private <T> void read(Read<T> job, java.util.function.Consumer<T> then) {
+        new Thread(() -> {
+            T got = null;
+            try { got = job.run(); } catch (Exception ignored) { }
+            final T done = got;
+            ui.post(() -> { if (done != null && !isFinishing() && !isDestroyed()) then.accept(done); });
+        }).start();
+    }
+    private void countries() {
+        read(() -> atlas.lands(isAr()), lands -> {
+            java.util.ArrayList<String> labels = new java.util.ArrayList<>();
+            java.util.ArrayList<Runnable> actions = new java.util.ArrayList<>();
+            for (Atlas.Land l : lands) {
+                labels.add(l.name(isAr()));
+                actions.add(() -> read(() -> atlas.in(l, 150), found -> cities(l.name(isAr()), found, false, this::countries)));
+            }
+            pick(t("Countries", "البلدان"), labels, null, -1, actions, this::places);
         });
-        int[] recents = WearMigration.parseRecentIndices(sp.getString("recentCities", ""), allCityKeys());
-        java.util.HashSet<Integer> seen = new java.util.HashSet<>();
-        for (int idx : recents) {
-            seen.add(idx);
-            final int pick = idx;
-            labels.add("★ " + (isAr() ? CITIES[idx].ar : CITIES[idx].en));
-            actions.add(() -> selectCity(pick));
+    }
+    private void cities(String title, java.util.List<Atlas.Place> found, boolean notes, Runnable back) {
+        java.util.ArrayList<String> labels = new java.util.ArrayList<>(), where = new java.util.ArrayList<>();
+        java.util.ArrayList<Runnable> actions = new java.util.ArrayList<>();
+        for (Atlas.Place p : found) {
+            labels.add(p.name(isAr()));
+            where.add(p.land.name(isAr()));
+            actions.add(() -> choose(p));
         }
-        for (int i = 0; i < CITIES.length; i++) {
-            if (seen.contains(i)) continue;
-            final int pick = i;
-            labels.add(isAr() ? CITIES[i].ar : CITIES[i].en);
-            actions.add(() -> selectCity(pick));
-        }
-        android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(this)
-            .setTitle(t("Choose location","اختر الموقع"))
-            .setItems(labels.toArray(new String[0]), (d, i) -> {
-                if (i >= 0 && i < actions.size()) actions.get(i).run();
-            }).create();
-        dialog.setOnCancelListener(d->{ if(!sp.contains("placeId")) finish(); });
-        picker=dialog;
-        dialog.show();
-        dialog.getListView().setSelection(0);
-        dialog.getListView().requestFocus();
+        pick(title, labels, notes ? where : null, -1, actions, back);
+    }
+    private void searchCities() {
+        android.app.RemoteInput ask = new android.app.RemoteInput.Builder("q").setLabel(t("City", "المدينة")).build();
+        ask.getExtras().putBoolean("android.support.wearable.input.extra.DISALLOW_EMOJI", true);
+        try {
+            startActivityForResult(new android.content.Intent("android.support.wearable.input.action.REMOTE_INPUT")
+                    .putExtra("android.support.wearable.input.extra.REMOTE_INPUTS", new android.app.RemoteInput[]{ask}), REQ_SEARCH);
+        } catch (android.content.ActivityNotFoundException e) { countries(); }
+    }
+    @Override protected void onActivityResult(int req, int result, android.content.Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req != REQ_SEARCH) return;
+        Bundle said = data == null ? null : android.app.RemoteInput.getResultsFromIntent(data);
+        CharSequence q = said == null ? null : said.getCharSequence("q");
+        if (q == null || q.toString().trim().isEmpty()) { places(); return; }
+        searching = true;
+        read(() -> atlas.search(q.toString(), 40), found -> {
+            searching = false;
+            if (found.isEmpty()) { flash(t("No city found", "لا توجد مدينة")); places(); }
+            else cities(q.toString().trim(), found, true, this::places);
+        });
+    }
+    private boolean searching;
+
+    /** A place from the full list is kept with its own coordinates, clock and method. */
+    private void choose(Atlas.Place p) {
+        for (int i = 0; i < CITIES.length; i++)
+            if (CITIES[i].tz.equals(p.tz) && Atlas.fold(CITIES[i].en).equals(Atlas.fold(p.en))) { selectCity(i); return; }
+        stopLoc();
+        ++locationRequest;
+        cityIdx = -1;
+        sp.edit().putString("placeId","gps").remove("city").putBoolean("paired",false).putBoolean("gps_fixed",true)
+                .putString("recentAtlas", Atlas.recent(sp.getString("recentAtlas",""), p))
+                .putFloat("gps_lat",(float)p.lat).putFloat("gps_lng",(float)p.lng).putString("gps_tz",p.tz)
+                .putString("gps_name",p.en).putString("gps_ar",p.ar).putString("gps_method",p.land.method).putString("gps_asr",p.land.asr).apply();
+        cachedSig = "";
+        ensureCache(System.currentTimeMillis());
+        PairLink.refreshSurfaces(this);
+        haptic(30, 180);
+        updateA11y();
+        view.invalidate();
     }
 
     private final Runnable minuteTick = new Runnable() {
         @Override public void run() {
-            if (view != null && page == PAGE_PRAYER) {
+            if (view != null && timed()) {
                 view.invalidate();
                 updateA11y();
                 scheduleMinuteTick();
@@ -219,9 +323,11 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
     };
 
+    private boolean timed() { return page != PAGE_TASBIH && page != PAGE_QIBLA; }
+
     private void scheduleMinuteTick() {
         ui.removeCallbacks(minuteTick);
-        if (page != PAGE_PRAYER) return;
+        if (!timed()) return;
         long now = System.currentTimeMillis();
         long delay = 60000L - (now % 60000L) + 120L;
         ui.postDelayed(minuteTick, delay);
@@ -282,6 +388,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         asrOverride = sp.getString("asr", "");
         phraseIdx = Math.floorMod(sp.getInt("phrase", 0), PHRASES_AR.length);
         tasbihCount = Math.max(0, sp.getInt("count", 0));
+        page = Math.floorMod(b != null ? b.getInt("page", PAGE_PRAYER) : getIntent().getIntExtra("page", PAGE_PRAYER), PAGES);
         ensureCache(System.currentTimeMillis());
         view = new WatchView(this);
         view.setFocusable(true);
@@ -291,6 +398,20 @@ public final class WearActivity extends Activity implements SensorEventListener 
         updateA11y();
     }
 
+    /** A Tile or a watch-face complication opens the face it belongs to. */
+    @Override protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        if (!i.hasExtra("page")) return;
+        page = Math.floorMod(i.getIntExtra("page", PAGE_PRAYER), PAGES);
+        updateA11y();
+        view.turn();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("page", page);
+    }
+
     private final SharedPreferences.OnSharedPreferenceChangeListener listener=(prefs,key)->{
         if("phoneRevision".equals(key) && !isFinishing()) recreate();
     };
@@ -298,28 +419,40 @@ public final class WearActivity extends Activity implements SensorEventListener 
         sp.registerOnSharedPreferenceChangeListener(listener);
         super.onResume();
         if(sp.getBoolean("paired",false)){cityIdx=-1;cachedSig="";tasbihCount=sp.getInt("count",0);}
-        if((!sp.contains("placeId") && pendingLoc==null) || (cityIdx==-1 && !sp.getBoolean("paired",false) &&
-            !TimeZone.getDefault().getID().equals(sp.getString("gps_tz","")))) places();
+        shownCount = tasbihCount;
         syncSensors();
         scheduleMinuteTick();
-        if (view != null) view.invalidate();
+        if (view != null) { view.marks.start(); view.invalidate(); }
+        if(searching) return;
+        if((!sp.contains("placeId") && pendingLoc==null) || (cityIdx==-1 && !sp.getBoolean("paired",false) && !sp.getBoolean("gps_fixed",false) &&
+            !TimeZone.getDefault().getID().equals(sp.getString("gps_tz","")))) places();
     }
 
+    private int shownCount;
     @Override protected void onPause() {
         super.onPause();
+        if (tasbihCount != shownCount) PairLink.refreshSurfaces(this);
         sp.unregisterOnSharedPreferenceChangeListener(listener);
         ui.removeCallbacks(minuteTick);
         ui.removeCallbacks(clearHint);
+        letSleep.run();
+        ui.removeCallbacks(letSleep);
         ui.removeCallbacks(view.longPressTask);
         flashHint="";
         if (sm != null) sm.unregisterListener(this);
         stopLoc();
     }
 
+    /* Turning to find the qibla needs no touch, so the screen stays lit for up to a minute. */
+    private final Runnable letSleep = () -> { if (view != null) view.setKeepScreenOn(false); };
+
     private void syncSensors() {
         if (sm == null) return;
         sm.unregisterListener(this);
+        ui.removeCallbacks(letSleep);
+        if (view != null) view.setKeepScreenOn(page == PAGE_QIBLA && rotSensor != null);
         if (page == PAGE_QIBLA && rotSensor != null) {
+            ui.postDelayed(letSleep, 60000L);
             sm.registerListener(this, rotSensor, SensorManager.SENSOR_DELAY_UI);
         }
     }
@@ -327,41 +460,6 @@ public final class WearActivity extends Activity implements SensorEventListener 
     private void haptic(int ms, int amp) {
         if (vib == null) return;
         try { vib.vibrate(VibrationEffect.createOneShot(ms, amp)); } catch (Throwable ignored) { }
-    }
-
-    private static String methodForCountry(String cc) {
-        if (cc == null) return "mwl";
-        switch (cc.toUpperCase(Locale.US)) {
-            case "SA": case "YE": case "BH": case "OM": return "makkah";
-            case "AE": return "dubai";
-            case "QA": return "qatar";
-            case "KW": return "kuwait";
-            case "EG": case "LY": case "SD": case "LB": case "SY": case "IQ": case "PS": return "egypt";
-            case "TR": return "turkey";
-            case "US": case "CA": return "isna";
-            case "PK": case "IN": case "BD": case "AF": return "karachi";
-            case "MY": case "BN": return "jakim";
-            case "SG": return "singapore";
-            case "ID": return "kemenag";
-            case "FR": return "france";
-            case "MA": return "morocco";
-            case "DZ": return "algeria";
-            case "TN": return "tunisia";
-            case "JO": return "jordan";
-            case "RU": return "russia";
-            default: return "mwl";
-        }
-    }
-
-    private static String asrForCountry(String cc) {
-        if (cc == null) return "std";
-        switch (cc.toUpperCase(Locale.US)) {
-            case "PK": case "IN": case "BD": case "AF":
-            case "AZ": case "UZ": case "TJ": case "KZ": case "KG": case "TM":
-                return "hanafi";
-            default:
-                return "std"; /* Türkiye Diyanet uses 1x standard ʿAṣr */
-        }
     }
 
     private boolean hasLocPerm() {
@@ -392,7 +490,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
         LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         if (lm == null) {
-            flash(t("Location unavailable", "الموقع غير متاح"));
+            flash(t("No location found", "الموقع غير متاح"));
             if(!sp.contains("placeId")) ui.post(this::places);
             return;
         }
@@ -426,7 +524,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
             ui.postDelayed(locationTimeout, 12000);
         } catch (Throwable e) {
             stopLoc();
-            flash(t("Location unavailable", "الموقع غير متاح"));
+            flash(t("No location found", "الموقع غير متاح"));
             if(!sp.contains("placeId")) places();
         }
     }
@@ -438,7 +536,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         final String tz = TimeZone.getDefault().getID();
         String fallbackName = String.format(Locale.US, "%.2f°, %.2f°", lat, lng);
         sp.edit()
-                .putString("placeId","gps").remove("city").putBoolean("paired",false).putLong("gps_at",l.getTime())
+                .putString("placeId","gps").remove("city").putBoolean("paired",false).remove("gps_fixed").remove("gps_ar").putLong("gps_at",l.getTime())
                 .putFloat("gps_lat", (float) lat)
                 .putFloat("gps_lng", (float) lng)
                 .putString("gps_tz", tz)
@@ -465,14 +563,14 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     if (name == null || name.isEmpty()) name = a.getSubAdminArea();
                     if (name == null || name.isEmpty()) name = a.getAdminArea();
                     if (name == null || name.isEmpty()) name = fallbackName;
-                    String cc = a.getCountryCode();
+                    Atlas.Land land = atlas.land(String.valueOf(a.getCountryCode()));
                     String resolved=name;
                     ui.post(() -> {
                         if(generation!=locationRequest || cityIdx!=-1 || isDestroyed())return;
                         sp.edit()
                             .putString("gps_name", resolved)
-                            .putString("gps_method", methodForCountry(cc))
-                            .putString("gps_asr", asrForCountry(cc))
+                            .putString("gps_method", land == null ? "mwl" : land.method)
+                            .putString("gps_asr", land == null ? "std" : land.asr)
                             .apply();
                         cachedSig = "";
                         ensureCache(System.currentTimeMillis());
@@ -494,7 +592,11 @@ public final class WearActivity extends Activity implements SensorEventListener 
     }
 
     private String placeName() {
-        if (cityIdx == -1 && sp.contains("gps_lat")) return (System.currentTimeMillis()-sp.getLong("gps_at",0)>86400000L ? "↻ " : "")+sp.getString("gps_name", t("My location", "موقعي"));
+        if (cityIdx == -1 && sp.contains("gps_lat")) {
+            boolean fixed = sp.getBoolean("gps_fixed", false), old = !fixed && System.currentTimeMillis()-sp.getLong("gps_at",0)>86400000L;
+            String ar = sp.getString("gps_ar", ""), name = isAr() && !ar.isEmpty() ? ar : sp.getString("gps_name", t("My location", "موقعي"));
+            return (old ? "↻ " : "") + name;
+        }
         City c = CITIES[Math.max(0, Math.min(cityIdx, CITIES.length - 1))];
         return isAr() ? c.ar : c.en;
     }
@@ -602,6 +704,8 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
         boolean milestone = delta > 0 && (tasbihCount == tgt || tasbihCount % 33 == 0);
         haptic(milestone ? 45 : 16, milestone ? 220 : 120);
+        view.beat();
+        if (milestone) view.bloom();
         updateA11y();
         view.invalidate();
     }
@@ -616,11 +720,12 @@ public final class WearActivity extends Activity implements SensorEventListener 
     }
 
     private void switchPage(int delta) {
-        page = (page + delta + 3) % 3;
+        page = (page + delta + PAGES) % PAGES;
         haptic(14, 90);
         syncSensors();
         scheduleMinuteTick();
         updateA11y();
+        view.turn();
         view.invalidate();
     }
 
@@ -644,11 +749,19 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     placeName() + ". Next " + pName(ni.key) + " in " + cd + " at " + fmtTime(ni.at) + ". Long press to change city.",
                     placeName() + ". الصلاة القادمة " + pName(ni.key) + " بعد " + cd + " عند " + fmtTime(ni.at) + ". اضغط مطولًا لتغيير المدينة."
             ));
+        } else if (page == PAGE_TIMES) {
+            ensureCache(System.currentTimeMillis());
+            StringBuilder all = new StringBuilder(placeName());
+            for (String k : PrayerCalc.ORDER) all.append(". ").append(pName(k)).append(' ').append(fmtTime(cachedToday.get(k)));
+            view.setContentDescription(all);
         } else if (page == PAGE_TASBIH) {
             view.setContentDescription(t(
                     phraseLabel() + ", count " + tasbihCount + " of " + target() + ". Tap or turn crown to count.",
                     phraseArabic() + "، العدد " + digits(String.valueOf(tasbihCount)) + " من " + digits(String.valueOf(target())) + ". المس أو أدر التاج للعد."
             ));
+        } else if (page == PAGE_MOON) {
+            Month m = month(System.currentTimeMillis());
+            view.setContentDescription(digits(m.day + " " + m.name(isAr()) + " " + m.year) + ". " + phase(moonNow(System.currentTimeMillis())) + ". " + whiteLine(m));
         } else {
             view.setContentDescription(t(
                     "Qibla bearing " + Math.round(cachedQibla) + " degrees from true north for " + placeName(),
@@ -707,17 +820,53 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
     }
 
+    private Month month(long now) {
+        ensureCache(now);
+        return new Month(now, cachedOpts, cachedToday, sp.getInt("hijriAdj", 0) + (PrayerCalc.key(cachedToday).equals(sp.getString("hold", "")) ? 1 : 0));
+    }
+
+    private MoonCalc moonNow(long now) { ensureCache(now); return new MoonCalc(now, cachedOpts.lat, cachedOpts.lng); }
+
+    private String phase(MoonCalc m) {
+        if (m.lit < .015) return t("New moon", "محاق");
+        if (m.lit > .985) return t("Full moon", "بدر");
+        if (Math.abs(m.lit - .5) < .06) return m.turn < 180 ? t("First quarter", "التربيع الأول") : t("Last quarter", "التربيع الأخير");
+        if (m.turn < 90) return t("Waxing crescent", "هلال متزايد");
+        if (m.turn < 180) return t("Waxing gibbous", "أحدب متزايد");
+        return m.turn < 270 ? t("Waning gibbous", "أحدب متناقص") : t("Waning crescent", "هلال متناقص");
+    }
+
+    private String whiteLine(Month m) {
+        String when;
+        if (m.white == 0) when = t("Today", "اليوم");
+        else if (m.white == 1) when = t("Tomorrow", "غدًا");
+        else {
+            java.util.Calendar c = java.util.Calendar.getInstance(PrayerCalc.zone(cachedOpts));
+            c.add(java.util.Calendar.DATE, m.white);
+            SimpleDateFormat f = new SimpleDateFormat("d MMM", isAr() ? new Locale("ar") : Locale.US);
+            f.setTimeZone(PrayerCalc.zone(cachedOpts));
+            when = digits(f.format(c.getTime()));
+        }
+        return t("White days", "الأيام البيض") + " · " + when;
+    }
+
     private final class WatchView extends View {
         private final Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint arcBg = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint arcFg = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint sub = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dotOn = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint dotOff = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint needle = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint photo = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final RectF oval = new RectF();
         private final Path arrowPath = new Path();
+        private final Typeface face, arabic;
+        private final android.animation.ValueAnimator slide = android.animation.ValueAnimator.ofFloat(1f, 0f),
+                beat = android.animation.ValueAnimator.ofFloat(0f, 1f, 0f),
+                bloom = android.animation.ValueAnimator.ofFloat(0f, 1f, 0f),
+                marks = android.animation.ValueAnimator.ofFloat(1f, 1f, 1f, 1f, 0f);
+        private final Paint hair = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float downX, downY, crownAcc;
         private long downAt;
         private boolean moved, longHandled;
@@ -730,7 +879,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     haptic(45, 200);
                     updateA11y();
                     invalidate();
-                } else if (page == PAGE_PRAYER) {
+                } else if (page <= PAGE_TIMES) {
                     places();
                 } else if (page == PAGE_QIBLA) {
                     requestWatchLocation();
@@ -741,22 +890,39 @@ public final class WearActivity extends Activity implements SensorEventListener 
         WatchView(Context c) {
             super(c);
             bg.setColor(0xFF000000);
-            arcBg.setStyle(Paint.Style.STROKE);
-            arcBg.setStrokeCap(Paint.Cap.ROUND);
-            arcBg.setColor(0x28F1D59E);
             arcFg.setStyle(Paint.Style.STROKE);
             arcFg.setStrokeCap(Paint.Cap.ROUND);
             arcFg.setColor(0xFFF1D59E);
             txt.setTextAlign(Paint.Align.CENTER);
             txt.setColor(0xFFF5F0E7);
-            txt.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            face = getResources().getFont(R.font.quicksand_bold);
+            arabic = getResources().getFont(R.font.amiri_bold);
+            txt.setTypeface(face);
+            sub.setTypeface(face);
             sub.setTextAlign(Paint.Align.CENTER);
             sub.setColor(0xB8F5F0E7);
             dotOn.setColor(0xFF7FE0BB);
             dotOff.setColor(0x38F5F0E7);
             needle.setStyle(Paint.Style.FILL);
             needle.setColor(0xFFF1D59E);
+            slide.setDuration(320);
+            slide.setInterpolator(new android.view.animation.PathInterpolator(.16f, 1f, .3f, 1f));
+            slide.addUpdateListener(a -> invalidate());
+            beat.setDuration(170);
+            beat.addUpdateListener(a -> invalidate());
+            bloom.setDuration(900);
+            bloom.addUpdateListener(a -> invalidate());
+            marks.setDuration(2400);
+            marks.addUpdateListener(a -> invalidate());
+            hair.setStyle(Paint.Style.STROKE);
+            hair.setStrokeCap(Paint.Cap.ROUND);
+            hair.setStrokeJoin(Paint.Join.ROUND);
         }
+
+        void turn() { slide.start(); marks.start(); }
+        void beat() { beat.start(); }
+        void bloom() { bloom.start(); }
+        private float at(android.animation.ValueAnimator a) { return a.isRunning() ? (Float) a.getAnimatedValue() : 0f; }
 
         @Override public boolean onGenericMotionEvent(MotionEvent ev) {
             if (ev.getAction() == MotionEvent.ACTION_SCROLL && ev.isFromSource(InputDevice.SOURCE_ROTARY_ENCODER)) {
@@ -810,18 +976,8 @@ public final class WearActivity extends Activity implements SensorEventListener 
         private void handleTap(float y) {
             int h = getHeight();
             if (page == PAGE_PRAYER) {
-                if (y <= h * 0.28f) {
-                    /* Tap city header to toggle Standard (1x) vs Ḥanafī (2x) ʿAṣr */
-                    String curAsr = cachedOpts != null ? cachedOpts.asr : "std";
-                    asrOverride = "hanafi".equals(curAsr) ? "std" : "hanafi";
-                    sp.edit().putString("asr", asrOverride).apply();
-                    cachedSig = "";
-                    ensureCache(System.currentTimeMillis());
-                    haptic(20, 140);
-                    flash("hanafi".equals(asrOverride) ? t("Ḥanafī ʿAṣr", "العصر الحنفي") : t("Standard ʿAṣr", "العصر (الجمهور)"));
-                    ensureCache(System.currentTimeMillis());
-                    PairLink.refreshSurfaces(WearActivity.this);
-                    updateA11y();
+                if (y <= h * 0.32f) {
+                    places();
                 } else if (y >= h * 0.62f) {
                     if(sp.getBoolean("paired",false) && !sp.getBoolean("track",true))return;
                     String[] ck = currentPrayerAndKey(System.currentTimeMillis());
@@ -835,176 +991,370 @@ public final class WearActivity extends Activity implements SensorEventListener 
                     }
                 }
             } else if (page == PAGE_TASBIH) {
-                if (y < h * 0.28f) nextPhrase();
+                if (y < h * 0.34f) nextPhrase();
                 else bumpTasbih(1);
             }
         }
 
+        private static final int GOLD = 0xFFF1D59E, GOLD_DEEP = 0xFFB08B48, INK = 0xFFF5F0E7, SOFT = 0xFFACA79D, MINT = 0xFF7FE0BB, TRACK = 0xFF26231E, PILL = 0xFF1D1B18;
+        /** Every measure is a share of the screen, so the faces keep their proportions on each watch. */
+        private float ringR, inner;
+
         @Override protected void onDraw(Canvas cv) {
             int w = getWidth(), h = getHeight(), s = Math.min(w, h);
-            float cx = w * 0.5f, cy = h * 0.5f;
+            float cx = w * 0.5f, cy = h * 0.5f, stroke = s * 0.030f;
             cv.drawRect(0, 0, w, h, bg);
-            float stroke = Math.max(6f, s * 0.042f);
-            arcBg.setStrokeWidth(stroke);
             arcFg.setStrokeWidth(stroke);
-            float pad = stroke * 1.4f;
-            oval.set(cx - s * 0.5f + pad, cy - s * 0.5f + pad, cx + s * 0.5f - pad, cy + s * 0.5f - pad);
+            ringR = s * 0.472f;
+            inner = s * 0.392f;
+            oval.set(cx - ringR, cy - ringR, cx + ringR, cy + ringR);
 
-            if (page == PAGE_PRAYER) drawPrayer(cv, cx, cy, s);
-            else if (page == PAGE_TASBIH) drawTasbih(cv, cx, cy, s);
-            else drawQibla(cv, cx, cy, s);
+            float enter = at(slide);
+            int layer = enter > 0f ? cv.saveLayerAlpha(0, 0, w, h, Math.round(255 * (1f - enter))) : cv.save();
+            if (page == PAGE_PRAYER) drawPrayer(cv, cx, cy, s, enter);
+            else if (page == PAGE_TIMES) drawTimes(cv, cx, cy, s, enter);
+            else if (page == PAGE_TASBIH) drawTasbih(cv, cx, cy, s, enter);
+            else if (page == PAGE_QIBLA) drawQibla(cv, cx, cy, s);
+            else drawMoon(cv, cx, cy, s, enter);
+            cv.restoreToCount(layer);
 
-            /* Vertical 3-dot page indicator (trailing edge for LTR/RTL) */
-            float edgeX = isAr() ? s * 0.05f : (w - s * 0.05f);
-            for (int i = 0; i < 3; i++) {
-                float py = cy + (i - 1) * (s * 0.046f);
-                cv.drawCircle(edgeX, py, i == page ? s * 0.014f : s * 0.009f, i == page ? dotOn : dotOff);
+            /* Which face this is: a mark to each, following the screen's own curve, there on arriving and then away */
+            float shown = at(marks);
+            if (shown <= 0f) return;
+            layer = cv.saveLayerAlpha(0, 0, w, h, Math.round(255 * shown));
+            float r = s * 0.427f;
+            for (int i = 0; i < PAGES; i++) {
+                double a = Math.toRadians((i - (PAGES - 1) / 2f) * 5.2f);
+                float px = cx + (isAr() ? -1 : 1) * (float) Math.cos(a) * r, py = cy + (float) Math.sin(a) * r;
+                cv.drawCircle(px, py, i == page ? s * 0.0115f : s * 0.0075f, i == page ? dotOn : dotOff);
             }
+            cv.restoreToCount(layer);
         }
 
-        private void drawBezelTicks(Canvas cv, float cx, float cy, int s, int count, int majorEvery) {
-            float stw = arcBg.getStrokeWidth(), rIn = s * 0.5f - stw * 2.25f, rOut = s * 0.5f - stw * 1.85f;
-            for (int ti = 0; ti < count; ti++) {
-                double rad = Math.toRadians((ti * 360.0 / count) - 90.0);
-                float cos = (float) Math.cos(rad), sin = (float) Math.sin(rad);
-                boolean major = majorEvery > 0 && (ti % majorEvery == 0);
-                sub.setStrokeWidth(major ? 2.2f : 1.2f);
-                sub.setColor(major ? 0x4CF1D59E : 0x24F5F0E7);
-                cv.drawLine(cx + cos * rIn, cy + sin * rIn, cx + cos * rOut, cy + sin * rOut, sub);
-            }
+        /** An arc in degrees clockwise from the top, its rounded ends kept inside its own length. */
+        private void arc(Canvas cv, float from, float sweep, int colour) {
+            float cap = (float) Math.toDegrees(arcFg.getStrokeWidth() / 2f / ringR);
+            arcFg.setColor(colour);
+            cv.drawArc(oval, from - 90f + cap, Math.max(0.01f, sweep - 2 * cap), false, arcFg);
         }
 
-        private void drawPrayer(Canvas cv, float cx, float cy, int s) {
+        private void bead(Canvas cv, float cx, float cy, float deg, float r) {
+            double a = Math.toRadians(deg - 90.0);
+            float x = cx + (float) Math.cos(a) * ringR, y = cy + (float) Math.sin(a) * ringR;
+            cv.drawCircle(x, y, r * 1.55f, bg);
+            needle.setColor(0xFFFFF6E2);
+            cv.drawCircle(x, y, r, needle);
+        }
+
+        private float clock(long ms) {
+            java.util.Calendar c = java.util.Calendar.getInstance(PrayerCalc.zone(cachedOpts));
+            c.setTimeInMillis(ms);
+            return (c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE)) / 4f;
+        }
+
+        /**
+         * One centred line that always fits the round screen. It follows the text size chosen on the
+         * watch, never starts below minSp, and shrinks only as far as the circle at that height needs.
+         */
+        private float line(Canvas cv, String text, float cx, float cy, float base, float size, float minSp, float radius, Paint p) {
+            android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+            float scale = getResources().getConfiguration().fontScale, floor = minSp * dm.density;
+            // Large numerals have little room to grow, so they follow the setting part of the way.
+            float px = Math.max(size * (size > floor * 1.4f ? Math.min(scale, 1.12f) : scale), floor * scale);
+            for (;;) {
+                p.setTextSize(px);
+                float far = Math.max(Math.abs(base - px * 0.78f), Math.abs(base + px * 0.22f));
+                float room = far < radius ? 2f * (float) Math.sqrt(radius * radius - far * far) : 0f;
+                if (p.measureText(text) <= room) break;
+                if (px <= floor) {
+                    text = android.text.TextUtils.ellipsize(text, new android.text.TextPaint(p), room, android.text.TextUtils.TruncateAt.END).toString();
+                    break;
+                }
+                px = Math.max(floor, px - 1f);
+            }
+            cv.drawText(text, cx, cy + base, p);
+            return p.measureText(text);
+        }
+
+        private void drawPin(Canvas cv, float x, float y, float r) {
+            needle.setColor(0xFFF1D59E);
+            arrowPath.reset();
+            arrowPath.addCircle(x, y - r * 0.3f, r, Path.Direction.CW);
+            arrowPath.moveTo(x - r * 0.86f, y + r * 0.2f);
+            arrowPath.lineTo(x, y + r * 1.7f);
+            arrowPath.lineTo(x + r * 0.86f, y + r * 0.2f);
+            arrowPath.close();
+            cv.drawPath(arrowPath, needle);
+            cv.drawCircle(x, y - r * 0.3f, r * 0.38f, bg);
+        }
+
+        /** The hours and minutes left: large figures with small units, centred as one. */
+        private void drawLeft(Canvas cv, long min, float cx, float cy, float base, int s) {
+            String[] part = min >= 60
+                    ? new String[]{digits(String.valueOf(min / 60)), t("h", "س"), digits(String.format(Locale.US, "%02d", min % 60)), t("m", "د")}
+                    : new String[]{digits(String.valueOf(min)), t("m", "د")};
+            float big = s * 0.185f, small = Math.max(s * 0.080f, 12 * getResources().getDisplayMetrics().density), gap = s * 0.012f, wide = s * 0.034f, total = 0f;
+            float[] w = new float[part.length];
+            for (int i = 0; i < part.length; i++) {
+                txt.setTextSize(i % 2 == 0 ? big : small);
+                w[i] = txt.measureText(part[i]);
+                total += w[i] + (i == 0 ? 0f : i % 2 == 1 ? gap : wide);
+            }
+            boolean rtl = isAr();
+            float x = rtl ? cx + total / 2f : cx - total / 2f;
+            txt.setTextAlign(Paint.Align.LEFT);
+            for (int i = 0; i < part.length; i++) {
+                float step = i == 0 ? 0f : i % 2 == 1 ? gap : wide;
+                txt.setTextSize(i % 2 == 0 ? big : small);
+                txt.setColor(i % 2 == 0 ? INK : SOFT);
+                if (rtl) { x -= step + w[i]; cv.drawText(part[i], x, cy + base, txt); }
+                else { x += step; cv.drawText(part[i], x, cy + base, txt); x += w[i]; }
+            }
+            txt.setTextAlign(Paint.Align.CENTER);
+        }
+
+        private boolean prayed(String day, String p) { return sp.getBoolean(prayedPrefKey(day, p), false); }
+
+        private void drawPrayer(Canvas cv, float cx, float cy, int s, float enter) {
             long now = System.currentTimeMillis();
             NextInfo ni = nextPrayer(now);
-            float frac = Math.max(0f, Math.min(1f, (float) (now - ni.prevAt) / Math.max(1f, (float) (ni.at - ni.prevAt))));
-            arcFg.setColor(0xFFF1D59E);
-            cv.drawArc(oval, -90f, 360f, false, arcBg);
-            drawBezelTicks(cv, cx, cy, s, 8, 2);
-            cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
-
-            sub.setTextSize(s * 0.060f);
-            sub.setColor(flashHint.isEmpty() ? 0x99F5F0E7 : 0xFFF1D59E);
-            String top = flashHint.isEmpty() ? (cityIdx == -1 ? "◎ " : "") + placeName() : flashHint;
-            cv.drawText(top, cx, cy - s * 0.24f, sub);
-
-            txt.setTextSize(s * 0.115f);
-            txt.setColor(0xFFF1D59E);
-            cv.drawText(pName(ni.key), cx, cy - s * 0.07f, txt);
-
-            long remMin = Math.max(0, (ni.at - now + 59999L) / 60000L);
-            String cd = isAr()
-                    ? (remMin >= 60 ? digits((remMin / 60) + "س " + String.format(Locale.US, "%02d", remMin % 60) + "د") : digits(remMin + "د"))
-                    : (remMin >= 60 ? String.format(Locale.US, "%dh %02dm", remMin / 60, remMin % 60) : (remMin + "m"));
-            txt.setTextSize(s * 0.145f);
-            txt.setColor(0xFFF5F0E7);
-            cv.drawText(cd, cx, cy + s * 0.085f, txt);
-
-            sub.setTextSize(s * 0.062f);
-            sub.setColor(0xB8F5F0E7);
-            cv.drawText(fmtTime(ni.at), cx, cy + s * 0.175f, sub);
+            /* The day's ring: night, Fajr, the forenoon, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ, each as long as it lasts today */
+            PrayerCalc.Day d = cachedToday;
+            float at = clock(now);
+            String today = PrayerCalc.key(d);
+            String[] owner = {"fajr", null, "dhuhr", "asr", "maghrib", "isha"};
+            for (int i = 0; i < 6; i++) {
+                long a = d.get(PrayerCalc.ORDER[i]), b = i < 5 ? d.get(PrayerCalc.ORDER[i + 1]) : cachedTomorrow.fajr;
+                boolean before = i == 5 && now < d.fajr;
+                if (before) { a = cachedYesterday.isha; b = d.fajr; }
+                float from = clock(a), sweep = (clock(b) - from + 360f) % 360f, gap = 1.6f;
+                if (sweep < 3f * gap) continue;
+                boolean open = now >= a && now < b, past = now >= b;
+                boolean done = owner[i] != null && prayed(before ? PrayerCalc.key(cachedYesterday) : today, owner[i]);
+                arc(cv, from + gap / 2f, sweep - gap, past ? (done ? 0xFF4C8671 : 0xFF5F4F30) : TRACK);
+                if (open) {
+                    float lit = ((at - from + 360f) % 360f) * (1f - enter);
+                    if (lit > 3f * gap) arc(cv, from + gap / 2f, lit - gap / 2f, done ? MINT : GOLD);
+                }
+            }
+            bead(cv, cx, cy, at, s * 0.014f);
 
             String[] ck = sp.getBoolean("paired",false) && !sp.getBoolean("track",true) ? null : currentPrayerAndKey(now);
-            if (ck != null) {
-                boolean done = sp.getBoolean(prayedPrefKey(ck[1], ck[0]), false);
-                sub.setTextSize(s * 0.052f);
-                sub.setColor(done ? 0xFF7FE0BB : 0x99F1D59E);
-                cv.drawText((done ? "✓ " : t("Tap · ", "اضغط · ")) + pName(ck[0]), cx, cy + s * 0.265f, sub);
-            }
+            /* with no prayer to mark, the words stand in the middle of the ring */
+            if (ck == null) cy += s * 0.045f;
+            boolean pin = flashHint.isEmpty() && cityIdx == -1 && !sp.getBoolean("gps_fixed", false);
+            String top = flashHint.isEmpty() ? placeName() : flashHint;
+            sub.setColor(flashHint.isEmpty() ? SOFT : GOLD);
+            float shift = pin ? s * 0.022f * (isAr() ? -1 : 1) : 0f;
+            float half = line(cv, top, cx + shift, cy, -s * 0.236f, s * 0.062f, 12, pin ? inner - s * 0.03f : inner, sub) / 2f;
+            if (pin) drawPin(cv, cx + shift + (half + s * 0.034f) * (isAr() ? 1 : -1), cy - s * 0.256f, s * 0.019f);
 
-            /* Before Fajr (or post-midnight Isha), show yesterday's 5 prayer dots so toggling Isha visibly lights dot 5 */
-            String dk = (cachedYesterday.isha > now || now < cachedToday.fajr)
-                    ? PrayerCalc.key(cachedYesterday)
-                    : PrayerCalc.key(cachedToday);
-            float r = s * 0.022f, gap = s * 0.075f;
+            txt.setColor(GOLD);
+            line(cv, pName(ni.key), cx, cy, -s * 0.103f, s * 0.104f, 14, inner, txt);
+            drawLeft(cv, Math.max(0, (ni.at - now + 59999L) / 60000L), cx, cy, s * 0.066f, s);
+            sub.setColor(SOFT);
+            line(cv, fmtTime(ni.at), cx, cy, s * 0.155f, s * 0.064f, 12, inner, sub);
+
+            /* The prayer whose time it is: one tap marks it */
+            if (ck == null) return;
+            boolean done = prayed(ck[1], ck[0]);
+            float ph = Math.max(s * 0.125f, sub.getTextSize() * 1.9f), mid = cy + s * 0.272f, r = ph * 0.20f;
+            String name = pName(ck[0]);
+            float tw = sub.measureText(name), pw = tw + ph * 1.35f, left = cx - pw / 2f;
             boolean rtl = isAr();
-            for (int i = 0; i < PrayerCalc.PRAYERS.length; i++) {
-                boolean ok = sp.getBoolean(prayedPrefKey(dk, PrayerCalc.PRAYERS[i]), false);
-                int pos = rtl ? (2 - i) : (i - 2);
-                cv.drawCircle(cx + pos * gap, cy + s * 0.34f, r, ok ? dotOn : dotOff);
-            }
+            needle.setColor(done ? 0xFF17362B : PILL);
+            cv.drawRoundRect(left, mid - ph / 2f, left + pw, mid + ph / 2f, ph / 2f, ph / 2f, needle);
+            float mx = rtl ? left + pw - ph * 0.52f : left + ph * 0.52f;
+            hair.setStrokeWidth(s * 0.0095f);
+            hair.setColor(done ? MINT : GOLD);
+            if (done) {
+                arrowPath.reset();
+                arrowPath.moveTo(mx - r * 0.85f, mid + r * 0.05f);
+                arrowPath.lineTo(mx - r * 0.2f, mid + r * 0.7f);
+                arrowPath.lineTo(mx + r * 0.95f, mid - r * 0.65f);
+                cv.drawPath(arrowPath, hair);
+            } else cv.drawCircle(mx, mid, r, hair);
+            sub.setColor(done ? MINT : INK);
+            Paint.FontMetrics fm = sub.getFontMetrics();
+            cv.drawText(name, rtl ? left + ph * 0.42f + tw / 2f : left + pw - ph * 0.42f - tw / 2f, mid - (fm.ascent + fm.descent) / 2f, sub);
         }
 
-        private void drawTasbih(Canvas cv, float cx, float cy, int s) {
-            int tgt = target();
-            int mod = tasbihCount % tgt;
-            float frac = (tasbihCount > 0 && mod == 0) ? 1f : (float) mod / tgt;
-            arcFg.setColor(0xFFF1D59E);
-            cv.drawArc(oval, -90f, 360f, false, arcBg);
-            drawBezelTicks(cv, cx, cy, s, tgt == 100 ? 10 : 11, tgt == 100 ? 5 : 11);
-            cv.drawArc(oval, -90f, 360f * frac, false, arcFg);
+        private void drawTimes(Canvas cv, float cx, float cy, int s, float enter) {
+            long now = System.currentTimeMillis();
+            NextInfo ni = nextPrayer(now);
+            String day = PrayerCalc.key(cachedToday);
+            boolean rtl = isAr(), track = !sp.getBoolean("paired",false) || sp.getBoolean("track",true);
+            float row = s * 0.122f, edge = s * 0.300f, size = Math.max(s * 0.066f, 12 * getResources().getDisplayMetrics().density * Math.min(1.1f, getResources().getConfiguration().fontScale));
+            for (int i = 0; i < 6; i++) {
+                String k = PrayerCalc.ORDER[i];
+                float mid = cy + (i - 2.5f) * row * (1f + 0.12f * enter);
+                long at = cachedToday.get(k);
+                boolean next = k.equals(ni.key) && at == ni.at;
+                if (next) {
+                    needle.setColor(PILL);
+                    cv.drawRoundRect(cx - edge - s * 0.035f, mid - row * 0.47f, cx + edge + s * 0.035f, mid + row * 0.47f, row * 0.47f, row * 0.47f, needle);
+                }
+                sub.setTextSize(size);
+                sub.setColor(next ? GOLD : at <= now ? 0xFF8A867D : INK);
+                Paint.FontMetrics fm = sub.getFontMetrics();
+                float base = mid - (fm.ascent + fm.descent) / 2f;
+                String time = digits(cachedTimeFmt.format(new Date(at)).replaceAll("[^0-9:]", ""));
+                sub.setTextAlign(rtl ? Paint.Align.RIGHT : Paint.Align.LEFT);
+                cv.drawText(pName(k), rtl ? cx + edge : cx - edge, base, sub);
+                sub.setTextAlign(rtl ? Paint.Align.LEFT : Paint.Align.RIGHT);
+                cv.drawText(time, rtl ? cx - edge : cx + edge, base, sub);
+                if (track && prayed(day, k)) {
+                    float x = edge - s * 0.205f;
+                    cv.drawCircle(rtl ? cx - x : cx + x, mid, s * 0.012f, dotOn);
+                }
+            }
+            sub.setTextAlign(Paint.Align.CENTER);
+        }
 
-            String ar = phraseArabic();
-            float arSize = s * 0.095f;
-            txt.setTextSize(arSize);
-            float maxW = s * 0.72f;
-            float measured = txt.measureText(ar);
-            if (measured > maxW && measured > 0) txt.setTextSize(arSize * (maxW / measured));
-            txt.setColor(0xFFF1D59E);
-            cv.drawText(ar, cx, cy - s * 0.16f, txt);
+        private void drawTasbih(Canvas cv, float cx, float cy, int s, float enter) {
+            int tgt = target(), mod = tasbihCount % tgt;
+            int lit = Math.round((tasbihCount > 0 && mod == 0 ? tgt : mod) * (1f - enter));
+            float glow = at(bloom);
+            int on = glow > 0f ? mix(GOLD, MINT, glow) : GOLD;
+            if (tgt <= 100) {
+                /* a bead to each count */
+                float step = 360f / tgt, gap = Math.min(step * 0.34f, 3.4f);
+                arcFg.setStrokeCap(tgt > 50 ? Paint.Cap.BUTT : Paint.Cap.ROUND);
+                for (int i = 0; i < tgt; i++) {
+                    int c = i >= lit ? TRACK : glow > 0f ? on : i == lit - 1 ? 0xFFFFF6E2 : mix(GOLD_DEEP, GOLD, (i + 1f) / lit);
+                    if (tgt > 50) { arcFg.setColor(c); cv.drawArc(oval, i * step + gap / 2f - 90f, step - gap, false, arcFg); }
+                    else arc(cv, i * step + gap / 2f, step - gap, c);
+                }
+                arcFg.setStrokeCap(Paint.Cap.ROUND);
+            } else {
+                arc(cv, 0f, 360f, TRACK);
+                if (lit > 0) arc(cv, 0f, Math.max(4f, 360f * lit / tgt), on);
+            }
 
-            txt.setTextSize(s * 0.24f);
-            txt.setColor(0xFFF5F0E7);
-            cv.drawText(digits(String.valueOf(tasbihCount)), cx, cy + s * 0.08f, txt);
-
-            sub.setTextSize(s * 0.062f);
-            sub.setColor(0xB8F5F0E7);
-            String label = isAr()
-                    ? digits(String.valueOf(tgt)) + " · " + t("Tap top to switch", "المس الأعلى للتبديل")
-                    : phraseLabel() + " · " + tgt;
-            cv.drawText(label, cx, cy + s * 0.21f, sub);
-
-            sub.setTextSize(s * 0.050f);
-            sub.setColor(0x70F5F0E7);
-            cv.drawText(t("Tap / crown · hold reset", "المس أو التاج · مطولًا للتصفير"), cx, cy + s * 0.31f, sub);
+            txt.setTypeface(arabic);
+            txt.setColor(GOLD);
+            line(cv, phraseArabic(), cx, cy, -s * 0.180f, s * 0.112f, 14, inner, txt);
+            txt.setTypeface(face);
+            txt.setColor(glow > 0f ? mix(INK, MINT, glow) : INK);
+            float grow = 1f + 0.06f * at(beat);
+            cv.save();
+            cv.scale(grow, grow, cx, cy);
+            line(cv, digits(String.valueOf(tasbihCount)), cx, cy, s * 0.095f, s * 0.265f, 14, inner, txt);
+            cv.restore();
+            sub.setColor(SOFT);
+            String label = isAr() ? t("", "من ") + digits(String.valueOf(tgt)) : phraseLabel() + " · " + tgt;
+            line(cv, label, cx, cy, s * 0.192f, s * 0.062f, 12, inner, sub);
+            if (tasbihCount > 0) {
+                sub.setColor(0xFF7D7970);
+                line(cv, t("Hold to reset", "مطولًا للتصفير"), cx, cy, s * 0.290f, s * 0.054f, 10, inner, sub);
+            }
         }
 
         private void drawQibla(Canvas cv, float cx, float cy, int s) {
-            float rel = hasHeading ? (float) (cachedQibla - smoothHeading) : (float) cachedQibla;
-            double diff = Math.abs(((cachedQibla - smoothHeading + 540.0) % 360.0) - 180.0);
-            boolean aligned = hasHeading && diff <= 5.0;
+            float turn = (float) (((cachedQibla - smoothHeading + 540.0) % 360.0) - 180.0);
+            float rel = hasHeading ? turn : (float) cachedQibla;
+            boolean aligned = hasHeading && Math.abs(turn) <= 5f;
 
-            arcFg.setColor(aligned ? 0xFF7FE0BB : 0x55F1D59E);
-            cv.drawArc(oval, -90f, 360f, false, arcBg);
-            if (aligned) cv.drawArc(oval, -90f, 360f, false, arcFg);
-
-            double qFromN = Math.abs(((cachedQibla + 180.0) % 360.0) - 180.0);
-            if (hasHeading && qFromN > 22.0) {
-                cv.save();
-                cv.rotate(-smoothHeading, cx, cy);
-                sub.setTextSize(s * 0.055f);
-                sub.setColor(0x88E98A8A);
-                cv.drawText(t("N", "ش"), cx, cy - s * 0.36f, sub);
-                cv.restore();
+            /* The rose turns with the wrist; the arrow keeps to the qibla */
+            float spin = hasHeading ? -smoothHeading : 0f, out = s * 0.487f;
+            cv.save();
+            cv.rotate(spin, cx, cy);
+            hair.setStrokeCap(Paint.Cap.ROUND);
+            for (int i = 0; i < 72; i++) {
+                boolean major = i % 6 == 0;
+                hair.setStrokeWidth(s * (major ? 0.0085f : 0.0050f));
+                hair.setColor(aligned ? (major ? MINT : 0xFF3D6E5C) : major ? 0xFFBFA873 : 0xFF4A453B);
+                cv.drawLine(cx, cy - out, cx, cy - out + s * (major ? 0.036f : 0.022f), hair);
+                cv.rotate(5f, cx, cy);
             }
+            String[] rose = {t("N", "ش"), t("E", "ق"), t("S", "ج"), t("W", "غ")};
+            for (int i = 0; i < 4; i++) {
+                float apart = Math.abs((((float) cachedQibla - i * 90f + 540f) % 360f) - 180f);
+                if (apart > 17f) {
+                    sub.setTextSize(Math.max(s * 0.058f, 10 * getResources().getDisplayMetrics().density));
+                    sub.setColor(i == 0 ? 0xFFF08A78 : 0xFF7D7970);
+                    cv.drawText(rose[i], cx, cy - s * 0.366f, sub);
+                }
+                cv.rotate(90f, cx, cy);
+            }
+            cv.restore();
 
             cv.save();
             cv.rotate(rel, cx, cy);
-            needle.setColor(aligned ? 0xFF7FE0BB : 0xFFF1D59E);
+            needle.setColor(aligned ? MINT : GOLD);
+            // The arrow keeps to its own band, so it never crosses the words whichever way it points.
             arrowPath.reset();
-            arrowPath.moveTo(cx, cy - s * 0.37f);
-            arrowPath.lineTo(cx - s * 0.065f, cy - s * 0.20f);
-            arrowPath.lineTo(cx + s * 0.065f, cy - s * 0.20f);
+            arrowPath.moveTo(cx, cy - s * 0.432f);
+            arrowPath.lineTo(cx - s * 0.058f, cy - s * 0.304f);
+            arrowPath.lineTo(cx, cy - s * 0.334f);
+            arrowPath.lineTo(cx + s * 0.058f, cy - s * 0.304f);
             arrowPath.close();
             cv.drawPath(arrowPath, needle);
             cv.restore();
 
-            txt.setTextSize(s * 0.102f);
-            txt.setColor(aligned ? 0xFF7FE0BB : 0xFFF1D59E);
-            cv.drawText(aligned ? t("Facing Qibla", "باتجاه القبلة") : t("Qibla", "القبلة"), cx, cy - s * 0.02f, txt);
-
-            txt.setTextSize(s * 0.115f);
-            txt.setColor(0xFFF5F0E7);
-            cv.drawText(digits(Math.round(cachedQibla) + "°"), cx, cy + s * 0.12f, txt);
-
-            sub.setTextSize(s * 0.056f);
-            sub.setColor(0x99F5F0E7);
+            float in = s * 0.292f;
+            txt.setColor(aligned ? MINT : GOLD);
+            line(cv, t("Qibla", "القبلة"), cx, cy, -s * 0.092f, s * 0.082f, 12, in, txt);
+            txt.setColor(INK);
+            line(cv, digits(Math.round(cachedQibla) + "°"), cx + s * 0.012f, cy, s * 0.062f, s * 0.160f, 14, in, txt);
+            sub.setColor(aligned ? MINT : SOFT);
             String note;
-            if (rotSensor == null) note = t("No compass sensor", "لا توجد بوصلة");
-            else if (!hasHeading) note = t("Calibrating compass", "معايرة البوصلة");
+            if (rotSensor == null) note = t("No compass", "لا توجد بوصلة");
+            else if (!hasHeading) note = t("Calibrating", "معايرة البوصلة");
             else if (sensorAcc <= SensorManager.SENSOR_STATUS_ACCURACY_LOW) note = t("Move wrist in ∞", "حرّك المعصم بشكل ∞");
-            else note = placeName();
-            cv.drawText(note, cx, cy + s * 0.25f, sub);
+            else if (aligned) note = t("Facing Qibla", "باتجاه القبلة");
+            else note = turn > 0 ? t("Turn right", "استدر يمينًا") : t("Turn left", "استدر يسارًا");
+            line(cv, note, cx, cy, s * 0.160f, s * 0.060f, 12, in, sub);
+        }
+
+        private android.graphics.Bitmap moonArt;
+        private void drawMoon(Canvas cv, float cx, float cy, int s, float enter) {
+            long now = System.currentTimeMillis();
+            Month m = month(now);
+            MoonCalc moon = moonNow(now);
+            /* the month: a bead to each day, today's the brightest, the white days pale as the moon */
+            float step = 360f / m.length, gap = step * 0.34f, lit = m.day * (1f - enter);
+            for (int i = 1; i <= m.length; i++) {
+                boolean white = Month.white(m.month, i);
+                int c = i == m.day ? 0xFFFFF6E2 : i <= lit ? (white ? 0xFFC9D2DE : mix(GOLD_DEEP, GOLD, i / (float) m.day)) : white ? 0xFF4F5763 : TRACK;
+                arc(cv, (i - 1) * step + gap / 2f, step - gap, c);
+            }
+
+            float r = s * 0.168f, my = cy - s * 0.156f;
+            if (moonArt == null) moonArt = android.graphics.BitmapFactory.decodeResource(getResources(), R.drawable.moon);
+            needle.setColor(0xFF1B2029);
+            cv.drawCircle(cx, my, r, needle);
+            cv.save();
+            cv.translate(cx, my);
+            cv.rotate((float) moon.shade);
+            arrowPath.reset();
+            oval.set(-r, -r, r, r);
+            arrowPath.arcTo(oval, -90, 180, true);
+            for (int i = 0; i <= 60; i++) {
+                double a = Math.PI * i / 60;
+                arrowPath.lineTo((float) (r * (1 - 2 * moon.lit) * Math.sin(a)), (float) (r * Math.cos(a)));
+            }
+            arrowPath.close();
+            cv.clipPath(arrowPath);
+            cv.rotate((float) (moon.north - moon.shade));
+            cv.drawBitmap(moonArt, null, oval, photo);
+            cv.restore();
+
+            txt.setColor(GOLD);
+            line(cv, digits(String.valueOf(m.day)) + " " + m.name(isAr()), cx, cy, s * 0.122f, s * 0.090f, 12, inner, txt);
+            sub.setColor(0xFFC9D2DE);
+            line(cv, whiteLine(m), cx, cy, s * 0.205f, s * 0.058f, 10, inner, sub);
+            sub.setColor(SOFT);
+            line(cv, phase(moon), cx, cy, s * 0.284f, s * 0.058f, 10, inner, sub);
+        }
+
+        private int mix(int a, int b, float k) {
+            int out = 0;
+            for (int sh = 0; sh < 32; sh += 8) {
+                int x = a >>> sh & 255, y = b >>> sh & 255;
+                out |= Math.round(x + (y - x) * k) << sh;
+            }
+            return out;
         }
     }
 }

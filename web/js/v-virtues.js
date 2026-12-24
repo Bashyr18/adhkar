@@ -96,7 +96,7 @@
       id: 'after',
       t: 'Near the end of ṣalāh',
       d: 'Make duʿāʾ near the end of ṣalāh, before salām.',
-      ic: 'mosque',
+      ic: 'mat',
       h: 'jade',
       refs: [sn('Tirmidhī 3499', 'tirmidhi:3499')]
     },
@@ -104,7 +104,7 @@
       id: 'friday',
       t: 'The final hour of Friday',
       d: 'On Friday there is an hour in which a Muslim asks Allah for good and is given it. Seek it in the last hour after ʿAṣr.',
-      ic: 'star',
+      ic: 'hourglass',
       h: 'gold',
       refs: [sn('Abū Dāwūd 1048', 'abudawud:1048'), sn('Bukhārī 935', 'bukhari:935')]
     },
@@ -137,7 +137,7 @@
     {
       t: 'In prostration',
       d: 'The servant is closest to his Lord while prostrating, so make plenty of duʿāʾ.',
-      ic: 'hands',
+      ic: 'mat',
       refs: [sn('Muslim 482', 'muslim:482')]
     },
     {
@@ -276,11 +276,38 @@
         ? L('Last third', 'الثلث الأخير')
         : A.T(P.NAMES[w.p]) + ' · ' + L('iqāmah', 'الإقامة');
   };
+  /* Today's callout: a time that is passing, with its own mark. The ring empties as it goes; on Friday the mark is the
+     sun itself, going down to the horizon by sunset. */
+  var CALL = {
+    friday: ['', 'gold'],
+    third: ['moonstar', 'indigo'],
+    iqamah: ['hands', 'jade'],
+    iftar: ['dates', 'sand']
+  };
+  /* the last minutes of a fast join the times that count down inside the app */
+  function calls(now) {
+    var list = A.answerCountdown(now),
+      k = A.today(),
+      t = A.pday(k),
+      kept = S.fasts[k] || (S.fastPlan || {})[k] || (A.isRamadan(k) && !(S.ramadan.skip || {})[k]);
+    if (kept && !A.fastExcused(k) && now >= t.maghrib - 20 * MIN && now < t.maghrib)
+      list = [{ id: 'iftar', from: t.maghrib - 20 * MIN, to: t.maghrib }].concat(list);
+    return list;
+  }
+  function callRoute(w) {
+    return w.id === 'iftar' ? 'r/ramadan/1' : A.answerRoute(w);
+  }
+  function callMark(id) {
+    var m = CALL[id];
+    return id === 'friday'
+      ? '<svg class="af-sun" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="afs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f74"/><stop offset=".55" stop-color="#b8637a"/><stop offset="1" stop-color="#f3b265"/></linearGradient><clipPath id="afc"><path d="M4 27a16 16 0 1 1 32 0z"/></clipPath></defs><circle cx="20" cy="20" r="16" fill="#1b2140"/><g clip-path="url(#afc)"><rect x="4" y="4" width="32" height="23.5" fill="url(#afs)"/><circle data-af-sun cx="20" cy="12" r="5" fill="#fff0c4"/></g><path class="af-sea" d="M6 27.6h28M12 31h16"/></svg>'
+      : ic(m[0], 's');
+  }
   A.answeredCard = function () {
     if (!S.loc || (window.ADHKAR_DESKTOP && window.DeskBridge && window.DeskBridge.deskPill)) return '';
     return (
       '<div class="ans-float" data-ans-float hidden aria-hidden="true"><a class="press" data-ans-link href="#/answered">' +
-      ic('hands', 's') +
+      '<span class="af-mark"><svg class="af-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.5"/><circle data-af-left cx="22" cy="22" r="20.5" pathLength="100"/></svg><i data-af-ic></i></span>' +
       '<span class="grow"><b data-ans-title></b><small class="num" data-ans-time dir="auto"></small></span>' +
       ic('right', 'xs') +
       '</a><button type="button" class="ib ghost" data-a="answer-dismiss" aria-label="' +
@@ -294,9 +321,9 @@
     var box = $('[data-ans-float]', el);
     if (!box) return;
     var now = Date.now(),
-      active = A.answerCountdown(now),
+      active = calls(now),
       w = active[0],
-      route = w && A.answerRoute(w);
+      route = w && callRoute(w);
     var hide = !w || route === dismissedWindow;
     if (box.hidden !== hide) {
       box.hidden = hide;
@@ -304,14 +331,29 @@
       else box.removeAttribute('aria-hidden');
     }
     if (hide) return;
+    /* the day's own card already counts this down while it is in view */
+    var lead = (w.id === 'friday' || w.id === 'iftar') && $('.fr-hero, .rm-hero', el);
+    box.classList.toggle('hush', !!lead && lead.getBoundingClientRect().bottom > 96);
     var link = $('[data-ans-link]', box),
       title = $('[data-ans-title]', box),
-      time = $('[data-ans-time]', box);
+      time = $('[data-ans-time]', box),
+      f = A.clamp((now - w.from) / (w.to - w.from), 0, 1);
+    if (box.dataset.call !== w.id) {
+      box.dataset.call = w.id;
+      box.className = 'ans-float h-' + CALL[w.id][1];
+      $('[data-af-ic]', box).innerHTML = callMark(w.id);
+    }
     if (link.getAttribute('href') !== '#/' + route) link.setAttribute('href', '#/' + route);
-    var name = A.answerCountdownTitle(w) + (active.length > 1 ? ' · +' + A.fmtN(active.length - 1) : '');
-    var left = A.fmtTxt(w.to) + ' · ' + cd(w.to - now);
+    var name =
+      (w.id === 'iftar' ? A.T('Ifṭār') : A.answerCountdownTitle(w)) +
+      (active.length > 1 ? ' · +' + A.fmtN(active.length - 1) : '');
+    var left = L('until ', 'حتى ') + A.fmtTxt(w.to) + ' · ' + cd(w.to - now);
     if (title.textContent !== name) title.textContent = name;
     if (time.textContent !== left) time.textContent = left;
+    $('[data-af-left]', box).style.strokeDashoffset = (f * 100).toFixed(1);
+    box.classList.toggle('last', w.to - now < 10 * MIN);
+    var sun = $('[data-af-sun]', box);
+    if (sun) sun.setAttribute('cy', (10 + f * 20).toFixed(1));
   };
   var activityRoute = '';
   A.answerActivitySync = function (refresh) {
@@ -360,12 +402,12 @@
     HAND0 = DR - 24; /* the hand starts here: the centre's words stay well inside it */
   var SHORT = {
     third: 'Last third',
-    friday: 'Last hour of Friday',
+    friday: 'The last hour',
     fasting: 'While fasting',
     arafah: 'Day of ʿArafah',
     qadr: 'Seek Laylat al-Qadr'
   };
-  var KIND = { iqamah: 'Adhān to iqāmah', after: 'After the prayer' };
+  var KIND = { iqamah: 'Adhān to iqāmah', after: 'After the prayer', friday: 'Friday' };
   var dlRoute = '';
   var dlPin = null; /* the time held by a tap ("id:from"), kept when the page is drawn again */
   function L(en, ar) {
@@ -582,7 +624,7 @@
     var i = A.answeredInfo(w.id),
       st = state(w, now, next);
     return (
-      '<span class="badge s" style="--h:var(--' +
+      '<span class="badge b-s" style="--h:var(--' +
       i.h +
       ')">' +
       ic(i.ic, 's') +
@@ -613,6 +655,47 @@
     if (H && H.ar) return '<p class="dl-dd" lang="ar">' + esc(H.ar) + '</p>';
     return '<p class="dl-dd">' + esc(A.T(i.d)) + '</p>';
   }
+  /* what the hand carries round the ring: the sun by day, a crescent by night */
+  function isDay(t, now) {
+    return !!(t && now >= t.sunrise && now < t.maghrib);
+  }
+  function tip(t, now) {
+    var y = DC - DR,
+      rays = '';
+    for (var i = 0; i < 8; i++) {
+      var a = (i * Math.PI) / 4,
+        c = Math.cos(a),
+        n = Math.sin(a);
+      rays +=
+        'M' +
+        (DC + c * 6.1).toFixed(2) +
+        ' ' +
+        (y + n * 6.1).toFixed(2) +
+        'L' +
+        (DC + c * 7.9).toFixed(2) +
+        ' ' +
+        (y + n * 7.9).toFixed(2);
+    }
+    return (
+      '<circle cx="' +
+      DC +
+      '" cy="' +
+      y +
+      '" r="10.5" class="dl-seat"/><g class="dl-tip ' +
+      (isDay(t, now) ? 'sun' : 'moon') +
+      '" data-dl-tip><path class="dl-rays" d="' +
+      rays +
+      '"/><circle class="dl-disc" cx="' +
+      DC +
+      '" cy="' +
+      y +
+      '" r="4.4"/><path class="dl-cres" d="M' +
+      (DC + 2.2) +
+      ' ' +
+      (y - 5.6) +
+      'a6 6 0 1 0 3.6 7.9a5 5 0 1 1 -3.6 -7.9z"/></g>'
+    );
+  }
   function dial(k, now, a, extra) {
     var ws = dayWindows(now, extra),
       rest = restIdx(ws, now),
@@ -631,6 +714,15 @@
         '" r="' +
         (DR - 18) +
         '" class="dl-in"/>';
+    /* the ring itself is the day: warm from sunrise to Maghrib, night for the rest */
+    var td = A.pday(k);
+    if (td && isFinite(td.sunrise) && isFinite(td.maghrib))
+      s +=
+        '<path d="' +
+        darc(hourOf(td.maghrib), hourOf(td.sunrise), DR) +
+        '" class="dl-sky night"/><path d="' +
+        darc(hourOf(td.sunrise), hourOf(td.maghrib), DR) +
+        '" class="dl-sky"/>';
     for (var hr = 0; hr < 24; hr++) {
       var big = hr % 6 === 0,
         p = dpt(hr, DR - 11),
@@ -785,7 +877,7 @@
       lastH = l[0];
       lastOut = out;
     });
-    s += '<g aria-hidden="true">' + lt;
+    s += '<g aria-hidden="true">' + lt + '<path class="dl-wait" data-dl-wait/>';
     /* the golden bead marks the time spoken of; the small one counts the seconds; the hand marks now on the ring */
     s +=
       '<g class="dl-bead" data-dl-bead><circle cx="' +
@@ -805,12 +897,10 @@
       '" x2="' +
       DC +
       '" y2="' +
-      (DC - DR + 4) +
-      '"/><circle cx="' +
-      DC +
-      '" cy="' +
-      (DC - DR) +
-      '" r="7" class="dl-tip"/></g></g>';
+      (DC - DR + 11) +
+      '"/>' +
+      tip(td, now) +
+      '</g></g>';
     var w0 = rest >= 0 ? ws[rest] : null,
       rows = ws
         .map(function (w, i) {
@@ -898,6 +988,8 @@
       '</p></div></div></div>'
     );
   }
+  var tallKey = '',
+    tallPx = '';
   /* the dial, alive: built once per drawing of the page, then moved by the clock and by the hand that explores it */
   function bindDial(root, extra) {
     var ws = dayWindows(Date.now(), extra),
@@ -913,6 +1005,8 @@
       glow = q('[data-dl-glow]'),
       bead = q('[data-dl-bead]'),
       cEl = q('[data-dl-c]'),
+      tipEl = q('[data-dl-tip]'),
+      wait = q('[data-dl-wait]'),
       det = q('[data-dl-det]'),
       wins = all('.dl-win'),
       marks = all('[data-w]'),
@@ -938,6 +1032,24 @@
       var wd = det.parentNode.clientWidth;
       if (!wd || wd === sideW) return;
       sideW = wd;
+      /* a redraw of the same page has the same tallest panel */
+      var html = document.documentElement,
+        known = [
+          wd,
+          html.lang,
+          html.className,
+          html.getAttribute('style'),
+          A.today(),
+          ws
+            .map(function (w) {
+              return w.id + (w.p || '');
+            })
+            .join()
+        ].join('|');
+      if (known === tallKey) {
+        det.style.minHeight = tallPx;
+        return;
+      }
       var box = document.createElement('div'),
         now = Date.now(),
         seen = {};
@@ -964,7 +1076,9 @@
         0
       );
       box.remove();
-      if (mx) det.style.minHeight = mx + 'px';
+      if (!mx) return;
+      det.style.minHeight = tallPx = mx + 'px';
+      tallKey = known;
     }
     steady();
     var ro = null;
@@ -1030,6 +1144,22 @@
         w = sel >= 0 ? ws[sel] : null;
       spin(hand, 'hand', ((hourOf(now) + (now % 60000) / 3600000) / 24) * 360);
       spin(sec, 'sec', ((now % 60000) / 60000) * 360);
+      if (tipEl) {
+        var sun = isDay(A.pday(A.today()), now);
+        tipEl.classList.toggle('sun', sun);
+        tipEl.classList.toggle('moon', !sun);
+      }
+      /* the wait: a thread of points from the hand to the time spoken of, while that is still to come */
+      if (wait) {
+        var gap = w && w.f0 > now ? (hourOf(w.from) - nowH(now) + 24) % 24 : 0,
+          wd = gap > 0.7 && gap < 23 ? darc(nowH(now) + 0.42, hourOf(w.from) - 0.25, DR) : '';
+        if (wait.getAttribute('d') !== wd) wait.setAttribute('d', wd);
+        /* where the hand already stands, the bead has nothing to point at */
+        var far = w
+          ? Math.abs(((hourOf(w.from) + ((hourOf(w.to) - hourOf(w.from) + 24) % 24) / 2 - nowH(now) + 36) % 24) - 12)
+          : 9;
+        root.classList.toggle('dl-near', far < 1.1);
+      }
       if (pin !== shownPin) {
         shownPin = pin;
         marks.forEach(function (m) {
@@ -1056,6 +1186,17 @@
             mid = h0 + ((hourOf(w.to) - h0 + 24) % 24) / 2;
           spin(bead, 'bead', (mid / 24) * 360);
           cEl.innerHTML = centreHTML(w, now, sel === nx);
+          if (swap) {
+            cEl.classList.remove('swap');
+            void cEl.offsetWidth;
+            cEl.classList.add('swap');
+            if (wait) {
+              wait.classList.remove('go');
+              void root.offsetWidth;
+              wait.classList.add('go');
+            }
+          }
+          root.classList.toggle('dl-open', w.from <= now && now < w.to);
           if (det) {
             det.hidden = false;
             det.className = 'dl-det h-' + wh + (swap ? ' swap' : '');
@@ -1325,7 +1466,7 @@
           return (
             '<details class="h-' +
             (i.h || 'gold') +
-            '"><summary class="li"><span class="badge s">' +
+            '"><summary class="li"><span class="badge b-s">' +
             ic(i.ic, 's') +
             '</span><b class="grow">' +
             esc(i.t) +
@@ -1350,7 +1491,7 @@
       '<div class="card col h-' +
       (i.h || 'gold') +
       (live ? ' glowcard' : '') +
-      '"><div class="row" style="align-items:flex-start"><span class="badge s">' +
+      '"><div class="row" style="align-items:flex-start"><span class="badge b-s">' +
       ic(i.ic, 's') +
       '</span><div class="grow"><div style="font-weight:700;font-size:15px">' +
       esc(i.t) +

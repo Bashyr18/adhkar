@@ -62,10 +62,10 @@ const CARDS = [
     aura2: 'rgba(241,213,158,.20)',
     kicker: 'REMINDERS &amp; WIDGETS',
     headline: 'A gentle reminder<br><em>wherever you are</em>',
-    sub: 'A small dhikr over any app that counts with you, and widgets for your home screen',
-    pills: ['Floating reminder', 'Next prayer', 'Dhikr of the day'],
-    img: '../build/notch-qa/running.png',
-    img2: '../build/notch-qa/daily-widget.png'
+    sub: 'A small dhikr that counts with you, and widgets you can use without opening the app',
+    pills: ['Mark a prayer', 'Count', 'Tick a fast'],
+    img: '../docs/guide/shots/extra/island.webp',
+    img2: '../docs/guide/shots/extra/widgets.webp'
   },
   {
     file: path.join(OUT_PHONE, '04-salah-qibla.png'),
@@ -77,7 +77,7 @@ const CARDS = [
     kicker: 'PRAYER TIMES &amp; QIBLA',
     headline: 'Prayer times<br><em>without the internet</em>',
     sub: 'Accurate times anywhere, your masjid&rsquo;s iqāmah, and a Qibla compass you can feel',
-    pills: ['14 calculation methods', 'Silent during prayer'],
+    pills: ['18 calculation methods', 'Silent during prayer'],
     img: '../docs/guide/shots/light/salah.webp',
     img2: '../docs/guide/shots/dark/qibla.webp'
   },
@@ -223,8 +223,8 @@ const CARDS = [
     layout: 'fold',
     seed: 952,
     kicker: 'FOLDABLES · OPEN',
-    headline: 'The dial and <em>its hadith</em>, side by side',
-    sub: 'Every time to make duʿāʾ today, with the narration behind it',
+    headline: 'Each time<br><em>with its hadith</em>',
+    sub: 'When duʿāʾ is answered today, and the narration behind each',
     img: '../build/play-raw/fold/answered-light.png'
   },
   {
@@ -237,7 +237,7 @@ const CARDS = [
     kicker: 'FOLDABLES · CLOSED',
     headline: 'Folded, it&rsquo;s <em>just your phone</em>',
     sub: 'The cover screen gets the full app, floating reminder included',
-    img: '../build/notch-qa/running.png'
+    img: '../docs/guide/shots/extra/island.webp'
   },
   {
     file: path.join(OUT_FOLD, '04-fold-learn.png'),
@@ -274,7 +274,8 @@ module.exports = async (page) => {
 
   let curW = 1080,
     curH = 1920;
-  for (const card of CARDS) {
+  /* PLAY_ONLY=tablet redraws only the files whose name holds it */
+  for (const card of CARDS.filter((c) => new RegExp(process.env.PLAY_ONLY || '.').test(c.file))) {
     const [w, h] = SIZE[card.kind];
     if (w !== curW || h !== curH) {
       await page.size(w, h, 3840 / Math.max(w, h));

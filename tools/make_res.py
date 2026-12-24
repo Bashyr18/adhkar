@@ -80,8 +80,6 @@ sc('ic_sc_morning.xml', 'M3,18h18M6,14.5a6,6 0 0,1 12,0M12,3v5M9.2,5.8L12,3l2.8,
 sc('ic_sc_evening.xml', 'M3,18h18M6,14.5a6,6 0 0,1 12,0M12,8V3M9.2,5.2L12,8l2.8,-2.8M4.5,11.5l1.4,0.8M19.5,11.5l-1.4,0.8')
 sc('ic_sc_tasbih.xml', DIAL)
 sc('ic_sc_qibla.xml', 'M12,3a9,9 0 1,0 0.01,0zM15.5,8.5l-2,5 -5,2 2,-5z')
-sc('ic_reset.xml', 'M4,12a8,8 0 1,0 2.4,-5.7M4,4v4.5h4.5')
-sc('ic_open.xml', 'M9,5l7,7 -7,7')
 
 # ---------- notification sound: two soft taps on wood (non-musical: filtered noise, no tones or bells) ----------
 import random

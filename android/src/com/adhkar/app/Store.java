@@ -124,6 +124,7 @@ final class Store {
     private static final String[] HM_AR = {"محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
     private static final String[] HM = {"Muḥarram", "Ṣafar", "Rabīʿ al-Awwal", "Rabīʿ al-Ākhir", "Jumādā al-Ūlā", "Jumādā al-Ākhirah", "Rajab", "Shaʿbān", "Ramaḍān", "Shawwāl", "Dhū al-Qaʿdah", "Dhū al-Ḥijjah"};
 
+    static String hijriName(int month) { return month < 1 || month > 12 ? "" : (L.ar ? HM_AR : HM)[month - 1]; }
     static String hijri(JSONObject cfg, PrayerCalc.Opts o) { return hijri(cfg, o, 0); }
     static String hijri(JSONObject cfg, PrayerCalc.Opts o, int dayOffset) {
         try {
@@ -172,6 +173,15 @@ final class Store {
         } catch (Throwable t) { return 0; }
     }
 
+    /** A fast kept today or planned for that day, outside Ramaḍān. */
+    static boolean fastPlanned(JSONObject cfg, PrayerCalc.Day d) {
+        String key = PrayerCalc.key(d);
+        if (key.equals(cfg.optString("fastToday"))) return true;
+        org.json.JSONArray plan = cfg.optJSONArray("fastPlan");
+        for (int i = 0; plan != null && i < plan.length(); i++) if (key.equals(plan.optString(i))) return !noFastDay(cfg, d.y, d.m, d.d);
+        return false;
+    }
+
     static boolean noFastDay(JSONObject cfg, int y, int m, int d) {
         try {
             android.icu.util.IslamicCalendar h = hijriDate(cfg, y, m, d);
@@ -200,6 +210,19 @@ final class Store {
             sp.edit().putString("tEvents", ev.toString()).apply();
         } catch (Exception ignored) { }
     }
+    /** The last count is taken back, one tap or a whole round, if the app has not filed it yet. */
+    static synchronized void trackerUndo(Context c) {
+        SharedPreferences sp = prefs(c);
+        try {
+            org.json.JSONArray ev = new org.json.JSONArray(sp.getString("tEvents", "[]"));
+            JSONObject last = ev.length() > 0 ? ev.optJSONObject(ev.length() - 1) : null;
+            if (last == null) return;
+            if ("tap".equals(last.optString("k")) && last.optInt("n") > 1) last.put("n", last.optInt("n") - 1);
+            else if ("tap".equals(last.optString("k")) || "round".equals(last.optString("k"))) ev.remove(ev.length() - 1);
+            else return;
+            sp.edit().putString("tEvents", ev.toString()).apply();
+        } catch (Exception ignored) { }
+    }
     static org.json.JSONArray trackerEvents(Context c) {
         try { return new org.json.JSONArray(prefs(c).getString("tEvents", "[]")); } catch (Exception e) { return new org.json.JSONArray(); }
     }
@@ -217,7 +240,14 @@ final class Store {
         SharedPreferences sp = prefs(c);
         try {
             JSONObject w = new JSONObject(sp.getString("wPrayed", "{}"));
-            JSONObject d = w.optJSONObject(day); if (d == null) { d = new JSONObject(); w = new JSONObject(); w.put(day, d); }
+            /* today and yesterday can both be marked: only days older than these two are let go */
+            JSONObject d = w.optJSONObject(day);
+            if (d == null) {
+                java.util.TreeSet<String> days = new java.util.TreeSet<>();
+                for (java.util.Iterator<String> it = w.keys(); it.hasNext(); ) days.add(it.next());
+                while (days.size() > 1) w.remove(days.pollFirst());
+                d = new JSONObject(); w.put(day, d);
+            }
             boolean on = !current; d.put(p, on);
             org.json.JSONArray ev = new org.json.JSONArray(sp.getString("wEvents", "[]"));
             ev.put(new JSONObject().put("d", day).put("p", p).put("on", on));

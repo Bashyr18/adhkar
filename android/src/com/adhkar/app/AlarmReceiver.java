@@ -18,7 +18,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             if (Widgets.canLogPrayer(c, d, p) && !Widgets.isPrayed(c, d, p)) Store.togglePrayed(c, d, p, false);
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             if (nm != null) nm.cancel(i.getIntExtra("nid", 0));
-            Widgets.updateAll(c);
+            Widgets.updateAllAsync(c, goAsync());
             return;
         }
         if (Scheduler.ACTION_SNOOZE.equals(a)) {

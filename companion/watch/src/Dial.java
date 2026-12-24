@@ -12,6 +12,7 @@ final class Dial {
     String name,city,time,sun,hijri;
     boolean ar,fast;
     long at,rise,iftar,previous;
+    Month month;
     Dial(Context c,long now) {
         SharedPreferences s=c.getSharedPreferences("adhkar_wear",0);
         ar=s.getBoolean("paired",false)?s.getBoolean("phoneArLang",false):"ar".equals(Locale.getDefault().getLanguage());
@@ -37,14 +38,10 @@ final class Dial {
                 previous=t;
             }
         }
-        android.icu.util.IslamicCalendar h=new android.icu.util.IslamicCalendar();
-        h.setCalculationType(android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
-        h.setTimeZone(android.icu.util.TimeZone.getTimeZone(PrayerCalc.zone(o).getID()));
-        h.setTimeInMillis(now);
-        h.add(Calendar.DATE,s.getInt("hijriAdj",0)+(PrayerCalc.key(d).equals(s.getString("hold",""))?1:0));
-        fast=h.get(Calendar.MONTH)==8 || PrayerCalc.key(PrayerCalc.dayAt(now,-1,o)).equals(s.getString("fastDate",""));
-        iftar=fast && now<d.maghrib?d.maghrib:0;
-        if(now>=d.maghrib)h.add(Calendar.DATE,1);
-        hijri=String.format(ar?new Locale("ar"):Locale.US,"%d/%d",h.get(Calendar.DAY_OF_MONTH),h.get(Calendar.MONTH)+1);
+        month=new Month(now,o,d,s.getInt("hijriAdj",0)+(PrayerCalc.key(d).equals(s.getString("hold",""))?1:0));
+        // The fast belongs to the daytime, so the month is the one before sunset.
+        fast=now<d.maghrib && (month.month==9 || PrayerCalc.key(PrayerCalc.dayAt(now,-1,o)).equals(s.getString("fastDate","")));
+        iftar=fast?d.maghrib:0;
+        hijri=String.format(ar?new Locale("ar"):Locale.US,"%d/%d",month.day,month.month);
     }
 }

@@ -16,5 +16,6 @@ for (let k = 0; k < 60; k++)
   }
 require('fs').writeFileSync(process.argv[1], rows.join('\n'));
 " "$OUT/moon.csv"
-javac -nowarn -encoding UTF-8 -d "$OUT" android/src/com/adhkar/app/ReciteGuard.java android/src/com/adhkar/app/MoonCalc.java wear/src/com/adhkar/app/wear/WearMigration.java tools/native/NativeTest.java
-java -cp "$OUT" com.adhkar.app.NativeTest "$OUT/moon.csv"
+javac -nowarn -encoding UTF-8 -d "$OUT" android/src/com/adhkar/app/ReciteGuard.java android/src/com/adhkar/app/MoonCalc.java wear/src/com/adhkar/app/wear/WearMigration.java wear/src/com/adhkar/app/wear/RoundFit.java wear/src/com/adhkar/app/wear/Atlas.java tools/native/NativeTest.java
+node tools/watch-cities.js "$OUT/cities.txt"
+java -Dcities="$OUT/cities.txt" -cp "$OUT" com.adhkar.app.NativeTest "$OUT/moon.csv"

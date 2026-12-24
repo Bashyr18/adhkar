@@ -78,7 +78,7 @@
       step(
         2,
         '#/qibla',
-        '<span class="badge s pf-ic">' + ic('compass', 's') + '</span>',
+        '<span class="badge b-s pf-ic">' + ic('qibla', 's') + '</span>',
         'Face the qibla',
         qb == null
           ? 'Set your location'
@@ -96,7 +96,7 @@
       step(
         4,
         '#/c/salah',
-        '<span class="badge s pf-ic">' + ic('book', 's') + '</span>',
+        '<span class="badge b-s pf-ic">' + ic('book', 's') + '</span>',
         'Remember',
         'The adhkār after the prayer'
       ) +
@@ -184,7 +184,7 @@
     if (trv || away) h += journeyLink(trv, away);
     if (exc)
       h +=
-        '<div class="occ h-rose"><div class="badge s" style="--h:var(--rose)">' +
+        '<div class="occ h-rose"><div class="badge b-s" style="--h:var(--rose)">' +
         ic('moonstar', 's') +
         '</div><div class="grow"><div class="t">On a break from ṣalāh</div><div class="d">Tracking and reminders paused.</div></div></div>';
     /* the phone itself blocks notifications: the bells say so, and keep the choices for when it allows them again */
@@ -192,12 +192,21 @@
       osBlocked = !!S.notif.enabled && ns && ns.granted === false;
     if (osBlocked)
       h +=
-        '<div class="rd-note">' +
+        '<div class="rd-note" data-phone>' +
         ic('info', 's') +
         '<div>' +
         A.T('System notifications are blocked.') +
         ' <button type="button" class="gold" data-a="os-settings" data-w="notifications">' +
         A.T('Open settings') +
+        '</button></div></div>';
+    else if (S.notif.enabled && ns && ns.exact === false)
+      h +=
+        '<div class="rd-note" data-phone>' +
+        ic('clock', 's') +
+        '<div>' +
+        A.T('Reminders may arrive a few minutes late.') +
+        ' <button type="button" class="gold" data-a="os-settings" data-w="exact">' +
+        A.T('Allow exact timing') +
         '</button></div></div>';
     /* the masjid whose iqāmah the times follow, named above them; a tap opens its settings */
     if (S.iqama && S.iqama.on && S.iqama.masjid)
@@ -274,27 +283,20 @@
       wt = isToday ? n.night : t,
       suffix = isToday ? '' : '/' + key;
     h += prayerTile('fajr-sunnah' + suffix, 'sunrise', 'gold', 'Fajr Sunnah', A.fmtTxt(t.fajr), !!S.fajrSunnah[key]);
-    h += prayerTile(
-      'duha' + suffix,
-      'sun',
-      'gold',
-      'Ḍuḥā window',
-      A.fmtTxt(t.duhaStart) + ' → ' + A.fmtTxt(t.duhaEnd),
-      !!S.duha[key]
-    );
+    h += prayerTile('duha' + suffix, 'sun', 'gold', 'Ḍuḥā window', A.span(t.duhaStart, t.duhaEnd), !!S.duha[key]);
     h += prayerTile(
       'witr' + suffix,
       'moonstar',
       'night',
       'Witr',
-      A.fmtTxt(wt.isha) + ' → ' + A.fmtTxt(wt.nextFajr),
+      A.span(wt.isha, wt.nextFajr),
       !!(S.nights[wk] && S.nights[wk].witr)
     );
     h +=
-      '<a class="card tile press h-night" href="#/night"><div class="badge s">' +
+      '<a class="card tile press h-night" href="#/night"><div class="badge b-s">' +
       ic('moon', 's') +
       '</div><div><div class="k">The last third</div><div style="font-weight:800;margin-top:3px;font-size:14px">' +
-      A.thirdRange(wt) +
+      A.span(wt.lastThird, wt.nextFajr) +
       '</div></div></a>';
     h += '</div><div class="sec"><h2>Tools</h2></div><div class="xp-g">';
     var qo = A.qadaTotal(),
@@ -303,10 +305,10 @@
       }).length;
     h +=
       tool('answered', 'night', 'hands', 'Duʿāʾ times') +
-      tool('month', 'teal', 'cal', 'Timetable') +
+      tool('month', 'teal', 'table', 'Timetable') +
       tool('calendar', 'sand', 'moonstar', 'Hijri calendar') +
-      tool('journal', 'gold', 'hands', 'My duʿāʾs', jo) +
-      tool('qada', 'indigo', 'mosque', 'Make-up prayers', qo) +
+      tool('journal', 'gold', 'edit', 'My duʿāʾs', jo) +
+      tool('qada', 'indigo', 'mat', 'Make-up prayers', qo) +
       tool('cities', 'indigo', 'globe', 'Compare cities') +
       '</div>';
     if (S.profile.gender === 'f' && isToday)
@@ -718,7 +720,7 @@
       esc(A.town(S.loc)) +
       '</dd></dl></div>';
     h +=
-      '<div class="card col"><div class="row" style="align-items:flex-start"><span class="badge s h-jade">' +
+      '<div class="card col"><div class="row" style="align-items:flex-start"><span class="badge b-s h-jade">' +
       ic('info', 's') +
       '</span><div class="grow small muted">Lay the phone flat, away from metal. If it drifts, wave it in a figure-eight.</div></div></div>';
     return {
@@ -1046,44 +1048,68 @@
       '</div><h1 class="no-tr">' +
       (A.ar() ? 'قيام <em>الليل</em>' : 'Qiyām <em>al-Layl</em>') +
       '</h1></div></header>';
-    var st = [
-      ['Maghrib', 'The night begins', t.maghrib],
-      ['ʿIshāʾ', 'Night prayer may follow ʿishāʾ', t.isha],
-      ['Middle of the night', 'Half of the night has passed', t.midnight],
-      ['Last third', 'The most virtuous time to pray and call upon Him', t.lastThird, 1],
-      ['Fajr', 'The night ends', t.nextFajr]
-    ];
+    /* each part of the night runs down the rail to the next; what has passed is lit, and the moon as it is tonight
+       stands at the moment itself */
+    var half =
+        '<svg class="ic xs" viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M12 4a8 8 0 0 0 0 16z" style="opacity:1"/><circle cx="12" cy="12" r="8"/></svg>',
+      st = [
+        ['Maghrib', 'The night begins', t.maghrib, ic('sunset', 'xs'), 'dusk'],
+        ['ʿIshāʾ', 'Night prayer may follow ʿishāʾ', t.isha, ic('star', 'xs'), 'deep'],
+        ['Middle of the night', 'Half of the night has passed', t.midnight, half, 'mid'],
+        ['Last third', 'The most virtuous time to pray and call upon Him', t.lastThird, ic('hands', 'xs'), 'key'],
+        ['Fajr', 'The night ends', t.nextFajr, ic('sunrise', 'xs'), 'dawn']
+      ],
+      at = 0,
+      gone = function (i, ms) {
+        var to = st[i + 1] ? st[i + 1][2] : st[i][2];
+        return A.clamp((ms - st[i][2]) / (to - st[i][2] || 1), 0, 1);
+      };
+    while (at < 4 && now >= st[at + 1][2]) at++;
     h +=
-      '<div class="card"><div class="ntl" id="ntl">' +
+      '<div class="card ntl-card"><i class="ntl-sky" aria-hidden="true"></i><div class="ntl" id="ntl">' +
       st
-        .map(function (x) {
+        .map(function (x, i) {
+          var g = gone(i, now),
+            on = now >= x[2] && g < 1 && i < 4;
           return (
-            '<div class="st' +
-            (x[3] ? ' key' : '') +
-            '" data-at="' +
-            x[2] +
-            '"><div class="grow"><b>' +
+            '<div class="st ' +
+            x[4] +
+            (on ? ' on' : i < 4 && g === 1 ? ' past' : '') +
+            '" style="--p:' +
+            g.toFixed(4) +
+            ';--i:' +
+            i +
+            '"><i class="at">' +
+            x[3] +
+            '</i>' +
+            (on ? '<i class="now">' + A.moonSVG(A.moonNow(now)) + '</i>' : '') +
+            '<div class="grow"><b>' +
             x[0] +
             '</b><span>' +
             x[1] +
-            '</span></div><time class="num"' +
-            (x[3] ? ' style="color:var(--night)"' : '') +
-            '>' +
-            A.fmtTxt(x[2]) +
+            '</span></div><time class="num">' +
+            A.fmtT(x[2]) +
             '</time></div>'
           );
         })
         .join('') +
-      (now >= t.maghrib && now < t.nextFajr ? '<i class="now" id="nnow" aria-hidden="true"></i>' : '') +
       '</div><div class="ntl-sum"><span>' +
       A.T('The night') +
       ' <b class="num">' +
       A.fmtDur(span, true) +
       '</b></span>' +
       (now < t.lastThird
-        ? '<span>' + A.T('Last third in') + ' <b class="num">' + A.fmtDur(t.lastThird - now, true) + '</b></span>'
+        ? '<span>' +
+          A.T('Last third in') +
+          ' <b class="num" id="nleft">' +
+          A.fmtDur(t.lastThird - now, true) +
+          '</b></span>'
         : now < t.nextFajr
-          ? '<span>' + A.T('Until Fajr') + ' <b class="num">' + A.fmtDur(t.nextFajr - now, true) + '</b></span>'
+          ? '<span>' +
+            A.T('Until Fajr') +
+            ' <b class="num" id="nleft">' +
+            A.fmtDur(t.nextFajr - now, true) +
+            '</b></span>'
           : '') +
       '</div></div>';
     var wake = A.nextThirdWake(n),
@@ -1145,7 +1171,7 @@
       '</label></div></div>';
     h += '<div class="sec"><h2>Tonight</h2></div><div class="card col">';
     h +=
-      '<button type="button" class="set" style="padding:0" data-a="night-flag" data-k="dhikr"><div class="badge s h-night">' +
+      '<button type="button" class="set" style="padding:0" data-a="night-flag" data-k="dhikr"><div class="badge b-s h-night">' +
       ic('spark', 's') +
       '</div><div class="grow"><div class="t">Woke and remembered Allah</div><div class="s">The waking dhikr of Bukhārī 1154</div></div><span class="chk' +
       (rec.dhikr ? ' on' : '') +
@@ -1196,26 +1222,17 @@
       html: h,
       title: 'The Night',
       tab: 3,
-      tick: function () {
+      tick: function (el) {
         if (document.querySelector('.sheet:not(.out) #third-minutes')) return;
-        if ((wake && Date.now() >= wake.at) || (now < t.nextFajr && Date.now() >= t.nextFajr)) A.rerender();
-      },
-      mount: function (el) {
-        /* place the "now" marker between the two stations it falls between */
-        var dot = $('#nnow', el);
-        if (!dot) return;
-        var rows = Array.prototype.slice.call(el.querySelectorAll('#ntl .st')),
-          base = $('#ntl', el).getBoundingClientRect().top;
-        for (var i = 0; i < rows.length - 1; i++) {
-          var a0 = +rows[i].dataset.at,
-            a1 = +rows[i + 1].dataset.at;
-          if (now >= a0 && now < a1) {
-            var y0 = rows[i].getBoundingClientRect().top - base + 19,
-              y1 = rows[i + 1].getBoundingClientRect().top - base + 19;
-            dot.style.top = (y0 + ((y1 - y0) * (now - a0)) / (a1 - a0)).toFixed(1) + 'px';
-            break;
-          }
-        }
+        var ms = Date.now(),
+          i = 0;
+        while (i < 4 && ms >= st[i + 1][2]) i++;
+        if ((wake && ms >= wake.at) || (now < t.nextFajr && ms >= t.nextFajr) || i !== at) return A.rerender();
+        var row = $('#ntl .st.on', el),
+          left = $('#nleft', el);
+        if (row) row.style.setProperty('--p', gone(at, ms).toFixed(4));
+        var txt = A.fmtDur((ms < t.lastThird ? t.lastThird : t.nextFajr) - ms, true);
+        if (left && left.textContent !== txt) left.textContent = txt;
       }
     };
   };
@@ -1293,7 +1310,7 @@
       hue +
       '" href="#/' +
       route +
-      '"><span class="badge s">' +
+      '"><span class="badge b-s">' +
       ic(icon, 's') +
       '</span><span class="grow">' +
       title +
@@ -1308,7 +1325,7 @@
       hue +
       '" href="#/' +
       route +
-      '"><div class="badge s">' +
+      '"><div class="badge b-s">' +
       ic(done ? 'check' : icon, 's') +
       '</div><div><div class="k">' +
       A.T(title) +
@@ -1739,7 +1756,7 @@
         '<div class="trv-rule"><b>Shortening</b><span>When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.</span></div>' +
         '<small class="muted">Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220</small></div>' +
         '<a class="row trv-place press" href="#/qibla">' +
-        ic('compass', 's') +
+        ic('qibla', 's') +
         '<span class="grow">Find the qibla</span>' +
         ic('right', 's') +
         '</a>' +
@@ -1992,7 +2009,7 @@
       c.i +
       '"' +
       (ob ? ' data-ob="1"' : '') +
-      '><span class="badge s h-sand">' +
+      '><span class="badge b-s h-sand">' +
       ic('pin', 's') +
       '</span><div class="grow"><div class="t">' +
       esc(A.town(c)) +

@@ -181,7 +181,7 @@
           tog('#/fajr-sunnah', 'dawn', d.fajrSunnah, 'sunrise', A.T('Fajr Sunnah')),
         (d.duha || (duhaFree && (!t || at >= t.duhaStart))) && tog('#/duha', 'gold', d.duha, 'sun', 'Ḍuḥā'),
         (nd.witr || (free && night)) && tog('#/witr', 'indigo', nd.witr, 'moonstar', A.T('Witr')),
-        (nd.night || (free && night)) && tog('#/night', 'night', nd.night, 'moon', 'Qiyām'),
+        (nd.night || (free && night)) && tog('#/night', 'night', nd.night, 'mat', 'Qiyām'),
         (S.fasts[k] || (!A.noFastDay(A.hijri(k)) && fastFree)) &&
           tog('#/calendar', 'sand', !!S.fasts[k], 'fast', 'Fasting')
       ].filter(Boolean);
@@ -200,7 +200,7 @@
   function overCard() {
     if (A.overNoteDue && A.overNoteDue())
       return (
-        '<div class="card col over-card"><div class="row"><span class="badge s">' +
+        '<div class="card col over-card"><div class="row"><span class="badge b-s">' +
         ic('bell', 's') +
         '</span><div class="grow"><div style="font-weight:700">' +
         A.T('Stop Android’s own notice') +
@@ -214,7 +214,7 @@
       );
     if (!A.overBlocked || !A.overBlocked() || S.hints.overCard) return '';
     return (
-      '<div class="card col over-card"><div class="row"><span class="badge s">' +
+      '<div class="card col over-card"><div class="row"><span class="badge b-s">' +
       ic('bell', 's') +
       '</span><div class="grow"><div style="font-weight:700">' +
       A.T('Let the dhikr reach you over other apps') +
@@ -251,8 +251,8 @@
     var oldest = Date.parse(days[0] + 'T00:00:00');
     if (!oldest || now - oldest < month) return '';
     return (
-      '<div class="card col backup-card"><div class="row"><span class="badge s">' +
-      ic('shield', 's') +
+      '<div class="card col backup-card"><div class="row"><span class="badge b-s">' +
+      ic('archive', 's') +
       '</span><div class="grow"><div style="font-weight:700">' +
       A.T('Keep your remembrance safe') +
       '</div><div class="faint small">' +
@@ -269,7 +269,7 @@
     var c = A.cycle();
     if (!c.due) return '';
     return (
-      '<div class="card col h-rose cyc-nudge"><div class="row"><span class="badge s">' +
+      '<div class="card col h-rose cyc-nudge"><div class="row"><span class="badge b-s">' +
       ic('moonstar', 's') +
       '</span><div class="grow"><div style="font-weight:700">' +
       (c.inDays > 0
@@ -401,7 +401,6 @@
               on +
               '" aria-label="' +
               esc(name) +
-              (on ? ' prayed' : '') +
               '"><b>' +
               ic('check', 'xs') +
               '</b><span>' +
@@ -433,11 +432,7 @@
       trk ? stat('#/tracker', 'bars', '<b>' + A.fmtN(trk) + '</b> counted') : '',
       st.cur ? stat('#/insights', 'flame', '<b>' + A.fmtN(st.cur) + '</b> day streak') : '',
       S.loc
-        ? stat(
-            '#/qibla',
-            'compass',
-            'Qibla <b dir="ltr">' + A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) + '°</b>'
-          )
+        ? stat('#/qibla', 'qibla', 'Qibla <b dir="ltr">' + A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) + '°</b>')
         : ''
     ]
       .filter(Boolean)
@@ -498,7 +493,8 @@
       j = A.jumuah ? A.jumuah() : { on: false };
     if (!excused && n.now >= night.lastThird && n.now < night.nextFajr)
       return ['#/night', 'moonstar', 'night', L('Night prayer', 'قيام الليل'), until(night.nextFajr)];
-    if (j.on && !(j.rec && j.rec.kahf)) return ['#/kahf', 'book', 'jade', L('Al-Kahf', 'الكهف'), L('Friday', 'الجمعة')];
+    if (j.on && !(j.rec && j.rec.kahf))
+      return ['#/kahf', 'quran', 'jade', L('Al-Kahf', 'الكهف'), L('Friday', 'الجمعة')];
     if (!excused && !S.duha[k] && n.now >= n.t.duhaStart && n.now < n.t.duhaEnd)
       return ['#/duha', 'sun', 'gold', 'Ḍuḥā', until(n.t.duhaEnd)];
     if (!skipFast && !excused && n.now >= n.t.maghrib && sunnahFast(tomorrow))
@@ -585,7 +581,7 @@
     if (o[0] === 'smart') {
       var next = A.shift(k, 1);
       if (!S.fastPlan[next] && !A.isExcused(k) && !A.isRamadan(k) && sunnahFast(next)) o = choices[1];
-      else if (new Date(k + 'T12:00:00').getDay() === 5) o = ['kahf', 'Al-Kahf', 'book', 'jade', '#/kahf'];
+      else if (new Date(k + 'T12:00:00').getDay() === 5) o = ['kahf', 'Al-Kahf', 'quran', 'jade', '#/kahf'];
       else o = choices[3];
     }
     if (o[0] === 'daily') {
@@ -634,7 +630,7 @@
       pair.first,
       [
         '#/answered',
-        'cupped',
+        'hands',
         'night',
         'Duʿāʾ times',
         ans.open.length
@@ -647,7 +643,7 @@
       ],
       [
         S.loc ? '' : '#/location',
-        'pin',
+        'compass',
         'sand',
         ar ? 'السفر' : 'Travel',
         A.travelToday() ? (ar ? 'حتى منتصف الليل' : 'until midnight') : ar ? 'القصر والجمع' : 'shorten, join',
@@ -661,7 +657,7 @@
           ' class="h-' +
           x[2] +
           '">' +
-          ic(x[1], x[1] === 'cupped' ? 'cup' : '') +
+          ic(x[1]) +
           '<span>' +
           esc(x[3]) +
           '</span><small>' +
@@ -689,7 +685,7 @@
       '<div class="desk-wrap"><div class="desk-row"><a class="nk press no-tr" href="#/notebook"><img src="' +
       A.notebookArt(n) +
       '" alt="" decoding="async" draggable="false"><span class="nk-t">' +
-      ic('book') +
+      ic('notebook') +
       '<b>' +
       (A.ar() ? 'دفتري' : 'Notebook') +
       '</b><small>' +
@@ -729,157 +725,6 @@
       '</a></div></div>'
     );
   };
-
-  /* A Ramaḍān lantern (fanous), drawn once with two finishes: lit brass and glowing glass by night, stained glass
-     catching daylight by day. The theme shows one or the other. It hangs on a chain of links; the body sways from
-     the chain and the tassel follows a moment later. id keeps its gradients apart from the other lanterns'. */
-  function lantern(id, len) {
-    var L = Math.round(len),
-      g = function (n) {
-        return id + n;
-      },
-      u = function (n) {
-        return 'url(#' + g(n) + ')';
-      },
-      chain = '',
-      y;
-    for (y = 0; y < L - 2; y += 6)
-      chain +=
-        (y / 6) % 2
-          ? '<path d="M30 ' + y + 'v6" stroke="#a8823e" stroke-width="1.6" stroke-linecap="round"/>'
-          : '<ellipse cx="30" cy="' + (y + 3) + '" rx="1.9" ry="3.2" fill="none" stroke="#d9b26f" stroke-width="1"/>';
-    var star = function (cx, cy, h) {
-      var D = h * 1.4142,
-        k = D - h,
-        p = [
-          [D, 0],
-          [h, k],
-          [h, h],
-          [k, h],
-          [0, D],
-          [-k, h],
-          [-h, h],
-          [-h, k],
-          [-D, 0],
-          [-h, -k],
-          [-h, -h],
-          [-k, -h],
-          [0, -D],
-          [k, -h],
-          [h, -h],
-          [h, -k]
-        ];
-      return (
-        'M' +
-        p
-          .map(function (q) {
-            return (cx + q[0]).toFixed(1) + ' ' + (cy + q[1]).toFixed(1);
-          })
-          .join('L') +
-        'Z'
-      );
-    };
-    var body = 'M16 40h28l5 12v32l-5 12H16l-5-12V52z';
-    return (
-      '<svg class="fanous" viewBox="0 0 60 ' +
-      (L + 142) +
-      '" aria-hidden="true"><defs>' +
-      '<linearGradient id="' +
-      g('b') +
-      '" x1="0" x2="1"><stop offset="0" stop-color="#8a6420"/><stop offset=".45" stop-color="#f1d59e"/><stop offset="1" stop-color="#7a5418"/></linearGradient>' +
-      '<radialGradient id="' +
-      g('n') +
-      '" cx=".5" cy=".55" r=".65"><stop offset="0" stop-color="#fff6d6"/><stop offset=".35" stop-color="#ffc766"/><stop offset=".8" stop-color="#d9771c"/><stop offset="1" stop-color="#8a3d0c"/></radialGradient>' +
-      '<radialGradient id="' +
-      g('h') +
-      '"><stop offset="0" stop-color="#ffcf73" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf73" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="' +
-      g('d') +
-      '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa59a"/><stop offset="1" stop-color="#1d5d63"/></linearGradient>' +
-      '<linearGradient id="' +
-      g('r') +
-      '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9606a"/><stop offset="1" stop-color="#8a2a3a"/></linearGradient>' +
-      '<linearGradient id="' +
-      g('a') +
-      '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset="1" stop-color="#e9a53c"/></linearGradient>' +
-      '</defs>' +
-      chain +
-      '<g transform="translate(0 ' +
-      L +
-      ')">' +
-      /* night: the light spilling round it */
-      '<circle class="ln-n halo" cx="30" cy="68" r="46" fill="' +
-      u('h') +
-      '"/>' +
-      /* ring, crescent finial, spire, dome */
-      '<circle cx="30" cy="2.5" r="2.4" fill="none" stroke="#d9b26f" stroke-width="1.2"/>' +
-      '<path d="M30.8 6.2a4.2 4.2 0 1 0 2.9 6.6 3.4 3.4 0 1 1-2.9-6.6z" fill="#f1d59e"/>' +
-      '<path d="M28.6 13.5h2.8l1.4 6h-5.6z" fill="' +
-      u('b') +
-      '"/>' +
-      '<path d="M15 36c0-8 7-12 15-17 8 5 15 9 15 17z" fill="' +
-      u('b') +
-      '"/>' +
-      '<path d="M19 33.5c1.8-4 5.8-6.8 11-10 5.2 3.2 9.2 6 11 10" fill="none" stroke="#5a3d10" stroke-width=".7" opacity=".6"/>' +
-      '<g fill="#3a2608" opacity=".55"><circle cx="24" cy="31" r=".9"/><circle cx="30" cy="27" r=".9"/><circle cx="36" cy="31" r=".9"/><circle cx="30" cy="32.5" r=".9"/></g>' +
-      '<rect x="13" y="36" width="34" height="4.4" rx="1.4" fill="' +
-      u('b') +
-      '"/>' +
-      /* the glass: lit by night, stained by day */
-      '<path class="ln-n" d="' +
-      body +
-      '" fill="' +
-      u('n') +
-      '"/>' +
-      '<g class="ln-d"><path d="M11 52l5-12h6v56h-6l-5-12z" fill="' +
-      u('d') +
-      '" opacity=".88"/><path d="M22 40h16v56H22z" fill="' +
-      u('a') +
-      '" opacity=".9"/><path d="M38 40h6l5 12v32l-5 12h-6z" fill="' +
-      u('r') +
-      '" opacity=".88"/>' +
-      '<path d="M24 44l4 0-6 44h-2z" fill="#fff" opacity=".35" class="glint"/></g>' +
-      /* the flame, and the pierced arch and star in front of it */
-      '<g class="ln-n fl"><ellipse cx="30" cy="72" rx="4.2" ry="8" fill="#fff3c4"/><ellipse cx="30" cy="74" rx="2.2" ry="4.6" fill="#fff"/></g>' +
-      '<g fill="none" stroke="' +
-      u('b') +
-      '" stroke-width="1.5" stroke-linejoin="round"><path d="' +
-      body +
-      '"/><path d="M22 40v56M38 40v56M11 52h38M11 84h38"/>' +
-      '<path d="M25 84V61c0-4 2.4-6.4 5-8 2.6 1.6 5 4 5 8v23" stroke-width="1.1"/><path d="' +
-      star(30, 68, 3.1) +
-      '" stroke-width=".9"/>' +
-      '<path d="M14 84V60c0-2.6 2-4.3 4-5.4M46 84V60c0-2.6-2-4.3-4-5.4" stroke-width=".9" opacity=".8"/></g>' +
-      '<g fill="#d9b26f"><circle cx="16.5" cy="46" r=".9"/><circle cx="43.5" cy="46" r=".9"/><circle cx="16.5" cy="90" r=".9"/><circle cx="43.5" cy="90" r=".9"/></g>' +
-      /* collar, base, drop */
-      '<rect x="13" y="95.6" width="34" height="4.4" rx="1.4" fill="' +
-      u('b') +
-      '"/>' +
-      '<path d="M17 100h26l-6 9H23z" fill="' +
-      u('b') +
-      '"/>' +
-      '<path d="M25.5 109h9l-3 6h-3z" fill="#a8823e"/>' +
-      /* the tassel, swinging a little behind the body */
-      '<g class="tassel" style="transform-origin:30px ' +
-      (L + 115) +
-      'px"><path d="M30 115v6" stroke="#d9b26f" stroke-width="1"/><circle cx="30" cy="123" r="2.6" fill="#f1d59e"/>' +
-      '<path d="M27.3 125h5.4l2.6 15h-10.6z" fill="#b8434e"/><path d="M27.4 128h5.2" stroke="#f1d59e" stroke-width="1"/><path d="M28 130v9M30 130v10M32 130v9" stroke="#7a2232" stroke-width=".6"/></g>' +
-      '</g></svg>'
-    );
-  }
-  /* they hang from the top edge of the Ramaḍān card, in the space between the greeting and the day ring */
-  A.lanterns = lanterns;
-  function lanterns() {
-    var one = function (i, x, len, w) {
-      return lantern('tl' + i, len).replace(
-        '<svg class="fanous"',
-        '<svg class="fanous" style="left:' + x + 'px;width:' + w + 'px"'
-      );
-    };
-    return (
-      '<div class="lanterns" aria-hidden="true">' + one(0, 0, 4, 20) + one(1, 32, 22, 24) + one(2, 68, 0, 18) + '</div>'
-    );
-  }
 
   // Keep the gesture on this view, including when it is restored from the tab cache.
   // Nothing is persisted. Four separate strokes, never four scroll or momentum events.
@@ -954,7 +799,7 @@
       (name ? 'no-tr one' : '') +
       ((name || 'Welcome back').length > 8 ? ' long' : '') +
       '">' +
-      (name ? esc(name) : 'Welcome <em>back</em>') +
+      (name ? esc(name) : A.ar() ? A.T('Welcome back') : 'Welcome <em>back</em>') +
       '</h1></div><div class="acts"><span class="up-chip-slot">' +
       (A.upd ? A.upd.chip() : '') +
       '</span><button type="button" class="ib ghost rem-bell' +
@@ -973,7 +818,7 @@
       var frR = A.jumuah ? A.jumuah() : { on: false };
       if (frR.on)
         h +=
-          '<a class="occ slim press h-jade" href="#/jumuah"><div class="badge s">' +
+          '<a class="occ slim press h-jade" href="#/jumuah"><div class="badge b-s">' +
           ic('mosque', 's') +
           '</div><div class="grow"><div class="t">' +
           A.T(frR.phase === 'night' ? 'The night of Jumuʿah' : 'Yawm al-Jumuʿah') +
@@ -984,6 +829,8 @@
       h += A.rmRows([A.sightingRow(), A.fitrRow()]);
       if (A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     } else if (fr.on) h += A.fridayCard();
+    var fasting = rm.on || eid ? null : A.fastDay();
+    if (fasting) h += A.fastCard();
     h += A.skyHTML(n);
     /* Ṣalāh owns the distance prompt. The Travel tile remains available by choice. */
     h += A.wx.rainCard();
@@ -994,7 +841,7 @@
         nx.hue +
         '" href="' +
         nx.href +
-        '"><span class="badge s">' +
+        '"><span class="badge b-s">' +
         ic(nx.icon, 's') +
         '</span><div class="grow"><div class="eyebrow" style="color:var(--h)">Next</div><div class="ttl">' +
         esc(nx.t) +
@@ -1029,7 +876,7 @@
       h +=
         '<a class="occ slim press h-gold" href="#/learn/' +
         esc(ll.p) +
-        '"><div class="badge s">' +
+        '"><div class="badge b-s">' +
         ic('mosque', 's') +
         '</div><div class="grow"><div class="t">' +
         esc(A.T('Continue learning the prayer')) +
@@ -1060,12 +907,13 @@
       !truth &&
       occ.length &&
       !/^Ramaḍān · day/.test(occ[0].t) &&
+      !(fasting && occ[0].ic === 'fast') &&
       !(/^Tomorrow is/.test(occ[0].t) && (A.isExcused(k) || pair.first[1] === 'fast' || pair.last[5] === 'next-fast'))
     )
       h +=
         '<a class="occ slim press h-' +
         occ[0].h +
-        '" href="#/calendar"><div class="badge s" style="--h:var(--' +
+        '" href="#/calendar"><div class="badge b-s" style="--h:var(--' +
         occ[0].h +
         ')">' +
         ic(occ[0].ic, 's') +
@@ -1083,6 +931,15 @@
       tab: 0,
       mount: function (el) {
         if (!exploreUnlocked) watchExplore(el.querySelector('.view'));
+        /* the callout yields to the day's card, and returns once it has been scrolled away */
+        var lead = el.querySelector('.fr-hero, .rm-hero');
+        if (lead && window.IntersectionObserver) {
+          var seen = new IntersectionObserver(function () {
+            if (lead.isConnected) A.answerCountdownTick(el);
+            else seen.disconnect();
+          });
+          seen.observe(lead);
+        }
         /* lit at once, before the page is first painted */
         A.skyTick(el, A.now());
         A.answerCountdownTick(el);
@@ -1093,6 +950,7 @@
         A.skyTick(el, nn);
         if (rm.on && A.ramadanTick) A.ramadanTick(el);
         if (A.fridayTick) A.fridayTick(el);
+        A.fastTick(el);
         var bucket = Math.floor(nn.now / 30000);
         if (bucket !== tileMinute) {
           tileMinute = bucket;

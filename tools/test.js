@@ -303,5 +303,46 @@ shown.forEach(([f, src]) => {
   );
 }
 
+/* every land on Today has its own masjid, ground and trees in every light, and together they keep the app small */
+{
+  const fs = require('fs'),
+    path = require('path'),
+    dir = path.join(__dirname, '..', 'web/img/today'),
+    src = fs.readFileSync(path.join(__dirname, '..', 'web/js/land.js'), 'utf8'),
+    lands = [
+      ...src.slice(src.indexOf('var LANDS'), src.indexOf('var OF')).matchAll(/^ {4}(\w+|''): \['[^']+', '(\w*)'/gm)
+    ],
+    lights = ['blue', 'night', 'noon', 'rise', 'set', 'snow', 'snown', 'wet', 'wetn'],
+    has = (f) => fs.existsSync(path.join(dir, f + '.webp'));
+  ok(lands.length === 15, 'fifteen masjids to choose from');
+  for (const [, id, grove] of lands) {
+    const k = id === "''" ? '' : id,
+      at = k ? k + '/' : '';
+    ok(has('lands/' + (k || 'classic')), (k || 'classic') + ' has its picture in the list');
+    ok(
+      lights.every((l) => has(at + 'masjid-' + l) && has(at + 'sand-' + l)) &&
+        has(at + 'sand-mirror') &&
+        has(at + 'sand-mirrorn'),
+      (k || 'classic') + ' has its masjid and ground in every light'
+    );
+    if (grove)
+      ok(
+        /* the Sahel's trees are the date palms, standing in their own way */
+        lights.every((l) => has((grove === 'sahel' ? 'palms' : grove) + '-' + l)),
+        (k || 'classic') + ' has its trees in every light'
+      );
+  }
+  const homes = [...src.slice(src.indexOf('var OF'), src.indexOf('var home')).matchAll(/\b[A-Z]{2}\b/g)]
+    .map((m) => m[0])
+    .filter((c) => c !== 'OF');
+  ok(new Set(homes).size === homes.length && homes.length > 180, 'each country belongs to one land');
+  const size = (d) =>
+    fs.readdirSync(d, { withFileTypes: true }).reduce((n, f) => {
+      const p = path.join(d, f.name);
+      return n + (f.isDirectory() ? size(p) : fs.statSync(p).size);
+    }, 0);
+  ok(size(dir) < 16e6, 'the pictures of Today stay under 16 MB: ' + (size(dir) / 1e6).toFixed(1));
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

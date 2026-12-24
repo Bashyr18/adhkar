@@ -153,7 +153,7 @@
           out
             .map(function (x) {
               return (
-                '<div class="row" style="align-items:flex-start"><span class="badge s h-gold">' +
+                '<div class="row" style="align-items:flex-start"><span class="badge b-s h-gold">' +
                 ic(x[0], 's') +
                 '</span><div class="grow small no-tr" style="padding-top:8px">' +
                 x[1] +

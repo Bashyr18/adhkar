@@ -211,6 +211,10 @@ final class BridgeHandler {
             return store.takeTrackerEvents()
         case "takeWidgetEvents":
             return store.takeWidgetEvents()
+        case "shelf":
+            return nil
+        case "takeShelfEvents":
+            return "[]"
         case "requestNotifications":
             return scheduler.requestAuthorization { [weak self] granted in
                 self?.host?.evalJS("__native.onPermission&&__native.onPermission('notifications',\(granted ? "true" : "false"))")
@@ -335,23 +339,43 @@ final class BridgeHandler {
         return a == 10 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31) || (a == 127 && b == 0 && c == 0 && d == 1)
     }
 
-    // Present weather over the area (the place to one decimal), only while it is switched on; no answer is not an error.
+    // Present weather over the area and the dust in its air (the place to one decimal), only while it is switched on; no answer is not an error.
     private func askWeather(lat: Double, lng: Double) {
         guard abs(lat) <= 90, abs(lng) <= 180, !weatherBusy else { return }
         let place = String(format: "latitude=%.1f&longitude=%.1f", locale: Locale(identifier: "en_US_POSIX"), lat, lng)
-        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?\(place)&current=weather_code,precipitation,cloud_cover,wind_speed_10m,temperature_2m,snow_depth&hourly=precipitation,snowfall,temperature_2m&past_hours=6&forecast_hours=1&timeformat=unixtime") else { return }
+        guard let url = URL(string: "https://api.open-meteo.com/v1/forecast?\(place)&current=weather_code,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m,snow_depth&hourly=precipitation,snowfall,temperature_2m&past_hours=6&forecast_hours=1&timeformat=unixtime") else { return }
         weatherBusy = true
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.setValue("Adhkar-iOS", forHTTPHeaderField: "User-Agent")
         URLSession(configuration: .ephemeral).dataTask(with: request) { [weak self] data, response, _ in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.weatherBusy = false
-                guard (response as? HTTPURLResponse)?.statusCode == 200, let data = data, data.count < 16384,
-                      let json = String(data: data, encoding: .utf8) else { return }
-                self.host?.evalJS("window.__native&&__native.onWeather&&__native.onWeather(\(AudioManager.jsQuote(json)))")
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let data = data, data.count < 16384,
+                  let sky = String(data: data, encoding: .utf8) else {
+                DispatchQueue.main.async { self?.weatherBusy = false }
+                return
+            }
+            self?.askDust(place) { air in
+                self?.weatherBusy = false
+                self?.host?.evalJS("window.__native&&__native.onWeather&&__native.onWeather(\(AudioManager.jsQuote(BridgeHandler.join(sky, air))))")
             }
         }.resume()
+    }
+    private func askDust(_ place: String, _ done: @escaping (String?) -> Void) {
+        guard let url = URL(string: "https://air-quality-api.open-meteo.com/v1/air-quality?\(place)&current=dust&timeformat=unixtime") else {
+            DispatchQueue.main.async { done(nil) }
+            return
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        request.setValue("Adhkar-iOS", forHTTPHeaderField: "User-Agent")
+        URLSession(configuration: .ephemeral).dataTask(with: request) { data, response, _ in
+            var air: String?
+            if (response as? HTTPURLResponse)?.statusCode == 200, let data = data, data.count < 16384 { air = String(data: data, encoding: .utf8) }
+            DispatchQueue.main.async { done(air) }
+        }.resume()
+    }
+    // One answer of the two: the dust goes in under "air", and is left out when it is not known.
+    private static func join(_ sky: String, _ air: String?) -> String {
+        let s = sky.trimmingCharacters(in: .whitespacesAndNewlines), a = (air ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return s.hasPrefix("{") && a.hasPrefix("{") && a.hasSuffix("}") ? "{\"air\":\(a)," + s.dropFirst() : s
     }
     private var weatherBusy = false
 

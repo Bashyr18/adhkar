@@ -60,7 +60,7 @@
         dueMemo[0].cid +
         '/' +
         dueMemo[0].idx +
-        '" data-a="memo-start-review"><span class="badge s">' +
+        '" data-a="memo-start-review"><span class="badge b-s">' +
         ic('eye', 's') +
         '</span><div class="grow"><div class="t">Memory review</div><div class="s">' +
         A.plural(dueMemo.length, 'remembrance') +
@@ -178,7 +178,7 @@
         tag +
         ' class="card vcard press h-' +
         hue +
-        '"><span class="badge s">' +
+        '"><span class="badge b-s">' +
         ic(icon, 's') +
         '</span><b>' +
         t +
@@ -336,6 +336,11 @@
                   ? A.fmtN(n)
                   : '∞'
                 : (n && !done ? n + '/' : '') + '×' + it.target;
+          var only = (it.only || [])
+            .map(function (o) {
+              return P.NAMES[o];
+            })
+            .join(' & ');
           return (
             '<a class="li' +
             (done ? ' done' : '') +
@@ -349,16 +354,8 @@
             '</span><div class="grow"><div class="t clamp1">' +
             esc(it.title) +
             '</div><div class="s clamp1">' +
-            esc(it.tag || '') +
-            (it.only
-              ? ' · ' +
-                it.only
-                  .map(function (o) {
-                    return P.NAMES[o];
-                  })
-                  .join(' & ') +
-                ' only'
-              : '') +
+            esc(it.tag && it.tag !== only ? it.tag + (only ? ' · ' : '') : '') +
+            (only ? only + ' only' : '') +
             '</div></div><span class="x">' +
             x +
             '</span></a>'
@@ -433,7 +430,7 @@
           '/' +
           i +
           (c.perPrayer ? '/fajr' : '') +
-          '"><span class="badge s">' +
+          '"><span class="badge b-s">' +
           ic(c.icon, 's') +
           '</span><div class="grow"><div class="t clamp1">' +
           esc(items[i].title) +
@@ -1333,7 +1330,7 @@
       saved +
       '" aria-label="Save">' +
       (saved
-        ? '<svg class="ic s" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z" fill="currentColor" stroke="currentColor"/></svg>'
+        ? '<svg class="ic i-s" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z" fill="currentColor" stroke="currentColor"/></svg>'
         : ic('bookmark', 's')) +
       '</button><button type="button" class="ib" data-a="rd-share" aria-label="Share">' +
       ic('share', 's') +
@@ -1388,6 +1385,8 @@
         'Stop</button><i class="gb-prog" aria-hidden="true" style="--p:' +
         ((R.idx + 1) / R.items.length).toFixed(3) +
         '"></i></div>';
+    /* on a wide screen an open book: the words on one page, what they mean on the other */
+    h += '<div class="rd-l">';
     h +=
       R.memo && learnable
         ? memoText(it, R.memo)
@@ -1405,7 +1404,7 @@
       A.audio.attach(it);
       if (!docked || listening) h += A.audio.bar(it, R.cid, false, listening);
     }
-
+    h += '</div><div class="rd-r">';
     if (it.note) h += '<div class="rd-note">' + ic('info', 's') + '<div>' + esc(it.note) + '</div></div>';
     h += A.txSections(it);
     if (it.refs && it.refs.length)
@@ -1417,7 +1416,7 @@
           })
           .join('') +
         '</div></div>';
-    h += '<div style="height:12px"></div></div>';
+    h += '</div></div>';
     var body = $('#rdB'),
       oldPlayer = R.el.querySelector('.au[data-au-id]'),
       oldStrip = R.el.querySelector(':scope > .rd-guided-bar'),
@@ -1738,7 +1737,7 @@
             c.hue +
             '" href="#/c/' +
             c.id +
-            '" data-mom-go><span class="badge s">' +
+            '" data-mom-go><span class="badge b-s">' +
             ic(c.icon, 's') +
             '</span><div class="grow"><div class="t">' +
             esc(c.title) +
@@ -1823,9 +1822,9 @@
       A.hint(
         'fingers',
         'Count on the fingers of your right hand. The circle keeps the pace, then tap it to confirm.',
-        'hands'
+        'tap'
       );
-    else A.hint('reader', 'Tap the circle to count · swipe for the next', 'hands');
+    else A.hint('reader', 'Tap the circle to count · swipe for the next', 'tap');
     var d = $('#rdD'),
       h =
         '<button type="button" class="ib" data-a="rd-prev" aria-label="Previous"' +

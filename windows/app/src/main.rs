@@ -73,6 +73,8 @@ pub struct App {
     tip: RefCell<String>,
     /* the pill, and what it shows */
     pill: RefCell<Option<pill::Pill>>,
+    /* the app's language, as its pill last said */
+    ar: Cell<bool>,
     next_at: Cell<f64>,
     pill_json: RefCell<String>,
     /* closing: the record has been handed over */
@@ -182,17 +184,18 @@ impl App {
     fn menu(&self) {
         unsafe {
             let m = CreatePopupMenu().unwrap();
-            let add = |id: usize, t: &str| { let _ = AppendMenuW(m, MF_STRING, id, &h(t)); };
-            add(ID_OPEN, "Open Adhkār");
-            add(ID_MORNING, "Morning adhkār");
-            add(ID_EVENING, "Evening adhkār");
-            let _ = AppendMenuW(m, if self.pill_on() { MF_STRING | MF_CHECKED } else { MF_STRING }, ID_PILL, &h("The pill"));
+            let ar = self.ar.get();
+            let add = |id: usize, on: bool, en: &str, a: &str| { let _ = AppendMenuW(m, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, id, &h(if ar { a } else { en })); };
+            add(ID_OPEN, false, "Open Adhkār", "افتح أذكار");
+            add(ID_MORNING, false, "Morning adhkār", "أذكار الصباح");
+            add(ID_EVENING, false, "Evening adhkār", "أذكار المساء");
+            add(ID_PILL, self.pill_on(), "The pill", "الكبسولة");
             let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
-            add(ID_QUIT, "Quit Adhkār");
+            add(ID_QUIT, false, "Quit Adhkār", "أغلق أذكار");
             let mut p = POINT::default();
             let _ = GetCursorPos(&mut p);
             let _ = SetForegroundWindow(self.hwnd);
-            let _ = TrackPopupMenu(m, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN, p.x, p.y, Some(0), self.hwnd, None);
+            let _ = TrackPopupMenu(m, TPM_RIGHTBUTTON | TPM_BOTTOMALIGN | if ar { TPM_LAYOUTRTL } else { TPM_LEFTALIGN }, p.x, p.y, Some(0), self.hwnd, None);
             let _ = DestroyMenu(m);
         }
     }
@@ -288,6 +291,8 @@ impl App {
 {}", ar, body)); }
         *self.last_nudge.borrow_mut() = p["id"].as_str().map(String::from);
     }
+    /* the time one of them takes at your pace */
+    pub fn nudge_ms(&self, id: &str) -> Option<f64> { self.nudge.borrow()["phrases"].as_array()?.iter().find(|p| p["id"].as_str() == Some(id))?["ms"].as_f64() }
     /* the dhikr over your work has settled back into the pill */
     pub fn nudge_done(&self) { if let Some(pl) = self.pill.borrow().as_ref() { pl.step_aside(false); } }
     /* counted from over your work: it joins the Tracker when the page next wakes */
@@ -345,6 +350,7 @@ impl App {
         if self.tray_shown.get() { unsafe { let _ = Shell_NotifyIconW(NIM_MODIFY, &self.nid()); } }
     }
     pub fn set_pill(&self, json: &str) {
+        self.ar.set(json.contains("\"lang\":\"ar\""));
         *self.pill_json.borrow_mut() = json.to_string();
         if let Some(p) = self.pill.borrow().as_ref() { p.set_info(json); }
     }
@@ -630,7 +636,7 @@ fn main() {
         events: RefCell::new(vec![]), rung: RefCell::new(HashMap::new()), last_route: RefCell::new(None),
         nudge: RefCell::new(Value::Null), nudge_at: Cell::new(0.0), nudge_turn: Cell::new(0), last_nudge: RefCell::new(None), nudge_tally: RefCell::new(HashMap::new()),
         tray_shown: Cell::new(false),
-        tip: RefCell::new(ac::APP_NAME.to_string()), pill: RefCell::new(None), next_at: Cell::new(0.0), pill_json: RefCell::new("{}".into()),
+        tip: RefCell::new(ac::APP_NAME.to_string()), pill: RefCell::new(None), ar: Cell::new(false), next_at: Cell::new(0.0), pill_json: RefCell::new("{}".into()),
         flushing: Cell::new(false), flushed: Cell::new(false),
     });
     APP.with(|s| *s.borrow_mut() = Some(a.clone()));

@@ -87,18 +87,25 @@ mod tests {
     }
 }
 
-/* the weather over the area now, for the sky on Today: one host, the place cut to one decimal, nothing else. No answer
+/* the weather over the area now and the dust in its air, for the sky on Today: Open-Meteo's two hosts, the place cut to one decimal, nothing else. No answer
    is not an error: the sky then shows the hour alone. */
 pub fn weather(lat: f64, lng: f64) {
     if !(lat.abs() <= 90.0 && lng.abs() <= 180.0) || WEATHER.swap(true, Ordering::SeqCst) { return; }
     std::thread::spawn(move || {
-        let url = format!("https://api.open-meteo.com/v1/forecast?latitude={lat:.1}&longitude={lng:.1}&current=weather_code,precipitation,cloud_cover,wind_speed_10m,temperature_2m,snow_depth&hourly=precipitation,snowfall,temperature_2m&past_hours=6&forecast_hours=1&timeformat=unixtime");
+        let url = format!("https://api.open-meteo.com/v1/forecast?latitude={lat:.1}&longitude={lng:.1}&current=weather_code,precipitation,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m,snow_depth&hourly=precipitation,snowfall,temperature_2m&past_hours=6&forecast_hours=1&timeformat=unixtime");
         let got = open(&url, &|u| u.starts_with("https://") && host_of(u) == "api.open-meteo.com").and_then(|r| text(r, 16384));
         if let Ok(s) = got {
-            let j = js(&s);
+            let air = format!("https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat:.1}&longitude={lng:.1}&current=dust&timeformat=unixtime");
+            let air = open(&air, &|u| u.starts_with("https://") && host_of(u) == "air-quality-api.open-meteo.com").and_then(|r| text(r, 16384)).ok();
+            let j = js(&with_air(&s, air.as_deref()));
             ac::post(move || if let Some(a) = app() { a.post(&format!("window.__native.onWeather&&__native.onWeather({})", j)) });
         }
         WEATHER.store(false, Ordering::SeqCst);
     });
 }
 static WEATHER: AtomicBool = AtomicBool::new(false);
+/* one answer of the two: the dust goes in under "air", and is left out when it is not known */
+fn with_air(sky: &str, air: Option<&str>) -> String {
+    let (sky, air) = (sky.trim(), air.unwrap_or("").trim());
+    if sky.starts_with('{') && air.starts_with('{') && air.ends_with('}') { format!("{{\"air\":{air},{}", &sky[1..]) } else { sky.to_string() }
+}

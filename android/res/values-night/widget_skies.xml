@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <drawable name="widget_sky_dawn">@drawable/widget_sky_dawn_d</drawable>
+    <drawable name="widget_sky_day">@drawable/widget_sky_day_d</drawable>
+    <drawable name="widget_sky_asr">@drawable/widget_sky_asr_d</drawable>
+    <drawable name="widget_sky_dusk">@drawable/widget_sky_dusk_d</drawable>
+    <drawable name="widget_sky_night">@drawable/widget_sky_night_d</drawable>
+    <drawable name="widget_sky_answer">@drawable/widget_sky_answer_d</drawable>
+    <drawable name="widget_sky_ramadan">@drawable/widget_sky_ramadan_d</drawable>
+    <drawable name="widget_sky_friday">@drawable/widget_sky_friday_d</drawable>
+    <drawable name="widget_btn">@drawable/widget_btn_d</drawable>
+    <drawable name="widget_tile">@drawable/widget_tile_d</drawable>
+    <drawable name="widget_go">@drawable/widget_go_d</drawable>
+    <drawable name="widget_flat">@drawable/widget_flat_d</drawable>
+    <drawable name="widget_day">@drawable/widget_day_d</drawable>
+    <drawable name="widget_pill">@drawable/widget_pill_d</drawable>
+    <drawable name="widget_pill_icon">@drawable/widget_pill_icon_d</drawable>
+</resources>

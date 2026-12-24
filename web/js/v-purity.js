@@ -197,6 +197,20 @@
     ghusl: ['The full wash', 'الطهارة الكبرى']
   };
 
+  /* how often each place is washed in the sequence taught here; a pair is done right, then left */
+  var ONE = [['Three times', 'ثلاث مرات']],
+    PAIR = [
+      ['Right', 'اليمنى'],
+      ['Left', 'اليسرى']
+    ],
+    WASH = {
+      wudu: { hands: ONE, rinse: ONE, face: ONE, arms: PAIR, feet: PAIR },
+      ghusl: { roots: ONE }
+    },
+    washed = {};
+  var DROP =
+    '<svg viewBox="0 0 24 30" aria-hidden="true"><path class="pu-fill" d="M12 2C12 2 2.5 12.6 2.5 18.8a9.5 9.5 0 0 0 19 0C21.5 12.6 12 2 12 2Z"/><path d="M12 2C12 2 2.5 12.6 2.5 18.8a9.5 9.5 0 0 0 19 0C21.5 12.6 12 2 12 2Z"/></svg>';
+
   /* ---------------------------------------------------------------------------------------------------------------
      The lessons play exactly as the prayer is taught (web/js/v-learn.js): one full-screen player, its progress across
      the top, the figure on a stage, the words below, and a dock to step through (or swipe, or the arrow keys).
@@ -215,6 +229,7 @@
     var actEl = document.activeElement && document.activeElement.closest && document.activeElement.closest('a[href]');
     if (actEl && actEl.getAttribute('href') && !/^#\/purity/.test(actEl.getAttribute('href')))
       openerHref = actEl.getAttribute('href');
+    if (K !== (a[0] === 'ghusl' ? 'ghusl' : 'wudu') || !document.getElementById('lp')) washed = {};
     K = a[0] === 'ghusl' ? 'ghusl' : 'wudu';
     var n = count();
     idx = /^\d+$/.test(a[1] || '') ? Math.min(+a[1], n + 1) : 0;
@@ -227,7 +242,7 @@
       '<div class="lp-prog" id="puP" role="progressbar" aria-label="' +
       L('Lesson progress', 'تقدّم الدرس') +
       '"></div>' +
-      '<div class="lp-stage pu-stage" aria-hidden="true"><div class="lp-halo"></div><img class="lp-fig a" alt=""><img class="lp-fig b" alt=""></div>' +
+      '<div class="lp-stage pu-stage" aria-hidden="true"><div class="lp-halo"></div><div class="pu-water"><i></i><i></i></div><img class="lp-fig a" alt=""><img class="lp-fig b" alt=""></div>' +
       '<div class="lp-body" id="puB"></div>' +
       '<footer class="lp-dock"><button type="button" class="ib lp-prev" data-a="pu-prev" aria-label="' +
       L('Previous step', 'الخطوة السابقة') +
@@ -250,6 +265,11 @@
       lessons[k].steps.forEach(function (x) {
         new Image().src = img(x[0]);
       });
+    });
+    /* the water answers a touch */
+    lp.querySelector('.pu-stage').addEventListener('pointerdown', function (e) {
+      var r = this.getBoundingClientRect();
+      ripple((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
     });
     var x0 = null,
       y0 = 0,
@@ -316,6 +336,19 @@
       .join('');
     document.title = t.textContent + ' · Adhkār';
   }
+  /* rings opening on the water, seen a little from above */
+  function ripple(x, y) {
+    var st = document.querySelector('#lp .pu-stage');
+    if (!st || st.querySelectorAll('.pu-ring').length > 5) return;
+    var r = document.createElement('span');
+    r.className = 'pu-ring';
+    r.style.left = x * 100 + '%';
+    r.style.top = y * 100 + '%';
+    r.addEventListener('animationend', function (e) {
+      if (e.target === r) r.remove();
+    });
+    st.appendChild(r);
+  }
   function go(d) {
     var j = idx + d;
     if (j < 0 || j > count() + 1) return;
@@ -355,12 +388,15 @@
       front = front === 'a' ? 'b' : 'a';
     }
     lp.classList.toggle('is-done', done);
+    /* the water stands a little higher with every step */
+    lp.style.setProperty('--level', (Math.min(idx, n) / n).toFixed(3));
     var b = document.getElementById('puB');
-    b.innerHTML = done ? doneHtml() : idx ? stepHtml(lesson.steps[idx - 1], idx, n) : introHtml();
+    b.innerHTML = done ? doneHtml() : idx ? stepHtml(lesson.steps[idx - 1], idx) : introHtml();
     b.classList.remove('slide-l', 'slide-r');
     void b.offsetWidth;
     if (dir) b.classList.add(dir > 0 ? 'slide-l' : 'slide-r');
     b.scrollTop = 0;
+    ready();
     lp.querySelector('.lp-prev').disabled = idx === 0;
     var nx = lp.querySelector('.lp-next');
     nx.innerHTML = done
@@ -368,6 +404,7 @@
       : idx === n
         ? L('Complete', 'إتمام') + ic('check', 's')
         : (idx ? L('Next', 'التالي') : L('Begin', 'ابدأ')) + ic('right', 's');
+    nx.classList.toggle('last', idx === n);
     nx.setAttribute('data-a', done ? 'pu-close' : 'pu-next');
     /* the address follows the step, so back and a reopened app land where you were */
     try {
@@ -406,8 +443,6 @@
             pair(lessons[k].title) +
             '</b><span>' +
             pair(WHEN[k]) +
-            ' · ' +
-            L(lessons[k].steps.length + ' steps', A.fmtN(lessons[k].steps.length) + ' خطوات') +
             '</span></span></button>'
           );
         })
@@ -439,16 +474,16 @@
             A.fmtN(i + 1) +
             '</span><span class="grow">' +
             esc(L(x[1], x[2])) +
-            '</span>' +
-            ic('right', 'xs') +
-            '</button>'
+            '</span><img src="' +
+            img(x[0]) +
+            '" alt="" aria-hidden="true"></button>'
           );
         })
         .join('') +
       '</section>'
     );
   }
-  function stepHtml(x, i, n) {
+  function stepHtml(x, i) {
     return (
       '<div class="lp-name"><h2 tabindex="-1">' +
       esc(L(x[1], x[2])) +
@@ -458,19 +493,91 @@
       L('What you do', 'ما تفعله') +
       '</div><p class="pu-text">' +
       esc(L(x[3], x[4])) +
-      '</p></section>' +
+      '</p>' +
+      washHtml(x[0]) +
+      '</section>' +
       (K === 'ghusl' && x[0] === 'rinse'
         ? '<button type="button" class="btn sec sm pu-also" data-a="pu-kind" data-k="wudu">' +
           ic('check', 's') +
           L('Review wuḍūʾ', 'راجع الوضوء') +
           '</button>'
         : '') +
-      (i === n
-        ? '<p class="faint small pu-last">' +
-          L('The last step. Complete when you are ready.', 'الخطوة الأخيرة. أتمّ حين تكون جاهزًا.') +
-          '</p>'
-        : '')
+      mapHtml(i)
     );
+  }
+  /* every step in small, the one you are on marked: where you are, and a way to any other */
+  function mapHtml(i) {
+    return (
+      '<nav class="pu-map" aria-label="' +
+      L('The steps', 'الخطوات') +
+      '">' +
+      lessons[K].steps
+        .map(function (x, j) {
+          return (
+            '<button type="button" data-a="pu-to" data-i="' +
+            (j + 1) +
+            '"' +
+            (j + 1 === i ? ' aria-current="step"' : '') +
+            (j + 1 < i ? ' class="past"' : '') +
+            ' aria-label="' +
+            esc(L(x[1], x[2])) +
+            '"><img src="' +
+            img(x[0]) +
+            '" alt=""><span aria-hidden="true">' +
+            esc(L(x[1], x[2])) +
+            '</span></button>'
+          );
+        })
+        .join('') +
+      '</nav>'
+    );
+  }
+  /* a drop for each wash: touch anywhere on the row as each is done */
+  function washHtml(step) {
+    var g = WASH[K][step];
+    if (!g) return '';
+    return (
+      '<div class="pu-wash' +
+      (g.length > 1 ? ' two' : '') +
+      '">' +
+      g
+        .map(function (name, i) {
+          return (
+            '<button type="button" class="pu-w" data-a="pu-wash" data-s="' +
+            step +
+            '" data-i="' +
+            i +
+            '"><b>' +
+            pair(name) +
+            '</b><span class="pu-drops">' +
+            DROP +
+            DROP +
+            DROP +
+            '</span></button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  function count3(step, i) {
+    return washed[K + step + i] || 0;
+  }
+  /* the drops as they stand; once every wash is done the way on lights up */
+  function ready() {
+    var all = A.$$('#puB .pu-w'),
+      left = 0;
+    all.forEach(function (el) {
+      var n = count3(el.dataset.s, el.dataset.i);
+      left += 3 - n;
+      A.$$('svg', el).forEach(function (d, j) {
+        d.classList.toggle('on', j < n);
+      });
+      el.classList.toggle('full', n === 3);
+      el.setAttribute('aria-label', el.firstChild.textContent + ' · ' + A.fmtN(n) + L(' of ', ' من ') + A.fmtN(3));
+    });
+    document.querySelector('#lp .lp-next').classList.toggle('ready', !!all.length && !left);
+    return all.length && !left;
   }
   function doneHtml() {
     var w = K === 'wudu';
@@ -518,7 +625,16 @@
     A.N.haptic('tick');
     paint(d);
   };
+  A.acts['pu-wash'] = function (el) {
+    var k = K + el.dataset.s + el.dataset.i,
+      n = washed[k] || 0;
+    washed[k] = n === 3 ? 0 : n + 1;
+    var all = ready();
+    A.N.haptic(all ? 'success' : 'tick');
+    if (washed[k]) ripple(0.5, 0.86);
+  };
   A.acts['pu-again'] = function () {
+    washed = {};
     idx = 0;
     paint(-1);
   };
@@ -534,6 +650,7 @@
     var dir = k === 'ghusl' ? 1 : -1;
     K = k;
     idx = 0;
+    washed = {};
     frame();
     A.N.haptic('tick');
     paint(dir);

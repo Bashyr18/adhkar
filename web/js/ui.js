@@ -427,8 +427,8 @@
       tid = 'sh-t-' + ++sheetSeq,
       scrim = document.createElement('div'),
       sh = document.createElement('div');
-    scrim.className = 'scrim';
-    sh.className = 'sheet';
+    scrim.className = 'scrim' + (opts.cls ? ' ' + opts.cls : '');
+    sh.className = 'sheet' + (opts.cls ? ' ' + opts.cls : '');
     sh.setAttribute('role', 'dialog');
     sh.setAttribute('aria-modal', 'true');
     sh.setAttribute('aria-labelledby', tid);
@@ -736,10 +736,11 @@
     dusk: ['#0b1030', '#22204f', '#432f62', 'rgba(170,140,255,.38)']
   };
   function hex(h) {
+    if (h[0] === 'r') return h.match(/\d+/g).map(Number);
     return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   }
   function mix(a, b, f) {
-    if (a[0] === 'r') {
+    if (a.slice(0, 4) === 'rgba') {
       var x = a.match(/[\d.]+/g).map(Number),
         y = b.match(/[\d.]+/g).map(Number);
       return (
@@ -783,6 +784,8 @@
       [t.isha + H, 'night'],
       [t.nextFajr - 20 * 60000, 'night']
     ];
+    /* near the poles the hours crowd together: none comes before the one it follows */
+    for (var j = 1; j < anchors.length; j++) anchors[j][0] = Math.max(anchors[j][0], anchors[j - 1][0]);
     var now = n.now,
       i = 0;
     while (i < anchors.length - 1 && anchors[i + 1][0] <= now) i++;
@@ -791,9 +794,22 @@
       f = b[0] > a[0] ? A.clamp((now - a[0]) / (b[0] - a[0]), 0, 1) : 0;
     var ca = SKY[a[1]],
       cb = SKY[b[1]];
+    /* where the noon sun stands low, as over a northern winter, the light stays gold all day */
+    var gold =
+      S.loc && now > t.sunrise && now < t.maghrib
+        ? 0.7 *
+          A.clamp(1 - A.noonSun(t.dhuhr) / 26, 0, 1) *
+          A.clamp((now - t.sunrise) / (1.5 * H), 0, 1) *
+          A.clamp((t.maghrib - now) / H, 0, 1)
+        : 0;
     return [0, 1, 2, 3].map(function (k) {
-      return mix(ca[k], cb[k], f);
+      var c = mix(ca[k], cb[k], f);
+      return gold ? mix(c, SKY.asr[k], gold) : c;
     });
+  };
+  /* how high the sun stands at this day's noon over this place, in degrees */
+  A.noonSun = function (ms) {
+    return 90 - Math.abs(S.loc.lat - window.Moon.sun(ms).dec);
   };
   A.mixColor = mix;
 
@@ -862,10 +878,8 @@
   A.render = function (opts) {
     opts = opts || {};
     var r = parse();
-    if (r.name !== 'welcome') {
-      var obg = document.querySelector('body > .ob-bg');
-      if (obg) obg.remove();
-    }
+    /* on the way out of the welcome its sky goes by itself (obFinish) */
+    if (r.name !== 'welcome' && !S.profile.onboarded) A.stage.end();
     if (!S.profile.onboarded && r.name !== 'welcome' && r.name !== 'location') {
       A.go('#/welcome', true);
       return;
@@ -923,7 +937,7 @@
     }
     if (top && !top.querySelector('.cap-extra')) {
       var extra =
-        name === 'adhkar' ? ['search', 'Search', 'search'] : name === 'salah' ? ['qibla', 'Qibla', 'compass'] : null;
+        name === 'adhkar' ? ['search', 'Search', 'search'] : name === 'salah' ? ['qibla', 'Qibla', 'qibla'] : null;
       var actions = top.querySelector('.acts');
       if (extra && actions)
         actions.insertAdjacentHTML(
@@ -1007,8 +1021,8 @@
   A.notebookLink = function () {
     var ar = A.ar();
     return (
-      '<a class="card row press no-tr" href="#/notebook"><span class="badge s h-gold">' +
-      A.icon('shield', 's') +
+      '<a class="card row press no-tr" href="#/notebook"><span class="badge b-s h-gold">' +
+      A.icon('notebook', 's') +
       '</span><span class="grow"><b>' +
       (ar ? 'دفتري الخاص' : 'Private notebook') +
       '</b><span class="muted small" style="display:block">' +
@@ -1178,8 +1192,9 @@
     }
     /* the same view keeps its place at once; a new page goes to the top in the next frame, still before it paints,
        so the browser lays the new page out once, after it has mounted, rather than twice */
-    if (same) resetScroll(back);
-    else
+    if (same) {
+      if (back) resetScroll(back); /* at the top already: nothing to put back, and nothing to measure */
+    } else
       requestAnimationFrame(function () {
         if (lastKey === key) resetScroll(0);
       });
@@ -1497,6 +1512,7 @@
     var te = A.N.trackerEvents();
     if (te.length && A.trkWidget) A.trkWidget(te);
     A.N.widgetEvents();
+    A.N.shelfEvents();
     if (A.autoLocate) A.autoLocate();
     A.applyTheme();
     if (A.refreshReminders) A.refreshReminders();
@@ -1509,7 +1525,8 @@
     /* an open sheet keeps what you typed: refresh the page only when nothing is open over it */
     if (!sheetStack.length) {
       var name = parse().name;
-      if (name === 'welcome' && document.querySelector('.ob[data-step="4"]')) A.rerender();
+      /* back from the phone's settings: what it now allows is shown at once */
+      if (document.querySelector('.ob[data-step="4"], #app .rc-ck, #app [data-phone]')) A.rerender();
       else if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null) A.rerender();
       else A.resume();
     }
@@ -1548,6 +1565,19 @@
       r.removeProperty('--cut-y');
     }
     if (A.placeNudge) A.placeNudge();
+  };
+  /* the bend of a folding phone, in the page's own measure: while it stands half open, or its two screens have a gap
+     between them, the columns keep to either side of it (web/desk.css) */
+  window.__native.onFold = function (f) {
+    var r = document.documentElement,
+      on = f && (f.half || f.gap),
+      tall = on && f.h > f.w;
+    r.classList.toggle('fold-v', !!tall);
+    r.classList.toggle('fold-h', !!on && !tall);
+    ['x', 'y', 'w', 'h'].forEach(function (k) {
+      if (on) r.style.setProperty('--f' + k, f[k] + 'px');
+      else r.style.removeProperty('--f' + k);
+    });
   };
   var TAB_HOME = {
     ramadan: '#/',
@@ -1601,14 +1631,16 @@
     } catch (e) {}
     app = $('#app');
     nav = $('#nav');
-    buildNav();
-    A.applyTheme();
-    document.addEventListener('click', onClick);
-    /* real visible height (shrinks with the keyboard), for full-screen layouts */
+    /* the window is measured while the page is still empty: asked for later, it lays the whole page out once more */
+    A.vw();
     var setVh = function () {
       document.documentElement.style.setProperty('--vh', window.innerHeight + 'px');
     };
     setVh();
+    buildNav();
+    A.applyTheme();
+    document.addEventListener('click', onClick);
+    /* real visible height (shrinks with the keyboard), for full-screen layouts */
     window.addEventListener('resize', function () {
       setVh();
       var f = document.activeElement;
@@ -1817,6 +1849,7 @@
     scheduleClock();
     /* apply anything logged from the home-screen widgets before the first paint */
     A.N.widgetEvents();
+    A.N.shelfEvents();
     var wt = A.N.trackerEvents();
     if (wt.length && A.trkWidget) A.trkWidget(wt);
     A.render();
