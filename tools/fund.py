@@ -71,12 +71,23 @@ def total(f):
 
 
 def text(f):
-    """The file, one gift or part to a line, as Prettier would leave it."""
-    row = lambda o: '{ ' + ', '.join(f'{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in o.items()) + ' }'
+    """The file, formatted to match Prettier's JSON style."""
+    def item(o):
+        line = '{ ' + ', '.join(f'{json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}' for k, v in o.items()) + ' }'
+        if len(line) <= 110:
+            return '    ' + line
+        parts = []
+        for k, v in o.items():
+            if isinstance(v, list):
+                body = ',\n'.join('        ' + json.dumps(x, ensure_ascii=False) for x in v)
+                parts.append(f'      {json.dumps(k)}: [\n{body}\n      ]')
+            else:
+                parts.append(f'      {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}')
+        return '    {\n' + ',\n'.join(parts) + '\n    }'
     out = []
     for k, v in f.items():
         if isinstance(v, list) and v:
-            v = '[\n    ' + ',\n    '.join(map(row, v)) + '\n  ]'
+            v = '[\n' + ',\n'.join(map(item, v)) + '\n  ]'
         else:
             v = json.dumps(v, ensure_ascii=False)
         out.append(f'  {json.dumps(k)}: {v}')

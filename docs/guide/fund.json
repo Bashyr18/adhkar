@@ -1,0 +1,31 @@
+{
+  "goal": 6399,
+  "currency": "USD",
+  "item": "MacBook Pro 16-inch, M5 Max, 64 GB, 4 TB",
+  "price": "apple.com/shop, US price before tax, read 2026-12-24",
+  "updated": "2026-12-24",
+  "give": [
+    {
+      "label": "Contribute",
+      "lines": [
+        "Bank: Sterling Bank (Nigeria)",
+        "Account name: Bashir Badmus",
+        "Account number: 0063426644",
+        "SWIFT / BIC: NAMENGLA"
+      ]
+    }
+  ],
+  "parts": [
+    { "id": "case", "name": "Case", "usd": 300 },
+    { "id": "battery", "name": "Battery", "usd": 500 },
+    { "id": "storage", "name": "Storage", "usd": 1800 },
+    { "id": "memory", "name": "Memory", "usd": 900 },
+    { "id": "chip", "name": "Chip", "usd": 1300 },
+    { "id": "keyboard", "name": "Keyboard", "usd": 399 },
+    { "id": "screen", "name": "Screen", "usd": 1200 }
+  ],
+  "gifts": [
+    { "name": "Abu Khadeejah", "ngn": 225000, "usd": 160.84, "rate": 1398.92, "date": "2026-12-24" },
+    { "name": "Other gifts", "ngn": 275000, "usd": 196.58, "rate": 1398.92, "date": "2026-12-24" }
+  ]
+}
