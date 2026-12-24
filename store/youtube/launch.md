@@ -4,11 +4,11 @@ File: `dist/Adhkar-film-wide.mp4`. Subtitles: `launch.en.srt`, `launch.ar.srt`. 
 
 ## Title
 
-Adhkār: the sky over you, as it is
+Adhkār: Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets
 
 ## Description
 
-Prayer times, the Qibla, the adhkār after each prayer, Sūrat al-Kahf on Friday and every fast in Ramaḍān, under the sky of your own city.
+Prayer times, the Qibla, the adhkār after each prayer, Sūrat al-Kahf on Friday and every fast in Ramaḍān.
 
 Free, with no ads and no account.
 
@@ -19,7 +19,7 @@ Guide: https://bashyr18.github.io/adhkar/guide/
 
 ## العربية
 
-العنوان: أذكار: السماء فوقك كما هي
+العنوان: أذكار: أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات
 
-الوصف: مواقيت الصلاة، والقبلة، والأذكار بعد كل صلاة، وسورة الكهف يوم الجمعة، وصيام رمضان، تحت سماء مدينتك.
+الوصف: مواقيت الصلاة، والقبلة، والأذكار بعد كل صلاة، وسورة الكهف يوم الجمعة، وصيام رمضان.
 مجاني، بلا إعلانات ولا حساب.
