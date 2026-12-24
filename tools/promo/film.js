@@ -298,7 +298,7 @@
       [40.5, 43.2, X, 400, 'After each prayer,|*keep count.*'],
       [44.0, 46.6, X, 400, 'Turn until it settles:|*the Qibla.*'],
       [47.5, 49.9, X, 400, 'On Friday,|*Sūrat al-Kahf.*'],
-      [51.3, 54.5, X, 712, 'In Ramaḍān,|*every fast.*'],
+      [51.3, 53.9, X, 712, 'In Ramaḍān,|*every fast.*'],
       [55.7, 58.5, 0, 120, 'Every prayer,|*wherever you are.*', 'c'],
       [70.4, 73.4, 0, 800, '34,000 cities.|*One of them is yours.*', 'c']
     ].map((x) => {
