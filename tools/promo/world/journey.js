@@ -94,9 +94,13 @@ const joined = (A, B, t0, t1, aside = [0, 0, 0]) => {
     b: (t) => (t >= t1 ? B(t) : set(V.add(B(t1).at, V.sub(gone(t), gone(t1))), t))
   };
 };
-/* where the front stands: from beyond the hills to under the camera */
-const front = (t, [t0, t1, near]) => mix(10.9, near, clamp((t - t0) / (t1 - t0)));
-const leaving = (t, w) => (t > w[0] - 0.05 && t < w[1] + 0.1 ? { wave: [front(t, w), w[3] || 0.3, w[4] ?? 1] } : null);
+/* where the front stands: from beyond the hills to under the camera. Where it has only half a second it spends all of it on what
+   is in view, and slows as it comes near: or a tree close by is gone from one picture to the next */
+const front = (t, [t0, t1, near, , , slow]) => {
+  const k = clamp((t - t0) / (t1 - t0));
+  return slow ? mix(9.3, near, 1 - Math.pow(1 - k, slow)) : mix(10.9, near, k);
+};
+const leaving = (t, w) => (t > w[0] - 0.05 && t < w[1] + 0.1 ? { wave: [front(t, w), w[3] || 0.3, w[4] ?? 1, w[5] ? 0.55 : 0] } : null);
 /* what is nearer than the front has not come yet, and does not stand in the way of what has */
 const coming = (t, w, cam) => (t < w[1] ? { ...cam, near: clamp(Math.exp(front(t, w) - (w[3] || 0.3) - 0.6 * (w[4] ?? 1)), 0.05, 5200) } : cam);
 /* the wind's own clock: what it has blown, so far, when its strength changes on the way */
@@ -558,12 +562,12 @@ const RATE = 3.6,
 const ROUTE = [
   ['java', 'samarkand', 12.1, 13.2, [12.16, 12.98, 1.2, 1.0, 0.22]],
   ['samarkand', 'istanbul', 23.1, 24.8, [23.6, 24.54, 0.1], [1.9, 0, 0.2]] /* past the garden's tree, not through it */,
-  ['cairo', 'toronto', 54.9, 55.7, [55.0, 55.54, 1.4]],
-  ['toronto', 'fez', 56.05, 56.7, [56.1, 56.6, 1.4]],
-  ['fez', 'timbuktu', 57.05, 57.6, [57.05, 57.52, 1.4]],
-  ['timbuktu', 'lahore', 57.7, 58.25, [57.71, 58.17, 1.4]],
-  ['lahore', 'zanzibar', 58.4, 59.0, [58.4, 58.9, 1.4]],
-  ['zanzibar', 'trondheim', 59.6, 60.9, [59.85, 60.6, 0.8]]
+  ['cairo', 'toronto', 54.9, 55.7, [55.0, 55.54, 0.5, 0.6, 1, 1.1]] /* a palm stands close under the camera */,
+  ['toronto', 'fez', 56.05, 56.7, [56.1, 56.6, 2.2, 0.6, 1, 1.2]],
+  ['fez', 'timbuktu', 57.05, 57.6, [57.05, 57.52, 2.2, 0.6, 1, 1.2]],
+  ['timbuktu', 'lahore', 57.7, 58.25, [57.71, 58.17, 2.2, 0.6, 1, 1.2]],
+  ['lahore', 'zanzibar', 58.4, 59.0, [58.4, 58.9, 2.2, 0.6, 1, 1.2]],
+  ['zanzibar', 'trondheim', 59.6, 60.9, [59.85, 60.6, 0.8, 0.5, 1, 1.2]]
 ];
 for (const [a, b, t0, t1, w, aside] of ROUTE) {
   const A = SHOT[a],

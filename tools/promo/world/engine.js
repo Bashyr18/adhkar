@@ -746,7 +746,7 @@ async function frame(at, W, H, N, seed = 0) {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     on(R.acc);
-    full(use(program('air'), { C: R.lit.c.t, D: R.main.d.t, fwd: f, wave: s.wave || [0, 0, 0], weight: 1 / N }));
+    full(use(program('air'), { C: R.lit.c.t, D: R.main.d.t, fwd: f, wave: s.wave || [0, 0, 0, 0], weight: 1 / N }));
     if (s.bolt) stroke(s.bolt, r, 1 / N);
     if (s.wave) {
       on(R.veil);

@@ -323,7 +323,7 @@
       [47.5, 49.9, X, 400, 'On Friday,|*Sūrat al-Kahf.*'],
       [51.3, 53.9, X, 712, 'In Ramaḍān,|*every fast.*'],
       [55.7, 58.5, 0, 120, 'Every prayer,|*wherever you are.*', 'c'],
-      [70.4, 73.4, 0, 800, '34,000 cities.|*One of them is yours.*', 'c']
+      [70.4, 73.4, 0, 800, '34,000 cities.|*One of them is yours.*', 'c dim']
     ].map((x) => {
       let gold = false;
       const kind = x[5] || '',
@@ -349,9 +349,11 @@
             )
             .join('')
         );
+      const shade = kind.includes('dim') && el('shade', d);
+      if (shade) d.prepend(shade);
       if (!kind) d.style.left = (PORT ? 72 : x[2]) + 'px';
       d.style.top = (PORT ? (kind.includes('name') ? 520 : kind && x[0] > 59 ? 1500 : 210) : x[3]) + 'px';
-      return { d, a: x[0], b: x[1], w: d.querySelectorAll('.w'), name: kind.includes('name') };
+      return { d, a: x[0], b: x[1], w: d.querySelectorAll('.w'), shade, name: kind.includes('name') };
     });
   const drawWords = (t) => {
     for (const x of SAY) {
@@ -366,6 +368,7 @@
         s.style.opacity = a * (1 - out);
         s.style.filter = soft > 0.2 ? `blur(${soft}px)` : '';
       });
+      if (x.shade) x.shade.style.opacity = sine(seg(t, x.a - 0.05, x.a + 0.6)) * (1 - out);
       x.d.style.letterSpacing = x.name ? mix(0.012, -0.045, o3(seg(t, x.a, x.b))) + 'em' : '';
     }
   };

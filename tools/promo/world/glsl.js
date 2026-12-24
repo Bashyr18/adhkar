@@ -76,10 +76,10 @@ float shade(vec3 p){vec4 s=SVP*vec4(p,1.);vec3 u=s.xyz*.5+.5;float e=max(abs(s.x
 vec3 amb(vec3 n){float u=.5+.5*n.y;return mix(aGnd,mix(aHor,aUp,smoothstep(.35,1.,u)),smoothstep(0.,.62,u));}
 `;
 /* where one land gives way to the next (journey.js, ROUTE). w is the point, d its depth */
-const FRONT = `uniform vec3 eye,fwd,wave;/* wave: where it stands, how soft, how ragged */
+const FRONT = `uniform vec3 eye,fwd;uniform vec4 wave;/* where it stands, how soft, how ragged, how much closer the low sky is taken to be */
 float beyond(vec3 w,float d,vec2 uv){
   /* the sky turns from the horizon up, as far off as its clouds are */
-  float z=d>=1.?1200./max(normalize(w-eye).y,.05):dot(w-eye,fwd);
+  float z=d>=1.?1200.*pow(1./max(normalize(w-eye).y,.05),1.-wave.w):dot(w-eye,fwd);
   float rag=d>=1.?.7*(wv(uv*vec2(7.,5.))-.5)+.35*(wv(uv*vec2(23.,17.))-.5):.7*(wv(w.xz*.09)-.5)+.35*(wv(w.xz*.4+w.y*.5)-.5);
   return smoothstep(wave.x-wave.y,wave.x+wave.y,log(max(z,.05))+rag*wave.z);}
 `;

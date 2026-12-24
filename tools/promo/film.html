@@ -137,7 +137,18 @@
         right: 0;
         text-align: center;
       }
+      /* the cities' lights go down a little behind what is said of them */
+      .t .shade {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1500px;
+        height: 560px;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(closest-side, rgb(5 13 36 / 0.9), rgb(5 13 36 / 0.82) 38%, rgb(5 13 36 / 0.4) 70%, transparent);
+      }
       .t .l {
+        position: relative;
         display: block;
       }
       .t .w {
