@@ -498,7 +498,7 @@
         width: 34px;
         height: 28px;
         border-radius: 99px;
-        transition: transform 0.55s var(--ease);
+        transition: transform 0.24s var(--ease);
       }
       .sw:active > i {
         scale: 0.92;
@@ -511,7 +511,6 @@
         direction: ltr;
       }
       #tongue > i {
-        view-transition-name: tongue;
         background: var(--t1);
       }
       :lang(ar) #tongue > i {
@@ -523,13 +522,9 @@
         line-height: 1;
         color: var(--t1);
         opacity: 0.75;
-        transition: color 0.4s;
-      }
-      #tongue span:first-of-type {
-        view-transition-name: tongue-en;
+        transition: color 0.2s;
       }
       #tongue span + span {
-        view-transition-name: tongue-ar;
         font: 19px/1 Word;
         padding-bottom: 7px;
       }
@@ -551,7 +546,6 @@
         border-color: rgb(255 255 255 / 0.7);
       }
       #theme > i {
-        view-transition-name: lamp;
         inset-inline-start: 5px;
         top: 9px;
         width: 26px;
@@ -574,7 +568,7 @@
         border-radius: 50%;
         background: #2b2313;
         transform: translate(-28px, -6px);
-        transition: transform 0.55s var(--ease);
+        transition: transform 0.24s var(--ease);
       }
       :root:not([data-theme='light']) #theme > i::after {
         transform: none;
@@ -591,41 +585,66 @@
           4px -8px 0 -0.7px #fff;
       }
 
-      /* day turns to night, and one language to the other, as one slow dissolve; the thumbs slide through it */
+      /* where the thumb is going, before the page has followed */
+      :root #theme[data-to='light'] > i,
+      :root #theme[data-to='light'] > i::after,
+      :root #tongue[data-to='en'] > i {
+        transform: none;
+      }
+      :root #theme[data-to='light'] > i::after {
+        transform: translate(-28px, -6px);
+      }
+      :root #theme[data-to='dark'] > i {
+        transform: translateX(30px);
+      }
+      :root #theme[data-to='dark'] > i::after {
+        transform: none;
+      }
+      :root #tongue[data-to='ar'] > i {
+        transform: translateX(34px);
+      }
+      :root #tongue[data-to='en'] span:first-of-type,
+      :root #tongue[data-to='ar'] span + span {
+        color: var(--bg);
+        opacity: 1;
+      }
+      :root #tongue[data-to='ar'] span:first-of-type,
+      :root #tongue[data-to='en'] span + span {
+        color: var(--t1);
+        opacity: 0.75;
+      }
+      /* the page follows: the new light opens out from the switch (drawn in the script), so nothing ever passes through
+         grey; one language has left before the other is read */
+      ::view-transition {
+        background: var(--over, var(--bg));
+      }
       ::view-transition-old(root),
       ::view-transition-new(root) {
-        animation-duration: var(--turn, 0.9s);
-        animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+        animation: none;
+        mix-blend-mode: normal;
       }
-      ::view-transition-group(*) {
-        animation-duration: 0.6s;
-        animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+      [data-turn='tongue']::view-transition-old(root) {
+        animation: leave 0.14s ease-in both;
       }
-      ::view-transition-old(orb),
-      ::view-transition-new(orb) {
-        animation-duration: 0.9s;
+      [data-turn='tongue']::view-transition-new(root) {
+        animation: arrive 0.28s 0.13s ease-out both;
       }
-      ::view-transition-old(orb) {
-        animation-name: set;
-      }
-      ::view-transition-new(orb) {
-        animation-name: lift-up;
-      }
-      @keyframes set {
+      @keyframes leave {
         to {
           opacity: 0;
-          transform: translateY(70px);
         }
       }
-      @keyframes lift-up {
+      @keyframes arrive {
         from {
           opacity: 0;
-          transform: translateY(70px);
         }
       }
-      .turning .sw > i,
-      .turning .sw > i::after {
-        transition: none;
+      /* these fade by themselves when touched, but never while the page is turning */
+      [data-turn] :is(.sw, .btn, .pill, .lab, .giver, .sums button, .places li),
+      [data-turn] .sw :is(i, span),
+      [data-turn] .sw::before,
+      [data-turn] .sw > i::after {
+        transition: none !important;
       }
 
       /* ---------- the opening: one sky, one masjid, by day or by night ---------- */
@@ -688,9 +707,6 @@
         box-shadow: inset -8px -4px 0 0 #f7e8c6;
         filter: drop-shadow(0 0 12px rgb(247 226 180 / 0.7));
         rotate: -14deg;
-      }
-      .scene .orb {
-        view-transition-name: orb;
       }
       :root[data-theme='light'] .scene .orb {
         background: #fffaf0;
@@ -1217,16 +1233,17 @@
       }
       .lab > i {
         position: absolute;
-        inset: 0;
-        z-index: -1;
+        inset: auto 0 -1px;
+        height: 2px;
+        z-index: 1;
         transform-origin: var(--start) 50%;
         transform: scaleX(var(--f, 0));
-        background: color-mix(in srgb, var(--gold) 13%, transparent);
+        background: color-mix(in srgb, var(--gold) 42%, transparent);
         transition: transform 0.35s var(--ease);
       }
       .lab > i + i {
         transform: scaleX(var(--g, 0));
-        background: color-mix(in srgb, var(--gold) 26%, transparent);
+        background: var(--gold);
       }
       /* a ring that closes, then a tick */
       .lab svg {
@@ -2598,6 +2615,13 @@
             border-color 0.3s,
             transform 0.4s var(--ease);
         }
+        .lab > i,
+        .lab > i + i {
+          inset: 0;
+          height: auto;
+          z-index: -1;
+          opacity: 0.3;
+        }
         .lab > i {
           transform-origin: 50% 100%;
           transform: scaleY(var(--f, 0));
@@ -3830,25 +3854,88 @@
             localStorage.setItem('guide.' + k, v);
           } catch {}
         };
-      /* one slow dissolve from what is on the screen to what `change` makes of it */
+      /* The two switches. The thumb goes over at once, on its own; what the page will need is fetched meanwhile; then the
+         page follows in one short change, with nothing on it moving by itself. `want` is where a switch is heading,
+         so that a second press while the first is under way simply turns it back. */
       let turn = null;
-      const dissolve = async (change, time) => {
-        turn?.skipTransition();
-        if (!document.startViewTransition || calm.matches) return change();
-        root.style.setProperty('--turn', time);
-        root.classList.add('turning');
-        const now = (turn = document.startViewTransition(change));
-        try {
-          await now.finished;
-        } catch {}
-        if (turn === now) {
-          turn = null;
-          root.classList.remove('turning');
+      /* the parts of the page below the screen keep their place while the page turns, and are set in the new language one
+         by one straight after it */
+      const later = {
+        parts: () => all('.world > section, .maker, footer'),
+        hold: () => {
+          const low = later.parts().map((e) => [e, e.getBoundingClientRect()]);
+          low.forEach(([e, b]) => {
+            if (b.top < innerHeight - 2) return;
+            e.style.containIntrinsicSize = `auto ${b.height}px`;
+            e.style.contentVisibility = 'auto';
+            e.dataset.later = '';
+          });
+        },
+        free: () => {
+          const e = document.querySelector('[data-later]');
+          if (!e) return;
+          delete e.dataset.later;
+          e.style.contentVisibility = e.style.containIntrinsicSize = '';
+          requestAnimationFrame(() => setTimeout(later.free));
         }
       };
-      /* wait for these, but never for long */
-      const soon = (list, ms = 1400) =>
-        Promise.race([Promise.allSettled(list), new Promise((ok) => setTimeout(ok, ms))]);
+      const rest = (ms) => new Promise((ok) => setTimeout(ok, ms)),
+        /* wait for these, but never for long */
+        soon = (list, ms = 900) => Promise.race([Promise.allSettled(list), rest(ms)]),
+        paint = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      const flip = (b, { now, other, need, change, after }) => {
+        let want = null;
+        /* a pointer on its way to the switch is warning enough to start fetching */
+        const warm = () => want || need(other(now())).catch?.(() => {});
+        b.addEventListener('pointerenter', warm);
+        b.addEventListener('focus', warm);
+        b.addEventListener('click', async () => {
+          const to = (want = other(want || now()));
+          turn?.skipTransition();
+          b.dataset.to = to;
+          await Promise.all([calm.matches || rest(230), soon([need(to)])]);
+          if (want !== to) return;
+          want = null;
+          if (to === now()) return delete b.dataset.to;
+          root.dataset.turn = b.id;
+          const go = () => {
+            change(to);
+            delete b.dataset.to;
+          };
+          if (!document.startViewTransition || calm.matches) {
+            go();
+            await paint();
+          } else {
+            const c = b.lastElementChild.getBoundingClientRect(),
+              x = c.left + c.width / 2,
+              y = c.top + c.height / 2,
+              far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            const mine = (turn = document.startViewTransition(go));
+            if (b.id === 'theme')
+              mine.ready.then(
+                () => {
+                  const light = root.animate(
+                    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
+                    {
+                      duration: 560,
+                      easing: 'cubic-bezier(0.45, 0, 0.2, 1)',
+                      fill: 'both',
+                      pseudoElement: '::view-transition-new(root)'
+                    }
+                  );
+                  /* let go of it, or it would open the next change of language too */
+                  mine.finished.finally(() => light.cancel());
+                },
+                () => {}
+              );
+            await mine.finished.catch(() => {});
+            if (turn !== mine) return after();
+            turn = null;
+          }
+          delete root.dataset.turn;
+          after();
+        });
+      };
       /* iPhones and iPads cannot install the app yet, so there the dock leads to the fund */
       if (
         /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -3941,30 +4028,32 @@
                 s.onerror = no;
                 document.head.append(s);
               });
-        $('tongue').addEventListener('click', async () => {
-          const to = root.lang === 'ar' ? 'en' : 'ar';
-          try {
-            await load();
-          } catch {
-            return;
-          }
-          await soon([
-            ...(to === 'ar' ? ['Alyamama', 'Ruqaa'].map((f) => document.fonts.load('500 20px ' + f, 'أذكار')) : []),
-            ...Shots.ahead({ ar: to === 'ar' })
-          ]);
-          keep('lang', to);
-          const u = new URL(location.href);
-          to === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang');
-          history.replaceState(null, '', u);
-          dissolve(() => {
+        flip($('tongue'), {
+          now: () => root.lang,
+          other: (l) => (l === 'ar' ? 'en' : 'ar'),
+          need: (l) =>
+            Promise.allSettled([
+              ...(l === 'ar'
+                ? [load(), ...['Alyamama', 'Ruqaa'].map((f) => document.fonts.load('500 20px ' + f, 'أذكار'))]
+                : []),
+              ...Shots.ahead({ ar: l === 'ar' })
+            ]),
+          change: (l) => {
+            if (l === 'ar' && !window.AR) return;
+            keep('lang', l);
+            const u = new URL(location.href);
+            l === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang');
+            history.replaceState(null, '', u);
             /* whatever was being read stays where it was */
             const at = all('section[id], .mk').findLast((e) => e.getBoundingClientRect().top < 140) || $('scene'),
               top = at.getBoundingClientRect().top;
-            root.lang = to;
-            root.dir = to === 'ar' ? 'rtl' : 'ltr';
+            later.hold();
+            root.lang = l;
+            root.dir = l === 'ar' ? 'rtl' : 'ltr';
             draw();
             scrollBy({ top: at.getBoundingClientRect().top - top, behavior: 'instant' });
-          }, '0.6s');
+          },
+          after: () => (later.free(), Shots.rest())
         });
         return { L, ar, say, draw, on: (f) => (then.push(f), drawn && f()) };
       })();
@@ -3986,20 +4075,35 @@
               '.webp'
             );
           };
+        /* on the screen, or within a screen of it, and not hidden behind another */
+        const near = (i, by = 0) => {
+          if (i.closest('[data-later]')) return false;
+          const b = i.getBoundingClientRect();
+          return (
+            b.width &&
+            b.bottom > -by &&
+            b.top < innerHeight + by &&
+            (!i.checkVisibility || i.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+          );
+        };
+        const put = (list) => list.forEach((i) => i.getAttribute('src') !== file(i) && (i.src = file(i)));
+        const got = new Map();
         return {
           day,
-          draw: () => list.forEach((i) => i.getAttribute('src') !== file(i) && (i.src = file(i))),
-          /* those on the screen now, fetched as they are about to be, so that nothing changes in two steps */
+          /* those on the screen change with the page; the rest a moment later, out of sight */
+          draw: () => put(root.dataset.turn ? list.filter((i) => near(i)) : list),
+          rest: () => (window.requestIdleCallback || setTimeout)(() => put(list)),
           ahead: (as) =>
             list
-              .filter((i) => {
-                const b = i.getBoundingClientRect();
-                return b.width && b.bottom > 0 && b.top < innerHeight;
-              })
+              .filter((i) => near(i))
               .map((i) => {
-                const n = new Image();
-                n.src = file(i, as);
-                return n.decode();
+                const f = file(i, as);
+                if (!got.has(f)) {
+                  const n = new Image();
+                  n.src = f;
+                  got.set(f, n);
+                }
+                return got.get(f).decode();
               })
         };
       })();
@@ -4040,17 +4144,19 @@
         };
         Lang.on(pictures);
         set(root.dataset.theme);
-        $('theme').addEventListener('click', async () => {
-          const to = day() ? 'dark' : 'light',
-            sky = new Image();
-          keep('theme', to);
-          /* the other masjid, and the other pictures on the screen, are fetched first */
-          sky.src = getComputedStyle(root)
-            .getPropertyValue('--masjid')
-            .replace(/.*url\(["']?|["']?\).*/g, '')
-            .replace(day() ? '-day' : '-night', day() ? '-night' : '-day');
-          await soon([sky.decode(), ...Shots.ahead({ light: to === 'light' })]);
-          dissolve(() => set(to), '0.9s');
+        flip($('theme'), {
+          now: () => root.dataset.theme,
+          other: (t) => (t === 'light' ? 'dark' : 'light'),
+          need: (t) => {
+            const sky = new Image();
+            sky.src = getComputedStyle(root)
+              .getPropertyValue('--masjid')
+              .replace(/.*url\(["']?|["']?\).*/g, '')
+              .replace(day() ? '-day' : '-night', t === 'light' ? '-day' : '-night');
+            return Promise.allSettled([sky.decode(), ...Shots.ahead({ light: t === 'light' })]);
+          },
+          change: (t) => (keep('theme', t), set(t)),
+          after: () => Shots.rest()
         });
         sys.addEventListener('change', () => {
           let own;
