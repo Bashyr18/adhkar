@@ -250,7 +250,7 @@ void main(){vec3 ro,rd;if(isCast>.5){rd=-sunD;ro=(w-M0)/1.75-rd*90.;}else{ro=(ey
   if(gs.x>.01){vec3 rf=reflect(rd,n);float fr=.05+.95*pow(1.-max(dot(n,-rd),0.),5.);vec3 rc=rf.y>0.?mix(skyL(rf),amb(rf),gs.y):aGnd*1.4;vec3 H=normalize(sunD-rd);float sp=pow(max(dot(n,H),0.),2./(gs.y*gs.y+.002));vec3 F=m>3.5&&m<4.5?vec3(.95,.60,.20)*.7:vec3(min(gs.x*fr*1.6,1.));L+=rc*F*a0+sunC*sh*sp*F*.6*nl;}
   /* after dark: washed with light from below, and lit within */
   vec3 warm=vec3(1.,.56,.22),pale=vec3(1.,.80,.55);float lit=litA;if(lit>0.){float up=.40+.60*clamp(.55-n.y*.55+.25*n.z,0.,1.);float tw=step(min(length(lp.xz-NEAR.xz),length(lp.xz-FAR.xz)),1.3);
-    float wash=.56*exp(-.55*max(lp.y-.3,0.))+.04;if(lp.y>4.3&&length(lp.xz)<3.4)wash=mix(wash,.40*exp(-.45*(lp.y-4.3)),REG==14?0.:1.);
+    float wash=.56*exp(-.55*max(lp.y-.3,0.))+.04;if(lp.y>4.3&&length(lp.xz)<3.4)wash=mix(wash,.40*exp(-.45*(lp.y-4.3)),REG==14||REG==5?0.:1.);
     wash=mix(wash,.30*exp(-.35*lp.y)+.42*smoothstep(1.6,0.,abs(lp.y-11.3))+.10*smoothstep(1.4,0.,abs(lp.y-13.2)),tw);
     if(pn){vec3 tn=mix(vec3(1.),lf.rgb/max(max(lf.r,lf.g),max(lf.b,.02)),REG==11?.75:REG==13?.35:0.);vec2 u=vec2(abs(lp.x)<1.05?lp.x:lp.x<-4.6?comb(lp.x+6.05,.86,1.):abs(abs(lp.x)-3.02)-.62,lp.y-(lp.x<-4.6?1.05:1.55));float gl=.62+.95*exp(-dot(u,u)*3.2);L+=warm*tn*lf.w*1.05*lit*gl+warm*lf.rgb*lit*(1.-lf.w)*.9;}
 #if REG==8||REG==10||REG==14
