@@ -15,7 +15,7 @@ module.exports = async (page) => {
   await page.wait(1800);
   const src = JSON.parse(
     await page.eval(
-      `JSON.stringify({all:[].map.call(document.images,i=>i.getAttribute('src')).concat(['night','day'].flatMap(t=>['phone','wide'].map(w=>'shots/scene/'+w+'-'+t+'.webp'))),
+      `JSON.stringify({all:[].map.call(document.images,i=>i.getAttribute('src')).concat(['night','day'].flatMap(t=>['phone','land'].map(w=>'shots/scene/'+w+'-'+t+'.webp'))),
         shots:[].map.call(document.querySelectorAll('[data-p]'),i=>[i.dataset.p,'day' in i.dataset]),sky:getComputedStyle(document.querySelector('.masjid')).backgroundImage.match(/shots[^"')]*/)[0],
         now:[].filter.call(document.images,i=>i.loading!=='lazy').map(i=>i.currentSrc.split('/').slice(-3).join('/').replace(/^.*guide\\//,'')),
         alt:[].filter.call(document.images,i=>i.getAttribute('alt')==null).length,

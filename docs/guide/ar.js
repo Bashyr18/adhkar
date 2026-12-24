@@ -139,21 +139,15 @@
       'If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.':
         'إن ظهرت نافذة SmartScreen فاضغط <b>مزيد من المعلومات</b> ثم <b>التشغيل على أي حال</b>.',
       'Follow the quick setup prompt to install.': 'اتبع الخطوات حتى ينتهي التثبيت.',
-      'How updates work': 'التحديثات',
-      'Google Play handles updates automatically. Direct APK and Windows builds notify you inside the app when a new release is ready and verify the package signature before installing.':
-        'يتولى Google Play التحديث تلقائيًا. أما نسخة APK المباشرة ونسخة ويندوز فتنبهانك داخل التطبيق عند صدور تحديث، وتتحققان من توقيعه قبل تثبيته.',
       Privacy: 'الخصوصية',
       'Your prayer logs, adhkār counts, and private notes never leave your device. Internet access is only used when you download recitations, enable live weather, search a city name, or check for updates. <a href="../privacy.html">Read the privacy policy</a>':
         'سجل صلواتك وأذكارك وملاحظاتك لا يغادر جهازك. ولا يُستخدم الإنترنت إلا لتنزيل التلاوات أو الطقس أو البحث عن مدينة أو التحقق من التحديثات. <a href="../privacy.html">سياسة الخصوصية</a>',
-      Sources: 'المصادر',
-      'Texts and grades are drawn from Ḥiṣn al-Muslim, the Uthmani script via Quran.com, The Clear Quran by Dr Mustafa Khattab, and sunnah.com. <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">View full attributions</a>':
-        'النصوص والدرجات من حصن المسلم، والرسم العثماني من Quran.com، وترجمة د. مصطفى خطاب، وموقع sunnah.com. <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">جميع المصادر</a>',
 
       /* the maker */
       'Designed and built by': 'تصميم وتطوير',
       'Bashir Badmus': 'بشير بادموس',
-      'Independent product designer and software engineer. One person designs, illustrates and builds Adhkār, Miftāḥ, Janāzah Companion and other free, open-source Islamic apps, as ṣadaqah jāriyah for the ummah.':
-        'مصمم منتجات ومهندس برمجيات مستقل. شخص واحد يصمّم ويرسم ويبرمج أذكار ومفتاح ورفيق الجنازة وتطبيقات إسلامية أخرى مجانية ومفتوحة المصدر، صدقةً جارية للأمة.',
+      'A one-man team designing, illustrating and building Adhkār, Miftāḥ, Janāzah Companion and other free, open-source Islamic apps for the ummah.':
+        'فريق من شخص واحد يصمّم ويرسم ويبني أذكار ومفتاح ورفيق الجنازة وتطبيقات إسلامية أخرى مجانية ومفتوحة المصدر، للأمة.',
       'Work with Bashir': 'اعمل مع بشير',
       'Source on GitHub': 'المصدر على GitHub',
       'Support the project': 'ادعم المشروع',
