@@ -173,6 +173,8 @@
   const phone = device(1440, 3120),
     page = device(1080, 2340),
     fast = device(1080, 2340);
+  /* nothing passes over the mushaf */
+  page.d.style.zIndex = 2;
   /* the storm fills the frame; we draw back, and it was on Today all along */
   const CARD = { x: 20.4, y: 132, w: 391.2, h: 435.6, cx: 216, cy: 349.8 },
     hi = el('hi', phone.d.querySelector('.face'), null, 'canvas');
@@ -288,7 +290,7 @@
             ]
       );
       clip(page.a, 'kahf', (t - 47) * 60, 312);
-      pose(page, p[0], p[1], 0, p[3], p[2], p[4], p[5], seg(t, 46.95, 47.3));
+      pose(page, p[0], p[1], 0, p[3], p[2], p[4], p[5], sine(seg(t, 47.12, 47.42)));
     }
     if (show(fast, t > 50.7 && t < 55.5)) {
       p = key(

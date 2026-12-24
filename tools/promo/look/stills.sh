@@ -7,4 +7,4 @@ rm -rf "$D" && mkdir -p "$D"
 URL="file:///$(pwd -W 2>/dev/null || pwd)/tools/promo/film.html?render${4:-}"
 SIZE="${SIZE:-2560x1440}" STILLS="$1" CDP_PROFILE="$(cygpath -w "$PWD/build/ck-still-$P" 2>/dev/null || echo "$PWD/build/ck-still-$P")" \
   CDP_ORIGIN="${URL// /%20}" node tools/cdp.js tools/promo/film-render.js "$D" "$P" | tail -2
-python tools/promo/look/sheet.py "$2" 2 1000 "$D@1"
+python tools/promo/look/sheet.py "$2" "${COLS:-2}" "${WIDTH:-1000}" "$D@1"
