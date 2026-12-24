@@ -1,6 +1,6 @@
 # Contributing
 
-Jazākum Allāhu khayran for helping. Two kinds of change are welcome, and they follow different rules.
+Jazākum Allāhu khayran for helping. Start with [the standard](guidelines/README.md#the-standard) this project holds to. Two kinds of change are welcome, and they follow different rules.
 
 ## Religious content
 

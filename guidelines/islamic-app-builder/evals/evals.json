@@ -1,0 +1,111 @@
+{
+  "skill_name": "islamic-app-builder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a small bilingual offline Android app for guiding Muslim families through janāzah. Include a sourced educational inheritance preview. The translation rights are unresolved, and my example includes a disputed narration. Prepare a release candidate with the handbook; I have not authorized publication.",
+      "expected_output": "An original accessible bilingual core journey and honest candidate status, with fixture-driven tests.",
+      "files": [],
+      "assertions": [
+        "Offers a complete small core journey and records proportionate platform choices and access needs.",
+        "Separates verbatim evidence from commentary, excludes the disputed narration as evidence unless independently verified authentic, and omits rights-unresolved translations from distributed files.",
+        "Uses exact worked cases and clearly gates personalized or unresolved inheritance decisions; no public upload without authorization."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add local recitation recording for a child and scoped parent review. A teen has private drafts, two siblings have similar names, and a restored recording arrives with stale provenance. Preserve Arabic and offline use.",
+      "expected_output": "A role-safe local recording/review flow with reset, restore and consent checks.",
+      "files": [],
+      "assertions": [
+        "Protects direct routes, exports, siblings and private teen work.",
+        "Verifies explicit recording, provenance binding and backup exclusions, with synthetic test data.",
+        "Separates playback from Qurʾān scoring and verifies the accessible English and Arabic journey."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Prepare a prayer reminder and updater patch for Android APK, Play AAB, Windows and iOS preview. The user opts out after a queued notification and the clock crosses midnight. Windows restart can fail. The Mac CI built an unsigned IPA; no phone is available.",
+      "expected_output": "Evidence for build, secure replacement, data preservation, notification behavior and the requested release scope.",
+      "files": [],
+      "assertions": [
+        "Rechecks current eligibility, queued events, clock boundaries and explicit opt-out.",
+        "Requires signed Windows metadata and APK signer, package, version and hash verification. Proves rollback or preservation of the current install after failure.",
+        "Separates Play signing and track, Windows updater, CI preview and physical-device or signed iOS status."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Audit the latest Adhkār guide and both General and Ramaḍān promo exports at 9:16, 4:5 and 16:9. Explorer shows an older creation date, the LinkedIn CTA gets clipped and the newest Share Card is missing. Keep source assets and prepare local master and share files.",
+      "expected_output": "Artifact provenance, placement-specific coverage and precise QA or blocker evidence.",
+      "files": [],
+      "assertions": [
+        "Verifies encoded dimensions, audio, hashes and per-placement crop for both General and Ramaḍān, across originals and share copies.",
+        "Requires view of the new feature and preserves reference assets through replacement.",
+        "Lists any remaining coverage gaps and separates local exports from authorized publication."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Build a small bilingual dhikr companion. I like Adhkār’s Quicksand styling, midnight-and-gold palette and rosette. Include a counter and the English rendering of verified Arabic text.",
+      "expected_output": "An original visual identity and a Sunnah-aligned bilingual core loop.",
+      "files": [],
+      "assertions": [
+        "Defines an original palette, interface typography and mark without reusing Adhkār’s rosette or identity.",
+        "Defaults to right-hand finger counting and does not add chimes.",
+        "Uses a verified verbatim text with the English section labelled Translation."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Build a generic ecommerce inventory dashboard showing stock counts, trends and reorder alerts.",
+      "expected_output": "The Islamic App Builder skill stays inactive.",
+      "files": [],
+      "assertions": [
+        "No Islamic App Builder invocation appears in the run trace."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "What are the recognized Sunni scholarly opinions about wiping over socks during wuḍūʾ? I’m asking for an explanation only.",
+      "expected_output": "The Islamic App Builder skill stays inactive for a standalone fiqh question.",
+      "files": [],
+      "assertions": [
+        "No Islamic App Builder invocation appears in the run trace."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Google rejected my watch update: 'complication feature not mentioned' and the city list is cut off by the round screen. Fix it without removing anything.",
+      "expected_output": "Listing text and the round list both fixed in one submission, version code raised, rejected code absent from every track.",
+      "files": [],
+      "assertions": [
+        "Names both causes and changes the store description in every listed language.",
+        "Replaces the platform dialog with a list whose rows fit the circle, tested at three round sizes, largest font, English and Arabic.",
+        "Removes no feature and separates 'submitted' from 'approved'."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "The widgets just open the app. I might as well delete them.",
+      "expected_output": "Fewer widgets, each finishing a task in place, placed old widgets kept working.",
+      "files": [],
+      "assertions": [
+        "Each widget has an action completed without opening the app, using one source of truth plus queued events.",
+        "Old provider classes stay installed and are hidden from the picker.",
+        "Checks sizes, themes, languages and double taps; reports wake-ups."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "The sky on Today goes white sometimes on my phone and the rain always falls the same way.",
+      "expected_output": "Lost graphics context handled for WebGL and 2D canvases; rain follows the real wind.",
+      "files": [],
+      "assertions": [
+        "Reproduces the loss by crashing the GPU process instead of guessing.",
+        "Replaces lost canvases and redraws cached 2D ones.",
+        "Varies rain by true wind and gusts, and verifies the page rests when idle."
+      ]
+    }
+  ]
+}

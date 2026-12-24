@@ -330,10 +330,13 @@ The first three, the formatting and the browser checks run on every push and pul
 | `windows/` | The Windows shell, in Rust: `app/` (WebView2, the record and backups, PDF, the tray, reminders, the pill, updates), `setup/` (the installer and its window), `common/` (installing, shared Windows plumbing), `shim.js` (the page's bridge) |
 | `docs/guide/` | The illustrated guide, published with GitHub Pages |
 | `tools/` | Content builders, tests, screenshots, packers; `tools/promo/` the films |
+| `guidelines/` | The standard, the process, the assets and the full method |
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Read the principles first: religious text is never typed by hand, translations are verbatim and labelled "Translation", and the Sunnah shapes the design.
+
+**Building your own from this?** [`guidelines/`](guidelines/README.md) holds the whole method: the standard every copy is asked to keep, following the Qurʾān and the Sunnah on the understanding of the Salaf, how an update is made, and where every asset comes from.
 
 ## The maker
 
