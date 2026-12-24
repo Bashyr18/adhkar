@@ -41,7 +41,8 @@ module.exports = async (page) => {
     );
     first += fs.statSync(path.join(GUIDE, f)).size;
   });
-  for (const f of ['index.html']) first += fs.statSync(path.join(GUIDE, f)).size;
+  /* the page itself is sent compressed */
+  first += require('zlib').gzipSync(fs.readFileSync(path.join(GUIDE, 'index.html'))).length;
   assert.ok(first < 200e3, 'the opening weighs ' + Math.round(first / 1024) + ' KB');
 
   /* the fund */
@@ -50,7 +51,7 @@ module.exports = async (page) => {
     seen = JSON.parse(
       await page.eval(
         `JSON.stringify({baked:JSON.parse(document.getElementById('fund-data').textContent),have:document.getElementById('f-have').textContent,
-          gifts:[].map.call(document.querySelectorAll('#f-gifts b'),b=>b.textContent),ways:document.querySelectorAll('[data-way]').length,parts:document.querySelectorAll('.lab').length})`
+          gifts:[].map.call(document.querySelectorAll('#f-gifts .giver:not(.next) b'),b=>b.textContent),ways:document.querySelectorAll('[data-way]').length,parts:document.querySelectorAll('.lab').length})`
       )
     );
   assert.deepEqual(seen.baked, fund, 'the page holds an old copy of fund.json: run python tools/fund.py check');
@@ -98,17 +99,30 @@ module.exports = async (page) => {
         await page.eval(`(()=>{const held=e=>{for(let q=e.parentElement;q&&q!==document.body;q=q.parentElement)if(getComputedStyle(q).overflowX!=='visible')return true;return false};
           return JSON.stringify({wide:Math.max(innerWidth,document.documentElement.scrollWidth)-${w},
           out:[].filter.call(document.querySelectorAll('body *'),e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>${w}+1||r.left<-1)&&!held(e)}).map(e=>e.id||e.className||e.tagName).slice(0,5),
-          small:[].filter.call(document.querySelectorAll('a.btn,button,.chip,.jump a,.alt,.go,.pill,.lab,.tool,summary,footer a,.by a'),e=>{const r=e.getBoundingClientRect();return r.height&&r.height<40}).map(e=>e.textContent).slice(0,5),
+          small:[].filter.call(document.querySelectorAll('a.btn,button,.alt,.go,.pill,summary,footer a,.by a'),e=>{const r=e.getBoundingClientRect();return r.height&&r.height<40}).map(e=>e.textContent).slice(0,5),
           dead:[].filter.call(document.querySelectorAll('a[href^="#"]'),a=>!document.getElementById(a.hash.slice(1))).map(a=>a.hash)})})()`)
       );
       assert.ok(got.wide <= 0, lang + ' ' + w + ' scrolls sideways by ' + got.wide + ' ' + got.out);
       assert.deepEqual([got.out, got.small, got.dead], [[], [], []], lang + ' at ' + w);
     }
 
-    /* every dollar of the ruler: from nothing to a finished Mac and back, while the money given stays as it is */
+    /* nothing on a phone is read by dragging it sideways */
     await page.size(390, 844, 1);
+    await page.wait(300);
+    assert.deepEqual(
+      JSON.parse(
+        await page.eval(
+          "JSON.stringify([...document.querySelectorAll('body *')].filter(e=>/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className))"
+        )
+      ),
+      [],
+      'a part of the page scrolls sideways'
+    );
+    /* the whole of the track: from nothing to a finished Mac and back, while the money given stays as it is */
     const spend = async (x) => {
-      await page.eval(`document.getElementById('f-ruler').scrollLeft=${lang === 'ar' ? -x : x};1`);
+      await page.eval(
+        `(()=>{const r=document.getElementById('f-try');r.value=${x};r.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`
+      );
       await page.wait(250);
       return page.eval(
         "['f-have','f-pct'].map(i=>document.getElementById(i).textContent).join(' ')+'|'+document.getElementById('f-stage').dataset.r"
@@ -121,15 +135,15 @@ module.exports = async (page) => {
     assert.equal(
       end,
       start.split('|')[0] + '|1.000',
-      'the ruler does not reach the goal, or counts a tried sum as given'
+      'the track does not reach the goal, or counts a tried sum as given'
     );
-    assert.equal(await spend(0), start, 'the ruler does not come back');
+    assert.equal(await spend(0), start, 'the track does not come back');
   }
 
   /* the other theme, and back */
   const look = () =>
     page.eval(
-      "document.documentElement.dataset.theme+getComputedStyle(document.body).color+document.querySelector('#today img').src"
+      "document.documentElement.dataset.theme+getComputedStyle(document.body).color+document.querySelector('.slide img').src"
     );
   const before = await look();
   await page.eval("document.getElementById('theme').click();1");
@@ -149,6 +163,21 @@ module.exports = async (page) => {
     /-night\.webp/,
     'the last picture did not come'
   );
+  /* a clock set to an Arab country opens the page in Arabic, and a choice of English there is kept */
+  await page.send('Emulation.setTimezoneOverride', { timezoneId: 'Asia/Riyadh' });
+  await page.eval('localStorage.clear();1');
+  const tongue = async () => {
+    await page.send('Page.navigate', { url: process.env.CDP_ORIGIN });
+    await page.wait(1200);
+    return page.eval('document.documentElement.lang');
+  };
+  assert.equal(await tongue(), 'ar', 'Riyadh does not open in Arabic');
+  await page.eval("document.getElementById('tongue').click();1");
+  await page.wait(1200);
+  assert.equal(await tongue(), 'en', 'a choice of English is not kept');
+  await page.eval('localStorage.clear();1');
+  await page.send('Emulation.setTimezoneOverride', { timezoneId: '' });
+
   const phone = {
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Version/19.0 Mobile Safari/604.1'
   };

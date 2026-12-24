@@ -36,6 +36,7 @@ Bundled in `web/fonts/` and `docs/guide/fonts/`, each under the SIL Open Font Li
 - Quicksand, by Andrew Paglinawan
 - Amiri and Amiri Quran, by Khaled Hosny
 - IBM Plex Sans Arabic, by IBM
+- Aref Ruqaa, by the Aref Ruqaa Project Authors, and Alyamama, by the Alyamama Project Authors (the guide's Arabic page)
 
 The pages of Sūrat al-Kahf (`web/img/kahf/p293.webp`–`p304.webp`) are the Madinah Muṣḥaf of the King Fahd Glorious Qurʾān Printing Complex, pages 293–304, from page images supplied by the project's owner on 4 December 2026 and shown unaltered (only the surrounding app bars cropped, by `tools/import_kahf_pages.py`). The Complex's QCF v1 page fonts for those pages, served via Quran.com, are kept in `tools/src/mushaf-v1/` only to measure where each word lies on the page; the app does not ship them.
 

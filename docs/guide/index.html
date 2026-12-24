@@ -10,7 +10,7 @@
     />
     <meta name="author" content="Bashir Badmus" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0d0e2a" />
+    <meta name="theme-color" content="#07080d" />
     <meta property="og:title" content="Adhkār: Remembrance for every moment" />
     <meta
       property="og:description"
@@ -30,7 +30,17 @@
               return localStorage.getItem('guide.' + k);
             } catch {}
           };
-        const lang = new URLSearchParams(location.search).get('lang') || kept('lang') || navigator.language || 'en';
+        /* Arabic for whoever reads in Arabic, and for a clock set to an Arab country; a choice made here is kept.
+           It is worked out on the device, and nothing is sent. */
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+          arab =
+            /^(Asia\/(Riyadh|Dubai|Qatar|Kuwait|Bahrain|Muscat|Aden|Baghdad|Amman|Beirut|Damascus|Gaza|Hebron)|Africa\/(Cairo|Tripoli|Tunis|Algiers|Casablanca|El_Aaiun|Khartoum|Nouakchott))$/.test(
+              zone
+            ),
+          lang =
+            new URLSearchParams(location.search).get('lang') ||
+            kept('lang') ||
+            (arab ? 'ar' : navigator.language || 'en');
         root.dataset.theme = kept('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
         if (/^ar\b/.test(lang)) {
           root.lang = 'ar';
@@ -73,38 +83,59 @@
           U+1E26-1E61, U+1E64-1E6B, U+1E6E-1E91, U+1E94-1EFF;
       }
 
-      /* the Arabic of the app's own pages; fetched only where there is Arabic to draw */
+      /* Arabic: Alyamama to read, Aref Ruqaa for titles; both fetched only for an Arabic page. An English one has
+         the app's own name in it, and those five letters are a file to themselves */
       @font-face {
-        font-family: Plex;
-        src: url(fonts/PlexArabic-400.woff2) format('woff2');
-        font-weight: 400 599;
+        font-family: Alyamama;
+        src: url(fonts/Alyamama-arabic.woff2) format('woff2');
+        font-weight: 300 600;
         font-display: swap;
-        unicode-range: U+600-6FF, U+750-77F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+        unicode-range: U+600-6FF, U+200C-200F, U+2066-2069;
       }
       @font-face {
-        font-family: Plex;
-        src: url(fonts/PlexArabic-700.woff2) format('woff2');
-        font-weight: 600 700;
+        font-family: Ruqaa;
+        src: url(fonts/ArefRuqaa-arabic.woff2) format('woff2');
         font-display: swap;
-        unicode-range: U+600-6FF, U+750-77F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+        unicode-range: U+600-6FF, U+200C-200F, U+2066-2069;
+      }
+      @font-face {
+        font-family: Word;
+        src: url(fonts/ArefRuqaa-word.woff2) format('woff2');
+        font-display: swap;
+        unicode-range: U+600-6FF;
       }
 
       /* the app's own colours, night then day (web/app.css) */
       :root {
         --bg: #07080d;
-        --s1: #10131c;
-        --s3: #262b3b;
-        --line: rgb(240 228 206 / 0.13);
-        --t1: #f5f0e7;
-        --t2: #b4afa5;
+        --s1: #12151e;
+        --s2: rgb(255 255 255 / 0.05);
+        --s3: rgb(255 255 255 / 0.13);
+        --line: rgb(240 228 206 / 0.12);
+        --t1: #f6f1e8;
+        --t2: #b6b0a5;
         --gold: #d9b26f;
         --ink: #f1d59e;
+        --case: #262932;
         --night: 1;
-        --sky: linear-gradient(#0d0e2a, #272552 42%, #4b3f6d 60%, #a87a83 78%, #2a2130 88%, var(--bg) 97%);
+        --dim: 0.45;
+        --sky: linear-gradient(#07080d, #0a0c12 40%, #17140f 60%, #4a3520 78%, #18130c 88%, var(--bg) 97%);
+        /* the page is one sky from the opening to its close: no section has an edge of its own */
+        --world: linear-gradient(var(--bg), #15120d 18%, #0a1013 42%, #16120c 68%, #0c0c0f 88%, #07080d);
+        --dusk: linear-gradient(#07080d, #07080d);
         --masjid: url(shots/scene/phone-night.webp);
-        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+        --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
         --pad: clamp(20px, 5vw, 64px);
-        --r: 22px;
+        --space: clamp(92px, 13vw, 168px);
+        --round: 28px;
+        --show: Quicksand, system-ui, sans-serif;
+        /* the ornament: the eight-pointed star, and the lattice it makes */
+        --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23d9b26f' stroke-width='.8'/%3E%3C/svg%3E");
+        --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3CradialGradient id='g' gradientUnits='userSpaceOnUse' cx='40' cy='40' r='24'%3E%3Cstop stop-color='%23ffe2a6' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23d9a24e' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpath d='M40.0 16.2L47.0 23.2L56.8 23.2L56.8 33.0L63.8 40.0L56.8 47.0L56.8 56.8L47.0 56.8L40.0 63.8L33.0 56.8L23.2 56.8L23.2 47.0L16.2 40.0L23.2 33.0L23.2 23.2L33.0 23.2z' fill='url(%23g)'/%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23e8c27e' stroke-width='.8' stroke-opacity='.6'/%3E%3C/svg%3E");
+        --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='26' fill='none' stroke='%23c9a058' stroke-width='1.3'%3E%3Cpath d='M13.0 1.0L16.5 4.5L21.5 4.5L21.5 9.5L25.0 13.0L21.5 16.5L21.5 21.5L16.5 21.5L13.0 25.0L9.5 21.5L4.5 21.5L4.5 16.5L1.0 13.0L4.5 9.5L4.5 4.5L9.5 4.5z'/%3E%3Cpath d='M13.0 7.6L14.6 9.2L16.8 9.2L16.8 11.4L18.4 13.0L16.8 14.6L16.8 16.8L14.6 16.8L13.0 18.4L11.4 16.8L9.2 16.8L9.2 14.6L7.6 13.0L9.2 11.4L9.2 9.2L11.4 9.2z' fill='%23c9a058' stroke='none'/%3E%3Cpath d='M33 13h52' stroke-opacity='.6'/%3E%3Cpath d='M96.0 9.0L97.2 10.2L98.8 10.2L98.8 11.8L100.0 13.0L98.8 14.2L98.8 15.8L97.2 15.8L96.0 17.0L94.8 15.8L93.2 15.8L93.2 14.2L92.0 13.0L93.2 11.8L93.2 10.2L94.8 10.2z'/%3E%3C/svg%3E");
+        --knob: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%235e4515' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M10.0 1.4L12.5 3.9L16.1 3.9L16.1 7.5L18.6 10.0L16.1 12.5L16.1 16.1L12.5 16.1L10.0 18.6L7.5 16.1L3.9 16.1L3.9 12.5L1.4 10.0L3.9 7.5L3.9 3.9L7.5 3.9z'/%3E%3Ccircle cx='10' cy='10' r='2' fill='%235e4515' stroke='none'/%3E%3C/svg%3E");
+        --shine: rgb(217 170 92 / 0.17);
+        --track: -0.02em;
         --d: 1;
         --start: left;
         --end: right;
@@ -113,14 +144,22 @@
       :root[data-theme='light'] {
         --bg: #f5f1e9;
         --s1: #fffdf9;
-        --s3: #e2d9c7;
-        --line: rgb(64 46 18 / 0.16);
+        --s2: rgb(255 255 255 / 0.62);
+        --s3: rgb(70 52 24 / 0.15);
+        --line: rgb(64 46 18 / 0.13);
         --t1: #1c1914;
-        --t2: #5a5347;
+        --t2: #575045;
         --gold: #c39448;
-        --ink: #7d5a1a;
+        --ink: #7a5716;
         --night: 0;
-        --sky: linear-gradient(#8fbbdf, #bcd7ea 38%, #dfe6e3 58%, #f8e4c6 76%, #f3e9d8 88%, var(--bg) 97%);
+        --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23a87a34' stroke-width='.8'/%3E%3C/svg%3E");
+        --leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='%231f9aa0' fill-opacity='.09'/%3E%3Cpath d='M28.28 0.00L20.00 8.28L20.00 20.00L8.28 20.00L0.00 28.28L-8.28 20.00L-20.00 20.00L-20.00 8.28L-28.28 0.00L-20.00 -8.28L-20.00 -20.00L-8.28 -20.00L0.00 -28.28L8.28 -20.00L20.00 -20.00L20.00 -8.28ZM108.28 0.00L100.00 8.28L100.00 20.00L88.28 20.00L80.00 28.28L71.72 20.00L60.00 20.00L60.00 8.28L51.72 0.00L60.00 -8.28L60.00 -20.00L71.72 -20.00L80.00 -28.28L88.28 -20.00L100.00 -20.00L100.00 -8.28ZM28.28 80.00L20.00 88.28L20.00 100.00L8.28 100.00L0.00 108.28L-8.28 100.00L-20.00 100.00L-20.00 88.28L-28.28 80.00L-20.00 71.72L-20.00 60.00L-8.28 60.00L0.00 51.72L8.28 60.00L20.00 60.00L20.00 71.72ZM108.28 80.00L100.00 88.28L100.00 100.00L88.28 100.00L80.00 108.28L71.72 100.00L60.00 100.00L60.00 88.28L51.72 80.00L60.00 71.72L60.00 60.00L71.72 60.00L80.00 51.72L88.28 60.00L100.00 60.00L100.00 71.72ZM68.28 40.00L60.00 48.28L60.00 60.00L48.28 60.00L40.00 68.28L31.72 60.00L20.00 60.00L20.00 48.28L11.72 40.00L20.00 31.72L20.00 20.00L31.72 20.00L40.00 11.72L48.28 20.00L60.00 20.00L60.00 31.72Z' fill='none' stroke='%23b27a24' stroke-width='.8' stroke-opacity='.5'/%3E%3C/svg%3E");
+        --shine: rgb(255 250 232 / 0.95);
+        --dim: 0.1;
+        --sky: linear-gradient(#e6dfd0, #efe4cf 36%, #f5dcb4 60%, #f6cf98 76%, #f3e4cb 88%, var(--bg) 97%);
+        --world: linear-gradient(var(--bg), #f8efe0 18%, #f0f0e8 42%, #f7ead3 68%, #f3eadb 88%, #efe6d6);
+        /* by day the sun goes down over the last stretch, and the page closes at night */
+        --dusk: linear-gradient(#efe6d6, #f0d3a5 20%, #d19c5e 42%, #7b5431 64%, #2a2017 85%, #07080d);
         --masjid: url(shots/scene/phone-day.webp);
         color-scheme: light;
       }
@@ -136,6 +175,9 @@
         --d: -1;
         --start: right;
         --end: left;
+        /* Arabic is never spaced, and its titles are written in the hand called ruqʿah */
+        --track: 0;
+        --show: Ruqaa, Alyamama, Quicksand, serif;
       }
       * {
         box-sizing: border-box;
@@ -143,19 +185,24 @@
       }
       html {
         scroll-behavior: smooth;
+        scroll-padding-top: 84px;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
         background: var(--over, var(--bg));
+        /* nothing on this page moves sideways */
+        overflow-x: clip;
+        overscroll-behavior-x: none;
       }
       body {
         background: var(--bg);
         font:
-          500 17px/1.55 Quicksand,
-          Plex,
+          500 17px/1.6 Quicksand,
+          Alyamama,
           system-ui,
           sans-serif;
         color: var(--t1);
         overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
       }
       img {
         display: block;
@@ -164,21 +211,106 @@
       }
       a {
         color: inherit;
-        text-underline-offset: 3px;
+        text-underline-offset: 4px;
+        text-decoration-thickness: 1px;
+      }
+      h1,
+      h2,
+      h3,
+      b {
+        font-weight: 700;
       }
       h1,
       h2,
       h3 {
-        font-weight: 700;
-        line-height: 1.14;
-        letter-spacing: -0.02em;
+        font-family: var(--show);
+        line-height: 1.1;
+        letter-spacing: var(--track);
         text-wrap: balance;
       }
       h2 {
-        font-size: clamp(30px, 4.4vw, 48px);
+        font-size: clamp(34px, 4.9vw, 64px);
       }
       p {
         text-wrap: pretty;
+      }
+      /* the star at the head of each part of the page */
+      .ch h2::before {
+        content: '';
+        display: block;
+        width: 120px;
+        height: 26px;
+        margin-bottom: 22px;
+        background: var(--star) no-repeat;
+      }
+      [dir='rtl'] .ch h2::before {
+        transform: scaleX(-1);
+      }
+      /* the page is plain sky. The pattern is a breath of line at the head of each part, and shows itself where
+         light falls: under the pointer, or under a finger */
+      .lamps {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .girih,
+      .lume i {
+        -webkit-mask: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.4) 55%, transparent);
+        mask: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.4) 55%, transparent);
+      }
+      .lume i {
+        background: var(--leaf) 0 0 / 104px 104px;
+      }
+      .girih {
+        position: absolute;
+        z-index: -1;
+        top: -40px;
+        inset-inline-end: 0;
+        width: min(100%, 860px);
+        height: 620px;
+        background: var(--pat) 0 0 / 104px 104px;
+        opacity: 0.1;
+        pointer-events: none;
+      }
+      :root[data-theme='light'] .girih {
+        opacity: 0.2;
+      }
+      .girih.at-start {
+        inset-inline: 0 auto;
+      }
+      .lume {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 640px;
+        height: 640px;
+        background: radial-gradient(closest-side, var(--shine), transparent);
+        opacity: 0;
+        transition: opacity 0.7s;
+        will-change: transform;
+      }
+      .lume.on {
+        opacity: 1;
+        transition-duration: 0.25s;
+      }
+      .lume i {
+        position: absolute;
+        inset: 90px;
+        transition: opacity 0.5s;
+      }
+      .lume.soft i {
+        opacity: 0.42;
+      }
+      @media (hover: none) {
+        .lume {
+          width: 420px;
+          height: 420px;
+        }
+        .lume i {
+          inset: 40px;
+        }
       }
       ul,
       ol {
@@ -189,8 +321,9 @@
       input {
         font: inherit;
         color: inherit;
-        -webkit-tap-highlight-color: transparent;
       }
+      button,
+      input,
       a,
       summary {
         -webkit-tap-highlight-color: transparent;
@@ -203,15 +336,21 @@
       [hidden] {
         display: none !important;
       }
-      #mac {
-        scroll-margin-top: 24px;
-      }
       .in {
         width: min(
-          var(--wide, 1120px),
+          var(--wide, 1160px),
           100% - max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right)) * 2
         );
         margin-inline: auto;
+      }
+      .sub a,
+      .maker p a {
+        text-decoration-color: var(--gold);
+      }
+      .sub {
+        margin-top: 16px;
+        max-width: 33em;
+        color: var(--t2);
       }
       .btn {
         display: inline-flex;
@@ -222,16 +361,23 @@
         padding: 0 24px;
         border-radius: 99px;
         border: 1px solid var(--line);
-        background: var(--s1);
+        background: var(--s2);
+        font-size: 16px;
         font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
         text-decoration: none;
         cursor: pointer;
-        transition: transform 0.18s var(--ease);
+        transition:
+          transform 0.25s var(--ease),
+          border-color 0.25s,
+          background-color 0.25s;
       }
       .btn.gold {
-        background: linear-gradient(#f0d29b, #d9ae67);
+        background: linear-gradient(#f3d8a4, #dcb16a);
         border-color: transparent;
         color: #231a08;
+        box-shadow: 0 10px 26px -14px rgb(217 178 111 / 0.8);
       }
       .btn:active {
         transform: scale(0.97);
@@ -244,62 +390,59 @@
         flex-wrap: wrap;
         gap: 12px;
       }
-
-      /* the top bar */
-      .bar {
+      .stars {
         position: absolute;
+        inset: 0;
+        z-index: -2;
+        opacity: var(--night);
+        pointer-events: none;
+        background:
+          radial-gradient(1.2px 1.2px at 24% 30%, #fff, transparent),
+          radial-gradient(1px 1px at 72% 62%, #fff9, transparent),
+          radial-gradient(1.6px 1.6px at 88% 18%, #ffeccb, transparent),
+          radial-gradient(1px 1px at 10% 78%, #fff8, transparent),
+          radial-gradient(1.2px 1.2px at 47% 88%, #fffb, transparent),
+          radial-gradient(1px 1px at 60% 12%, #fff9, transparent);
+        background-size: 260px 220px;
+      }
+
+      /* ---------- the top bar: clear over the sky, glass over the page, and out of the way while a phone is read ---------- */
+      .bar {
+        position: fixed;
         inset: 0 0 auto;
-        z-index: 5;
-        padding-top: env(safe-area-inset-top);
+        z-index: 7;
+        padding-top: calc(10px + env(safe-area-inset-top));
+        pointer-events: none;
+        transition: transform 0.5s var(--ease);
       }
       .bar .in {
-        height: 62px;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 10px;
+        height: 56px;
+        pointer-events: auto;
       }
-      .tools {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .tool {
-        display: grid;
-        place-items: center;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        border-radius: 50%;
+      .bar .in::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 -10px;
+        border-radius: 99px;
         border: 1px solid var(--line);
-        background: color-mix(in srgb, var(--s1) 66%, transparent);
-        font-size: 15px;
-        font-weight: 700;
-        line-height: 1;
-        cursor: pointer;
-        transition: transform 0.18s var(--ease);
+        background: color-mix(in srgb, var(--s1) 82%, transparent);
+        -webkit-backdrop-filter: blur(18px) saturate(1.5);
+        backdrop-filter: blur(18px) saturate(1.5);
+        box-shadow: 0 14px 34px -22px rgb(0 0 0 / 0.7);
+        opacity: 0;
+        transition: opacity 0.4s;
       }
-      .tool:active {
-        transform: scale(0.92);
+      .bar.solid .in::before {
+        opacity: 1;
       }
-      /* one letter is not worth a font */
-      .tool:lang(ar) {
-        font-family: system-ui, sans-serif;
-        font-size: 21px;
-        padding-bottom: 7px;
-      }
-      .tool svg {
-        width: 20px;
-        height: 20px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.9;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      :root:not([data-theme='light']) .moon,
-      :root[data-theme='light'] .sun {
-        display: none;
+      .bar.away:not(:focus-within) {
+        transform: translateY(-120%);
       }
       .mark {
         display: flex;
@@ -308,16 +451,181 @@
         min-height: 44px;
         font-size: 18px;
         font-weight: 700;
+        letter-spacing: -0.01em;
         text-decoration: none;
+      }
+      :lang(ar) .mark {
+        letter-spacing: 0;
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
       .bar .get {
         display: none;
       }
-      /* day falls over night from the button that was touched */
+      /* two switches of one make: what is on lies under the thumb, and the thumb slides */
+      .sw {
+        appearance: none;
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        place-items: center;
+        width: 76px;
+        height: 44px;
+        padding: 0 4px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        isolation: isolate;
+      }
+      .sw::before {
+        content: '';
+        position: absolute;
+        inset: 4px 0;
+        z-index: -2;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: color-mix(in srgb, var(--s1) 62%, transparent);
+        transition: background-color 0.4s;
+      }
+      .sw > i {
+        position: absolute;
+        z-index: -1;
+        inset-inline-start: 4px;
+        top: 8px;
+        width: 34px;
+        height: 28px;
+        border-radius: 99px;
+        transition: transform 0.55s var(--ease);
+      }
+      .sw:active > i {
+        scale: 0.92;
+      }
+      .sw:focus-visible {
+        border-radius: 99px;
+        outline-offset: 0;
+      }
+      #tongue {
+        direction: ltr;
+      }
+      #tongue > i {
+        view-transition-name: tongue;
+        background: var(--t1);
+      }
+      :lang(ar) #tongue > i {
+        transform: translateX(34px);
+      }
+      #tongue span {
+        font-size: 12.5px;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--t1);
+        opacity: 0.75;
+        transition: color 0.4s;
+      }
+      #tongue span:first-of-type {
+        view-transition-name: tongue-en;
+      }
+      #tongue span + span {
+        view-transition-name: tongue-ar;
+        font: 19px/1 Word;
+        padding-bottom: 7px;
+      }
+      :root:not([lang='ar']) #tongue span:first-of-type,
+      :lang(ar) #tongue span + span {
+        color: var(--bg);
+        opacity: 1;
+      }
+      #theme {
+        direction: ltr;
+        width: 66px;
+      }
+      #theme::before {
+        background: linear-gradient(100deg, #0c0f16, #3b2f1b);
+        border-color: rgb(255 255 255 / 0.16);
+      }
+      :root[data-theme='light'] #theme::before {
+        background: linear-gradient(100deg, #e2ad62, #f8e6c4);
+        border-color: rgb(255 255 255 / 0.7);
+      }
+      #theme > i {
+        view-transition-name: lamp;
+        inset-inline-start: 5px;
+        top: 9px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: #fff3cf;
+        box-shadow: 0 0 12px 1px rgb(255 214 120 / 0.95);
+        overflow: hidden;
+      }
+      :root:not([data-theme='light']) #theme > i {
+        transform: translateX(30px);
+        background: #f4e6c4;
+        box-shadow: 0 0 10px rgb(244 230 196 / 0.5);
+      }
+      /* the shadow that makes the crescent */
+      #theme > i::after {
+        content: '';
+        position: absolute;
+        inset: -2px 6px 2px -6px;
+        border-radius: 50%;
+        background: #2b2313;
+        transform: translate(-28px, -6px);
+        transition: transform 0.55s var(--ease);
+      }
+      :root:not([data-theme='light']) #theme > i::after {
+        transform: none;
+      }
+      #theme span {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #fff;
+        opacity: calc(var(--night) * 0.9);
+        box-shadow:
+          9px 7px 0 -0.6px #fff,
+          -7px 5px 0 -0.7px #fff,
+          4px -8px 0 -0.7px #fff;
+      }
+
+      /* day turns to night, and one language to the other, as one slow dissolve; the thumbs slide through it */
       ::view-transition-old(root),
       ::view-transition-new(root) {
-        animation: none;
-        mix-blend-mode: normal;
+        animation-duration: var(--turn, 0.9s);
+        animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+      }
+      ::view-transition-group(*) {
+        animation-duration: 0.6s;
+        animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+      }
+      ::view-transition-old(orb),
+      ::view-transition-new(orb) {
+        animation-duration: 0.9s;
+      }
+      ::view-transition-old(orb) {
+        animation-name: set;
+      }
+      ::view-transition-new(orb) {
+        animation-name: lift-up;
+      }
+      @keyframes set {
+        to {
+          opacity: 0;
+          transform: translateY(70px);
+        }
+      }
+      @keyframes lift-up {
+        from {
+          opacity: 0;
+          transform: translateY(70px);
+        }
+      }
+      .turning .sw > i,
+      .turning .sw > i::after {
+        transition: none;
       }
 
       /* ---------- the opening: one sky, one masjid, by day or by night ---------- */
@@ -332,20 +640,9 @@
         overflow: clip;
         isolation: isolate;
       }
-      .stars {
-        position: absolute;
+      .scene .stars {
         inset: -8px -8px 48%;
         translate: calc(var(--x, 0) * 5px) calc(var(--y, 0) * 4px);
-        z-index: -2;
-        opacity: var(--night);
-        background:
-          radial-gradient(1.2px 1.2px at 24% 30%, #fff, transparent),
-          radial-gradient(1px 1px at 72% 62%, #fff9, transparent),
-          radial-gradient(1.6px 1.6px at 88% 18%, #ffeccb, transparent),
-          radial-gradient(1px 1px at 10% 78%, #fff8, transparent),
-          radial-gradient(1.2px 1.2px at 47% 88%, #fffb, transparent),
-          radial-gradient(1px 1px at 60% 12%, #fff9, transparent);
-        background-size: 260px 220px;
       }
       .land {
         position: absolute;
@@ -360,8 +657,18 @@
         content: '';
         position: absolute;
         inset: auto -100vw -2px;
-        height: 9%;
-        background: linear-gradient(transparent, var(--bg) 92%);
+        height: 12%;
+        background: linear-gradient(transparent, var(--bg) 94%);
+      }
+      /* the shade under the opening stays where it is while the land sinks behind it */
+      .scene::after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: auto 0 0;
+        height: 24svh;
+        background: linear-gradient(transparent, var(--bg) 96%);
+        pointer-events: none;
       }
       .masjid {
         position: absolute;
@@ -382,6 +689,9 @@
         filter: drop-shadow(0 0 12px rgb(247 226 180 / 0.7));
         rotate: -14deg;
       }
+      .scene .orb {
+        view-transition-name: orb;
+      }
       :root[data-theme='light'] .scene .orb {
         background: #fffaf0;
         box-shadow:
@@ -390,7 +700,7 @@
         filter: none;
       }
       .hello {
-        padding-top: calc(74px + env(safe-area-inset-top));
+        padding-top: calc(82px + env(safe-area-inset-top));
       }
       .by {
         display: flex;
@@ -418,12 +728,13 @@
         opacity: 0.6;
       }
       h1 {
-        font-size: clamp(33px, 10.2vw, 50px);
-        line-height: 1.08;
+        font-size: clamp(32px, 10vw, 48px);
+        line-height: 1.06;
       }
       .lead {
-        margin: 12px 0 18px;
-        max-width: 29em;
+        margin: 14px 0 20px;
+        max-width: 27em;
+        line-height: 1.55;
       }
       .hello .pc {
         display: none;
@@ -436,16 +747,18 @@
         display: flex;
         align-items: center;
         gap: 14px;
-        min-height: 64px;
-        padding: 8px 18px 8px 12px;
-        padding-inline: 12px 18px;
-        border-radius: 22px;
+        min-height: 66px;
+        padding: 8px;
+        padding-inline: 12px 20px;
+        border-radius: 99px;
         border: 1px solid var(--line);
-        background: color-mix(in srgb, var(--s1) 93%, transparent);
-        box-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.5);
+        background: color-mix(in srgb, var(--s1) 88%, transparent);
+        box-shadow: 0 16px 36px -20px rgb(0 0 0 / 0.55);
         text-decoration: none;
-        line-height: 1.3;
-        transition: transform 0.18s var(--ease);
+        line-height: 1.35;
+        transition:
+          transform 0.25s var(--ease),
+          border-color 0.25s;
       }
       .pill:active {
         transform: scale(0.985);
@@ -460,7 +773,6 @@
       .pill small {
         font-size: 14px;
         color: var(--t2);
-        font-variant-numeric: tabular-nums;
       }
       .dial {
         position: relative;
@@ -472,7 +784,6 @@
         font-size: 11.5px;
         font-style: normal;
         font-weight: 700;
-        font-variant-numeric: tabular-nums;
       }
       .dial::after {
         content: attr(data-n);
@@ -493,51 +804,63 @@
         width: 9px;
         height: 9px;
         border: solid var(--ink);
-        border-width: 0 2px 2px 0;
+        border-width: 0 1.6px 1.6px 0;
         rotate: 45deg;
+      }
+
+      /* ---------- the page under the sky ---------- */
+      .world {
+        position: relative;
+        isolation: isolate;
+        padding-bottom: calc(var(--space) * 0.5);
+        background: var(--world);
+      }
+      .world > .stars {
+        opacity: calc(var(--night) * 0.42);
+        background-size: 420px 360px;
+      }
+      .ch {
+        position: relative;
+        padding-top: var(--space);
       }
 
       /* ---------- the fund ---------- */
       .fund {
-        padding: 34px 0 56px;
+        padding-top: clamp(56px, 8vw, 110px);
         overflow: clip;
       }
-      .fund-grid {
+      .fund-top {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 18px;
-      }
-      .why {
-        margin-top: 12px;
-        max-width: 34em;
-        color: var(--t2);
+        gap: 8px;
       }
       /* the photograph of the Mac in two parts, a lid on a base, so that it opens as it is reached */
       .stage {
         position: relative;
-        padding: 18px 0 0;
+        margin-inline: -8px;
+        padding: 26px 0 0;
         isolation: isolate;
       }
       .glow {
         position: absolute;
-        inset: -12% -20% 0;
+        inset: -14% -20% -6%;
         z-index: -1;
         background:
-          radial-gradient(48% 46% at 50% 52%, rgb(217 178 111 / 0.42), transparent),
-          radial-gradient(41% 46% at 42% 48%, rgb(120 96 214 / 0.34), transparent);
-        opacity: calc(0.35 + var(--r, 0) * 0.65);
+          radial-gradient(46% 42% at 50% 54%, rgb(217 178 111 / 0.4), transparent),
+          radial-gradient(42% 46% at 43% 44%, rgb(196 122 58 / 0.26), transparent);
+        opacity: calc(0.4 + var(--r, 0) * 0.6);
         transition: opacity 0.4s;
       }
       .mac {
         position: relative;
-        width: min(100%, 760px);
+        width: min(100%, 780px);
         margin: 0 auto;
         aspect-ratio: 1344 / 822;
         perspective: 1000px;
         perspective-origin: 50% -30%;
         transition:
-          opacity 0.35s var(--ease),
-          transform 0.5s var(--ease);
+          opacity 0.4s var(--ease),
+          transform 0.6s var(--ease);
       }
       .lid {
         position: absolute;
@@ -554,38 +877,50 @@
         -webkit-backface-visibility: hidden;
         backface-visibility: hidden;
       }
-      .lid img {
+      .lid > .back,
+      .face > img {
         width: 100%;
         height: 100%;
       }
       .back {
         transform: rotateY(180deg);
       }
+      /* laid on the glass of the photograph to the pixel, under its own notch */
       .screen {
         position: absolute;
-        left: 1.6%;
-        right: 1.6%;
-        top: 4.9%;
-        bottom: 5.4%;
+        left: 1.45%;
+        right: 1.45%;
+        top: 2.3%;
+        bottom: 5.3%;
         overflow: hidden;
-        border-radius: 0.8% 0.8% 0 0;
+        border-radius: 1.1% 1.1% 0 0 / 1.7% 1.7% 0 0;
+        background: #05060d;
       }
-      /* the screen lights from the side the page is read from: a window slides over a picture that stays where it is,
-         so nothing is painted again as it moves */
-      .lit,
-      .lit img {
+      .screen img {
         position: absolute;
         inset: 0;
-        transition: transform 0.45s cubic-bezier(0.3, 0.6, 0.3, 1);
-        will-change: transform;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 0;
+      }
+      /* the whole app waits in the dark, and what has been given is lit: a window slides over a picture that stays
+         where it is, so nothing is painted again as it moves */
+      .asleep {
+        filter: grayscale(0.7) brightness(0.5);
       }
       .lit {
+        position: absolute;
+        inset: 0;
         overflow: hidden;
         transform: translateX(calc(var(--d) * (var(--p, 0%) - 100%)));
       }
+      .lit,
       .lit img {
-        object-fit: cover;
-        object-position: 50% 0;
+        transition: transform 0.5s cubic-bezier(0.3, 0.6, 0.3, 1);
+        will-change: transform;
+      }
+      .lit img {
         transform: translateX(calc(var(--d) * (100% - var(--p, 0%))));
       }
       .lit::after {
@@ -593,19 +928,24 @@
         position: absolute;
         inset: 0;
         inset-inline-start: auto;
-        width: 9%;
-        background: linear-gradient(to var(--end), transparent, rgb(255 214 140 / 0.22) 70%, rgb(255 236 200 / 0.95));
+        width: 7%;
+        background: linear-gradient(
+          to var(--end),
+          transparent,
+          rgb(255 214 140 / 0.25) 82%,
+          rgb(255 240 208 / 0.98) 97%
+        );
         opacity: var(--edge, 1);
         transition: opacity 0.4s;
       }
       .notch {
         position: absolute;
         left: 50%;
-        top: 0;
-        width: 10.9%;
-        height: 2.9%;
+        top: -1px;
+        width: 10.6%;
+        height: 2.85%;
         translate: -50% 0;
-        border-radius: 0 0 5px 5px;
+        border-radius: 0 0 4px 4px;
         background: #000;
       }
       .base {
@@ -622,62 +962,53 @@
         border-radius: 50%;
         background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
       }
-      /* a part looked at by itself */
+      .spec {
+        margin-top: 24px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--t2);
+      }
+      /* a part looked at by itself, on a computer */
       .part {
         position: absolute;
         inset: 18px 0 44px;
-        display: grid;
-        grid-template: 100% / 100%;
+        display: none;
         place-items: center;
         opacity: 0;
         visibility: hidden;
         transform: perspective(900px) rotateY(calc(var(--d) * -24deg)) scale(0.9);
         transition:
-          opacity 0.35s var(--ease),
-          transform 0.55s var(--ease),
-          visibility 0.35s;
+          opacity 0.4s var(--ease),
+          transform 0.6s var(--ease),
+          visibility 0.4s;
       }
       .part img {
         max-width: 92%;
         max-height: 100%;
         width: auto;
-        border-radius: 18px;
+        border-radius: 20px;
         box-shadow: 0 26px 50px -22px rgb(0 0 0 / 0.65);
       }
-      .part[data-v='m5'] img {
-        max-height: 86%;
+      [data-v='m5'] img {
         border-radius: 3px;
-        box-shadow: 0 0 90px -8px rgb(128 78 255 / 0.65);
-      }
-      .stage.close .part {
-        opacity: 1;
-        visibility: visible;
-        transform: none;
-      }
-      .stage.close .mac {
-        opacity: 0;
-        transform: scale(0.94);
-      }
-      .spec {
-        margin-top: 22px;
-        text-align: center;
-        font-size: 14px;
-        color: var(--t2);
+        box-shadow: 0 0 90px -8px rgb(217 170 92 / 0.5);
       }
 
-      /* what has been given, and by what part */
+      /* what has been given, and what a gift would add: one track */
+      .console {
+        margin-top: 26px;
+      }
       .sum {
         display: flex;
         align-items: baseline;
         flex-wrap: wrap;
-        gap: 0 8px;
-        line-height: 1.25;
+        gap: 0 10px;
+        line-height: 1.2;
         color: var(--t2);
-        font-variant-numeric: tabular-nums;
       }
       .sum b {
-        font-size: 30px;
-        letter-spacing: -0.02em;
+        font-size: clamp(38px, 11vw, 54px);
+        letter-spacing: var(--track);
         color: var(--t1);
       }
       .sum em {
@@ -687,226 +1018,335 @@
         font-weight: 700;
         color: var(--ink);
       }
-      .labs {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 4px;
-        margin-top: 8px;
-      }
-      .lab {
-        appearance: none;
+      .track {
         position: relative;
-        min-width: 0;
-        min-height: 46px;
-        padding: 20px 0 0;
-        border: 0;
-        background: none;
-        font-size: 11.5px;
-        font-weight: 600;
-        line-height: 1.2;
-        letter-spacing: -0.03em;
-        color: var(--t2);
-        cursor: pointer;
+        height: 16px;
+        margin-top: 54px;
       }
-      .lab i {
+      .fill {
         position: absolute;
-        inset: 8px 0 auto;
-        height: 7px;
-        border-radius: 7px;
-        overflow: hidden;
+        inset: 0;
+        border-radius: 99px;
         background: var(--s3);
+        overflow: hidden;
       }
-      .lab i::before,
-      .lab i::after {
-        content: '';
+      .fill i {
         position: absolute;
         inset: 0;
         transform-origin: var(--start) 50%;
-        transform: scaleX(var(--f, 0));
-        background: repeating-linear-gradient(115deg, var(--gold) 0 3px, transparent 3px 6px);
-        opacity: 0.75;
       }
-      .lab i::after {
-        transform: scaleX(var(--g, 0));
-        background: linear-gradient(90deg, var(--gold), #e8c78b);
-        opacity: 1;
+      .fill .would {
+        transform: scaleX(var(--try, 0));
+        background: var(--gold);
+        opacity: 0.42;
       }
-      .lab.on {
-        color: var(--ink);
+      .fill .has {
+        transform: scaleX(var(--have, 0));
+        background: linear-gradient(to var(--end), #c99a50, #f0d29b);
+      }
+      .track input {
+        -webkit-appearance: none;
+        appearance: none;
+        position: absolute;
+        z-index: 1;
+        top: -16px;
+        /* the thumb starts where the gifts have reached, and its middle marks the sum */
+        inset-inline-start: calc(var(--have, 0) * 100% - 19px);
+        width: calc((1 - var(--have, 0)) * 100% + 38px);
+        height: 48px;
+        margin: 0;
+        background: none;
+        cursor: grab;
+        touch-action: pan-y;
+      }
+      .track input:active {
+        cursor: grabbing;
+      }
+      .track input::-webkit-slider-runnable-track {
+        height: 48px;
+        background: none;
+      }
+      .track input::-moz-range-track {
+        background: none;
+      }
+      .track input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 38px;
+        height: 38px;
+        margin-top: 5px;
+        border: 0;
+        border-radius: 50%;
+        background:
+          var(--knob) 50% / 20px no-repeat,
+          linear-gradient(#fff0cf, #e0b66f);
+        box-shadow:
+          0 0 0 5px color-mix(in srgb, var(--gold) 26%, transparent),
+          0 6px 16px -4px rgb(0 0 0 / 0.55);
+        transition: box-shadow 0.25s;
+      }
+      .track input::-moz-range-thumb {
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 50%;
+        background: linear-gradient(#fff0cf, #e0b66f);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--gold) 26%, transparent);
+      }
+      .track input:active::-webkit-slider-thumb {
+        box-shadow:
+          0 0 0 11px color-mix(in srgb, var(--gold) 26%, transparent),
+          0 6px 16px -4px rgb(0 0 0 / 0.55);
+      }
+      .track input:focus-visible {
+        outline: none;
+      }
+      .track input:focus-visible::-webkit-slider-thumb {
+        outline: 2px solid var(--gold);
+        outline-offset: 5px;
+      }
+      .tip {
+        position: absolute;
+        bottom: 34px;
+        inset-inline-start: clamp(30px, var(--at, 0%), 100% - 38px);
+        translate: calc(var(--d) * -50%) 0;
+        padding: 3px 12px;
+        border-radius: 99px;
+        background: var(--t1);
+        color: var(--bg);
+        font-size: 14px;
         font-weight: 700;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(8px) scale(0.9);
+        transition:
+          opacity 0.2s,
+          transform 0.3s var(--ease);
+      }
+      .tip.on {
+        opacity: 1;
+        transform: none;
       }
       .note {
-        min-height: 72px;
-        margin-top: 12px;
-        line-height: 1.4;
+        min-height: 70px;
+        margin-top: 20px;
+        line-height: 1.45;
       }
       .note b,
       .note span {
         display: block;
       }
+      .note b {
+        font-size: 18px;
+      }
       .note span {
+        margin-top: 2px;
         font-size: 15px;
         color: var(--t2);
       }
-      .money {
-        position: relative;
-        margin: 4px calc(var(--pad) * -1) 0;
+      .sums {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 10px;
       }
-      .ruler {
-        height: 88px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-        overscroll-behavior-x: contain;
-        touch-action: pan-x pan-y;
-        cursor: ew-resize;
-        -webkit-mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
-        mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
+      .sums button {
+        min-height: 44px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--s2);
+        font-size: 14.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.25s,
+          color 0.25s,
+          transform 0.25s var(--ease);
       }
-      .ruler::-webkit-scrollbar {
-        display: none;
+      .sums button:active {
+        transform: scale(0.94);
       }
-      .tape {
-        --k: var(--ink);
-        position: relative;
-        height: 88px;
-        margin-inline-start: 50%;
-        background:
-          repeating-linear-gradient(to var(--end), var(--k) 0 1.5px, transparent 1.5px 80px) 0 48px / 100% 17px
-            no-repeat,
-          repeating-linear-gradient(
-              to var(--end),
-              color-mix(in srgb, var(--k) 42%, transparent) 0 1px,
-              transparent 1px 8px
-            )
-            0 48px / 100% 9px no-repeat;
-      }
-      /* room after the last figure, so that it too can reach the needle */
-      .tape::after {
-        content: '';
-        position: absolute;
-        inset-inline-start: 100%;
-        width: 50vw;
-        height: 1px;
-      }
-      .tape span {
-        position: absolute;
-        top: 66px;
-        translate: calc(var(--d) * -50%) 0;
-        font-size: 12.5px;
-        line-height: 18px;
-        color: var(--t2);
-        font-variant-numeric: tabular-nums;
-      }
-      .needle {
-        position: absolute;
-        left: 50%;
-        top: 0;
-        translate: -50% 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        pointer-events: none;
-        font-weight: 700;
-        font-size: 30px;
-        line-height: 40px;
-        letter-spacing: -0.02em;
-        color: var(--ink);
-        font-variant-numeric: tabular-nums;
-      }
-      .needle::after {
-        content: '';
-        width: 3px;
-        height: 27px;
-        border-radius: 3px;
-        background: linear-gradient(#f0d29b, #d9ae67);
-        box-shadow: 0 0 14px 1px rgb(217 178 111 / 0.7);
-      }
-      .sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: 0;
-        opacity: 0;
-        pointer-events: none;
-      }
-      .sr:focus-visible ~ .ruler {
-        outline: 2px solid var(--gold);
+      .sums [aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--t1);
+        color: var(--bg);
       }
       .acts {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: 1fr auto;
         gap: 10px;
         margin-top: 12px;
       }
-      .acts .btn {
-        flex: 1 1 auto;
-        padding: 0 18px;
-      }
       .acts .gold {
-        flex-basis: 100%;
+        grid-column: 1 / -1;
+        min-height: 56px;
       }
+
+      /* the parts of the Mac: rows that open on a phone, tiles that fill on a computer */
+      .parts {
+        margin-top: 44px;
+        border-radius: var(--round);
+        border: 1px solid var(--line);
+        background: var(--s2);
+        overflow: hidden;
+      }
+      .parts li + li {
+        border-top: 1px solid var(--line);
+      }
+      .lab {
+        appearance: none;
+        position: relative;
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 56px;
+        padding: 0 18px;
+        border: 0;
+        background: none;
+        text-align: start;
+        cursor: pointer;
+        isolation: isolate;
+      }
+      .lab:focus-visible,
+      .giver:focus-visible {
+        outline-offset: -3px;
+        border-radius: 20px;
+      }
+      .lab > i {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        transform-origin: var(--start) 50%;
+        transform: scaleX(var(--f, 0));
+        background: color-mix(in srgb, var(--gold) 13%, transparent);
+        transition: transform 0.35s var(--ease);
+      }
+      .lab > i + i {
+        transform: scaleX(var(--g, 0));
+        background: color-mix(in srgb, var(--gold) 26%, transparent);
+      }
+      /* a ring that closes, then a tick */
+      .lab svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .lab circle {
+        stroke: var(--s3);
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+      .lab circle + circle {
+        stroke: var(--gold);
+        stroke-dasharray: calc(var(--g, 0) * 100) 101;
+        opacity: min(1, var(--g, 0) * 1000);
+      }
+      .lab path {
+        stroke: transparent;
+      }
+      .lab.full circle {
+        fill: var(--gold);
+      }
+      .lab.full path {
+        stroke: #231a08;
+      }
+      .lab b {
+        font-size: 16.5px;
+      }
+      .lab small {
+        font-size: 14.5px;
+        color: var(--t2);
+      }
+      .lab.on b,
+      .lab.full small {
+        color: var(--ink);
+      }
+      .inside {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.5s var(--ease);
+      }
+      .inside > div {
+        overflow: hidden;
+        visibility: hidden;
+        transition: visibility 0.5s;
+      }
+      .open .inside {
+        grid-template-rows: 1fr;
+      }
+      .open .inside > div {
+        visibility: visible;
+      }
+      .inside p {
+        padding: 2px 18px 18px;
+        padding-inline-start: 56px;
+        font-size: 15px;
+        color: var(--t2);
+      }
+      .inside img {
+        width: calc(100% - 36px);
+        margin: 6px 18px 18px;
+        border-radius: 16px;
+      }
+      .inside[data-v='m5'] img {
+        width: 180px;
+        margin: 18px auto 32px;
+        border-radius: 3px;
+      }
+
       /* the contributors: each with a ring of the Mac's seven parts, lit where their gift went */
       .donors-t {
         display: flex;
         align-items: baseline;
-        justify-content: space-between;
-        margin-top: 32px;
-        font-size: 18px;
-        font-weight: 700;
+        gap: 10px;
+        margin-top: 56px;
+        font-size: 24px;
       }
       .donors-t em {
         font-style: normal;
-        font-size: 15px;
+        font-size: 17px;
         color: var(--t2);
-        font-variant-numeric: tabular-nums;
       }
       .donors {
-        margin-top: 12px;
-        border: 1px solid var(--line);
-        border-radius: 24px;
-        background: var(--s1);
-        overflow: hidden;
-      }
-      .donors li:not([hidden]) {
-        position: relative;
-        display: flex;
-        justify-content: space-between;
-      }
-      .donors li + li::before {
-        content: '';
-        position: absolute;
-        inset: 0 0 auto;
-        inset-inline-start: 74px;
-        height: 1px;
-        background: var(--line);
+        display: grid;
+        gap: 10px;
+        margin-top: 16px;
       }
       .giver {
         appearance: none;
         display: grid;
-        grid-template-columns: 44px minmax(0, 1fr) auto;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
         align-items: center;
+        align-content: center;
         column-gap: 14px;
         width: 100%;
-        min-height: 76px;
-        padding: 12px 16px;
-        border: 0;
-        background: none;
+        height: 100%;
+        min-height: 88px;
+        padding: 14px 18px;
+        padding-inline-start: 16px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--s2);
         text-align: start;
-        line-height: 1.35;
+        line-height: 1.4;
         cursor: pointer;
-        transition: background 0.25s;
-        -webkit-tap-highlight-color: transparent;
+        transition:
+          background-color 0.3s,
+          border-color 0.3s,
+          transform 0.25s var(--ease);
       }
       .giver:active {
-        background: color-mix(in srgb, var(--gold) 9%, transparent);
+        transform: scale(0.985);
       }
       .giver[aria-pressed='true'] {
+        border-color: color-mix(in srgb, var(--gold) 65%, transparent);
         background: color-mix(in srgb, var(--gold) 14%, transparent);
-      }
-      .giver:focus-visible {
-        outline-offset: -3px;
-        border-radius: 24px;
       }
       .giver b {
         font-size: 17px;
@@ -916,7 +1356,6 @@
         font-size: 17px;
         font-weight: 700;
         color: var(--ink);
-        font-variant-numeric: tabular-nums;
       }
       .giver small {
         grid-column: 2 / -1;
@@ -926,29 +1365,30 @@
       }
       .giver svg {
         grid-row: 1 / 3;
-        width: 44px;
-        height: 44px;
+        width: 48px;
+        height: 48px;
         fill: none;
-        stroke-width: 3.4;
+        stroke-width: 3;
       }
       .giver circle {
-        stroke: color-mix(in srgb, var(--t1) 15%, var(--s1));
+        stroke: var(--s3);
         stroke-dasharray: var(--l) 100;
         transform: rotate(-90deg);
         transform-origin: 50% 50%;
       }
       .giver .past {
-        stroke: color-mix(in srgb, var(--gold) 42%, var(--s1));
+        stroke: color-mix(in srgb, var(--gold) 45%, transparent);
       }
       .giver .own {
         stroke: var(--gold);
-        stroke-width: 4.4;
+        stroke-width: 4.2;
         transition: stroke-dasharray 0.9s 0.25s var(--ease);
       }
       .giver path {
         stroke: var(--gold);
         stroke-width: 1.3;
         stroke-linejoin: round;
+        stroke-linecap: round;
         transform-origin: 50% 50%;
         transition:
           fill 0.25s,
@@ -960,6 +1400,19 @@
       }
       .donors:not(.seen) .own {
         stroke-dasharray: 0 100;
+      }
+      .giver.next {
+        border-style: dashed;
+        border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+        background: none;
+      }
+      .giver.next circle {
+        stroke: color-mix(in srgb, var(--gold) 50%, transparent);
+        stroke-width: 1.4;
+        stroke-dasharray: 3 3.25;
+      }
+      .giver.next path {
+        stroke-width: 2;
       }
       .more {
         width: 100%;
@@ -998,7 +1451,7 @@
           display 0.42s allow-discrete;
       }
       .sheet::backdrop {
-        background: rgb(4 5 12 / 0.6);
+        background: rgb(4 5 8 / 0.6);
         opacity: 0;
         transition:
           opacity 0.42s var(--ease),
@@ -1114,13 +1567,9 @@
         cursor: pointer;
       }
 
-      .page {
-        background: var(--bg);
-      }
-
       /* the film */
       .film {
-        padding: 28px 0 40px;
+        padding-top: var(--space);
       }
       .film button {
         all: unset;
@@ -1129,10 +1578,10 @@
         position: relative;
         width: 100%;
         aspect-ratio: 16/9;
-        border-radius: var(--r);
+        border-radius: var(--round);
         overflow: hidden;
         cursor: pointer;
-        background: #0c1024;
+        background: #0d0f16;
       }
       .film button:focus-visible {
         outline: 2px solid var(--gold);
@@ -1152,7 +1601,7 @@
         width: 76px;
         height: 76px;
         border-radius: 50%;
-        background: rgb(10 12 28 / 0.7);
+        background: rgb(9 10 15 / 0.7);
         border: 1px solid rgb(255 255 255 / 0.35);
       }
       .film i::after {
@@ -1167,202 +1616,207 @@
         clip-path: polygon(0 0, 100% 50%, 0 100%);
       }
 
-      /* the tour: swiped on a phone, chosen from a list on a computer */
-      .ch {
-        padding: 56px 0;
-        border-top: 1px solid var(--line);
-      }
-      .tour {
-        overflow: clip;
-      }
-      .jump {
-        position: relative;
-        display: flex;
-        gap: 8px;
-        overflow-x: auto;
-        scrollbar-width: none;
-        margin: 18px calc(var(--pad) * -1) 0;
-        padding: 3px var(--pad);
-      }
-      .jump::-webkit-scrollbar,
-      .rail::-webkit-scrollbar,
-      .pan::-webkit-scrollbar {
-        display: none;
-      }
-      .jump a {
-        flex: none;
-        display: flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 0 16px;
-        border-radius: 99px;
-        border: 1px solid var(--line);
-        text-decoration: none;
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--t2);
-      }
-      .jump [aria-current] {
-        border-color: var(--gold);
-        color: var(--ink);
+      /* ---------- the tour: a deck of cards that is read downwards on a phone, one held stage on a computer ---------- */
+      .tour h2 {
+        margin-bottom: 26px;
       }
       .rail {
         position: relative;
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 100%;
-        gap: 14px;
-        margin: 14px calc(var(--pad) * -1) 0;
-        padding: 0 var(--pad);
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scroll-snap-type: x mandatory;
-        scroll-padding-inline: var(--pad);
-        scrollbar-width: none;
+        timeline-scope: --t1, --t2, --t3, --t4, --t5, --t6, --t7;
       }
-      .slide {
-        scroll-snap-align: start;
-        scroll-margin-top: 130px;
-        display: flex;
-        flex-direction: column;
-        gap: 22px;
-        padding: 24px 20px;
-        border: 1px solid var(--line);
-        border-radius: 28px;
-        background: radial-gradient(90% 60% at 50% 0, color-mix(in srgb, var(--h) 26%, transparent), transparent)
-          var(--s1);
+      .mk {
+        display: block;
+        height: 0;
+        scroll-margin-top: 0;
       }
-      #today {
+      .t1 {
         --h: #f4a35c;
       }
-      #reader {
+      .t2 {
         --h: #d9b26f;
       }
-      #prayer {
+      .t3 {
         --h: #53c4cb;
       }
-      #dua {
-        --h: #8e9bf6;
+      .t4 {
+        --h: #e0a061;
       }
-      #friday {
+      .t5 {
         --h: #5ccaa0;
       }
-      #ramadan {
-        --h: #a48df2;
+      .t6 {
+        --h: #d98a5a;
       }
-      #around {
-        --h: #ec8eab;
+      .t7 {
+        --h: #e6bd72;
       }
-      @media (max-width: 699px) {
-        .rail {
-          grid-auto-columns: min(88%, 380px);
-        }
+      .slide {
+        position: sticky;
+        top: calc(16px + env(safe-area-inset-top) + var(--i) * 7px);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        height: clamp(430px, 100svh - 168px, 660px);
+        margin-bottom: 26px;
+        padding: 28px 24px 0;
+        border: 1px solid color-mix(in srgb, var(--h) 30%, var(--line));
+        border-radius: 34px;
+        background: linear-gradient(
+            172deg,
+            color-mix(in srgb, var(--h) 34%, transparent),
+            color-mix(in srgb, var(--h) 9%, transparent) 62%
+          )
+          var(--s1);
+        box-shadow: 0 -18px 40px -26px rgb(0 0 0 / 0.55);
+        overflow: hidden;
+        transform-origin: 50% 0;
+      }
+      .slide h3 {
+        font-size: clamp(25px, 7.2vw, 32px);
+        line-height: 1.14;
+      }
+      .slide h3 a {
+        text-decoration: none;
+      }
+      .slide .say p {
+        margin-top: 10px;
+        color: color-mix(in srgb, var(--t1) 80%, transparent);
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      /* two screens, the second behind the first; a tap brings it forward */
+      .duo {
+        flex: 1;
+        min-height: 0;
+        padding-top: 76px;
+        display: grid;
+        justify-items: center;
+        align-items: start;
+        cursor: pointer;
       }
       .duo {
-        display: flex;
-        justify-content: center;
-        gap: 18px;
+        position: relative;
+      }
+      /* an arch behind the screens, in the light of its card */
+      .duo::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 -1% -34%;
+        background: 50% 0 / 100% 100% no-repeat;
+      }
+      .t1 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23f4a35c' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23f4a35c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .t2 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23d9b26f' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .t3 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%2353c4cb' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%2353c4cb' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .t4 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23e0a061' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23e0a061' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .t5 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%235ccaa0' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%235ccaa0' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .t6 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23d98a5a' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23d98a5a' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .t7 .duo::before {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23e6bd72' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23e6bd72' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
+      }
+      .slide {
+        isolation: isolate;
+      }
+      :lang(ar) .donors-t em {
+        font-family: Alyamama;
       }
       .ph {
-        width: auto;
-        height: clamp(340px, 54svh, 480px);
+        grid-area: 1 / 1;
+        width: min(66%, 268px);
         aspect-ratio: 720 / 1491;
-        border-radius: 26px;
-        border: 5px solid #23263a;
-        background: #23263a;
-        overflow: hidden;
+        padding: 5px;
+        border-radius: 34px;
+        background: linear-gradient(140deg, #4c4e55, #17181d 40%, #2c2e35);
+        box-shadow: 0 26px 50px -22px rgb(0 0 0 / 0.75);
+        transform: translateX(calc(var(--d) * -14%));
+        transition: transform 0.65s var(--ease);
+        z-index: 1;
       }
       .ph img {
         width: 100%;
         height: 100%;
-        border-radius: 21px;
-      }
-      /* on a phone the second screen stands behind the first, and a tap brings it forward */
-      .duo {
-        display: grid;
-        place-items: center;
-        cursor: pointer;
-      }
-      .duo .ph {
-        grid-area: 1 / 1;
-        transform: translateX(calc(var(--d) * -9%));
-        transition: transform 0.55s var(--ease);
-        box-shadow: 0 18px 36px -16px rgb(0 0 0 / 0.6);
-        z-index: 1;
+        border-radius: 29px;
       }
       .duo:not(.swap) .ph + .ph,
       .duo.swap .ph:first-child {
-        transform: translateX(calc(var(--d) * 17%)) scale(0.87) rotate(calc(var(--d) * 5deg));
+        transform: translate(calc(var(--d) * 27%), 7%) scale(0.88) rotate(calc(var(--d) * 5deg));
         z-index: 0;
       }
-      .slide h3 {
-        font-size: 24px;
-      }
-      .slide h3 + p {
-        margin-top: 8px;
-        color: var(--t2);
-      }
-      .how {
-        margin-top: 14px;
-      }
-      .how li {
-        padding: 9px 0;
-        border-top: 1px solid var(--line);
-        font-size: 16px;
-        line-height: 1.45;
-        color: var(--t2);
-      }
-      .how b {
-        color: var(--t1);
-      }
 
-      /* the computer and the watch */
+      /* ---------- the computer and the watch ---------- */
       .dev {
         overflow-x: clip;
       }
-      .dev .in > p {
-        margin-top: 12px;
-        color: var(--t2);
-        max-width: 34em;
+      .desk {
+        position: relative;
+        margin-top: 34px;
       }
-      .pan {
-        margin: 24px calc(var(--pad) * -1) 0;
-        padding: 0 var(--pad);
-        overflow-x: auto;
-        scrollbar-width: none;
-        overscroll-behavior-x: contain;
-      }
-      .pan img {
-        width: 620px;
-        max-width: none;
+      .win {
         border-radius: 14px;
-        border: 1px solid var(--line);
+        overflow: hidden;
+        box-shadow:
+          0 0 0 1px var(--line),
+          0 40px 80px -40px rgb(0 0 0 / 0.7);
+        background: var(--s1);
+      }
+      /* on a phone, the half of it that can be read */
+      .win img {
+        width: 172%;
+        max-width: none;
       }
       .watch {
-        margin-top: 40px;
-      }
-      .watch p {
-        margin-top: 8px;
-        color: var(--t2);
+        margin-top: var(--space);
       }
       .faces {
         display: flex;
-        gap: 12px;
-        margin-top: 20px;
+        justify-content: center;
+        gap: 16px;
+        margin-top: 34px;
       }
-      .faces img {
+      /* a face in its case, on its strap */
+      .face-w {
+        position: relative;
         flex: 1 1 0;
-        min-width: 0;
-        width: 0;
-        max-width: 200px;
+        max-width: 210px;
+        padding-block: 15%;
+        isolation: isolate;
+      }
+      .face-w::before {
+        content: '';
+        position: absolute;
+        inset: 0 21%;
+        z-index: -1;
+        border-radius: 14px;
+        background: linear-gradient(90deg, #1c1d22, #484a52 30%, #373941 70%, #16171b);
+        -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+        mask: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+      }
+      .face-w img {
+        border: 5px solid #2a2c33;
         border-radius: 50%;
+        background: #000;
+        box-shadow:
+          0 0 0 1.5px #62646d,
+          0 18px 34px -14px rgb(0 0 0 / 0.7);
       }
 
-      /* getting it */
+      /* ---------- getting it ---------- */
       .places {
         display: grid;
-        gap: 12px;
-        margin-top: 24px;
+        gap: 14px;
+        margin-top: 30px;
       }
       /* each place with Adhkār on it, coming in from the edge of its card */
       .places li {
@@ -1371,20 +1825,24 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        min-height: 204px;
-        padding: 20px;
+        min-height: 214px;
+        padding: 24px;
         border: 1px solid var(--line);
-        border-radius: 26px;
-        background: radial-gradient(80% 90% at 100% 100%, color-mix(in srgb, var(--h) 24%, transparent), transparent)
-          var(--s1);
+        border-radius: var(--round);
+        background:
+          radial-gradient(90% 100% at 100% 100%, color-mix(in srgb, var(--h) 30%, transparent), transparent), var(--s2);
         overflow: hidden;
-        transition: border-color 0.2s var(--ease);
+        transition: border-color 0.3s;
+      }
+      [dir='rtl'] .places li {
+        background:
+          radial-gradient(90% 100% at 0 100%, color-mix(in srgb, var(--h) 30%, transparent), transparent), var(--s2);
       }
       .on-android {
         --h: #5ccaa0;
       }
       .on-windows {
-        --h: #8e9bf6;
+        --h: #e0a061;
       }
       .on-wear {
         --h: #53c4cb;
@@ -1393,14 +1851,14 @@
         --h: #d9b26f;
       }
       .places h3 {
-        font-size: 21px;
+        font-size: 23px;
       }
       .places p {
         max-width: 9.5em;
-        margin: 2px 0 16px;
+        margin: 6px 0 18px;
         color: var(--t2);
         font-size: 15px;
-        line-height: 1.4;
+        line-height: 1.45;
       }
       .places .go {
         display: inline-flex;
@@ -1416,7 +1874,7 @@
         display: inline-flex;
         align-items: center;
         min-height: 44px;
-        margin-bottom: -8px;
+        margin-bottom: -12px;
         font-size: 14.5px;
         color: var(--t2);
       }
@@ -1426,17 +1884,18 @@
       .pic {
         position: absolute;
         z-index: -1;
-        inset-inline-end: 20px;
-        top: 24px;
+        inset-inline-end: 22px;
+        top: 26px;
         width: 128px;
-        transition: transform 0.5s var(--ease);
+        transition: transform 0.6s var(--ease);
       }
-      .pic img {
+      .pic > img,
+      .pic .mini {
         width: 100%;
         filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.35));
       }
-      .on-android img:not(.go img, .qr img) {
-        border: 4px solid #23263a;
+      .on-android .pic img {
+        border: 4px solid var(--case);
         border-radius: 22px;
       }
       .on-windows .pic {
@@ -1448,34 +1907,57 @@
         border-radius: 10px;
       }
       .on-wear .pic {
-        top: 36px;
+        top: 42px;
       }
       .on-wear .pic img {
-        border: 5px solid #23263a;
+        border: 5px solid var(--case);
         border-radius: 50%;
       }
       .on-mac .pic {
-        inset-inline-end: -84px;
+        inset-inline-end: -92px;
         top: auto;
-        bottom: 26px;
-        width: 232px;
+        bottom: 30px;
+        width: 236px;
       }
-      .on-mac .pic img:first-child {
-        width: 84.5%;
-        margin: 0 auto;
+      .mini {
+        position: relative;
+        aspect-ratio: 1344 / 822;
       }
-      details {
+      .mini .lid,
+      .mini .base {
+        animation: none;
+      }
+
+      /* ---------- answers ---------- */
+      .answers {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: var(--round);
+        background: var(--s2);
+        interpolate-size: allow-keywords;
+      }
+      details + details {
         border-top: 1px solid var(--line);
       }
-      #install {
-        margin-top: 14px;
-        border-bottom: 1px solid var(--line);
+      details::details-content {
+        height: 0;
+        overflow: clip;
+        opacity: 0;
+        transition:
+          height 0.45s var(--ease),
+          opacity 0.45s,
+          content-visibility 0.45s allow-discrete;
+      }
+      details[open]::details-content {
+        height: auto;
+        opacity: 1;
       }
       summary {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        min-height: 56px;
+        min-height: 64px;
+        padding: 0 24px;
         font-weight: 700;
         cursor: pointer;
         list-style: none;
@@ -1486,25 +1968,26 @@
       summary::after {
         content: '';
         flex: none;
-        width: 9px;
-        height: 9px;
-        margin: 0 6px;
+        width: 8px;
+        height: 8px;
+        margin: 0 4px;
         border: solid var(--gold);
-        border-width: 0 2px 2px 0;
+        border-width: 0 1.6px 1.6px 0;
         rotate: 45deg;
-        transition: rotate 0.2s;
+        transition: rotate 0.4s var(--ease);
       }
       details[open] summary::after {
         rotate: 225deg;
       }
       details > :not(summary) {
+        max-width: 46em;
+        padding: 0 24px 24px;
         color: var(--t2);
-        max-width: 44em;
-        margin-bottom: 18px;
+        font-size: 16px;
       }
       details ol {
         list-style: decimal;
-        padding-inline-start: 1.3em;
+        padding-inline-start: 44px;
       }
       details li {
         margin: 6px 0;
@@ -1513,31 +1996,47 @@
         color: var(--t1);
       }
 
-      /* the maker: the page closes at night, by the same masjid */
+      /* ---------- the close: the sun goes down, and the page ends at night by the same masjid ---------- */
+      .dusk {
+        margin-top: -1px;
+        height: calc(var(--space) + 6svh);
+        background: var(--dusk);
+      }
+      :root[data-theme='light'] .dusk {
+        height: 74svh;
+      }
+      .dusk i {
+        display: block;
+        position: relative;
+        top: 56%;
+        height: 1px;
+      }
+      .late .bar,
+      .eve .bar,
       .maker,
       footer {
         --bg: #07080d;
-        --s1: #10131c;
-        --s3: #262b3b;
-        --line: rgb(240 228 206 / 0.13);
-        --t1: #f5f0e7;
-        --t2: #c2bbb4;
+        --s1: #12151e;
+        --s2: rgb(255 255 255 / 0.07);
+        --s3: rgb(255 255 255 / 0.14);
+        --line: rgb(240 228 206 / 0.16);
+        --t1: #f6f1e8;
+        --t2: #cbc4b8;
         --gold: #d9b26f;
         --ink: #f1d59e;
         --night: 1;
         color: var(--t1);
         color-scheme: dark;
       }
-      .ch.maker {
+      .maker {
         --masjid: none;
         --w: 118vw;
         position: relative;
         isolation: isolate;
         overflow: clip;
-        border: 0;
-        border-radius: 32px 32px 0 0;
-        padding: 64px 0 calc(var(--w) * 0.87);
-        background: linear-gradient(#0d0e2a, #272552 48%, #4b3f6d 68%, #a87a83 86%, var(--bg));
+        margin-top: -1px;
+        padding: 0 0 calc(var(--w) * 0.86);
+        background: linear-gradient(#07080d, #0a0c12 44%, #1a160f 64%, #5a4024 84%, #1a140c 95%, var(--bg));
       }
       .maker.near {
         --masjid: url(shots/scene/phone-night.webp);
@@ -1546,50 +2045,35 @@
         bottom: 0;
         width: var(--w);
       }
+      .maker .land::after {
+        height: 16%;
+      }
       @media (min-aspect-ratio: 1/1) {
-        .ch.maker {
-          --w: min(68vw, 1700px);
-          padding-bottom: calc(var(--w) * 0.33);
+        .maker {
+          --w: min(72vw, 1700px);
+          padding-bottom: calc(var(--w) * 0.36);
         }
         .maker.near {
           --masjid: url(shots/scene/land-night.webp);
         }
       }
-      .maker .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--ink);
-        margin-bottom: 12px;
-      }
-      .maker .eyebrow::before {
-        content: '';
-        width: 18px;
-        height: 1.5px;
-        background: var(--gold);
-      }
       .maker small {
         display: block;
-        font-size: 17px;
-        font-weight: 600;
+        font-size: 18px;
+        font-weight: 700;
         line-height: 1.4;
         letter-spacing: 0;
         color: var(--t2);
       }
       .maker h2 {
-        font-size: clamp(42px, 12.5vw, 96px);
-        line-height: 1.02;
-        letter-spacing: -0.035em;
-        margin-top: 2px;
+        font-size: clamp(44px, 13.4vw, 116px);
+        line-height: 1;
       }
       .maker h2 span {
         display: block;
-        margin-top: 6px;
-        padding-bottom: 0.08em;
+        width: fit-content;
+        margin-top: 10px;
+        padding-bottom: 0.1em;
         color: transparent;
         background: linear-gradient(125deg, #fff6e5 0%, #f1d59e 35%, #c9984c 62%, #fff6e5 100%);
         background-size: 180% 100%;
@@ -1597,40 +2081,113 @@
         background-clip: text;
       }
       .maker p {
-        max-width: 33em;
-        margin-top: 20px;
+        max-width: 31em;
+        margin-top: 18px;
         color: var(--t2);
         font-size: 18px;
       }
       .maker .row {
-        margin-top: 26px;
+        margin-top: 30px;
       }
       .maker .btn {
         flex: 1 1 auto;
       }
+      .maker .btn:not(.gold) {
+        background: rgb(12 13 18 / 0.62);
+      }
       .maker .gold {
         flex-basis: 100%;
       }
+
+      .maker .stars {
+        bottom: 46%;
+      }
+      footer::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--pat) 50% 0 / 104px 104px;
+        opacity: 0.13;
+        -webkit-mask: linear-gradient(transparent, #000 40%, #000 60%, transparent);
+        mask: linear-gradient(transparent, #000 40%, #000 60%, transparent);
+        pointer-events: none;
+      }
+      footer .in {
+        position: relative;
+      }
       footer {
+        position: relative;
+        margin-top: -1px;
         background: var(--bg);
-        padding: 20px 0 calc(28px + env(safe-area-inset-bottom));
+        padding: 28px 0 calc(110px + env(safe-area-inset-bottom));
+        font-size: 15.5px;
+      }
+      .foot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 36px 24px;
+      }
+      .word {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .word img {
+        width: 56px;
+        border-radius: 16px;
+      }
+      .word b {
+        display: block;
+        font-size: 24px;
+        line-height: 1.25;
+        letter-spacing: var(--track);
+      }
+      .word div > span {
         color: var(--t2);
         font-size: 15px;
       }
-      footer .in {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 24px;
-        align-items: center;
+      .word i {
+        font: 34px/1.2 Word;
+        color: var(--ink);
+        margin-inline-start: 10px;
+      }
+      .foot h3 {
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--ink);
       }
       footer a {
-        display: inline-flex;
+        display: flex;
         align-items: center;
-        min-height: 44px;
+        width: fit-content;
+        min-height: 42px;
         text-decoration: none;
+        transition: color 0.25s;
       }
-      footer span {
-        flex: 1 1 100%;
+      .last {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 24px;
+        margin-top: 34px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        color: var(--t2);
+        font-size: 14.5px;
+      }
+      .up::after {
+        content: '';
+        width: 8px;
+        height: 8px;
+        margin-top: 5px;
+        margin-inline-start: 12px;
+        border: solid var(--gold);
+        border-width: 1.6px 0 0 1.6px;
+        rotate: 45deg;
       }
 
       /* the dock, under the thumb once the first button has gone */
@@ -1639,41 +2196,39 @@
         inset: auto 0 0;
         z-index: 6;
         display: flex;
-        gap: 10px;
-        width: min(420px, 100% - 24px);
-        margin: 0 auto calc(10px + env(safe-area-inset-bottom));
+        gap: 8px;
+        width: min(400px, 100% - 32px);
+        margin: 0 auto calc(12px + env(safe-area-inset-bottom));
         padding: 6px;
         border-radius: 99px;
         border: 1px solid var(--line);
-        background: var(--s1);
-        box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+        background: color-mix(in srgb, var(--s1) 82%, transparent);
+        -webkit-backdrop-filter: blur(18px) saturate(1.5);
+        backdrop-filter: blur(18px) saturate(1.5);
+        box-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.6);
         transition:
-          transform 0.4s var(--ease),
-          visibility 0.4s;
+          transform 0.55s var(--ease),
+          visibility 0.55s;
       }
       .dock.off {
-        transform: translateY(150%);
+        transform: translateY(170%);
         visibility: hidden;
-      }
-      .dock a {
-        min-height: 48px;
       }
       .dock .btn {
         flex: 1;
+        min-height: 48px;
         padding: 0 14px;
-        text-align: center;
-        line-height: 1.25;
       }
       .ring {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 0 14px 0 8px;
+        min-height: 48px;
+        padding-inline: 8px 14px;
         border-radius: 99px;
         text-decoration: none;
         font-weight: 700;
         font-size: 15px;
-        font-variant-numeric: tabular-nums;
       }
       .ring svg {
         width: 32px;
@@ -1684,24 +2239,34 @@
         stroke-linecap: round;
       }
 
-      /* Arabic is taller, never spaced out, and never in small capitals */
-      :lang(ar) h1,
-      :lang(ar) h2,
-      :lang(ar) h3,
-      :lang(ar) b,
-      :lang(ar) .needle,
-      :lang(ar) .lab {
-        letter-spacing: 0;
-      }
+      /* Arabic stands taller, and its hand is written larger */
       :lang(ar) h1 {
-        line-height: 1.32;
+        font-size: clamp(42px, 13vw, 62px);
+        line-height: 1.3;
       }
-      :lang(ar) h2,
+      :lang(ar) h2 {
+        font-size: clamp(42px, 6vw, 76px);
+        line-height: 1.36;
+      }
       :lang(ar) h3 {
         line-height: 1.4;
       }
-      :lang(ar) .sheet dd {
-        letter-spacing: 0;
+      :lang(ar) .slide h3,
+      :lang(ar) .places h3 {
+        font-size: 31px;
+      }
+      :lang(ar) .donors-t {
+        font-size: 30px;
+      }
+      :lang(ar) .foot h3 {
+        font-size: 20px;
+      }
+      :lang(ar) .mark {
+        font: 26px/1 Ruqaa;
+      }
+      :lang(ar) body {
+        font-weight: 400;
+        line-height: 1.75;
       }
 
       @media (max-aspect-ratio: 1/1) and (max-height: 620px) {
@@ -1711,96 +2276,131 @@
       }
       @media (max-width: 359px) {
         h1 {
-          font-size: 9vw;
+          font-size: 9.2vw;
+        }
+        :lang(ar) h1 {
+          font-size: 12vw;
         }
         .hello {
-          padding-top: calc(60px + env(safe-area-inset-top));
+          padding-top: calc(68px + env(safe-area-inset-top));
         }
         .lead {
-          font-size: 16px;
+          font-size: 15.5px;
           margin: 8px 0 12px;
         }
-        .lab {
-          font-size: 10px;
+        .slide {
+          padding: 22px 20px 0;
+          gap: 18px;
+        }
+        .slide .say p {
+          font-size: 15px;
         }
         .pic {
-          translate: calc(var(--d) * 40px) 0;
+          translate: calc(var(--d) * 44px) 0;
         }
         .places .go img {
           width: 134px;
+        }
+        .sums button {
+          font-size: 13px;
+        }
+        .sum {
+          gap: 0 7px;
+          font-size: 15px;
+        }
+        .sum b {
+          font-size: 32px;
+        }
+        .sum em {
+          font-size: 17px;
+        }
+        .lab {
+          padding: 0 14px;
+          gap: 10px;
+        }
+        .giver {
+          column-gap: 10px;
+          padding-inline: 12px;
+        }
+        .dock .btn {
+          padding: 0 8px;
+          font-size: 15px;
         }
       }
 
       /* a tablet or an unfolded phone: two things side by side */
       @media (min-width: 700px) {
         .hello {
-          padding-top: 104px;
+          padding-top: 116px;
         }
         h1 {
-          font-size: clamp(46px, 6vw, 86px);
-          max-width: 9.3em;
+          font-size: clamp(46px, 6.1vw, 92px);
+          max-width: 9.6em;
+        }
+        :lang(ar) h1 {
+          font-size: clamp(64px, 8vw, 124px);
         }
         .lead {
-          margin: 18px 0 26px;
-          font-size: 20px;
+          margin: 20px 0 28px;
+          font-size: 19px;
         }
         .land {
           width: min(100vw, (100svh - 440px) * 1.19);
         }
         .pill {
-          max-width: 470px;
+          max-width: 420px;
         }
-        .film {
-          padding-bottom: 72px;
+        .acts {
+          display: flex;
         }
-        .fund {
-          padding: 64px 0 88px;
-        }
-        .lab {
-          font-size: 14px;
-        }
-        .acts .btn,
-        .acts .gold {
-          flex: 0 1 auto;
+        .acts .btn {
+          padding: 0 20px;
+          white-space: nowrap;
         }
         .acts .gold {
-          padding: 0 34px;
+          flex: 1 1 auto;
+          max-width: 300px;
         }
-        .ch {
-          padding: 72px 0;
+        .acts .btn {
+          min-height: 52px;
+        }
+        .inside {
+          justify-items: start;
+        }
+        .inside img {
+          width: auto;
+          max-height: 240px;
+          margin-inline-start: 56px;
+        }
+        .inside[data-v='m5'] img {
+          margin-inline-start: 56px;
+        }
+        .donors {
+          grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
         }
         .slide {
-          flex-direction: row-reverse;
+          flex-direction: row;
           align-items: center;
-          justify-content: center;
           gap: 40px;
-          padding: 36px;
+          height: clamp(420px, 100svh - 220px, 560px);
+          padding: 0 44px;
         }
-        .slide > :last-child {
+        .slide .say {
           flex: 1 1 0;
-          max-width: 400px;
-        }
-        .slide h3 {
-          font-size: 30px;
         }
         .duo {
-          padding-inline: 34px;
+          flex: 1.15 1 0;
+          align-self: stretch;
+          padding-top: 44px;
         }
-        .ph {
-          height: 470px;
-        }
-        .pan {
-          margin-inline: 0;
-          padding: 0;
-        }
-        .pan img {
+        .win img {
           width: 100%;
         }
         .watch {
           display: grid;
-          grid-template-columns: 1fr 1.6fr;
+          grid-template-columns: 1fr 1.5fr;
           align-items: center;
-          gap: 40px;
+          gap: 56px;
         }
         .faces {
           margin: 0;
@@ -1813,8 +2413,13 @@
         .maker .gold {
           flex: none;
         }
-        footer span {
-          flex: 1;
+        .foot {
+          grid-template-columns: 1.5fr repeat(3, auto);
+          gap: 32px 72px;
+        }
+        .word {
+          grid-column: auto;
+          align-self: start;
         }
         .sheet {
           inset: 0;
@@ -1878,127 +2483,308 @@
         }
       }
 
-      /* a computer */
+      /* ---------- a computer ---------- */
       @media (min-width: 1000px) {
         html {
-          scroll-padding-top: 66px;
+          scroll-padding-top: 96px;
         }
         .bar {
-          position: sticky;
-          height: 68px;
-          margin-bottom: -68px;
+          padding-top: 16px;
         }
         .bar .in {
-          height: 68px;
+          height: 62px;
+        }
+        .bar .in::before {
+          inset: 0 -20px;
+        }
+        .tools {
+          gap: 10px;
         }
         .bar .get {
           display: inline-flex;
           min-height: 44px;
+          margin-inline-end: -10px;
           padding: 0 20px;
           font-size: 15px;
         }
-        .bar.solid {
-          background: color-mix(in srgb, var(--bg) 97%, transparent);
-          border-bottom: 1px solid var(--line);
-        }
         .bar.solid .get {
           border-color: transparent;
-          background: linear-gradient(#f0d29b, #d9ae67);
+          background: linear-gradient(#f3d8a4, #dcb16a);
           color: #231a08;
         }
         .hello {
-          padding-top: 124px;
+          padding-top: 140px;
         }
         .hello .pc {
           display: inline-flex;
-          background: color-mix(in srgb, var(--s1) 92%, transparent);
+          background: color-mix(in srgb, var(--s1) 88%, transparent);
         }
         .teaser {
-          padding-bottom: 34px;
+          padding-bottom: 36px;
         }
-        .fund-grid {
-          grid-template-columns: minmax(0, 430px) minmax(0, 1fr);
+        .fund-top {
+          grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
           grid-template-rows: auto 1fr;
-          column-gap: 64px;
+          column-gap: 72px;
+          align-items: center;
         }
         .fund .stage {
           grid-column: 2;
           grid-row: 1 / 3;
-          align-self: center;
-          margin-inline-end: -4vw;
-        }
-        .money {
-          margin-inline: 0;
-        }
-        .tape::after {
-          width: 215px;
-        }
-        .lab {
-          font-size: 12.5px;
-        }
-        .ch {
-          padding: 96px 0;
-        }
-        .tour .in {
-          display: grid;
-          grid-template-columns: 210px minmax(0, 1fr);
-          gap: 28px 40px;
-        }
-        .tour h2 {
-          grid-column: 1 / -1;
-        }
-        .jump {
-          flex-direction: column;
-          gap: 0;
-          margin: 0;
-          padding: 0;
-          overflow: visible;
-          justify-content: center;
-        }
-        .jump a {
-          min-height: 58px;
-          padding: 0;
-          padding-inline-start: 18px;
-          border: 0;
-          border-inline-start: 2px solid var(--line);
-          border-radius: 0;
-          font-size: 19px;
-        }
-        .jump [aria-current] {
-          border-color: var(--line);
-        }
-        .jump::after {
-          content: '';
-          position: absolute;
-          top: 0;
-          inset-inline-start: 0;
-          width: 2px;
-          height: 58px;
-          border-radius: 2px;
-          background: var(--gold);
-          transform: translateY(var(--at, 0));
-          transition: transform 0.45s var(--ease);
-        }
-        .rail {
-          margin: 0;
-          padding: 0;
-          border-radius: 28px;
-        }
-        .slide .ph {
-          translate: calc(var(--x, 0) * 5px) calc(var(--y, 0) * 4px);
-        }
-        .slide .ph + .ph {
-          translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 9px);
-        }
-        .fund .stage {
+          margin-inline: 0 -5vw;
           perspective: 1500px;
         }
         .fund .mac {
           rotate: y calc(var(--x, 0) * 7deg);
         }
+        .fund-head {
+          align-self: end;
+        }
+        .fund-head h2 {
+          font-size: clamp(38px, 3.9vw, 54px);
+        }
+        .console {
+          align-self: start;
+          margin-top: 22px;
+        }
+        .part {
+          display: grid;
+          grid-template: 100% / 100%;
+        }
+        .part[data-v='m5'] img {
+          max-height: 80%;
+        }
+        .stage.close .part {
+          opacity: 1;
+          visibility: visible;
+          transform: none;
+        }
+        .stage.close .mac {
+          opacity: 0;
+          transform: scale(0.94);
+        }
+        /* seven tiles, each as wide as its share asks for, filling like glasses */
+        .parts {
+          display: flex;
+          gap: 10px;
+          margin-top: 72px;
+          border: 0;
+          border-radius: 0;
+          background: none;
+          overflow: visible;
+        }
+        .parts li {
+          flex: 1 1 0;
+          min-width: 0;
+        }
+        .parts li + li {
+          border: 0;
+        }
+        .inside {
+          display: none;
+        }
+        .lab {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 2px;
+          height: 164px;
+          padding: 18px;
+          border: 1px solid var(--line);
+          border-radius: 24px;
+          background: var(--s2);
+          overflow: hidden;
+          transition:
+            border-color 0.3s,
+            transform 0.4s var(--ease);
+        }
+        .lab > i {
+          transform-origin: 50% 100%;
+          transform: scaleY(var(--f, 0));
+        }
+        .lab > i + i {
+          transform: scaleY(var(--g, 0));
+        }
+        .lab svg {
+          width: 28px;
+          height: 28px;
+          margin-bottom: auto;
+        }
+        .lab small {
+          font-size: 14px;
+          line-height: 1.35;
+        }
+        .lab.on {
+          border-color: color-mix(in srgb, var(--gold) 65%, transparent);
+        }
+        /* the tour is held while it is read: the list at one side, its screens at the other */
+        .tour {
+          padding-top: calc(var(--space) * 0.4);
+        }
+        .rail {
+          --leg: 58vh;
+          height: calc(100vh + 6 * var(--leg));
+        }
+        .mk {
+          position: absolute;
+          top: calc((var(--n) - 1) * var(--leg));
+        }
+        .pin {
+          position: sticky;
+          top: 0;
+          display: grid;
+          grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+          grid-template-rows: auto repeat(7, auto);
+          align-content: center;
+          column-gap: 60px;
+          height: 100vh;
+          padding-block: 60px 92px;
+          isolation: isolate;
+        }
+        .tour h2 {
+          margin-bottom: 24px;
+          font-size: clamp(38px, 4.2vw, 58px);
+        }
+        .slide {
+          display: contents;
+        }
+        /* the list opens under the title being read; everything below it slides, and nothing is laid out again */
+        .pin {
+          --gap: 92px;
+        }
+        .pin::before {
+          content: '';
+          grid-column: 1;
+          grid-row: 2 / 9;
+          width: 2px;
+          margin-bottom: calc(var(--gap) * -1);
+          background: var(--line);
+        }
+        .slide .say {
+          position: relative;
+          grid-area: calc(var(--i) + 2) / 1;
+          padding-inline-start: 22px;
+          transform: translateY(var(--gap));
+          transition: transform 0.6s var(--ease);
+        }
+        .slide.on .say,
+        .slide.gone .say {
+          transform: none;
+        }
+        .slide .say::before {
+          content: '';
+          position: absolute;
+          inset-block: 0 calc(var(--gap) * -1);
+          inset-inline-start: 0;
+          width: 2px;
+          background: var(--gold);
+          opacity: 0;
+          transition: opacity 0.5s;
+        }
+        .slide.on .say::before {
+          opacity: 1;
+        }
+        .slide h3 {
+          font-size: 21px;
+          line-height: 1.3;
+        }
+        :lang(ar) .slide h3 {
+          font-size: 27px;
+        }
+        .slide h3 a {
+          display: block;
+          padding: 9px 0;
+          opacity: 0.5;
+          transition: opacity 0.4s;
+        }
+        .slide .say p {
+          position: absolute;
+          inset-inline: 22px 0;
+          margin: 0;
+          opacity: 0;
+          visibility: hidden;
+          transition:
+            opacity 0.35s,
+            visibility 0.35s;
+        }
+        .slide.on h3 a {
+          opacity: 1;
+        }
+        .slide.on .say p {
+          opacity: 1;
+          visibility: visible;
+          transition-delay: 0.12s;
+        }
+        .duo::before {
+          inset: calc(50% - min(33vh, 305px) - 96px) auto auto 50%;
+          width: min(690px, 54vw);
+          height: calc(min(66vh, 610px) + 190px);
+          translate: -50% 0;
+          opacity: 0;
+          transition: opacity 0.7s;
+          /* drawn once, then only faded */
+          will-change: opacity;
+        }
+        .slide.on .duo::before {
+          opacity: 0.9;
+        }
+        .duo,
+        .duo.swap {
+          grid-column: 2;
+          grid-row: 1 / 9;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 30px;
+          padding: 0;
+          cursor: auto;
+          visibility: hidden;
+          transition: visibility 0.6s;
+        }
+        .slide.on .duo {
+          visibility: visible;
+        }
+        .ph {
+          flex: none;
+          width: auto;
+          height: min(66vh, 610px);
+          border-radius: 40px;
+          padding: 6px;
+        }
+        .ph img {
+          border-radius: 34px;
+        }
+        /* what is to come waits below, what has been read has gone up */
+        .duo .ph,
+        .duo:not(.swap) .ph + .ph,
+        .duo.swap .ph:first-child {
+          opacity: 0;
+          transform: translateY(90px) scale(0.94);
+          translate: calc(var(--x, 0) * 5px) calc(var(--y, 0) * 4px);
+          transition:
+            opacity 0.5s var(--ease),
+            transform 0.8s var(--ease);
+          z-index: 1;
+        }
+        .duo .ph + .ph,
+        .duo:not(.swap) .ph + .ph {
+          margin-top: 64px;
+          translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 9px);
+          transition-delay: 0.07s;
+        }
+        .slide.gone .duo .ph,
+        .slide.gone .duo:not(.swap) .ph + .ph {
+          transform: translateY(-90px) scale(0.94);
+        }
+        .slide.on .duo .ph,
+        .slide.on .duo:not(.swap) .ph + .ph,
+        .slide.on .duo.swap .ph:first-child {
+          opacity: 1;
+          transform: none;
+        }
         /* a glass over the picture of the computer */
         .desk {
-          position: relative;
+          margin-top: 48px;
         }
         .glass {
           position: absolute;
@@ -2026,40 +2812,16 @@
         .desk:has(.glass.on) {
           cursor: none;
         }
-        .slide {
-          gap: 44px;
-          scroll-margin-top: 170px;
-        }
-        .slide > :last-child {
-          max-width: none;
-        }
-        .duo {
-          display: flex;
-          gap: 18px;
-          padding: 0;
-          cursor: auto;
-        }
-        .duo .ph,
-        .duo .ph:first-child,
-        .duo:not(.swap) .ph + .ph {
-          transform: none;
-        }
-        .duo .ph + .ph {
-          margin-top: 34px;
-        }
-        .ph {
-          height: 460px;
-        }
         .places {
-          grid-template: 288px 288px / 1.22fr 1fr 1fr;
+          grid-template: 292px 292px / 1.22fr 1fr 1fr;
           gap: 16px;
-          margin-top: 32px;
+          margin-top: 44px;
         }
         .places li {
           padding: 28px;
         }
         .places h3 {
-          font-size: 26px;
+          font-size: 27px;
         }
         .places p {
           font-size: 16px;
@@ -2076,11 +2838,11 @@
         /* the phone stands at the foot of its card */
         .on-android .pic {
           inset-inline: 0;
-          top: 252px;
+          top: 262px;
           width: min(62%, 270px);
           margin: 0 auto;
         }
-        .on-android img:not(.go img, .qr img) {
+        .on-android .pic img {
           border-width: 6px;
           border-radius: 38px;
         }
@@ -2097,12 +2859,12 @@
         }
         .on-wear .pic {
           inset-inline-end: -7%;
-          top: 88px;
+          top: 92px;
           width: 53%;
         }
         .on-mac .pic {
           inset-inline-end: -27%;
-          bottom: 34px;
+          bottom: 38px;
           width: 66%;
         }
         .places .qr {
@@ -2122,13 +2884,30 @@
           border-radius: 14px;
         }
         footer {
-          padding-bottom: 28px;
+          padding: 40px 0 36px;
+        }
+        .tour .girih {
+          top: 4vh;
         }
         .dock {
           display: none;
         }
       }
       @media (min-width: 1000px) and (max-width: 1199px) {
+        .fund-top {
+          grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
+          column-gap: 40px;
+        }
+        .lab {
+          padding: 14px;
+        }
+        .pin {
+          grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+          column-gap: 34px;
+        }
+        .ph {
+          height: min(60vh, 500px);
+        }
         .places li {
           padding: 22px;
         }
@@ -2147,53 +2926,85 @@
       /* a big screen is given to the pictures */
       @media (min-width: 1600px) {
         :root {
-          --wide: 1320px;
+          --wide: 1340px;
         }
-        .fund-grid {
+        .fund-top {
+          grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
           column-gap: 110px;
         }
-        .fund-grid .mac {
-          width: min(100%, 860px);
+        .fund .mac {
+          width: min(100%, 880px);
         }
         .ph {
-          height: 540px;
-        }
-        .slide {
-          gap: 80px;
+          height: min(68vh, 700px);
         }
       }
       @media (min-width: 2200px) {
         :root {
-          --wide: 1500px;
+          --wide: 1520px;
         }
       }
       /* a laptop's short window: the words stay in the sky */
       @media (min-width: 900px) and (max-height: 800px) {
         .hello {
-          padding-top: 88px;
+          padding-top: 96px;
         }
         h1 {
           font-size: min(6vw, 10.4svh);
         }
-        /* and the Mac stays beside the figures */
-        .fund .stage {
-          position: sticky;
-          top: 84px;
-          align-self: start;
+        :lang(ar) h1 {
+          font-size: min(7.6vw, 13svh);
         }
         .lead {
           margin: 12px 0 20px;
-          font-size: 18px;
+          font-size: 17.5px;
+        }
+        .tour h2 {
+          margin-bottom: 14px;
+          font-size: 38px;
+        }
+        .slide h3 {
+          font-size: 19px;
+        }
+        .slide h3 a {
+          padding: 6px 0;
         }
       }
-      /* a phone on its side */
+      @media (min-width: 1000px) and (max-height: 700px) {
+        /* a short laptop: the heading gives up its star, and the list sits closer */
+        .ch.tour h2::before {
+          display: none;
+        }
+        .pin {
+          --gap: 72px;
+          align-content: start;
+          padding-block: 82px 0;
+        }
+        .tour h2 {
+          margin-bottom: 12px;
+        }
+        .tour h2::before {
+          display: none;
+        }
+        .slide h3 a {
+          padding: 3px 0;
+        }
+        :lang(ar) .slide h3 {
+          font-size: 22px;
+        }
+        .slide .say p {
+          font-size: 15px;
+        }
+      }
+      /* a phone on its side: the cards follow one another and none is held */
       @media (orientation: landscape) and (max-height: 520px) {
         .hello {
-          padding-top: 58px;
+          padding-top: 66px;
         }
-        h1 {
+        h1,
+        :lang(ar) h1 {
           font-size: 32px;
-          max-width: 9em;
+          max-width: 9.6em;
         }
         .lead {
           font-size: 15px;
@@ -2207,28 +3018,56 @@
           min-height: 54px;
           max-width: 340px;
         }
+        .slide {
+          position: relative;
+          top: 0;
+          height: 330px;
+        }
       }
       @media (hover: hover) {
-        .jump a:hover,
         footer a:hover,
-        .lab:hover {
+        .by a:hover {
           color: var(--ink);
         }
-        .giver:hover:not([aria-pressed='true']) {
-          background: color-mix(in srgb, var(--gold) 6%, transparent);
+        .slide h3 a:hover {
+          opacity: 1;
+        }
+        .btn:not(.gold):hover,
+        .places li:hover,
+        .giver:hover,
+        .lab:hover,
+        .sums button:hover,
+        .pill:hover {
+          border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+        }
+        .btn.gold:hover {
+          transform: translateY(-1px);
         }
         .places li:hover .pic {
           transform: translateY(-8px);
         }
-        .places li:hover,
-        .tool:hover,
-        .pill:hover {
-          border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+      }
+      @media (hover: hover) and (min-width: 1000px) {
+        .lab:hover {
+          transform: translateY(-4px);
         }
       }
-      /* moved by the scroll itself, off the main thread */
+
+      /* ---------- moved by the scroll itself, off the main thread ---------- */
       @media (prefers-reduced-motion: no-preference) {
         @supports (animation-timeline: view()) {
+          /* everything arrives the same way: up a little, out of the dark */
+          [data-in] {
+            animation: come linear both;
+            animation-timeline: view(block);
+            animation-range: entry 0% cover 17%;
+          }
+          @keyframes come {
+            from {
+              opacity: 0;
+              transform: translateY(44px);
+            }
+          }
           /* the masjid is left behind more slowly than the words, and the moon more slowly still */
           .scene .land,
           .scene .orb,
@@ -2251,57 +3090,52 @@
               transform: translateY(var(--far));
             }
           }
+          .scene .hello {
+            animation: away linear both;
+            animation-timeline: scroll(root);
+            animation-range: 20svh 80svh;
+          }
+          @keyframes away {
+            to {
+              opacity: 0;
+              transform: translateY(-30px);
+            }
+          }
           /* the Mac opens as it is reached */
           .stage {
             view-timeline: --mac block;
           }
-          .lid {
+          .stage .lid {
             animation: open linear both;
             animation-timeline: --mac;
-            animation-range: entry 45% cover 50%;
+            animation-range: entry 35% cover 44%;
           }
           @keyframes open {
             from {
               transform: rotateX(-97deg);
             }
           }
-          .slide {
-            view-timeline: --slide inline;
-          }
-          .duo {
-            animation: swing linear both;
-            animation-timeline: --slide;
-          }
-          @keyframes swing {
-            from {
-              transform: perspective(900px) translateX(-34px) rotateY(-32deg) scale(0.9);
-            }
-            50% {
-              transform: perspective(900px) rotateY(0);
-            }
-            to {
-              transform: perspective(900px) translateX(34px) rotateY(32deg) scale(0.9);
-            }
-          }
           .desk {
             transform-origin: 50% 100%;
             animation: lift linear both;
             animation-timeline: view(block);
-            animation-range: entry 0% cover 48%;
+            animation-range: entry 0% cover 42%;
           }
           @keyframes lift {
             from {
-              transform: perspective(1200px) rotateX(-38deg) scale(0.92);
+              opacity: 0.2;
+              transform: perspective(1200px) rotateX(-30deg) scale(0.92);
             }
           }
-          .faces img {
+          .face-w {
             animation: roll linear both;
             animation-timeline: view(block);
-            animation-range: entry 0% cover 40%;
+            animation-range: entry 0% cover 34%;
           }
           @keyframes roll {
             from {
-              transform: translateX(calc(var(--d) * 70px)) rotate(calc(var(--d) * 24deg));
+              opacity: 0;
+              transform: translateY(calc(40px + var(--n, 0) * 40px)) rotate(calc(var(--d) * 16deg));
             }
           }
           .maker .land {
@@ -2311,7 +3145,7 @@
           }
           @keyframes rise {
             from {
-              transform: translateY(26%);
+              transform: translateY(22%);
             }
           }
           .maker h2 span {
@@ -2326,12 +3160,52 @@
               background-position: 100% 50%;
             }
           }
+          /* in the deck, a card steps back as the next is laid over it */
+          @media (max-width: 999px) and (min-height: 521px) {
+            .mk {
+              view-timeline: var(--t) block;
+            }
+            .slide {
+              animation: back linear both;
+              animation-timeline: var(--next);
+              animation-range: cover 0% cover 92%;
+            }
+            .slide:last-child {
+              animation: none;
+            }
+            @keyframes back {
+              to {
+                transform: scale(0.9);
+              }
+            }
+            /* its shade is a sheet laid over it: a filter would draw the card again at every step */
+            .slide::after {
+              content: '';
+              position: absolute;
+              inset: 0;
+              z-index: 3;
+              background: #050609;
+              opacity: 0;
+              pointer-events: none;
+              animation: shade linear both;
+              animation-timeline: var(--next);
+              animation-range: cover 0% cover 92%;
+            }
+            .slide:last-child::after {
+              animation: none;
+            }
+            @keyframes shade {
+              to {
+                opacity: var(--dim);
+              }
+            }
+          }
           @media (min-width: 1000px) {
             .land {
               --far: 150px;
             }
-            .lid {
-              animation-range: entry 55% cover 44%;
+            .stage .lid {
+              animation-range: entry 45% cover 42%;
             }
           }
         }
@@ -2350,22 +3224,14 @@
     </style>
   </head>
   <body>
-    <header class="bar">
+    <header class="bar" id="bar">
       <div class="in">
         <a class="mark" href="#top"><img src="logo.webp" alt="" width="30" height="30" /><span data-t>Adhkār</span></a>
         <div class="tools">
-          <button class="tool" id="tongue" type="button" lang="ar" aria-label="العربية">ع</button>
-          <button class="tool" id="theme" type="button" aria-label="Day or night">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <g class="sun">
-                <circle cx="12" cy="12" r="4.4" />
-                <path
-                  d="M12 2.6v2.1M12 19.3v2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M2.6 12h2.1M19.3 12h2.1M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"
-                />
-              </g>
-              <path class="moon" d="M20.2 14.4A8.4 8.4 0 1 1 9.6 3.8a6.9 6.9 0 0 0 10.6 10.6z" />
-            </svg>
+          <button class="sw" id="tongue" type="button" aria-label="العربية">
+            <i></i><span>EN</span><span lang="ar">ع</span>
           </button>
+          <button class="sw" id="theme" type="button" aria-label="Day or night"><i></i><span></span></button>
           <a class="btn get" href="#get" data-t>Get Adhkār</a>
         </div>
       </div>
@@ -2420,65 +3286,80 @@
         </div>
       </section>
 
-      <section class="fund" id="mac" aria-labelledby="f-title">
-        <div class="in fund-grid">
-          <div class="fund-head">
-            <h2 id="f-title" data-t>Help bring Adhkār to iOS</h2>
-            <p class="why" data-t>
-              iOS apps are built and published from a Mac. This fund buys one, for Adhkār, Miftāḥ, Janāzah Companion and
-              the free Islamic apps that follow.
-            </p>
-          </div>
-          <div class="stage" id="f-stage">
-            <div class="glow" aria-hidden="true"></div>
-            <div class="mac">
-              <i class="floor" aria-hidden="true"></i>
-              <div class="lid">
-                <div class="face">
-                  <img
-                    src="shots/mac/lid.webp"
-                    alt="MacBook Pro 16-inch in Space Black"
-                    width="1136"
-                    height="770"
-                    loading="lazy"
-                  />
-                  <div class="screen">
-                    <div class="lit">
-                      <img data-p="desk/today" alt="Adhkār on its screen" width="1600" height="1000" loading="lazy" />
+      <div class="world" id="world">
+        <div class="stars" aria-hidden="true"></div>
+        <div class="lamps" aria-hidden="true">
+          <div class="lume" id="lume"><i></i></div>
+        </div>
+        <section class="ch fund" id="mac" aria-labelledby="f-title">
+          <i class="girih" aria-hidden="true"></i>
+          <div class="in">
+            <div class="fund-top">
+              <div class="fund-head" data-in>
+                <h2 id="f-title" data-t>Help bring Adhkār to iOS</h2>
+                <p class="sub" data-t>
+                  iOS apps are built and published from a Mac. This fund buys one, for Adhkār,
+                  <a href="https://bashyr18.github.io/miftah-app/guide/">Miftāḥ</a>, Janāzah Companion and the free
+                  Islamic apps that follow.
+                </p>
+              </div>
+              <div class="stage" id="f-stage">
+                <div class="glow" aria-hidden="true"></div>
+                <div class="mac">
+                  <i class="floor" aria-hidden="true"></i>
+                  <div class="lid">
+                    <div class="face">
+                      <img
+                        src="shots/mac/lid.webp"
+                        alt="MacBook Pro 16-inch in Space Black"
+                        width="1136"
+                        height="770"
+                        loading="lazy"
+                      />
+                      <div class="screen">
+                        <img
+                          class="asleep"
+                          data-p="mac/app"
+                          alt="Adhkār on its screen"
+                          width="1500"
+                          height="968"
+                          loading="lazy"
+                        />
+                        <div class="lit"><img data-p="mac/app" alt="" width="1500" height="968" loading="lazy" /></div>
+                        <i class="notch"></i>
+                      </div>
                     </div>
-                    <i class="notch"></i>
+                    <img class="back" src="shots/mac/back.webp" alt="" width="707" height="497" loading="lazy" />
                   </div>
+                  <img class="base" src="shots/mac/base.webp" alt="" width="1344" height="52" loading="lazy" />
                 </div>
-                <img class="back" src="shots/mac/back.webp" alt="" width="707" height="497" loading="lazy" />
+                <div class="part" id="f-part"></div>
+                <p class="spec" id="f-spec"></p>
               </div>
-              <img class="base" src="shots/mac/base.webp" alt="" width="1344" height="52" loading="lazy" />
-            </div>
-            <div class="part" id="f-part"></div>
-            <p class="spec" id="f-spec"></p>
-          </div>
-          <div class="console">
-            <p class="sum">
-              <b id="f-have"><!--fund:have-->$357.42<!--/fund--></b>
-              <span id="f-of"
-                >raised of
-                <!--fund:goal-->$6,399<!--/fund--></span
-              >
-              <em id="f-pct"><!--fund:pct-->5.6%<!--/fund--></em>
-            </p>
-            <div class="labs" id="f-labs" role="group" aria-label="The parts of the Mac"></div>
-            <p class="note" aria-live="polite"><b id="f-note"></b><span id="f-wit"></span></p>
-            <div class="money" id="f-money">
-              <input class="sr" type="range" id="f-try" min="0" value="0" step="10" aria-label="Try an amount" />
-              <div class="ruler" id="f-ruler" tabindex="-1" aria-hidden="true">
-                <div class="tape" id="f-tape"></div>
+              <div class="console">
+                <p class="sum">
+                  <b id="f-have"><!--fund:have-->$357.42<!--/fund--></b>
+                  <span id="f-of"
+                    >raised of
+                    <!--fund:goal-->$6,399<!--/fund--></span
+                  >
+                  <em id="f-pct"><!--fund:pct-->5.6%<!--/fund--></em>
+                </p>
+                <div class="track" id="f-money">
+                  <div class="fill" id="f-fill"><i class="would"></i><i class="has"></i></div>
+                  <input type="range" id="f-try" min="0" value="0" step="25" aria-label="Try an amount" />
+                  <output class="tip" id="f-out" for="f-try"></output>
+                </div>
+                <p class="note" aria-live="polite"><b id="f-note"></b><span id="f-wit"></span></p>
+                <div class="sums" id="f-sums" role="group" aria-label="Amounts"></div>
+                <div class="acts" id="f-acts">
+                  <button class="btn" id="f-all" type="button"></button>
+                  <button class="btn" id="f-share" type="button" data-t>Share</button>
+                </div>
               </div>
-              <output class="needle" id="f-out" for="f-try">$0</output>
             </div>
-            <div class="acts" id="f-acts">
-              <button class="btn" id="f-all" type="button"></button>
-              <button class="btn" id="f-share" type="button" data-t>Share</button>
-            </div>
-            <p class="donors-t"><span data-t>Contributors</span><em id="f-n" aria-hidden="true"></em></p>
+            <ol class="parts" id="f-labs" aria-label="The parts of the Mac" data-in></ol>
+            <h3 class="donors-t" data-in><span data-t>Contributors</span><em id="f-n" aria-hidden="true"></em></h3>
             <ol class="donors" id="f-gifts" aria-label="Contributors, in the order received">
               <!--fund:gifts-->
               <li><b>Abu Khadeejah</b><span>$160.84</span></li>
@@ -2486,261 +3367,271 @@
               <!--/fund-->
             </ol>
           </div>
-        </div>
-        <dialog class="sheet" id="f-sheet" autofocus aria-labelledby="f-give">
-          <div class="grip" id="f-grip" aria-hidden="true"></div>
-          <header>
-            <h3 id="f-give" data-t>Contribute</h3>
-            <form method="dialog">
-              <button class="shut" aria-label="Close">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
-              </button>
-            </form>
-          </header>
-          <p data-t>By transfer to this account. Use the SWIFT code from outside Nigeria.</p>
-          <p class="worth" id="f-worth"></p>
-          <dl id="f-acct"></dl>
-        </dialog>
-      </section>
+          <dialog class="sheet" id="f-sheet" autofocus aria-labelledby="f-give">
+            <div class="grip" id="f-grip" aria-hidden="true"></div>
+            <header>
+              <h3 id="f-give" data-t>Contribute</h3>
+              <form method="dialog">
+                <button class="shut" aria-label="Close">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+                </button>
+              </form>
+            </header>
+            <p data-t>By transfer to this account. Use the SWIFT code from outside Nigeria.</p>
+            <p class="worth" id="f-worth"></p>
+            <dl id="f-acct"></dl>
+          </dialog>
+        </section>
 
-      <div class="page">
         <!--FILM-->
 
         <section class="ch tour" id="tour">
+          <i class="girih at-start" aria-hidden="true"></i>
           <div class="in">
-            <h2 data-t>Inside Adhkār</h2>
-            <nav class="jump" aria-label="Inside Adhkār">
-              <a href="#today" data-t>Today</a><a href="#reader" data-t>Reader</a><a href="#prayer" data-t>Prayer</a
-              ><a href="#dua" data-t>Duʿāʾ</a><a href="#friday" data-t>Jumuʿah</a><a href="#ramadan" data-t>Ramaḍān</a
-              ><a href="#around" data-t>Widgets</a><a href="#computer" data-t>Desktop</a
-              ><a href="#watch" data-t>Watch</a>
-            </nav>
-            <div class="rail" id="rail" tabindex="0" role="region" aria-label="App tour, screen by screen">
-              <article class="slide" id="today">
-                <div class="duo">
-                  <div class="ph">
-                    <img
-                      data-p="today"
-                      alt="Today screen showing the next prayer over a masjid and the adhkār due now"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+            <div class="rail" id="rail">
+              <div class="pin t1" id="pin">
+                <h2 data-t>Inside Adhkār</h2>
+                <i class="mk" id="today" style="--n: 1; --t: --t1"></i>
+                <article class="slide t1 on" style="--i: 0; --next: --t2">
+                  <div class="say">
+                    <h3><a href="#today" data-t>Opens to what is due now</a></h3>
+                    <p data-t>
+                      Begin the morning or evening adhkār in one tap, and log each prayer from the same page.
+                    </p>
                   </div>
-                  <div class="ph">
-                    <img
-                      data-p="tracker"
-                      alt="Daily prayer and dhikr tracker"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                  <div class="duo">
+                    <div class="ph">
+                      <img
+                        data-p="today"
+                        alt="Today screen showing the next prayer over a masjid and the adhkār due now"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="ph">
+                      <img
+                        data-p="tracker"
+                        alt="Daily prayer and dhikr tracker"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>Opens to what is due now</h3>
-                  <ul class="how">
-                    <li data-t><b>Begin in one tap.</b> The play button opens the morning or evening adhkār.</li>
-                    <li data-t><b>Log each prayer</b> from the same page.</li>
-                    <li data-t><b>Choose your masjid.</b> Hold the artwork to pick from 15.</li>
-                  </ul>
-                </div>
-              </article>
-              <article class="slide" id="reader">
-                <div class="duo">
-                  <div class="ph">
-                    <img data-p="reader" alt="Adhkār reader screen" width="720" height="1491" loading="lazy" />
+                </article>
+                <i class="mk" id="reader" style="--n: 2; --t: --t2"></i>
+                <article class="slide t2" style="--i: 1; --next: --t3">
+                  <div class="say">
+                    <h3><a href="#reader" data-t>Focused, calm reading</a></h3>
+                    <p data-t>
+                      Count on your fingers, or listen and repeat hands-free. Every text has its reference and grade.
+                    </p>
                   </div>
-                  <div class="ph">
-                    <img
-                      data-p="extra/handsfree"
-                      alt="Hands-free recitation session in light mode"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                  <div class="duo">
+                    <div class="ph">
+                      <img data-p="reader" alt="Adhkār reader screen" width="720" height="1491" loading="lazy" />
+                    </div>
+                    <div class="ph">
+                      <img
+                        data-p="extra/handsfree"
+                        alt="Hands-free recitation session in light mode"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>Focused, calm reading</h3>
-                  <ul class="how">
-                    <li data-t><b>Count on your fingers.</b> The app keeps your place and your pace.</li>
-                    <li data-t><b>Hands-free.</b> Hear each dhikr, then repeat it in the pause.</li>
-                    <li data-t><b>Every text sourced</b>, with its reference and grade.</li>
-                  </ul>
-                </div>
-              </article>
-              <article class="slide" id="prayer">
-                <div class="duo">
-                  <div class="ph">
-                    <img data-p="salah" alt="Daily prayer timetable" width="720" height="1491" loading="lazy" />
+                </article>
+                <i class="mk" id="prayer" style="--n: 3; --t: --t3"></i>
+                <article class="slide t3" style="--i: 2; --next: --t4">
+                  <div class="say">
+                    <h3><a href="#prayer" data-t>Prayer times without internet</a></h3>
+                    <p data-t>
+                      34,000 cities, worked out on your device. The qibla compass vibrates gently as you face it.
+                    </p>
                   </div>
-                  <div class="ph">
-                    <img data-p="qibla" alt="Qibla compass screen" width="720" height="1491" loading="lazy" />
+                  <div class="duo">
+                    <div class="ph">
+                      <img data-p="salah" alt="Daily prayer timetable" width="720" height="1491" loading="lazy" />
+                    </div>
+                    <div class="ph">
+                      <img data-p="qibla" alt="Qibla compass screen" width="720" height="1491" loading="lazy" />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>Offline prayer times &amp; qibla</h3>
-                  <ul class="how">
-                    <li data-t><b>34,000 cities</b>, worked out on your device without internet.</li>
-                    <li data-t><b>Qibla compass</b> that vibrates gently when you face it.</li>
-                    <li data-t><b>Learn the prayer</b> step by step, with what to say in each.</li>
-                  </ul>
-                </div>
-              </article>
-              <article class="slide" id="dua">
-                <div class="duo">
-                  <div class="ph">
-                    <img
-                      data-p="answered"
-                      alt="24-hour dial of blessed times for duʿāʾ"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                </article>
+                <i class="mk" id="dua" style="--n: 4; --t: --t4"></i>
+                <article class="slide t4" style="--i: 3; --next: --t5">
+                  <div class="say">
+                    <h3><a href="#dua" data-t>The best times to ask</a></h3>
+                    <p data-t>
+                      The times named in authentic hadith, for your city, with your own duʿāʾ list and an encrypted
+                      notebook.
+                    </p>
                   </div>
-                  <div class="ph">
-                    <img data-p="notebook" alt="Private encrypted notebook" width="720" height="1491" loading="lazy" />
+                  <div class="duo">
+                    <div class="ph">
+                      <img
+                        data-p="answered"
+                        alt="24-hour dial of blessed times for duʿāʾ"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="ph">
+                      <img
+                        data-p="notebook"
+                        alt="Private encrypted notebook"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>The best times to ask</h3>
-                  <ul class="how">
-                    <li data-t><b>A dial of the day</b> with the times named in authentic hadith, for your city.</li>
-                    <li data-t><b>Your own duʿāʾ list</b>, with a reminder when each time opens.</li>
-                    <li data-t><b>A private notebook</b>, encrypted on your device.</li>
-                  </ul>
-                </div>
-              </article>
-              <article class="slide" id="friday">
-                <div class="duo">
-                  <div class="ph">
-                    <img data-p="friday/today" alt="Today screen on Friday" width="720" height="1491" loading="lazy" />
+                </article>
+                <i class="mk" id="friday" style="--n: 5; --t: --t5"></i>
+                <article class="slide t5" style="--i: 4; --next: --t6">
+                  <div class="say">
+                    <h3><a href="#friday" data-t>Friday has its own page</a></h3>
+                    <p data-t>
+                      Sūrat al-Kahf in muṣḥaf pages, the sunnahs of the day, and a reminder for the last hour before
+                      Maghrib.
+                    </p>
                   </div>
-                  <div class="ph">
-                    <img
-                      data-p="friday/kahf"
-                      data-day
-                      alt="Sūrat al-Kahf in muṣḥaf script"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                  <div class="duo">
+                    <div class="ph">
+                      <img
+                        data-p="friday/today"
+                        alt="Today screen on Friday"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="ph">
+                      <img
+                        data-p="friday/kahf"
+                        data-day
+                        alt="Sūrat al-Kahf in muṣḥaf script"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>Friday has its own page</h3>
-                  <ul class="how">
-                    <li data-t><b>Sūrat al-Kahf</b> in muṣḥaf pages, ready from Thursday at Maghrib.</li>
-                    <li data-t><b>The sunnahs of the day</b> as a short checklist.</li>
-                    <li data-t><b>The last hour</b> before Maghrib, with a reminder for duʿāʾ.</li>
-                  </ul>
-                </div>
-              </article>
-              <article class="slide" id="ramadan">
-                <div class="duo">
-                  <div class="ph">
-                    <img
-                      data-p="ramadan/today"
-                      alt="Today screen during Ramaḍān"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                </article>
+                <i class="mk" id="ramadan" style="--n: 6; --t: --t6"></i>
+                <article class="slide t6" style="--i: 5; --next: --t7">
+                  <div class="say">
+                    <h3><a href="#ramadan" data-t>Ramaḍān, day by day</a></h3>
+                    <p data-t>Suḥūr and ifṭār counted down. Fasts, tarāwīḥ and your juzʾ, each logged in a tap.</p>
                   </div>
-                  <div class="ph">
-                    <img data-p="ramadan/fasts" alt="Ramaḍān fast tracker" width="720" height="1491" loading="lazy" />
+                  <div class="duo">
+                    <div class="ph">
+                      <img
+                        data-p="ramadan/today"
+                        alt="Today screen during Ramaḍān"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="ph">
+                      <img data-p="ramadan/fasts" alt="Ramaḍān fast tracker" width="720" height="1491" loading="lazy" />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>Ramaḍān, day by day</h3>
-                  <ul class="how">
-                    <li data-t><b>Suḥūr and ifṭār</b> counted down each day.</li>
-                    <li data-t><b>Fasts, tarāwīḥ and your juzʾ</b>, each logged in a tap.</li>
-                    <li data-t><b>After ʿĪd</b>, the fasts of Shawwāl and any to make up.</li>
-                  </ul>
-                </div>
-              </article>
-              <article class="slide" id="around">
-                <div class="duo">
-                  <div class="ph">
-                    <img
-                      src="shots/extra/widgets.webp"
-                      alt="Adhkār widgets on an Android home screen"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                </article>
+                <i class="mk" id="around" style="--n: 7; --t: --t7"></i>
+                <article class="slide t7" style="--i: 6; --next: --t8">
+                  <div class="say">
+                    <h3><a href="#around" data-t>On your home screen</a></h3>
+                    <p data-t>
+                      Four widgets, a floating counter over any app, and a prayer countdown beside the status bar.
+                    </p>
                   </div>
-                  <div class="ph">
-                    <img
-                      data-p="extra/island"
-                      alt="Floating tasbīḥ bubble and prayer countdown"
-                      width="720"
-                      height="1491"
-                      loading="lazy"
-                    />
+                  <div class="duo">
+                    <div class="ph">
+                      <img
+                        src="shots/extra/widgets.webp"
+                        alt="Adhkār widgets on an Android home screen"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="ph">
+                      <img
+                        data-p="extra/island"
+                        alt="Floating tasbīḥ bubble and prayer countdown"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <h3 data-t>On your home screen</h3>
-                  <ul class="how">
-                    <li data-t><b>Four widgets</b> for prayer times, tasbīḥ and habits.</li>
-                    <li data-t><b>A floating counter</b> for a set of 33 over any app.</li>
-                    <li data-t><b>A prayer countdown</b> beside the status bar.</li>
-                  </ul>
-                </div>
-              </article>
+                </article>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="ch dev" id="computer">
+          <i class="girih" aria-hidden="true"></i>
           <div class="in">
-            <h2 data-t>On Windows</h2>
-            <p data-t>The whole day on one screen. Space counts, Ctrl+K goes anywhere.</p>
-            <div class="pan">
-              <div class="desk">
+            <div data-in>
+              <h2 data-t>On Windows</h2>
+              <p class="sub" data-t>The whole day on one screen. Space counts, Ctrl+K goes anywhere.</p>
+            </div>
+            <div class="desk">
+              <div class="win">
                 <img data-p="desk/today" alt="Adhkār on Windows" width="1600" height="1000" loading="lazy" />
               </div>
             </div>
             <div class="watch" id="watch">
-              <div>
+              <div data-in>
                 <h2 data-t>On Wear OS</h2>
-                <p data-t>Prayer times, tasbīḥ, qibla and the Hijri moon on your watch.</p>
+                <p class="sub" data-t>Prayer times, tasbīḥ, qibla and the Hijri moon on your watch.</p>
               </div>
               <div class="faces">
-                <img
-                  src="shots/watch/wear-prayer.webp"
-                  alt="Next prayer tile on Wear OS"
-                  width="450"
-                  height="450"
-                  loading="lazy"
-                />
-                <img
-                  src="shots/watch/wear-tasbih.webp"
-                  alt="Tasbīḥ counter on Wear OS"
-                  width="450"
-                  height="450"
-                  loading="lazy"
-                />
-                <img
-                  src="shots/watch/wear-moon.webp"
-                  alt="Hijri month and lunar phase on Wear OS"
-                  width="450"
-                  height="450"
-                  loading="lazy"
-                />
+                <div class="face-w" style="--n: 0">
+                  <img
+                    src="shots/watch/wear-prayer.webp"
+                    alt="Next prayer tile on Wear OS"
+                    width="450"
+                    height="450"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="face-w" style="--n: 1">
+                  <img
+                    src="shots/watch/wear-tasbih.webp"
+                    alt="Tasbīḥ counter on Wear OS"
+                    width="450"
+                    height="450"
+                    loading="lazy"
+                  />
+                </div>
+                <div class="face-w" style="--n: 2">
+                  <img
+                    src="shots/watch/wear-moon.webp"
+                    alt="Hijri month and lunar phase on Wear OS"
+                    width="450"
+                    height="450"
+                    loading="lazy"
+                  />
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         <section class="ch get-it" id="get">
+          <i class="girih at-start" aria-hidden="true"></i>
           <div class="in">
-            <h2 data-t>Get Adhkār</h2>
+            <h2 data-in data-t>Get Adhkār</h2>
             <ul class="places">
-              <li class="on-android">
+              <li data-in class="on-android">
                 <div class="pic" aria-hidden="true">
                   <img data-p="today" alt="" width="720" height="1491" loading="lazy" />
                 </div>
@@ -2763,7 +3654,7 @@
                   <span data-t>Scan for Google Play</span>
                 </div>
               </li>
-              <li class="on-windows">
+              <li data-in class="on-windows">
                 <div class="pic" aria-hidden="true">
                   <img data-p="desk/today" alt="" width="1600" height="1000" loading="lazy" />
                 </div>
@@ -2782,7 +3673,7 @@
                   >Portable, no install</a
                 >
               </li>
-              <li class="on-wear">
+              <li data-in class="on-wear">
                 <div class="pic" aria-hidden="true">
                   <img src="shots/watch/wear-prayer.webp" alt="" width="450" height="450" loading="lazy" />
                 </div>
@@ -2795,17 +3686,28 @@
                   >Direct Wear APK</a
                 >
               </li>
-              <li class="on-mac">
+              <li data-in class="on-mac">
                 <div class="pic" aria-hidden="true">
-                  <img src="shots/mac/lid.webp" alt="" width="1136" height="770" loading="lazy" />
-                  <img src="shots/mac/base.webp" alt="" width="1344" height="52" loading="lazy" />
+                  <div class="mini">
+                    <div class="lid">
+                      <div class="face">
+                        <img src="shots/mac/lid.webp" alt="" width="1136" height="770" loading="lazy" />
+                        <div class="screen">
+                          <img data-p="mac/app" alt="" width="1500" height="968" loading="lazy" />
+                          <i class="notch"></i>
+                        </div>
+                      </div>
+                    </div>
+                    <img class="base" src="shots/mac/base.webp" alt="" width="1344" height="52" loading="lazy" />
+                  </div>
                 </div>
                 <h3 data-t>iOS &amp; macOS</h3>
                 <p data-t>Waiting for a Mac.</p>
                 <a class="btn go" href="#mac" data-t>See the fund</a>
               </li>
             </ul>
-            <div id="install">
+
+            <div class="answers" id="install">
               <details>
                 <summary data-t>Installing the APK</summary>
                 <ol>
@@ -2835,35 +3737,62 @@
             </div>
           </div>
         </section>
-
-        <section class="ch maker" id="maker">
-          <div class="stars" aria-hidden="true"></div>
-          <div class="land" aria-hidden="true">
-            <div class="orb"></div>
-            <div class="masjid"></div>
-          </div>
-          <div class="in">
-            <span class="eyebrow">B3 Labs</span>
-            <h2><small data-t>Designed and built by</small><span data-t>Bashir Badmus</span></h2>
-            <p data-t>
-              A one-man team designing, illustrating and building Adhkār, Miftāḥ, Janāzah Companion and other free,
-              open-source Islamic apps for the ummah.
-            </p>
-            <div class="row">
-              <a class="btn gold" href="https://www.linkedin.com/in/bashirbadmus/" data-t>Work with Bashir</a>
-              <a class="btn" href="https://github.com/Bashyr18/adhkar" data-t>Source on GitHub</a>
-              <a class="btn" href="https://b3templates.gumroad.com/coffee" data-t>Support the project</a>
-            </div>
-          </div>
-        </section>
       </div>
+      <div class="dusk" aria-hidden="true"><i id="eve"></i></div>
+
+      <section class="maker" id="maker">
+        <div class="stars" aria-hidden="true"></div>
+        <div class="land" aria-hidden="true">
+          <div class="orb"></div>
+          <div class="masjid"></div>
+        </div>
+        <div class="in">
+          <h2 data-in><small data-t>Designed and built by</small><span data-t>Bashir Badmus</span></h2>
+          <p data-in data-t>
+            A one-man team designing, illustrating and building Adhkār,
+            <a href="https://bashyr18.github.io/miftah-app/guide/">Miftāḥ</a>, Janāzah Companion and other free,
+            open-source Islamic apps for the ummah.
+          </p>
+          <div class="row" data-in>
+            <a class="btn gold" href="https://www.linkedin.com/in/bashirbadmus/" data-t>Work with Bashir</a>
+            <a class="btn" href="https://github.com/Bashyr18/adhkar" data-t>Source on GitHub</a>
+            <a class="btn" href="https://b3templates.gumroad.com/coffee" data-t>Support the project</a>
+          </div>
+        </div>
+      </section>
     </main>
     <footer>
       <div class="in">
-        <span data-t>Adhkār by Bashir Badmus. Open source under GPL-3.0.</span>
-        <a href="https://github.com/Bashyr18/adhkar/releases" data-t>Releases</a>
-        <a href="https://github.com/Bashyr18/adhkar/issues" data-t>Report an issue</a>
-        <a href="../privacy.html" data-t>Privacy</a>
+        <div class="foot">
+          <div class="word">
+            <img src="logo.webp" alt="" width="56" height="56" loading="lazy" />
+            <div>
+              <b><span class="name" data-t>Adhkār</span><i lang="ar" id="f-word">أذكار</i></b
+              ><span data-t>Free, for the ummah.</span>
+            </div>
+          </div>
+          <nav aria-labelledby="ft1">
+            <h3 id="ft1" data-t>Download</h3>
+            <a href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t>Google Play</a>
+            <a href="https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe" data-t>Windows</a>
+            <a href="https://github.com/Bashyr18/adhkar/releases" data-t>All releases</a>
+          </nav>
+          <nav aria-labelledby="ft2">
+            <h3 id="ft2" data-t>Projects</h3>
+            <a href="https://github.com/Bashyr18/adhkar" data-t>Adhkār on GitHub</a>
+            <a href="https://bashyr18.github.io/miftah-app/guide/" data-t>Miftāḥ</a>
+            <a href="#mac" data-t>The iOS fund</a>
+          </nav>
+          <nav aria-labelledby="ft3">
+            <h3 id="ft3" data-t>Help</h3>
+            <a href="#install" data-t>Installing</a>
+            <a href="https://github.com/Bashyr18/adhkar/issues" data-t>Report an issue</a>
+            <a href="../privacy.html" data-t>Privacy</a>
+          </nav>
+        </div>
+        <div class="last">
+          <span data-t>Open source under GPL-3.0.</span><a class="up" href="#top" data-t>Back to top</a>
+        </div>
       </div>
     </footer>
     <div class="dock off" id="dock">
@@ -2901,6 +3830,25 @@
             localStorage.setItem('guide.' + k, v);
           } catch {}
         };
+      /* one slow dissolve from what is on the screen to what `change` makes of it */
+      let turn = null;
+      const dissolve = async (change, time) => {
+        turn?.skipTransition();
+        if (!document.startViewTransition || calm.matches) return change();
+        root.style.setProperty('--turn', time);
+        root.classList.add('turning');
+        const now = (turn = document.startViewTransition(change));
+        try {
+          await now.finished;
+        } catch {}
+        if (turn === now) {
+          turn = null;
+          root.classList.remove('turning');
+        }
+      };
+      /* wait for these, but never for long */
+      const soon = (list, ms = 1400) =>
+        Promise.race([Promise.allSettled(list), new Promise((ok) => setTimeout(ok, ms))]);
       /* iPhones and iPads cannot install the app yet, so there the dock leads to the fund */
       if (
         /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -2945,6 +3893,10 @@
           built: (shares) => join(shares),
           more: (n) => `Show all ${n}`,
           thanks: 'Thank you.',
+          plus: (sum) => '+' + sum,
+          full: 'Complete',
+          next: 'Be the next',
+          add: (sum) => `Contribute ${sum}`,
           share: (part, n) => (n ? `${n} of the ${part.toLowerCase()}` : `the ${part.toLowerCase()}`),
           tried: (sum, whole, bit) =>
             `${sum} would ` +
@@ -2974,10 +3926,8 @@
           lines.forEach(([e, s]) => (e.innerHTML = say(s)));
           names.forEach(([e, k, s]) => e.setAttribute(k, say(s)));
           document.title = say(title);
-          const b = $('tongue');
-          b.textContent = ar() ? 'EN' : 'ع';
-          b.lang = ar() ? 'en' : 'ar';
-          b.setAttribute('aria-label', ar() ? 'English' : 'العربية');
+          $('tongue').setAttribute('aria-label', ar() ? 'English' : 'العربية');
+          $('f-word').hidden = ar();
           drawn = true;
           then.forEach((f) => f());
         };
@@ -2998,57 +3948,91 @@
           } catch {
             return;
           }
-          /* whatever was being read stays where it was */
-          const at = all('section[id]').find((e) => e.getBoundingClientRect().bottom > 120),
-            top = at.getBoundingClientRect().top;
-          const turn = () => {
-            root.lang = to;
-            root.dir = to === 'ar' ? 'rtl' : 'ltr';
-            draw();
-            scrollBy({ top: at.getBoundingClientRect().top - top, behavior: 'instant' });
-          };
-          turn();
+          await soon([
+            ...(to === 'ar' ? ['Alyamama', 'Ruqaa'].map((f) => document.fonts.load('500 20px ' + f, 'أذكار')) : []),
+            ...Shots.ahead({ ar: to === 'ar' })
+          ]);
           keep('lang', to);
           const u = new URL(location.href);
           to === 'ar' ? u.searchParams.set('lang', 'ar') : u.searchParams.delete('lang');
           history.replaceState(null, '', u);
-          if (!calm.matches) document.body.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out' });
+          dissolve(() => {
+            /* whatever was being read stays where it was */
+            const at = all('section[id], .mk').findLast((e) => e.getBoundingClientRect().top < 140) || $('scene'),
+              top = at.getBoundingClientRect().top;
+            root.lang = to;
+            root.dir = to === 'ar' ? 'rtl' : 'ltr';
+            draw();
+            scrollBy({ top: at.getBoundingClientRect().top - top, behavior: 'instant' });
+          }, '0.6s');
         });
         return { L, ar, say, draw, on: (f) => (then.push(f), drawn && f()) };
       })();
       const L = Lang.L;
 
       /* ---------- day and night ---------- */
-      (() => {
-        const shots = all('[data-p]'),
-          sys = matchMedia('(prefers-color-scheme: light)'),
-          day = () => root.dataset.theme === 'light';
-        /* every screen is shown as the app looks in this language and this light; al-Kahf always by day */
-        const pictures = () =>
-          shots.forEach((i) => {
-            const p = i.dataset.p,
-              light = day() || 'day' in i.dataset,
-              ar = Lang.ar(),
-              src =
-                'shots/' +
-                (p.includes('/')
-                  ? p + (ar ? '-ar' : '') + (light ? '-light' : '')
-                  : (ar ? (light ? 'ar-light' : 'ar') : light ? 'light' : 'dark') + '/' + p) +
-                '.webp';
-            if (i.getAttribute('src') !== src) i.src = src;
-          });
-        /* the browser's bar, and the pull past the top, are the sky at the opening and the page below it */
-        let sky = true;
-        const tint = () => {
-          const top = day() ? '#8fbbdf' : '#0d0e2a';
-          root.style.setProperty('--over', sky ? top : '');
-          document.querySelector('meta[name=theme-color]').content = sky
-            ? top
-            : getComputedStyle(root).getPropertyValue('--bg').trim();
+      /* every screen is shown as the app looks in this language and this light; al-Kahf always by day */
+      const Shots = (() => {
+        const list = all('[data-p]'),
+          day = () => root.dataset.theme === 'light',
+          file = (i, { light = day(), ar = Lang.ar() } = {}) => {
+            const p = i.dataset.p;
+            light ||= 'day' in i.dataset;
+            return (
+              'shots/' +
+              (p.includes('/')
+                ? p + (ar ? '-ar' : '') + (light ? '-light' : '')
+                : (ar ? (light ? 'ar-light' : 'ar') : light ? 'light' : 'dark') + '/' + p) +
+              '.webp'
+            );
+          };
+        return {
+          day,
+          draw: () => list.forEach((i) => i.getAttribute('src') !== file(i) && (i.src = file(i))),
+          /* those on the screen now, fetched as they are about to be, so that nothing changes in two steps */
+          ahead: (as) =>
+            list
+              .filter((i) => {
+                const b = i.getBoundingClientRect();
+                return b.width && b.bottom > 0 && b.top < innerHeight;
+              })
+              .map((i) => {
+                const n = new Image();
+                n.src = file(i, as);
+                return n.decode();
+              })
         };
-        new IntersectionObserver(([e]) => ((sky = e.isIntersecting), tint()), { rootMargin: '0px 0px -98%' }).observe(
-          $('scene')
+      })();
+      (() => {
+        const sys = matchMedia('(prefers-color-scheme: light)'),
+          day = Shots.day,
+          pictures = Shots.draw;
+        /* the browser's bar, and the pull past the top, are the sky at the opening and the page below it */
+        const over = new Set(['scene']);
+        const tint = () => {
+          const top = day() ? '#e6dfd0' : '#07080d',
+            now = over.has('scene') ? top : over.has('maker') ? '#07080d' : '';
+          root.style.setProperty('--over', now);
+          root.classList.toggle('late', !over.has('scene') && over.has('maker'));
+          document.querySelector('meta[name=theme-color]').content =
+            now || getComputedStyle(root).getPropertyValue('--bg').trim();
+        };
+        const seen = new IntersectionObserver(
+          (list) => {
+            list.forEach((e) => over[e.isIntersecting ? 'add' : 'delete'](e.target.id));
+            tint();
+          },
+          { rootMargin: '0px 0px -92%' }
         );
+        [$('scene'), $('maker')].forEach((e) => seen.observe(e));
+        /* the last of the sunset is dark already */
+        const eve = new IntersectionObserver(
+          ([e]) => {
+            root.classList.toggle('eve', !e.isIntersecting && e.boundingClientRect.top < 0);
+          },
+          { rootMargin: '-60px 0px 0px' }
+        );
+        eve.observe($('eve'));
         const set = (t) => {
           root.dataset.theme = t;
           tint();
@@ -3056,26 +4040,17 @@
         };
         Lang.on(pictures);
         set(root.dataset.theme);
-        $('theme').addEventListener('click', async (e) => {
+        $('theme').addEventListener('click', async () => {
           const to = day() ? 'dark' : 'light',
             sky = new Image();
           keep('theme', to);
-          /* the other masjid is fetched first, so the sky never opens on an empty square */
+          /* the other masjid, and the other pictures on the screen, are fetched first */
           sky.src = getComputedStyle(root)
             .getPropertyValue('--masjid')
             .replace(/.*url\(["']?|["']?\).*/g, '')
             .replace(day() ? '-day' : '-night', day() ? '-night' : '-day');
-          await Promise.race([sky.decode().catch(() => {}), new Promise((ok) => setTimeout(ok, 1500))]);
-          if (!document.startViewTransition || calm.matches) return set(to);
-          const b = $('theme').getBoundingClientRect(),
-            x = b.left + b.width / 2,
-            y = b.top + b.height / 2,
-            far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-          await document.startViewTransition(() => set(to)).ready;
-          root.animate(
-            { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] },
-            { duration: 720, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' }
-          );
+          await soon([sky.decode(), ...Shots.ahead({ light: to === 'light' })]);
+          dissolve(() => set(to), '0.9s');
         });
         sys.addEventListener('change', () => {
           let own;
@@ -3091,7 +4066,7 @@
          tools/fund.py keeps both the same. What has been given and what is only being tried are never mixed: the
          total, the percentage and the solid bars are real gifts and do not move with the ruler. */
       (() => {
-        const RATE = 0.8; /* pixels of ruler to a dollar */
+        const SUMS = [10, 25, 50, 100, 250, 500];
         const WIT = {
           case: 'The Space Black aluminium body.',
           battery: 'A full day of work, even when the power is out.',
@@ -3112,7 +4087,8 @@
         const cent = (n) => Math.round(n * 100) / 100,
           held = (n) => Math.max(0, Math.min(1, n)),
           T = L.text,
-          ruler = $('f-ruler'),
+          wide = matchMedia('(min-width: 1000px)'),
+          track = $('f-money'),
           range = $('f-try'),
           stage = $('f-stage'),
           sheet = $('f-sheet');
@@ -3124,14 +4100,21 @@
           sel,
           gift,
           labs,
+          sums,
           was,
           seen,
           going = 0,
           shown;
 
-        /* right to left, a scroller counts down from nothing */
-        const at = () => Math.abs(ruler.scrollLeft),
-          to = (x) => (ruler.scrollLeft = x * (root.dir === 'rtl' ? -1 : 1));
+        /* a sum being tried */
+        const attempt = (n) => {
+          give = n >= left ? left : Math.max(0, n);
+          if (give) {
+            gift = -1;
+            look();
+          }
+          show();
+        };
         /* how much of each part a sum fills, counted from the case up */
         const fill = (sum) => P.map((p) => held((sum - p.from) / p.usd));
         /* what a span of the fund covers, part by part, and how that is said */
@@ -3166,27 +4149,49 @@
           all('.ring-now').forEach((e) => e.setAttribute('stroke-dasharray', share.toFixed(1) + ' 100'));
           document.querySelector('.dial').dataset.n = pct;
           givers();
-          const tape = $('f-tape');
-          tape.style.width = left * RATE + 'px';
-          tape.replaceChildren();
-          for (let n = 100; n < left - 30; n += 100) {
-            const t = el('span', L.usd(n));
-            t.style.insetInlineStart = n * RATE + 'px';
-            tape.append(t);
-          }
-          range.max = Math.ceil(left / 10) * 10;
-          to(0);
-          $('f-money').hidden = $('f-all').hidden = !left;
-          labs = P.map((p, i) => {
-            const b = el('button', Lang.say(p.name), 'lab');
+          range.max = Math.ceil(left / 25) * 25;
+          track.style.setProperty('--have', (share / 100).toFixed(5));
+          /* the track is cut where one part ends and the next begins */
+          $('f-fill').style.mask = $('f-fill').style.webkitMask =
+            `linear-gradient(to ${Lang.ar() ? 'left' : 'right'}, ` +
+            P.slice(1)
+              .map((p) => {
+                const x = ((p.from / F.goal) * 100).toFixed(3) + '%';
+                return `#000 calc(${x} - 1.5px), transparent 0 calc(${x} + 1.5px), #000 0`;
+              })
+              .join(', ') +
+            ')';
+          track.hidden = $('f-all').hidden = $('f-sums').hidden = !left;
+          sums = SUMS.filter((n) => n < left).map((n) => {
+            const b = el('button', L.usd(n));
             b.type = 'button';
-            b.prepend(el('i'));
-            b.onclick = () => pick(i);
-            b.onpointerenter = (e) => e.pointerType === 'mouse' && look(p.id, true);
-            b.onpointerleave = (e) => e.pointerType === 'mouse' && look(shown);
+            b.value = n;
+            b.onclick = () => (stop(), knock(6), attempt(give === n ? 0 : n));
             return b;
           });
-          $('f-labs').replaceChildren(...labs);
+          $('f-sums').replaceChildren(...sums);
+          labs = P.map((p, i) => {
+            const b = el('button', null, 'lab');
+            b.type = 'button';
+            b.innerHTML =
+              '<i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="10" pathLength="100"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6"/></svg>';
+            b.append(el('b', Lang.say(p.name)), el('small'));
+            b.onclick = () => pick(i);
+            b.onpointerenter = (e) => e.pointerType === 'mouse' && wide.matches && look(p.id, true);
+            b.onpointerleave = (e) => e.pointerType === 'mouse' && wide.matches && look(shown);
+            return b;
+          });
+          $('f-labs').replaceChildren(
+            ...labs.map((b, i) => {
+              const li = el('li'),
+                box = el('div', null, 'inside'),
+                room = el('div');
+              room.append(el('p', Lang.say(WIT[P[i].id] || '')));
+              box.append(room);
+              li.append(b, box);
+              return li;
+            })
+          );
           ways();
           look();
           show();
@@ -3222,13 +4227,27 @@
               el('span', L.usd(g.usd), 'sum-of'),
               el('small', what.charAt(0).toUpperCase() + what.slice(1))
             );
-            row.onclick = () => ((gift = gift === i ? -1 : i), (give = 0), to(0), look(), show());
+            row.onclick = () => (stop(), (gift = gift === i ? -1 : i), (give = 0), look(), show());
             li.append(row);
             li.hidden = F.gifts.length > few + 1 && i >= few;
             return li;
           });
           $('f-n').textContent = L.num(rows.length);
-          list.replaceChildren(...rows);
+          /* and a place kept for whoever comes next */
+          const p = P[sel],
+            li = el('li'),
+            row = el('button', null, 'giver next');
+          row.type = 'button';
+          row.innerHTML =
+            '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19.4" pathLength="100"/><path d="M22 16v12M16 22h12"/></svg>';
+          row.append(
+            el('b', T.next),
+            el('span'),
+            el('small', T.left(Lang.say(p.name), L.usd(cent(p.from + p.usd - have))))
+          );
+          row.onclick = () => $('f-acts').querySelector('[data-way]')?.click();
+          li.append(row);
+          list.replaceChildren(...rows, ...(left && F.give?.length ? [li] : []));
           list.parentNode.querySelector('.more')?.remove();
           if (rows.some((e) => e.hidden)) {
             const b = el('button', T.more(L.num(rows.length)), 'more');
@@ -3243,12 +4262,27 @@
         }
 
         const pick = (i) => {
+          stop();
           sel = i;
           gift = -1;
           give = 0;
-          to(0);
-          look(P[i].id);
           show();
+          if (wide.matches) return look(P[i].id);
+          /* on a phone the part opens in its own row */
+          labs.forEach((b, n) => {
+            const li = b.parentNode,
+              open = n === i && !li.classList.contains('open'),
+              v = PART[P[n].id],
+              box = li.querySelector('.inside');
+            li.classList.toggle('open', open);
+            b.setAttribute('aria-expanded', open);
+            if (!open || !v || box.dataset.v) return;
+            const m = new Image(v[2], v[3]);
+            m.alt = '';
+            m.src = 'shots/' + v[1] + '.webp';
+            box.dataset.v = v[0];
+            box.firstChild.append(m);
+          });
         };
         /* one part by itself, or the whole Mac */
         const look = (id, glance) => {
@@ -3271,7 +4305,7 @@
             const link = w.url && /^https:/.test(w.url);
             if (!link && !w.lines) return;
             const b = el(link ? 'a' : 'button', Lang.say(w.label), n ? 'btn' : 'btn gold');
-            b.dataset.way = '';
+            b.dataset.way = w.label;
             if (link) b.href = w.url;
             else {
               b.type = 'button';
@@ -3382,10 +4416,18 @@
             const on = span ? b[i] - a[i] > 0.0001 : i === sel;
             labs[i].classList.toggle('on', on);
             labs[i].setAttribute('aria-pressed', !span && on);
-            labs[i].firstChild.style.setProperty('--g', now[i].toFixed(4));
-            labs[i].firstChild.style.setProperty('--f', lit[i].toFixed(4));
+            labs[i].style.setProperty('--g', now[i].toFixed(4));
+            labs[i].style.setProperty('--f', lit[i].toFixed(4));
+            /* only money that has come is counted here */
+            const full = now[i] > 0.9999;
+            labs[i].classList.toggle('full', full);
+            labs[i].lastChild.textContent = full
+              ? T.full
+              : now[i] > 0.0001
+                ? L.pct(Math.max(1, Math.floor(now[i] * 100))) + ' · ' + L.usd(p.usd)
+                : L.usd(p.usd);
           });
-          all('button', $('f-gifts')).forEach((e, i) => e.setAttribute('aria-pressed', i === gift));
+          all('.giver:not(.next)', $('f-gifts')).forEach((e, i) => e.setAttribute('aria-pressed', i === gift));
           /* the screen comes on from the side the page is read from */
           const r = seen ? sum / F.goal : 0;
           stage.style.setProperty('--p', (r ? Math.min(100, 5 + r * 97) : 0).toFixed(1) + '%');
@@ -3420,79 +4462,51 @@
           }
           $('f-note').textContent = say;
           $('f-wit').textContent = wit;
-          $('f-out').textContent = L.usd(give);
+          $('f-out').textContent = T.plus(L.usd(give));
+          $('f-out').classList.toggle('on', give > 0);
+          track.style.setProperty('--at', ((sum / F.goal) * 100).toFixed(2) + '%');
+          track.style.setProperty('--try', (sum / F.goal).toFixed(5));
+          sums.forEach((b) => b.setAttribute('aria-pressed', +b.value === give));
+          const way = $('f-acts').querySelector('button[data-way]');
+          if (way) way.textContent = give ? T.add(L.usd(give)) : Lang.say(way.dataset.way);
           $('f-all').textContent = whole && give ? T.back : T.all;
-          range.value = give;
-          range.setAttribute('aria-valuetext', $('f-out').textContent + '. ' + say);
+          if (document.activeElement !== range || !held1) range.value = give;
+          range.setAttribute('aria-valuetext', L.usd(give) + '. ' + say);
           /* a small knock as each part is completed */
           const done = lit.filter((n) => n > 0.9999).length;
           if (give && done > was) knock(whole ? [12, 60, 24] : 10);
           was = done;
         }
 
-        ruler.addEventListener(
-          'scroll',
-          () => {
-            const end = ruler.scrollWidth - ruler.clientWidth,
-              x = at(),
-              n = x > end - 3 ? left : Math.min(left, Math.round(x / RATE / 5) * 5);
-            if (n === give) return;
-            /* a light tick under the thumb at every hundred */
-            if (!going && Math.floor(n / 100) !== Math.floor(give / 100)) knock(4);
-            give = n;
-            if (n) {
-              gift = -1;
-              look();
-            }
-            show();
-          },
-          { passive: true }
-        );
-        range.addEventListener('input', () => to(range.value * RATE));
-        let grab = null,
-          drawn = false;
-        ruler.addEventListener('pointerdown', (e) => {
-          if (e.pointerType !== 'mouse') return;
-          grab = { x: e.clientX, at: ruler.scrollLeft };
-          drawn = false;
-          ruler.setPointerCapture(e.pointerId);
-        });
-        ruler.addEventListener('pointermove', (e) => {
-          if (!grab) return;
-          if (Math.abs(grab.x - e.clientX) > 3) drawn = true;
-          ruler.scrollLeft = grab.at + grab.x - e.clientX;
-        });
-        ['pointerup', 'pointercancel'].forEach((t) => ruler.addEventListener(t, () => (grab = null)));
-        /* a touch on the ruler brings that sum to the needle, and a figure is caught whole */
-        ruler.addEventListener('click', (e) => {
-          if (drawn) return;
-          const b = ruler.getBoundingClientRect(),
-            d = root.dir === 'rtl' ? -1 : 1,
-            n = held((at() + (e.clientX - b.left - b.width / 2) * d) / RATE / left) * left,
-            near = Math.round(n / 100) * 100,
-            sum = Math.abs(n - near) < 24 ? near : n;
-          ruler.scrollTo({ left: sum * RATE * d, behavior: calm.matches ? 'auto' : 'smooth' });
+        /* the thumb under a finger is left where the finger is */
+        let held1 = false;
+        range.addEventListener('pointerdown', () => (stop(), (held1 = true)));
+        ['pointerup', 'pointercancel', 'change'].forEach((t) => range.addEventListener(t, () => (held1 = false)));
+        range.addEventListener('input', () => {
+          const n = +range.value;
+          /* a light tick under the thumb at every hundred */
+          if (Math.floor(n / 100) !== Math.floor(give / 100)) knock(4);
+          attempt(n);
         });
 
+        /* the Mac completed, and back again */
+        const stop = () => (going = cancelAnimationFrame(going) || 0);
         $('f-all').addEventListener('click', () => {
-          cancelAnimationFrame(going);
+          stop();
           look();
           const back = give >= left,
-            from = at(),
-            end = back ? 0 : ruler.scrollWidth - ruler.clientWidth;
-          if (calm.matches) return to(end);
+            from = give,
+            end = back ? 0 : left;
+          if (calm.matches) return attempt(end);
           let t0;
           const go = (t) => {
             t0 = t0 || t;
             const k = held((t - t0) / (back ? 900 : 3600));
-            to(from + (end - from) * (k * k * (3 - 2 * k)));
+            attempt(k < 1 ? Math.round((from + (end - from) * (k * k * (3 - 2 * k))) / 5) * 5 : end);
             going = k < 1 ? requestAnimationFrame(go) : 0;
           };
           going = requestAnimationFrame(go);
         });
-        ['pointerdown', 'wheel'].forEach((t) =>
-          ruler.addEventListener(t, () => (going = cancelAnimationFrame(going) || 0), { passive: true })
-        );
         $('f-part').addEventListener('click', () => look());
         $('f-share').addEventListener('click', (e) => {
           const url = location.href.split('#')[0] + '#mac';
@@ -3550,7 +4564,7 @@
         };
         const scene = $('scene');
         if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-          [scene, $('f-stage'), $('rail')].forEach((e) => {
+          [scene, $('f-stage'), $('pin')].forEach((e) => {
             const lean = leaner(e);
             e.addEventListener('pointermove', (m) => {
               const b = e.getBoundingClientRect();
@@ -3560,7 +4574,7 @@
           });
           /* the glass over the computer's picture */
           const desk = document.querySelector('.desk'),
-            img = desk.firstElementChild,
+            img = desk.querySelector('img'),
             glass = document.createElement('i'),
             UP = 1.7;
           glass.className = 'glass';
@@ -3605,74 +4619,149 @@
         { rootMargin: '700px 0px' }
       ).observe($('maker'));
 
-      /* ---------- the dock and the top bar ---------- */
+      /* ---------- the dock, the top bar and the tour ---------- */
       (() => {
-        const out = new Set(['scene', 'first']),
-          at = new IntersectionObserver(
-            (list) => {
-              list.forEach((e) => out[e.isIntersecting ? 'add' : 'delete'](e.target.id));
-              $('dock').classList.toggle(
-                'off',
-                ['scene', 'mac', 'get', 'maker'].some((id) => out.has(id))
-              );
-              document.querySelector('.bar').classList.toggle('solid', !out.has('first'));
-            },
-            { rootMargin: '-68px 0px 0px' }
-          );
-        ['scene', 'first', 'mac', 'get', 'maker'].forEach((id) => at.observe($(id)));
-      })();
-
-      /* ---------- the tour ---------- */
-      (() => {
-        const rail = $('rail'),
-          tabs = all('.jump a'),
-          bar = tabs[0].parentNode,
-          how = () => (calm.matches ? 'auto' : 'smooth');
-        const mark = (id) =>
-          tabs.forEach((a) => {
-            const on = a.hash === '#' + id;
-            if (on === a.hasAttribute('aria-current')) return;
-            a.toggleAttribute('aria-current', on);
-            if (on) bar.style.setProperty('--at', a.offsetTop + 'px');
-            if (on && bar.scrollWidth > bar.clientWidth) {
-              const r = a.getBoundingClientRect(),
-                b = bar.getBoundingClientRect();
-              bar.scrollBy({ left: r.left + r.width / 2 - b.left - b.width / 2, behavior: how() });
-            }
-          });
-        const io = new IntersectionObserver((list) => list.forEach((e) => e.isIntersecting && mark(e.target.id)), {
-          root: rail,
-          threshold: 0.6
-        });
-        tabs.forEach((a) => {
-          const slide = $(a.hash.slice(1));
-          if (!rail.contains(slide)) return;
-          io.observe(slide);
-          a.addEventListener('click', (e) => {
-            e.preventDefault();
-            const r = slide.getBoundingClientRect(),
-              b = rail.getBoundingClientRect(),
-              pad = parseFloat(getComputedStyle(rail).paddingLeft);
-            rail.scrollBy({
-              left: root.dir === 'rtl' ? r.right - (b.right - pad) : r.left - (b.left + pad),
-              behavior: how()
+        const out = new Set(['scene']),
+          wide = matchMedia('(min-width: 1000px)'),
+          bar = $('bar'),
+          pin = $('pin'),
+          slides = all('.slide'),
+          rail = $('rail'),
+          tabs = all('.slide h3 a'),
+          /* how far down the page the stage has each pair of screens */
+          leg = () => (rail.offsetHeight - innerHeight) / (slides.length - 1),
+          to = (i, behavior) =>
+            scrollTo({
+              top: rail.getBoundingClientRect().top + scrollY + i * leg() + 1,
+              ...(behavior && { behavior })
             });
-          });
+        const at = new IntersectionObserver((list) => {
+          list.forEach((e) => out[e.isIntersecting ? 'add' : 'delete'](e.target.id));
+          $('dock').classList.toggle(
+            'off',
+            ['scene', 'mac', 'get', 'maker'].some((id) => out.has(id))
+          );
         });
+        ['scene', 'mac', 'get', 'maker'].forEach((id) => at.observe($(id)));
+
+        let last = scrollY,
+          on = 0,
+          frame = 0;
+        /* on a computer the stage is held while the page moves on, and each leg of the way brings the next screens */
+        const stage = () => {
+          if (!wide.matches) return;
+          const way = -rail.getBoundingClientRect().top / leg(),
+            n = Math.max(0, Math.min(slides.length - 1, Math.floor(way + 0.45)));
+          if (n === on) return;
+          on = n;
+          slides.forEach((s, i) => {
+            s.classList.toggle('on', i === n);
+            s.classList.toggle('gone', i < n);
+          });
+        };
+        const go = () => {
+          frame = 0;
+          const y = scrollY;
+          bar.classList.toggle('solid', y > 30);
+          /* on a phone the bar leaves as the page is read on, and comes back with the first move up */
+          if (Math.abs(y - last) > 8) {
+            bar.classList.toggle('away', !wide.matches && y > last && y > 260);
+            last = y;
+          }
+          stage();
+        };
+        addEventListener('scroll', () => (frame ||= requestAnimationFrame(go)), { passive: true });
+        go();
         /* from the keyboard, while the tour is on the screen */
         addEventListener('keydown', (e) => {
           const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-          if (!step || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, dialog, .pan')) return;
-          const b = rail.getBoundingClientRect();
-          if (b.top > innerHeight * 0.6 || b.bottom < innerHeight * 0.4) return;
-          const slides = tabs.filter((a) => rail.contains($(a.hash.slice(1)))),
-            i = slides.findIndex((a) => a.hasAttribute('aria-current')),
-            next = slides[i + step * (root.dir === 'rtl' ? -1 : 1)];
-          if (!next) return;
+          if (!step || !wide.matches || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, dialog'))
+            return;
+          const b = pin.getBoundingClientRect();
+          if (Math.abs(b.top) > 2) return;
+          const next = on + step * (root.dir === 'rtl' ? -1 : 1);
+          if (!slides[next]) return;
           e.preventDefault();
-          next.click();
+          to(next);
         });
-        all('.duo').forEach((d) => d.addEventListener('click', () => (d.classList.toggle('swap'), knock(6))));
+        tabs.forEach((a, i) =>
+          a.addEventListener('click', (e) => {
+            if (!wide.matches) return;
+            e.preventDefault();
+            to(i);
+          })
+        );
+        const first = tabs.findIndex((a) => a.hash === location.hash);
+        if (first >= 0 && wide.matches) requestAnimationFrame(() => to(first, 'instant'));
+        all('.duo').forEach((d) =>
+          d.addEventListener('click', () => wide.matches || (d.classList.toggle('swap'), knock(6)))
+        );
+      })();
+
+      /* the light on the pattern: it trails the pointer, and blooms under a finger */
+      (() => {
+        const T = 104,
+          world = $('world'),
+          lume = $('lume'),
+          leaf = lume.firstElementChild,
+          lay = (e, x, y) => (e.style.backgroundPosition = `${-(x % T)}px ${-(y % T)}px`),
+          patches = all('.girih');
+        const align = () => {
+          const w = world.getBoundingClientRect();
+          patches
+            .map((g) => [g, g.getBoundingClientRect()])
+            .forEach(([g, b]) => lay(g, Math.round(b.left - w.left), Math.round(b.top - w.top)));
+        };
+        new ResizeObserver(align).observe(world);
+        let want = null,
+          at = null,
+          frame = 0;
+        const draw = () => {
+          const w = world.getBoundingClientRect(),
+            half = lume.offsetWidth / 2,
+            to = [want[0] - w.left - half, want[1] - w.top - half];
+          at = at && !calm.matches ? at.map((n, i) => n + (to[i] - n) * 0.16) : to;
+          const [x, y] = at.map(Math.round);
+          lume.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          lay(leaf, x + leaf.offsetLeft, y + leaf.offsetTop);
+          frame = Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.6 ? requestAnimationFrame(draw) : 0;
+        };
+        const go = () => want && (frame ||= requestAnimationFrame(draw));
+        const off = () => lume.classList.remove('on');
+        /* quieter behind words */
+        const hush = (e) =>
+          lume.classList.toggle('soft', !!e.target.closest?.('p, h2, h3, small, summary, .console, .say'));
+        if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          addEventListener(
+            'pointermove',
+            (e) => {
+              if (!lume.classList.contains('on')) at = null;
+              want = [e.clientX, e.clientY];
+              lume.classList.add('on');
+              hush(e);
+              go();
+            },
+            { passive: true }
+          );
+          /* the page moves under a pointer that is still */
+          addEventListener('scroll', go, { passive: true });
+          root.addEventListener('pointerleave', off);
+          return;
+        }
+        let rest;
+        world.addEventListener(
+          'pointerdown',
+          (e) => {
+            at = null;
+            want = [e.clientX, e.clientY];
+            draw();
+            lume.classList.add('on');
+            hush(e);
+            clearTimeout(rest);
+            rest = setTimeout(off, 900);
+          },
+          { passive: true }
+        );
       })();
 
       /* GitHub's own count of the downloads, kept daily by tools/download_stats.py */

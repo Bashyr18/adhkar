@@ -20,13 +20,14 @@
 
       /* the fund */
       'Help bring Adhkār to iOS': 'ساهم في وصول أذكار إلى iOS',
-      'iOS apps are built and published from a Mac. This fund buys one, for Adhkār, Miftāḥ, Janāzah Companion and the free Islamic apps that follow.':
-        'تطبيقات iOS تُبنى وتُنشر من جهاز ماك. وهذه المساهمات لشراء جهاز واحد، لتطبيقات أذكار ومفتاح ورفيق الجنازة وما يليها من تطبيقات إسلامية مجانية.',
+      'iOS apps are built and published from a Mac. This fund buys one, for Adhkār, <a href="https://bashyr18.github.io/miftah-app/guide/">Miftāḥ</a>, Janāzah Companion and the free Islamic apps that follow.':
+        'تطبيقات iOS تُبنى وتُنشر من جهاز ماك. وهذه المساهمات لشراء جهاز واحد، لتطبيقات أذكار و<a href="https://bashyr18.github.io/miftah-app/guide/">مفتاح</a> ورفيق الجنازة وما يليها من تطبيقات إسلامية مجانية.',
       'MacBook Pro 16-inch in Space Black': 'ماك بوك برو ١٦ بوصة باللون الأسود الفلكي',
       'Adhkār on its screen': 'تطبيق أذكار على شاشته',
       'MacBook Pro 16-inch, M5 Max, 64 GB, 4 TB': 'ماك بوك برو ١٦ بوصة، M5 Max، ذاكرة ٦٤ غ.ب، تخزين ٤ ت.ب',
       'The parts of the Mac': 'أجزاء الجهاز',
       'Try an amount': 'جرّب مبلغًا',
+      Amounts: 'مبالغ',
       Share: 'مشاركة',
       Contributors: 'المساهمون',
       'Contributors, in the order received': 'المساهمون بترتيب الوصول',
@@ -57,53 +58,27 @@
 
       /* the tour */
       'Inside Adhkār': 'داخل التطبيق',
-      'App tour, screen by screen': 'جولة في التطبيق، شاشة شاشة',
-      Today: 'اليوم',
-      Reader: 'القارئ',
-      Prayer: 'الصلاة',
-      Duʿāʾ: 'الدعاء',
-      Jumuʿah: 'الجمعة',
-      Ramaḍān: 'رمضان',
-      Widgets: 'الأدوات',
-      Desktop: 'الحاسوب',
-      Watch: 'الساعة',
       'Opens to what is due now': 'يفتح على ما حان وقته',
-      '<b>Begin in one tap.</b> The play button opens the morning or evening adhkār.':
-        '<b>ابدأ بلمسة.</b> زر التشغيل يفتح أذكار الصباح أو المساء.',
-      '<b>Log each prayer</b> from the same page.': '<b>سجّل كل صلاة</b> من الصفحة نفسها.',
-      '<b>Choose your masjid.</b> Hold the artwork to pick from 15.':
-        '<b>اختر مسجدك.</b> اضغط مطوّلًا على الصورة لتختار من ١٥ مسجدًا.',
+      'Begin the morning or evening adhkār in one tap, and log each prayer from the same page.':
+        'ابدأ أذكار الصباح أو المساء بلمسة، وسجّل كل صلاة من الصفحة نفسها.',
       'Focused, calm reading': 'قراءة هادئة بلا تشتيت',
-      '<b>Count on your fingers.</b> The app keeps your place and your pace.':
-        '<b>اعدد على أصابعك.</b> والتطبيق يحفظ موضعك ويضبط وتيرتك.',
-      '<b>Hands-free.</b> Hear each dhikr, then repeat it in the pause.':
-        '<b>بدون لمس.</b> استمع إلى كل ذكر ثم ردّده في التوقف.',
-      '<b>Every text sourced</b>, with its reference and grade.': '<b>كل نص بمصدره</b>، مع مرجعه ودرجته.',
-      'Offline prayer times &amp; qibla': 'المواقيت والقبلة بلا إنترنت',
-      '<b>34,000 cities</b>, worked out on your device without internet.':
-        '<b>٣٤ ألف مدينة</b>، تُحسب مواقيتها على جهازك بلا إنترنت.',
-      '<b>Qibla compass</b> that vibrates gently when you face it.': '<b>بوصلة القبلة</b> تهتز برفق حين تستقبلها.',
-      '<b>Learn the prayer</b> step by step, with what to say in each.':
-        '<b>تعلّم الصلاة</b> خطوة خطوة، مع ما يُقال في كل منها.',
-      'The best times to ask': 'أوقات يُرجى فيها إجابة الدعاء',
-      '<b>A dial of the day</b> with the times named in authentic hadith, for your city.':
-        '<b>دائرة اليوم</b> بالأوقات الواردة في الأحاديث الصحيحة، بحسب مدينتك.',
-      '<b>Your own duʿāʾ list</b>, with a reminder when each time opens.':
-        '<b>قائمة أدعيتك</b>، مع تنبيه عند دخول كل وقت.',
-      '<b>A private notebook</b>, encrypted on your device.': '<b>دفتر خاص</b> مشفّر على جهازك.',
+      'Count on your fingers, or listen and repeat hands-free. Every text has its reference and grade.':
+        'اعدد على أصابعك، أو استمع وردّد بدون لمس. ولكل نص مرجعه ودرجته.',
+      'Prayer times without internet': 'المواقيت بلا إنترنت',
+      '34,000 cities, worked out on your device. The qibla compass vibrates gently as you face it.':
+        '٣٤ ألف مدينة تُحسب مواقيتها على جهازك، وبوصلة للقبلة تهتز برفق حين تستقبلها.',
+      'The best times to ask': 'أوقات يُرجى فيها الدعاء',
+      'The times named in authentic hadith, for your city, with your own duʿāʾ list and an encrypted notebook.':
+        'الأوقات الواردة في الأحاديث الصحيحة بحسب مدينتك، مع قائمة أدعيتك ودفتر خاص مشفّر.',
       'Friday has its own page': 'للجمعة صفحتها',
-      '<b>Sūrat al-Kahf</b> in muṣḥaf pages, ready from Thursday at Maghrib.':
-        '<b>سورة الكهف</b> بصفحات المصحف، جاهزة من مغرب الخميس.',
-      '<b>The sunnahs of the day</b> as a short checklist.': '<b>سنن اليوم</b> في قائمة قصيرة.',
-      '<b>The last hour</b> before Maghrib, with a reminder for duʿāʾ.': '<b>آخر ساعة</b> قبل المغرب، مع تنبيه للدعاء.',
+      'Sūrat al-Kahf in muṣḥaf pages, the sunnahs of the day, and a reminder for the last hour before Maghrib.':
+        'سورة الكهف بصفحات المصحف، وسنن اليوم، وتنبيه لآخر ساعة قبل المغرب.',
       'Ramaḍān, day by day': 'رمضان يومًا بيوم',
-      '<b>Suḥūr and ifṭār</b> counted down each day.': '<b>السحور والإفطار</b> بعدّ تنازلي كل يوم.',
-      '<b>Fasts, tarāwīḥ and your juzʾ</b>, each logged in a tap.': '<b>الصيام والتراويح والجزء</b>، كلٌّ يُسجَّل بلمسة.',
-      '<b>After ʿĪd</b>, the fasts of Shawwāl and any to make up.': '<b>بعد العيد</b>، صيام شوال وما عليك من قضاء.',
+      'Suḥūr and ifṭār counted down. Fasts, tarāwīḥ and your juzʾ, each logged in a tap.':
+        'عدّ تنازلي للسحور والإفطار، والصيام والتراويح والجزء تُسجَّل كلها بلمسة.',
       'On your home screen': 'على شاشتك الرئيسية',
-      '<b>Four widgets</b> for prayer times, tasbīḥ and habits.': '<b>أربع أدوات</b> للمواقيت والتسبيح والعادات.',
-      '<b>A floating counter</b> for a set of 33 over any app.': '<b>عدّاد عائم</b> لثلاث وثلاثين فوق أي تطبيق.',
-      '<b>A prayer countdown</b> beside the status bar.': '<b>عدّ تنازلي للصلاة</b> بجوار شريط الحالة.',
+      'Four widgets, a floating counter over any app, and a prayer countdown beside the status bar.':
+        'أربع أدوات، وعدّاد عائم فوق أي تطبيق، وعدّ تنازلي للصلاة بجوار شريط الحالة.',
 
       /* the computer and the watch */
       'On Windows': 'على ويندوز',
@@ -146,13 +121,22 @@
       /* the maker */
       'Designed and built by': 'تصميم وتطوير',
       'Bashir Badmus': 'بشير بادموس',
-      'A one-man team designing, illustrating and building Adhkār, Miftāḥ, Janāzah Companion and other free, open-source Islamic apps for the ummah.':
-        'فريق من شخص واحد يصمّم ويرسم ويبني أذكار ومفتاح ورفيق الجنازة وتطبيقات إسلامية أخرى مجانية ومفتوحة المصدر، للأمة.',
+      'A one-man team designing, illustrating and building Adhkār, <a href="https://bashyr18.github.io/miftah-app/guide/">Miftāḥ</a>, Janāzah Companion and other free, open-source Islamic apps for the ummah.':
+        'فريق من شخص واحد يصمّم ويرسم ويبني أذكار و<a href="https://bashyr18.github.io/miftah-app/guide/">مفتاح</a> ورفيق الجنازة وتطبيقات إسلامية أخرى مجانية ومفتوحة المصدر، للأمة.',
       'Work with Bashir': 'اعمل مع بشير',
       'Source on GitHub': 'المصدر على GitHub',
       'Support the project': 'ادعم المشروع',
-      'Adhkār by Bashir Badmus. Open source under GPL-3.0.': 'أذكار، من بشير بادموس. مفتوح المصدر برخصة GPL-3.0.',
-      Releases: 'الإصدارات',
+
+      /* the foot of the page */
+      'Free, for the ummah.': 'مجاني، للأمة.',
+      'All releases': 'كل الإصدارات',
+      Projects: 'المشاريع',
+      'Adhkār on GitHub': 'أذكار على GitHub',
+      Miftāḥ: 'مفتاح',
+      Help: 'المساعدة',
+      Installing: 'التثبيت',
+      'Open source under GPL-3.0.': 'مفتوح المصدر برخصة GPL-3.0.',
+      'Back to top': 'إلى الأعلى',
       'Report an issue': 'أبلغ عن مشكلة',
 
       /* the pictures */
@@ -190,6 +174,10 @@
       built: (shares) => join(shares),
       more: (n) => `عرض الكل (${n})`,
       thanks: 'شكرًا لك.',
+      plus: (sum) => sum.replace('\u2066', '\u2066+'),
+      full: 'اكتمل',
+      next: 'كن التالي',
+      add: (sum) => `ساهم بـ ${sum}`,
       share: (part, n) => (n ? `${n} من ${part}` : part),
       tried: (sum, whole, bit) =>
         sum +
