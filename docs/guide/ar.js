@@ -15,6 +15,7 @@
       'Daily adhkār, prayer times, duʿāʾ, Jumuʿah and Ramaḍān in one private app. Free, no ads, no account.':
         'أذكار اليوم ومواقيت الصلاة والدعاء والجمعة ورمضان في تطبيق واحد يحفظ خصوصيتك. مجاني، بلا إعلانات ولا حساب.',
       'Get it on Google Play': 'حمّله من Google Play',
+      'Help bring it to iOS': 'ادعم نسخة iOS',
       Windows: 'ويندوز',
 
       /* the fund */
@@ -192,6 +193,8 @@
       left: (part, sum) => `${part}: بقي ${sum}`,
       done: (part) => `${part}: اكتمل`,
       gave: (name, shares) => `${name}: ${join(shares)}`,
+      built: (shares) => join(shares),
+      more: (n) => `عرض الكل (${n})`,
       thanks: 'شكرًا لك.',
       share: (part, n) => (n ? `${n} من ${part}` : part),
       tried: (sum, whole, bit) =>

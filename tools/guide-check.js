@@ -141,6 +141,25 @@ module.exports = async (page) => {
 
   await page.eval("document.querySelectorAll('details').forEach(d=>d.querySelector('summary').click());1");
   assert.ok(await page.eval("[].every.call(document.querySelectorAll('details'),d=>d.open)"), 'an answer stays shut');
+  /* the page closes at night, by the masjid; and an iPhone is led to the fund, in Arabic too */
+  await page.eval("scrollTo({top:1e6,behavior:'instant'});1");
+  await page.wait(500);
+  assert.match(
+    await page.eval("getComputedStyle(document.querySelector('.maker .masjid')).backgroundImage"),
+    /-night\.webp/,
+    'the last picture did not come'
+  );
+  const phone = {
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Version/19.0 Mobile Safari/604.1'
+  };
+  await page.send('Emulation.setUserAgentOverride', phone);
+  await page.send('Page.navigate', { url: process.env.CDP_ORIGIN + '?lang=ar' });
+  await page.wait(1200);
+  assert.match(
+    await page.eval("document.getElementById('d-get').textContent+document.getElementById('d-get').hash"),
+    /[\u0621-\u064a].*#mac$/,
+    'the iPhone button'
+  );
   assert.equal(page.errs.length, 0, page.errs.slice(0, 3).join(' | '));
   console.log('Guide checks passed: ' + src.all.length + ' pictures, ' + Math.round(first / 1024) + ' KB to open');
 };

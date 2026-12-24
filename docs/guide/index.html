@@ -145,9 +145,10 @@
         scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
-        background: var(--bg);
+        background: var(--over, var(--bg));
       }
       body {
+        background: var(--bg);
         font:
           500 17px/1.55 Quicksand,
           Plex,
@@ -206,7 +207,10 @@
         scroll-margin-top: 24px;
       }
       .in {
-        width: min(1120px, 100% - max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right)) * 2);
+        width: min(
+          var(--wide, 1120px),
+          100% - max(var(--pad), env(safe-area-inset-left), env(safe-area-inset-right)) * 2
+        );
         margin-inline: auto;
       }
       .btn {
@@ -330,7 +334,8 @@
       }
       .stars {
         position: absolute;
-        inset: 0 0 48%;
+        inset: -8px -8px 48%;
+        translate: calc(var(--x, 0) * 5px) calc(var(--y, 0) * 4px);
         z-index: -2;
         opacity: var(--night);
         background:
@@ -349,7 +354,14 @@
         bottom: 46px;
         width: min(124vw, (100svh - 392px) * 1.19);
         aspect-ratio: 756 / 636;
-        translate: -50% 0;
+        translate: calc(-50% - var(--x, 0) * 5px) 0;
+      }
+      .land::after {
+        content: '';
+        position: absolute;
+        inset: auto -100vw -2px;
+        height: 9%;
+        background: linear-gradient(transparent, var(--bg) 92%);
       }
       .masjid {
         position: absolute;
@@ -364,12 +376,13 @@
         width: 34px;
         height: 34px;
         margin-left: -17px;
+        translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 9px);
         border-radius: 50%;
         box-shadow: inset -8px -4px 0 0 #f7e8c6;
         filter: drop-shadow(0 0 12px rgb(247 226 180 / 0.7));
         rotate: -14deg;
       }
-      :root[data-theme='light'] .orb {
+      :root[data-theme='light'] .scene .orb {
         background: #fffaf0;
         box-shadow:
           0 0 26px 14px rgb(255 246 222 / 0.95),
@@ -511,7 +524,7 @@
         z-index: -1;
         background:
           radial-gradient(48% 46% at 50% 52%, rgb(217 178 111 / 0.42), transparent),
-          radial-gradient(60% 60% at 42% 46%, rgb(120 96 214 / 0.34), transparent);
+          radial-gradient(41% 46% at 42% 48%, rgb(120 96 214 / 0.34), transparent);
         opacity: calc(0.35 + var(--r, 0) * 0.65);
         transition: opacity 0.4s;
       }
@@ -750,8 +763,7 @@
         -webkit-mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
         mask: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent);
       }
-      .ruler::-webkit-scrollbar,
-      .donors::-webkit-scrollbar {
+      .ruler::-webkit-scrollbar {
         display: none;
       }
       .tape {
@@ -834,40 +846,130 @@
       .acts .gold {
         flex-basis: 100%;
       }
-      .donors {
-        display: flex;
-        gap: 8px;
-        margin: 10px calc(var(--pad) * -1) 0;
-        padding: 2px var(--pad);
-        overflow-x: auto;
-        scrollbar-width: none;
-        overscroll-behavior-x: contain;
-      }
+      /* the contributors: each with a ring of the Mac's seven parts, lit where their gift went */
       .donors-t {
-        margin-top: 24px;
-        font-size: 15px;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-top: 32px;
+        font-size: 18px;
         font-weight: 700;
       }
-      .chip {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 46px;
-        padding: 0 16px;
-        border-radius: 99px;
-        border: 1px solid var(--line);
-        background: var(--s1);
+      .donors-t em {
+        font-style: normal;
         font-size: 15px;
-        white-space: nowrap;
-        cursor: pointer;
+        color: var(--t2);
+        font-variant-numeric: tabular-nums;
       }
-      .chip span {
+      .donors {
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--s1);
+        overflow: hidden;
+      }
+      .donors li:not([hidden]) {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+      }
+      .donors li + li::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto;
+        inset-inline-start: 74px;
+        height: 1px;
+        background: var(--line);
+      }
+      .giver {
+        appearance: none;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        align-items: center;
+        column-gap: 14px;
+        width: 100%;
+        min-height: 76px;
+        padding: 12px 16px;
+        border: 0;
+        background: none;
+        text-align: start;
+        line-height: 1.35;
+        cursor: pointer;
+        transition: background 0.25s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .giver:active {
+        background: color-mix(in srgb, var(--gold) 9%, transparent);
+      }
+      .giver[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--gold) 14%, transparent);
+      }
+      .giver:focus-visible {
+        outline-offset: -3px;
+        border-radius: 24px;
+      }
+      .giver b {
+        font-size: 17px;
+        overflow-wrap: anywhere;
+      }
+      .giver .sum-of {
+        font-size: 17px;
+        font-weight: 700;
         color: var(--ink);
         font-variant-numeric: tabular-nums;
       }
-      .chip[aria-pressed='true'] {
-        border-color: var(--gold);
-        background: color-mix(in srgb, var(--gold) 16%, var(--s1));
+      .giver small {
+        grid-column: 2 / -1;
+        font-size: 14px;
+        color: var(--t2);
+        text-wrap: pretty;
+      }
+      .giver svg {
+        grid-row: 1 / 3;
+        width: 44px;
+        height: 44px;
+        fill: none;
+        stroke-width: 3.4;
+      }
+      .giver circle {
+        stroke: color-mix(in srgb, var(--t1) 15%, var(--s1));
+        stroke-dasharray: var(--l) 100;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+      .giver .past {
+        stroke: color-mix(in srgb, var(--gold) 42%, var(--s1));
+      }
+      .giver .own {
+        stroke: var(--gold);
+        stroke-width: 4.4;
+        transition: stroke-dasharray 0.9s 0.25s var(--ease);
+      }
+      .giver path {
+        stroke: var(--gold);
+        stroke-width: 1.3;
+        stroke-linejoin: round;
+        transform-origin: 50% 50%;
+        transition:
+          fill 0.25s,
+          transform 0.6s var(--ease);
+      }
+      .giver[aria-pressed='true'] path {
+        fill: var(--gold);
+        transform: rotate(45deg);
+      }
+      .donors:not(.seen) .own {
+        stroke-dasharray: 0 100;
+      }
+      .more {
+        width: 100%;
+        min-height: 52px;
+        border: 0;
+        background: none;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--ink);
+        cursor: pointer;
       }
 
       /* the account, on a sheet that comes up under the thumb */
@@ -888,16 +990,38 @@
       .sheet:focus {
         outline: none;
       }
-      .sheet[open] {
-        animation: rise 0.42s var(--ease);
-      }
-      @keyframes rise {
-        from {
-          transform: translateY(100%);
-        }
+      .sheet {
+        transform: translateY(100%);
+        transition:
+          transform 0.42s var(--ease),
+          overlay 0.42s allow-discrete,
+          display 0.42s allow-discrete;
       }
       .sheet::backdrop {
         background: rgb(4 5 12 / 0.6);
+        opacity: 0;
+        transition:
+          opacity 0.42s var(--ease),
+          overlay 0.42s allow-discrete,
+          display 0.42s allow-discrete;
+      }
+      .sheet[open] {
+        transform: none;
+      }
+      .sheet[open]::backdrop {
+        opacity: var(--shade, 1);
+      }
+      @starting-style {
+        .sheet[open] {
+          transform: translateY(100%);
+        }
+        .sheet[open]::backdrop {
+          opacity: 0;
+        }
+      }
+      .sheet.held,
+      .sheet.held::backdrop {
+        transition: none;
       }
       .grip {
         width: 100%;
@@ -916,6 +1040,8 @@
         opacity: 0.4;
       }
       .sheet header {
+        touch-action: none;
+        user-select: none;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1335,7 +1461,48 @@
         color: var(--t1);
       }
 
-      /* the maker */
+      /* the maker: the page closes at night, by the same masjid */
+      .maker,
+      footer {
+        --bg: #07080d;
+        --s1: #10131c;
+        --s3: #262b3b;
+        --line: rgb(240 228 206 / 0.13);
+        --t1: #f5f0e7;
+        --t2: #c2bbb4;
+        --gold: #d9b26f;
+        --ink: #f1d59e;
+        --night: 1;
+        color: var(--t1);
+        color-scheme: dark;
+      }
+      .ch.maker {
+        --masjid: none;
+        --w: 118vw;
+        position: relative;
+        isolation: isolate;
+        overflow: clip;
+        border: 0;
+        border-radius: 32px 32px 0 0;
+        padding: 64px 0 calc(var(--w) * 0.87);
+        background: linear-gradient(#0d0e2a, #272552 48%, #4b3f6d 68%, #a87a83 86%, var(--bg));
+      }
+      .maker.near {
+        --masjid: url(shots/scene/phone-night.webp);
+      }
+      .maker .land {
+        bottom: 0;
+        width: var(--w);
+      }
+      @media (min-aspect-ratio: 1/1) {
+        .ch.maker {
+          --w: min(68vw, 1700px);
+          padding-bottom: calc(var(--w) * 0.33);
+        }
+        .maker.near {
+          --masjid: url(shots/scene/wide-night.webp);
+        }
+      }
       .maker .eyebrow {
         display: inline-flex;
         align-items: center;
@@ -1377,12 +1544,6 @@
         -webkit-background-clip: text;
         background-clip: text;
       }
-      :root[data-theme='light'] .maker h2 span {
-        background: linear-gradient(125deg, #1c1914 0%, #3f311c 42%, #8a6420 72%, #1c1914 100%);
-        background-size: 180% 100%;
-        -webkit-background-clip: text;
-        background-clip: text;
-      }
       .maker p {
         max-width: 33em;
         margin-top: 20px;
@@ -1399,8 +1560,8 @@
         flex-basis: 100%;
       }
       footer {
-        border-top: 1px solid var(--line);
-        padding: 20px 0 calc(100px + env(safe-area-inset-bottom));
+        background: var(--bg);
+        padding: 20px 0 calc(28px + env(safe-area-inset-bottom));
         color: var(--t2);
         font-size: 15px;
       }
@@ -1447,6 +1608,9 @@
       }
       .dock .btn {
         flex: 1;
+        padding: 0 14px;
+        text-align: center;
+        line-height: 1.25;
       }
       .ring {
         display: flex;
@@ -1519,6 +1683,7 @@
         }
         h1 {
           font-size: clamp(46px, 6vw, 86px);
+          max-width: 9.3em;
         }
         .lead {
           margin: 18px 0 26px;
@@ -1614,16 +1779,32 @@
           left: auto;
           inset-inline-end: 0;
           bottom: 0;
-          width: min(86vw, (100svh - 70px) * 1.9);
-          aspect-ratio: 1344 / 706;
-          translate: none;
+          width: min(78vw, (100svh - 70px) * 1.69);
+          aspect-ratio: 1194 / 706;
+          translate: calc(var(--x, 0) * -7px) 0;
         }
         [dir='rtl'] .masjid {
           transform: scaleX(-1);
         }
+        /* past the picture's edge its own trees and lawn go on, turned about, for as far as the screen does */
+        .masjid::before,
+        .masjid::after {
+          content: '';
+          position: absolute;
+          inset-block: 0;
+          width: 27%;
+          background: var(--masjid) 0 100% / 370.4% auto no-repeat;
+        }
+        .masjid::before {
+          right: calc(100% - 1px);
+          transform: scaleX(-1);
+        }
+        .masjid::after {
+          right: calc(127% - 2px);
+        }
         .orb {
           left: auto;
-          inset-inline-end: 34%;
+          inset-inline-end: 38%;
           top: 7%;
           width: 44px;
           height: 44px;
@@ -1634,7 +1815,7 @@
       /* a computer */
       @media (min-width: 1000px) {
         html {
-          scroll-padding-top: 80px;
+          scroll-padding-top: 66px;
         }
         .bar {
           position: sticky;
@@ -1664,7 +1845,7 @@
         }
         .hello .pc {
           display: inline-flex;
-          background: color-mix(in srgb, var(--s1) 60%, transparent);
+          background: color-mix(in srgb, var(--s1) 92%, transparent);
         }
         .teaser {
           padding-bottom: 34px;
@@ -1680,13 +1861,8 @@
           align-self: center;
           margin-inline-end: -4vw;
         }
-        .money,
-        .donors {
+        .money {
           margin-inline: 0;
-          padding-inline: 0;
-        }
-        .donors {
-          flex-wrap: wrap;
         }
         .tape::after {
           width: 215px;
@@ -1722,10 +1898,67 @@
           border-radius: 0;
           font-size: 19px;
         }
+        .jump [aria-current] {
+          border-color: var(--line);
+        }
+        .jump::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          inset-inline-start: 0;
+          width: 2px;
+          height: 58px;
+          border-radius: 2px;
+          background: var(--gold);
+          transform: translateY(var(--at, 0));
+          transition: transform 0.45s var(--ease);
+        }
         .rail {
           margin: 0;
           padding: 0;
           border-radius: 28px;
+        }
+        .slide .ph {
+          translate: calc(var(--x, 0) * 5px) calc(var(--y, 0) * 4px);
+        }
+        .slide .ph + .ph {
+          translate: calc(var(--x, 0) * 14px) calc(var(--y, 0) * 9px);
+        }
+        .fund .stage {
+          perspective: 1500px;
+        }
+        .fund .mac {
+          rotate: y calc(var(--x, 0) * 7deg);
+        }
+        /* a glass over the picture of the computer */
+        .desk {
+          position: relative;
+        }
+        .glass {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 260px;
+          height: 260px;
+          margin: -130px 0 0 -130px;
+          border-radius: 50%;
+          border: 2px solid #e3bd7c;
+          background-color: var(--s1);
+          background-repeat: no-repeat;
+          box-shadow: 0 22px 50px -16px rgb(0 0 0 / 0.6);
+          opacity: 0;
+          scale: 0.7;
+          transition:
+            opacity 0.2s,
+            scale 0.3s var(--ease);
+          pointer-events: none;
+        }
+        .glass.on {
+          opacity: 1;
+          scale: 1;
+        }
+        .desk:has(.glass.on) {
+          cursor: none;
         }
         .slide {
           gap: 44px;
@@ -1760,11 +1993,17 @@
           display: flex;
           flex-direction: column;
           align-items: flex-start;
-          justify-content: space-between;
           padding: 20px 16px;
         }
         .places .go {
-          margin-top: 18px;
+          margin-top: auto;
+          margin-bottom: 6px;
+        }
+        .places li:not(:has(.alt)) .go {
+          margin-bottom: 50px;
+        }
+        .places p {
+          margin: 6px 0 18px;
         }
         .places .qr {
           display: flex;
@@ -1785,6 +2024,48 @@
         }
         .dock {
           display: none;
+        }
+      }
+      /* a big screen is given to the pictures */
+      @media (min-width: 1600px) {
+        :root {
+          --wide: 1320px;
+        }
+        .fund-grid {
+          column-gap: 110px;
+        }
+        .fund-grid .mac {
+          width: min(100%, 860px);
+        }
+        .ph {
+          height: 540px;
+        }
+        .slide {
+          gap: 80px;
+        }
+      }
+      @media (min-width: 2200px) {
+        :root {
+          --wide: 1500px;
+        }
+      }
+      /* a laptop's short window: the words stay in the sky */
+      @media (min-width: 900px) and (max-height: 800px) {
+        .hello {
+          padding-top: 88px;
+        }
+        h1 {
+          font-size: min(6vw, 10.4svh);
+        }
+        /* and the Mac stays beside the figures */
+        .fund .stage {
+          position: sticky;
+          top: 84px;
+          align-self: start;
+        }
+        .lead {
+          margin: 12px 0 20px;
+          font-size: 18px;
         }
       }
       /* a phone on its side */
@@ -1815,8 +2096,10 @@
         .lab:hover {
           color: var(--ink);
         }
+        .giver:hover:not([aria-pressed='true']) {
+          background: color-mix(in srgb, var(--gold) 6%, transparent);
+        }
         .places li:not(.qr):hover,
-        .chip:hover,
         .tool:hover,
         .pill:hover {
           border-color: color-mix(in srgb, var(--gold) 60%, transparent);
@@ -1826,9 +2109,9 @@
       @media (prefers-reduced-motion: no-preference) {
         @supports (animation-timeline: view()) {
           /* the masjid is left behind more slowly than the words, and the moon more slowly still */
-          .land,
-          .orb,
-          .stars {
+          .scene .land,
+          .scene .orb,
+          .scene .stars {
             animation: sink linear both;
             animation-timeline: scroll(root);
             animation-range: 0 100svh;
@@ -1900,6 +2183,16 @@
               transform: translateX(calc(var(--d) * 70px)) rotate(calc(var(--d) * 24deg));
             }
           }
+          .maker .land {
+            animation: rise linear both;
+            animation-timeline: view(block);
+            animation-range: entry 0% entry 100%;
+          }
+          @keyframes rise {
+            from {
+              transform: translateY(26%);
+            }
+          }
           .maker h2 span {
             animation: drift linear both;
             animation-timeline: view(block);
@@ -1929,8 +2222,8 @@
         * {
           transition: none !important;
         }
-        .sheet[open] {
-          animation: none;
+        .sheet::backdrop {
+          transition: none;
         }
       }
     </style>
@@ -2064,7 +2357,7 @@
               <button class="btn" id="f-all" type="button"></button>
               <button class="btn" id="f-share" type="button" data-t>Share</button>
             </div>
-            <p class="donors-t" data-t>Contributors</p>
+            <p class="donors-t"><span data-t>Contributors</span><em id="f-n" aria-hidden="true"></em></p>
             <ol class="donors" id="f-gifts" aria-label="Contributors, in the order received">
               <!--fund:gifts-->
               <li><b>Abu Khadeejah</b><span>$160.84</span></li>
@@ -2425,6 +2718,11 @@
         </section>
 
         <section class="ch maker" id="maker">
+          <div class="stars" aria-hidden="true"></div>
+          <div class="land" aria-hidden="true">
+            <div class="orb"></div>
+            <div class="masjid"></div>
+          </div>
           <div class="in">
             <span class="eyebrow">B3 Labs</span>
             <h2><small data-t>Designed and built by</small><span data-t>Bashir Badmus</span></h2>
@@ -2477,6 +2775,8 @@
         all = (q, from = document) => [...from.querySelectorAll(q)],
         root = document.documentElement,
         calm = matchMedia('(prefers-reduced-motion: reduce)'),
+        /* a phone that can be felt, once it has been touched */
+        knock = (n) => navigator.userActivation?.hasBeenActive && navigator.vibrate?.(n),
         keep = (k, v) => {
           try {
             localStorage.setItem('guide.' + k, v);
@@ -2523,6 +2823,8 @@
           left: (part, sum) => `${part}: ${sum} to go`,
           done: (part) => `${part}: complete`,
           gave: (name, shares) => `${name}: ${join(shares)}`,
+          built: (shares) => join(shares),
+          more: (n) => `Show all ${n}`,
           thanks: 'Thank you.',
           share: (part, n) => (n ? `${n} of the ${part.toLowerCase()}` : `the ${part.toLowerCase()}`),
           tried: (sum, whole, bit) =>
@@ -2616,9 +2918,21 @@
                 '.webp';
             if (i.getAttribute('src') !== src) i.src = src;
           });
+        /* the browser's bar, and the pull past the top, are the sky at the opening and the page below it */
+        let sky = true;
+        const tint = () => {
+          const top = day() ? '#8fbbdf' : '#0d0e2a';
+          root.style.setProperty('--over', sky ? top : '');
+          document.querySelector('meta[name=theme-color]').content = sky
+            ? top
+            : getComputedStyle(root).getPropertyValue('--bg').trim();
+        };
+        new IntersectionObserver(([e]) => ((sky = e.isIntersecting), tint()), { rootMargin: '0px 0px -98%' }).observe(
+          $('scene')
+        );
         const set = (t) => {
           root.dataset.theme = t;
-          document.querySelector('meta[name=theme-color]').content = day() ? '#8fbbdf' : '#0d0e2a';
+          tint();
           pictures();
         };
         Lang.on(pictures);
@@ -2683,13 +2997,29 @@
           range = $('f-try'),
           stage = $('f-stage'),
           sheet = $('f-sheet');
-        let F, P, have, left, give, sel, gift, labs, was, seen;
+        let F,
+          P,
+          have,
+          left,
+          give,
+          sel,
+          gift,
+          labs,
+          was,
+          seen,
+          going = 0,
+          shown;
 
         /* right to left, a scroller counts down from nothing */
         const at = () => Math.abs(ruler.scrollLeft),
           to = (x) => (ruler.scrollLeft = x * (root.dir === 'rtl' ? -1 : 1));
         /* how much of each part a sum fills, counted from the case up */
         const fill = (sum) => P.map((p) => held((sum - p.from) / p.usd));
+        /* what a span of the fund covers, part by part, and how that is said */
+        const parts = (a, b) =>
+            P.map((p, i) => ({ p, d: b[i] - a[i], end: b[i] > 0.9999 })).filter((x) => x.d > 0.0001),
+          much = (x) => T.share(Lang.say(x.p.name), x.d > 0.9999 ? '' : L.pct(Math.max(1, Math.round(x.d * 100)))),
+          called = (g) => (Lang.ar() && g.ar) || Lang.say(g.name);
         const el = (tag, text, cls) => {
           const e = document.createElement(tag);
           if (text != null) e.textContent = text;
@@ -2716,17 +3046,7 @@
           $('f-spec').textContent = Lang.say(F.item);
           all('.ring-now').forEach((e) => e.setAttribute('stroke-dasharray', share.toFixed(1) + ' 100'));
           document.querySelector('.dial').dataset.n = pct;
-          $('f-gifts').replaceChildren(
-            ...F.gifts.map((g, i) => {
-              const li = el('li'),
-                b = el('button', null, 'chip');
-              b.type = 'button';
-              b.append(el('b', (Lang.ar() && g.ar) || Lang.say(g.name)), el('span', L.usd(g.usd)));
-              b.onclick = () => ((gift = gift === i ? -1 : i), (give = 0), to(0), look(), show());
-              li.append(b);
-              return li;
-            })
-          );
+          givers();
           const tape = $('f-tape');
           tape.style.width = left * RATE + 'px';
           tape.replaceChildren();
@@ -2743,12 +3063,64 @@
             b.type = 'button';
             b.prepend(el('i'));
             b.onclick = () => pick(i);
+            b.onpointerenter = (e) => e.pointerType === 'mouse' && look(p.id, true);
+            b.onpointerleave = (e) => e.pointerType === 'mouse' && look(shown);
             return b;
           });
           $('f-labs').replaceChildren(...labs);
           ways();
           look();
           show();
+        }
+
+        /* everyone who gave, in the order received; a long list opens with its first five */
+        function givers() {
+          const list = $('f-gifts'),
+            few = 5,
+            step = 100 / P.length,
+            room = 4.6;
+          let sum = 0;
+          const arc = (cls, i, a, b) =>
+            `<circle class="${cls}" cx="22" cy="22" r="19.4" pathLength="100" style="--l:${Math.max(0.7, (b - a) * (step - room)).toFixed(2)}" stroke-dashoffset="${-(i * step + room / 2 + a * (step - room)).toFixed(2)}"/>`;
+          const rows = F.gifts.map((g, i) => {
+            const a = fill(sum),
+              b = fill((sum += g.usd)),
+              li = el('li'),
+              row = el('button', null, 'giver'),
+              what = T.built(parts(a, b).map(much));
+            row.type = 'button';
+            row.innerHTML =
+              '<svg viewBox="0 0 44 44" aria-hidden="true">' +
+              P.map(
+                (p, n) =>
+                  arc('', n, 0, 1) +
+                  (a[n] > 0.0001 ? arc('past', n, 0, a[n]) : '') +
+                  (b[n] - a[n] > 0.0001 ? arc('own', n, a[n], b[n]) : '')
+              ).join('') +
+              '<path d="M22 14.5l2.2 2.2h3.1v3.1l2.2 2.2-2.2 2.2v3.1h-3.1L22 29.5l-2.2-2.2h-3.1v-3.1L14.5 22l2.2-2.2v-3.1h3.1z"/></svg>';
+            row.append(
+              el('b', called(g)),
+              el('span', L.usd(g.usd), 'sum-of'),
+              el('small', what.charAt(0).toUpperCase() + what.slice(1))
+            );
+            row.onclick = () => ((gift = gift === i ? -1 : i), (give = 0), to(0), look(), show());
+            li.append(row);
+            li.hidden = F.gifts.length > few + 1 && i >= few;
+            return li;
+          });
+          $('f-n').textContent = L.num(rows.length);
+          list.replaceChildren(...rows);
+          list.parentNode.querySelector('.more')?.remove();
+          if (rows.some((e) => e.hidden)) {
+            const b = el('button', T.more(L.num(rows.length)), 'more');
+            b.type = 'button';
+            b.onclick = () => {
+              rows.forEach((e) => (e.hidden = false));
+              b.remove();
+              rows[few].firstChild.focus({ preventScroll: true });
+            };
+            list.after(b);
+          }
         }
 
         const pick = (i) => {
@@ -2760,7 +3132,8 @@
           show();
         };
         /* one part by itself, or the whole Mac */
-        const look = (id) => {
+        const look = (id, glance) => {
+          if (!glance) shown = id;
           const v = PART[id],
             box = $('f-part');
           stage.classList.toggle('close', !!v);
@@ -2828,27 +3201,50 @@
             if (n) getSelection().selectAllChildren(n);
             return;
           }
-          navigator.vibrate?.(10);
+          knock(10);
           b.textContent = done;
           setTimeout(() => (b.textContent = before), 1800);
         };
         sheet.addEventListener('click', (e) => e.target === sheet && sheet.close());
-        /* drawn down by its grip, as a sheet on a phone is */
+        /* drawn down by its top, as a sheet on a phone is: far enough, or fast enough, and it goes */
         (() => {
-          const grip = $('f-grip');
-          let from = null;
-          grip.addEventListener('pointerdown', (e) => ((from = e.clientY), grip.setPointerCapture(e.pointerId)));
-          grip.addEventListener('pointermove', (e) => {
-            if (from != null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - from)}px)`;
-          });
-          ['pointerup', 'pointercancel'].forEach((t) =>
-            grip.addEventListener(t, (e) => {
+          let from = null,
+            y,
+            when,
+            speed;
+          const move = (n) => {
+            sheet.style.transform = n ? `translateY(${n}px)` : '';
+            sheet.style.setProperty('--shade', n ? held(1 - n / sheet.offsetHeight).toFixed(3) : '');
+          };
+          [$('f-grip'), sheet.querySelector('header')].forEach((top) => {
+            top.addEventListener('pointerdown', (e) => {
+              if (e.target.closest('button')) return;
+              from = y = e.clientY;
+              when = e.timeStamp;
+              speed = 0;
+              top.setPointerCapture(e.pointerId);
+              sheet.classList.add('held');
+            });
+            top.addEventListener('pointermove', (e) => {
               if (from == null) return;
-              if (e.clientY - from > 90) sheet.close();
-              from = null;
-              sheet.style.transform = '';
-            })
-          );
+              const t = e.timeStamp - when;
+              if (t > 0) speed = speed * 0.4 + ((e.clientY - y) / t) * 0.6;
+              y = e.clientY;
+              when = e.timeStamp;
+              move(Math.max(0, y - from));
+            });
+            ['pointerup', 'pointercancel'].forEach((t) =>
+              top.addEventListener(t, (e) => {
+                if (from == null) return;
+                const gone = t === 'pointerup' && (y - from > 110 || (speed > 0.6 && e.timeStamp - when < 80));
+                from = null;
+                sheet.classList.remove('held');
+                sheet.offsetWidth;
+                if (gone) sheet.close();
+                move(0);
+              })
+            );
+          });
         })();
 
         function show() {
@@ -2878,15 +3274,12 @@
           stage.style.setProperty('--edge', whole || !r ? 0 : 1);
           stage.dataset.r = r.toFixed(3);
 
-          const part = (p, n) => T.share(Lang.say(p.name), n);
           let say,
             wit = '';
           if (span) {
-            const did = P.map((p, i) => ({ p, d: b[i] - a[i], end: b[i] > 0.9999 })).filter((x) => x.d > 0.0001),
-              much = (x) => part(x.p, x.d > 0.9999 ? '' : L.pct(Math.max(1, Math.round(x.d * 100))));
+            const did = parts(a, b);
             if (gift >= 0) {
-              const g = F.gifts[gift];
-              say = T.gave((Lang.ar() && g.ar) || Lang.say(g.name), did.map(much));
+              say = T.gave(called(F.gifts[gift]), did.map(much));
               wit = T.thanks;
             } else if (whole) {
               say = T.rest(L.usd(give));
@@ -2914,8 +3307,7 @@
           range.setAttribute('aria-valuetext', $('f-out').textContent + '. ' + say);
           /* a small knock as each part is completed */
           const done = lit.filter((n) => n > 0.9999).length;
-          if (give && done > was && navigator.userActivation?.hasBeenActive)
-            navigator.vibrate?.(whole ? [12, 60, 24] : 10);
+          if (give && done > was) knock(whole ? [12, 60, 24] : 10);
           was = done;
         }
 
@@ -2926,6 +3318,8 @@
               x = at(),
               n = x > end - 3 ? left : Math.min(left, Math.round(x / RATE / 5) * 5);
             if (n === give) return;
+            /* a light tick under the thumb at every hundred */
+            if (!going && Math.floor(n / 100) !== Math.floor(give / 100)) knock(4);
             give = n;
             if (n) {
               gift = -1;
@@ -2936,16 +3330,31 @@
           { passive: true }
         );
         range.addEventListener('input', () => to(range.value * RATE));
-        let grab = null;
+        let grab = null,
+          drawn = false;
         ruler.addEventListener('pointerdown', (e) => {
           if (e.pointerType !== 'mouse') return;
           grab = { x: e.clientX, at: ruler.scrollLeft };
+          drawn = false;
           ruler.setPointerCapture(e.pointerId);
         });
-        ruler.addEventListener('pointermove', (e) => grab && (ruler.scrollLeft = grab.at + grab.x - e.clientX));
+        ruler.addEventListener('pointermove', (e) => {
+          if (!grab) return;
+          if (Math.abs(grab.x - e.clientX) > 3) drawn = true;
+          ruler.scrollLeft = grab.at + grab.x - e.clientX;
+        });
         ['pointerup', 'pointercancel'].forEach((t) => ruler.addEventListener(t, () => (grab = null)));
+        /* a touch on the ruler brings that sum to the needle, and a figure is caught whole */
+        ruler.addEventListener('click', (e) => {
+          if (drawn) return;
+          const b = ruler.getBoundingClientRect(),
+            d = root.dir === 'rtl' ? -1 : 1,
+            n = held((at() + (e.clientX - b.left - b.width / 2) * d) / RATE / left) * left,
+            near = Math.round(n / 100) * 100,
+            sum = Math.abs(n - near) < 24 ? near : n;
+          ruler.scrollTo({ left: sum * RATE * d, behavior: calm.matches ? 'auto' : 'smooth' });
+        });
 
-        let going = 0;
         $('f-all').addEventListener('click', () => {
           cancelAnimationFrame(going);
           look();
@@ -2958,12 +3367,12 @@
             t0 = t0 || t;
             const k = held((t - t0) / (back ? 900 : 3600));
             to(from + (end - from) * (k * k * (3 - 2 * k)));
-            if (k < 1) going = requestAnimationFrame(go);
+            going = k < 1 ? requestAnimationFrame(go) : 0;
           };
           going = requestAnimationFrame(go);
         });
         ['pointerdown', 'wheel'].forEach((t) =>
-          ruler.addEventListener(t, () => cancelAnimationFrame(going), { passive: true })
+          ruler.addEventListener(t, () => (going = cancelAnimationFrame(going) || 0), { passive: true })
         );
         $('f-part').addEventListener('click', () => look());
         $('f-share').addEventListener('click', (e) => {
@@ -2984,12 +3393,98 @@
           },
           { threshold: 0.45 }
         ).observe(stage);
+        new IntersectionObserver(
+          (list, io) => {
+            if (!list.some((e) => e.isIntersecting)) return;
+            $('f-gifts').classList.add('seen');
+            io.disconnect();
+          },
+          { rootMargin: '0px 0px -12%' }
+        ).observe($('f-gifts'));
         fetch('fund.json', { cache: 'no-cache' })
           .then((r) => r.json())
           .then((f) => JSON.stringify(f) !== JSON.stringify(F) && build(f))
           .catch(() => {});
       })();
       Lang.draw();
+
+      /* ---------- things lean ----------
+         The sky as the phone is tilted, where the phone tells of it (it is never asked), or with the pointer on a
+         computer; there the Mac and the tour's phones turn to the pointer too. Only while they are seen. */
+      (() => {
+        const held = (n) => Math.max(-1, Math.min(1, n));
+        const leaner = (e) => {
+          let want = [0, 0],
+            now = [0, 0],
+            frame = 0;
+          const go = () => {
+            now = now.map((n, i) => n + (want[i] - n) * 0.12);
+            e.style.setProperty('--x', now[0].toFixed(3));
+            e.style.setProperty('--y', now[1].toFixed(3));
+            frame = now.some((n, i) => Math.abs(want[i] - n) > 0.004) ? requestAnimationFrame(go) : 0;
+          };
+          return (x, y) => {
+            if (calm.matches) return;
+            want = [held(x), held(y)];
+            if (!frame && want.some((n, i) => Math.abs(n - now[i]) > 0.03)) frame = requestAnimationFrame(go);
+          };
+        };
+        const scene = $('scene');
+        if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          [scene, $('f-stage'), $('rail')].forEach((e) => {
+            const lean = leaner(e);
+            e.addEventListener('pointermove', (m) => {
+              const b = e.getBoundingClientRect();
+              lean(((m.clientX - b.left) / b.width) * 2 - 1, ((m.clientY - b.top) / b.height) * 2 - 1);
+            });
+            e.addEventListener('pointerleave', () => lean(0, 0));
+          });
+          /* the glass over the computer's picture */
+          const desk = document.querySelector('.desk'),
+            img = desk.firstElementChild,
+            glass = document.createElement('i'),
+            UP = 1.7;
+          glass.className = 'glass';
+          desk.append(glass);
+          desk.addEventListener('pointermove', (m) => {
+            const w = img.offsetWidth,
+              h = img.offsetHeight,
+              x = m.offsetX,
+              y = m.offsetY;
+            if (w < 700) return;
+            glass.style.backgroundImage = `url("${img.currentSrc}")`;
+            glass.style.backgroundSize = `${w * UP}px ${h * UP}px`;
+            glass.style.backgroundPosition = `${128 - x * UP}px ${128 - y * UP}px`;
+            glass.style.translate = `${x}px ${y}px`;
+            glass.classList.add('on');
+          });
+          desk.addEventListener('pointerleave', () => glass.classList.remove('on'));
+          return;
+        }
+        const lean = leaner(scene);
+        let home;
+        const tilt = (e) => {
+          if (e.gamma == null) return;
+          const side = Math.abs(screen.orientation?.angle % 180) === 90,
+            v = side ? [e.beta, e.gamma] : [e.gamma, e.beta];
+          /* however the phone is being held soon becomes level */
+          home = home ? home.map((h, i) => h + (v[i] - h) * 0.02) : v;
+          lean((v[0] - home[0]) / 18, (v[1] - home[1]) / 18);
+        };
+        new IntersectionObserver(([e]) =>
+          window[e.isIntersecting ? 'addEventListener' : 'removeEventListener']('deviceorientation', tilt)
+        ).observe(scene);
+      })();
+
+      /* the night at the foot of the page is fetched as it comes near */
+      new IntersectionObserver(
+        ([e], io) => {
+          if (!e.isIntersecting) return;
+          $('maker').classList.add('near');
+          io.disconnect();
+        },
+        { rootMargin: '700px 0px' }
+      ).observe($('maker'));
 
       /* ---------- the dock and the top bar ---------- */
       (() => {
@@ -2999,13 +3494,13 @@
               list.forEach((e) => out[e.isIntersecting ? 'add' : 'delete'](e.target.id));
               $('dock').classList.toggle(
                 'off',
-                ['scene', 'mac', 'get'].some((id) => out.has(id))
+                ['scene', 'mac', 'get', 'maker'].some((id) => out.has(id))
               );
               document.querySelector('.bar').classList.toggle('solid', !out.has('first'));
             },
             { rootMargin: '-68px 0px 0px' }
           );
-        ['scene', 'first', 'mac', 'get'].forEach((id) => at.observe($(id)));
+        ['scene', 'first', 'mac', 'get', 'maker'].forEach((id) => at.observe($(id)));
       })();
 
       /* ---------- the tour ---------- */
@@ -3019,6 +3514,7 @@
             const on = a.hash === '#' + id;
             if (on === a.hasAttribute('aria-current')) return;
             a.toggleAttribute('aria-current', on);
+            if (on) bar.style.setProperty('--at', a.offsetTop + 'px');
             if (on && bar.scrollWidth > bar.clientWidth) {
               const r = a.getBoundingClientRect(),
                 b = bar.getBoundingClientRect();
@@ -3044,7 +3540,20 @@
             });
           });
         });
-        all('.duo').forEach((d) => d.addEventListener('click', () => d.classList.toggle('swap')));
+        /* from the keyboard, while the tour is on the screen */
+        addEventListener('keydown', (e) => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (!step || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, dialog, .pan')) return;
+          const b = rail.getBoundingClientRect();
+          if (b.top > innerHeight * 0.6 || b.bottom < innerHeight * 0.4) return;
+          const slides = tabs.filter((a) => rail.contains($(a.hash.slice(1)))),
+            i = slides.findIndex((a) => a.hasAttribute('aria-current')),
+            next = slides[i + step * (root.dir === 'rtl' ? -1 : 1)];
+          if (!next) return;
+          e.preventDefault();
+          next.click();
+        });
+        all('.duo').forEach((d) => d.addEventListener('click', () => (d.classList.toggle('swap'), knock(6))));
       })();
 
       /* GitHub's own count of the downloads, kept daily by tools/download_stats.py */
