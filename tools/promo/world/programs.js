@@ -221,12 +221,12 @@ void main(){float z=texture(D,uv).r;vec3 c=texture(C,uv).rgb;vec4 a=IVP*vec4(uv*
     c=c*T+S;}
   o=vec4(min(c,vec3(400.)),1.)*weight;}`],
   /* where one land gives way to the next: 1 beyond the front, 0 on this side of it. The front has a ragged edge, as weather has */
-  front: [FULL, HEAD + NOISE + `in vec2 uv;out vec4 o;uniform sampler2D D;uniform mat4 IVP;uniform vec3 eye,fwd;uniform vec2 wave;uniform float weight;
+  front: [FULL, HEAD + NOISE + `in vec2 uv;out vec4 o;uniform sampler2D D;uniform mat4 IVP;uniform vec3 eye,fwd;uniform vec3 wave;/* where it stands, how soft, how ragged */uniform float weight;
 void main(){float d=texture(D,uv).r;vec4 q=IVP*vec4(uv*2.-1.,d*2.-1.,1.);vec3 w=q.xyz/q.w;
   /* the sky turns from the horizon up, as far off as its clouds are */
   float z=d>=1.?1200./max(normalize(w-eye).y,.05):dot(w-eye,fwd);
   float rag=d>=1.?.7*(wv(uv*vec2(7.,5.))-.5)+.35*(wv(uv*vec2(23.,17.))-.5):.7*(wv(w.xz*.09)-.5)+.35*(wv(w.xz*.4+w.y*.5)-.5);
-  o=vec4(vec3(smoothstep(wave.x-wave.y,wave.x+wave.y,log(max(z,.05))+rag))*weight,1.);}`],
+  o=vec4(vec3(smoothstep(wave.x-wave.y,wave.x+wave.y,log(max(z,.05))+rag*wave.z))*weight,1.);}`],
   plain: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;void main(){o=vec4(texture(C,uv).rgb,1.);}`],
   down: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;uniform vec2 px;uniform float first;void main(){vec3 s=vec3(0.);float w=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){float k=float((2-abs(x))*(2-abs(y)));vec3 c=texture(C,uv+vec2(x,y)*px).rgb;if(first>.5)k/=1.+max(c.r,max(c.g,c.b))*.25;s+=c*k;w+=k;}o=vec4(s/w,1.);}`],
   up: [FULL, HEAD + `in vec2 uv;out vec4 o;uniform sampler2D C;uniform vec2 px;uniform float k;void main(){vec3 s=vec3(0.);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)s+=texture(C,uv+vec2(x,y)*px*1.2).rgb*float((2-abs(x))*(2-abs(y)))/16.;o=vec4(s*k,1.);}`],

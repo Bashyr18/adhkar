@@ -96,10 +96,9 @@ const joined = (A, B, t0, t1) => {
 };
 /* where the front stands: from beyond the hills to under the camera */
 const front = (t, [t0, t1, near]) => mix(10.9, near, clamp((t - t0) / (t1 - t0)));
-const SOFT = 0.3;
-const leaving = (t, w) => (t > w[0] - 0.05 && t < w[1] + 0.1 ? { wave: [front(t, w), SOFT] } : null);
+const leaving = (t, w) => (t > w[0] - 0.05 && t < w[1] + 0.1 ? { wave: [front(t, w), w[3] || 0.3, w[4] ?? 1] } : null);
 /* what is nearer than the front has not come yet, and does not stand in the way of what has */
-const coming = (t, w, cam) => (t < w[1] ? { ...cam, near: clamp(Math.exp(front(t, w) - SOFT - 0.6), 0.05, 5200) } : cam);
+const coming = (t, w, cam) => (t < w[1] ? { ...cam, near: clamp(Math.exp(front(t, w) - (w[3] || 0.3) - 0.6 * (w[4] ?? 1)), 0.05, 5200) } : cam);
 /* the wind's own clock: what it has blown, so far, when its strength changes on the way */
 const windy = (force) => {
   const per = 60,
@@ -554,8 +553,10 @@ const RATE = 3.6,
 }
 /* ---------- the joins: from one land into the next without a cut ---------- */
 /* first, then; the camera passes from one to the other between; the front comes down between, and how near it ends (the
-   logarithm of metres: the last of it goes under the camera, or among the blades about it) */
+   logarithm of metres: the last of it goes under the camera, or among the blades about it), then how soft it is and how
+   ragged: the sunrise is a bank of lit mist, with no edge */
 const ROUTE = [
+  ['java', 'samarkand', 12.1, 13.2, [12.16, 12.98, 1.2, 1.0, 0.22]],
   ['samarkand', 'istanbul', 23.1, 24.8, [23.6, 24.54, 0.1]],
   ['cairo', 'toronto', 54.9, 55.7, [55.0, 55.54, 1.4]],
   ['toronto', 'fez', 56.05, 56.7, [56.1, 56.6, 1.4]],

@@ -74,8 +74,8 @@
      carries no such time it comes with the front: the frames of the land before it have beside them a picture of how far the
      change has come (world/journey.js, ROUTE), and the times here are the front's ---------- */
   const PARTS = [
-    ['java', -LEAD, 12.9, 0],
-    ['samarkand', 12.4, 24.54, 0.5],
+    ['java', -LEAD, 12.98, 0],
+    ['samarkand', 12.16, 24.54, null],
     ['istanbul', 23.6, 38.5, null],
     ['cairo', 49.6, 55.54, 0.9],
     ['toronto', 55.0, 56.6, null],
@@ -92,7 +92,7 @@
   const layers = (t) => {
     /* while the app is before us the last of the storm stays behind it, and then a morning for Friday's page */
     const on = PARTS.filter((p) => t >= p[1] && t < p[2] + (p[0] === 'istanbul' ? 9 : 0)).map((p, i, on) => [at(p, t), p[3] ? sine(seg(t, p[1], p[1] + p[3])) : 1, p[0], p[3] === null && i ? at(on[i - 1], t).replace('/' + on[i - 1][0] + '/', '/' + on[i - 1][0] + '-front/') : null]);
-    if (t > 46.2 && t < 50.6) on.splice(1, 0, [at(PARTS[1], 19.6 + (t - 46.2) * 0.12), sine(seg(t, 46.2, 47.3)), 'morning']);
+    if (t > 46.2 && t < 50.6) on.splice(t < 48 ? 1 : 0, 0, [at(PARTS[1], 19.6 + (t - 46.2) * 0.12), sine(seg(t, 46.2, 47.3)), 'morning']);
     return on.slice(-2);
   };
   /* the next land, but only beyond the front */
@@ -405,12 +405,12 @@
   };
   /* ---------- the end: the mark, the name, nothing else ---------- */
   const drawEnd = (t) => {
-    const on = t > 74.1,
+    const on = t > 73.9,
       e = $('end');
     e.style.display = on ? '' : 'none';
     if (!on) return;
-    const a = o3(seg(t, 74.14, 75.1)),
-      b = o3(seg(t, 75.5, 76.6));
+    const a = o3(seg(t, 73.95, 74.95)),
+      b = o3(seg(t, 74.97, 76.1));
     e.children[0].style.cssText = `opacity:${a};transform:scale(${mix(0.94, 1, a)})`;
     e.children[1].style.cssText = `opacity:${b};filter:blur(${(1 - b) * 8}px)`;
   };

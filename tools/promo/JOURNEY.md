@@ -10,12 +10,16 @@ since the shots were written, and `film.js`, `world/shots.js` and `film-sound.py
   the camera travels to the masjid. No music is laid over its words. The song comes in on the sunrise (12.89).
 - Samarkand turns through its seasons: blossom and birds, then an apricot falls from its tree beside the masjid (22.2).
 - After the lands, night in Trondheim (60 to 69.2): the moon, falling stars, the northern lights. Then the earth, and the
-  mark at 74.18.
+  mark at 73.95 and the name at 74.97, each on its own note.
 - It is one flight. Two lands that meet share one camera path (`joined` in `world/journey.js`), and the change comes down the
   valley: the sky turns from the horizon up, then the hills, the masjid, the ground under us. Nothing fades and nothing
   jumps. From Trondheim the camera goes straight up, holding one rate, until the masjid's lamps are one light among the
   cities.
-- Every sound is a field recording (NOTICE.md), placed on what is seen: thunder follows its own lightning.
+- The song is never cut. From the sunrise to the end it is one unbroken run of the recording at one level; the picture is
+  timed to it, never the other way round.
+- Every sound is a field recording (NOTICE.md), placed on what is seen and seated where the camera sees it. Thunder follows
+  its own lightning. Each land arrives with its own air: driven snow, leaves, dry grass, evening birds, night insects. The
+  storm goes behind the glass as the phone appears. Above the air there is no sound but the song.
 - Fewer words than written here: only the sentences in `film.js` are used.
 
 **The idea.** You are taken through a day as Allah turns it: the last of the night, first light, sun, wind, rain, dusk,

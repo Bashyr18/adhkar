@@ -7,7 +7,7 @@
 #    Frames already there are kept, so it can be stopped and started again.
 # 2. clips.js films the real app on a controlled clock (launch-clips.js, film-clips.js) into build/film6 and build/film7.
 # 3. film.html lays the app and the words over the world; film-render.js steps through it into ffmpeg.
-# 4. film-sound.py places the recordings, the adhan's first takbir and the nasheed.
+# 4. film-sound.py places the recordings, the adhan's first takbir and the nasheed; film-sound-check.py proves the result.
 # Needs node, python with numpy, ffmpeg, Microsoft Edge and a graphics card. MUSIC=path is your own copy of the track, and
 # SOUNDS=folder holds the recordings NOTICE.md names; neither is in the repository.
 set -euo pipefail
@@ -20,7 +20,7 @@ if [ -n "${DRAFT:-}" ]; then SIZE=$LOW WF=15 BLEND=4 OUT=build/film7/draft-$SHAP
 mkdir -p "$OUT" dist
 if [ -z "${SKIP_WORLD:-}" ]; then
   FPS=$WF node tools/promo/world/shoot.js film "$OUT" "$SIZE" "$BLEND" \
-    java:-12:12.95 samarkand:12.3:24.6 istanbul:23.55:38.55 cairo:49.5:55.62 toronto:54.95:56.66 fez:56.04:57.58 \
+    java:-12:13.05 samarkand:12.1:24.6 istanbul:23.55:38.55 cairo:49.5:55.62 toronto:54.95:56.66 fez:56.04:57.58 \
     timbuktu:56.99:58.23 lahore:57.65:58.96 zanzibar:58.34:60.66 trondheim:59.8:69.25 earth:68.65:80
 fi
 URL="file:///$(pwd -W 2>/dev/null || pwd)/tools/promo/film.html?$Q"
@@ -35,7 +35,10 @@ for i in $(seq 0 $((PARTS - 1))); do
   echo "file 'part-$i.mp4'" >>"$OUT/list.txt"
 done
 for p in "${pids[@]}"; do wait "$p"; done
-[ -n "${SKIP_SOUND:-}" ] || python tools/promo/film-sound.py "${SOUNDS:-build/film7/snd}" "$OUT/sound.wav" >"$OUT/sound.log"
+if [ -z "${SKIP_SOUND:-}" ]; then
+  STEMS="$OUT/stems.npz" python tools/promo/film-sound.py "${SOUNDS:-build/film7/snd}" "$OUT/sound.wav" >"$OUT/sound.log"
+  python tools/promo/film-sound-check.py "$OUT/stems.npz" "$OUT/sound.wav" "$OUT/sound.png" >>"$OUT/sound.log" || tail -12 "$OUT/sound.log"
+fi
 NAME=dist/Adhkar-film-$SHAPE.mp4
 [ -n "${DRAFT:-}" ] && NAME=$OUT/draft.mp4
 ffmpeg -y -loglevel error -f concat -safe 0 -i "$OUT/list.txt" -i "$OUT/sound.wav" -map 0:v -map 1:a -c:v copy \
