@@ -209,5 +209,5 @@ Open source (GPL-3.0).
 - **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880), closed 10:16 (2400×3840), plus one more 1:1 and 4:3
 - **Wear OS screenshots (8 × 480×480, 1:1 RGB PNG, frameless, captured from the watch app):** `dist/play-assets/wear/01-wear-prayer.png` … `08-wear-moon.png`
 - **Rebuild them:** `GS_4K=1 node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
-- **Promo video:** https://www.youtube.com/watch?v=LoAVhXS15D4 (Sunnah Tidings), from `dist/Adhkar-Launch-1440p.mp4`
+- **Promo video:** https://www.youtube.com/watch?v=QtHrTg3Nt_A (Sunnah Tidings), from `dist/Adhkar-film-wide.mp4`
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4

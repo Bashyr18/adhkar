@@ -66,7 +66,9 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 
 Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
 
-<!--FILM-->
+<p align="center">
+  <a href="https://youtu.be/QtHrTg3Nt_A"><img src="docs/guide/shots/film.webp" width="840" alt="Watch the film"></a>
+</p>
 
 The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows how to install it, step by step.
 

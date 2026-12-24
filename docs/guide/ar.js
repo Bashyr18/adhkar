@@ -57,6 +57,8 @@
       'Sharp enough to check every mark of the Arabic.': 'دقيقة تكفي لمراجعة كل حركة في النص العربي.',
 
       /* the tour */
+      'The film': 'الفيلم',
+      'Play the film': 'شغّل الفيلم',
       'Inside Adhkār': 'داخل التطبيق',
       'Opens to what is due now': 'يفتح على ما حان وقته',
       'Begin the morning or evening adhkār in one tap, and log each prayer from the same page.':

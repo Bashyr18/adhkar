@@ -1477,11 +1477,12 @@
         border: 0;
       }
       .film i {
+        --at: clamp(14px, 2.6vw, 34px);
         position: absolute;
-        inset: 0;
-        margin: auto;
-        width: 76px;
-        height: 76px;
+        inset-block-end: var(--at);
+        inset-inline-start: var(--at);
+        width: clamp(50px, 6vw, 76px);
+        aspect-ratio: 1;
         border-radius: 50%;
         background: rgb(9 10 15 / 0.7);
         border: 1px solid rgb(255 255 255 / 0.35);
@@ -1491,9 +1492,9 @@
         position: absolute;
         inset: 0;
         margin: auto;
-        translate: 3px 0;
-        width: 20px;
-        height: 24px;
+        translate: 6% 0;
+        width: 27%;
+        height: 32%;
         background: #e3bd7c;
         clip-path: polygon(0 0, 100% 50%, 0 100%);
       }
@@ -3292,7 +3293,14 @@
           </dialog>
         </section>
 
-        <!--FILM-->
+        <section class="ch film" id="film" aria-label="The film">
+          <div class="in" data-in>
+            <button type="button" data-yt="QtHrTg3Nt_A" aria-label="Play the film">
+              <img src="shots/film.webp" width="1280" height="720" loading="lazy" decoding="async" alt="" />
+              <i aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
 
         <section class="ch tour" id="tour">
           <div class="in">
