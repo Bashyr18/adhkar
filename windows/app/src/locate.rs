@@ -1,6 +1,8 @@
 //! Where you are, from Windows' own location service if it is on (Settings > Privacy > Location); otherwise the page
 //! offers the city list. Answered once, within 15 seconds, then the service is left alone.
+use windows::core::h;
 use windows::Devices::Geolocation::{GeolocationAccessStatus, Geolocator, PositionAccuracy};
+use windows::Security::Authorization::AppCapabilityAccess::{AppCapability, AppCapabilityAccessStatus};
 
 use adhkar_common as ac;
 
@@ -9,6 +11,10 @@ use crate::app;
 fn answer(j: String) {
     let j = ac::js(&j);
     ac::post(move || if let Some(a) = app() { a.post(&format!("window.__native.onLocation&&__native.onLocation({})", j)) });
+}
+/* whether Windows already lets Adhkār know where it is; looking asks nothing of anyone */
+pub fn allowed() -> bool {
+    AppCapability::Create(h!("location")).and_then(|c| c.CheckAccess()).is_ok_and(|s| s == AppCapabilityAccessStatus::Allowed)
 }
 pub fn locate() {
     std::thread::spawn(|| {

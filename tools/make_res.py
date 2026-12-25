@@ -29,7 +29,7 @@ def write(name, body):
 GRAD = '''<aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="{x0}" android:startY="{y0}" android:endX="{x1}" android:endY="{y1}">
 <item android:offset="0" android:color="#FFF6DFAA"/><item android:offset="0.55" android:color="#FFD9B26F"/><item android:offset="1" android:color="#FFA8782E"/></gradient></aapt:attr>'''
 
-# the launcher's foreground and the splash are the mark itself, drawn by make_logo.py (drawable-nodpi/ic_launcher_fg.png)
+# the launcher's foreground and the splash are the mark itself, drawn by make_logo.py (drawable-nodpi/ic_launcher_fg.webp)
 bgv = """<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
  android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
 <path android:pathData="M0,0h108v108h-108z"><aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="54" android:centerY="40" android:gradientRadius="90">

@@ -74,19 +74,6 @@ pub fn sha256(path: &Path) -> Option<String> {
     Some(h.finalize().iter().map(|b| format!("{:02x}", b)).collect())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::host_of;
-
-    #[test]
-    fn host_of_parses_and_rejects_userinfo() {
-        assert_eq!(host_of("https://api.github.com/repos/a/b"), "api.github.com");
-        assert_eq!(host_of("https://GITHUB.COM:443/path?x=1"), "github.com");
-        assert_eq!(host_of("https://evil.com\\@github.com/x"), "evil.com");
-        assert_eq!(host_of("https://github.com@evil.com/x"), "");
-    }
-}
-
 /* the weather over the area now and the dust in its air, for the sky on Today: Open-Meteo's two hosts, the place cut to one decimal, nothing else. No answer
    is not an error: the sky then shows the hour alone. */
 pub fn weather(lat: f64, lng: f64) {
@@ -108,4 +95,17 @@ static WEATHER: AtomicBool = AtomicBool::new(false);
 fn with_air(sky: &str, air: Option<&str>) -> String {
     let (sky, air) = (sky.trim(), air.unwrap_or("").trim());
     if sky.starts_with('{') && air.starts_with('{') && air.ends_with('}') { format!("{{\"air\":{air},{}", &sky[1..]) } else { sky.to_string() }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::host_of;
+
+    #[test]
+    fn host_of_parses_and_rejects_userinfo() {
+        assert_eq!(host_of("https://api.github.com/repos/a/b"), "api.github.com");
+        assert_eq!(host_of("https://GITHUB.COM:443/path?x=1"), "github.com");
+        assert_eq!(host_of("https://evil.com\\@github.com/x"), "evil.com");
+        assert_eq!(host_of("https://github.com@evil.com/x"), "");
+    }
 }

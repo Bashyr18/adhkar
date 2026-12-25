@@ -2148,6 +2148,9 @@
         .places .btn {
           padding-inline: 19px;
         }
+        :lang(ar) .places .alt {
+          font-size: 13.5px;
+        }
       }
       :lang(ar) .donors-t {
         font-size: 30px;
@@ -3486,6 +3489,8 @@
                     <div class="ph">
                       <img
                         src="shots/extra/widgets.webp"
+                        data-p="extra/widgets"
+                        data-still
                         alt="Adhkār widgets on an Android home screen"
                         width="720"
                         height="1491"
@@ -3528,6 +3533,8 @@
                 <div class="face-w" style="--n: 0">
                   <img
                     src="shots/watch/wear-prayer.webp"
+                    data-p="watch/wear-prayer"
+                    data-still
                     alt="Next prayer tile on Wear OS"
                     width="450"
                     height="450"
@@ -3537,6 +3544,8 @@
                 <div class="face-w" style="--n: 1">
                   <img
                     src="shots/watch/wear-tasbih.webp"
+                    data-p="watch/wear-tasbih"
+                    data-still
                     alt="Tasbīḥ counter on Wear OS"
                     width="450"
                     height="450"
@@ -3546,6 +3555,8 @@
                 <div class="face-w" style="--n: 2">
                   <img
                     src="shots/watch/wear-moon.webp"
+                    data-p="watch/wear-moon"
+                    data-still
                     alt="Hijri month and lunar phase on Wear OS"
                     width="450"
                     height="450"
@@ -3605,7 +3616,15 @@
               </li>
               <li data-in class="on-wear">
                 <div class="pic" aria-hidden="true">
-                  <img src="shots/watch/wear-prayer.webp" alt="" width="450" height="450" loading="lazy" />
+                  <img
+                    src="shots/watch/wear-prayer.webp"
+                    data-p="watch/wear-prayer"
+                    data-still
+                    alt=""
+                    width="450"
+                    height="450"
+                    loading="lazy"
+                  />
                 </div>
                 <h3 data-t>Wear OS</h3>
                 <p data-t>With or without your phone.</p>
@@ -3937,13 +3956,13 @@
       const L = Lang.L;
 
       /* ---------- day and night ---------- */
-      /* every screen is shown as the app looks in this language and this light; al-Kahf always by day */
+      /* every screen is shown as the app looks in this language and this light; al-Kahf always by day, the watch and the widgets the same in both */
       const Shots = (() => {
         const list = all('[data-p]'),
           day = () => root.dataset.theme === 'light',
           file = (i, { light = day(), ar = Lang.ar() } = {}) => {
             const p = i.dataset.p;
-            light ||= 'day' in i.dataset;
+            light = 'still' in i.dataset ? false : light || 'day' in i.dataset;
             return (
               'shots/' +
               (p.includes('/')

@@ -46,11 +46,14 @@ On a phone: a reminder at its time, each widget worked by touch, the first run f
 Raise both lines of `VERSION`.
 
 ```bash
-./build.sh                                   # dist/Adhkar.apk and dist/Adhkar.aab
+./build.sh                                   # the phone, direct
 bash tools/build_wear.sh                     # the watch, direct
 python -I tools/build_windows.py             # the Windows app and its installer
 python -I companion/stage.py && gradle -p companion bundleRelease     # Google Play's phone and watch bundles
+python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 25250000
 ```
+
+Only the bundles from `companion/` go to Google Play: they alone join the phone and the watch.
 
 The phone's Play code is the second line of `VERSION`; the watch's is 100000 more. Open the built file itself on a device. The direct edition updates itself; the Play edition must not contain an updater.
 

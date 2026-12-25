@@ -184,7 +184,8 @@ public final class WearActivity extends Activity implements SensorEventListener 
                 sp.edit().putBoolean("paired",true).putLong("pairStart",System.currentTimeMillis()).putBoolean("applied",false).putBoolean("localPhrase",false).remove("asr").apply();
                 PairLink.publish(WearActivity.this);
                 PairLink.refreshSurfaces(WearActivity.this);
-                recreate();
+                stopLoc();
+                reload();
             });
         }
         if (chosen && !paired && cityIdx == -1 && !fixed) current = labels.size();
@@ -371,6 +372,20 @@ public final class WearActivity extends Activity implements SensorEventListener 
             rotSensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
             if (rotSensor == null) rotSensor = sm.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
         }
+        load();
+        page = Math.floorMod(b != null ? b.getInt("page", PAGE_PRAYER) : getIntent().getIntExtra("page", PAGE_PRAYER), PAGES);
+        ensureCache(System.currentTimeMillis());
+        shownAr = isAr();
+        view = new WatchView(this);
+        view.setFocusable(true);
+        view.setFocusableInTouchMode(true);
+        setContentView(view);
+        view.requestFocus();
+        updateA11y();
+    }
+
+    /** What is kept: the place, the ʿAṣr choice, the phrase and its count. */
+    private void load() {
         // Builds 75 and 76 reused the same indices for different places.
         // Delegate migration to WearMigration so unit tests exercise the exact same rules.
         String saved = sp.getString("placeId", "");
@@ -388,14 +403,23 @@ public final class WearActivity extends Activity implements SensorEventListener 
         asrOverride = sp.getString("asr", "");
         phraseIdx = Math.floorMod(sp.getInt("phrase", 0), PHRASES_AR.length);
         tasbihCount = Math.max(0, sp.getInt("count", 0));
-        page = Math.floorMod(b != null ? b.getInt("page", PAGE_PRAYER) : getIntent().getIntExtra("page", PAGE_PRAYER), PAGES);
+        cachedSig = ""; // it does not carry the high-latitude rule or the minutes added to each time
+    }
+
+    private boolean shownAr;
+    /** The phone sent something new: taken in place, so the face never blinks. */
+    private void reload() {
+        if (isFinishing() || isDestroyed()) return;
+        // An open list, or a face in the other language, is built again from the start.
+        if ((picker != null && picker.isShowing()) || isAr() != shownAr) { recreate(); return; }
+        // A place name still being looked up belongs to the place before the phone's.
+        if (sp.getBoolean("paired", false) && pendingLoc == null) ++locationRequest;
+        load();
+        shownCount = tasbihCount;
         ensureCache(System.currentTimeMillis());
-        view = new WatchView(this);
-        view.setFocusable(true);
-        view.setFocusableInTouchMode(true);
-        setContentView(view);
-        view.requestFocus();
         updateA11y();
+        view.invalidate();
+        askPlace();
     }
 
     /** A Tile or a watch-face complication opens the face it belongs to. */
@@ -413,7 +437,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
     }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener listener=(prefs,key)->{
-        if("phoneRevision".equals(key) && !isFinishing()) recreate();
+        if("phoneRevision".equals(key)) reload();
     };
     @Override protected void onResume() {
         sp.registerOnSharedPreferenceChangeListener(listener);
@@ -423,6 +447,11 @@ public final class WearActivity extends Activity implements SensorEventListener 
         syncSensors();
         scheduleMinuteTick();
         if (view != null) { view.marks.start(); view.invalidate(); }
+        askPlace();
+    }
+
+    /** No place yet, or the watch has moved to another clock since it was found. */
+    private void askPlace() {
         if(searching) return;
         if((!sp.contains("placeId") && pendingLoc==null) || (cityIdx==-1 && !sp.getBoolean("paired",false) && !sp.getBoolean("gps_fixed",false) &&
             !TimeZone.getDefault().getID().equals(sp.getString("gps_tz","")))) places();
@@ -656,29 +685,16 @@ public final class WearActivity extends Activity implements SensorEventListener 
         }
     }
 
-    /** Next prayer name, timestamp, and preceding prayer boundary (handles post-midnight high-latitude Isha). */
-    private static final class NextInfo { String key; long at, prevAt; }
-    private NextInfo nextPrayer(long now) {
+    private NextTime nextPrayer(long now) {
         ensureCache(now);
-        NextInfo out = new NextInfo();
-        PrayerCalc.Day d = cachedToday, tm = cachedTomorrow, yd = cachedYesterday;
-        if (yd.isha > now) {
-            out.key = "isha"; out.at = yd.isha; out.prevAt = yd.maghrib;
-            return out;
-        }
-        out.key = "fajr"; out.at = tm.fajr; out.prevAt = yd.isha;
-        for (String k : PrayerCalc.ORDER) {
-            long pt = d.get(k);
-            if (pt > now && out.at == tm.fajr) { out.key = k; out.at = pt; }
-            if (pt <= now) out.prevAt = pt;
-        }
-        return out;
+        return NextTime.of(now, cachedYesterday, cachedToday, cachedTomorrow);
     }
 
     /** Current active prayer + its civil day key (null between sunrise and dhuhr; yesterday's isha before fajr). */
     private String[] currentPrayerAndKey(long now) {
         ensureCache(now);
         PrayerCalc.Day d = cachedToday;
+        if (cachedYesterday.maghrib > now) return new String[]{"asr", PrayerCalc.key(cachedYesterday)};
         if (cachedYesterday.isha > now) return new String[]{"maghrib", PrayerCalc.key(cachedYesterday)};
         if (now < d.fajr) return new String[]{"isha", PrayerCalc.key(cachedYesterday)};
         if (now < d.sunrise) return new String[]{"fajr", PrayerCalc.key(d)};
@@ -740,7 +756,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         if (view == null) return;
         if (page == PAGE_PRAYER) {
             long now = System.currentTimeMillis();
-            NextInfo ni = nextPrayer(now);
+            NextTime ni = nextPrayer(now);
             long remMin = Math.max(0, (ni.at - now + 59999L) / 60000L);
             String cd = isAr()
                     ? (remMin >= 60 ? digits((remMin / 60) + " ساعة و" + (remMin % 60) + " دقيقة") : digits(remMin + " دقيقة"))
@@ -1117,7 +1133,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
 
         private void drawPrayer(Canvas cv, float cx, float cy, int s, float enter) {
             long now = System.currentTimeMillis();
-            NextInfo ni = nextPrayer(now);
+            NextTime ni = nextPrayer(now);
             /* The day's ring: night, Fajr, the forenoon, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ, each as long as it lasts today */
             PrayerCalc.Day d = cachedToday;
             float at = clock(now);
@@ -1181,7 +1197,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
 
         private void drawTimes(Canvas cv, float cx, float cy, int s, float enter) {
             long now = System.currentTimeMillis();
-            NextInfo ni = nextPrayer(now);
+            NextTime ni = nextPrayer(now);
             String day = PrayerCalc.key(cachedToday);
             boolean rtl = isAr(), track = !sp.getBoolean("paired",false) || sp.getBoolean("track",true);
             float row = s * 0.122f, edge = s * 0.300f, size = Math.max(s * 0.066f, 12 * getResources().getDisplayMetrics().density * Math.min(1.1f, getResources().getConfiguration().fontScale));

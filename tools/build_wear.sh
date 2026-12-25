@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Gradle-free Wear OS release build: shares PrayerCalc.java with the phone app and produces:
 #   1. dist/Adhkar-Wear.apk (signed standalone APK, com.adhkar.app.wear, versionCode VCODE)
-#   2. dist/Adhkar-Wear.aab (signed Google Play Wear OS companion bundle, com.b3labs.adhkar,
-#      versionCode 100000+VCODE so it installs under the same Play Store listing without conflicting
-#      with phone build codes)
+#   2. with ADHKAR_DIRECT_AAB=1 only, dist/Adhkar-Wear.aab (Play's package, versionCode 100000+VCODE, without the
+#      phone link). Google Play is sent the bundles from companion/, never this one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
@@ -23,7 +22,7 @@ mkdir -p "$OUT"/{gen,classes,dex,res/mipmap-anydpi-v26,res/drawable,res/drawable
 
 cp android/res/mipmap-anydpi-v26/* "$OUT/res/mipmap-anydpi-v26/"
 cp android/res/drawable/ic_launcher_*.xml "$OUT/res/drawable/"
-cp android/res/drawable-nodpi/ic_launcher_fg.png "$OUT/res/drawable-nodpi/"
+cp android/res/drawable-nodpi/ic_launcher_fg.webp "$OUT/res/drawable-nodpi/"
 cp android/res/font/*.ttf "$OUT/res/font/"
 cp -r wear/res/. "$OUT/res/"
 cp web/img/today/moon.webp "$OUT/res/drawable-nodpi/"
@@ -62,9 +61,10 @@ fi
 echo "Verified Wear APK: $PKG (versionCode $VCODE)"
 ls -la "$DIST/Adhkar-Wear.apk"
 
-# Play Store Wear OS bundle: unified Play package ID (com.b3labs.adhkar) with dedicated versionCode band (100000+VCODE)
-if [ -f tools/.bin/bundletool.jar ]; then
-  echo "[wear-aab] Play Store Wear OS bundle"
+# On request only, a bundle without the phone link: Play's package ID (com.b3labs.adhkar) with its own versionCode band (100000+VCODE)
+if [ "${ADHKAR_DIRECT_AAB:-0}" = 1 ]; then
+  [ -f tools/.bin/bundletool.jar ] || { echo "build_wear.sh: ADHKAR_DIRECT_AAB needs tools/.bin/bundletool.jar" >&2; exit 1; }
+  echo "[wear-aab] bundle without the phone link: not for Google Play"
   PLAY_PKG="${PLAY_PKG:-com.b3labs.adhkar}"
   "$BT/aapt2$EXE" link --proto-format -o "$OUT/wear-proto.apk" -I "$AJ" --manifest wear/AndroidManifest.xml \
     --rename-manifest-package "$PLAY_PKG" --min-sdk-version 30 --target-sdk-version 36 \

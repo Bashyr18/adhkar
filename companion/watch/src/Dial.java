@@ -7,8 +7,8 @@ import java.text.SimpleDateFormat;
 
 /** One source for the Tile and all complication providers. */
 final class Dial {
-    private static final String[] EN={"Fajr","Dhuhr","ʿAṣr","Maghrib","ʿIshāʾ"};
-    private static final String[] AR={"الفجر","الظهر","العصر","المغرب","العشاء"};
+    private static final String[] EN={"Fajr","Sunrise","Dhuhr","ʿAṣr","Maghrib","ʿIshāʾ"};
+    private static final String[] AR={"الفجر","الشروق","الظهر","العصر","المغرب","العشاء"};
     String name,city,time,sun,hijri;
     boolean ar,fast;
     long at,rise,iftar,previous;
@@ -28,16 +28,12 @@ final class Dial {
         SimpleDateFormat fmt=new SimpleDateFormat(android.text.format.DateFormat.is24HourFormat(c)?"HH:mm":"h:mm a",ar?new Locale("ar"):Locale.US);
         fmt.setTimeZone(PrayerCalc.zone(o));
         PrayerCalc.Day d=PrayerCalc.dayAt(now,0,o);
-        rise=d.sunrise>now?d.sunrise:PrayerCalc.dayAt(now,1,o).sunrise;
+        PrayerCalc.Day tomorrow=PrayerCalc.dayAt(now,1,o);
+        rise=d.sunrise>now?d.sunrise:tomorrow.sunrise;
         sun=fmt.format(rise);
-        for(int delta=-1;delta<=1 && at==0;delta++) {
-            PrayerCalc.Day day=delta==0?d:PrayerCalc.dayAt(now,delta,o);
-            for(int i=0;i<5;i++){
-                long t=day.get(PrayerCalc.PRAYERS[i]);
-                if(t>now){at=t;name=(ar?AR:EN)[i];time=fmt.format(at);break;}
-                previous=t;
-            }
-        }
+        NextTime next=NextTime.of(now,PrayerCalc.dayAt(now,-1,o),d,tomorrow);
+        at=next.at;previous=next.previous;time=fmt.format(at);
+        name=(ar?AR:EN)[Arrays.asList(PrayerCalc.ORDER).indexOf(next.key)];
         month=new Month(now,o,d,s.getInt("hijriAdj",0)+(PrayerCalc.key(d).equals(s.getString("hold",""))?1:0));
         // The fast belongs to the daytime, so the month is the one before sunset.
         fast=now<d.maghrib && (month.month==9 || s.getString("fastDays","").contains(PrayerCalc.key(d)));

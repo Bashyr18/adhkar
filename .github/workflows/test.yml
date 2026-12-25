@@ -70,7 +70,7 @@ jobs:
           # Verify Wear OS companion compiles cleanly
           cp android/res/mipmap-anydpi-v26/* "$TMP/wear-res/mipmap-anydpi-v26/"
           cp android/res/drawable/ic_launcher_*.xml "$TMP/wear-res/drawable/"
-          cp android/res/drawable-nodpi/ic_launcher_fg.png "$TMP/wear-res/drawable-nodpi/"
+          cp android/res/drawable-nodpi/ic_launcher_fg.webp "$TMP/wear-res/drawable-nodpi/"
           cp android/res/font/*.ttf "$TMP/wear-res/font/"
           cp -r wear/res/. "$TMP/wear-res/"
           cp web/img/today/moon.webp "$TMP/wear-res/drawable-nodpi/"
@@ -109,6 +109,8 @@ jobs:
           gradle -p companion bundleRelease
           test -s companion/phone/build/outputs/bundle/release/phone-release.aab
           test -s companion/watch/build/outputs/bundle/release/watch-release.aab
+          # the phone bundle as stored, without BUNDLE-METADATA (the R8 map) and without a signature
+          python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 25250000
 
   windows:
     runs-on: windows-latest

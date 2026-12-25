@@ -38,6 +38,11 @@ public final class PairLink extends Transport {
                         out.put(name,value).put("stamp/"+name,sp.getLong("stamp/"+name,0));
                     }
                 }
+                /* a mark refused for a day the app has not reported yet, so the watch lets go of it too */
+                String last=out.getString("date");
+                if(out.getBoolean("track"))for(String k:sp.getAll().keySet())
+                    if(k.startsWith("stamp/p_") && k.length()>18 && k.substring(8,18).compareTo(last)>0)
+                        out.put(k,sp.getLong(k,0)).put(k.substring(6),sp.getBoolean(k.substring(6),false));
             }
             String cutoff=java.time.LocalDate.now().minusDays(7).toString();
             SharedPreferences.Editor cleanup=sp.edit().putBoolean("linked",enabled);
@@ -62,13 +67,24 @@ public final class PairLink extends Transport {
             if(plan.optString(i).compareTo(end)<0)out.append(' ').append(plan.optString(i));
         return out.toString().trim();
     }
+    private static boolean takes(JSONObject cfg,boolean on,String day,String p) {
+        JSONObject today=cfg.optJSONObject("today");
+        boolean excused=false;
+        for(String at:new String[]{"today","yesterday"}) {
+            JSONObject d=cfg.optJSONObject(at), ex=d!=null && day.equals(d.optString("key"))?d.optJSONObject("excused"):null;
+            if(ex!=null && ex.optBoolean(p))excused=true;
+        }
+        PrayerCalc.Opts o=Store.opts(cfg);
+        long at=o==null?0:PrayerCalc.day(Integer.parseInt(day.substring(0,4)),Integer.parseInt(day.substring(5,7)),Integer.parseInt(day.substring(8)),o).get(p);
+        return WatchMark.taken(on,day,today==null?"":today.optString("key"),at,System.currentTimeMillis(),excused,cfg.optBoolean("excused"));
+    }
     protected void receive(String path,String node,JSONObject data) throws Exception {
         if(!"/adhkar/watch".equals(path))return;
         synchronized(PairLink.class) {
             SharedPreferences sp=Store.prefs(this);
             JSONObject cfg=Store.config(this);
             if(!cfg.optBoolean("wear"))return;
-            boolean changed=false;
+            boolean changed=false, refused=false;
             for(java.util.Iterator<String> it=data.keys();it.hasNext();) {
                 String k=it.next();
                 if(k.matches("tap/\\d{4}-\\d{2}-\\d{2}/.{1,150}")) {
@@ -83,12 +99,21 @@ public final class PairLink extends Transport {
                     long stamp=data.optLong("stamp/"+k);
                     if(stamp<=sp.getLong("stamp/"+k,0))continue;
                     boolean value=data.getBoolean(k);
-                    Store.togglePrayed(this,k.substring(2,12),k.substring(13),!value);
-                    sp.edit().putLong("stamp/"+k,stamp).putBoolean(k,value).apply();
-                    changed=true;
+                    String day=k.substring(2,12), p=k.substring(13);
+                    if(takes(cfg,value,day,p)) {
+                        Store.togglePrayed(this,day,p,!value);
+                        sp.edit().putLong("stamp/"+k,stamp).putBoolean(k,value).apply();
+                        changed=true;
+                    } else {
+                        /* the watch is told what stands, and never why */
+                        sp.edit().putLong("stamp/"+k,WatchMark.newer(stamp,System.currentTimeMillis()))
+                            .putBoolean(k,Widgets.isPrayed(this,day,p)).apply();
+                        refused=true;
+                    }
                 }
             }
             if(changed)Widgets.updateAll(this);
+            if(refused)publish(this);
         }
     }
 }

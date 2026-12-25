@@ -6,7 +6,7 @@ Where the mark is large enough to read, it is the artwork itself:
   web/img/logo.webp                      the app's own mark (onboarding, finish, update, about) and the desktop rail
   web/icon.svg                           the favicon: the midnight tile with the mark
   docs/guide/logo.webp                   the guide's masthead and favicon
-  android/res/drawable-nodpi/ic_launcher_fg.png   the launcher's adaptive foreground and the splash
+  android/res/drawable-nodpi/ic_launcher_fg.webp  the launcher's adaptive foreground and the splash
   windows/icon.png                       the Windows tile (build_windows.py turns it into adhkar.ico)
   ios/Adhkar/Assets.xcassets/AppIcon.appiconset/AppIcon.png   the iOS icon, opaque as the App Store asks
 Where it must be one colour and tiny (the notification, the themed launcher icon), make_res.py draws its silhouette:
@@ -66,7 +66,7 @@ print('web/icon.svg', len(svg) // 1024, 'KB')
 fg = Image.new('RGBA', (576, 576), (0, 0, 0, 0))
 m = mark(int(576 * 0.54))
 fg.alpha_composite(m, ((576 - m.size[0]) // 2,) * 2)
-save(fg, 'android', 'res', 'drawable-nodpi', 'ic_launcher_fg.png', optimize=True)
+save(fg, 'android', 'res', 'drawable-nodpi', 'ic_launcher_fg.webp', lossless=True, quality=100, method=6, exact=True)
 
 save(tile(512, 0.84, 112), 'windows', 'icon.png', optimize=True)
 save(tile(1024, 0.8, 0, opaque=True), 'ios', 'Adhkar', 'Assets.xcassets', 'AppIcon.appiconset', 'AppIcon.png', optimize=True)

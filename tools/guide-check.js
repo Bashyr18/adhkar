@@ -16,16 +16,16 @@ module.exports = async (page) => {
   const src = JSON.parse(
     await page.eval(
       `JSON.stringify({all:[].map.call(document.images,i=>i.getAttribute('src')).concat(['night','day'].flatMap(t=>['phone','land'].map(w=>'shots/scene/'+w+'-'+t+'.webp'))),
-        shots:[].map.call(document.querySelectorAll('[data-p]'),i=>[i.dataset.p,'day' in i.dataset]),sky:getComputedStyle(document.querySelector('.masjid')).backgroundImage.match(/shots[^"')]*/)[0],
+        shots:[].map.call(document.querySelectorAll('[data-p]'),i=>[i.dataset.p,'day' in i.dataset,'still' in i.dataset]),sky:getComputedStyle(document.querySelector('.masjid')).backgroundImage.match(/shots[^"')]*/)[0],
         now:[].filter.call(document.images,i=>i.loading!=='lazy').map(i=>i.currentSrc.split('/').slice(-3).join('/').replace(/^.*guide\\//,'')),
         alt:[].filter.call(document.images,i=>i.getAttribute('alt')==null).length,
         size:[].filter.call(document.images,i=>!i.getAttribute('width')||!i.getAttribute('height')).length})`
     )
   );
   /* each screen in both languages, by day and by night */
-  for (const [p, day] of src.shots)
+  for (const [p, day, still] of src.shots)
     for (const ar of [false, true])
-      for (const light of day ? [true] : [false, true])
+      for (const light of still ? [false] : day ? [true] : [false, true])
         src.all.push(
           `shots/${p.includes('/') ? p + (ar ? '-ar' : '') + (light ? '-light' : '') : `${ar ? (light ? 'ar-light' : 'ar') : light ? 'light' : 'dark'}/${p}`}.webp`
         );

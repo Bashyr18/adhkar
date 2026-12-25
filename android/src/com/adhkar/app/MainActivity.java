@@ -109,7 +109,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private long lastHeading;
     private float declination;
     private int compassAcc = 3;
-    private LocationListener locListener;
+    private Runnable locStop;
     private static final Map<String, String> MIME = new HashMap<>();
     static {
         MIME.put("html", "text/html"); MIME.put("css", "text/css"); MIME.put("js", "application/javascript");
@@ -425,7 +425,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             new Thread(() -> {
                 try (InputStream is = getContentResolver().openInputStream(uri); BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
                     StringBuilder sb = new StringBuilder(); char[] buf = new char[8192]; int n;
-                    while ((n = br.read(buf)) > 0) { sb.append(buf, 0, n); if (sb.length() > 8_000_000) break; }
+                    while ((n = br.read(buf)) > 0) { sb.append(buf, 0, n); if (sb.length() > 8_000_000) { toast(L.t("This file is too large", "هذا الملف كبير جدًّا")); return; } }
                     js("__native.onImport(" + JSONObject.quote(sb.toString()) + ")");
                 } catch (Exception e) { toast(L.t("Could not read that file", "تعذّرت قراءة الملف")); }
             }).start();
@@ -439,6 +439,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     @SuppressWarnings({"MissingPermission", "deprecation"})
     private void locate() {
+        if (locStop != null) locStop.run(); // a new request takes the place of one still waiting
         final LocationManager lm = getSystemService(LocationManager.class);
         if (lm == null) { js("__native.onLocation('{\"error\":\"fail\"}')"); return; }
         Location best = null;
@@ -451,16 +452,20 @@ public class MainActivity extends Activity implements SensorEventListener {
         String provider = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ? LocationManager.NETWORK_PROVIDER
                 : lm.isProviderEnabled(LocationManager.GPS_PROVIDER) ? LocationManager.GPS_PROVIDER : null;
         if (provider == null) { if (fallback != null) deliver(fallback); else { toast(L.t("Turn on location services", "شغّل خدمة الموقع")); js("__native.onLocation('{\"error\":\"off\"}')"); } return; }
-        locListener = new LocationListener() {
-            @Override public void onLocationChanged(Location l) { if (!done[0]) { done[0] = true; lm.removeUpdates(this); deliver(l); } }
+        final LocationListener listener = new LocationListener() {
+            @Override public void onLocationChanged(Location l) { if (!done[0]) { locStop.run(); deliver(l); } }
             @Override public void onStatusChanged(String p, int s, Bundle b) { }
             @Override public void onProviderEnabled(String p) { }
             @Override public void onProviderDisabled(String p) { }
         };
-        try { lm.requestLocationUpdates(provider, 0, 0, locListener, Looper.getMainLooper()); } catch (SecurityException e) { js("__native.onLocation('{\"error\":\"denied\"}')"); return; }
+        locStop = () -> {
+            done[0] = true; locStop = null;
+            try { lm.removeUpdates(listener); } catch (Exception ignored) { }
+        };
+        try { lm.requestLocationUpdates(provider, 0, 0, listener, Looper.getMainLooper()); } catch (SecurityException e) { locStop.run(); js("__native.onLocation('{\"error\":\"denied\"}')"); return; }
         ui.postDelayed(() -> {
-            if (done[0]) return; done[0] = true;
-            try { lm.removeUpdates(locListener); } catch (Exception ignored) { }
+            if (done[0]) return;
+            locStop.run();
             if (fallback != null) deliver(fallback); else js("__native.onLocation('{\"error\":\"timeout\"}')");
         }, 20000);
     }

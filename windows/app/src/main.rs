@@ -226,6 +226,7 @@ impl App {
             self.balloon(&title, ev["body"].as_str().unwrap_or(""));
             /* the human adhān's takbīr, played by the page, as on the phone; never a chime */
             if let Some("morning" | "evening" | "sleep") = ev["recite"].as_str() {
+                bridge::wake(self.hwnd);
                 self.post(&format!("window.A && A.recite && A.recite.due({})", ev["recite"]));
             }
             if ev["takbir"].as_bool() == Some(true) { takbir(); }

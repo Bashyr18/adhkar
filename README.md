@@ -251,7 +251,7 @@ cd tools/.node && npm ci && cd ../..   # once: Prettier and jsdom at the version
 ./build.sh                              # content, tests, bundle, then a signed dist/Adhkar.apk
 ```
 
-`build.sh` runs, in order: the content builders, the content tests, the interface tests, the web bundle, then aapt2, javac, d8, zipalign and apksigner. It writes `dist/Adhkar.apk` and `dist/Adhkar.aab` for the Play Store (with `tools/.bin/bundletool.jar`; the bundle leaves out the self-update permission, since Play updates its own copies). Set `ADHKAR_STANDALONE=1` to also generate the optional standalone `dist/Adhkar.html`.
+`build.sh` runs, in order: the content builders, the content tests, the interface tests, the web bundle, then aapt2, javac, d8, zipalign and apksigner. It writes `dist/Adhkar.apk`. Google Play's phone and watch bundles come from [`companion/`](companion/README.md), which leaves out the self-update permission, since Play updates its own copies. Set `ADHKAR_STANDALONE=1` to also generate the optional standalone `dist/Adhkar.html`.
 
 The version lives in one place, [`VERSION`](VERSION): the first line is the name people see, the second the code Android compares. Raise both for every release.
 

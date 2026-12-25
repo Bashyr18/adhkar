@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Gradle-free release build: content → assets → aapt2 → javac → d8 → zipalign → apksigner.
 # ADHKAR_DIST selects a separate artifact folder. ADHKAR_ANDROID_COMPILE_ONLY=1 skips packaging and signing.
+# ADHKAR_DIRECT_AAB=1 also makes dist/Adhkar.aab: Play's package without the watch link. Google Play is sent the bundles from companion/, never this one.
 # Usage: ./build.sh            (needs ANDROID_HOME with build-tools 36.0.0 + platform android-36, and a JDK 17)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -76,9 +77,10 @@ java -jar "$BT/lib/apksigner.jar" sign --ks "$KS_DIR/adhkar-release.jks" --ks-ke
   --ks-pass env:ADHKAR_SIGN_STORE --key-pass env:ADHKAR_SIGN_KEY --out "$DIST/Adhkar.apk" "$OUT/aligned.apk"
 java -jar "$BT/lib/apksigner.jar" verify --print-certs "$DIST/Adhkar.apk" | head -3
 
-# Play Store bundle (needs tools/.bin/bundletool.jar): same resources linked in proto format under the Play Store package ID, signed with the upload key
-if [ -f tools/.bin/bundletool.jar ]; then
-  echo "[aab] Play Store bundle"
+# On request only, a bundle without the watch link (needs tools/.bin/bundletool.jar): same resources linked in proto format under the Play Store package ID, signed with the upload key
+if [ "${ADHKAR_DIRECT_AAB:-0}" = 1 ]; then
+  [ -f tools/.bin/bundletool.jar ] || { echo "build.sh: ADHKAR_DIRECT_AAB needs tools/.bin/bundletool.jar" >&2; exit 1; }
+  echo "[aab] bundle without the watch link: not for Google Play"
   PLAY_PKG="${PLAY_PKG:-com.b3labs.adhkar}"
   # Play updates its own copies (and does not allow an app to install its own updates): leave out REQUEST_INSTALL_PACKAGES,
   # UpdateStatusReceiver, and PackageInstaller bytecode while using the Play Store package ID & ShareProvider authority.

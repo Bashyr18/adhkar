@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The Android rules that need no phone, tested on the computer: when the adhkār may recite by themselves
-# (ReciteGuard.java), and that the widgets' moon (MoonCalc.java) is the app's own (web/js/moon.js).
+# (ReciteGuard.java), that the widgets' moon (MoonCalc.java) is the app's own (web/js/moon.js), which marks from the watch
+# the phone takes (WatchMark.java), and which time the watch says is next (NextTime.java).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build
@@ -16,6 +17,6 @@ for (let k = 0; k < 60; k++)
   }
 require('fs').writeFileSync(process.argv[1], rows.join('\n'));
 " "$OUT/moon.csv"
-javac -nowarn -encoding UTF-8 -d "$OUT" android/src/com/adhkar/app/ReciteGuard.java android/src/com/adhkar/app/MoonCalc.java wear/src/com/adhkar/app/wear/WearMigration.java wear/src/com/adhkar/app/wear/RoundFit.java wear/src/com/adhkar/app/wear/Atlas.java tools/native/NativeTest.java
+javac -nowarn -encoding UTF-8 -d "$OUT" android/src/com/adhkar/app/ReciteGuard.java android/src/com/adhkar/app/MoonCalc.java android/src/com/adhkar/app/PrayerCalc.java companion/phone/src/WatchMark.java wear/src/com/adhkar/app/wear/NextTime.java wear/src/com/adhkar/app/wear/WearMigration.java wear/src/com/adhkar/app/wear/RoundFit.java wear/src/com/adhkar/app/wear/Atlas.java tools/native/NativeTest.java
 node tools/watch-cities.js "$OUT/cities.txt"
 java -Dcities="$OUT/cities.txt" -cp "$OUT" com.adhkar.app.NativeTest "$OUT/moon.csv"

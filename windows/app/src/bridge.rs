@@ -3,7 +3,7 @@
 //! the second half is what only a computer can do. windows/shim.js sends each call here as JSON arguments; the answer
 //! goes back as JSON, `None` meaning nothing. Anything slow runs off the window's thread and answers later.
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use serde_json::{json, Value};
 
@@ -21,12 +21,35 @@ fn toast(en: &'static str, ar: &'static str) { ac::post(move || if let Some(a) =
 static RECITING: AtomicBool = AtomicBool::new(false);
 static SCREEN: AtomicBool = AtomicBool::new(false);
 pub fn reciting() -> bool { RECITING.load(Ordering::Relaxed) }
+/* goes up each time the page speaks of its session, so an unanswered wake can be told from an answered one */
+static SAID: AtomicU64 = AtomicU64::new(0);
+/* the page is about to be asked to recite. At rest in the tray it could not go from one dhikr to the next, so it is
+   woken first; it answers with audioSession, and rests again if no answer comes */
+pub fn wake(hwnd: windows::Win32::Foundation::HWND) {
+    if reciting() { return; }
+    let mine = SAID.fetch_add(1, Ordering::Relaxed) + 1;
+    recite(hwnd, true);
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(20));
+        ac::post(move || if SAID.load(Ordering::Relaxed) == mine { if let Some(a) = app() { recite(a.hwnd, false); } });
+    });
+}
 fn recite(hwnd: windows::Win32::Foundation::HWND, on: bool) {
-    use windows::Win32::UI::WindowsAndMessaging::{IsIconic, IsWindowVisible};
+    use windows::Win32::Foundation::RECT;
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindowPlacement, IsIconic, IsWindowVisible, WINDOWPLACEMENT};
     RECITING.store(on, Ordering::Relaxed);
     awake();
     if let Some(a) = app() {
         if let Some(w) = a.web.borrow().as_ref() {
+            /* a page minimised before it began has no size, and counts as hidden until it is given one */
+            if on && unsafe { IsIconic(hwnd).as_bool() } {
+                let mut p = WINDOWPLACEMENT { length: std::mem::size_of::<WINDOWPLACEMENT>() as u32, ..Default::default() };
+                let (mut now, r) = (RECT::default(), unsafe { let _ = GetWindowPlacement(hwnd, &mut p); p.rcNormalPosition });
+                unsafe {
+                    let _ = w.controller.Bounds(&mut now);
+                    if now.right <= now.left || now.bottom <= now.top { let _ = w.controller.SetBounds(RECT { left: 0, top: 0, right: r.right - r.left, bottom: r.bottom - r.top }); }
+                }
+            }
             unsafe { let _ = w.controller.SetIsVisible(on || (IsWindowVisible(hwnd).as_bool() && !IsIconic(hwnd).as_bool())); }
         }
     }
@@ -49,7 +72,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     match name {
         /* ---------- the same as the phone ---------- */
         "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
-        "audioSession" => { let on = b(0); ac::later(move || recite(hwnd, on)); None }
+        "audioSession" => { let on = b(0); SAID.fetch_add(1, Ordering::Relaxed); ac::later(move || recite(hwnd, on)); None }
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }
         "loadState" => Some(store::load_state().map(Value::String).unwrap_or(Value::Null)),
@@ -147,7 +170,8 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
             Some(json!(true))
         }
         "openSettings" => { ac::shell_open("ms-settings:notifications"); None }
-        "locateQuiet" => { locate::locate(); Some(json!(true)) }
+        /* never a question from Windows here: without a yes already given, the page leaves the place as it is */
+        "locateQuiet" => { let ok = locate::allowed(); if ok { locate::locate(); } Some(json!(ok)) }
         "requestLocation" => { locate::locate(); None }
 
         "exportFile" => {

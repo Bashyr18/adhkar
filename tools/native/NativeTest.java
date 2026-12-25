@@ -120,6 +120,40 @@ public final class NativeTest {
         ok(ng.size() == 150 && ng.get(0).en.equals("Lagos"), "a country's best known city leads");
         for (Atlas.Land l : atlas.lands(false)) ok(!atlas.in(l, 1).isEmpty() && !l.ar.isEmpty(), l.cc + " has a city and an Arabic name");
 
+        // Marks made on the watch: only an early or an excused one is refused.
+        String wed = "2026-12-23", thu = "2026-12-24", fri = "2026-12-25";
+        ok(WatchMark.taken(true, thu, thu, T - M, T, false, false), "a prayer whose time has begun is taken");
+        ok(WatchMark.taken(true, thu, thu, T + M, T, false, false), "a watch a minute ahead is not called early");
+        ok(!WatchMark.taken(true, thu, thu, T + 3 * M, T, false, false), "a prayer still ahead is refused");
+        ok(!WatchMark.taken(true, thu, thu, T - M, T, true, true), "an excused prayer is refused");
+        ok(!WatchMark.taken(true, wed, thu, T - M, T, true, false), "and yesterday's, after the break has ended");
+        ok(WatchMark.taken(true, thu, thu, T - M, T, false, true), "one prayed before the break began that day is taken");
+        ok(WatchMark.taken(true, wed, thu, T - 1500 * M, T, false, true), "a late mark from before the break is genuine");
+        ok(!WatchMark.taken(true, fri, thu, T - M, T, false, true), "a break still open covers the days since the app was opened");
+        ok(WatchMark.taken(true, fri, thu, T - M, T, false, false), "with no break, those days are taken");
+        ok(WatchMark.taken(true, thu, "", 0, T, false, false), "nothing known about the time: the app decides");
+        ok(WatchMark.taken(false, thu, thu, T + 60 * M, T, true, true), "a mark can always be taken back");
+        ok(WatchMark.newer(T - 5, T) == T && WatchMark.newer(T + 9 * M, T) == T + 9 * M + 1, "the answer is newer than the mark, even from a watch that runs ahead");
+
+        // The next time on the watch, minute by minute, against the plain list of three days' times.
+        Object[][] towns = {{21.4225, 39.8262, "Asia/Riyadh"}, {6.5244, 3.3792, "Africa/Lagos"}, {59.3293, 18.0686, "Europe/Stockholm"},
+                {64.1466, -21.9426, "Atlantic/Reykjavik"}, {-33.8688, 151.2093, "Australia/Sydney"}};
+        for (Object[] at : towns)
+            for (long day0 : new long[]{T, T + 160 * 1440 * M}) {
+                PrayerCalc.Opts o = new PrayerCalc.Opts();
+                o.lat = (Double) at[0]; o.lng = (Double) at[1]; o.tz = (String) at[2];
+                boolean same = true, sunrise = false;
+                for (long t = day0; t < day0 + 1440 * M; t += M) {
+                    PrayerCalc.Day y = PrayerCalc.dayAt(t, -1, o), d = PrayerCalc.dayAt(t, 0, o), m = PrayerCalc.dayAt(t, 1, o);
+                    com.adhkar.app.wear.NextTime got = com.adhkar.app.wear.NextTime.of(t, y, d, m);
+                    long want = Long.MAX_VALUE;
+                    for (PrayerCalc.Day x : new PrayerCalc.Day[]{y, d, m}) for (String k : PrayerCalc.ORDER) if (x.get(k) > t) want = Math.min(want, x.get(k));
+                    if (got.at != want || got.previous > t || got.previous < t - 1440 * M) same = false;
+                    if (t >= d.fajr && t < d.sunrise) { sunrise = true; if (!got.key.equals("sunrise")) same = false; }
+                }
+                ok(same && sunrise, "the next time is right all day, sunrise after Fajr, in " + at[2]);
+            }
+
         System.out.println("native: " + (done - bad) + " passed, " + bad + " failed; worst moon difference " + String.format("%.5f", worst));
         if (bad > 0) System.exit(1);
     }

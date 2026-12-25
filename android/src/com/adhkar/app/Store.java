@@ -245,8 +245,11 @@ final class Store {
             if (d == null) {
                 java.util.TreeSet<String> days = new java.util.TreeSet<>();
                 for (java.util.Iterator<String> it = w.keys(); it.hasNext(); ) days.add(it.next());
-                while (days.size() > 1) w.remove(days.pollFirst());
-                d = new JSONObject(); w.put(day, d);
+                days.add(day);
+                while (days.size() > 2) w.remove(days.pollFirst());
+                d = new JSONObject();
+                /* a late mark from the watch, for an older day, goes to the app alone */
+                if (days.contains(day)) w.put(day, d);
             }
             boolean on = !current; d.put(p, on);
             org.json.JSONArray ev = new org.json.JSONArray(sp.getString("wEvents", "[]"));
