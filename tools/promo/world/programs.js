@@ -23,7 +23,7 @@ void main(){vec3 p=vec3(uv,z);float pe=0.,a=1.,n=4.;for(int i=0;i<5;i++){pe+=a*g
   float w1=wor(p,4.)*.625+wor(p,8.)*.25+wor(p,16.)*.125,w2=wor(p,8.)*.625+wor(p,16.)*.25+wor(p,32.)*.125,w3=wor(p,16.)*.625+wor(p,32.)*.25+wor(p,64.)*.125;
   float pw=clamp((pe-(w1-1.))/(1.-(w1-1.)),0.,1.);o=vec4(clamp(mix(pe,pw,.62)*1.25-.22,0.,1.),w2,w3,pe);}`],
   /* the sky itself, its stars, the sun, the moon, and the cloud between */
-  back: [FULL, HEAD + NOISE + SKY + LIT + SHOW + `in vec2 uv;uniform mat4 IVP;uniform vec3 eye,moonD,flashP;uniform vec4 jit;uniform float full,flash,cirr;uniform int steps;
+  back: [FULL, HEAD + NOISE + SKY + LIT + SHOW + `in vec2 uv;uniform mat4 VP,IVP;uniform vec3 eye,moonD,flashP;uniform vec4 jit;uniform float full,flash,cirr;uniform int steps;
 float hg(float m,float g){return (1.-g*g)/(4.*PI*pow(1.+g*g-2.*g*m,1.5));}
 float dens(vec3 p,int hi){float h=(p.y-cl.y)/(cl.z-cl.y);if(h<=0.||h>=1.)return 0.;vec3 q=p;q.xz+=cw;float hv=smoothstep(1.2,2.,cl.w);if(hv>0.&&h<.4)h-=hv*(.15*textureLod(V3,vec3(q.x,900.,q.z)/3100.,0.).a+.07*textureLod(V3,vec3(q.x,300.,q.z)/780.,0.).g);if(h<=0.)return 0.;q.x+=h*180.;
   vec4 n=textureLod(V3,q/5600.,0.);float c=cl.x+.62*(textureLod(V3,vec3(q.x,3000.,q.z)/26000.,0.).a-.5);if(c<=.02)return 0.;
@@ -65,9 +65,12 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 rd=
     if(night>.001){vec3 q=d*170.;vec3 i=floor(q);float s=0.;vec3 sc=vec3(0.);for(int k=0;k<2;k++){vec3 qq=d*(k==0?95.:210.);vec3 ii=floor(qq);for(int e=0;e<8;e++){vec3 g=ii+vec3(e&1,(e>>1)&1,e>>2)*sign(fract(qq)-.5);vec3 h=hash3(g+float(k)*77.);if(h.x<(k==0?.045:.085)){vec3 pp=normalize(g+.2+.6*hash3(g+31.));float r=acos(min(dot(pp,d),1.));float m=pow(h.y,5.)*(k==0?3.2:.8)+.10;float w=.00055+.00030*m;float tw=1.+.35*(1.-d.y)*sin(time*(5.+9.*h.z)+h.x*900.);sc+=m*tw*exp(-r*r/(w*w))*mix(vec3(.72,.84,1.25),vec3(1.25,.95,.70),h.z*h.z);}}}
       vec3 mw=normalize(vec3(.45,.35,.82));float bd=dot(d,mw);float mk=exp(-bd*bd*22.)*(.35+.9*textureLod(V3,d*1.3,0.).a*textureLod(V3,d*3.1,0.).r);sc+=vec3(.75,.82,1.)*mk*.045;
       c+=sc*.020*night*smoothstep(-.01,.22,d.y);}
-    float ms=acos(clamp(dot(d,sunD),-1.,1.));c+=sunC*(1.-smoothstep(.0050,.0058,ms))*380.*step(-.02,sunD.y);
+    float ms=acos(clamp(dot(d,sunD),-1.,1.));c+=sunC*(1.-smoothstep(.0050,.0058,ms))*380.*step(-.02,sunD.y)*step(dot(sunD,moonD),.999);
     /* larger than life, as a long lens would have it */
-    {vec3 r=normalize(cross(moonD,vec3(0.,1.,0.))),u=cross(r,moonD);vec2 m=vec2(dot(d,r),dot(d,u))/moonR;float mr=length(m);if(dot(d,moonD)>0.){float in_=1.-smoothstep(.965,1.,mr);c=mix(c,textureLod(MN,m*.485+.5,0.).rgb*vec3(1.,.97,.9)*.34*night,in_);c+=vec3(.55,.68,1.)*night*(.0035*exp(-mr*.55)+.0009*exp(-mr*.11));}}
+    /* drawn round wherever it stands: a wide lens would pull it into an egg near a corner */
+    {vec3 r=normalize(cross(moonD,vec3(0.,1.,0.))),u=cross(r,moonD);vec3 X=vec3(VP[0].x,VP[1].x,VP[2].x),Y=vec3(VP[0].y,VP[1].y,VP[2].y),Z=vec3(VP[0].w,VP[1].w,VP[2].w);float fx=length(Z)/length(X-Z*dot(X,Z)/dot(Z,Z)),fy=length(Z)/length(Y-Z*dot(Y,Z)/dot(Z,Z));
+#define onS(v) (vec2(dot(X,v)*fx,dot(Y,v)*fy)/max(dot(Z,v),1e-4))
+     vec2 mc=onS(moonD),mu_=normalize(onS(normalize(moonD+u*.01))-mc),md=dot(d,Z)>0.&&dot(moonD,Z)>.05?onS(d)-mc:vec2(9.);vec2 m=vec2(dot(md,vec2(mu_.y,-mu_.x)),dot(md,mu_))/moonR;float mr=length(m);if(dot(d,moonD)>0.){float in_=1.-smoothstep(.965,1.,mr);c=mix(c,textureLod(MN,m*.485+.5,0.).rgb*vec3(1.,.97,.9)*.34*night,in_);c+=vec3(.55,.68,1.)*night*(.0035*exp(-mr*.55)+.0009*exp(-mr*.11));}}
     c+=fallen(d,meA,meB)+fallen(d,meC,meD);}
   if(aur>0.&&d.y>.015)c+=lights(d)*aur;
   /* ice high above everything, combed by the wind */
