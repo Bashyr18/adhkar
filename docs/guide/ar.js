@@ -116,6 +116,9 @@
       'If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.':
         'إن ظهرت نافذة SmartScreen فاضغط <b>مزيد من المعلومات</b> ثم <b>التشغيل على أي حال</b>.',
       'Follow the quick setup prompt to install.': 'اتبع الخطوات حتى ينتهي التثبيت.',
+      Sources: 'المصادر',
+      'The adhkār are from Ḥiṣn al-Muslim, the Qurʾān from Quran.com, and the hadith from sunnah.com with their grades. Where a dhikr has no recording, a generated voice reads it and is marked as one. The Qurʾān is heard only from its reciters. <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">See every source</a>':
+        'الأذكار من حصن المسلم، والقرآن من Quran.com، والأحاديث من sunnah.com مع درجاتها. وما ليس له تسجيل من الأذكار يقرؤه صوت مُولَّد ويُذكر ذلك عنده، أما القرآن فلا يُسمع إلا من قرّائه. <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">جميع المصادر</a>',
       Privacy: 'الخصوصية',
       'Your prayer logs, adhkār counts, and private notes never leave your device. Internet access is only used when you download recitations, enable live weather, search a city name, or check for updates. <a href="../privacy.html">Read the privacy policy</a>':
         'سجل صلواتك وأذكارك وملاحظاتك لا يغادر جهازك. ولا يُستخدم الإنترنت إلا لتنزيل التلاوات أو الطقس أو البحث عن مدينة أو التحقق من التحديثات. <a href="../privacy.html">سياسة الخصوصية</a>',

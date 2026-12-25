@@ -11,12 +11,20 @@
     <meta name="author" content="Bashir Badmus" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#07080d" />
+    <link rel="canonical" href="https://bashyr18.github.io/adhkar/guide/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://bashyr18.github.io/adhkar/guide/" />
+    <meta property="og:site_name" content="Adhkār" />
     <meta property="og:title" content="Adhkār: Remembrance for every moment" />
     <meta
       property="og:description"
       content="Daily adhkār, offline prayer times, duʿāʾ, Jumuʿah, and Ramaḍān. Free, ad-free, and open source. By Bashir Badmus."
     />
-    <meta property="og:image" content="https://bashyr18.github.io/adhkar/guide/shots/scene/wide.webp" />
+    <meta property="og:image" content="https://bashyr18.github.io/adhkar/guide/shots/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Adhkār on a phone, before a masjid at dusk" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="logo.webp" type="image/webp" />
     <link rel="preload" as="font" type="font/woff2" href="fonts/Quicksand-400-700-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="fonts/Quicksand-400-700-names.woff2" crossorigin />
@@ -2133,6 +2141,14 @@
       :lang(ar) .places h3 {
         font-size: 31px;
       }
+      @media (max-width: 400px) {
+        :lang(ar) .places h3 {
+          font-size: 26px;
+        }
+        .places .btn {
+          padding-inline: 19px;
+        }
+      }
       :lang(ar) .donors-t {
         font-size: 30px;
       }
@@ -3639,6 +3655,15 @@
                   <li data-t>If Windows SmartScreen appears, click <b>More info</b>, then <b>Run anyway</b>.</li>
                   <li data-t>Follow the quick setup prompt to install.</li>
                 </ol>
+              </details>
+              <details id="sources">
+                <summary data-t>Sources</summary>
+                <p data-t>
+                  The adhkār are from Ḥiṣn al-Muslim, the Qurʾān from Quran.com, and the hadith from sunnah.com with
+                  their grades. Where a dhikr has no recording, a generated voice reads it and is marked as one. The
+                  Qurʾān is heard only from its reciters.
+                  <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">See every source</a>
+                </p>
               </details>
               <details>
                 <summary data-t>Privacy</summary>

@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- The picture a shared link to the guide shows (docs/guide/shots/share.jpg, 1200 x 630):
+       CDP_ORIGIN=file:///.../tools/share-card.html node tools/cdp.js tools/share-card.js build/share -->
+<html lang="en">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Q;
+      font-weight: 400 700;
+      src: url(../docs/guide/fonts/Quicksand-400-700-latin.woff2);
+    }
+    @font-face {
+      font-family: Q;
+      font-weight: 400 700;
+      src: url(../docs/guide/fonts/Quicksand-400-700-names.woff2);
+      unicode-range: U+0100-02FF, U+1E00-1EFF;
+    }
+    body {
+      margin: 0;
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      position: relative;
+      color: #f5f0e7;
+      font-family: Q;
+      background: #07080d url(../docs/guide/shots/scene/wide.webp) 0 -112px / 1500px auto;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(7, 8, 13, 0.82), rgba(7, 8, 13, 0.36) 56%, rgba(7, 8, 13, 0.12));
+    }
+    .w {
+      position: absolute;
+      left: 76px;
+      top: 118px;
+    }
+    img.m {
+      width: 84px;
+      display: block;
+      margin: 0 0 26px -4px;
+    }
+    h1 {
+      font: 700 104px/1 Q;
+      letter-spacing: -0.03em;
+      margin: 0;
+    }
+    p {
+      font: 600 40px/1.3 Q;
+      margin: 24px 0 0;
+      color: #f1d59e;
+    }
+    .f {
+      position: absolute;
+      right: 92px;
+      top: 62px;
+      width: 306px;
+      border: 9px solid #20232c;
+      border-radius: 50px;
+      overflow: hidden;
+      box-shadow: 0 50px 90px -20px #000;
+    }
+    .f img {
+      display: block;
+      width: 100%;
+    }
+  </style>
+  <div class="w">
+    <img class="m" src="../docs/guide/logo.webp" />
+    <h1>Adhkār</h1>
+    <p>Remembrance<br />for every moment</p>
+  </div>
+  <div class="f"><img src="../docs/guide/shots/dark/today.webp" /></div>
+</html>
