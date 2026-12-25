@@ -34,6 +34,16 @@ pub fn wake(hwnd: windows::Win32::Foundation::HWND) {
         ac::post(move || if SAID.load(Ordering::Relaxed) == mine { if let Some(a) = app() { recite(a.hwnd, false); } });
     });
 }
+/* started with the computer, straight into the tray, no window is ever hidden to tell the page it is not seen: once it
+   has drawn itself and worked out its reminders, it rests like any closed window */
+pub fn settle(hwnd: windows::Win32::Foundation::HWND) {
+    use windows::Win32::UI::WindowsAndMessaging::IsWindowVisible;
+    if unsafe { IsWindowVisible(hwnd).as_bool() } { return; }
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        ac::post(|| if let Some(a) = app() { if !reciting() { recite(a.hwnd, false); } });
+    });
+}
 fn recite(hwnd: windows::Win32::Foundation::HWND, on: bool) {
     use windows::Win32::Foundation::RECT;
     use windows::Win32::UI::WindowsAndMessaging::{GetWindowPlacement, IsIconic, IsWindowVisible, WINDOWPLACEMENT};

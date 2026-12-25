@@ -95,7 +95,10 @@ impl App {
     }
     /* the page has drawn its first screen: hand it what arrived meanwhile */
     pub fn on_ready(&self) {
-        if !self.ready.replace(true) { update::tidy(); }
+        if !self.ready.replace(true) {
+            update::tidy();
+            bridge::settle(self.hwnd);
+        }
         let files: Vec<PathBuf> = self.pending_files.borrow_mut().drain(..).collect();
         for f in files { web::open_file(self, &f); }
         if let Some(r) = self.pending_route.borrow_mut().take() { self.route(&r); }
