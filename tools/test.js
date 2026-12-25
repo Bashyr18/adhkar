@@ -300,6 +300,15 @@ shown.forEach(([f, src]) => {
     if (it.note) ok(dict.includes("'" + it.note + "':"), 'the note has its Arabic: ' + id);
 }
 
+/* Google Play updates its own copies: the class it is built with reaches no address */
+{
+  const src = fs.readFileSync(path.join(ROOT, 'android/play/com/adhkar/app/Updater.java'), 'utf8');
+  ok(
+    !/https?:|java\.net|github/i.test(src) && /return "store"/.test(src),
+    'the Play updater asks no one for a version'
+  );
+}
+
 /* the Windows app plays recitations and the takbīr in the page, from in-memory copies of its own files */
 {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'web', 'index.html'), 'utf8');

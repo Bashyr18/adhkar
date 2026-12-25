@@ -443,7 +443,7 @@
       badges: {},
       goals: { tasbih: 100 },
       /* updates: asked for once a day; out is when the release came out, asked what was last offered, and when */
-      upd: { auto: true, at: 0, attempt: 0, v: '', size: 0, notes: '', out: 0, asked: '', askedAt: 0 }
+      upd: { auto: true, at: 0, attempt: 0, v: '', size: 0, notes: '', asked: '', askedAt: 0 }
     };
   }
   function cleanMap(v) {

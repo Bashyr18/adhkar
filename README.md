@@ -54,7 +54,7 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **Share in 4K.** A verse or duʿāʾ as a crisp picture for a status or a post.
 - **More than 34,000 cities, offline,** with a page to compare times, prayers and the moon.
 - **Travel and private notebook.** Explicit Travel mode for today shows shortening and joining guidance with confirmed pair logging. Under **You** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document).
-- **Private.** Prayer times are worked out on the device, and nothing leaves it unless you choose to download a recitation, turn on real weather (a rounded area, about 11 km, sent to Open-Meteo.com) or run an update check.
+- **Private.** Prayer times are worked out on the device, and nothing leaves it unless you choose to download a recitation, turn on real weather (a rounded area, about 11 km, sent to Open-Meteo.com). A copy downloaded from here also asks GitHub once a day for the latest version number.
 
 ## Download
 
@@ -84,7 +84,7 @@ Installing from Google Play needs no extra step. If you download a file from thi
 
 ### Updates
 
-You do not need to look for updates. Once a day the app asks GitHub for the number of the latest release, and when there is a newer one it offers it to you; a small gold **Update** key also stays on Today (and in the rail on a computer) until you take it. The file comes from the release page and is checked against its SHA-256 before anything changes; on Android, Android itself refuses an update not signed with the same key. A copy from Google Play is sent to its page there, and Play updates it.
+You do not need to look for updates. A copy from Google Play is updated by Play and asks GitHub nothing. A copy from the release page asks once a day for the number of the latest release, and when there is a newer one it offers it to you; a small gold **Update** key also stays on Today (and in the rail on a computer) until you take it. The file comes from the release page and is checked against its SHA-256 before anything changes; on Android, Android itself refuses an update not signed with the same key.
 
 ## The illustrated guide
 
@@ -236,7 +236,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 - **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. Sūrat al-Kahf's page layout and fonts from the Quran.com API and the King Fahd Complex (QCF v1).
 - **Hadith:** Arabic and the sunnah.com English from fawazahmed0/hadith-api, with grades as given on sunnah.com; only authentic narrations are used.
 - **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), fifteen reciters to choose from for Sūrat al-Kahf (everyayah.com), plus bundled generated-voice dhikr/prompt clips (never used for Qurʾān), downloaded only when you ask.
-- **Privacy:** prayer times, counts, logs and preferences stay on the device. The **Private notebook** is encrypted on-device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry sharing using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document). Internet use is limited to recitations you choose to download, optional real weather via Open-Meteo.com (location rounded to ~11 km, off by default), optional GPS place-name lookup via Android or iOS, and daily version checks against GitHub Releases (turn automatic checks off in About). See the [privacy policy](https://bashyr18.github.io/adhkar/privacy.html).
+- **Privacy:** prayer times, counts, logs and preferences stay on the device. The **Private notebook** is encrypted on-device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry sharing using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document). Internet use is limited to recitations you choose to download, optional real weather via Open-Meteo.com (location rounded to ~11 km, off by default), optional GPS place-name lookup via Android or iOS, and, in copies downloaded from the release page, a daily check of the version number against GitHub Releases. A copy from Google Play makes no such check. See the [privacy policy](https://bashyr18.github.io/adhkar/privacy.html).
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md).
 

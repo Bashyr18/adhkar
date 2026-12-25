@@ -563,6 +563,42 @@ for (let i = 0; i < 6; i++) {
   w.close();
   restored.w.close();
 }
+
+/* Google Play updates its own copies: one from there asks nobody for a version, even with a newer one on record. */
+{
+  let checks = 0;
+  const env = boot(
+      '2026-11-24T12:00:00Z',
+      { ...settled, upd: { auto: true, v: '99.0', out: 1, notes: 'New' } },
+      (w) => {
+        w.AndroidBridge = { updateCan: () => 'store', version: () => '14.20.0', updateCheck: () => checks++ };
+      }
+    ),
+    A = env.w.A;
+  A.upd.autoCheck();
+  A.upd.check(true);
+  A.upd.offer();
+  ok(
+    !checks && !A.upd.ready() && !A.upd.chip() && !env.w.document.querySelector('.up-sheet'),
+    'a copy from Google Play asks nothing and offers nothing'
+  );
+  env.w.close();
+}
+
+/* a dhikr that left the app leaves every page of an older record working */
+{
+  const env = boot('2026-11-24T08:00:00Z', {
+    ...settled,
+    saved: ['raditu', 'kursi'],
+    favs: ['raditu', 'kursi'],
+    counts: { '2026-11-24': { morning: { raditu: 3, kursi: 1 } } }
+  });
+  for (const h of ['#/', '#/adhkar', '#/c/morning', '#/r/morning/0', '#/saved', '#/tracker', '#/insights', '#/learn'])
+    visit(env, h);
+  ok(!env.errors.length, 'a removed dhikr in an older record breaks no page ' + env.errors.join(' | '));
+  ok(env.w.A.items('morning').length === 15, 'the morning adhkār are fifteen');
+  env.w.close();
+}
 {
   const env = boot('2026-11-24T12:00:00Z', settled),
     w = env.w,

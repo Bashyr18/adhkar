@@ -93,8 +93,6 @@ for (const id of itemIds) {
    offline by tools/fetch_grades.py: run it again when an item or a reference is added. */
 const GRADES = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/hadith/item-grades.json'), 'utf8'));
 const HISN = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/hisn-en.json'), 'utf8'));
-/* al-Albānī: ḍaʿīf. Ibn Bāz: ḥasan, as Ḥiṣn al-Muslim 87 prints. Kept until the owner decides. */
-const DISPUTED = ['raditu'];
 /* Ḥiṣn's note names the book and not the verdict: where the verdict was read */
 const READ = {
   'd-wudu-kaffarah': 'ṣaḥīḥ, al-Albānī: Ṣaḥīḥ at-Targhīb 225, aṣ-Ṣaḥīḥah 2333 (islamqa.info/ar/45730)'
@@ -110,7 +108,7 @@ for (const id of itemIds) {
   const own = Object.values(row).map((x) => x.grades['Al-Albani'] || '');
   if (own.length) {
     const sound = own.every((g) => /sahih|hasan/i.test(g) && !/daif|da.if|very weak|mawdu|munkar/i.test(g));
-    check(sound || DISPUTED.includes(id), 'Sound narration behind ' + id + ': ' + own.join(', '));
+    check(sound, 'Sound narration behind ' + id + ': ' + own.join(', '));
   } else {
     /* no numbered narration: Ḥiṣn al-Muslim's own note names who found it sound */
     const n = (at.find((u) => /^hisn:/.test(u)) || '').slice(5);
@@ -124,6 +122,10 @@ for (const id of itemIds) {
 
 /* Decided by the owner on 25 December 2026 */
 check(!DATA.items['s-tahlil10'], 'Tawḥīd ten times after ṣalāh (weak) stays out');
+check(
+  !DATA.items.raditu && !/"raditu"/.test(JSON.stringify(DATA)),
+  'Raḍītu billāhi Rabban (Abū Dāwūd 5072, weak) stays out'
+);
 check(DATA.items['z-qini'].count === 1, 'Qinī ʿadhābak is said once: "three times" is not sound');
 check(
   DATA.items['d-in'].ar === DATA.items['d-wudu-pre'].ar && /muslim:2018/.test(JSON.stringify(DATA.items['d-in'].refs)),

@@ -10,7 +10,7 @@ OUT = os.path.join(ROOT, 'tools', 'src', 'hadith', 'item-grades.json')
 API = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/%s-%s/%s.json'
 PRIMARY = {
     'health': 'abudawud:5090', 'afiyah': 'abudawud:5074', 'knowledge': 'tirmidhi:3392', 'bismillah': 'abudawud:5088',
-    'raditu': 'abudawud:5072', 'tahlil': 'abudawud:5077', 'morning:byyou': 'tirmidhi:3391', 'evening:byyou': 'tirmidhi:3391',
+    'tahlil': 'abudawud:5077', 'morning:byyou': 'tirmidhi:3391', 'evening:byyou': 'tirmidhi:3391',
     'morning:beneficial': 'ibnmajah:925', 'r-moon': 'tirmidhi:3451',
 }
 bare = lambda t: re.sub('[^ء-ي]', '', re.sub('[ً-ٰٟـ]', '', t).translate(str.maketrans('ٱأإآىة', 'اااايه')))

@@ -14,6 +14,13 @@ Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 • Rain, frost and dust as they are outside
 • Ramaḍān lanterns, a calmer Notebook, and layouts for foldables
 
+## Next: what's new in v14.20.2 (after 14.20.0 is approved; 500 chars max)
+• Every dhikr now rests on the Qurʾān or a sound narration: three with weak wording were removed or replaced
+• Evening adhkār read after midnight count for that evening
+• Watch: the app, Tiles and watch faces agree on the next time, and prayers marked before their time are refused
+• Notes beside the adhkār in Arabic
+• A smaller download
+
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
 
@@ -186,7 +193,7 @@ Open source (GPL-3.0).
   - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
   - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in list of 34,000 cities stays 100% offline).
   - Real weather on Today (off by default): the place rounded to one decimal (about 11 km) goes to `api.open-meteo.com` and `air-quality-api.open-meteo.com` over HTTPS for the present weather and dust. No identifier is sent. **Data safety form:** declare Approximate location, shared/collected for app functionality, optional, processed ephemerally.
-  - Once a day the app asks GitHub for the version number of the latest release, sending nothing about the user. A Play Store build never downloads or installs an update itself: it opens its page on Google Play.
+  - From 14.20.2 a Play Store build asks nobody about updates: Google Play updates it. In 14.20.0 it asks GitHub once a day for the latest version number, sending nothing about the user, and opens its page on Google Play. It never downloads or installs an update itself.
 - **Is data encrypted in transit?** Not applicable (no account or server of our own; the optional weather request uses HTTPS). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
 - **Can users request deletion?** Yes: Settings › Backup & data › Erase all data, or uninstall the app.
 

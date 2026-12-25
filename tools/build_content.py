@@ -88,11 +88,13 @@ def add(uid, **kw):
 TAG = {
     'kursi': 'Protection · Qurʾān', 'ikhlas': 'Protection · Qurʾān', 'falaq': 'Protection · Qurʾān', 'nas': 'Protection · Qurʾān',
     'sayyid': 'The master of forgiveness', 'health': 'Well-being', 'afiyah': 'Family and life', 'knowledge': 'Refuge from evil',
-    'bismillah': 'Protection by His name', 'raditu': 'Contentment', 'hayyu': 'Mercy in all affairs', 'tahlil': 'Tawḥīd',
+    'bismillah': 'Protection by His name', 'hayyu': 'Mercy in all affairs', 'tahlil': 'Tawḥīd',
     'subhan': 'Glorification', 'kingdom': 'Sovereignty', 'byyou': 'Life and return', 'beneficial': 'After Fajr',
     'perfectwords': 'Seeking refuge', 'twoheavy': 'Heavy on the scale', 'hawqala': 'A treasure of Paradise', 'daily100': '100 in a day',
 }
 for s in v9['shared']:
+    if s['id'] == 'raditu':   # Abū Dāwūd 5072: ḍaʿīf (al-Albānī); left out by the owner, 25 December 2026
+        continue
     add(s['id'], title=s['name'], ar=s['ar'], tr=s['tr'], en=s['en'], refs=ref_v9(s['ref']), count=s['count'], tag=TAG.get(s['id'], ''))
 for mode in ('morning', 'evening'):
     for s in v9['variants'][mode]:
@@ -349,7 +351,7 @@ def S(uid, **kw):
     kw['u'] = uid
     return kw
 
-SEQ = ['kursi', 'ikhlas', 'falaq', 'nas', 'v:kingdom', 'v:byyou', 'sayyid', 'health', 'afiyah', 'knowledge', 'bismillah', 'raditu', 'hayyu', 'tahlil', 'v:*', 'subhan']
+SEQ = ['kursi', 'ikhlas', 'falaq', 'nas', 'v:kingdom', 'v:byyou', 'sayyid', 'health', 'afiyah', 'knowledge', 'bismillah', 'hayyu', 'tahlil', 'v:*', 'subhan']
 def session(mode):
     out = []
     for p in SEQ:

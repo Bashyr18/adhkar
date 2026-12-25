@@ -2,8 +2,8 @@
    release, and when it is newer a sheet offers it, at a quiet moment and no more than once every three days.
    A copy from the release page (the Android APK, the Windows app) then downloads the file for this device, checks it
    against the release's SHA-256 list and installs it: Android through its own installer (which refuses anything not
-   signed with the app's key), Windows by swapping the app's file and starting again. A copy from Google Play is sent
-   to its page there; Play does the rest. */
+   signed with the app's key), Windows by swapping the app's file and starting again. A copy from Google Play asks
+   nothing: Play updates it. */
 (function () {
   'use strict';
   var A = window.A,
@@ -11,10 +11,7 @@
     esc = A.esc,
     ic = A.icon;
   var DAY = 864e5,
-    RETRY = 6 * 36e5,
-    /* a release reaches Google Play after its review, so a copy from there waits before it is offered */
-    PLAY_LAG = 3 * DAY,
-    PLAY = A.playLink;
+    RETRY = 6 * 36e5;
   var L = function (en, ar) {
     return A.ar && A.ar() ? ar : en;
   };
@@ -49,12 +46,10 @@
     },
     /* a newer version is known */
     ready: function () {
-      var c = U.can();
-      if (!S.upd.v || !newer(S.upd.v, cur())) return false;
-      return c === 'yes' || (c === 'store' && Date.now() - (S.upd.out || Infinity) >= PLAY_LAG);
+      return !!S.upd.v && U.can() === 'yes' && newer(S.upd.v, cur());
     },
     check: function (manual) {
-      if (!/^(yes|store)$/.test(U.can()) || U.busy) return;
+      if (U.can() !== 'yes' || U.busy) return;
       U.manual = !!manual;
       S.upd.attempt = Date.now();
       A.save(true);
@@ -85,7 +80,6 @@
       S.upd.at = Date.now();
       if (r.state === 'found') {
         S.upd.v = r.v;
-        S.upd.out = Date.parse(r.at) || S.upd.out || Date.now();
         S.upd.size = +r.size || 0;
         S.upd.notes = String(r.notes || '').slice(0, 600);
         A.save();
@@ -148,7 +142,6 @@
     );
   }
   function sheetBody() {
-    var store = U.can() === 'store';
     var going = U.busy === 'get' || U.busy === 'verifying' || U.busy === 'installing' || U.busy === 'restart';
     /* the release notes as plain lines: links become their words, addresses and download lines are left out */
     var notes = (S.upd.notes || '')
@@ -195,21 +188,14 @@
         : '') +
       (going
         ? bar()
-        : store
-          ? '<a class="btn pri wide" href="' +
-            PLAY +
-            '" data-a="ext">' +
-            ic('download', 's') +
-            esc(L('Update on Google Play', 'حدّث من Google Play')) +
-            '</a>'
-          : '<button type="button" class="btn pri wide" data-a="upd-get">' +
-            ic('download', 's') +
-            esc(
-              window.ADHKAR_DESKTOP
-                ? L('Download and restart', 'نزّل وأعد التشغيل')
-                : L('Download and install', 'نزّل وثبّت')
-            ) +
-            '</button>') +
+        : '<button type="button" class="btn pri wide" data-a="upd-get">' +
+          ic('download', 's') +
+          esc(
+            window.ADHKAR_DESKTOP
+              ? L('Download and restart', 'نزّل وأعد التشغيل')
+              : L('Download and install', 'نزّل وثبّت')
+          ) +
+          '</button>') +
       (going
         ? ''
         : '<button type="button" class="btn ghost wide" data-a="upd-later">' + esc(L('Later', 'لاحقًا')) + '</button>') +
@@ -286,7 +272,7 @@
         return !at || now < at || now - at >= wait;
       };
     if (!S.profile.onboarded || !S.upd.auto) return;
-    if (/^(yes|store)$/.test(U.can()) && past(S.upd.at, DAY) && past(S.upd.attempt, RETRY)) U.check(false);
+    if (U.can() === 'yes' && past(S.upd.at, DAY) && past(S.upd.attempt, RETRY)) U.check(false);
     else {
       repaint();
       U.offer();
