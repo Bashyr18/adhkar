@@ -19,7 +19,8 @@
     var k = n.key,
       out = [];
     function sess(cid, prayer, why) {
-      var p = A.progress(k, cid, prayer),
+      var day = A.sessionDay(cid),
+        p = A.progress(day, cid, prayer),
         c = A.col(cid);
       if (p.complete) return;
       out.push({
@@ -29,7 +30,7 @@
           (p.started
             ? p.done + ' of ' + p.total + ' · continue where you left off'
             : A.plural(p.total, 'remembrance') + ' · about ' + A.estimate(cid, prayer) + ' min'),
-        href: '#/r/' + cid + '/' + A.firstOpen(k, cid, prayer) + (prayer ? '/' + prayer : ''),
+        href: '#/r/' + cid + '/' + A.firstOpen(day, cid, prayer) + (prayer ? '/' + prayer : ''),
         hue: c.hue,
         icon: c.icon,
         frac: p.frac
@@ -61,9 +62,13 @@
         icon: 'sun',
         frac: 0
       });
-    if (now >= starts.evening && now < t.isha + 90 * MIN)
+    if ((now >= starts.evening && now < t.isha + 90 * MIN) || A.sessionDay('evening') !== k)
       /* the evening's own window (A.adhkarGate) */
-      sess('evening', null, now < t.maghrib ? 'Before sunset, ' + A.fmtDur(t.maghrib - now, true) + ' left' : null);
+      sess(
+        'evening',
+        null,
+        now >= starts.evening && now < t.maghrib ? 'Before sunset, ' + A.fmtDur(t.maghrib - now, true) + ' left' : null
+      );
     var nk = n.nightKey,
       nn = n.night;
     if (nn && now >= nn.lastThird && now < nn.nextFajr && !(S.nights[nk] && S.nights[nk].dhikr))
@@ -487,24 +492,25 @@
       learn = ['#/learn', 'mosque', 'jade', L('Learn', 'تعلّم'), L('Lessons, quiz', 'دروس واختبار')];
     if (!n.t) return learn;
     var k = A.today(),
-      excused = A.isExcused(k),
+      /* a break that ended in the night or the morning leaves what comes after it open to her */
+      noNight = A.prayerExcused(k, n.now < n.t.fajr ? 'fajr' : 'isha'),
       night = n.now < n.t.fajr ? A.pday(A.shift(k, -1)) : n.t,
       tomorrow = A.shift(k, 1),
       j = A.jumuah ? A.jumuah() : { on: false };
-    if (!excused && n.now >= night.lastThird && n.now < night.nextFajr)
+    if (!noNight && n.now >= night.lastThird && n.now < night.nextFajr)
       return ['#/night', 'moonstar', 'night', L('Night prayer', 'قيام الليل'), until(night.nextFajr)];
     if (j.on && !(j.rec && j.rec.kahf))
       return ['#/kahf', 'quran', 'jade', L('Al-Kahf', 'الكهف'), L('Friday', 'الجمعة')];
-    if (!excused && !S.duha[k] && n.now >= n.t.duhaStart && n.now < n.t.duhaEnd)
+    if (!A.prayerExcused(k, 'dhuhr') && !S.duha[k] && n.now >= n.t.duhaStart && n.now < n.t.duhaEnd)
       return ['#/duha', 'sun', 'gold', 'Ḍuḥā', until(n.t.duhaEnd)];
-    if (!skipFast && !excused && n.now >= n.t.maghrib && sunnahFast(tomorrow))
+    if (!skipFast && n.now >= n.t.maghrib && sunnahFast(tomorrow))
       return ['#/calendar', 'fast', 'sand', L('Fasting', 'الصيام'), L('tomorrow', 'غدًا')];
     return learn;
   }
   /* a day whose fast is from the Sunnah, or one already planned */
   function sunnahFast(k) {
     var date = A.hijri(k);
-    if (date.m === 9 || A.noFastDay(date) || S.fasts[k] || A.isExcused(k)) return false;
+    if (date.m === 9 || A.noFastDay(date) || S.fasts[k] || S.excused.on || A.fastExcused(k)) return false;
     if (S.fastPlan[k]) return true;
     // A general suggestion should not override the guidance for the days of doubt.
     if (A.beforeRamadan(k, date)) return false;
@@ -559,7 +565,7 @@
     );
   };
   function nextFast(k) {
-    if (A.isExcused(k) || A.isRamadan(k)) return '';
+    if (S.excused.on || A.isRamadan(k)) return '';
     for (var i = 1; i <= 7; i++) {
       var d = A.shift(k, i);
       if (sunnahFast(d)) return d;
@@ -580,13 +586,13 @@
     if (o[0] === 'discover') o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
     if (o[0] === 'smart') {
       var next = A.shift(k, 1);
-      if (!S.fastPlan[next] && !A.isExcused(k) && !A.isRamadan(k) && sunnahFast(next)) o = choices[1];
+      if (!S.fastPlan[next] && !S.excused.on && !A.isRamadan(k) && sunnahFast(next)) o = choices[1];
       else if (new Date(k + 'T12:00:00').getDay() === 5) o = ['kahf', 'Al-Kahf', 'quran', 'jade', '#/kahf'];
       else o = choices[3];
     }
     if (o[0] === 'daily') {
       var tomorrow = A.shift(k, 1);
-      if (!S.fastPlan[tomorrow] && !A.isExcused(k) && !A.isRamadan(k) && sunnahFast(tomorrow)) o = choices[1];
+      if (!S.fastPlan[tomorrow] && !S.excused.on && !A.isRamadan(k) && sunnahFast(tomorrow)) o = choices[1];
       else o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
     }
     label = A.T(o[1]);
@@ -646,7 +652,7 @@
         'compass',
         'sand',
         ar ? 'السفر' : 'Travel',
-        A.travelToday() ? (ar ? 'حتى منتصف الليل' : 'until midnight') : ar ? 'القصر والجمع' : 'shorten, join',
+        A.travelToday() ? (ar ? 'حتى الفجر' : 'until Fajr') : ar ? 'القصر والجمع' : 'shorten, join',
         'journey'
       ],
       pair.last
@@ -898,7 +904,7 @@
     h += cycleNudge();
     /* said already by the tile above */
     var date = A.hijri(k),
-      wd = !A.isExcused(k) && date.m !== 9 && date.d >= 11 && date.d <= 12 && A.whiteDays(),
+      wd = !S.excused.on && date.m !== 9 && date.d >= 11 && date.d <= 12 && A.whiteDays(),
       soon = !!wd && wd.in <= 2 && !wd.planned;
     var truth = A.dayTruthRow(k, n.t && n.now >= n.t.maghrib);
     if (truth) h += truth;
@@ -908,7 +914,7 @@
       occ.length &&
       !/^Ramaḍān · day/.test(occ[0].t) &&
       !(fasting && occ[0].ic === 'fast') &&
-      !(/^Tomorrow is/.test(occ[0].t) && (A.isExcused(k) || pair.first[1] === 'fast' || pair.last[5] === 'next-fast'))
+      !(/^Tomorrow is/.test(occ[0].t) && (S.excused.on || pair.first[1] === 'fast' || pair.last[5] === 'next-fast'))
     )
       h +=
         '<a class="occ slim press h-' +

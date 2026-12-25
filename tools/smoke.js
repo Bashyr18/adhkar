@@ -3509,6 +3509,131 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   fresh.w.close();
 }
 
+/* 14.20.1: what the audit found */
+{
+  const env = boot('2026-12-25T12:00:00Z', settled),
+    a = env.w.A,
+    S = a.S,
+    kept = {
+      prefs: { wearSync: true, duaLive: true, shareOffer: { k: 1 } },
+      jumuah: { kahf: { page: 297, verse: 20, rec: 'x', rate: 1.25, rep: 3, hint: 1, last: 5 } },
+      iqama: { at: 7 }
+    },
+    back = a.readBackup(
+      JSON.stringify({
+        app: 'adhkar',
+        state: {
+          ...S,
+          prefs: { ...S.prefs, ...kept.prefs },
+          jumuah: { ...S.jumuah, ...kept.jumuah },
+          iqama: { ...S.iqama, ...kept.iqama }
+        }
+      })
+    );
+  ok(
+    back.prefs.wearSync === true && back.prefs.duaLive === true && back.prefs.shareOffer.k === 1,
+    'the watch link, the duʿāʾ pill and the share offers are kept from one opening to the next'
+  );
+  ok(
+    back.jumuah.kahf.rate === 1.25 &&
+      back.jumuah.kahf.rep === 3 &&
+      back.jumuah.kahf.verse === 20 &&
+      back.iqama.at === 7,
+    'and so are the place in al-Kahf, its voice, and the iqāmah'
+  );
+
+  /* a phrase of one's own, counted and then removed */
+  S.tasbih.custom = [{ id: 'cx', tr: 'Mine', ar: '', en: '', n: 0 }];
+  visit(env, '#/tracker/cx');
+  S.tasbih.live = 12;
+  a.acts['trk-custom']();
+  env.w.document.querySelector('[data-del="cx"]').click();
+  ok(
+    S.tasbih.cur === 'subhanallah' && !S.tasbih.live && !S.tasbih.custom.length,
+    'its count does not pass to the next phrase when it is removed'
+  );
+
+  /* times of the forenoon move while the page is open */
+  const dp = a.V.duha([]),
+    box = env.w.document.createElement('div');
+  box.innerHTML = dp.html;
+  dp.tick(box);
+  ok(!!box.querySelector('[data-duha-now]').textContent, 'the forenoon page keeps its own time');
+  ok(!env.errors.length, 'no page error along the way ' + env.errors.join(' ').slice(0, 300));
+  env.w.close();
+
+  /* a break that ended before Fajr leaves that day's fast to her; one that ended after it does not */
+  const day = '2027-02-15',
+    sister = (hour) => {
+      const st = JSON.parse(JSON.stringify(settled));
+      st.profile.gender = 'f';
+      st.excused = { ...st.excused, on: false, since: null, days: { [day]: 1 }, ended: { [day]: Date.parse(hour) } };
+      return boot('2027-02-15T12:30:00Z', st);
+    },
+    early = sister('2027-02-15T03:00:00Z'),
+    late = sister('2027-02-15T10:00:00Z');
+  ok(early.w.A.isRamadan(day) && early.w.A.isExcused(day), 'a day of Ramaḍān on which a break ended');
+  visit(early, '#/ramadan');
+  visit(late, '#/ramadan');
+  early.w.A.acts['rm-fast']();
+  late.w.A.acts['rm-fast']();
+  ok(early.w.A.S.fasts[day] === 'ramadan', 'pure before Fajr: the day can be fasted and logged');
+  ok(!late.w.A.S.fasts[day], 'pure after Fajr: the day is still one of the break');
+  early.w.close();
+  late.w.close();
+
+  /* and while a break goes on, no fast is suggested for the days ahead */
+  const onBreak = JSON.parse(JSON.stringify(settled));
+  onBreak.profile.gender = 'f';
+  onBreak.excused = { ...onBreak.excused, on: true, since: '2026-12-22' };
+  const brk = boot('2026-12-23T18:30:00Z', onBreak); /* the eve of a Thursday */
+  ok(!/href="#\/calendar"[^>]*>(?:(?!<\/a>).)*tomorrow/i.test(visit(brk, '#/')), 'no fast is suggested on a break');
+  /* a backup never turns on the link with the watch */
+  const bk = JSON.parse(JSON.stringify(settled));
+  bk.prefs.wearSync = true;
+  brk.w.A.importJSON(JSON.stringify({ app: 'adhkar', state: bk }));
+  ok(brk.w.A.S.prefs.wearSync === false, 'the watch link is asked for on each device');
+  brk.w.close();
+
+  /* the evening adhkār said after midnight, while their window is open, are that evening's */
+  const mid = boot('2027-06-20T23:05:00Z', settled),
+    M = mid.w.A;
+  ok(M.today() === '2027-06-21' && M.adhkarGate('evening').open, 'after midnight in June the evening is still open');
+  ok(M.sessionDay('evening') === '2027-06-20' && M.sessionDay('morning') === '2027-06-21', 'and it is last evening');
+  M.openReader('evening', 0);
+  ok(M.S.last.d === '2027-06-20', 'so what is read is counted for it');
+  M.closeReader(true);
+  ok(!mid.errors.length, 'no page error along the way ' + mid.errors.join(' ').slice(0, 300));
+  mid.w.close();
+
+  /* on a Friday the next prayer is named as it is in the list */
+  const fr = boot('2026-12-25T10:00:00Z', settled);
+  ok(/Next · Jumuʿah/.test(visit(fr, '#/salah')), 'the next prayer of a Friday noon is Jumuʿah');
+  fr.w.close();
+
+  /* in the tray, the computer's page is kept up while it recites and let go at once when nothing begins */
+  const tray = boot('2026-12-25T07:30:00Z', settled),
+    T = tray.w.A,
+    held = [];
+  tray.w.ADHKAR_DESKTOP = true;
+  T.N.has = true;
+  T.audio.ok = () => true;
+  T.audio.missing = () => [];
+  T.N.call = (n, v) => (n === 'audioSession' && held.push(v), undefined);
+  T.S.notif.enabled = true;
+  T.S.notif.morning.on = true;
+  T.S.prefs.recite.morning.mode = 'off';
+  T.recite.due('morning');
+  ok(held.join() === 'false', 'nothing to recite: the page rests again ' + held);
+  held.length = 0;
+  T.S.prefs.recite.morning.mode = 'voice';
+  T.recite.due('morning');
+  ok(held.join() === 'true', 'it is kept up while it recites ' + held);
+  tray.w.__native.onAudioEnd();
+  ok(held.join() === 'true,false', 'and rests when it is done ' + held);
+  tray.w.close();
+}
+
 setTimeout(function () {
   ok(global.__arEnv.w.__arCheck(), 'the reader is translated in Arabic mode');
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');

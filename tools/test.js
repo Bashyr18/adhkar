@@ -293,6 +293,13 @@ shown.forEach(([f, src]) => {
   );
 }
 
+/* every note beside a dhikr can be read in Arabic */
+{
+  const dict = fs.readFileSync(path.join(ROOT, 'web/js/i18n.js'), 'utf8').replace(/\\'/g, "'");
+  for (const [id, it] of Object.entries(D.items))
+    if (it.note) ok(dict.includes("'" + it.note + "':"), 'the note has its Arabic: ' + id);
+}
+
 /* the Windows app plays recitations and the takbīr in the page, from in-memory copies of its own files */
 {
   const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'web', 'index.html'), 'utf8');

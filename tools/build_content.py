@@ -169,10 +169,6 @@ add('t-hundred', title='Completing the hundred', ar=between(69, 'لاَ إِلَ
     tr='Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa Huwa ʿalā kulli shay’in qadīr.',
     en='None has the right to be worshipped but Allah alone, without partner; His is the dominion and the praise, and He has power over all things. Whoever completes the hundred this way is forgiven, even if his sins are like the foam of the sea.',
     refs=[sunnah('Ṣaḥīḥ Muslim 597', 'muslim:597'), hisn(69)], tag='The hundredth')
-add('s-tahlil10', title='Tawḥīd ten times', ar=between(72, 'لاَ إِلَهَ', 'قَدِيرٌ'), count=10,
-    tr='Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamd, yuḥyī wa yumītu wa Huwa ʿalā kulli shay’in qadīr.',
-    en='None has the right to be worshipped but Allah alone, without partner; His is the dominion and the praise. He gives life and causes death, and He has power over all things.',
-    note='After Fajr and Maghrib.', refs=[sunnah('Jāmiʿ at-Tirmidhī 3474', 'tirmidhi:3474'), hisn(72)], tag='Fajr & Maghrib')
 add('s-ilman', title='Beneficial knowledge', ar=between(73, 'اللَّهُمَّ', 'مُتَقَبَّلاً'), count=1,
     tr='Allāhumma innī as’aluka ʿilman nāfiʿā, wa rizqan ṭayyibā, wa ʿamalan mutaqabbalā.',
     en='O Allah, I ask You for beneficial knowledge, good provision and accepted deeds.',
@@ -196,7 +192,7 @@ add('z-khalaqta', title='You created my soul', ar=between(103, 'اللَّهُم
     tr='Allāhumma innaka khalaqta nafsī wa anta tawaffāhā, laka mamātuhā wa maḥyāhā. In aḥyaytahā faḥfaẓhā, wa in amattahā faghfir lahā. Allāhumma innī as’alukal-ʿāfiyah.',
     en='O Allah, You created my soul and You take it; its death and its life belong to You. If You keep it alive, protect it; if You cause it to die, forgive it. O Allah, I ask You for well-being.',
     refs=[sunnah('Ṣaḥīḥ Muslim 2712', 'muslim:2712'), hisn(103)], tag='Well-being')
-add('z-qini', title='Protect me from Your punishment', ar=between(104, 'اللَّهُمَّ'), count=3,
+add('z-qini', title='Protect me from Your punishment', ar=between(104, 'اللَّهُمَّ'), count=1,   # al-Albānī: ṣaḥīḥ without "three times"
     tr='Allāhumma qinī ʿadhābaka yawma tabʿathu ʿibādak.',
     en='O Allah, protect me from Your punishment on the Day You resurrect Your servants.',
     note='Said with the right hand beneath the cheek.', refs=[sunnah('Sunan Abī Dāwūd 5045', 'abudawud:5045'), hisn(104)], tag='The Day of Rising')
@@ -291,10 +287,10 @@ add('d-out-dalal', title='Leaving home · refuge', ar=clean(H[17]), count=1,
     tr='Allāhumma innī aʿūdhu bika an aḍilla aw uḍall, aw azilla aw uzall, aw aẓlima aw uẓlam, aw ajhala aw yujhala ʿalayy.',
     en='O Allah, I seek refuge in You from going astray or being led astray, from slipping or being made to slip, from wronging or being wronged, and from behaving foolishly or being treated foolishly.',
     refs=[sunnah('Sunan Abī Dāwūd 5094', 'abudawud:5094'), hisn(17)], tag='Home')
-add('d-in', title='Entering home', ar=between(18, 'بِسْمِ', 'تَوَكَّلْنَا'), count=1,
-    tr='Bismillāhi walajnā, wa bismillāhi kharajnā, wa ʿalallāhi rabbinā tawakkalnā.',
-    en='In the name of Allah we enter, in the name of Allah we leave, and upon Allah our Lord we rely.',
-    note='Then greet your household with salām.', refs=[sunnah('Sunan Abī Dāwūd 5096', 'abudawud:5096'), hisn(18)], tag='Home')
+# Abū Dāwūd 5096 (Ḥiṣn 18) is weak, so the home is entered with what is authentic: the name of Allah (Muslim 2018), then
+# the salām (Qurʾān 24:61). Its words and recording are Ḥiṣn 12, the same bismillāh.
+add('d-in', title='Entering home', ar=clean(H[12]), count=1, tr='', en='',
+    note='Then greet your household with salām.', refs=[sunnah('Ṣaḥīḥ Muslim 2018', 'muslim:2018a'), {'l': 'Qurʾān 24:61', 'u': 'https://quran.com/24:61'}], tag='Home')
 add('d-masjid-in', title='Entering the masjid',
     ar=between(20, 'أَعُوذُ', 'الرَّجِيمِ') + '، ' + between(20, 'بِسْمِ اللَّهِ', 'وَالصَّلَاةُ') + ' ' + between(20, 'وَالسَّلَامُ', 'رَسُولِ اللَّهِ') + '، ' + between(20, 'اللَّهُمَّ افْتَحْ', 'رَحْمَتِكَ'),
     count=1,
@@ -370,7 +366,7 @@ COLLECTIONS = [
     {'id': 'evening', 'title': 'Evening', 'ar': 'أذكار المساء', 'sub': 'From ʿAṣr · best before Maghrib', 'hue': 'dusk', 'icon': 'sunset', 'track': True, 'items': session('evening')},
     {'id': 'salah', 'title': 'After Ṣalāh', 'ar': 'أذكار بعد الصلاة', 'sub': 'Following each obligatory prayer', 'hue': 'jade', 'icon': 'mosque', 'track': True, 'perPrayer': True,
      'items': [S('s-istighfar'), S('s-salam'), S('s-lamani'), S('s-zubayr'), S('t-subhan'), S('t-hamd'), S('t-akbar'), S('t-hundred'),
-               S('ikhlas', n=1), S('falaq', n=1), S('nas', n=1), S('kursi'), S('s-tahlil10', only=['fajr', 'maghrib']), S('s-ilman', only=['fajr'])]},
+               S('ikhlas', n=1), S('falaq', n=1), S('nas', n=1), S('kursi'), S('s-ilman', only=['fajr'])]},
     {'id': 'sleep', 'title': 'Before Sleep', 'ar': 'أذكار النوم', 'sub': 'As you lie down to rest', 'hue': 'night', 'icon': 'bed', 'track': True,
      'items': [S('z-quls'), S('kursi'), S('z-baqarah'), S('z-bismika-rabbi'), S('z-khalaqta'), S('z-qini'), S('z-amutu'), S('z-tsb-s'), S('z-tsb-h'), S('z-tsb-a'),
                S('z-rabbas'), S('z-atamana'), S('z-alim'), S('z-mulk'), S('z-aslamtu')]},
@@ -508,7 +504,7 @@ for t in TASBIH:
 def _bare(t):
     return re.sub(r'[^ء-ي]', '', MARKS.sub('', t).replace('ٱ', 'ا').replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه'))
 import difflib
-HISN_OF = {'wake': 1, 'nightdhikr': 2, 'daily100': 93}
+HISN_OF = {'d-in': 12, 'wake': 1, 'nightdhikr': 2, 'daily100': 93}
 NO_PART = {'evening:kingdom', 'evening:byyou', 'a-wasilah'}   # morning wording, or an addition the app leaves out
 def _spoken(t):
     """the words of a Ḥiṣn entry without its instructions: ((text)) (three times) -> text"""
@@ -574,7 +570,7 @@ TR_SPEC = {
     't-akbar': (69, 'Allah is the Most Great', 'Allah is the Most Great'), 't-hundred': (69, 'None has the right', None),
     'z-tsb-s': (106, 'Glory is to Allah', 'Glory is to Allah'), 'z-tsb-h': (106, 'Praise is to Allah', 'Praise is to Allah'), 'z-tsb-a': (106, 'Allah is the Most Great', 'Allah is the Most Great'),
     'a-repeat': (22, None, None), 'a-radina': (23, 'I bear witness', 'my religion.'), 'a-wasilah': (25, 'O Allah', 'promised him'),
-    'd-in': (18, 'In the Name of Allah we enter', 'we depend'), 'd-masjid-in': (20, None, None), 'd-masjid-out': (21, None, None),
+    'd-masjid-in': (20, None, None), 'd-masjid-out': (21, None, None),
     'morning:byyou': (78, 'O Allah, by You we enter the morning', 'Final Return.'), 'evening:byyou': (78, 'O Allah, You bring us the end of the day', 'our fate.'),
     'n-witr': (119, 'Glory is to the King, the Holy.', 'the Holy.'), 'wake': (1, None, None), 'nightdhikr': (2, None, None), 'daily100': (93, None, None),
     'hawqala': (260, 'There is no power and no might except by Allah', 'except by Allah'),

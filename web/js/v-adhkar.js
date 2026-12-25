@@ -73,7 +73,7 @@
       ['morning', 'evening']
         .map(function (id) {
           var c = A.col(id),
-            p = A.progress(k, id),
+            p = A.progress(A.sessionDay(id), id),
             g = A.adhkarGate(id),
             dawn = id === 'morning';
           return (
@@ -229,7 +229,7 @@
       c = A.col(cid);
     if (!c) return { redirect: '#/adhkar' };
     var prayer = c.perPrayer ? (A.PRAYERS.indexOf(a[1]) >= 0 ? a[1] : defaultPrayer()) : null;
-    var k = A.today(),
+    var k = A.sessionDay(cid),
       p = A.progress(k, cid, prayer),
       ck = p.ck,
       items = p.items;
@@ -381,7 +381,7 @@
     var cid = el.dataset.c,
       pr = el.dataset.p || null,
       ck = A.colKey(cid, pr),
-      k = A.today();
+      k = A.sessionDay(cid);
     A.confirm(
       'Reset today’s progress?',
       'Counts for ' + A.col(cid).title + (pr ? ' · ' + P.NAMES[pr] : '') + ' today will be cleared.',
@@ -1001,7 +1001,7 @@
     prayer = c.perPrayer ? (A.PRAYERS.indexOf(prayer) >= 0 ? prayer : 'fajr') : null;
     var dir = 0;
     /* a reader left open past midnight starts afresh, so counts land on the new day */
-    if (R && R.cid === cid && R.prayer === prayer && R.date === A.today()) {
+    if (R && R.cid === cid && R.prayer === prayer && R.date === A.sessionDay(cid)) {
       if (S.prefs.wake) A.N.keepAwake(true);
       if (S.prefs.volKeys && !A.pace.on()) A.N.volumeKeys(true);
       dir = idx > R.idx ? 1 : idx < R.idx ? -1 : 0;
@@ -1027,7 +1027,7 @@
       prayer: prayer,
       items: items,
       ck: A.colKey(cid, prayer),
-      date: A.today(),
+      date: A.sessionDay(cid),
       idx: A.clamp(idx, 0, items.length - 1),
       visit: 0,
       t0: Date.now(),

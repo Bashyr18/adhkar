@@ -1392,7 +1392,7 @@
       });
     }
     (pp.adhkar ? ['morning', 'evening'] : []).forEach(function (id) {
-      var p = A.progress(k, id),
+      var p = A.progress(A.sessionDay ? A.sessionDay(id) : k, id),
         g = A.adhkarGate ? A.adhkarGate(id) : { open: true },
         shut = !g.open && !p.complete;
       if (sess === id && !p.complete) o.ring = +p.frac.toFixed(3);

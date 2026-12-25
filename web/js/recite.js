@@ -108,12 +108,20 @@
       return here() && !own() ? pref()[id].mode : 'off';
     },
     due: function (id) {
-      if (IDS.indexOf(id) < 0 || !here() || own() || busy() || !S.notif.enabled || !S.notif[id].on) return;
-      if (S.notif.smart && A.dayDone(A.today())[id]) return;
-      if (pref()[id].mode === 'auto') run(id, true);
-      else if (pref()[id].mode === 'voice') run(id, true, true);
+      /* the computer woke this page to ask: it may rest again if nothing begins */
+      if (!begin(id) && !W && !AU.guided()) hold(false);
     }
   };
+  function begin(id) {
+    if (IDS.indexOf(id) < 0 || !here() || own() || busy() || !S.notif.enabled || !S.notif[id].on) return false;
+    if (S.notif.smart && A.dayDone(A.today())[id]) return false;
+    if (pref()[id].mode === 'auto') return run(id, true);
+    return pref()[id].mode === 'voice' && run(id, true, true);
+  }
+  /* in the tray the page rests, and a resting page cannot go from one dhikr to the next: it is kept up while it recites */
+  function hold(on) {
+    if (window.ADHKAR_DESKTOP) A.N.call('audioSession', on);
+  }
   /* reading, or listening to something else: nothing begins over it */
   function busy() {
     var v = document.querySelector('.reader, .kahf, #notebook, .nb-shell, .nb-gate');
@@ -128,6 +136,7 @@
     var l = only ? [] : plan(id);
     if (!only && !l.length) return false;
     W = { key: A.today(), whole: pref()[id].times === 'full', id: id, list: l, i: lead ? -1 : 0, r: 0, playing: true };
+    hold(true);
     step();
     return true;
   }
@@ -150,6 +159,7 @@
     if (!W) return;
     W = null;
     A.N.call('audioStop');
+    if (!AU.guided()) hold(false);
     show();
   }
   function cmd(c) {
@@ -319,14 +329,10 @@
     var n = S.notif[id];
     if (!S.notif.enabled || !n.on) return A.T('Its reminder is off');
     if (id === 'sleep') {
+      /* the clock of the place chosen, which may not be the device's */
       var hm = String(n.at || '').split(':'),
-        hh = +hm[0],
-        mm = +hm[1];
-      var lbl =
-        isFinite(hh) && isFinite(mm) && A.fmtTxt
-          ? A.fmtTxt(Date.UTC(2000, 0, 1, hh, mm) + new Date(Date.UTC(2000, 0, 1, hh, mm)).getTimezoneOffset() * 60000)
-          : A.fmtN(n.at);
-      return A.T('At') + ' ' + esc(lbl);
+        ms = A.civilMs(A.today(), +hm[0], +hm[1]);
+      return A.T('At') + ' ' + esc(isFinite(ms) ? A.fmtTxt(ms) : A.fmtN(n.at));
     }
     var from =
       id === 'morning' ? (n.from === 'sunrise' ? 'sunrise' : 'Fajr') : n.from === 'maghrib' ? 'Maghrib' : 'ʿAṣr';

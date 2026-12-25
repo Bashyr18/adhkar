@@ -153,7 +153,6 @@
     'Long-press your home screen → Widgets → Adhkār': 'اضغط مطوّلًا على الشاشة الرئيسية ← الأدوات ← الأذكار',
     'Hijri date': 'التاريخ الهجري',
     'Match your local moon sighting · ': 'وفق رؤية الهلال عندك · ',
-    'Until Fajr': 'حتى الفجر',
     Then: 'ثم',
     'Opens tomorrow at': 'يبدأ غدًا الساعة',
     Next: 'التالي',
@@ -247,7 +246,6 @@
     'Tap the bookmark in the reader to keep a duʿāʾ close.': 'اضغط علامة الحفظ في القارئ لتحفظ الدعاء.',
     // greetings and Today
     'As-salāmu ʿalaykum': 'السلام عليكم',
-    'Every recitation is on this computer': 'كل التلاوات على هذا الحاسوب',
     'Adhkār booklets and the prayer timetable': 'كتيّبات الأذكار وجدول مواقيت الصلاة',
     'Plan a fast': 'انوِ صيامًا',
     'You will be reminded at Maghrib the evening before.': 'يأتيك التذكير عند مغرب الليلة التي قبله.',
@@ -295,7 +293,6 @@
     'NEXT PRAYER': 'الصلاة القادمة',
     'Fajr ends at sunrise': 'ينتهي الفجر عند الشروق',
     'Tap to log prayers': 'اضغط لتسجيل الصلوات',
-    counted: 'ذِكرًا',
     'day streak': 'أيام متتالية',
     Remembrance: 'الذكر',
     'Dhikr of the day': 'ذكر اليوم',
@@ -680,7 +677,6 @@
     Emerald: 'زمردي',
     Pearl: 'لؤلؤي',
     'Time of day': 'لون الوقت',
-    Full: 'كاملة',
     'Calm: one slow pass of light': 'هادئة: مرور واحد بطيء للضوء',
     Colour: 'اللون',
     'Restore its defaults': 'أعده كما كان',
@@ -1067,11 +1063,9 @@
     'At its start': 'عند بدايته',
     '30 min in': 'بعد بدايته بنصف ساعة',
     '1 hr in': 'بعد بدايته بساعة',
-    Notification: 'إشعار',
     'Also over other apps': 'وفوق التطبيقات الأخرى',
     'From Fajr until an hour after ʿIshāʾ': 'من الفجر إلى ساعة بعد العشاء',
     'Allow “Display over other apps” to start': 'اسمح بالظهور فوق التطبيقات للبدء',
-    Paused: 'متوقف',
     'Count for me': 'العدّ نيابةً عنك',
     'It counts 33 at your pace; a click pauses it, or counts one at a time':
       'يعدّ ٣٣ على مهلك، ونقرة توقفه أو تعدّ واحدة واحدة',
@@ -1306,7 +1300,6 @@
     Steady: 'معتدل',
     Brisk: 'سريع',
     'Begin counting on your fingers': 'ابدأ العدّ على أصابعك',
-    'Confirm you have finished': 'أكّد أنك انتهيت',
     'Count on the fingers of your right hand. The circle keeps the pace, then tap it to confirm.':
       'اعقد التسبيح بأصابع يمينك. الدائرة تضبط الإيقاع، ثم اضغطها للتأكيد.',
     'Recite it again?': 'أتعيده؟',
@@ -1485,7 +1478,6 @@
     sapphire: 'ياقوتي',
     rose: 'وردي',
     pearl: 'لؤلئي',
-    'Open now': 'مفتوح الآن',
     'khatm tracker all year': 'متابعة الختمة طوال العام',
     Sunday: 'الأحد',
     Monday: 'الاثنين',
@@ -2503,7 +2495,32 @@
       S.prefs.en = false;
     }
   }
+  /* the notes beside the adhkār: instructions, and the words of a narration where the note quotes one (Muslim 807, al-Bukhārī
+     1154, Abū Dāwūd 521) */
   A.addAr({
+    'Then greet your household with salām.': 'ثم سلّم على أهل بيتك.',
+    'After the salām of Fajr.': 'بعد السلام من صلاة الفجر.',
+    'Taught for the night of Qadr. Seek it in the odd nights of the last ten. The word karīm, found in some printed copies, is not established in the authentic narrations.':
+      'دعاء ليلة القدر، فالتمسها في أوتار العشر الأواخر. ولفظ «كريم» الوارد في بعض النسخ المطبوعة لم يثبت في الروايات الصحيحة.',
+    'Leave with the left foot.': 'اخرج بالقدم اليسرى.',
+    'Cup your hands, blow lightly into them and recite Al-Ikhlāṣ, Al-Falaq and An-Nās; then wipe over as much of your body as you can, beginning with the head, face and front. Do this three times.':
+      'اجمع كفّيك وانفث فيهما واقرأ الإخلاص والفلق والناس، ثم امسح بهما ما استطعت من جسدك، تبدأ بالرأس والوجه وما أقبل من الجسد. تفعل ذلك ثلاث مرات.',
+    'Send ṣalawāt on the Prophet ﷺ once the adhān ends.': 'صلِّ على النبي ﷺ إذا فرغ المؤذّن.',
+    'Then make any duʿāʾ, it is answered. If you then make wuḍūʾ and pray, your prayer is accepted.':
+      'ثم ادعُ بما شئت يُستجب لك، «فَإِنْ تَوَضَّأَ وَصَلَّى قُبِلَتْ صَلاَتُهُ».',
+    'Said when someone insults or argues with you while you fast.': 'يقوله الصائم إذا سابّه أحد أو جادله.',
+    'Whoever recites them at night, they will suffice him.': '«الآيَتَانِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ مَنْ قَرَأَهُمَا فِي لَيْلَةٍ كَفَتَاهُ».',
+    'Then make duʿāʾ for yourself; between the adhān and the iqāmah it is not rejected. The ending “innaka lā tukhliful-mīʿād” is not established in the authentic narrations.':
+      'ثم ادعُ لنفسك، «لاَ يُرَدُّ الدُّعَاءُ بَيْنَ الأَذَانِ وَالإِقَامَةِ». وزيادة «إنك لا تخلف الميعاد» لم تثبت في الروايات الصحيحة.',
+    'Ḥiṣn al-Muslim notes the first sentence may be said three times.':
+      'في حصن المسلم أن الجملة الأولى تُقال ثلاث مرات.',
+    'Said with the right hand beneath the cheek.': 'يُقال واليد اليمنى تحت الخد.',
+    'Enter with the right foot.': 'ادخل بالقدم اليمنى.',
+    'On the third, raise and draw out the voice, adding: رَبِّ الْمَلاَئِكَةِ وَالرُّوحِ, Lord of the angels and the Spirit.':
+      'وفي الثالثة يجهر بها ويمدّ بها صوته، ويزيد: رَبِّ الْمَلاَئِكَةِ وَالرُّوحِ.',
+    'Make it the last thing you say, lying on your right side after wuḍūʾ.':
+      'اجعله آخر ما تقول، مضطجعًا على شقّك الأيمن بعد الوضوء.',
+    'Said after the muʾadhdhin’s testimony of faith.': 'يُقال عقب تشهّد المؤذّن.',
     'This prayer fell during your break': 'وقعت هذه الصلاة أثناء فترة العذر',
     Count: 'العدد',
     counted: 'ذِكرًا',
@@ -2791,7 +2808,6 @@
     'Your whole record and settings on this device will be erased. This cannot be undone.':
       'سيُمحى سجلّك وإعداداتك كلها من هذا الجهاز، ولا يمكن التراجع.',
     'Prayer times and qibla need your location.': 'تحتاج المواقيت والقبلة إلى موقعك.',
-    'Travel mode ends at midnight.': 'ينتهي وضع السفر عند منتصف الليل.',
     'Follow the travel ruling you trust.': 'اتبع من تثق به في أحكام السفر.',
     'Adjust to your local sighting': 'اضبطه على رؤية بلدك',
     'All collections': 'كل المجموعات',

@@ -464,8 +464,12 @@
     };
     startWebAudio(a);
     clearInterval(W.t);
+    var rested = false;
     W.t = setInterval(function () {
       if (!W.el || W.el !== a || !W.el.duration) return;
+      /* a pause is told once */
+      if (W.el.paused && rested) return;
+      rested = W.el.paused;
       if (cut[1] && W.el.currentTime >= cut[1]) return finish();
       window.__native.onAudioPos(
         W.i,

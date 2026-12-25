@@ -315,12 +315,6 @@
     A.save();
     A.N.haptic('tick');
   };
-  A.acts['dua-adhan'] = function (el) {
-    J().nudge.adhan = el.dataset.v;
-    A.save();
-    A.N.haptic('tick');
-    A.rerender();
-  };
   A.acts['dua-adhan-pick'] = function () {
     A.options(
       'Between adhān and iqāmah',

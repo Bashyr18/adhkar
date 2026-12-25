@@ -1,0 +1,340 @@
+{
+ "afiyah": {
+  "abudawud:5074": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih",
+    "Zubair Ali Zai": "Isnaad Sahih"
+   },
+   "words": 0.97
+  }
+ },
+ "bismillah": {
+  "abudawud:5088": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Sahih"
+   },
+   "words": 1.0
+  }
+ },
+ "d-out-dalal": {
+  "abudawud:5094": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Hasan Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "d-out-tawakkul": {
+  "abudawud:5095": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Zubair Ali Zai": "Hasan"
+   },
+   "words": 0.97
+  },
+  "tirmidhi:3426": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Isnaad Hasan"
+   },
+   "words": 0.97
+  }
+ },
+ "d-wudu-kaffarah": {},
+ "d-wudu-pre": {
+  "abudawud:101": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Zubair Ali Zai": "Hasan"
+   },
+   "words": 0.86
+  }
+ },
+ "d-wudu-tawwabin": {
+  "tirmidhi:55": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "evening:byyou": {
+  "tirmidhi:3391": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Bashar Awad Maarouf": "Hasan",
+    "Zubair Ali Zai": "Hasan"
+   },
+   "words": 0.91
+  }
+ },
+ "evening:perfectwords": {},
+ "h-rabbi": {
+  "abudawud:1525": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih",
+    "Zubair Ali Zai": "Isnaad Hasan"
+   },
+   "words": 1.0
+  }
+ },
+ "h-rahmah": {
+  "abudawud:5090": {
+   "grades": {
+    "Al-Albani": "Hasan Isnaad",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Hasan Isnaad",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "h-sahl": {},
+ "h-servant": {},
+ "h-yunus": {
+  "tirmidhi:3505": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Isnaad Sahih"
+   },
+   "words": 1.0
+  }
+ },
+ "hayyu": {},
+ "health": {
+  "abudawud:5090": {
+   "grades": {
+    "Al-Albani": "Hasan Isnaad",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Hasan Isnaad",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 0.99
+  }
+ },
+ "knowledge": {
+  "tirmidhi:3392": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Bashar Awad Maarouf": "Hasan Sahih",
+    "Zubair Ali Zai": "Isnaad Sahih"
+   },
+   "words": 0.75
+  }
+ },
+ "morning:beneficial": {
+  "ibnmajah:925": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Fouad Abd al-Baqi": "Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "morning:byyou": {
+  "tirmidhi:3391": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Bashar Awad Maarouf": "Hasan",
+    "Zubair Ali Zai": "Hasan"
+   },
+   "words": 1.0
+  }
+ },
+ "n-stir": {},
+ "n-witr": {
+  "nasai:1732": {
+   "grades": {
+    "Abu Ghuddah": "Sahih",
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Sahih"
+   },
+   "words": 1.0
+  }
+ },
+ "p-ainni": {
+  "abudawud:1522": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih",
+    "Zubair Ali Zai": "Isnaad Sahih"
+   },
+   "words": 1.0
+  }
+ },
+ "p-jalsah": {
+  "ibnmajah:897": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Fouad Abd al-Baqi": "Sahih",
+    "Shuaib Al Arnaut": "Sahih",
+    "Zubair Ali Zai": "Sahih Muslim"
+   },
+   "words": 1.0
+  }
+ },
+ "p-jalsah-long": {
+  "tirmidhi:284": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 0.69
+  }
+ },
+ "p-open-subhanaka": {
+  "abudawud:775": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih Lighairihi",
+    "Zubair Ali Zai": "Isnaad Hasan"
+   },
+   "words": 1.0
+  }
+ },
+ "p-ruku": {
+  "abudawud:871": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih",
+    "Zubair Ali Zai": "Sahih Muslim (772)"
+   },
+   "words": 1.0
+  }
+ },
+ "p-sujud": {
+  "abudawud:871": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih",
+    "Zubair Ali Zai": "Sahih Muslim (772)"
+   },
+   "words": 1.0
+  }
+ },
+ "r-host": {
+  "abudawud:3854": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Zubair Ali Zai": "Hasan"
+   },
+   "words": 1.0
+  }
+ },
+ "r-iftar": {
+  "abudawud:2357": {
+   "grades": {
+    "Al-Albani": "Hasan",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Hasan",
+    "Shuaib Al Arnaut": "Hasan",
+    "Zubair Ali Zai": "Isnaad Hasan"
+   },
+   "words": 1.0
+  }
+ },
+ "r-moon": {
+  "tirmidhi:3451": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 0.64
+  }
+ },
+ "r-qadr": {
+  "tirmidhi:3513": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Sahih",
+    "Al-Albani": "Sahih",
+    "Bashar Awad Maarouf": "Hasan Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "raditu": {
+  "abudawud:5072": {
+   "grades": {
+    "Al-Albani": "Daif",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Daif",
+    "Zubair Ali Zai": "Isnaad Hasan"
+   },
+   "words": 0.66
+  }
+ },
+ "s-ilman": {
+  "ibnmajah:925": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Fouad Abd al-Baqi": "Sahih",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "tahlil": {
+  "abudawud:5077": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Zubair Ali Zai": "Sahih"
+   },
+   "words": 1.0
+  }
+ },
+ "w-afani": {
+  "tirmidhi:3401": {
+   "grades": {
+    "Ahmad Muhammad Shakir": "Hasan",
+    "Al-Albani": "Hasan",
+    "Bashar Awad Maarouf": "Hasan",
+    "Zubair Ali Zai": "Daif"
+   },
+   "words": 1.0
+  }
+ },
+ "z-alim": {
+  "abudawud:5067": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Zubair Ali Zai": "Sahih"
+   },
+   "words": 0.61
+  }
+ },
+ "z-qini": {
+  "abudawud:5045": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Shuaib Al Arnaut": "Sahih Lighairihi",
+    "Zubair Ali Zai": "Isnaad Hasan"
+   },
+   "words": 1.0
+  }
+ }
+}

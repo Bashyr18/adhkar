@@ -55,7 +55,7 @@ public final class PairLink extends Transport {
         if(!"/adhkar/phone".equals(path))return;
         SharedPreferences sp=prefs(this);
         if(!data.optBoolean("enabled")) {
-            SharedPreferences.Editor edit=sp.edit().remove("phoneSnapshot").remove("phoneAr").remove("phoneTr").remove("phoneId").remove("fastDate")
+            SharedPreferences.Editor edit=sp.edit().remove("phoneSnapshot").remove("phoneAr").remove("phoneTr").remove("phoneId").remove("fastDays")
                 .remove("applied").putBoolean("paired",false);
             if(sp.getBoolean("paired",false)) {
                 for(String k:sp.getAll().keySet())if(k.startsWith("gps_")||k.startsWith("face")||k.equals("placeId"))edit.remove(k);
@@ -74,7 +74,7 @@ public final class PairLink extends Transport {
         JSONObject loc=data.getJSONObject("loc"), calc=data.getJSONObject("calc"), t=data.getJSONObject("phrase");
         SharedPreferences.Editor e=sp.edit().remove("gps_fixed").remove("gps_ar").putString("placeId","gps").putBoolean("applied",true).putInt("hijriAdj",data.optInt("adj")).putString("hold",data.optString("hold"))
             .putBoolean("phoneArLang","ar".equals(data.optString("lang"))).putBoolean("track",data.optBoolean("track"))
-            .putString("fastDate",data.optBoolean("fast")?data.optString("date"):"")
+            .putString("fastDays",data.optString("fasts"))
             .putLong("gps_at",System.currentTimeMillis()).putString("highLat",calc.optString("highLat","angle"));
         for(String prefix:new String[]{"gps_","face"}) {
             boolean gps=prefix.equals("gps_");

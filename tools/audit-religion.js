@@ -89,6 +89,48 @@ for (const id of itemIds) {
   }
 }
 
+/* Every dhikr rests on the Qurʾān, al-Bukhārī, Muslim, or a narration graded ṣaḥīḥ or ḥasan by al-Albānī. The grades are kept
+   offline by tools/fetch_grades.py: run it again when an item or a reference is added. */
+const GRADES = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/hadith/item-grades.json'), 'utf8'));
+const HISN = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/hisn-en.json'), 'utf8'));
+/* al-Albānī: ḍaʿīf. Ibn Bāz: ḥasan, as Ḥiṣn al-Muslim 87 prints. Kept until the owner decides. */
+const DISPUTED = ['raditu'];
+/* Ḥiṣn's note names the book and not the verdict: where the verdict was read */
+const READ = {
+  'd-wudu-kaffarah': 'ṣaḥīḥ, al-Albānī: Ṣaḥīḥ at-Targhīb 225, aṣ-Ṣaḥīḥah 2333 (islamqa.info/ar/45730)'
+};
+for (const id of itemIds) {
+  const at = DATA.items[id].refs.map((r) => String(r.u || '').split('.com/')[1] || '');
+  if (at.some((u) => /^(bukhari|muslim):/.test(u)) || DATA.items[id].refs.some((r) => /quran\.com/.test(r.u || '')))
+    continue;
+  const row = GRADES[id];
+  check(!!row, 'Grades on file (run tools/fetch_grades.py): ' + id);
+  for (const u of at)
+    if (/^(abudawud|tirmidhi|nasai|ibnmajah):\d/.test(u)) check(!!row[u], 'Grade on file for ' + id + ' -> ' + u);
+  const own = Object.values(row).map((x) => x.grades['Al-Albani'] || '');
+  if (own.length) {
+    const sound = own.every((g) => /sahih|hasan/i.test(g) && !/daif|da.if|very weak|mawdu|munkar/i.test(g));
+    check(sound || DISPUTED.includes(id), 'Sound narration behind ' + id + ': ' + own.join(', '));
+  } else {
+    /* no numbered narration: Ḥiṣn al-Muslim's own note names who found it sound */
+    const n = (at.find((u) => /^hisn:/.test(u)) || '').slice(5);
+    const note = (HISN[n] || {}).note || '';
+    check(
+      !!READ[id] || (/sahih|authentic|sound|good/i.test(note) && !/weak|da.if/i.test(note)),
+      'Named grading behind ' + id
+    );
+  }
+}
+
+/* Decided by the owner on 25 December 2026 */
+check(!DATA.items['s-tahlil10'], 'Tawḥīd ten times after ṣalāh (weak) stays out');
+check(DATA.items['z-qini'].count === 1, 'Qinī ʿadhābak is said once: "three times" is not sound');
+check(
+  DATA.items['d-in'].ar === DATA.items['d-wudu-pre'].ar && /muslim:2018/.test(JSON.stringify(DATA.items['d-in'].refs)),
+  'Entering home is the bismillāh of Muslim 2018'
+);
+check(!fs.existsSync(path.join(__dirname, '../web/audio/d-in.mp3')), 'No generated voice for entering home');
+
 /* Collection integrity */
 for (const col of DATA.collections) {
   check(Array.isArray(col.items) && col.items.length > 0, 'Collection has items: ' + col.id);

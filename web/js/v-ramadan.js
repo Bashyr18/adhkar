@@ -165,7 +165,7 @@
   /* where each Ramaḍān day stands: fasted, on a break, missed, still to come */
   function dayState(d, today) {
     var r = R();
-    return d > today ? 'fut' : A.isExcused(d) ? 'ex' : S.fasts[d] ? 'on' : r.skip[d] ? 'off' : 'unlogged';
+    return d > today ? 'fut' : A.fastExcused(d) ? 'ex' : S.fasts[d] ? 'on' : r.skip[d] ? 'off' : 'unlogged';
   }
   /* the night running now (Maghrib to Fajr) or coming tonight, as its Ramaḍān number: night n precedes day n */
   function nightNo(info) {
@@ -301,7 +301,7 @@
   /* The note is a separate link, so the rest of Today's card can still open Ramaḍān. */
   function noteFor(ph, k, t, now) {
     if (!t) return ['#/location', 'pin', 'Set your location for suḥūr and ifṭār times'];
-    var off = A.isExcused(k) || (S.ramadan.skip && S.ramadan.skip[k]);
+    var off = A.fastExcused(k) || (S.ramadan.skip && S.ramadan.skip[k]);
     if (!off && now >= t.maghrib - 30 * MIN && now < t.maghrib + 15 * MIN)
       return ['#/r/ramadan/1', 'dates', 'The duʿāʾ for breaking the fast'];
     var before = now < t.fajr;
@@ -315,7 +315,7 @@
   }
   /* the first quarter of an hour after Maghrib belongs to breaking the fast, not to the next countdown */
   function breaking(k, t, now) {
-    return !!t && now >= t.maghrib && now < t.maghrib + 15 * MIN && !A.isExcused(k) && !R().skip[k];
+    return !!t && now >= t.maghrib && now < t.maghrib + 15 * MIN && !A.fastExcused(k) && !R().skip[k];
   }
   function heroState(ph) {
     var k = A.today(),
@@ -334,7 +334,7 @@
     var info = A.ramadanInfo(),
       k = A.today(),
       ph = phase(),
-      exc = A.isExcused(k),
+      exc = A.fastExcused(k),
       now = Date.now(),
       state = heroState(ph);
     var h =
@@ -470,7 +470,7 @@
     }
     if (fd) {
       var n = A.daysBetween(info.start, fd) + 1,
-        exc = A.isExcused(fd),
+        exc = A.fastExcused(fd),
         kept = !!S.fasts[fd];
       tile(
         'rm-fast',
@@ -487,7 +487,7 @@
         exc
       );
     }
-    if (tn && !A.isExcused(tn.k)) {
+    if (tn && !A.prayerExcused(tn.k, 'isha')) {
       var nn = A.daysBetween(info.start, tn.k) + 2,
         v = r.taraweeh[tn.k];
       tile(
@@ -518,7 +518,7 @@
   }
   A.acts['rm-fast'] = function () {
     var d = fastDay();
-    if (!d || A.isExcused(d)) return;
+    if (!d || A.fastExcused(d)) return;
     if (S.fasts[d]) delete S.fasts[d];
     else {
       S.fasts[d] = 'ramadan';
@@ -1326,7 +1326,7 @@
       head +
       '</div><div class="faint small">' +
       sub +
-      (info.on && A.isExcused(k)
+      (info.on && A.prayerExcused(k, 'isha')
         ? ' ' + tx('On a break, duʿāʾ and dhikr continue.', 'ومع العذر يستمر الدعاء والذكر.')
         : '') +
       '</div></div>' +
@@ -1503,7 +1503,7 @@
   A.acts['rm-day'] = function (el) {
     var d = el.dataset.k,
       r = R();
-    if (!A.isRamadan(d) || d > A.today() || A.isExcused(d)) return;
+    if (!A.isRamadan(d) || d > A.today() || A.fastExcused(d)) return;
     A.options(
       'Fasting record',
       [

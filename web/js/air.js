@@ -426,8 +426,7 @@
 
   /* ---------- the clock ---------- */
   var G = null,
-    raf = 0,
-    nap = 0;
+    raf = 0;
   function measure(view) {
     var r = view.getBoundingClientRect(),
       land = view.querySelector('.sk-land'),
@@ -563,10 +562,6 @@
     g.moved = true;
   };
   function wake() {
-    if (nap) {
-      clearTimeout(nap);
-      nap = 0;
-    }
     if (!raf) raf = requestAnimationFrame(frame);
   }
   function frame(ms) {
@@ -608,13 +603,7 @@
     ) {
       if (g.sky) g.sky.off();
       W.storm.awake = false;
-      /* Rest without polling while hidden or idle; visibilitychange / user interaction / W.air() wakes it. */
-      if (!document.hidden && g.view.parentNode.classList.contains('away')) {
-        nap = setTimeout(function () {
-          nap = 0;
-          if (!document.hidden) wake();
-        }, 1000);
-      }
+      /* no polling at rest: the page shown again, a touch, W.air() and W.back() wake it */
       return;
     }
     if (!g.sized) measure(g.view);
@@ -711,7 +700,7 @@
         });
         A.grove.anew();
         if (G) W.storm.unrim(G);
-        if (/^#?\/?$/.test(location.hash)) A.rerender();
+        if (A.route().name === 'today') A.rerender();
       }, 300);
     },
     true
@@ -719,6 +708,8 @@
   function onWake() {
     if (!document.hidden && G && G.view && G.view.isConnected) wake();
   }
+  /* the sky has come back into view after being scrolled away */
+  W.back = onWake;
   /* asked of the window only when it changes: reading its size in every frame lays the page out in every frame */
   addEventListener('resize', function () {
     if (!G || !G.view) return;

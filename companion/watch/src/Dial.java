@@ -40,7 +40,7 @@ final class Dial {
         }
         month=new Month(now,o,d,s.getInt("hijriAdj",0)+(PrayerCalc.key(d).equals(s.getString("hold",""))?1:0));
         // The fast belongs to the daytime, so the month is the one before sunset.
-        fast=now<d.maghrib && (month.month==9 || PrayerCalc.key(PrayerCalc.dayAt(now,-1,o)).equals(s.getString("fastDate","")));
+        fast=now<d.maghrib && (month.month==9 || s.getString("fastDays","").contains(PrayerCalc.key(d)));
         iftar=fast?d.maghrib:0;
         hijri=String.format(ar?new Locale("ar"):Locale.US,"%d/%d",month.day,month.month);
     }

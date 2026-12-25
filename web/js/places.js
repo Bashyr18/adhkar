@@ -219,6 +219,7 @@
       .map(function (c, i) {
         if (!c || (i && same(c, S.loc))) return '';
         var n = A.placeNow(c, ms),
+          due = P.partsIn(n.at, c.tz),
           color = A.skyColors(n),
           m = n.moon,
           name = A.town(c);
@@ -253,7 +254,7 @@
           ' · ' +
           esc(n.hijri) +
           '</small><div class="row city-due"><b class="grow">' +
-          esc(A.T(P.NAMES[n.next])) +
+          esc(A.T(A.pName(n.next, P.keyOf(due.y, due.m, due.d), true))) +
           '</b><b>' +
           clock(n.at, c) +
           '</b></div></section>'

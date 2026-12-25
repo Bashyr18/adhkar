@@ -348,6 +348,10 @@
         },
         nudgeV: 0,
         widgets: true,
+        wearSync: false,
+        duaLive: false,
+        /* the share card offered at the finish: the day it was last shown, and how often it was waved away */
+        shareOffer: {},
         /* the desktop pill: where it sits, how big, what it shows */
         pill: { place: 'top', size: 'compact', hover: true, friday: true, adhkar: true, fast: true }
       },
@@ -393,7 +397,12 @@
       fastPlan: {},
       deeds: {},
       ramadan: { skip: {}, taraweeh: {}, khatm: { juz: {}, done: 0 }, owed: 0, owedFrom: '', fitr: {} },
-      jumuah: { days: {}, khutbah: 0, overlay: true, kahf: { page: 0, verse: 1 } },
+      jumuah: {
+        days: {},
+        khutbah: 0,
+        overlay: true,
+        kahf: { page: 0, verse: 1, rec: '', rate: 1, rep: 1, hint: 0, last: 0 }
+      },
       excused: {
         on: false,
         since: null,
@@ -417,6 +426,8 @@
         asr: 15,
         maghrib: 5,
         isha: 15,
+        /* when it was last set, so that two of your devices keep the newer one */
+        at: 0,
         fixed: { fajr: '', dhuhr: '', asr: '', maghrib: '', isha: '' }
       },
       silence: { on: false, min: 20, jumuah: 50 },
@@ -1119,6 +1130,8 @@
     s.prefs.recite = defaults().prefs.recite;
     // So does asking for the weather: what is chosen here stays, and a backup never turns it on.
     s.prefs.weather = S.prefs.weather;
+    // And the link with the watch, which is asked for on this device.
+    s.prefs.wearSync = S.prefs.wearSync;
     if (s.needsRebuild) rebuildDone(s);
     if (mode === 'merge') {
       var merged = JSON.parse(JSON.stringify(S));
@@ -1337,7 +1350,11 @@
           S.calc.highLat,
           JSON.stringify(S.calc.adj),
           S.offsets.ds,
-          S.offsets.de
+          S.offsets.de,
+          /* Umm al-Qurā's ʿIshāʾ is later in Ramaḍān, so a corrected month changes the times as well */
+          S.prefs.hijriAdj,
+          S.prefs.hijriFrom,
+          S.prefs.hijriPrev
         ].join('|')
       : '';
   };
@@ -2160,7 +2177,7 @@
     while (on && len < 30 && A.hijri(A.shift(start, len)).m === 9) len++;
     for (var i = 0; i < h.d; i++) {
       var d = A.shift(start, i);
-      if (S.fasts[d] || A.isExcused(d) || ((S.ramadan && S.ramadan.skip) || {})[d]) kept++;
+      if (S.fasts[d] || A.fastExcused(d) || ((S.ramadan && S.ramadan.skip) || {})[d]) kept++;
       else if (d < k && d >= (S.profile.since || '')) gaps.push(d);
     }
     return { on: on, start: start, end: A.shift(start, len - 1), len: len, day: h.d, y: h.y, gaps: gaps, kept: kept };
@@ -2557,6 +2574,16 @@
     var w2 = span(A.shift(k, 1));
     return { open: false, at: w2.from, name: w2.name, tomorrow: true, closed: true };
   };
+  /* the day a session is counted for: after midnight, while last evening's window is still open, that evening */
+  A.sessionDay = function (cid) {
+    var k = A.today();
+    if (cid !== 'evening' || !S.loc) return k;
+    var y = A.shift(k, -1),
+      from = A.sessionStarts(A.pday(k)).evening,
+      until = A.pday(y).isha + 90 * 60000,
+      now = Date.now();
+    return isFinite(from) && isFinite(until) && now < from && now < until ? y : k;
+  };
   A.gateText = function (cid, g) {
     g = g || A.adhkarGate(cid);
     if (g.open) return '';
@@ -2861,7 +2888,6 @@
             var l = A.land && A.land.now();
             return l ? { dir: l.id, sheet: l.trees, trees: A.grove.rows(l.grove), cord: l.cord, lamp: l.lamp } : null;
           })(),
-          wearFast: !!S.fastPlan[A.shift(key, 1)],
           name: S.profile.name,
           gender: S.profile.gender || '',
           lang: A.ar && A.ar() ? 'ar' : 'en',
@@ -2978,17 +3004,12 @@
               return d ? d.text.slice(0, 160) : '';
             })()
           },
-          dod:
-            dz && A.ar()
-              ? Object.assign({}, dz, { src: A.T(dz.src) })
-              : dz
-                ? {
-                    ar: dz.it.ar,
-                    en: dz.it.en,
-                    src: dz.it.refs && dz.it.refs[0] ? dz.it.refs[0].l : '',
-                    route: '#/r/' + dz.c.id + '/' + dz.i + (dz.c.perPrayer ? '/fajr' : '')
-                  }
-                : null
+          dod: dz && {
+            ar: dz.it.ar,
+            en: dz.it.en,
+            src: dz.it.refs && dz.it.refs[0] ? A.T(dz.it.refs[0].l) : '',
+            route: '#/r/' + dz.c.id + '/' + dz.i + (dz.c.perPrayer ? '/fajr' : '')
+          }
         })
       );
       A.N.shelf();
@@ -3050,7 +3071,7 @@
             })
               ? 2
               : 0) |
-            (A.isExcused(d) ? 4 : 0),
+            (A.fastExcused(d) ? 4 : 0),
           S.fasts[d] || '',
           (S.fastPlan || {})[d] || ''
         ]);

@@ -5236,6 +5236,10 @@ html[dir='rtl'] body :is(.rd-en, .rd-tr, .hd-en, .tr, .en, .dn-tr) {
   unicode-bidi: isolate;
   text-align: right;
 }
+/* under a centred phrase it is centred too */
+html[dir='rtl'] body .trk-phrase .tr {
+  text-align: center;
+}
 
 /* =====================================================================
    Search

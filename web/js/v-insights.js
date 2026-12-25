@@ -42,7 +42,7 @@
     return o;
   }
   function delta(cur, prev) {
-    if (!prev && !cur) return '<span class="dl">·</span>';
+    if (!prev && !cur) return '';
     if (!prev) return '<span class="dl up">' + (A.ar() ? 'جديد' : 'new') + '</span>';
     var pc = Math.round(((cur - prev) / prev) * 100);
     return (

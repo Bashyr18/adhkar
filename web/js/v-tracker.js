@@ -699,10 +699,11 @@
           el.addEventListener('click', function (e) {
             var b = e.target.closest('[data-del]');
             if (!b) return;
+            /* what was counted stays with the phrase it was said for */
+            if (tr.cur === b.dataset.del) pick('subhanallah');
             tr.custom = tr.custom.filter(function (c) {
               return c.id !== b.dataset.del;
             });
-            if (tr.cur === b.dataset.del) tr.cur = 'subhanallah';
             A.save();
             o.close();
             A.rerender();

@@ -26,10 +26,13 @@ subprojects {
             }
             buildTypes.release.signingConfig signingConfigs.production
         }
-        // The watch downloads only the library code it uses.
+        // Each downloads only the library code it uses. The phone keeps every resource: some are asked for by name.
         if (wrist) buildTypes.release {
             minifyEnabled true
             shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'shrink.pro'
+        } else buildTypes.release {
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'shrink.pro'
         }
         lint { checkReleaseBuilds true }

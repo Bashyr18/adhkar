@@ -157,21 +157,21 @@
         f = span > 0 ? (n.now - n.prev.at) / span : 0;
       h +=
         '<div class="card"><div class="spread" style="align-items:flex-start"><div class="grow"><div class="eyebrow">' +
-        (n.next.k === 'sunrise' ? 'Fajr ends at sunrise' : 'Next · ' + P.NAMES[n.next.k]) +
+        (n.next.k === 'sunrise' ? 'Fajr ends at sunrise' : 'Next · ' + A.pName(n.next.k, A.keyAt(n.next.at))) +
         '</div><div class="serif num" style="font-size:clamp(32px,10vw,40px);line-height:1.05;margin-top:6px" data-cd>' +
         A.fmtCountdown(n.next.at - n.now) +
         '</div></div><div style="text-align:right;flex:none"><div class="ar" style="font-size:26px;color:var(--gold2)">' +
-        P.AR[n.next.k] +
+        A.pAr(n.next.k, A.keyAt(n.next.at)) +
         '</div><div class="muted" style="font-weight:800">' +
         A.fmtTxt(n.next.at) +
         '</div></div></div><div class="bar" style="margin-top:14px"><i data-bar style="width:' +
         (f * 100).toFixed(1) +
         '%"></i></div><div class="spread faint" style="font-size:11.5px;font-weight:700;margin-top:6px;flex-wrap:wrap"><span>' +
-        (n.prev.k === 'sunrise' ? 'Sunrise' : P.NAMES[n.prev.k]) +
+        (n.prev.k === 'sunrise' ? 'Sunrise' : A.pName(n.prev.k, A.keyAt(n.prev.at))) +
         ' ' +
         A.fmtTxt(n.prev.at) +
         '</span><span>' +
-        (n.next.k === 'sunrise' ? 'Sunrise' : P.NAMES[n.next.k]) +
+        (n.next.k === 'sunrise' ? 'Sunrise' : A.pName(n.next.k, A.keyAt(n.next.at))) +
         ' ' +
         A.fmtTxt(n.next.at) +
         '</span></div></div>';
@@ -1465,22 +1465,23 @@
       X = function (ms) {
         return A.clamp(((ms - t.sunrise) / span) * 100, 0, 100).toFixed(2);
       };
-    var state =
-      k !== A.today()
+    var state = function (now) {
+      return k !== A.today()
         ? A.fmtDate(k, 'short')
         : now < t.duhaStart
           ? (A.ar() ? 'يبدأ بعد ' : 'Opens in ') + A.fmtDur(t.duhaStart - now, true)
           : now < t.duhaEnd
             ? 'Open now · ' + A.fmtDur(t.duhaEnd - now, true) + ' left'
             : A.T('Opens tomorrow at') + ' ' + A.fmtTxt(A.pday(A.shift(k, 1)).duhaStart);
+    };
     var h =
       A.back('Ṣalāh', '#/salah') +
       '<header class="top"><div class="tt"><div class="eyebrow">The forenoon prayer</div><h1 class="no-tr">' +
       (A.ar() ? 'صلاة <em>الضحى</em>' : 'Ṣalāt <em>al-Ḍuḥā</em>') +
       '</h1></div></header>';
     h +=
-      '<div class="card col h-gold"><div class="spread" style="flex-wrap:wrap"><div style="font-weight:800">' +
-      state +
+      '<div class="card col h-gold"><div class="spread" style="flex-wrap:wrap"><div style="font-weight:800" data-duha-now>' +
+      state(now) +
       '</div><span class="chip on">' +
       A.fmtTxt(t.duhaStart) +
       ' to ' +
@@ -1492,7 +1493,7 @@
       '%;width:' +
       (X(t.duhaEnd) - X(t.duhaStart)).toFixed(2) +
       '%"></i>' +
-      (now > t.sunrise && now < t.dhuhr ? '<b style="inset-inline-start:' + X(now) + '%"></b>' : '') +
+      (now > t.sunrise && now < t.dhuhr ? '<b style="inset-inline-start:' + X(now) + '%" data-duha-at></b>' : '') +
       '</div>';
     h +=
       '<div class="spread faint" style="font-size:11.5px;font-weight:700"><span>Sunrise ' +
@@ -1551,7 +1552,34 @@
       'Muslim 748</a><a href="https://islamqa.info/en/answers/22389" data-a="ext">' +
       ic('link', 'xs') +
       'IslamQA 22389 · timing</a></div></div>';
-    return { html: h, title: 'Ḍuḥā', tab: 3 };
+    var phaseOf = function (ms) {
+        return [t.sunrise, t.duhaStart, t.duhaEnd, t.dhuhr].filter(function (x) {
+          return ms >= x;
+        }).length;
+      },
+      drawn = phaseOf(now),
+      today = A.today();
+    return {
+      html: h,
+      title: 'Ḍuḥā',
+      tab: 3,
+      tick: function (el) {
+        if (k !== today) return;
+        var ms = Date.now(),
+          line = $('[data-duha-now]', el),
+          at = $('[data-duha-at]', el),
+          text = state(ms);
+        if (today !== A.today() || phaseOf(ms) !== drawn) {
+          A.rerender();
+          return;
+        }
+        if (at) at.style.insetInlineStart = X(ms) + '%';
+        if (!line || line.dataset.duhaNow === text) return;
+        line.dataset.duhaNow = text;
+        line.textContent = text;
+        if (A.localize) A.localize(line);
+      }
+    };
   };
   A.acts['duha-rak'] = function (el) {
     var k = el.dataset.d || A.today(),
@@ -1749,7 +1777,7 @@
         (active ? 'sec' : 'pri') +
         ' wide" type="button" data-trip>' +
         (active ? 'End travel mode' : 'Travelling today') +
-        '</button><p class="muted small">Travel mode ends at midnight.</p>' +
+        '</button><p class="muted small">Travel mode ends at Fajr.</p>' +
         '<div class="card col trv-card"><div class="trv-rule"><b>Joining</b><span>When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.</span></div>' +
         pairRoute('dhuhr', A.pday(day)) +
         pairRoute('maghrib', A.pday(day)) +
@@ -1802,7 +1830,6 @@
   if (A.addAr)
     A.addAr({
       'Travel guide': 'دليل السفر',
-      'Until midnight': 'حتى منتصف الليل',
       'Log together': 'تسجيل الجمع',
       'When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.':
         'عند جواز الجمع صلِّ الصلاتين بالترتيب في وقت إحداهما. ولا يُجمع الفجر.',
@@ -1822,7 +1849,7 @@
       'When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.':
         'عند القصر تصلّي الظهر والعصر والعشاء ركعتين لكل صلاة. ويبقى الفجر ركعتين والمغرب ثلاثًا. وأتمّ خلف الإمام المقيم.',
       'Find the qibla': 'اتجاه القبلة',
-      'Travel mode ends at midnight.': 'ينتهي وضع السفر عند منتصف الليل.',
+      'Travel mode ends at Fajr.': 'ينتهي وضع السفر عند الفجر.',
       'Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220': 'البخاري ١٠٨١، ١١٠٧ · أبو داود ١٢٢٠'
     });
 

@@ -1019,7 +1019,10 @@
         seen = new IntersectionObserver(function (e) {
           var visible = e[e.length - 1].isIntersecting;
           sky.classList.toggle('away', !visible);
-          if (visible && !document.hidden && sky.isConnected) A.skyTick(el, A.now());
+          if (visible && !document.hidden && sky.isConnected) {
+            A.skyTick(el, A.now());
+            if (A.wx.back) A.wx.back();
+          }
         });
         seen.observe(sky);
       }

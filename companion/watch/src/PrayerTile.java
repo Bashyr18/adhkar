@@ -47,8 +47,9 @@ public final class PrayerTile extends TileService {
         Dial d=new Dial(this,now);
         // Precompute minute changes without waking the app every minute.
         // Keep a useful absolute time if the system throttles the next refresh.
-        Layout fallback=new Layout.Builder().setRoot(new Column.Builder()
-            .addContent(text(d.name,18,0xfff1d59e,true)).addContent(text(d.time,24,0xfff5f0e7,true)).build()).build();
+        Layout fallback=new Layout.Builder().setRoot(new Box.Builder().setWidth(expand()).setHeight(expand())
+            .setModifiers(new Modifiers.Builder().setClickable(open(this,0)).setSemantics(new Semantics.Builder().setContentDescription(d.name+" "+d.time).build()).build())
+            .addContent(new Column.Builder().addContent(text(d.name,18,0xfff1d59e,true)).addContent(text(d.time,24,0xfff5f0e7,true)).build()).build()).build();
         timeline.addTimelineEntry(new TimelineEntry.Builder().setLayout(fallback).build());
         for(int i=0;i<30;i++){
             long start=i==0?now:now/60000*60000+i*60000;
