@@ -95,7 +95,10 @@
     ['Strong', 'متقَن']
   ];
   function spreadNow() {
-    return innerWidth >= 840 && innerWidth > innerHeight * 1.05;
+    /* the room there is, beside the rail where there is one */
+    var q = $('.qr'),
+      w = (q && q.clientWidth) || innerWidth;
+    return w >= 840 && w > innerHeight * 1.05;
   }
   function slideOf(p) {
     return R.spread ? Math.floor((p - 1) / 2) : p - 1;

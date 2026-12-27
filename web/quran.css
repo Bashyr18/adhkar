@@ -445,6 +445,7 @@
 .qr-top,
 .qr-foot {
   position: absolute;
+  z-index: 2;
   inset-inline: 10px;
   margin: 0 auto;
   max-width: 560px;
@@ -554,6 +555,20 @@
   padding: 0 14px;
   margin-inline-start: 6px;
   white-space: nowrap;
+}
+@media (max-width: 350px) {
+  .qr-keys > button:not(.btn) {
+    font-size: 9.5px;
+  }
+  .qr-keys > .qr-done.btn {
+    padding: 0 11px 0 9px;
+    margin-inline-start: 5px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+  .qr-keys > button:not(.btn) {
+    flex: 1 1 auto;
+  }
 }
 .qr-done:not(.pri) {
   color: var(--bar-ink);
@@ -1858,6 +1873,9 @@ i.q-dot.half {
   .q-rev {
     grid-auto-columns: 176px;
   }
+}
+html.has-rail .qr {
+  inset-inline-start: var(--rail);
 }
 html.has-rail #app > .view:has(.qh) {
   max-width: 1240px;
