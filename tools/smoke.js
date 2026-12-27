@@ -1294,7 +1294,12 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   );
   visit(env, '#/');
   const sh = env.w.A.sheet('Test', '<p>x</p>');
-  ok(doc.getElementById('app').inert === true, 'behind a sheet, the page cannot be reached by a screen reader');
+  ok(
+    doc.getElementById('app').getAttribute('aria-hidden') === 'true',
+    'behind a sheet, the page cannot be reached by a screen reader'
+  );
+  env.w.A.syncLayers(true);
+  ok(doc.getElementById('app').inert === true, 'nor, once it has come up, by the keyboard');
   sh.close(true);
   ok(!doc.getElementById('app').inert, 'and comes back when it closes');
 }

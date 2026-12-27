@@ -217,6 +217,7 @@
     if (!R) return;
     halt();
     clearTimeout(R.quiet);
+    clearTimeout(R.ahead);
     removeEventListener('resize', R.fit);
     removeEventListener('keydown', R.keys);
     A.N.keepAwake(false);
@@ -262,44 +263,71 @@
   };
   function onScroll() {
     if (!R || R.raf) return;
+    R.moved = Date.now();
     R.raf = requestAnimationFrame(function () {
       if (!R) return;
       R.raf = 0;
+      R.moved = Date.now();
       var i = Math.round(-R.track.scrollLeft / R.track.clientWidth);
       if (i !== slideOf(R.p)) turned(pagesOf(i)[0]);
     });
   }
-  /* the page before and the page after stand ready; those far behind are let go */
+  /* The page asked for is drawn at once. Those on either side are made ready in the quiet after it, one at a time and never
+     while a page is being turned, so that a turn finds its page already there. Those far behind are let go. */
   function fill(i) {
-    var slides = R.track.children;
+    draw(i);
+    clearTimeout(R.ahead);
+    R.ahead = setTimeout(ahead, 120);
+  }
+  function ahead() {
+    if (!R) return;
+    if (Date.now() - (R.moved || 0) < 110) return (R.ahead = setTimeout(ahead, 60));
+    var i = slideOf(R.p),
+      next = [i + 1, i - 1, i + 2].filter(function (j) {
+        return R.track.children[j] && !R.shown[j];
+      })[0];
+    if (next != null) {
+      draw(next);
+      return (R.ahead = setTimeout(ahead, 70));
+    }
     Object.keys(R.shown).forEach(function (k) {
-      if (Math.abs(k - i) > 3) {
-        slides[k].innerHTML = '';
+      if (Math.abs(k - i) > 4) {
+        R.track.children[k].textContent = '';
         delete R.shown[k];
       }
     });
-    [i, i + 1, i - 1].forEach(function (j) {
-      var s = slides[j];
-      if (!s || R.shown[j]) return;
-      R.shown[j] = 1;
-      s.innerHTML = pagesOf(j)
-        .map(function (p) {
-          return K.has(p) ? M.html(p) : missing(p);
-        })
-        .join('');
-      pagesOf(j).forEach(function (p) {
-        if (K.has(p))
-          M.font(p).then(
-            function () {
-              var g = $('.q-pg[data-p="' + p + '"]', s);
-              if (g) g.classList.add('ready');
-            },
-            function () {
-              s.innerHTML = missing(p);
-            }
-          );
-      });
-      paintMarks(s);
+    withMeaning(function () {});
+  }
+  /* The letters come first and the page is laid out once, with them: laid out before, each of its glyphs would be looked
+     for in every font of the phone, and then all of it done again. */
+  function draw(j) {
+    var s = R.track.children[j],
+      now = R;
+    if (!s || R.shown[j]) return;
+    R.shown[j] = 1;
+    s.innerHTML = pagesOf(j)
+      .map(function (p) {
+        return K.has(p) ? '<div class="q-pg q-wait" data-p="' + p + '"></div>' : missing(p);
+      })
+      .join('');
+    pagesOf(j).forEach(function (p) {
+      if (!K.has(p)) return;
+      function place(html) {
+        var g = $('.q-wait[data-p="' + p + '"]', s);
+        if (!g || R !== now) return;
+        g.outerHTML = html;
+        paintMarks(s);
+        /* the recitation may have come to this page before it was drawn */
+        if (R.mark && $('[data-s="' + R.mark[0] + '"][data-a="' + R.mark[1] + '"]', s)) mark(R.mark[0], R.mark[1]);
+      }
+      M.font(p).then(
+        function () {
+          place(M.html(p));
+        },
+        function () {
+          place(missing(p));
+        }
+      );
     });
   }
   function missing(p) {
@@ -520,6 +548,7 @@
     A.N.haptic('tick');
   };
   function mark(s, a) {
+    if (R) R.mark = s ? [s, a] : null;
     $$('.qr .on').forEach(function (x) {
       x.classList.remove('on');
     });

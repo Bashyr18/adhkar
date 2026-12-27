@@ -174,6 +174,7 @@
       x[k] = new Float32Array(n);
     });
     x.up = new Float32Array(n * 4);
+    x.taut = false;
   }
   /* a finger at a place of the surface, going so fast (px a second), pressing so hard */
   function press(x, px, py, vx, vy, hard) {
@@ -189,8 +190,11 @@
         x.vx[k] += f * vx * 0.5;
         x.vy[k] -= f * vy * 0.5;
       }
+    if (vx || vy) x.taut = true;
     wake(x);
   }
+  /* What has died away is set to nothing: numbers left to fade for ever become so small that a processor takes a
+     hundred times as long over each of them. And the sheet is worked out only while something is pulling on it. */
   function step(x, dt) {
     var nx = x.nx,
       ny = x.ny,
@@ -202,23 +206,59 @@
       vy = x.vy,
       fade = Math.exp(-dt * 2.6),
       swing = Math.exp(-dt * 5.2),
-      e = 0;
-    for (var j = 1; j < ny - 1; j++)
-      for (var i = 1; i < nx - 1; i++) {
-        var k = j * nx + i;
-        v[k] = (v[k] + (u[k - 1] + u[k + 1] + u[k - nx] + u[k + nx] - 4 * u[k]) * 900 * dt - u[k] * 14 * dt) * fade;
-        vx[k] =
-          (vx[k] + ((dx[k - 1] + dx[k + 1] + dx[k - nx] + dx[k + nx] - 4 * dx[k]) * 620 - dx[k] * 190) * dt) * swing;
-        vy[k] =
-          (vy[k] + ((dy[k - 1] + dy[k + 1] + dy[k - nx] + dy[k + nx] - 4 * dy[k]) * 620 - dy[k] * 190) * dt) * swing;
+      wave = 900 * dt,
+      sink = 14 * dt,
+      pull = 620 * dt,
+      back = 190 * dt,
+      top = 0,
+      fast = 0,
+      far = 0,
+      n = u.length,
+      i,
+      j,
+      k,
+      a;
+    for (j = 1; j < ny - 1; j++)
+      for (i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
+        a = u[k];
+        a = (v[k] + (u[k - 1] + u[k + 1] + u[k - nx] + u[k + nx] - 4 * a) * wave - a * sink) * fade;
+        v[k] = a < 1e-4 && a > -1e-4 ? 0 : a;
       }
-    for (k = 0; k < u.length; k++) {
-      u[k] += v[k] * dt;
-      dx[k] = A.clamp(dx[k] + vx[k] * dt, -20, 20);
-      dy[k] = A.clamp(dy[k] + vy[k] * dt, -14, 14);
-      e = Math.max(e, Math.abs(u[k]) * 3, Math.abs(dx[k]) * 0.3, Math.abs(dy[k]) * 0.3, Math.abs(v[k]) * 0.05);
+    for (k = 0; k < n; k++) {
+      a = u[k] + v[k] * dt;
+      u[k] = a = a < 1e-6 && a > -1e-6 ? 0 : a;
+      if (a < 0) a = -a;
+      if (a > top) top = a;
+      a = v[k];
+      if (a < 0) a = -a;
+      if (a > fast) fast = a;
     }
-    return e;
+    if (x.taut) {
+      for (j = 1; j < ny - 1; j++)
+        for (i = 1, k = j * nx + 1; i < nx - 1; i++, k++) {
+          a = dx[k];
+          a = (vx[k] + (dx[k - 1] + dx[k + 1] + dx[k - nx] + dx[k + nx] - 4 * a) * pull - a * back) * swing;
+          vx[k] = a < 1e-3 && a > -1e-3 ? 0 : a;
+          a = dy[k];
+          a = (vy[k] + (dy[k - 1] + dy[k + 1] + dy[k - nx] + dy[k + nx] - 4 * a) * pull - a * back) * swing;
+          vy[k] = a < 1e-3 && a > -1e-3 ? 0 : a;
+        }
+      var go = 0;
+      for (k = 0; k < n; k++) {
+        a = dx[k] + vx[k] * dt;
+        dx[k] = a = a > 20 ? 20 : a < -20 ? -20 : a < 1e-4 && a > -1e-4 ? 0 : a;
+        if (a < 0) a = -a;
+        if (a > far) far = a;
+        a = dy[k] + vy[k] * dt;
+        dy[k] = a = a > 14 ? 14 : a < -14 ? -14 : a < 1e-4 && a > -1e-4 ? 0 : a;
+        if (a < 0) a = -a;
+        if (a > far) far = a;
+        a = Math.abs(vx[k]) + Math.abs(vy[k]);
+        if (a > go) go = a;
+      }
+      x.taut = far > 1e-3 || go > 0.02;
+    }
+    return Math.max(top * 3, far * 0.3, fast * 0.05);
   }
   function gild(x, px, py, vx, vy) {
     var fast = Math.hypot(vx, vy);
@@ -266,14 +306,16 @@
       m = x.ny,
       up = x.up,
       u = x.u;
-    for (var j = 0; j < m; j++)
-      for (var i = 0; i < n; i++) {
-        var k = j * n + i;
-        up[k * 4] = (u[j * n + Math.min(n - 1, i + 1)] - u[j * n + Math.max(0, i - 1)]) * 0.5;
-        up[k * 4 + 1] = (u[Math.min(m - 1, j + 1) * n + i] - u[Math.max(0, j - 1) * n + i]) * 0.5;
-        up[k * 4 + 2] = x.dx[k];
-        up[k * 4 + 3] = x.dy[k];
+    for (var j = 0, k = 0, at = 0; j < m; j++) {
+      var over = j < m - 1 ? n : 0,
+        under = j ? n : 0;
+      for (var i = 0; i < n; i++, k++, at += 4) {
+        up[at] = (u[i < n - 1 ? k + 1 : k] - u[i ? k - 1 : k]) * 0.5;
+        up[at + 1] = (u[k + over] - u[k - under]) * 0.5;
+        up[at + 2] = x.dx[k];
+        up[at + 3] = x.dy[k];
       }
+    }
     g.viewport(0, 0, x.cv.width, x.cv.height);
     g.clearColor(0, 0, 0, 0);
     g.clear(g.COLOR_BUFFER_BIT);
@@ -323,8 +365,9 @@
   function loop(now) {
     var x = X;
     if (!x) return;
-    x.raf = 0;
-    if (!x.on || !x.host.isConnected) return;
+    /* still held while this frame is worked out: what presses the water here must not ask for a second loop */
+    x.raf = -1;
+    if (!x.on || !x.host.isConnected) return (x.raf = 0);
     var dt = x.last ? Math.min(0.05, (now - x.last) / 1000) : 1 / 60;
     x.last = now;
     x.t += dt;
@@ -344,7 +387,7 @@
     draw(x);
     x.host.classList.add('live');
     x.rest = e < 0.05 && !x.bits.length && !x.hand && x.pen >= 1 ? x.rest + dt : 0;
-    if (x.rest < 2) x.raf = requestAnimationFrame(loop);
+    x.raf = x.rest < 2 ? requestAnimationFrame(loop) : 0;
   }
 
   /* ---------- the hand, and the way the phone is held ---------- */
@@ -438,6 +481,23 @@
   };
   A.ink = function (host) {
     if (!host || dead || still()) return;
+    /* the page is on the screen first; its water is poured in the first quiet moment after */
+    var idle =
+      window.requestIdleCallback ||
+      function (f) {
+        return setTimeout(f, 60);
+      };
+    if (shown !== host.dataset.ink) host.classList.add('soon');
+    requestAnimationFrame(function () {
+      idle(
+        function () {
+          if (host.isConnected) pour(host);
+        },
+        { timeout: 350 }
+      );
+    });
+  };
+  function pour(host) {
     try {
       X = X || make();
     } catch (e) {
@@ -445,12 +505,12 @@
     }
     if (!X) {
       dead = true;
+      host.classList.remove('soon');
       return;
     }
     var x = X,
       text = host.dataset.ink,
       fresh = shown !== text;
-    if (fresh) host.classList.add('soon');
     document.fonts.load("40px 'Mushaf Art'", text).then(
       function () {
         host.classList.remove('soon');
@@ -493,7 +553,7 @@
         host.classList.remove('soon');
       }
     );
-  };
+  }
   function fit(x) {
     x.w = x.host.clientWidth || 300;
     x.h = x.host.clientHeight || 90;

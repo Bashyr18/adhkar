@@ -213,6 +213,17 @@ shown.forEach(([f, src]) => {
   ok(!/['"`][^'"`\n]*—[^'"`\n]*['"`]/.test(text), 'em dash in displayed text in ' + f);
 });
 
+/* the page is packed by reading its own lines: one plain tag to a line, or the app ships without its dress */
+{
+  const page = fs.readFileSync(path.join(ROOT, 'web/index.html'), 'utf8').replace(/\r/g, ''),
+    count = (re) => (page.match(re) || []).length;
+  ok(
+    count(/<script /g) === count(/^<script src="[^"]+"><\/script>$/gm) &&
+      count(/rel="stylesheet"/g) === count(/^<link rel="stylesheet" href="[^"]+">$/gm),
+    'index.html is written as tools/bundle.py reads it'
+  );
+}
+
 /* The muṣḥaf: what the app draws is, glyph for glyph and line for line, what the King Fahd Complex set on its 604 pages
    (tools/src/mushaf). tools/check_mushaf.py proves the same against a second printed copy. */
 {

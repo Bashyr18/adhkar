@@ -12,3 +12,5 @@ tools/src/
 web/js/quran-index.js
 web/js/quran-data.js
 web/js/quran-en.js
+# tools/bundle.py reads it line by line
+web/index.html

@@ -13,7 +13,7 @@ PRELOAD = ['fonts/Quicksand-400-700-latin.woff2', 'fonts/Amiri-400-arabic.woff2'
 # Secondary routes and desktop-only code split out of cold-start app.js/app.css.
 # Dev mode (web/index.html) and jsdom smoke tests still load everything eagerly.
 CHUNKS = {
-    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js', 'js/v-quran-home.js'],
+    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js', 'js/ink.js', 'js/v-quran-home.js'],
     'quran-en': ['js/quran-en.js'],
     'learn': ['js/v-learn.js', 'js/v-purity.js', 'js/quiz.js'],
     'notebook': ['notebook.css', 'js/v-notebook.js'],
@@ -26,6 +26,8 @@ LAZY_FILES = {p for files in CHUNKS.values() for p in files}
 html = open(os.path.join(WEB, 'index.html'), encoding='utf-8').read()
 scripts = re.findall(r'<script src="([^"]+)"></script>', html)
 styles = re.findall(r'<link rel="stylesheet" href="([^"]+)">', html)
+if len(scripts) < 40 or len(styles) < 8:
+    sys.exit('bundle: web/index.html is not written as this script reads it (one plain <script> or <link> to a line)')
 
 
 def esbuild(src, loader):
@@ -82,6 +84,9 @@ if os.path.isdir(os.path.join(WEB, 'audio')):   # your own recordings for adhkā
 head = ''.join('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>\n' % f for f in PRELOAD)
 html = re.sub(r'(<link rel="stylesheet" href="[^"]+">\n)+', head + '<link rel="stylesheet" href="app.css">\n', html)
 html = re.sub(r'(<script src="[^"]+"></script>\n)+', '<script src="app.js"></script>\n', html)
+# a page packed wrong still opens, without its dress and with its script many times over: stop here instead
+if html.count('<script ') != 1 or html.count('rel="stylesheet"') != 1:
+    sys.exit('bundle: index.html must come out with one script and one stylesheet')
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 before = sum(os.path.getsize(os.path.join(WEB, p)) for p in scripts + styles)
 core_bytes = len(js.encode('utf-8')) + len(css.encode('utf-8'))

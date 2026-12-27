@@ -349,11 +349,16 @@
 .qr-pg > .q-open {
   --u: var(--uo);
 }
-.q-pg:not(.ready) .q-l {
-  opacity: 0;
+.qr-pg > .q-pg:not(.q-wait) {
+  animation: q-come 0.14s;
 }
-.q-pg .q-l {
-  transition: opacity 0.16s;
+@keyframes q-come {
+  from {
+    opacity: 0.35;
+  }
+}
+:root.calm .qr-pg > .q-pg {
+  animation: none;
 }
 .q-w,
 .q-star,

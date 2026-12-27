@@ -1650,22 +1650,30 @@
     preview = null;
   /* only what is on top can be reached by a screen reader: the page and the bar step back behind a sheet or the
      reader, and the bar steps out on full-screen pages */
-  A.syncLayers = function () {
+  /* What lies under a sheet is hidden from the screen reader at once, and then put out of reach altogether. That last makes the browser style the whole
+     page again, so it is done once the sheet has come up: until then the scrim takes every touch and the sheet holds the
+     focus. A reader open over the page is as before. */
+  var layT = 0;
+  A.syncLayers = function (now) {
+    clearTimeout(layT);
+    if (!now && sheetStack.length && !app.inert) {
+      app.setAttribute('aria-hidden', 'true');
+      layT = setTimeout(layers, 360);
+    } else layers();
+  };
+  function layers() {
     var reader = $('.reader:not(.out)'),
       over = !!sheetStack.length || A.readerOpen(),
       bare = nav.classList.contains('hide');
-    if (reader) {
-      reader.inert = !!sheetStack.length;
-      if (reader.inert) reader.setAttribute('aria-hidden', 'true');
-      else reader.removeAttribute('aria-hidden');
-    }
-    app.inert = over;
-    nav.inert = over || bare;
-    if (over || bare) nav.setAttribute('aria-hidden', 'true');
-    else nav.removeAttribute('aria-hidden');
-    if (over) app.setAttribute('aria-hidden', 'true');
-    else app.removeAttribute('aria-hidden');
-  };
+    if (reader) under(reader, !!sheetStack.length);
+    under(app, over);
+    under(nav, over || bare);
+  }
+  function under(el, on) {
+    if (el.inert !== on) el.inert = on;
+    if (on) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
+  }
   A.syncBack = function () {
     A.syncLayers();
     var r = parse(),
