@@ -5459,8 +5459,8 @@ body.reading-down .back {
   border-top: 1px solid var(--line);
 }
 
-/* Arabic mode: English translation and transliteration keep their own direction, so punctuation stays at the end */
-html[dir='rtl'] body :is(.rd-en, .rd-tr, .hd-en, .tr, .en, .dn-tr) {
+/* Arabic mode: English translation keeps its own direction, so punctuation stays at the end */
+html[dir='rtl'] body :is(.rd-en, .rd-tr, .hd-en, .tr, .en) {
   direction: ltr;
   unicode-bidi: isolate;
   text-align: right;
@@ -5666,6 +5666,10 @@ html[dir='rtl'] body .trk-phrase .tr {
   font-size: calc(var(--ar) * 0.9);
   line-height: 1.95;
   padding: 10px 2px 6px;
+}
+.lp-say .rd-ar:last-child {
+  margin-bottom: 0;
+  padding-bottom: 2px;
 }
 .lp-say .mushaf {
   padding: 8px 2px 2px;

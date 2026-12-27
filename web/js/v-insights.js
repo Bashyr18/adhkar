@@ -339,7 +339,7 @@
   function topPhrases() {
     var names = {};
     window.DATA.tasbih.concat(S.tasbih.custom || []).forEach(function (p) {
-      names[p.id] = p.tr;
+      names[p.id] = A.ar() ? p.ar || p.tr : p.tr;
     });
     var list = Object.keys(S.tasbih.per || {})
       .map(function (id) {

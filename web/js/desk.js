@@ -1728,6 +1728,8 @@
         'salawat',
         'hawqala'
       ],
+      ar = !!(A.ar && A.ar()),
+      showTr = A.showTr ? A.showTr() : !ar,
       phrases = any
         ? (window.DATA.tasbih || [])
             .filter(function (p) {
@@ -1737,12 +1739,11 @@
               return ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
             })
             .map(function (p) {
-              return { id: p.id, ar: p.ar, tr: p.tr, en: p.en || '' };
+              return { id: p.id, ar: p.ar, tr: showTr ? p.tr : '', en: ar ? '' : p.en || '' };
             })
         : [],
       /* the light of the hour: when each part of the day begins */
-      hours = [],
-      ar = !!(A.ar && A.ar());
+      hours = [];
     [todayKey, A.shift(todayKey, 1)].forEach(function (key) {
       var t = A.pday(key);
       if (t && isFinite(t.fajr))
@@ -1774,7 +1775,7 @@
         var it = (window.DATA.tasbih || []).find(function (t) {
           return t.id === p.id;
         });
-        return { id: p.id, ar: p.ar, tr: p.tr, ms: A.pace && it ? A.pace.rep(it) : 2000 };
+        return { id: p.id, ar: p.ar, tr: showTr ? p.tr : '', ms: A.pace && it ? A.pace.rep(it) : 2000 };
       }),
       hint: L('Click to count it', 'انقر لعدّه'),
       ar: ar
@@ -1786,7 +1787,7 @@
       } catch (e) {}
     }
     /* the words, drawn once for each theme, accent and language (the Windows app lights them itself) */
-    var artSig = [ar, document.documentElement.dataset.theme, S.prefs.accent || '', phrases.length].join('|');
+    var artSig = [ar, showTr, document.documentElement.dataset.theme, S.prefs.accent || '', phrases.length].join('|');
     if (on && A.paintNudge && B.deskNudgeArt && artSig !== nudgeArtSig) {
       nudgeArtSig = artSig;
       A.paintNudge(phrases, ar).then(function (o) {
@@ -2341,11 +2342,13 @@
                 L('Hijri and calendar dates side by side', 'التاريخ الهجري والميلادي معًا'),
                 L('Your place and calculation method', 'مدينتك وطريقة الحساب')
               ]
-            : [
-                L('The Arabic, set as in the app', 'النص العربي كما في التطبيق'),
-                L('Transliteration and translation', 'النطق والترجمة'),
-                L('How many times, and every source', 'عدد المرات والمصادر كلها')
-              ];
+            : A.ar()
+              ? ['النص العربي كما في التطبيق', 'عدد المرات والمصادر كلها']
+              : [
+                  'The Arabic, set as in the app',
+                  'Transliteration and translation',
+                  'How many times, and every source'
+                ];
     var html =
       '<div class="view dk-page dk-print">' +
       head(

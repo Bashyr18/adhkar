@@ -18,6 +18,9 @@
   function phrases() {
     return window.DATA.tasbih.concat(T().custom || []);
   }
+  function label(p) {
+    return A.ar() ? p.ar || p.tr : p.tr;
+  }
   /* the numbers the Sunnah sets, with the evidence; a phrase without one has no daily goal */
   var SUNNAH = {
     subhanallah: { goal: 100, key: 'muslim:2698', d: 'A hundred a day: a thousand good deeds written' },
@@ -93,7 +96,7 @@
           delete tr.pd[x];
         });
     if (today && p && sn && sn.goal && before < sn.goal && d[id] >= sn.goal) {
-      A.toast(p.tr + ': a hundred today. Mā shāʾ Allāh', 'trophy');
+      A.toast(label(p) + ': a hundred today. Mā shāʾ Allāh', 'trophy');
       A.N.haptic('success');
     }
   }
@@ -139,7 +142,7 @@
     return {
       id: p.id,
       ar: p.ar || '',
-      tr: p.tr,
+      tr: A.showTr() ? p.tr : '',
       target: tr.target || 0,
       round: roundOf(p),
       live: tr.live || 0,
@@ -154,7 +157,7 @@
         return {
           id: x.id,
           ar: x.ar || '',
-          tr: x.tr,
+          tr: A.showTr() ? x.tr : '',
           n: todayOf(x.id),
           goal: s.goal || 0,
           after: s.after || 0,
@@ -169,7 +172,7 @@
         })
         .map(function (id) {
           var x = byId(id);
-          return { id: id, tr: x.tr, ar: x.ar || '', n: todayOf(id), g: SUNNAH[id].goal };
+          return { id: id, tr: A.showTr() ? x.tr : '', ar: x.ar || '', n: todayOf(id), g: SUNNAH[id].goal };
         })
     };
   };
@@ -177,7 +180,7 @@
     var log = (T().log || []).slice(-4).reverse(),
       names = {};
     phrases().forEach(function (p) {
-      names[p.id] = p.tr;
+      names[p.id] = label(p);
     });
     if (!log.length) return '';
     return (
@@ -254,7 +257,7 @@
             (x.id === tr.cur) +
             '">' +
             (met ? ic('check', 'xs') : '') +
-            esc(x.tr) +
+            esc(label(x)) +
             '</button>'
           );
         })
@@ -266,7 +269,13 @@
       '<div class="trk-phrase">' +
       (p.ar ? '<div class="ar" lang="ar">' + esc(p.ar) + '</div>' : '') +
       /* in Arabic the phrase itself is the meaning: the English gloss stays only when translations are on */
-      (A.ar() && p.ar && !S.prefs.en ? '' : '<div class="tr">' + esc(p.en || p.tr) + '</div>') +
+      (A.ar()
+        ? S.prefs.en && p.en
+          ? '<div class="tr">' + esc(p.en) + '</div>'
+          : ''
+        : p.en || (A.showTr() && p.tr)
+          ? '<div class="tr">' + esc(p.en || p.tr) + '</div>'
+          : '') +
       '<div class="trk-sn">' +
       (sn
         ? '<span class="lp-tag ' +
@@ -329,7 +338,7 @@
     });
     var names = {};
     phrases().forEach(function (x) {
-      names[x.id] = x.tr;
+      names[x.id] = label(x);
     });
     h +=
       '<div class="sec"><h2>Today</h2><span class="aside">' +
@@ -368,7 +377,7 @@
         })
         .join('') +
       '<div class="set trk-this"><div class="grow"><div class="t">' +
-      esc(p.tr) +
+      esc(label(p)) +
       '</div><div class="s">' +
       A.T('This phrase today') +
       '</div></div><b class="num" data-tp>' +
@@ -418,7 +427,7 @@
               t2.live = 0;
               A.save();
               A.fx.done();
-              A.toast(A.fmtN(round) + ' · ' + p.tr, 'check');
+              A.toast(A.fmtN(round) + ' · ' + label(p), 'check');
               A.rerender();
             }
           });
@@ -485,21 +494,26 @@
     );
   };
   A.acts['trk-custom'] = function () {
-    var tr = T();
+    var tr = T(),
+      ar = A.ar();
     A.sheet(
       'Your own phrase',
-      '<div class="field"><label for="cTr">Name or transliteration</label><input class="input" id="cTr" maxlength="60" placeholder="e.g. Yā Ḥayyu yā Qayyūm"></div><div class="field"><label for="cAr">Arabic (optional)</label><input class="input ar" id="cAr" maxlength="200" dir="rtl" lang="ar"></div><div class="field"><label for="cEn">Meaning (optional)</label><input class="input" id="cEn" maxlength="120"></div><button type="button" class="btn pri wide" id="cOk">Add phrase</button>' +
+      (ar
+        ? '<div class="field"><label for="cAr">الذكر</label><input class="input ar" id="cAr" maxlength="200" dir="rtl" lang="ar" placeholder="مثال: يا حي يا قيوم"></div><div class="field"><label for="cEn">Meaning (optional)</label><input class="input" id="cEn" maxlength="120"></div>'
+        : '<div class="field"><label for="cTr">Name or transliteration</label><input class="input" id="cTr" maxlength="60" placeholder="e.g. Yā Ḥayyu yā Qayyūm"></div><div class="field"><label for="cAr">Arabic (optional)</label><input class="input ar" id="cAr" maxlength="200" dir="rtl" lang="ar"></div><div class="field"><label for="cEn">Meaning (optional)</label><input class="input" id="cEn" maxlength="120"></div>') +
+        '<button type="button" class="btn pri wide" id="cOk">Add phrase</button>' +
         ((tr.custom || []).length
           ? '<div class="divider"></div><div class="eyebrow">Your phrases</div>' +
             tr.custom
               .map(function (c) {
+                var nm = label(c);
                 return (
                   '<div class="set" style="padding:8px 0"><div class="grow"><div class="t">' +
-                  esc(c.tr) +
+                  esc(nm) +
                   '</div></div><button type="button" class="ib ghost" data-del="' +
                   esc(c.id) +
                   '" aria-label="Delete ' +
-                  esc(c.tr) +
+                  esc(nm) +
                   '">' +
                   ic('trash', 's') +
                   '</button></div>'
@@ -510,15 +524,16 @@
       {
         mount: function (el, o) {
           $('#cOk', el).addEventListener('click', function () {
-            var trn = $('#cTr', el).value.trim();
+            var arVal = $('#cAr', el).value.trim(),
+              trn = ar ? arVal : $('#cTr', el).value.trim();
             if (!trn) {
-              $('#cTr', el).focus();
+              $(ar ? '#cAr' : '#cTr', el).focus();
               return;
             }
             var id = 'c' + Date.now().toString(36);
             logSession();
             tr.custom = (tr.custom || []).concat([
-              { id: id, tr: trn, ar: $('#cAr', el).value.trim(), en: $('#cEn', el).value.trim(), n: 0 }
+              { id: id, tr: trn, ar: arVal, en: $('#cEn', el).value.trim(), n: 0 }
             ]);
             tr.cur = id;
             tr.live = 0;

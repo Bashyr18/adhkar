@@ -163,22 +163,25 @@
     var auto = island && S.prefs.nudge.auto !== false,
       ask = A.T(auto ? 'Tap to begin' : 'Tap to count');
     function lines(p) {
-      var en = p.en ? String(p.en).replace(/\.$/, '') : '';
+      var en = p.en ? String(p.en).replace(/\.$/, '') : '',
+        tr = A.showTr() ? p.tr : '';
       return {
         sub: A.ar()
           ? island
             ? A.T(auto ? 'Tap to pause' : 'Tap to count')
             : ''
-          : island && en && (p.tr + en).length <= 34
-            ? p.tr + ' · ' + en
-            : p.tr,
-        wait: island ? (A.ar() ? ask : p.tr + ' · ' + ask) : '',
-        short: p.tr,
+          : tr
+            ? island && en && (tr + en).length <= 34
+              ? tr + ' · ' + en
+              : tr
+            : en,
+        wait: island ? (A.ar() || !tr ? ask : tr + ' · ' + ask) : '',
+        short: A.ar() ? (island ? A.T(auto ? 'Tap to pause' : 'Tap to count') : '') : tr || en,
         label: auto
-          ? (A.ar() ? p.ar : p.tr) + ' · ' + ask
+          ? (A.ar() ? p.ar : tr || p.ar) + ' · ' + ask
           : A.ar()
             ? 'عُدّ ' + p.ar + ' مرة واحدة'
-            : 'Count ' + p.tr + ' once'
+            : 'Count ' + (tr || p.ar) + ' once'
       };
     }
     var say = lines(p),
@@ -196,7 +199,7 @@
       '</span>' +
       (sub
         ? '<span class="dn-tr" data-short="' +
-          esc(A.ar() ? sub : p.tr) +
+          esc(say.short) +
           '" data-full="' +
           esc(sub) +
           '" data-wait="' +
@@ -330,7 +333,7 @@
           main.setAttribute('aria-label', say.label);
           main.querySelector('.dn-ar').textContent = p.ar;
           if (tr) {
-            tr.dataset.short = A.ar() ? say.sub : say.short;
+            tr.dataset.short = say.short;
             tr.dataset.full = say.sub;
             tr.dataset.wait = say.wait;
           }

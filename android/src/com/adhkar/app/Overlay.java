@@ -425,11 +425,11 @@ final class Overlay {
         void of(JSONObject p, boolean auto, String ask) {
             id = p.optString("id");
             arabic = p.optString("ar");
-            tr = p.optString("tr");
-            String en = p.optString("en").replaceAll("\\.$", "");
-            sub = L.ar ? auto ? "اضغط للإيقاف" : ask : !en.isEmpty() && (tr + en).length() <= 34 ? tr + " · " + en : tr;
+            tr = L.ar ? "" : p.optString("tr");
+            String en = L.ar ? "" : p.optString("en").replaceAll("\\.$", "");
+            sub = L.ar ? (auto ? "اضغط للإيقاف" : ask) : tr.isEmpty() ? en : !en.isEmpty() && (tr + en).length() <= 34 ? tr + " · " + en : tr;
             this.ask = ask;
-            wait = L.ar ? ask : tr + " · " + ask;
+            wait = L.ar || tr.isEmpty() ? ask : tr + " · " + ask;
             rep = Math.max(325, p.optLong("ms", 2000));
         }
         /** Puts the words in place and gives the width they need, kept between a small island (or the one already open) and
@@ -449,7 +449,7 @@ final class Overlay {
             /* where the meaning leaves no room, the transliteration keeps its size and the meaning steps out first; then a
                line still wider than its room is set smaller, half a point at a time, down to a readable floor */
             int room = width - rest;
-            if (!L.ar && line.getPaint().measureText(sub) > room) sub = tr;
+            if (!L.ar && !tr.isEmpty() && line.getPaint().measureText(sub) > room) sub = tr;
             fit(ar, arabic, room, 14);
             fit(line, sub, room, 10);
             if (ar.getPaint().measureText(arabic) > room) ar.setMaxLines(3);

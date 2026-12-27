@@ -421,7 +421,7 @@
     'About, sources & contact': 'حول التطبيق والمصادر والتواصل',
     'References, privacy, feedback': 'المراجع والخصوصية والملاحظات',
     'Theme, motion, clock, Hijri date': 'المظهر والحركة والساعة والتاريخ الهجري',
-    'Arabic size, transliteration, counting': 'حجم الخط والنطق والعدّ',
+    'Arabic size, transliteration, counting': 'حجم الخط والترجمة والعدّ',
     'Home-screen widgets, shortcuts, haptics': 'أدوات الشاشة والاختصارات والاهتزاز',
     'Export, import, reset': 'تصدير واستيراد ومسح',
     'Theme and accent': 'المظهر واللون',
@@ -1104,7 +1104,8 @@
     Tunisia: 'تونس',
     Jordan: 'الأردن',
     'Could not share the image': 'تعذّرت مشاركة الصورة',
-    'Name or transliteration': 'الاسم أو النطق',
+    'Name or transliteration': 'الاسم',
+    'Your phrases': 'عباراتك',
     'Arabic (optional)': 'النص العربي (اختياري)',
     'Meaning (optional)': 'المعنى (اختياري)',
     'Add phrase': 'أضف الذكر',
@@ -1630,7 +1631,7 @@
       }
     ],
     [
-      /^(Fajr|Sunrise|Shurūq|Dhuhr|ʿAṣr|Maghrib|ʿIshāʾ|ʿIshā) (\d.*)$/,
+      /^(Fajr|Sunrise|Shurūq|Dhuhr|Jumuʿah(?: or Ẓuhr)?|ʿAṣr|Maghrib|ʿIshāʾ|ʿIshā) (\d.*)$/,
       function (m) {
         return T(m[1]) + ' ' + T(m[2]);
       }
@@ -2482,12 +2483,10 @@
   };
   A.setLang = function (lang) {
     S.prefs.lang = lang;
-    /* Arabic readers read the dhikr itself; transliteration and English meanings can be turned back on */
+    /* Arabic readers read the dhikr itself; transliteration is off in Arabic while their English choice is kept */
     if (lang === 'ar') {
-      S.prefs.tr = false;
       S.prefs.en = false;
     } else {
-      S.prefs.tr = true;
       S.prefs.en = true;
     }
     A.save(true);
@@ -2502,7 +2501,6 @@
   if (S.prefs.lang == null) {
     S.prefs.lang = /^ar/i.test(navigator.language || '') ? 'ar' : 'en';
     if (S.prefs.lang === 'ar') {
-      S.prefs.tr = false;
       S.prefs.en = false;
     }
   }

@@ -1258,7 +1258,8 @@ public final class WearActivity extends Activity implements SensorEventListener 
             line(cv, digits(String.valueOf(tasbihCount)), cx, cy, s * 0.095f, s * 0.265f, 14, inner, txt);
             cv.restore();
             sub.setColor(SOFT);
-            String label = isAr() ? t("", "من ") + digits(String.valueOf(tgt)) : phraseLabel() + " · " + tgt;
+            String pl = phraseLabel();
+            String label = isAr() ? t("", "من ") + digits(String.valueOf(tgt)) : pl.isEmpty() ? "of " + tgt : pl + " · " + tgt;
             line(cv, label, cx, cy, s * 0.192f, s * 0.062f, 12, inner, sub);
             if (tasbihCount > 0) {
                 sub.setColor(0xFF7D7970);

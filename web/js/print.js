@@ -127,7 +127,7 @@
     var c = A.col(cid),
       items = A.items(cid),
       ar = A.ar(),
-      showTr = !ar && S.prefs.tr !== false,
+      showTr = A.showTr(),
       showEn = !ar && S.prefs.en !== false;
     var rows = items
       .map(function (it, i) {

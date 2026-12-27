@@ -374,7 +374,7 @@ struct WatchTasbihView: View {
                 .buttonStyle(.plain)
                 Text("\(model.tasbihCount)")
                     .font(.system(size: 40, weight: .bold).monospacedDigit())
-                Text("\(phrase.tr) · \(phrase.target)")
+                Text(model.ar ? "من \(phrase.target)" : "\(phrase.tr) · \(phrase.target)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

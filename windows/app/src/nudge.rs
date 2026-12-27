@@ -1060,8 +1060,9 @@ pub fn set_art(json: &str) {
     let c = &o["colors"];
     let col = |k: &str, d: Rgb| c[k].as_str().and_then(hex).unwrap_or(d);
     let dark = o["dark"].as_bool() != Some(false);
+    let ar = o["ar"].as_bool() == Some(true);
     let phrases = o["phrases"].as_array().cloned().unwrap_or_default().iter().filter_map(|p| Some(PhraseArt {
-        id: p["id"].as_str()?.to_string(), up: p["ar"]["up"].as_f64().unwrap_or(0.0), ar: pic3(&p["ar"])?, tr: pic3(&p["tr"]), en: pic3(&p["en"]),
+        id: p["id"].as_str()?.to_string(), up: p["ar"]["up"].as_f64().unwrap_or(0.0), ar: pic3(&p["ar"])?, tr: if ar { None } else { pic3(&p["tr"]) }, en: if ar { None } else { pic3(&p["en"]) },
     })).collect::<Vec<_>>();
     let (Some(today), Some(count), Some(dg)) = (pic3(&o["today"]), pic3(&o["count"]), o["digits"]["img"].as_str().and_then(pill::decode)) else { return };
     let (cell, colon, dh) = (o["digits"]["cell"].as_f64().unwrap_or(9.0), o["digits"]["colon"].as_f64().unwrap_or(4.0), o["digits"]["h"].as_f64().unwrap_or(20.0));
