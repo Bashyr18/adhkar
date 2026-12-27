@@ -10,6 +10,10 @@ final class AlarmPlan {
         void rescue(long at, boolean wake);
     }
 
+    static long snoozeAt(String id, String stored, long at, long start, long expires) {
+        return id.equals(stored) && at >= start && at < expires ? at : 0;
+    }
+
     static void arm(Clock clock, long next, long seen, boolean exact) {
         boolean wake = next != Long.MAX_VALUE;
         try {

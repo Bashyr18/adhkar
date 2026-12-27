@@ -464,7 +464,7 @@ final class Scheduler {
     /** @param alarm rung by the exact alarm itself, the only background moment at which sound may begin */
     static synchronized void run(Context c, boolean alarm) {
         try {
-            runUnsafe(c, alarm);
+            runUnsafe(c, alarm, null);
             if (Store.prefs(c).contains("scheduleRetry")) Store.prefs(c).edit().remove("scheduleRetry").apply();
         } catch (Throwable t) {
             android.util.Log.w("Adhkar", "scheduler", t);
@@ -482,12 +482,9 @@ final class Scheduler {
         return PendingIntent.getBroadcast(c, 4, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_IMMUTABLE);
     }
 
-    static void wake(AlarmManager am, long at, PendingIntent pi, boolean exact) {
-        if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-    }
-
-    private static void runUnsafe(Context c, boolean alarm) {
+    /* A snooze may dismiss its original notice only once it has joined an armed schedule. */
+    private static boolean runUnsafe(Context c, boolean alarm, String snoozing) {
+        boolean accepted = false;
         JSONObject cfg = Store.config(c);   /* read first: it sets the language for the channel names */
         channels(c);
         PrayerCalc.Opts o = Store.opts(cfg);
@@ -505,7 +502,7 @@ final class Scheduler {
                 am.cancel(PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_IMMUTABLE));
                 am.cancel(PendingIntent.getBroadcast(c, 2, new Intent(c, AlarmReceiver.class).setAction(ACTION_SUN), PendingIntent.FLAG_IMMUTABLE));
             }
-            return;
+            return false;
         }
         long now = System.currentTimeMillis();
         android.content.SharedPreferences sp = Store.prefs(c);
@@ -540,8 +537,18 @@ final class Scheduler {
                 else fired.add(e.id);
             }
             if (e.expires <= e.at) continue; /* its window closed before it was due: never armed, never shown as next */
-            if (e.at > now) { if (!fired.contains(e.id)) next = Math.min(next, e.at); continue; }
-            if (now >= e.expires || fired.contains(e.id)) continue;
+            if (now >= e.expires) continue;
+            if (e.snooze && fired.contains(e.id)) {
+                String slot = "snooze-" + Recital.kind(e.id);
+                long at = AlarmPlan.snoozeAt(e.id, sp.getString(slot, ""), sp.getLong(slot + "-at", 0), e.at, e.expires);
+                if (at > now) {
+                    next = Math.min(next, at);
+                    if (e.id.equals(snoozing)) accepted = true;
+                } else if (at > 0 && post(c, snoozed(e, at))) sp.edit().remove(slot).remove(slot + "-at").apply();
+                continue;
+            }
+            if (fired.contains(e.id)) continue;
+            if (e.at > now) { next = Math.min(next, e.at); continue; }
             if (seedPastOnly || (legacy <= now && e.at <= legacy)) { fired.add(e.id); continue; }
             /* the adhkār that recite by themselves: they begin, wait a little for a quiet moment, or leave it to the notice */
             if (Recital.auto(cfg, e.id)) {
@@ -596,12 +603,13 @@ final class Scheduler {
         Calendar mid = Calendar.getInstance(PrayerCalc.zone(o)); mid.setTimeInMillis(now); mid.add(Calendar.DATE, 1);
         mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 5); mid.set(Calendar.MILLISECOND, 0);
         seen = Math.min(seen, mid.getTimeInMillis());
-        if (am == null) return;
+        if (am == null) return false;
         PendingIntent face = PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         AlarmPlan.arm(new AlarmPlan.Clock() {
             public void tick(long at, boolean exact) {
                 if (at == Long.MAX_VALUE) am.cancel(tick);
-                else wake(am, at, tick, exact);
+                else if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, tick);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, tick);
             }
             public void rescue(long at, boolean wake) {
                 try {
@@ -623,6 +631,35 @@ final class Scheduler {
             if (Widgets.skyShown(c)) am.setWindow(AlarmManager.RTC, now + 20 * MIN, 10 * MIN, sun);
             else am.cancel(sun);
         } catch (RuntimeException ex) { android.util.Log.w("Adhkar", "sky refresh", ex); }
+        return accepted;
+    }
+
+    /* The three windows can overlap. Keep one dated choice per kind in the ordinary
+       plan so boot, clock changes and loss of exact access rebuild it too. */
+    static synchronized void snooze(Context c, String id, long at) {
+        String kind = Recital.kind(id);
+        if (kind == null) return;
+        String slot = "snooze-" + kind;
+        android.content.SharedPreferences sp = Store.prefs(c);
+        try {
+            if (!sp.edit().putString(slot, id).putLong(slot + "-at", at).commit()) {
+                sp.edit().remove(slot).remove(slot + "-at").apply();
+                return;
+            }
+            if (!runUnsafe(c, false, id)) {
+                sp.edit().remove(slot).remove(slot + "-at").apply();
+                return;
+            }
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if (nm != null) nm.cancel(noticeId(id));
+        } catch (RuntimeException ex) {
+            sp.edit().remove(slot).remove(slot + "-at").apply();
+            android.util.Log.w("Adhkar", "snooze", ex);
+        }
+    }
+
+    private static Ev snoozed(Ev e, long at) {
+        return new Ev(e.id, at, e.ch, e.title, e.text, e.route, e.action, e.actionRoute, false).through(e.expires);
     }
 
     static synchronized void postSnooze(Context c, String id) {
@@ -634,7 +671,7 @@ final class Scheduler {
         for (int off = -1; off <= 0; off++) for (Ev e : events(c, cfg, opts, off)) {
             if (!e.snooze || !id.equals(e.id) || now < e.at || now >= e.expires) continue;
             channels(c);
-            post(c, new Ev(e.id, now, e.ch, e.title, e.text, e.route, e.action, e.actionRoute, false).through(e.expires));
+            post(c, snoozed(e, now));
             return;
         }
     }

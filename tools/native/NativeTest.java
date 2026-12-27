@@ -35,6 +35,11 @@ public final class NativeTest {
     }
 
     public static void main(String[] a) throws Exception {
+        String today = "m-2026-11-05";
+        ok(AlarmPlan.snoozeAt(today, today, T, T - M, T + M) == T, "a dated snooze survives a fresh plan");
+        ok(AlarmPlan.snoozeAt(today, "m-2026-11-04", T, T - M, T + M) == 0, "a snooze never repeats tomorrow");
+        ok(AlarmPlan.snoozeAt(today, today, T, T - M, T) == 0, "a changed window cannot snooze past its end");
+        ok(AlarmPlan.snoozeAt(today, today, T, T + M, T + 2 * M) == 0, "a changed window cannot snooze before its start");
         Alarms alarms = new Alarms();
         AlarmPlan.arm(alarms, T, T - M, true);
         ok(alarms.tick == T && alarms.exactTick && alarms.face == T - M && alarms.exactFace
