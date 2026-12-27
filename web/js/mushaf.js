@@ -79,8 +79,27 @@
   M.lines = function (p) {
     return Q.l[p - 1].split('|');
   };
+  var OPENS = null,
+    RUBS = null,
+    BOWS = null,
+    BUNDLED = null;
+  function buildMaps() {
+    OPENS = {};
+    RUBS = {};
+    BOWS = {};
+    Q.s.forEach(function (x, i) {
+      (OPENS[x[5]] || (OPENS[x[5]] = [])).push([i + 1, x[6]]);
+    });
+    Q.r.forEach(function (r, i) {
+      if (i) (RUBS[r[2]] || (RUBS[r[2]] = [])).push([r[3], i]);
+    });
+    Q.b.forEach(function (b) {
+      (BOWS[b[2]] || (BOWS[b[2]] = [])).push(b[3]);
+    });
+  }
   /* every line of a page: { l, y, g, mid, items: [{ t: 'w'|'e'|'star'|'bow', c, s, a }] } or { l, ban } or { l, bis } */
   M.parse = function (p) {
+    if (!OPENS) buildMaps();
     var f = Q.p[p - 1],
       s = f[0],
       a = f[1],
@@ -88,8 +107,8 @@
       out = [],
       rows = M.lines(p),
       opens = {};
-    Q.s.forEach(function (x, i) {
-      if (x[5] === p) opens[x[6]] = i + 1;
+    (OPENS[p] || []).forEach(function (x) {
+      opens[x[1]] = x[0];
     });
     rows.forEach(function (row, i) {
       var l = i + 1;
@@ -189,12 +208,12 @@
   /* the names above a page, as the printing has them: the sūrah that has most of the page, or, where the last juzʾ opens two
      or three on one page, each of them; and the juzʾ (page 62 is named for the fourth, which its second verse opens) */
   function head(p) {
+    if (!OPENS) buildMaps();
     var all = [],
       most = 0;
-    Q.s.forEach(function (x, i) {
-      if (x[5] !== p) return;
-      all.push(i + 1);
-      if (x[6] < 10) most = i + 1;
+    (OPENS[p] || []).forEach(function (x) {
+      all.push(x[0]);
+      if (x[1] < 10) most = x[0];
     });
     if (p < 591 || all.length < 2) all = [most || Q.p[p - 1][0]];
     return (
@@ -214,15 +233,17 @@
   }
   /* the marks of the margin: a quarter of a ḥizb, a sajdah */
   function marks(p) {
+    if (!OPENS) buildMaps();
     var h = '';
-    Q.r.forEach(function (r, i) {
-      if (r[2] !== p || !i) return;
-      var hz = Math.floor(i / 4) + 1,
+    (RUBS[p] || []).forEach(function (x) {
+      var line = x[0],
+        i = x[1],
+        hz = Math.floor(i / 4) + 1,
         q = ['', 'رُبْعُ', 'نِصْفُ', 'ثَلَاثَةُ أَرْبَاعِ'][i % 4],
         j = i % 8 === 0;
       h +=
         '<div class="q-mark" style="top:' +
-        px((LINE1 + (r[3] - 1) * PITCH - 150).toFixed(1)) +
+        px((LINE1 + (line - 1) * PITCH - 150).toFixed(1)) +
         '">' +
         use('mq-mark', 'q-knots') +
         '<span>' +
@@ -231,14 +252,13 @@
           : (q ? '<small>' + q + '</small>' : '') + '<em>الحِزْب</em><b>' + num(hz) + '</b>') +
         '</span></div>';
     });
-    Q.b.forEach(function (b) {
-      if (b[2] === p)
-        h +=
-          '<div class="q-mark bow" style="top:' +
-          px((LINE1 + (b[3] - 1) * PITCH - 130).toFixed(1)) +
-          '">' +
-          use('mq-mark', 'q-knots') +
-          '<span><em>سَجْدَة</em></span></div>';
+    (BOWS[p] || []).forEach(function (line) {
+      h +=
+        '<div class="q-mark bow" style="top:' +
+        px((LINE1 + (line - 1) * PITCH - 130).toFixed(1)) +
+        '">' +
+        use('mq-mark', 'q-knots') +
+        '<span><em>سَجْدَة</em></span></div>';
     });
     return h;
   }
@@ -293,7 +313,13 @@
   /* ---------- the fonts ---------- */
   var fonts = {};
   M.has = function (p) {
-    return Q.k.indexOf(p) >= 0;
+    if (!BUNDLED) {
+      BUNDLED = {};
+      Q.k.forEach(function (x) {
+        BUNDLED[x] = 1;
+      });
+    }
+    return !!BUNDLED[p];
   };
   M.src = function (p) {
     return 'quran/p' + p + '.woff2';

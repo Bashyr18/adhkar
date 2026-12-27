@@ -729,8 +729,13 @@
     function room() {
       return body.scrollHeight - body.clientHeight > 4;
     }
+    var edgeRaf = 0;
     function edge() {
+      edgeRaf = 0;
       sh.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 10);
+    }
+    function onSheetScroll() {
+      if (!edgeRaf) edgeRaf = requestAnimationFrame(edge);
     }
     function start(e, isBody) {
       if (e.touches.length !== 1) return;
@@ -844,7 +849,7 @@
       A.N.haptic('tick');
       setTimeout(edge, 280);
     });
-    body.addEventListener('scroll', edge, { passive: true });
+    body.addEventListener('scroll', onSheetScroll, { passive: true });
     requestAnimationFrame(edge);
   }
   A.closeSheets = function () {
@@ -1438,18 +1443,24 @@
             '</button>'
         );
     }
-    mast = { view: view, top: top, at: name === 'profile' ? 76 : cover ? (back ? 152 : 196) : back ? 18 : 14 };
+    mast = {
+      view: view,
+      top: top,
+      folded: false,
+      at: name === 'profile' ? 76 : cover ? (back ? 152 : 196) : back ? 18 : 14
+    };
     view.classList.remove('compact', 'unfolding');
     foldHeader(y);
   }
   function foldHeader(y) {
     if (!mast) return;
     var v = mast.view,
-      folded = v.classList.contains('compact');
+      folded = mast.folded;
     if (folded ? y > mast.at - 10 : y < mast.at) return;
     /* Preserve the exact footprint, including wrapped titles, so the viewport
        never jumps or oscillates at the threshold on a short page. */
     if (!folded && mast.top) mast.top.style.setProperty('--cap-rest', getComputedStyle(mast.top).height);
+    mast.folded = !folded;
     v.classList.toggle('compact', !folded);
     v.classList.toggle('unfolding', folded);
   }
@@ -1813,8 +1824,8 @@
   A.resume = function () {
     var away = hiddenAt ? Date.now() - hiddenAt : 0;
     hiddenAt = 0;
-    /* the reader keeps its place (a recitation, a pause, the closing page): its clock and window are its own */
-    if (A.readerOpen() && built && built.day === A.today()) return;
+    /* the reader and the private notebook keep their own state across visibility changes */
+    if ((A.readerOpen() || A.route().name === 'notebook') && built && built.day === A.today()) return;
     if (!built || built.rev !== A.rev || built.day !== A.today() || built.phase !== phaseNow() || away > 120000) {
       A.rerender();
       return;
@@ -2337,20 +2348,25 @@
       }
     });
     /* the back pill steps aside while you read down, and returns when you scroll up */
-    var lastY = 0;
+    var lastY = 0,
+      scrollRaf = 0;
+    function onWinScroll() {
+      scrollRaf = 0;
+      var y = window.scrollY;
+      if (mast) {
+        foldHeader(y);
+        return;
+      }
+      var d = y - lastY;
+      if (Math.abs(d) < 6) return;
+      var dn = d > 0 && y > 120;
+      if (dn !== document.body.classList.contains('reading-down')) document.body.classList.toggle('reading-down', dn);
+      lastY = y;
+    }
     window.addEventListener(
       'scroll',
       function () {
-        if (mast) {
-          foldHeader(window.scrollY);
-          return;
-        }
-        var y = window.scrollY,
-          d = y - lastY;
-        if (Math.abs(d) < 6) return;
-        var dn = d > 0 && y > 120;
-        if (dn !== document.body.classList.contains('reading-down')) document.body.classList.toggle('reading-down', dn);
-        lastY = y;
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(onWinScroll);
       },
       { passive: true }
     );

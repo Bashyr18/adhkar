@@ -7,6 +7,8 @@ module.exports = async (p) => {
   await p.size(320, 640, 1);
   await p.open();
   await ev('A.S.profile.onboarded=true;A.save(true);true');
+  await p.go('');
+  assert.ok(await ev('!!document.querySelector("a[href=\\"#/notebook\\"]")'), 'notebook link on Today');
   await p.go('notebook');
   const has = (action) => ev(`!!document.querySelector('[data-nb="${action}"]')`);
   const lock = () => ev('window.__native.lockNotebook();true');
@@ -67,7 +69,7 @@ module.exports = async (p) => {
   await p.shot('bio-first');
   const asks = () => ev("bioMock.calls.filter(x=>x==='unlock').length");
   await ev("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});bioMock.mode='cancel';true");
-  await p.go('profile');
+  await p.go('');
   await p.go('notebook');
   await p.wait(900);
   assert.equal(await asks(), 1, 'asked on opening');
@@ -127,7 +129,7 @@ module.exports = async (p) => {
   await click('bio-off');
   assert.equal(await ev('bioMock.key'), '');
   await ev("bioMock.type='touch';A.S.prefs.lang='ar';A.applyLang();true");
-  await p.go('profile');
+  await p.go('');
   await p.go('notebook');
   assert.equal(await ev('document.documentElement.dir'), 'rtl');
   assert.ok(!(await has('bio-open')));

@@ -43,9 +43,10 @@
     return K.name(s) + ' ' + N(s) + ':' + N(a);
   }
   function readIn(from, to) {
-    var kh = D().khatm,
-      n = 0;
-    if (kh.on) for (var p = from; p <= to; p++) if (kh.read[p]) n++;
+    var kh = D().khatm;
+    if (!kh.on) return 0;
+    var n = 0;
+    for (var p = from; p <= to; p++) if (kh.read[p]) n++;
     return n / (to - from + 1);
   }
   function plain(t) {
@@ -98,14 +99,15 @@
   function onPage(p) {
     return L('page ', 'صفحة ') + N(p);
   }
-  function suraRow(s) {
+  function suraRow(s, curSura) {
     var x = K.sura(s),
       end = K.suraEnd(s),
-      f = readIn(x.p, end);
+      f = readIn(x.p, end),
+      cur = curSura != null ? s === curSura : !!(D().at.p && s === here());
     return row({
       p: x.p,
       s: s,
-      cur: D().at.p && s === here(),
+      cur: cur,
       lead: seal(N(s), f >= 1 ? 'full' : ''),
       t:
         (A.ar()
@@ -119,10 +121,15 @@
       f: f
     });
   }
-  function juzRow(j) {
+  function juzRow(j, curJuz) {
     var x = K.juz(j),
-      now = U.at() || D().at.p,
-      cur = now && K.juzOf(now) === j,
+      cur =
+        curJuz != null
+          ? j === curJuz
+          : (function () {
+              var now = U.at() || D().at.p;
+              return !!(now && K.juzOf(now) === j);
+            })(),
       ar = '<span class="qx-ar" aria-hidden="true">' + glyph(0xe200 + j) + '</span>',
       h = '';
     for (var i = 0; i < 8; i++) {
@@ -224,9 +231,14 @@
   function list() {
     var h = '',
       i;
-    if (F.tab === 'sura') for (i = 1; i <= 114; i++) h += suraRow(i);
-    else if (F.tab === 'juz') for (i = 1; i <= 30; i++) h += juzRow(i);
-    else if (F.tab === 'map') h = mapHTML('read') + mapHTML('known');
+    if (F.tab === 'sura') {
+      var curS = D().at.p ? here() : 0;
+      for (i = 1; i <= 114; i++) h += suraRow(i, curS);
+    } else if (F.tab === 'juz') {
+      var now = U.at() || D().at.p,
+        curJ = now ? K.juzOf(now) : 0;
+      for (i = 1; i <= 30; i++) h += juzRow(i, curJ);
+    } else if (F.tab === 'map') h = mapHTML('read') + mapHTML('known');
     else
       h =
         D()
@@ -670,6 +682,7 @@
     );
   }
   A.V.quran = function (a) {
+    if (a[0] === 'khatm' && K.khatm().on) return { redirect: '#/q/khatm' };
     if (a[0] === 'progress') return progress();
     if (a[0] === 'known') return known();
     if (a[0] === 'lead') return lead();

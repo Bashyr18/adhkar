@@ -80,8 +80,37 @@
     sahw: ['mistake', 'forget'],
     how: ['learn'],
     teach: ['learn'],
-    quran: ['qur an', 'surah', 'ayah']
+    quran: ['qur an', 'surah', 'ayah', 'mushaf'],
+    mushaf: ['quran', 'surah'],
+    surah: ['quran', 'sura'],
+    sura: ['quran', 'surah'],
+    juz: ['quran'],
+    para: ['juz', 'quran'],
+    khatm: ['quran', 'finish', 'plan'],
+    khatam: ['khatm', 'quran'],
+    memorise: ['memorised', 'hifz'],
+    memorize: ['memorised', 'hifz'],
+    memorising: ['memorised', 'hifz'],
+    memorizing: ['memorised', 'hifz'],
+    hifz: ['memorised', 'quran'],
+    revise: ['memorised', 'hifz'],
+    revision: ['memorised', 'hifz'],
+    tarawih: ['taraweeh', 'ramadan'],
+    taraweeh: ['tarawih', 'ramadan'],
+    passages: ['for prayer', 'lead'],
+    imam: ['passages', 'for prayer', 'tarawih'],
+    lead: ['passages', 'for prayer'],
+    progress: ['reading progress', 'insights']
   };
+  function western(s) {
+    return String(s || '')
+      .replace(/[٠-٩]/g, function (d) {
+        return String(d.charCodeAt(0) - 0x0660);
+      })
+      .replace(/[۰-۹]/g, function (d) {
+        return String(d.charCodeAt(0) - 0x06f0);
+      });
+  }
 
   /* ---------- the index (built on first use) ---------- */
   var IDX = null,
@@ -153,6 +182,35 @@
         f: [field(p[0], 6), field(A.toAr ? A.toAr(p[0]) : '', 5), field(p[4] || '', 3), field(p[3], 1.5)]
       });
     });
+    if (window.QURAN && A.quran) {
+      var Q = window.QURAN,
+        isAr = A.ar && A.ar();
+      Q.s.forEach(function (x, i) {
+        var n = i + 1,
+          spaced = x[0].replace(/-/g, ' '),
+          bareEn = x[0].replace(/^(?:Al|An|Ar|As|Ash|At|Ath|Az|Ad|Adh)-/i, ''),
+          arNorm = nar(x[1]),
+          arBare = arNorm.replace(/^ال/, '');
+        docs.push({
+          k: 'quran',
+          sura: n,
+          t: isAr ? x[1] : x[0],
+          s: isAr ? 'سورة ' + A.fmtN(n) + ' · صفحة ' + A.fmtN(x[5]) : 'Sūrah ' + n + ' · Page ' + x[5],
+          icon: 'quran',
+          href: '#/q/' + x[5],
+          f: [
+            field(x[0], 7),
+            field(spaced, 7),
+            field(bareEn, 6.5),
+            { n: arNorm, w: 7, ar: true },
+            { n: arBare, w: 6.5, ar: true },
+            field('surah ' + n + ' sura ' + n, 5),
+            { n: 'سوره ' + n, w: 5, ar: true },
+            field('quran', 1.5)
+          ]
+        });
+      });
+    }
     /* every settings row, found by its own label */
     if (A.settingSections)
       Object.keys(A.settingSections).forEach(function (sec) {
@@ -191,6 +249,30 @@
   }
   /* destinations: [title, route, icon, where, more words, action] */
   var PAGES = [
+    ['Qurʾān', '#/quran', 'quran', 'Qurʾān', 'quran mushaf read surah juz ayah القران القرآن المصحف قراءة'],
+    ['Khatm', '#/quran/khatm', 'quran', 'Qurʾān', 'khatm finish plan daily share reading goal ختمة ختم ورد'],
+    [
+      'Memorised',
+      '#/quran/known',
+      'star',
+      'Qurʾān',
+      'memorising memorizing memorise memorize hifz revise revision الحفظ حفظ مراجعة'
+    ],
+    [
+      'Passages for prayer',
+      '#/quran/lead',
+      'mosque',
+      'Qurʾān',
+      'for prayer passages lead imam rakah سورة للصلاة مقاطع إمامة'
+    ],
+    ['Tarāwīḥ', '#/quran/tarawih', 'moonstar', 'Qurʾān', 'tarawih taraweeh ramadan night imam lead التراويح تراويح'],
+    [
+      'Reading progress',
+      '#/quran/progress',
+      'insights',
+      'Qurʾān',
+      'quran reading progress stats pages khatm months تقدم القراءة التقدم'
+    ],
     ['Prayer times', '#/salah', 'clock', 'Ṣalāh', 'fajr dhuhr asr maghrib isha times today'],
     ['Qibla', '#/qibla', 'qibla', 'Ṣalāh', 'direction kaaba makkah compass'],
     [
@@ -295,6 +377,7 @@
 
   /* ---------- everything in the app, on one page ---------- */
   var INDEX = [
+    ['Qurʾān', 'Qurʾān', 'Khatm', 'Memorised', 'Passages for prayer', 'Tarāwīḥ', 'Reading progress'],
     [
       'The prayer',
       'Prayer times',
@@ -493,18 +576,135 @@
         return 0;
     return total + (d.k === 'page' || d.k === 'setting' ? 0.5 : 0);
   }
+  function directQuran(raw, q) {
+    if (!window.QURAN || !A.quran) return [];
+    var Q = window.QURAN,
+      K = A.quran,
+      isAr = A.ar && A.ar(),
+      w = western(raw).trim(),
+      out = [];
+    if (!w) return out;
+    function allowed(fields) {
+      for (var n = 0; n < q.not.length; n++)
+        if (
+          fields.some(function (f) {
+            return f.n && f.n.indexOf(q.not[n]) >= 0;
+          })
+        )
+          return false;
+      return true;
+    }
+    function push(d, s) {
+      if (allowed(d.f)) out.push({ d: d, s: s });
+    }
+    var m =
+      /^(?:(?:quran|qur.?an|sura[h]?|ayah?|verse|القر[اأ]ن|قر[اأ]ن|سوره|سورة|ايه|آية)\s+)?(\d{1,3})\s*[:.]\s*(\d{1,3})$/i.exec(
+        w
+      );
+    if (m) {
+      var s = +m[1],
+        a = +m[2];
+      if (s >= 1 && s <= 114 && a >= 1 && a <= Q.s[s - 1][3]) {
+        var p = K.pageOf(s, a);
+        push(
+          {
+            k: 'quran',
+            t: K.name(s) + ' ' + A.fmtN(s) + ':' + A.fmtN(a),
+            s: (isAr ? 'صفحة ' : 'Page ') + A.fmtN(p) + ' · ' + (isAr ? 'الجزء ' : 'Juzʾ ') + A.fmtN(K.juzOf(p)),
+            icon: 'quran',
+            href: '#/q/' + p,
+            f: [field(w + ' quran ' + Q.s[s - 1][0], 10)]
+          },
+          100
+        );
+      }
+      return out;
+    }
+    m = /^(?:juz['ʾʿ]?|جزء|الجزء)\s*(\d{1,2})$/i.exec(w);
+    if (m) {
+      var j = +m[1];
+      if (j >= 1 && j <= 30) {
+        var jx = K.juz(j);
+        push(
+          {
+            k: 'quran',
+            t: (isAr ? 'الجزء ' : 'Juzʾ ') + A.fmtN(j),
+            s:
+              K.name(jx.s) +
+              ' ' +
+              A.fmtN(jx.s) +
+              ':' +
+              A.fmtN(jx.a) +
+              ' · ' +
+              (isAr ? 'صفحة ' : 'Page ') +
+              A.fmtN(jx.p),
+            icon: 'quran',
+            href: '#/q/' + jx.p,
+            f: [field('juz ' + j + ' quran', 10), { n: 'الجزء ' + j, w: 10, ar: true }]
+          },
+          100
+        );
+      }
+      return out;
+    }
+    m = /^(?:pages?|pg\.?|p\.?|صفح[ةه]|الصفح[ةه]|ص)\s*(\d{1,3})$/i.exec(w);
+    if (m) {
+      var pg = +m[1];
+      if (pg >= 1 && pg <= K.pages) {
+        push(
+          {
+            k: 'quran',
+            t: (isAr ? 'صفحة ' : 'Page ') + A.fmtN(pg),
+            s: K.name(K.suraOf(pg)) + ' · ' + (isAr ? 'الجزء ' : 'Juzʾ ') + A.fmtN(K.juzOf(pg)),
+            icon: 'quran',
+            href: '#/q/' + pg,
+            f: [field('page ' + pg + ' quran', 10), { n: 'صفحه ' + pg, w: 10, ar: true }]
+          },
+          100
+        );
+      }
+      return out;
+    }
+    m = /^(?:(?:sura[h]?|سورة|سوره)\s*)?(\d{1,3})$/i.exec(w);
+    if (m) {
+      var sn = +m[1];
+      if (sn >= 1 && sn <= 114) {
+        var sx = K.sura(sn);
+        push(
+          {
+            k: 'quran',
+            sura: sn,
+            t: isAr ? sx.ar : sx.en,
+            s: isAr ? 'سورة ' + A.fmtN(sn) + ' · صفحة ' + A.fmtN(sx.p) : 'Sūrah ' + sn + ' · Page ' + sx.p,
+            icon: 'quran',
+            href: '#/q/' + sx.p,
+            f: [field('surah ' + sn + ' ' + sx.en + ' quran', 10), { n: nar(sx.ar), w: 10, ar: true }]
+          },
+          95
+        );
+      }
+    }
+    return out;
+  }
   A.searchAll = function (raw) {
     var q = parse(raw);
     q.syn = q.terms.map(function (term) {
       return Array.isArray(SYN[term]) ? SYN[term].map(norm) : null;
     });
-    if (!q.phrases.length && !q.terms.length) return { q: q, list: [] };
+    var direct = directQuran(raw, q);
+    if (!q.phrases.length && !q.terms.length && !direct.length) return { q: q, list: [] };
     if (!IDX || IDXLANG !== S.prefs.lang) build();
-    var list = [];
-    IDX.forEach(function (d) {
-      var s = score(d, q);
-      if (s > 0) list.push({ d: d, s: s });
+    var seenSura = {},
+      list = direct.slice();
+    list.forEach(function (x) {
+      if (x.d.sura) seenSura[x.d.sura] = 1;
     });
+    if (q.phrases.length || q.terms.length)
+      IDX.forEach(function (d) {
+        if (d.sura && seenSura[d.sura]) return;
+        var s = score(d, q);
+        if (s > 0) list.push({ d: d, s: s });
+      });
     list.sort(function (a, b) {
       return b.s - a.s || a.d.t.length - b.d.t.length;
     });
@@ -590,8 +790,13 @@
     ['hadith', 'Hadith'],
     ['page', 'App']
   ];
-  function inFilter(k, f) {
-    return f === 'all' || k === f || (f === 'hadith' && k === 'quran') || (f === 'page' && k === 'setting');
+  function inFilter(d, f) {
+    return (
+      f === 'all' ||
+      d.k === f ||
+      (f === 'hadith' && d.k === 'quran' && !!d.key) ||
+      (f === 'page' && (d.k === 'setting' || (d.k === 'quran' && !!d.href)))
+    );
   }
   function row(x, q, i) {
     var d = x.d,
@@ -716,7 +921,7 @@
     r.list.forEach(function (x) {
       counts.all++;
       FILTER.forEach(function (f) {
-        if (f[0] !== 'all' && inFilter(x.d.k, f[0])) counts[f[0]]++;
+        if (f[0] !== 'all' && inFilter(x.d, f[0])) counts[f[0]]++;
       });
     });
     A.$$('[data-n]').forEach(function (b) {
@@ -724,7 +929,7 @@
       b.textContent = n ? A.fmtN(n) : '';
     });
     var shown = r.list.filter(function (x) {
-      return inFilter(x.d.k, ST.f);
+      return inFilter(x.d, ST.f);
     });
     if (!shown.length) {
       out.innerHTML =
@@ -851,7 +1056,7 @@
     if (!x) return;
     remember(ST.q);
     var d = x.d;
-    if (d.k === 'hadith' || d.k === 'quran') {
+    if (d.key && (d.k === 'hadith' || d.k === 'quran')) {
       if (e) e.preventDefault();
       A.sheet(
         d.t,

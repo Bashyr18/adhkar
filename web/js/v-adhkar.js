@@ -2139,6 +2139,14 @@
           esc(P.NAMES[R.prayer]) +
           '</button>'
       );
+    if (R.cid === 'salah' && A.quran) {
+      var qk = A.quran.khatm();
+      if (qk.on && !qk.done && !qk.soon && qk.togo > 0)
+        b.querySelector('.finish').insertAdjacentHTML(
+          'beforeend',
+          '<a class="btn sec sh-status" href="#/q/khatm">' + ic('quran', 's') + A.T('Read your pages') + '</a>'
+        );
+    }
     if (R.cid === 'morning' || R.cid === 'evening') {
       var fin = b.querySelector('.finish'),
         gift = offerCard() && statusDhikr();

@@ -65,6 +65,36 @@
     for (var p = a; p <= b; p++) if (!K.has(p)) out.push(p);
     return out;
   }
+  function downloaded() {
+    if (!A.N.has) return [];
+    look();
+    var out = [];
+    for (var p = 1; p <= K.pages; p++) if (!M.has(p) && here[p]) out.push(p);
+    return out;
+  }
+  K.downloaded = downloaded;
+  K.downloadedSize = function () {
+    var list = downloaded();
+    return list.length ? weight(list) : '';
+  };
+  K.dropPages = function (cb) {
+    var list = downloaded();
+    if (!list.length) {
+      here = null;
+      if (cb) cb(true);
+      return;
+    }
+    A.audio.download(
+      list.map(function (p) {
+        return { n: file(p), u: 'drop:' };
+      }),
+      'quran-drop',
+      function (ok) {
+        here = null;
+        if (cb) cb(ok);
+      }
+    );
+  };
   function weight(list) {
     var b = list.reduce(function (s, p) {
       return s + Q.z[p - 1];
@@ -232,12 +262,12 @@
   function build() {
     var n = R.spread ? K.pages / 2 : K.pages,
       h = '';
+    R.el.classList.toggle('two', R.spread);
+    var w = size();
     for (var i = 0; i < n; i++) h += '<section class="qr-pg" data-i="' + i + '"></section>';
     R.track.innerHTML = h;
     R.shown = {};
-    R.el.classList.toggle('two', R.spread);
-    size();
-    jump(R.p);
+    jump(R.p, w);
     turned(R.p, true);
   }
   /* one unit of the page: the width or the height decides, whichever is met first */
@@ -248,10 +278,11 @@
       wide = R.spread ? 1170 : 975;
     R.track.style.setProperty('--u', Math.min(one / wide, h / 1710) + 'px');
     R.track.style.setProperty('--uo', Math.min(one / 975, h / 1896) + 'px');
+    return w;
   }
-  function jump(p) {
+  function jump(p, w) {
     var i = slideOf(p);
-    R.track.scrollLeft = -i * R.track.clientWidth;
+    R.track.scrollLeft = -i * (w != null ? w : R.track.clientWidth);
     fill(i);
   }
   function go(p) {
@@ -383,14 +414,13 @@
       } else A.rerender();
     });
   };
+  var FIRST_ON_PAGE = null;
   function label(p) {
-    var s = K.suraOf(p),
-      on = Q.s
-        .map(function (x, i) {
-          return x[5] === p ? i + 1 : 0;
-        })
-        .filter(Boolean);
-    if (on.length) s = on[0];
+    if (!FIRST_ON_PAGE) {
+      FIRST_ON_PAGE = {};
+      for (var i = 0; i < Q.s.length; i++) if (!FIRST_ON_PAGE[Q.s[i][5]]) FIRST_ON_PAGE[Q.s[i][5]] = i + 1;
+    }
+    var s = FIRST_ON_PAGE[p] || K.suraOf(p);
     $('#qrT').textContent = K.name(s);
     $('#qrS').textContent =
       L('Page ', 'صفحة ') +
@@ -405,7 +435,7 @@
   }
   function turned(p, first) {
     R.p = p;
-    fill(slideOf(p));
+    if (!first) fill(slideOf(p));
     label(p);
     $('#qrSl').value = p;
     if (!first || D().at.p !== p) K.at(p);
