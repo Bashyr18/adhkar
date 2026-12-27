@@ -43,6 +43,18 @@ final class SchedulerTests: XCTestCase {
         ]
     }
 
+    func testTimedReadingAndCardsUseTheirOwnDayAndRoute() throws {
+        var cfg = sampleConfig()
+        let opts = try XCTUnwrap(Store.opts(from: cfg))
+        let now = PrayerCalc.day(y: 2026, m: 11, d: 6, opts: opts).dhuhr
+        let item: [String: Any] = ["id": "qkhatm-2026-11-06", "at": now + 60000, "t": "Test", "b": "1", "r": "#/q/khatm"]
+        cfg["quran"] = ["rings": [item]]
+        cfg["cards"] = [["id": "sg-2026-11-06", "at": now + 120000, "t": "Test", "b": "2", "r": "#/greet/test"] as [String: Any]]
+        let list = Scheduler.upcoming(cfg: cfg, nowMs: now, days: 2)
+        XCTAssertEqual(list.filter { $0.route == "#/q/khatm" }.map { $0.at }, [now + 60000])
+        XCTAssertEqual(list.filter { $0.route == "#/greet/test" }.map { $0.at }, [now + 120000])
+    }
+
     func testFridayEventsIncludeJumuahAndKahfAndHourOfResponse() {
         L.ar = false
         // 2026-11-06 is a Friday

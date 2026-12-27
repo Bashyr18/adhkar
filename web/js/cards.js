@@ -181,7 +181,7 @@
     var id = A.dayCard(k),
       next = A.hijri(A.shift(k, 1)),
       now = A.hijri(k),
-      ten = new Date(t.dhuhr).setHours(10, 0, 0, 0),
+      ten = id && A.civilMs(k, 10, 0),
       out = [];
     function add(kind, card, at) {
       var c = isFinite(at) && A.cardFor(card, k);

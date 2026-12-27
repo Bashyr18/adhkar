@@ -1085,7 +1085,7 @@
     if (me) me.classList.toggle('is-quiet', !!A.nudgeQuiet());
   };
   function reminderTick(root) {
-    if (document.hidden) return;
+    if (document.hidden || root.inert) return;
     var t = $('[data-rem-at]', root),
       pause = $('[data-until]', root),
       now = Date.now();
@@ -2125,10 +2125,13 @@
     var text = recoveryCopy();
     if (text) window.__native.onImport(text);
   };
-  function finishImport(text, mode, requireStorage) {
-    A.importJSON(text, mode, requireStorage);
-    S.profile.onboarded = true;
-    A.save(true);
+  function finishImport(text, mode) {
+    try {
+      A.importJSON(text, mode, true);
+    } catch (e) {
+      A.toast('Could not save the imported record. Free storage and try again.', 'info');
+      return;
+    }
     A.applyTheme();
     if (A.applyLang) A.applyLang();
     A.toast(mode === 'merge' ? 'Backup merged' : 'Backup restored', 'check');
@@ -2143,11 +2146,7 @@
       return;
     }
     if (!A.hasLocalBackupData()) {
-      try {
-        finishImport(text, 'replace');
-      } catch (e) {
-        A.toast('That file is not an Adhkār backup');
-      }
+      finishImport(text, 'replace');
       return;
     }
     var sh = A.sheet(
@@ -2160,11 +2159,7 @@
         mount: function (el) {
           $('#impMerge', el).addEventListener('click', function () {
             sh.close(true);
-            try {
-              finishImport(text, 'merge');
-            } catch (e) {
-              A.toast('That file is not an Adhkār backup');
-            }
+            finishImport(text, 'merge');
           });
           $('#impRep', el).addEventListener('click', function () {
             try {
@@ -2174,11 +2169,7 @@
               return;
             }
             sh.close(true);
-            try {
-              finishImport(text, 'replace', true);
-            } catch (e) {
-              A.toast('Could not save the imported record. Free storage and try again.', 'info');
-            }
+            finishImport(text, 'replace');
           });
         }
       }
@@ -2220,6 +2211,14 @@
   /* ================= what the phone must allow =================
      Only what the reminders you have on really need. Each says itself whether the phone allows it; the same rows
      stand in setup, in Reminders and in Voice and recitation. */
+  function countdownOn() {
+    var n = S.journal.nudge;
+    return (
+      S.notif.enabled &&
+      S.jumuah.overlay &&
+      (S.notif.friday.on || S.notif.night.on || (S.journal.items.length && (n.adhan || n.friday || n.night)))
+    );
+  }
   A.phoneNeeds = function () {
     if (!A.N.has) return [];
     var ns = A.N.notifState() || {},
@@ -2255,8 +2254,15 @@
         go: 'Allow battery use',
         a: 'ob-battery'
       });
-    if (typeof over === 'boolean' && n.on && n.over)
-      out.push({ id: 'over', ok: over, t: 'Over other apps', go: 'Allow over other apps', a: 'over-allow' });
+    var island = n.on && n.over;
+    if (typeof over === 'boolean' && (island || countdownOn()))
+      out.push({
+        id: 'over',
+        ok: over,
+        t: 'Over other apps',
+        go: 'Allow over other apps',
+        a: island ? 'over-allow' : 'nudge-access'
+      });
     if (typeof quiet === 'boolean' && S.silence.on)
       out.push({ id: 'quiet', ok: quiet, t: 'Do Not Disturb', go: 'Allow Do Not Disturb', a: 'dnd-access' });
     return out;
@@ -2266,8 +2272,8 @@
       return !x.ok;
     });
   };
-  A.phoneRows = function () {
-    return A.phoneNeeds().map(function (x) {
+  A.phoneRows = function (needs) {
+    return (needs || A.phoneNeeds()).map(function (x) {
       return (
         '<div class="set rc-ck' +
         (x.ok ? ' ok' : '') +
@@ -2962,19 +2968,18 @@
     A.rerender();
   };
   /* the dhikr over other apps: on, and Android's permission asked for, in one tap (Today's card, the bell, Settings) */
-  A.acts['over-allow'] = function () {
+  A.acts['over-allow'] = function (el) {
     S.prefs.nudge.over = true;
-    S.hints.overCard = 1;
     A.save(true);
     A.N.haptic('tick');
     if (A.N.call('overlayOk') === false) {
       A.overAsked = true;
       A.N.call('openOverlay');
     }
-    A.rerender();
+    if (!el || !el.closest || !el.closest('.phone-setup')) A.rerender();
   };
   A.acts['over-later'] = function () {
-    S.hints.overCard = 1;
+    S.hints.phoneSetup = 1;
     A.save();
     A.rerender();
   };
@@ -2996,9 +3001,7 @@
   /* Android itself posts "Adhkār is displaying over other apps" each time the island shows; no app may stop that, but
      its owner can, once. Offered a single time, and kept in Settings. */
   A.overNoteDue = function () {
-    var over =
-      (S.prefs.nudge.on && S.prefs.nudge.over) ||
-      (S.jumuah && S.jumuah.overlay && S.notif && S.notif.friday && S.notif.friday.on);
+    var over = (S.prefs.nudge.on && S.prefs.nudge.over) || countdownOn();
     return !!(
       A.N.has &&
       !window.ADHKAR_DESKTOP &&

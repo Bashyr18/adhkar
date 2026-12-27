@@ -20,7 +20,40 @@ public final class NativeTest {
     }
     static void is(int want, ReciteGuard.Now n, String what) { ok(ReciteGuard.decide(n) == want, what); }
 
+    static final class Alarms implements AlarmPlan.Clock {
+        long tick, face, rescue;
+        boolean wake, denied, exactTick, exactFace;
+        public void tick(long at, boolean exact) {
+            if (denied && exact && at != Long.MAX_VALUE) throw new SecurityException();
+            tick = at; exactTick = exact;
+        }
+        public void face(long at, boolean exact) {
+            if (denied && exact && at != Long.MAX_VALUE) throw new SecurityException();
+            face = at; exactFace = exact;
+        }
+        public void rescue(long at, boolean wake) { rescue = at; this.wake = wake; }
+    }
+
     public static void main(String[] a) throws Exception {
+        String today = "m-2026-11-05";
+        ok(AlarmPlan.snoozeAt(today, today, T, T - M, T + M) == T, "a dated snooze survives a fresh plan");
+        ok(AlarmPlan.snoozeAt(today, "m-2026-11-04", T, T - M, T + M) == 0, "a snooze never repeats tomorrow");
+        ok(AlarmPlan.snoozeAt(today, today, T, T - M, T) == 0, "a changed window cannot snooze past its end");
+        ok(AlarmPlan.snoozeAt(today, today, T, T + M, T + 2 * M) == 0, "a changed window cannot snooze before its start");
+        Alarms alarms = new Alarms();
+        AlarmPlan.arm(alarms, T, T - M, true);
+        ok(alarms.tick == T && alarms.exactTick && alarms.face == T - M && alarms.exactFace
+                && alarms.wake && alarms.rescue == T + M, "an inexact wake survives loss of exact alarms");
+        AlarmPlan.arm(alarms, Long.MAX_VALUE, T, true);
+        ok(alarms.tick == Long.MAX_VALUE && !alarms.wake && alarms.rescue == T + M, "a pill alone never wakes the phone");
+        AlarmPlan.arm(alarms, T, T, false);
+        ok(!alarms.exactTick && alarms.tick == T && alarms.face == Long.MAX_VALUE && alarms.rescue == Long.MAX_VALUE,
+                "an inexact tick replaces both the equal face and the spare wake");
+        alarms.denied = true;
+        AlarmPlan.arm(alarms, T, T - M, true);
+        ok(!alarms.exactTick && alarms.tick == T && !alarms.exactFace && alarms.face == T - M, "rejected exact timing falls back");
+        AlarmPlan.arm(alarms, Long.MAX_VALUE, T, true);
+        ok(!alarms.exactFace && alarms.face == T, "a rejected exact face falls back too");
         final int GO = ReciteGuard.GO, WAIT = ReciteGuard.WAIT, NOTICE = ReciteGuard.NOTICE;
         ReciteGuard.Now n;
         is(GO, fine(), "at its time, with nothing in the way, it begins");

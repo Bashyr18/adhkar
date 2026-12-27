@@ -1704,6 +1704,9 @@
   var layT = 0;
   A.syncLayers = function (now) {
     clearTimeout(layT);
+    sheetStack.forEach(function (s, i) {
+      under(s.el, i !== sheetStack.length - 1);
+    });
     if (!now && sheetStack.length && !app.inert) {
       app.setAttribute('aria-hidden', 'true');
       layT = setTimeout(layers, 360);
@@ -1798,8 +1801,16 @@
     if (!sheetStack.length) {
       var name = parse().name;
       /* back from the phone's settings: what it now allows is shown at once */
-      if (document.querySelector('.ob[data-step="4"], #app .rc-ck, #app [data-phone]')) A.rerender();
-      else if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null) A.rerender();
+      if (document.querySelector('.ob[data-step="4"], #app .rc-ck, #app [data-phone]')) {
+        var setup = document.querySelector('#app .phone-setup details[open]');
+        A.rerender();
+        if (setup) {
+          var left = document.querySelector('#app .phone-setup details');
+          if (left) left.open = true;
+          if (!A.overAsked) A.N.sync(true);
+        }
+      } else if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null)
+        A.rerender();
       else A.resume();
     }
     if (A.answerActivitySync) A.answerActivitySync(true);
@@ -2112,7 +2123,7 @@
       }
       byClock = true;
       try {
-        if (cur && cur.tick && !document.hidden) cur.tick(app);
+        if (!sheetStack.length && !A.readerOpen() && cur && cur.tick) cur.tick(app);
       } finally {
         byClock = false;
       }

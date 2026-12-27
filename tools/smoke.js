@@ -153,6 +153,168 @@ S.loc = {
 };
 const settled = JSON.parse(JSON.stringify(S));
 
+/* Reading history survives damaged entries, repeated merges, and undo across midnight. */
+{
+  const { w } = boot('2027-02-18T12:00:00Z', settled);
+  const a = w.A,
+    k = a.quran,
+    today = a.today(),
+    yesterday = a.shift(today, -1);
+  const backup = JSON.parse(a.exportJSON()),
+    q = backup.state.quran;
+  q.days[today] = [1, '1', 1, 0, 605, [2]];
+  q.khatm.past = [null, { start: '2026-02-30', end: '2026-04-19' }, { start: yesterday, end: today }];
+  q.khatm.from = -4;
+  q.marks = [{ s: 1.5, a: 1, t: 1 }];
+  q.lead.plan['fajr:usual'] = ['2', 'r3'];
+  q.tw.to[yesterday] = '20';
+  a.importJSON(JSON.stringify(backup), 'replace');
+  const d = a.S.quran;
+  ok(
+    k.progress().past.length === 1 && k.on(today) === 1 && k.readToday(1),
+    'valid pages and completions survive malformed entries once'
+  );
+  ok(
+    d.khatm.from === 1 && !d.marks.length && d.tw.to[yesterday] === 20,
+    'invalid reading coordinates cannot enter the view'
+  );
+  ok(k.passage(d.lead.plan['fajr:usual'][0]).s === 2, 'a numeric passage survives a backup as a number');
+  const earlier = { start: '2025-01-01', end: '2025-01-30' };
+  q.khatm.past = [earlier];
+  a.mergeSync(JSON.stringify(backup));
+  a.importJSON(JSON.stringify(backup), 'merge');
+  ok(
+    k.progress().past.length === 2 && k.progress().past[0].end === today,
+    'equal-length histories unite once across sync and import'
+  );
+  k.begin(30, 1, 'day', a.shift(today, 1));
+  k.log(2, 2, 'read');
+  ok(k.khatm().read === 0 && k.on(today) === 2, 'reading before a scheduled start stays in the daily record only');
+  k.undo(k.log(9, 10, 'read', yesterday));
+  ok(k.on(today) === 2 && !k.on(yesterday), 'undo belongs to the original reading day');
+  k.begin(30, 1, 'day');
+  const had = k.log(1, k.juz(1).end, 'read');
+  ok(!!a.S.ramadan.khatm.juz[1], 'the last page joins the two reading records');
+  k.undo(had);
+  ok(!a.S.ramadan.khatm.juz[1] && !k.khatm().read, 'undo restores the linked reading record too');
+  const night = k.twOn(today);
+  if (night) {
+    a.S.quran.tw.to[today] = 1;
+    const revised = k.twOn(today);
+    ok(
+      revised.from <= revised.to && k.twPages(revised).n > 0,
+      'a shorter recorded night never gives a backwards range'
+    );
+  }
+  w.close();
+}
+
+/* The native plan must still make sense if the app stays closed for several weeks. */
+{
+  const { w } = boot('2026-11-02T09:00:00Z', settled);
+  const a = w.A,
+    k = a.quran,
+    d = a.S.quran,
+    day = a.today();
+  d.rem.khatm = 'fajr';
+  d.rem.hifz = 'asr';
+  k.begin(30, 1, 'day', a.shift(day, 2));
+  const rings = k.rings(35);
+  ok(
+    rings.length === 30 && rings[0].id === 'qkhatm-' + a.shift(day, 2),
+    'a future start arms its first day and no empty revision alerts'
+  );
+  ok(
+    rings[29].id === 'qkhatm-' + a.shift(day, 31) && rings[29].b === '604 pages',
+    'a plan with no further reading reaches its last day'
+  );
+  k.setLevel(1, 1, 3);
+  const revision = k.rings(35).filter((r) => r.id.startsWith('qhifz-'));
+  ok(revision.length === 21 && revision[0].id.endsWith(a.shift(day, 14)), 'revision starts on the actual due date');
+  a.S.loc = { name: 'Tokyo', lat: 35.67, lng: 139.65, tz: 'Asia/Tokyo' };
+  const card = a.cardRings(35).find((r) => r.id.startsWith('sc-'));
+  ok(
+    card && a.keyAt(card.at) === card.id.slice(3) && a.parts(card.at).h === 10,
+    'day cards use the city clock, including when the device is elsewhere'
+  );
+  w.close();
+}
+
+/* Modal clocks: the top sheet owns input, and the page underneath rests until Back. */
+{
+  let clock;
+  const { w } = boot('2026-12-01T13:00:00Z', settled, (w) => {
+    const every = w.setInterval;
+    w.setInterval = function (fn, ms, ...args) {
+      if (fn.name === 'updateClock') {
+        clock = fn;
+        return 0;
+      }
+      return every.call(this, fn, ms, ...args);
+    };
+  });
+  const a = w.A;
+  let draws = 0;
+  a.skyTick = () => draws++;
+  const first = a.sheet('Example', '<button>One</button>');
+  const second = a.sheet('Example', '<button>Two</button>');
+  clock();
+  ok(first.el.inert && !second.el.inert && draws === 0, 'only the top sheet is interactive and Today is quiet');
+  a.handleBack();
+  clock();
+  ok(second.closed && !first.closed && !first.el.inert && draws === 0, 'Back restores the previous sheet alone');
+  a.handleBack();
+  clock();
+  ok(first.closed && draws === 1, 'Today resumes on the next tick after the last sheet');
+  const k = a.quran,
+    can = k.canLead;
+  k.setLevel(1, 604, 3);
+  let scans = 0;
+  k.canLead = function () {
+    scans++;
+    return can();
+  };
+  const shelf = k.shelf();
+  ok(
+    scans === 1 && shelf.lead.fajr.length === 3 && shelf.lead.isha.length === 3,
+    'one scan fills every widget suggestion'
+  );
+  w.close();
+}
+
+/* The reader can shrink to zero while rotating, and overscroll can go past either end. */
+{
+  const env = boot('2026-12-01T13:00:00Z', settled),
+    w = env.w,
+    a = w.A;
+  w.innerWidth = 390;
+  visit(env, '#/q/42');
+  const track = w.document.querySelector('#qrTrack');
+  a.acts['q-done']();
+  a.acts['q-done']();
+  a.acts['q-undo']();
+  ok(!a.quran.on(a.today()), 'a second tap does not replace the first undo with a no-op');
+  let frame;
+  w.requestAnimationFrame = (fn) => {
+    frame = fn;
+    return 42;
+  };
+  function scroll(left) {
+    track.scrollLeft = left;
+    track.dispatchEvent(new w.Event('scroll'));
+    frame();
+  }
+  scroll(0);
+  ok(a.quran.ui.at() === 42, 'a zero-width scroll preserves the current page');
+  Object.defineProperty(track, 'clientWidth', { value: 320 });
+  scroll(500);
+  ok(a.quran.ui.at() === 1, 'overscroll before the first page stays on the first page');
+  scroll(-320 * 700);
+  ok(a.quran.ui.at() === 604, 'overscroll beyond the final page stays on the final page');
+  visit(env, '#/');
+  w.close();
+}
+
 const views = [
   'modesty',
   'journal',
@@ -551,6 +713,43 @@ for (let i = 0; i < 6; i++) {
   ok(/rc-ck/.test(A.V.settings(['notifications']).html), 'Reminders lists what the phone must allow');
   phone.exact = true;
   ok(!/rc-ck/.test(A.V.settings(['notifications']).html), 'with nothing missing the list is not shown');
+  A.S.profile.onboarded = true;
+  A.S.hints.overNote = 1;
+  phone.granted = phone.exact = phone.battery = phone.quiet = false;
+  A.S.silence.on = true;
+  visit(env, '#/');
+  const setup = () => doc.querySelector('.phone-setup details');
+  ok(
+    setup() && !setup().open && setup().querySelectorAll('.rc-ck').length === 4,
+    'Today lists only missing permissions'
+  );
+  setup().querySelector('summary').click();
+  opened.length = 0;
+  setup().querySelector('[data-w="notifications"]').click();
+  phone.granted = true;
+  w.__native.onResume();
+  ok(setup().open && setup().querySelectorAll('.rc-ck').length === 3, 'return keeps the unfinished list open');
+  setup().querySelector('[data-w="exact"]').click();
+  setup().querySelector('[data-a="ob-battery"]').click();
+  setup().querySelector('[data-a="dnd-access"]').click();
+  ok(opened.join() === 'notifications,exact,battery,quiet', 'each missing permission opens its own screen');
+  phone.exact = phone.battery = phone.quiet = true;
+  w.__native.onResume();
+  ok(!setup(), 'finishing removes the entry');
+  phone.over = false;
+  A.S.prefs.nudge.over = false;
+  A.S.prefs.lang = 'ar';
+  visit(env, '#/');
+  ok(setup().textContent.includes('أكمل الإعداد'), 'the checklist is localised');
+  setup().querySelector('[data-a="nudge-access"]').click();
+  ok(!A.S.prefs.nudge.over && opened.at(-1) === 'over', 'countdown access leaves the island switched off');
+  A.S.silence.on = false;
+  A.S.notif.enabled = false;
+  phone.battery = phone.exact = phone.granted = false;
+  visit(env, '#/');
+  ok(!setup(), 'deliberately disabled reminders and overlay do not prompt');
+  A.S.notif.enabled = true;
+  A.S.prefs.lang = 'en';
   A.S.loc = null;
   ok(requests === 1 && A.S.notif.enabled, 'the default choice prompts once and system denial is independent');
   A.S.notif.enabled = false;
@@ -1950,6 +2149,11 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     return original.call(this, key, value);
   };
   w.document.querySelector('.sheet:not(.out) #impRep').click();
+  const more = JSON.parse(incoming);
+  more.state.quran.days[a.today()] = [9];
+  w.__native.onImport(JSON.stringify(more));
+  w.document.querySelector('.sheet:not(.out) #impMerge').click();
+  ok(!a.quran.on(a.today()) && a.S.saved.includes('keep-me'), 'a full store cannot commit a merge in memory alone');
   w.Storage.prototype.setItem = original;
   ok(a.S.saved.includes('keep-me'), 'a failed replacement write leaves current records in place');
   w.close();

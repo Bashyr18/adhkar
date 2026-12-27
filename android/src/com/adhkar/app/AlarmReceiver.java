@@ -1,12 +1,9 @@
 package com.adhkar.app;
 
-import android.app.AlarmManager;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 
 /** Alarm ticks, reboot/time changes, and the "In 15 min" snooze action. */
 public class AlarmReceiver extends BroadcastReceiver {
@@ -23,20 +20,16 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
         if (Scheduler.ACTION_SNOOZE.equals(a)) {
             String id = i.getStringExtra("id");
-            NotificationManager nm = c.getSystemService(NotificationManager.class);
             long at = System.currentTimeMillis() + 15 * 60000L;
             if (id == null || at >= i.getLongExtra("expires", Long.MAX_VALUE)) return;
-            if (nm != null) nm.cancel(id.replaceAll("-\\d{4}-\\d{2}-\\d{2}$", "").hashCode());
-            Intent s = new Intent(i).setClass(c, AlarmReceiver.class).setAction(Scheduler.ACTION_SNOOZED);
-            int rc = 7000 + (id.hashCode() & 0x0fffffff);
-            PendingIntent pi = PendingIntent.getBroadcast(c, rc, s, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            AlarmManager am = c.getSystemService(AlarmManager.class);
-            if (am != null) {
-                if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            }
+            final PendingResult pr = goAsync();
+            new Thread(() -> {
+                try { Scheduler.snooze(c, id, at); }
+                finally { pr.finish(); }
+            }).start();
             return;
         }
+        /* A snooze set by the previous version can still ring after an update. */
         if (Scheduler.ACTION_SNOOZED.equals(a)) {
             final PendingResult pr = goAsync();
             new Thread(() -> {

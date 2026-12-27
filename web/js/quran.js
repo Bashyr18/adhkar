@@ -80,13 +80,13 @@
   K.log = function (from, to, how, day) {
     var k = day || A.today(),
       d = D(),
-      had = JSON.stringify([d.days[k] || null, d.khatm, d.hifz]);
+      had = JSON.stringify([d.days[k] || null, d.khatm, d.hifz, k, juzs()]);
     from = A.clamp(Math.round(from), 1, PAGES);
     to = A.clamp(Math.round(to), from, PAGES);
     var list = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []);
     for (var p = from; p <= to; p++) {
       if (list.indexOf(p) < 0) list.push(p);
-      if (d.khatm.on && !d.khatm.read[p]) d.khatm.read[p] = k;
+      if (d.khatm.on && k >= d.khatm.start && !d.khatm.read[p]) d.khatm.read[p] = k;
       if (how !== 'read' && d.hifz[p]) practise(p, true);
     }
     prune(d);
@@ -96,11 +96,12 @@
   };
   K.undo = function (had) {
     var o = JSON.parse(had),
-      k = A.today();
+      k = o[3];
     if (o[0]) D().days[k] = o[0];
     else delete D().days[k];
     D().khatm = o[1];
     D().hifz = o[2];
+    S.ramadan.khatm.juz = o[4];
     A.save();
   };
   function prune(d) {
@@ -206,6 +207,7 @@
   };
   K.finish = function () {
     var kh = D().khatm;
+    if (!kh.on) return;
     kh.past.push({ start: kh.start, end: A.today() });
     kh.on = false;
     kh.read = {};
@@ -351,17 +353,39 @@
       n = i && i.start ? A.daysBetween(i.start, k) + 2 : 0;
     if (!(n >= 1 && n <= i.len)) return null;
     var r = reckon(i.start, i.len, n);
+    var got = D().tw.to[k];
     return r.done
       ? null
-      : { n: n, k: k, from: r.from, to: D().tw.to[k] || r.to, rak: (S.ramadan.taraweeh || {})[k] || 0 };
+      : {
+          n: n,
+          k: k,
+          from: got ? Math.min(got, r.from) : r.from,
+          to: got || r.to,
+          rak: (S.ramadan.taraweeh || {})[k] || 0
+        };
   };
   /* ---------- reminders ----------
      Each of the reader's own rings follows a prayer they chose, says what there is to read, and opens on it. The phone
      and the computer both take them from here, some days ahead (core.js, desk.js). */
-  K.ring = function (k, t) {
+  /* The first review that can be due, with no more reading until the next sync.
+     A level-two page is due again the following day, as in K.due. */
+  function ringPlan() {
+    var d = D(),
+      due = '';
+    if (d.rem.hifz)
+      Object.keys(d.hifz).forEach(function (p) {
+        var x = d.hifz[p];
+        if (x[0] < 2) return;
+        var k = A.shift(x[1], x[0] === 2 ? 1 : x[2]);
+        if (!due || k < due) due = k;
+      });
+    return { kh: d.rem.khatm && K.khatm(), due: due };
+  }
+  K.ring = function (k, t, plan) {
+    plan = plan || ringPlan();
     var r = D().rem,
       out = [],
-      kh = K.khatm(),
+      kh = plan.kh,
       today = k === A.today(),
       L = function (en, ar) {
         return A.ar() ? ar : en;
@@ -380,8 +404,10 @@
     function at(x) {
       return K.name(x.s) + ' ' + N(x.a);
     }
-    if (r.khatm && kh.on && !kh.soon && k <= kh.end && !(today && !kh.togo))
-      add('khatm', L('Your Qurʾān for today', 'وردك من القرآن'), pages(today ? kh.togo : kh.share), '#/q/khatm');
+    if (kh && kh.on && kh.left && k >= kh.start && k <= kh.end && !(today && !kh.togo)) {
+      var share = today ? kh.togo : Math.ceil(kh.left / (A.daysBetween(k, kh.end) + 1));
+      add('khatm', L('Your Qurʾān for today', 'وردك من القرآن'), pages(share), '#/q/khatm');
+    }
     if (r.tw && !A.prayerExcused(k, 'isha')) {
       var tw = K.twOn(k),
         way = D().tw.way;
@@ -401,7 +427,7 @@
           '#/q/tw'
         );
     }
-    if (r.hifz && (K.due().length || !today))
+    if (plan.due && k >= plan.due)
       add(
         'hifz',
         L('Time to revise', 'حان وقت المراجعة'),
@@ -411,10 +437,13 @@
     return out;
   };
   K.rings = function (days) {
-    var out = [];
+    var out = [],
+      plan = ringPlan(),
+      today = A.today();
+    if (!S.loc || (!plan.due && !(plan.kh && plan.kh.on) && !D().rem.tw)) return out;
     for (var i = 0; i < days; i++) {
-      var k = A.shift(A.today(), i);
-      out = out.concat(K.ring(k, S.loc ? A.pday(k) : null));
+      var k = A.shift(today, i);
+      out = out.concat(K.ring(k, A.pday(k), plan));
     }
     return out;
   };
@@ -433,13 +462,14 @@
         for (var o = s + 1; o <= 114 && Q.s[o - 1][5] <= p; o++) if (Q.s[o - 1][5] === p) s = up.length ? s : o;
         up.push([p, s, K.name(s)]);
       }
-    if (K.canLead().length)
+    var candidates = K.canLead();
+    if (candidates.length)
       ['fajr', 'maghrib', 'isha'].forEach(function (x) {
         var had = D().lead.plan[x + ':' + D().lead.len],
           skip = [];
         lead[x] = [0, 1, 2]
           .map(function (n) {
-            var set = !n && had && had.length ? had : K.suggest(2, D().lead.len, skip);
+            var set = !n && had && had.length ? had : K.suggest(2, D().lead.len, skip, candidates);
             skip = skip.concat(set);
             return set.map(function (id) {
               var v = K.passage(id);
@@ -647,9 +677,9 @@
     });
     return out;
   };
-  K.suggest = function (rakahs, len, avoid) {
+  K.suggest = function (rakahs, len, avoid, candidates) {
     var span = LINES[len] || LINES.usual,
-      can = K.canLead(),
+      can = candidates || K.canLead(),
       fit = can.filter(function (x) {
         return x.lines >= span[0] && x.lines <= span[1];
       }),

@@ -167,6 +167,21 @@ final class Scheduler {
         let place = Store.locName(from: cfg)
         let excused = Store.boolVal(cfg["excused"], default: false)
 
+        // The web core supplies these already localised and timed for the selected city.
+        let reading = (cfg["quran"] as? [String: Any])?["rings"] as? [[String: Any]] ?? []
+        let cards = cfg["cards"] as? [[String: Any]] ?? []
+        for (items, channel) in [(reading, chAdhkar), (cards, chSunnah)] {
+            for item in items {
+                guard let id = item["id"] as? String, id.hasSuffix("-" + key),
+                      let at = (item["at"] as? NSNumber)?.int64Value,
+                      let title = item["t"] as? String, let text = item["b"] as? String,
+                      let route = item["r"] as? String, route.hasPrefix("#/") else { continue }
+                out.append(Ev(id: id, at: at, ch: channel, title: title, text: text, route: route,
+                              action: nil, actionRoute: nil, snooze: false,
+                              expires: channel == chAdhkar ? d.nextFajr : max(d.isha, at + 180 * minMs)))
+            }
+        }
+
         // Planned fasts (reminder at Maghrib the evening before)
         if let plan = cfg["fastPlan"] as? [String], !excused {
             let tm = PrayerCalc.dayAt(ms: nowMs, offset: off + 1, opts: o)
