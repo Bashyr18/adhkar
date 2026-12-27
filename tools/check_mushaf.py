@@ -109,10 +109,11 @@ def look(p, size):
                     score = float(r[a, b] / m.sum())
                     X, Y = x0 + int(b), y0 + int(a)
                     cover[Y:Y + h, X:X + w] |= m > 0
-                    start = X + w               # where the word begins, on its right
-                    if start >= before + 30:
-                        low.append((l, i + 1, 'out of order'))
-                    before = start
+                    start = X - ox + adv        # where the pen begins the word: a tail may sweep under the one before
+                    if k != 'E':            # our own medallions stand for that copy's plain ones
+                        if start >= before + 4:
+                            low.append((l, i + 1, 'out of order'))
+                        before = start
                 seen += k not in 'E*S'
                 if score < (GOOD if k not in 'E*S' else 0.7):
                     low.append((l, i + 1, round(score, 2)))
