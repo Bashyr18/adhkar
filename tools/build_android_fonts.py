@@ -3,7 +3,8 @@
 Android cannot read the web's woff2 files, so this turns them into the TrueType files res/font holds:
   amiri_bold.ttf      Amiri 700, its Arabic subset: the dhikr as the app writes it, with every mark of tashkīl
   quicksand_bold.ttf  Quicksand at 700, its Latin and Latin Extended subsets in one face (ḥ, ā, ʿ and the rest)
-Both are under the SIL Open Font License (see NOTICE.md). Run it again only when web/fonts changes:
+  sura_names.ttf      the calligraphy of the 114 sūrahs' names alone, out of the muṣḥaf's own ornament font
+The first two are under the SIL Open Font License (see NOTICE.md). Run it again only when web/fonts changes:
   python -I tools/build_android_fonts.py
 """
 import io
@@ -11,6 +12,7 @@ import os
 import sys
 
 from fontTools.merge import Merger
+from fontTools.subset import Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
@@ -43,6 +45,11 @@ def main():
     ttf(TTFont(os.path.join(FONTS, 'Amiri-700-arabic.woff2')), 'amiri_bold.ttf')
     parts = [static('Quicksand-400-700-latin.woff2', 700), static('Quicksand-400-700-latin-ext.woff2', 700)]
     ttf(Merger().merge(parts), 'quicksand_bold.ttf')
+    names = TTFont(os.path.join(FONTS, 'mushaf-art.woff2'))
+    keep = Subsetter()
+    keep.populate(unicodes=[0xE001, *range(0xE100, 0xE173)])
+    keep.subset(names)
+    ttf(names, 'sura_names.ttf')
 
 
 if __name__ == '__main__':

@@ -3263,6 +3263,18 @@
           A.quran.log(x.p, x.p, 'read', x.d);
           A.quran.at(Math.min(604, x.p + 1));
           changed++;
+        } else if (x.k === 'qs' || x.k === 'ql') {
+          /* the passages of a prayer, chosen on the widget (qs) or recited in it (ql) */
+          if (!A.quran || ['fajr', 'maghrib', 'isha'].indexOf(x.x) < 0 || x.d > A.today()) return;
+          if (!Array.isArray(x.set) || !x.set.length || !x.set.every(A.quran.isPassage)) return;
+          var lp = S.quran.lead,
+            lk = x.x + ':' + lp.len;
+          if (x.k === 'qs') lp.plan[lk] = x.set.slice(0, 8);
+          else {
+            A.quran.led(x.set.slice(0, 8), x.d);
+            delete lp.plan[lk];
+          }
+          changed++;
         } else if (x.k === 'fast') {
           if (x.on && (A.noFastDay(A.hijri(x.d)) || A.fastExcused(x.d))) return;
           var ram = A.isRamadan(x.d),

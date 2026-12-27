@@ -418,7 +418,7 @@
             skip = skip.concat(set);
             return set.map(function (id) {
               var v = K.passage(id);
-              return [v.s, K.name(v.s), v.a, v.e, v.p, v.whole ? 1 : 0];
+              return [v.s, K.name(v.s), v.a, v.e, v.p, v.whole ? 1 : 0, id];
             });
           })
           .filter(function (l) {
@@ -645,14 +645,18 @@
         return x.id;
       });
   };
-  K.led = function (list) {
-    var t = A.today();
+  K.led = function (list, day) {
+    var t = day || A.today();
     list.forEach(function (id) {
       var x = K.passage(id);
       D().led[id] = t;
-      K.log(x.p, x.to, 'prayed');
+      K.log(x.p, x.to, 'prayed', t);
     });
     A.save();
+  };
+  /* a passage's name, as it may come back from outside the page */
+  K.isPassage = function (id) {
+    return typeof id === 'number' ? id >= 1 && id <= 114 && id % 1 === 0 : /^r\d{1,3}$/.test(id) && !!Q.r[+id.slice(1) - 1];
   };
   /* ---------- where to go next ----------
      What is worth opening now, by the hour and by what has been set: the first is the one to open, the rest stand by. */
