@@ -222,6 +222,9 @@
   A.salahPlan = plan; /* exposed for tests */
 
   /* the words for a step, from the verified sources */
+  function plain(s) {
+    return String(s || '').replace(/[^\u0621-\u063a\u0641-\u064a]/g, '');
+  }
   function word(id) {
     if (id === 'say:taslim') {
       var h = H('say:taslim');
@@ -918,7 +921,8 @@
         '">' +
         KIND[x[1]] +
         '</span><span class="t">' +
-        esc(it.title || 'Say') +
+        /* in Arabic a short phrase is its own title: once is enough */
+        (A.ar() && !it.qs && plain(A.T(it.title || 'Say')) === plain(it.ar) ? '' : esc(it.title || 'Say')) +
         '</span>' +
         '</div>' +
         (it.target > 1

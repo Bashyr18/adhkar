@@ -1079,6 +1079,9 @@
       }, 420);
       return;
     }
+    /* a tip belongs to the screen it was said on */
+    var tip = $('#toast');
+    if (tip && tip.dataset.hint && cur && cur.name !== r.name) tip.classList.remove('on');
     if (r.name === 'r') {
       var ca = [r.a[0]].concat(r.a[2] ? [r.a[2]] : []);
       if (!cur || cur.key !== 'c/' + ca.join('/')) paint({ name: 'c', a: ca }, opts);
@@ -1087,9 +1090,6 @@
       return;
     }
     if (A.readerOpen()) A.closeReader();
-    /* a tip belongs to the screen it was said on */
-    var tip = $('#toast');
-    if (tip && tip.dataset.hint && cur && cur.name !== r.name) tip.classList.remove('on');
     paint(r, opts);
     A.syncBack();
   };

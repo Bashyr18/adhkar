@@ -11669,3 +11669,15 @@ body:has(.rem-hub) #toast.on {
   min-height: 56px;
   padding-block: 8px;
 }
+
+/* Arabic reading: with no translation beneath it, a short dhikr stands in the middle of the page and its sources rest
+   at the foot, so the page is never half empty */
+html[lang='ar']:not(.is-tab) .reader .rd-page {
+  min-height: 100%;
+}
+html[lang='ar']:not(.is-tab) .reader .rd-l {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
