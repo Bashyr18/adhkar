@@ -1857,7 +1857,7 @@
             /* Google Play and the App Store do not allow a link to a gift inside an app, so their copies leave it out */
             window.ADHKAR_IOS || (A.upd && A.upd.can() === 'store')
               ? ''
-              : '<a class="set" href="https://b3templates.gumroad.com/coffee" data-a="ext"><span class="badge h-sand">' +
+              : '<a class="set" href="https://b3labs.gumroad.com/coffee" data-a="ext"><span class="badge h-sand">' +
                 ic('coffee', 's') +
                 '</span><div class="grow"><div class="t">' +
                 (A.ar() ? 'ادعمني بفنجان قهوة' : 'Buy me a coffee') +

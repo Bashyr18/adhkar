@@ -17,10 +17,10 @@ Designed and built by [Bashir Badmus](https://www.linkedin.com/in/bashirbadmus/)
 [![Download for Android](https://img.shields.io/badge/Android-download%20APK-3ddc84?logo=android&logoColor=white)](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk)
 [![Download for Windows](https://img.shields.io/badge/Windows-installer-0078d4?logo=windows&logoColor=white)](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe)
 [![The illustrated guide](https://img.shields.io/badge/the%20guide-read%20online-c79c52)](https://bashyr18.github.io/adhkar/guide/)
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-Gumroad-ff90e8?logo=gumroad&logoColor=black)](https://b3templates.gumroad.com/coffee)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-Gumroad-ff90e8?logo=gumroad&logoColor=black)](https://b3labs.gumroad.com/coffee)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Bashir%20Badmus-0a66c2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/bashirbadmus/)
 
-[**Download**](#download) · [**Is it safe?**](#is-it-safe) · [**The guide**](#the-illustrated-guide) · [**How to use it**](#how-to-use-it) · [**Build it yourself**](#build-it-yourself) · [**The maker**](#the-maker) · [**Buy me a coffee**](https://b3templates.gumroad.com/coffee)
+[**Download**](#download) · [**Is it safe?**](#is-it-safe) · [**The guide**](#the-illustrated-guide) · [**How to use it**](#how-to-use-it) · [**Build it yourself**](#build-it-yourself) · [**The maker**](#the-maker) · [**Buy me a coffee**](https://b3labs.gumroad.com/coffee)
 
 <img src="docs/screens/hero.webp" alt="Adhkār on a Windows computer, with the same day on a phone in front of it" width="100%">
 
@@ -419,9 +419,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Read the principles first: religious tex
 
 ## Buy me a coffee
 
-Adhkār is open source and has no subscriptions or locked features. If it has been of benefit to you, [**Buy me a coffee**](https://b3templates.gumroad.com/coffee).
+Adhkār is open source and has no subscriptions or locked features. If it has been of benefit to you, [**Buy me a coffee**](https://b3labs.gumroad.com/coffee).
 
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-on%20Gumroad-ff90e8?style=for-the-badge&logo=gumroad&logoColor=black)](https://b3templates.gumroad.com/coffee)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-on%20Gumroad-ff90e8?style=for-the-badge&logo=gumroad&logoColor=black)](https://b3labs.gumroad.com/coffee)
 
 ## Licence
 

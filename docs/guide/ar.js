@@ -34,8 +34,8 @@
       Anonymous: 'فاعل خير',
       Contribute: 'ساهم',
       Close: 'إغلاق',
-      'For a smaller gift or paying by card, <a href="https://b3templates.gumroad.com/coffee">Buy me a coffee</a>.':
-        'لمساهمة أصغر أو للدفع بالبطاقة، <a href="https://b3templates.gumroad.com/coffee">ادعمني بفنجان قهوة</a>.',
+      'For a smaller gift or paying by card, <a href="https://b3labs.gumroad.com/coffee">Buy me a coffee</a>.':
+        'لمساهمة أصغر أو للدفع بالبطاقة، <a href="https://b3labs.gumroad.com/coffee">ادعمني بفنجان قهوة</a>.',
       'Bank transfer': 'التحويل البنكي',
       Card: 'البطاقة',
       'Buy me a coffee': 'فنجان قهوة',
