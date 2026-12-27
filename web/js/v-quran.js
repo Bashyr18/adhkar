@@ -65,6 +65,36 @@
     for (var p = a; p <= b; p++) if (!K.has(p)) out.push(p);
     return out;
   }
+  function downloaded() {
+    if (!A.N.has) return [];
+    if (!here) look();
+    var out = [];
+    for (var p = 1; p <= K.pages; p++) if (!M.has(p) && here[p]) out.push(p);
+    return out;
+  }
+  K.downloaded = downloaded;
+  K.downloadedSize = function () {
+    var list = downloaded();
+    return list.length ? weight(list) : '';
+  };
+  K.dropPages = function (cb) {
+    var list = downloaded();
+    if (!list.length) {
+      here = null;
+      if (cb) cb(true);
+      return;
+    }
+    A.audio.download(
+      list.map(function (p) {
+        return { n: file(p), u: 'drop:' };
+      }),
+      'quran-drop',
+      function (ok) {
+        here = null;
+        if (cb) cb(ok);
+      }
+    );
+  };
   function weight(list) {
     var b = list.reduce(function (s, p) {
       return s + Q.z[p - 1];

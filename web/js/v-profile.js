@@ -1772,6 +1772,15 @@
           recoveryCopy()
             ? '<button type="button" class="set" data-a="recover-import"><div class="grow"><div class="t">Restore pre-import copy</div></div></button>'
             : '',
+          A.N.has && A.quran && A.quran.downloaded && A.quran.downloaded().length
+            ? '<button type="button" class="set" data-a="q-drop-pages"><span class="badge h-sand">' +
+              ic('trash', 's') +
+              '</span><div class="grow"><div class="t">Remove downloaded Qurʾān pages</div><div class="s">' +
+              esc(A.plural(A.quran.downloaded().length, 'page')) +
+              ' · ' +
+              esc(A.quran.downloadedSize()) +
+              '</div></div></button>'
+            : '',
           '<button type="button" class="set" data-a="reset-settings"><span class="badge h-sand">' +
             ic('reset', 's') +
             '</span><div class="grow"><div class="t">Reset settings</div><div class="s">Every setting as it came; your counts, logs and profile are kept</div></div></button>',
@@ -2189,6 +2198,21 @@
       location.reload();
     });
   };
+  A.acts['q-drop-pages'] = function () {
+    A.confirm(
+      'Remove downloaded Qurʾān pages?',
+      'They can be downloaded again at any time. Your reading record stays.',
+      'Remove',
+      function () {
+        if (A.quran && A.quran.dropPages)
+          A.quran.dropPages(function () {
+            A.toast('Downloaded pages removed', 'check');
+            A.rerender();
+          });
+      },
+      true
+    );
+  };
   A.acts.wipe = function () {
     A.confirm(
       'Erase everything?',
@@ -2198,6 +2222,7 @@
         try {
           localStorage.removeItem(RECOVERY_KEY);
         } catch (e) {}
+        if (A.quran && A.quran.dropPages) A.quran.dropPages();
         A.eraseNotebook();
         A.reset();
         if (A.applyLang) A.applyLang();

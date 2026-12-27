@@ -1055,7 +1055,7 @@
      it, and a page's memorisation is that practised last */
   function mergeQuran(a, b) {
     if (!b) return;
-    if (((b.at && b.at.t) || 0) > (a.at.t || 0)) a.at = b.at;
+    if (((b.at && b.at.t) || 0) > (a.at.t || 0)) a.at = Object.assign({}, b.at);
     Object.keys(b.days || {}).forEach(function (k) {
       var x = a.days[k],
         y = b.days[k];
@@ -1065,15 +1065,16 @@
             return x.indexOf(p) < 0;
           })
         );
-      else if (!x) a.days[k] = y;
+      else if (!x) a.days[k] = Array.isArray(y) ? y.slice() : y;
       else if (!Array.isArray(x) || !Array.isArray(y))
         a.days[k] = Math.max(Array.isArray(x) ? x.length : +x || 0, Array.isArray(y) ? y.length : +y || 0);
     });
     var ka = a.khatm,
       kb = b.khatm || {};
-    if (kb.on && (!ka.on || kb.start > ka.start)) a.khatm = Object.assign({}, kb, { past: ka.past });
+    if (kb.on && (!ka.on || kb.start > ka.start))
+      a.khatm = Object.assign({}, kb, { read: Object.assign({}, kb.read || {}), past: ka.past });
     else if (kb.on && ka.on && kb.start === ka.start)
-      Object.keys(kb.read).forEach(function (p) {
+      Object.keys(kb.read || {}).forEach(function (p) {
         if (!ka.read[p]) ka.read[p] = kb.read[p];
       });
     /* Keep distinct completions from both devices. For repeated same-day readings keep
@@ -1087,28 +1088,62 @@
     (kb.past || []).forEach(function (x) {
       var id = x.start + '/' + x.end;
       if (matched[id]) matched[id]--;
-      else past.push(x);
+      else past.push({ start: x.start, end: x.end });
     });
     past.sort(function (x, y) {
       return x.end < y.end ? -1 : x.end > y.end ? 1 : 0;
     });
     Object.keys(b.hifz || {}).forEach(function (p) {
-      if (!a.hifz[p] || b.hifz[p][1] > a.hifz[p][1]) a.hifz[p] = b.hifz[p];
+      if (!a.hifz[p] || b.hifz[p][1] > a.hifz[p][1]) a.hifz[p] = b.hifz[p].slice();
     });
     Object.keys(b.led || {}).forEach(function (s) {
       if (!a.led[s] || b.led[s] > a.led[s]) a.led[s] = b.led[s];
     });
-    Object.keys((b.tw && b.tw.to) || {}).forEach(function (k) {
-      a.tw.to[k] = Math.max(a.tw.to[k] || 0, b.tw.to[k]);
-    });
+    if (b.lead) {
+      if (!a.lead) a.lead = { len: 'usual', plan: {} };
+      if (!a.lead.plan) a.lead.plan = {};
+      if (a.lead.len === 'usual' && b.lead.len && b.lead.len !== 'usual') a.lead.len = b.lead.len;
+      Object.keys(b.lead.plan || {}).forEach(function (k) {
+        if (!a.lead.plan[k] && Array.isArray(b.lead.plan[k])) a.lead.plan[k] = b.lead.plan[k].slice();
+      });
+    }
+    if (b.tw) {
+      if (!a.tw) a.tw = { way: '', rak: 8, part: 0, end: 0, to: {} };
+      if (!a.tw.to) a.tw.to = {};
+      if (!a.tw.way && b.tw.way) {
+        a.tw.way = b.tw.way;
+        if (b.tw.rak) a.tw.rak = b.tw.rak;
+        if (b.tw.part) a.tw.part = b.tw.part;
+        if (b.tw.end) a.tw.end = b.tw.end;
+      } else {
+        if (!a.tw.part && b.tw.part) a.tw.part = b.tw.part;
+        if (!a.tw.end && b.tw.end) a.tw.end = b.tw.end;
+      }
+      Object.keys(b.tw.to || {}).forEach(function (k) {
+        a.tw.to[k] = Math.max(a.tw.to[k] || 0, b.tw.to[k]);
+      });
+    }
+    if (b.rem) {
+      if (!a.rem) a.rem = { khatm: '', tw: '', hifz: '' };
+      ['khatm', 'tw', 'hifz'].forEach(function (k) {
+        if (!a.rem[k] && b.rem[k]) a.rem[k] = b.rem[k];
+      });
+    }
+    if (!a.home && b.home) a.home = b.home;
+    if (!a.night && b.night) a.night = b.night;
+    if (!a.at.p && b.till && b.till !== 'on') a.till = b.till;
     (b.marks || []).forEach(function (m) {
       if (
         !a.marks.some(function (x) {
           return x.s === m.s && x.a === m.a;
         })
       )
-        a.marks.push(m);
+        a.marks.push({ s: m.s, a: m.a, t: m.t || 0 });
     });
+    a.marks.sort(function (x, y) {
+      return (y.t || 0) - (x.t || 0);
+    });
+    if (a.marks.length > 200) a.marks = a.marks.slice(0, 200);
   }
   function mergeRecords(cur, inc) {
     var maxMap = function (dst, src) {

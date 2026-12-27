@@ -670,6 +670,7 @@
     );
   }
   A.V.quran = function (a) {
+    if (a[0] === 'khatm' && K.khatm().on) return { redirect: '#/q/khatm' };
     if (a[0] === 'progress') return progress();
     if (a[0] === 'known') return known();
     if (a[0] === 'lead') return lead();

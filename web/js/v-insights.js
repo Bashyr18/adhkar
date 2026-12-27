@@ -74,8 +74,22 @@
     };
     var active = function (list) {
       return list.filter(function (d) {
-        return A.dayDone(d).score > 0 || tot.byDay[d];
+        return A.dayDone(d).score > 0 || tot.byDay[d] || (A.quran && A.quran.on(d) > 0);
       }).length;
+    };
+    var readSum = function (list) {
+      return A.quran
+        ? list.reduce(function (a, d) {
+            return a + A.quran.on(d);
+          }, 0)
+        : 0;
+    };
+    var readDays = function (list) {
+      return A.quran
+        ? list.filter(function (d) {
+            return A.quran.on(d) > 0;
+          }).length
+        : 0;
     };
     return {
       end: end,
@@ -87,7 +101,11 @@
       sess: sess(cur),
       sessPrev: sess(prev),
       act: active(cur),
-      actPrev: active(prev)
+      actPrev: active(prev),
+      hasQuran: !!(A.quran && A.quran.everRead()),
+      read: readSum(cur),
+      readPrev: readSum(prev),
+      readDays: readDays(cur)
     };
   }
 
@@ -148,6 +166,13 @@
           ? 'أنت في <b>' + A.fmtN(st.cur) + ' أيام</b> متتالية. واصل.'
           : 'You are on a <b>' + st.cur + '-day</b> streak. Keep going.'
       ]);
+    if (c.read > 0)
+      out.push([
+        'quran',
+        A.ar()
+          ? 'القرآن: <b>' + A.fmtN(c.read) + ' صفحة</b> في <b>' + A.fmtN(c.readDays) + ' يومًا</b>.'
+          : 'Qurʾān: <b>' + A.plural(c.read, 'page') + '</b> across <b>' + A.plural(c.readDays, 'day') + '</b>.'
+      ]);
     return out.length
       ? '<div class="card col">' +
           out
@@ -182,7 +207,7 @@
         cells += '<i class="fut"></i>';
         continue;
       }
-      var s = A.dayDone(d).score,
+      var s = A.dayDone(d).score + (A.quran && A.quran.on(d) ? 1 : 0),
         l = s >= 4 ? 4 : s >= 2.5 ? 3 : s >= 1.4 ? 2 : s > 0 ? 1 : 0;
       cells += '<i class="l' + l + '" data-d="' + d + '" role="button" tabindex="0" aria-label="' + d + '"></i>';
     }
@@ -230,6 +255,8 @@
     if (dd.witr) parts.push(A.T('Witr'));
     if (dd.night) parts.push(A.T('Qiyām'));
     if (S.fasts[d]) parts.push(A.T('Fasted'));
+    var qp = A.quran && A.quran.on(d);
+    if (qp) parts.push(A.ar() ? 'القرآن ' + A.fmtN(qp) + ' صفحة' : 'Qurʾān ' + A.plural(qp, 'page'));
     return (
       A.fmtDate(d, 'short') +
       ' · ' +
@@ -447,6 +474,15 @@
       'Adhkār counts plus the tracker',
       '<div class="chart" id="chTrend"></div>'
     );
+    if (c.hasQuran)
+      h += chartCard(
+        'quran',
+        'Qurʾān reading',
+        A.ar()
+          ? A.fmtN(c.read) + ' صفحة · <a class="gold" href="#/quran/progress">تقدّم القراءة</a>'
+          : A.plural(c.read, 'page') + ' · <a class="gold" href="#/quran/progress">Full reading progress</a>',
+        '<div class="chart" id="chQuran"></div>'
+      );
     h += chartCard(
       'sess',
       'Sessions completed',
@@ -551,6 +587,24 @@
         })
         .reverse()
     );
+    if (c.hasQuran && $('#chQuran', el)) {
+      var qData = c.cur.map(function (d) {
+        return { label: shortLabel(d, n), title: A.fmtDate(d, 'short'), v: A.quran.on(d) };
+      });
+      A.chart.columns($('#chQuran', el), qData, {
+        label: 'Qurʾān reading',
+        unit: 'Pages',
+        color: 'var(--jade)'
+      });
+      tables.quran = A.chart.table(
+        [A.T('Day'), A.T('Pages')],
+        c.cur
+          .map(function (d) {
+            return [A.fmtDate(d, 'short'), A.fmtN(A.quran.on(d))];
+          })
+          .reverse()
+      );
+    }
     var rows = [];
     if (period > 30) {
       for (var i = 0; i < n; i += 7) {
