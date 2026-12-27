@@ -127,9 +127,11 @@
         if (kh.read[p] === today) now++;
       }
     var left = PAGES - n,
-      days = Math.max(1, A.daysBetween(today, kh.end) + 1),
+      soon = today < kh.start,
+      late = today > kh.end && left > 0,
+      days = Math.max(1, A.daysBetween(soon ? kh.start : today, kh.end) + 1),
       /* the day's share is worked out from what was left this morning, so a missed day is spread over those to come */
-      share = Math.ceil((left + now) / days);
+      share = soon || late ? 0 : Math.ceil((left + now) / days);
     return {
       on: true,
       read: n,
@@ -140,8 +142,12 @@
       days: days,
       day: Math.max(1, A.daysBetween(kh.start, today) + 1),
       len: A.daysBetween(kh.start, kh.end) + 1,
+      start: kh.start,
       end: kh.end,
       by: kh.by,
+      /* set for a day still to come, or its last day gone by with pages left */
+      soon: soon,
+      late: late,
       done: n >= PAGES,
       past: kh.past.length,
       next: K.nextPage()
@@ -171,19 +177,31 @@
       return { p: p, n: n, got: got, done: n > 0 && got >= n };
     });
   };
-  K.begin = function (days, from, by) {
+  K.begin = function (days, from, by, start) {
     var d = D(),
-      k = A.today();
+      k = start || A.today();
     d.khatm.on = true;
     d.khatm.start = k;
     d.khatm.end = A.shift(k, Math.max(1, Math.round(days)) - 1);
     d.khatm.from = A.clamp(Math.round(from) || 1, 1, PAGES);
     d.khatm.by = by === 'day' ? 'day' : 'prayer';
     d.khatm.read = {};
+    /* what was already ticked in Ramaḍān's thirty is not asked for again */
+    if (A.ramadanInfo && A.ramadanInfo().on) {
+      var z = juzs();
+      for (var j = 1; j <= 30; j++) if (z[j]) K.juzRead(j, true, A.shift(A.today(), -1));
+    }
     A.save(true);
+  };
+  /* a khatm meant for Ramaḍān: over what is left of it, or from its first day when that is near */
+  K.forRamadan = function () {
+    var r = A.ramadanInfo ? A.ramadanInfo() : { on: false, daysTo: 99 };
+    if (r.on) return { days: r.len - r.day + 1, start: A.today(), now: true };
+    return r.daysTo <= 14 ? { days: r.len, start: r.start } : null;
   };
   K.reset = function (days) {
     D().khatm.end = A.shift(A.today(), Math.max(1, Math.round(days)) - 1);
+    if (D().khatm.start > A.today()) D().khatm.start = A.today();
     A.save();
   };
   K.finish = function () {
@@ -191,6 +209,11 @@
     kh.past.push({ start: kh.start, end: A.today() });
     kh.on = false;
     kh.read = {};
+    /* finished in Ramaḍān, it is Ramaḍān's khatm too */
+    if (A.ramadanInfo && A.ramadanInfo().on && S.ramadan && S.ramadan.khatm) {
+      S.ramadan.khatm.done = (S.ramadan.khatm.done | 0) + 1;
+      S.ramadan.khatm.juz = {};
+    }
     A.save(true);
   };
   K.stop = function () {
@@ -198,28 +221,24 @@
     D().khatm.read = {};
     A.save(true);
   };
+  function juzs() {
+    return (S.ramadan && S.ramadan.khatm && S.ramadan.khatm.juz) || {};
+  }
   /* Ramaḍān's thirty juzʾ and this khatm are the same reading: a juzʾ whose pages are all read is ticked there, and one
      ticked there is read here. */
   function joinRamadan() {
-    var kh = D().khatm,
-      z = S.ramadan && S.ramadan.khatm && S.ramadan.khatm.juz;
-    if (!kh.on || !z || !A.ramadanInfo || !A.ramadanInfo().on) return;
-    for (var j = 1; j <= 30; j++) {
-      if (z[j]) continue;
-      var x = K.juz(j),
-        all = true;
-      for (var p = x.p; p <= x.end && all; p++) all = !!kh.read[p];
-      if (all) z[j] = Date.now();
-    }
+    var z = juzs();
+    if (!D().khatm.on || !A.ramadanInfo || !A.ramadanInfo().on) return;
+    for (var j = 1; j <= 30; j++) if (!z[j] && K.juzDone(j) >= 1) z[j] = Date.now();
   }
-  K.juzRead = function (j, on) {
+  K.juzRead = function (j, on, day) {
     var kh = D().khatm,
       x = K.juz(j),
-      k = A.today();
+      k = day || A.today();
     if (!kh.on) return;
     for (var p = x.p; p <= x.end; p++)
       if (on) kh.read[p] = kh.read[p] || k;
-      else if (kh.read[p] === k) delete kh.read[p];
+      else delete kh.read[p];
   };
   K.juzDone = function (j) {
     var kh = D().khatm,
@@ -227,6 +246,150 @@
       n = 0;
     if (kh.on) for (var p = x.p; p <= x.end; p++) if (kh.read[p]) n++;
     return n / (x.end - x.p + 1);
+  };
+  /* ---------- tarāwīḥ ----------
+     Where the prayer has reached, in quarters of a ḥizb, night by night. It is kept apart from the reader's own khatm:
+     what is heard behind an imam is not what one has read. Behind an imam a night missed goes on without us, so the
+     nights between are reckoned at his pace; one who leads takes up where they stopped. */
+  K.quarter = function (i) {
+    var r = Q.r[i - 1];
+    return { s: r[0], a: r[1], p: r[2], line: r[3] };
+  };
+  K.quarterEnd = function (i) {
+    if (i >= 240) return { s: 114, a: 6, p: PAGES };
+    var n = Q.r[i];
+    return n[1] > 1 ? { s: n[0], a: n[1] - 1, p: endBefore(n) } : { s: n[0] - 1, a: Q.s[n[0] - 2][3], p: endBefore(n) };
+  };
+  /* how far it had come before night n, and how far night n would bring it */
+  function reckon(start, len, n) {
+    var tw = D().tw,
+      at = 0,
+      q = 0;
+    /* a mosque may complete it on an earlier night than the last */
+    len = tw.end ? Math.min(tw.end, len) : len;
+    for (var m = n - 1; m >= 1 && !at; m--) if ((q = tw.to[A.shift(start, m - 2)] || 0)) at = m;
+    var step = (240 - q) / Math.max(1, len - at),
+      from = tw.way === 'lead' ? q : Math.round(q + step * (n - at - 1)),
+      left = 240 - from;
+    return {
+      from: Math.min(240, from + 1),
+      to: Math.min(240, from + Math.max(1, Math.ceil(left / Math.max(1, len - n + 1)))),
+      done: from >= 240
+    };
+  }
+  K.tarawih = function (n) {
+    var t = A.tarawihNight ? A.tarawihNight() : null;
+    if (!t) return null;
+    n = A.clamp(n || t.n, 1, t.len);
+    var k = A.shift(t.start, n - 2),
+      r = reckon(t.start, t.len, n),
+      got = D().tw.to[k];
+    return {
+      k: k,
+      n: n,
+      len: t.len,
+      now: n === t.n && !t.over,
+      last: t.n,
+      over: !!t.over,
+      tonight: n === t.n && t.tonight,
+      from: got && got < r.from ? got : r.from,
+      to: got || r.to,
+      reached: got || 0,
+      rak: (S.ramadan.taraweeh || {})[k] || 0,
+      done: r.done
+    };
+  };
+  /* an imam's own share of a night: all of it, or his half where two lead */
+  K.twMine = function (t) {
+    var part = D().tw.part,
+      n = t.to - t.from + 1,
+      half = Math.ceil(n / 2);
+    if (D().tw.way !== 'lead' || !part || n < 2) return { from: t.from, to: t.to };
+    return part === 1 ? { from: t.from, to: t.from + half - 1 } : { from: t.from + half, to: t.to };
+  };
+  /* its pages, and the first of them not yet gone over today */
+  K.twPages = function (t) {
+    var m = K.twMine(t),
+      a = K.quarter(m.from),
+      b = K.quarterEnd(m.to),
+      p = a.p,
+      got = 0,
+      first = 0;
+    for (; p <= b.p; p++)
+      if (K.readToday(p)) got++;
+      else first = first || p;
+    return { a: a, b: b, n: b.p - a.p + 1, got: got, p: first || a.p, done: !first };
+  };
+  /* the portion of the night that follows a day, whether or not that day has come */
+  K.twOn = function (k) {
+    var i = A.ramadanInfo && A.ramadanInfo(),
+      n = i && i.start ? A.daysBetween(i.start, k) + 2 : 0;
+    if (!(n >= 1 && n <= i.len)) return null;
+    var r = reckon(i.start, i.len, n);
+    return r.done
+      ? null
+      : { n: n, k: k, from: r.from, to: D().tw.to[k] || r.to, rak: (S.ramadan.taraweeh || {})[k] || 0 };
+  };
+  /* ---------- reminders ----------
+     Each of the reader's own rings follows a prayer they chose, says what there is to read, and opens on it. The phone
+     and the computer both take them from here, some days ahead (core.js, desk.js). */
+  K.ring = function (k, t) {
+    var r = D().rem,
+      out = [],
+      kh = K.khatm(),
+      today = k === A.today(),
+      L = function (en, ar) {
+        return A.ar() ? ar : en;
+      },
+      N = A.fmtN;
+    function add(id, title, text, route) {
+      if (t && isFinite(t[r[id]]))
+        out.push({ id: 'q' + id + '-' + k, at: t[r[id]] + 20 * 60000, t: title, b: text, r: route });
+    }
+    function pages(n) {
+      return L(
+        n + (n === 1 ? ' page' : ' pages'),
+        n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : N(n) + (n <= 10 ? ' صفحات' : ' صفحة')
+      );
+    }
+    function at(x) {
+      return K.name(x.s) + ' ' + N(x.a);
+    }
+    if (r.khatm && kh.on && !kh.soon && k <= kh.end && !(today && !kh.togo))
+      add('khatm', L('Your Qurʾān for today', 'وردك من القرآن'), pages(today ? kh.togo : kh.share), '#/q/khatm');
+    if (r.tw && !A.prayerExcused(k, 'isha')) {
+      var tw = K.twOn(k),
+        way = D().tw.way,
+        x = tw && way !== 'home' && !tw.rak && K.twPages(tw);
+      if (x && !(today && x.done))
+        add(
+          'tw',
+          way === 'lead' ? L('You lead tonight', 'إمامتك الليلة') : L('Tonight behind the imam', 'الليلة خلف الإمام'),
+          at(x.a) + L(' to ', ' إلى ') + at(x.b) + ' · ' + pages(x.n),
+          '#/q/tw'
+        );
+    }
+    if (r.hifz && (K.due().length || !today))
+      add(
+        'hifz',
+        L('Time to revise', 'حان وقت المراجعة'),
+        L('Pages you have memorised', 'صفحات مما تحفظ'),
+        '#/quran/known'
+      );
+    return out;
+  };
+  K.rings = function (days) {
+    var out = [];
+    for (var i = 0; i < days; i++) {
+      var k = A.shift(A.today(), i);
+      out = out.concat(K.ring(k, S.loc ? A.pday(k) : null));
+    }
+    return out;
+  };
+  K.twReach = function (k, q, rak) {
+    D().tw.to[k] = A.clamp(q, 1, 240);
+    if (rak) S.ramadan.taraweeh[k] = rak;
+    A.save();
   };
   /* ---------- memorised ----------
      hifz: { page: [level, day last practised, days until the next] }; level 1 learning, 2 to review, 3 strong */
@@ -271,7 +434,7 @@
       var x = h[p],
         late = x && x[0] > 1 ? A.daysBetween(x[1], t) - x[2] : -1;
       if (late >= 0 || (x && x[0] === 2 && A.daysBetween(x[1], t) > 0)) {
-        if (run && run.to === p - 1 && run.to - run.from < 4) {
+        if (run && run.to === p - 1 && run.to - run.from < 4 && Q.p[p - 1][1] !== 1) {
           run.to = p;
           run.late = Math.max(run.late, late);
         } else runs.push((run = { from: p, to: p, late: late, ago: A.daysBetween(x[1], t), level: x[0] }));
@@ -305,29 +468,58 @@
     return { level: some ? low : 0, part: some / n };
   };
   /* ---------- a passage for each rakʿah ----------
-     Whole sūrahs from the pages marked strong or to review, never from what is still being learnt. Of those that fit the
-     length asked for, the ones led longest ago come first, and those due for review before the rest; the second rakʿah
-     follows the first in the order of the muṣḥaf. */
+     From the pages marked strong or to review, never from what is still being learnt: whole sūrahs, and of the long ones
+     the quarters of a ḥizb that are known from end to end. A passage is a sūrah's number, or 'r' and a quarter's. Of those
+     that fit the length asked for, the ones led longest ago come first, and those due for review before the rest; the
+     second rakʿah follows the first in the order of the muṣḥaf. */
   var LINES = { short: [2, 8], usual: [6, 24], long: [20, 90] };
   K.linesOf = function (s) {
     var a = K.sura(s),
       n = s < 114 ? K.sura(s + 1) : { p: PAGES, line: 18 };
     return Math.max(1, (n.p - a.p) * 15 + (n.line - (Q.s[s] && Q.s[s][4] ? 2 : 1)) - a.line);
   };
+  /* where a passage begins and ends */
+  K.passage = function (id) {
+    if (typeof id === 'number') {
+      var x = K.sura(id);
+      return { id: id, s: id, a: 1, e: x.of, p: x.p, to: K.suraEnd(id), lines: K.linesOf(id), whole: true };
+    }
+    var i = +id.slice(1) - 1,
+      r = Q.r[i],
+      n = Q.r[i + 1],
+      last = Q.s[r[0] - 1][3];
+    return {
+      id: id,
+      s: r[0],
+      a: r[1],
+      e: n && n[0] === r[0] ? n[1] - 1 : last,
+      p: r[2],
+      to: n ? endBefore(n) : PAGES,
+      lines: n ? (n[2] - r[2]) * 15 + n[3] - r[3] : 30
+    };
+  };
+  function isKnown(from, to) {
+    var due = false;
+    for (var p = from; p <= to; p++) {
+      var l = K.level(p);
+      if (l < 2) return 0;
+      if (l === 2) due = true;
+    }
+    return due ? 1 : 2;
+  }
   K.canLead = function () {
     var out = [];
-    for (var s = 2; s <= 114; s++) {
-      var a = K.sura(s),
-        e = K.suraEnd(s),
-        ok = true,
-        due = false;
-      for (var p = a.p; p <= e && ok; p++) {
-        var l = K.level(p);
-        ok = l >= 2;
-        if (l === 2) due = true;
-      }
-      if (ok) out.push({ s: s, lines: K.linesOf(s), due: due, last: D().led[s] || '' });
+    function add(id) {
+      var x = K.passage(id),
+        k = isKnown(x.p, x.to);
+      if (k) out.push({ id: id, s: x.s, p: x.p, a: x.a, lines: x.lines, due: k === 1, last: D().led[id] || '' });
     }
+    for (var s = 2; s <= 114; s++) add(s);
+    /* a quarter that runs into the next sūrah is left out, and one that is a whole short sūrah is there already */
+    Q.r.forEach(function (r, i) {
+      var n = Q.r[i + 1];
+      if (n && (n[0] === r[0] || (n[0] === r[0] + 1 && n[1] === 1)) && K.linesOf(r[0]) > 90) add('r' + (i + 1));
+    });
     return out;
   };
   K.suggest = function (rakahs, len, avoid) {
@@ -338,33 +530,33 @@
       }),
       from = fit.length >= rakahs ? fit : can;
     avoid = avoid || [];
-    from = from
-      .filter(function (x) {
-        return avoid.indexOf(x.s) < 0;
-      })
-      .sort(function (a, b) {
-        return (a.last < b.last ? -1 : a.last > b.last ? 1 : 0) || +b.due - +a.due || b.s - a.s;
-      })
-      .slice(0, rakahs);
     return from
-      .map(function (x) {
-        return x.s;
+      .filter(function (x) {
+        return avoid.indexOf(x.id) < 0;
       })
       .sort(function (a, b) {
-        return a - b;
+        return (a.last < b.last ? -1 : a.last > b.last ? 1 : 0) || +b.due - +a.due || b.s - a.s || a.p - b.p;
+      })
+      .slice(0, rakahs)
+      .sort(function (a, b) {
+        return a.s - b.s || a.a - b.a;
+      })
+      .map(function (x) {
+        return x.id;
       });
   };
   K.led = function (list) {
     var t = A.today();
-    list.forEach(function (s) {
-      D().led[s] = t;
-      K.log(K.sura(s).p, K.suraEnd(s), 'prayed');
+    list.forEach(function (id) {
+      var x = K.passage(id);
+      D().led[id] = t;
+      K.log(x.p, x.to, 'prayed');
     });
     A.save();
   };
   /* ---------- where to go next ----------
-     The one thing most worth opening now, by the hour and by what has been set: never more than one. */
-  K.next = function () {
+     What is worth opening now, by the hour and by what has been set: the first is the one to open, the rest stand by. */
+  K.ways = function () {
     var n = A.now(),
       L = function (en, ar) {
         return A.ar() ? ar : en;
@@ -372,17 +564,50 @@
       f = A.jumuah ? A.jumuah() : { on: false },
       k = K.khatm(),
       due = K.due(),
-      at = D().at;
-    if (f.on && !(f.rec && f.rec.kahf)) {
-      var kp = at.p >= 293 && at.p <= 304 ? at.p : 293;
-      return { id: 'kahf', t: L('Al-Kahf for Friday', 'الكهف ليوم الجمعة'), p: kp, a: 18 };
-    }
-    if (n.t && n.t.isha && n.now >= n.t.isha && !K.readToday(562) && !(k.on && k.togo))
-      return { id: 'mulk', t: L('Al-Mulk before sleep', 'الملك قبل النوم'), p: 562, a: 67 };
-    if (k.on && k.togo) return { id: 'khatm', t: L('Continue your khatm', 'تابع ختمتك'), p: k.next, n: k.togo };
-    if (due.length) return { id: 'review', t: L('Review what you know', 'راجع محفوظك'), p: due[0].from, to: due[0].to };
-    if (at.p) return { id: 'resume', t: L('Continue', 'تابع'), p: at.p };
-    return { id: 'start', t: L('Begin', 'ابدأ'), p: 1 };
+      at = D().at,
+      out = [];
+    if (f.on && !(f.rec && f.rec.kahf))
+      out.push({
+        id: 'kahf',
+        t: L('Al-Kahf for Friday', 'الكهف ليوم الجمعة'),
+        p: at.p >= 293 && at.p <= 304 ? at.p : 293,
+        a: 18
+      });
+    if (n.t && n.t.isha && n.now >= n.t.isha && !K.readToday(562))
+      out.push({ id: 'mulk', t: L('Al-Mulk before sleep', 'الملك قبل النوم'), p: 562, a: 67 });
+    var tw = K.tarawih(),
+      hour = n.t && n.t.maghrib && n.now >= n.t.maghrib;
+    /* one who leads prepares through the day; one who follows is shown it as the prayer comes near */
+    var mine = tw && !tw.over && !tw.rak && !tw.done && D().tw.way && D().tw.way !== 'home' && K.twPages(tw),
+      leads = D().tw.way === 'lead';
+    if (mine && !(leads && mine.done) && (leads || hour || tw.tonight))
+      out.push({
+        id: 'tarawih',
+        t: leads ? L('You lead tonight', 'إمامتك الليلة') : L('Tonight’s tarāwīḥ', 'تراويح الليلة'),
+        p: leads ? mine.p : mine.a.p,
+        a: mine.p === mine.a.p ? mine.a.s : 0,
+        to: mine.b.p
+      });
+    if (k.on && (k.togo || k.late))
+      out.splice(out.length && (out[0].id === 'kahf' || (leads && mine && !mine.done)) ? 1 : 0, 0, {
+        id: 'khatm',
+        t: L('Continue your khatm', 'تابع ختمتك'),
+        p: k.next
+      });
+    if (due.length)
+      out.push({ id: 'review', t: L('Review what you know', 'راجع محفوظك'), p: due[0].from, to: due[0].to });
+    if (
+      at.p &&
+      !out.some(function (x) {
+        return x.p === at.p;
+      })
+    )
+      out.push({ id: 'resume', t: L('Last opened', 'آخر ما فتحت'), p: at.p });
+    if (!out.length) out.push({ id: 'start', t: L('Begin', 'ابدأ'), p: 1 });
+    return out;
+  };
+  K.next = function () {
+    return K.ways()[0];
   };
   K.readToday = function (p) {
     var d = D().days[A.today()];

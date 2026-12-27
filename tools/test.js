@@ -205,7 +205,7 @@ const BANNED = [
 ];
 const shown = fs
   .readdirSync(path.join(ROOT, 'web/js'))
-  .filter((f) => f !== 'cities.js' && f !== 'kahf.js') /* generated: verbatim sources keep their own punctuation */
+  .filter((f) => f !== 'cities.js' && f !== 'kahf.js' && f !== 'quran-en.js') /* generated: verbatim sources keep their own punctuation */
   .map((f) => [f, fs.readFileSync(path.join(ROOT, 'web/js', f), 'utf8')]);
 shown.forEach(([f, src]) => {
   const text = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');

@@ -80,6 +80,9 @@
     left: 'M15 5l-7 7 7 7',
     right: 'M9 5l7 7-7 7',
     down: 'M6 9l6 6 6-6',
+    people: 'M12 4.2a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM7.5 15.5c0-2.7 1.9-4.3 4.5-4.3s4.5 1.6 4.5 4.3M4 20.5c0-1.7 1.1-2.8 2.7-2.8s2.7 1.1 2.7 2.8M14.6 20.5c0-1.7 1.1-2.8 2.7-2.8s2.7 1.1 2.7 2.8',
+    flag: 'M6 21V4.5M6 5h11.5l-2.3 3.8 2.3 3.700H6',
+    split: 'M12 3.5v17M8.5 7.5H4v9h4.5M15.5 7.5H20v9h-4.5',
     up: 'M6 15l6-6 6 6',
     close: 'M6 6l12 12M18 6 6 18',
     more: 'M12 6.5h.01M12 12h.01M12 17.5h.01',
@@ -442,6 +445,10 @@
         marks: [],
         led: {},
         lead: { len: 'usual', plan: {} },
+        /* tarāwīḥ: behind an imam or leading, how many rakʿahs, and the quarter of a ḥizb reached each night */
+        tw: { way: '', rak: 8, part: 0, end: 0, to: {} },
+        rem: { khatm: '', tw: '', hifz: '' },
+        home: '',
         night: '',
         till: 'on',
         set: 0,
@@ -625,6 +632,30 @@
       });
       q.at.p = page(q.at.p) ? +q.at.p : 0;
       if (['page', 'sura', 'on'].indexOf(q.till) < 0) q.till = 'on';
+      /* a passage is a sūrah's number, or 'r' and the number of a quarter of a ḥizb */
+      var place = function (x) {
+        var r = /^r(\d+)$/.exec(x);
+        return r ? +r[1] >= 1 && +r[1] <= 240 : /^\d+$/.test(x) && +x >= 1 && +x <= 114;
+      };
+      Object.keys(q.led).forEach(function (x) {
+        if (!place(x) || !ISO_RE.test(q.led[x])) delete q.led[x];
+      });
+      Object.keys(q.lead.plan).forEach(function (k) {
+        if (!Array.isArray(q.lead.plan[k]) || !q.lead.plan[k].every(place)) delete q.lead.plan[k];
+      });
+      if (['short', 'usual', 'long'].indexOf(q.lead.len) < 0) q.lead.len = 'usual';
+      if (['imam', 'lead', 'home'].indexOf(q.tw.way) < 0) q.tw.way = '';
+      if ([1, 2].indexOf(q.tw.part) < 0) q.tw.part = 0;
+      if (!(q.tw.end >= 20 && q.tw.end <= 29) || q.tw.end % 1) q.tw.end = 0;
+      ['khatm', 'tw', 'hifz'].forEach(function (k) {
+        if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(q.rem[k]) < 0) q.rem[k] = '';
+      });
+      if (['khatm', 'hifz', 'off'].indexOf(q.home) < 0) q.home = '';
+      if ([8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
+      Object.keys(q.tw.to).forEach(function (k) {
+        var n = q.tw.to[k];
+        if (!ISO_RE.test(k) || !(n >= 1 && n <= 240) || n % 1) delete q.tw.to[k];
+      });
     })(s.quran);
     Object.keys(s.counts).forEach(function (k) {
       if (!num(s.counts[k]) || s.counts[k] < 0) delete s.counts[k];
@@ -981,6 +1012,9 @@
     });
     Object.keys(b.led || {}).forEach(function (s) {
       if (!a.led[s] || b.led[s] > a.led[s]) a.led[s] = b.led[s];
+    });
+    Object.keys((b.tw && b.tw.to) || {}).forEach(function (k) {
+      a.tw.to[k] = Math.max(a.tw.to[k] || 0, b.tw.to[k]);
     });
     (b.marks || []).forEach(function (m) {
       if (

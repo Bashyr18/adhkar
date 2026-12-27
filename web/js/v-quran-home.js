@@ -1,0 +1,1856 @@
+/* The Qurʾān's home: the next page itself, the day's share, the way to every sūrah and juzʾ, what is memorised, and the
+   passages for prayer. The page is mushaf.js, the reader v-quran.js, what is known of the reader quran.js. */
+(function () {
+  'use strict';
+  var A = window.A,
+    S = A.S,
+    $ = A.$,
+    $$ = A.$$,
+    esc = A.esc,
+    ic = A.icon,
+    K = A.quran,
+    M = A.mushafPage,
+    Q = window.QURAN;
+  if (!K || !K.ui) return;
+  var U = K.ui,
+    LEVEL = U.LEVEL;
+  function L(en, ar) {
+    return A.ar() ? ar : en;
+  }
+  function N(n) {
+    return A.fmtN(n);
+  }
+  function D() {
+    return S.quran;
+  }
+  function glyph(c) {
+    return String.fromCharCode(c);
+  }
+  /* a sūrah's name as the Complex writes it; al-Fātiḥah's stands only over its own page */
+  function name(s) {
+    return '<span class="qx-ar" aria-hidden="true">' + glyph(s === 1 ? 0xe001 : 0xe100 + s) + '</span>';
+  }
+  function seal(n, cls) {
+    return (
+      '<span class="qx-n' +
+      (cls ? ' ' + cls : '') +
+      '"><svg aria-hidden="true"><use href="#mq-seal"/></svg><b>' +
+      n +
+      '</b></span>'
+    );
+  }
+  function ref(s, a) {
+    return K.name(s) + ' ' + N(s) + ':' + N(a);
+  }
+  function readIn(from, to) {
+    var kh = D().khatm,
+      n = 0;
+    if (kh.on) for (var p = from; p <= to; p++) if (kh.read[p]) n++;
+    return n / (to - from + 1);
+  }
+  function plain(t) {
+    return String(t || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f\u064b-\u065f\u0670ʿʾ'`’\-\s]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه');
+  }
+  function western(t) {
+    return String(t).replace(/[٠-٩]/g, function (d) {
+      return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);
+    });
+  }
+
+  /* ================= the index: every sūrah, juzʾ and quarter, what is saved, and the whole at a glance ================= */
+  var F = { tab: 'sura' };
+  /* a name and its calligraphy on one line, what it is and its page on the next, and the gold of what has been read */
+  function row(o) {
+    return (
+      '<button type="button" class="qx-r' +
+      (o.cur ? ' cur' : '') +
+      '" data-a="q-to" data-p="' +
+      o.p +
+      '"' +
+      (o.s ? ' data-sura="' + o.s + '"' : '') +
+      '>' +
+      o.lead +
+      '<b class="t">' +
+      o.t +
+      '</b>' +
+      (o.end || '<i></i>') +
+      '<small>' +
+      o.sub +
+      '</small><small class="num">' +
+      (o.pg || N(o.p)) +
+      '</small>' +
+      (o.f ? '<i class="qx-f" style="width:' + Math.round(o.f * 100) + '%"></i>' : '') +
+      '</button>'
+    );
+  }
+  function dot(lv) {
+    return lv.level ? '<i class="q-dot l' + lv.level + (lv.part < 1 ? ' half' : '') + '"></i>' : '';
+  }
+  function here() {
+    return K.suraOf(U.at() || D().at.p || 1);
+  }
+  function onPage(p) {
+    return L('page ', 'صفحة ') + N(p);
+  }
+  function suraRow(s) {
+    var x = K.sura(s),
+      end = K.suraEnd(s),
+      f = readIn(x.p, end);
+    return row({
+      p: x.p,
+      s: s,
+      cur: D().at.p && s === here(),
+      lead: seal(N(s), f >= 1 ? 'full' : ''),
+      t:
+        (A.ar()
+          ? name(s) + '<span class="sr">' + esc(x.ar) + '</span>'
+          : '<span class="no-tr">' + esc(x.en) + '</span>') + dot(K.levelOf(x.p, end)),
+      sub:
+        (x.makki ? L('Makkan', 'مكية') : L('Madinan', 'مدنية')) +
+        ' · ' +
+        L(A.plural(x.of, 'verse'), 'آياتها ' + N(x.of)),
+      end: A.ar() ? '' : name(s),
+      f: f
+    });
+  }
+  function juzRow(j) {
+    var x = K.juz(j),
+      now = U.at() || D().at.p,
+      cur = now && K.juzOf(now) === j,
+      ar = '<span class="qx-ar" aria-hidden="true">' + glyph(0xe200 + j) + '</span>',
+      h = '';
+    for (var i = 0; i < 8; i++) {
+      var r = Q.r[(j - 1) * 8 + i],
+        n = Q.r[(j - 1) * 8 + i + 1],
+        hz = (j - 1) * 2 + (i > 3 ? 2 : 1),
+        to = n ? Math.max(r[2], n[2] - 1) : K.pages,
+        q = ['', '¼', '½', '¾'][i % 4];
+      h +=
+        '<button type="button" class="' +
+        (q ? '' : 'h') +
+        (readIn(r[2], to) >= 1 ? ' on' : '') +
+        '" data-a="q-to" data-p="' +
+        r[2] +
+        '" aria-label="' +
+        L('Ḥizb ', 'الحزب ') +
+        N(hz) +
+        (q ? ' ' + q : '') +
+        ', ' +
+        esc(ref(r[0], r[1])) +
+        '">' +
+        (q || '<small>' + L('Ḥizb', 'حزب') + '</small>' + N(hz)) +
+        '</button>';
+    }
+    var f = K.juzDone(j);
+    return (
+      '<div class="qx-j">' +
+      row({
+        p: x.p,
+        cur: cur,
+        lead: seal(N(j), f >= 1 ? 'full' : ''),
+        t: (A.ar() ? ar + '<span class="sr">الجزء ' + N(j) + '</span>' : 'Juzʾ ' + j) + dot(K.levelOf(x.p, x.end)),
+        sub: esc(ref(x.s, x.a)),
+        end: A.ar() ? '' : ar,
+        f: f
+      }) +
+      '<div class="qx-h">' +
+      h +
+      '</div></div>'
+    );
+  }
+  /* thirty columns, a mark for each page: gold is read in this khatm, green is memorised */
+  function mapHTML(which) {
+    var kh = D().khatm,
+      today = A.today(),
+      paths = { a: '', b: '', c: '', o: '', n: '' };
+    for (var j = 1; j <= 30; j++) {
+      var x = K.juz(j),
+        from = j > 1 && K.juz(j - 1).end >= x.p ? x.p + 1 : x.p;
+      if (j === 1) from = 1;
+      for (var p = from, r = 0; p <= x.end; p++, r++) {
+        var k =
+          which === 'read'
+            ? kh.on && kh.read[p]
+              ? kh.read[p] === today
+                ? 'n'
+                : 'a'
+              : 'o'
+            : ['o', 'c', 'b', 'a'][K.level(p)];
+        paths[k] += 'M' + ((A.ar() ? 30 - j : j - 1) * 10 + 1.4) + ' ' + (r * 5.6 + 1) + 'h7.2v4.2h-7.2Z';
+      }
+    }
+    var n = K.known(),
+      k2 = K.khatm(),
+      sum = which === 'read' ? (k2.on ? k2.read : 0) : n.strong + n.review;
+    return (
+      '<figure class="q-fig"><figcaption><b>' +
+      (which === 'read' ? L('Read in this khatm', 'المقروء في هذه الختمة') : L('Memorised', 'المحفوظ')) +
+      '</b><span class="num">' +
+      N(sum) +
+      ' / ' +
+      N(604) +
+      '</span></figcaption><svg class="q-map ' +
+      which +
+      '" data-a="q-map" viewBox="0 0 300 130" role="img" aria-label="' +
+      L('The muṣḥaf, juzʾ by juzʾ', 'المصحف جزءًا جزءًا') +
+      '">' +
+      ['o', 'c', 'b', 'a', 'n']
+        .map(function (c) {
+          return '<path class="' + c + '" d="' + paths[c] + '"/>';
+        })
+        .join('') +
+      '</svg><div class="q-ax"><span>' +
+      [1, 10, 20, 30].map(N).join('</span><span>') +
+      '</span></div></figure>'
+    );
+  }
+  A.acts['q-map'] = function (el, e) {
+    var b = el.getBoundingClientRect(),
+      i = A.clamp(Math.floor(((e.clientX - b.left) / b.width) * 30), 0, 29);
+    F.tab = 'juz';
+    paintIndex();
+    var c = $$('.qx-j')[A.ar() ? 29 - i : i];
+    if (c) c.scrollIntoView({ block: 'center', behavior: S.prefs.motion ? 'smooth' : 'auto' });
+  };
+  function none(t) {
+    return '<p class="faint q-none">' + t + '</p>';
+  }
+  function list() {
+    var h = '',
+      i;
+    if (F.tab === 'sura') for (i = 1; i <= 114; i++) h += suraRow(i);
+    else if (F.tab === 'juz') for (i = 1; i <= 30; i++) h += juzRow(i);
+    else if (F.tab === 'map') h = mapHTML('read') + mapHTML('known');
+    else
+      h =
+        D()
+          .marks.map(function (m) {
+            return row({
+              p: K.pageOf(m.s, m.a),
+              lead: '<span class="qx-n mk">' + ic('bookmark', 's') + '</span>',
+              t: esc(ref(m.s, m.a)),
+              sub: A.fmtDate(A.keyAt(m.t), 'short'),
+              end: name(m.s)
+            });
+          })
+          .join('') || none(L('Hold a verse to save it', 'اضغط مطوّلًا على آية لحفظها'));
+    return h;
+  }
+  function found(q) {
+    var w = western(q),
+      m = /^\s*(\d{1,3})\s*[:.\s]\s*(\d{1,3})\s*$/.exec(w),
+      n = /^\s*(\d{1,3})\s*$/.exec(w),
+      h = '';
+    if (m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= Q.s[m[1] - 1][3])
+      return row({
+        p: K.pageOf(+m[1], +m[2]),
+        lead: seal(N(+m[2])),
+        t: esc(ref(+m[1], +m[2])),
+        sub: L('Verse', 'آية'),
+        end: name(+m[1])
+      });
+    if (n && +n[1] >= 1 && +n[1] <= 604)
+      h += row({
+        p: +n[1],
+        lead: '<span class="qx-n mk">' + ic('book', 's') + '</span>',
+        t: L('Page ', 'صفحة ') + N(+n[1]),
+        sub: esc(K.name(K.suraOf(+n[1]))),
+        end: name(K.suraOf(+n[1]))
+      });
+    if (n && +n[1] >= 1 && +n[1] <= 30) h += juzRow(+n[1]);
+    w = plain(q);
+    Q.s.forEach(function (x, i) {
+      if ((n && +n[1] === i + 1) || (!n && w && (plain(x[0]).indexOf(w) >= 0 || plain(x[1]).indexOf(w) >= 0)))
+        h += suraRow(i + 1);
+    });
+    return h || none(L('Nothing by that name', 'لا شيء بهذا الاسم'));
+  }
+  function indexHTML() {
+    return (
+      '<div class="qx-bar"><label class="search qx-s">' +
+      ic('search', 's') +
+      '<input type="search" class="qx-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="' +
+      L('Sūrah, page or 2:255', 'سورة أو صفحة أو ٢:٢٥٥') +
+      '" aria-label="' +
+      L('Go to', 'انتقل إلى') +
+      '" /></label><div class="seg sm">' +
+      [
+        ['sura', L('Sūrahs', 'السور')],
+        ['juz', L('Juzʾ', 'الأجزاء')],
+        ['saved', L('Saved', 'المحفوظات')],
+        ['map', L('Map', 'الخريطة')]
+      ]
+        .map(function (x) {
+          return (
+            '<button type="button" data-a="q-tab" data-v="' +
+            x[0] +
+            '" aria-pressed="' +
+            (F.tab === x[0]) +
+            '">' +
+            x[1] +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><button type="button" class="ib" data-a="q-seek" aria-label="' +
+      L('Search', 'بحث') +
+      '">' +
+      ic('search', 's') +
+      '</button></div><div class="qx-l ' +
+      F.tab +
+      '">' +
+      list() +
+      '</div>'
+    );
+  }
+  /* the search in the place of the tabs, and back */
+  A.acts['q-seek'] = function (el) {
+    var x = el.closest('.qx'),
+      on = x.classList.toggle('finding'),
+      i = $('.qx-q', x);
+    el.innerHTML = ic(on ? 'close' : 'search', 's');
+    el.setAttribute('aria-label', on ? L('Close', 'إغلاق') : L('Search', 'بحث'));
+    i.value = '';
+    if (on) i.focus();
+    else paintIndex();
+  };
+  function paintIndex(q) {
+    var l = $$('.qx-l').pop();
+    if (!l) return;
+    $$('.qx-bar button', l.parentNode).forEach(function (b) {
+      b.setAttribute('aria-pressed', !q && b.dataset.v === F.tab);
+    });
+    l.className = 'qx-l ' + (q ? 'found' : F.tab);
+    l.innerHTML = q ? found(q) : list();
+  }
+  function bindIndex(root) {
+    var i = $('.qx-q', root),
+      l = $('.qx-l', root),
+      t = null;
+    i.addEventListener('input', function () {
+      paintIndex(i.value.trim());
+    });
+    i.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      var f = $('.qx-r', l);
+      if (f && i.value.trim()) f.click();
+    });
+    /* a sūrah held opens what can be done with the whole of it */
+    function stop() {
+      clearTimeout(t);
+      t = null;
+    }
+    l.addEventListener('pointerdown', function (e) {
+      var r = e.target.closest('[data-sura]');
+      if (!r || e.button > 0) return;
+      var x = e.clientX,
+        y = e.clientY;
+      stop();
+      t = setTimeout(function () {
+        t = null;
+        A.N.haptic('click');
+        l.addEventListener(
+          'click',
+          function (c) {
+            c.stopPropagation();
+            c.preventDefault();
+          },
+          { capture: true, once: true }
+        );
+        suraSheet(+r.dataset.sura);
+      }, 460);
+      l.onpointermove = function (m) {
+        if (Math.abs(m.clientX - x) + Math.abs(m.clientY - y) > 10) stop();
+      };
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
+      l.addEventListener(n, stop);
+    });
+    l.addEventListener('contextmenu', function (e) {
+      var r = e.target.closest('[data-sura]');
+      if (!r) return;
+      e.preventDefault();
+      if (matchMedia('(pointer:fine)').matches) suraSheet(+r.dataset.sura);
+    });
+  }
+  function suraSheet(s) {
+    var x = K.sura(s),
+      end = K.suraEnd(s),
+      lv = K.levelOf(x.p, end).level,
+      k = function (act, icon, t, on) {
+        return (
+          '<button type="button" class="q-k' +
+          (on ? ' on' : '') +
+          '" data-a="' +
+          act +
+          '" data-s="' +
+          s +
+          '">' +
+          ic(icon, 's') +
+          '<span>' +
+          t +
+          '</span></button>'
+        );
+      };
+    A.sheet(
+      K.name(s),
+      '<div class="qx-sh"><div class="q-skin q-banner" data-night="' +
+        U.night() +
+        '">' +
+        M.banner(s) +
+        '</div><p class="faint">' +
+        (x.makki ? L('Makkan', 'مكية') : L('Madinan', 'مدنية')) +
+        ' · ' +
+        L(A.plural(x.of, 'verse'), 'آياتها ' + N(x.of)) +
+        ' · ' +
+        U.range(x.p, end) +
+        '</p><div class="q-acts">' +
+        k('q-s-read', 'book', L('Read', 'قراءة')) +
+        k('q-s-hear', 'play', L('Listen', 'استماع')) +
+        k('q-s-test', 'eye', L('Test me', 'اختبرني')) +
+        k('q-s-level', 'star', lv ? L(LEVEL[lv][0], LEVEL[lv][1]) : L('Memorise', 'للحفظ'), lv) +
+        '</div></div>'
+    );
+  }
+  function open(p, tail) {
+    A.closeSheets();
+    A.go('#/q/' + p + (tail || ''));
+  }
+  A.acts['q-s-read'] = function (el) {
+    var p = K.sura(+el.dataset.s).p;
+    A.closeSheets();
+    U.from(p);
+    K.go(p);
+  };
+  A.acts['q-s-hear'] = function (el) {
+    U.hear(+el.dataset.s);
+  };
+  A.acts['q-s-test'] = function (el) {
+    var s = +el.dataset.s;
+    open(K.sura(s).p, '/test/' + K.suraEnd(s));
+  };
+  A.acts['q-s-level'] = function (el) {
+    var s = +el.dataset.s;
+    A.closeSheets();
+    U.askLevel(K.name(s), K.sura(s).p, K.suraEnd(s), function () {
+      if (U.at()) return;
+      A.rerender();
+    });
+  };
+  A.acts['q-tab'] = function (el) {
+    F.tab = el.dataset.v;
+    var root = el.closest('.qx') || document,
+      i = $('.qx-q', root);
+    if (i) i.value = '';
+    paintIndex();
+    A.N.haptic('tick');
+    /* a shorter list does not leave the reader below its end */
+    var bar = el.closest('.qx-bar');
+    if (bar && !el.closest('.sheet') && bar.getBoundingClientRect().top <= 60) {
+      var y = root.getBoundingClientRect().top + scrollY - 8;
+      if (scrollY > y) scrollTo(0, y);
+    }
+  };
+  A.acts['q-to'] = function (el) {
+    var p = +el.dataset.p;
+    A.closeSheets();
+    U.from(p);
+    K.go(p);
+  };
+  /* the same index over the page */
+  A.acts['q-find'] = function () {
+    if (F.tab === 'map') F.tab = 'sura';
+    var sh = A.sheet(L('Go to', 'انتقل إلى'), '<div class="qx">' + indexHTML() + '</div>', { cls: 'q-go' });
+    bindIndex(sh.el);
+    var c = $('.qx-l .cur', sh.el);
+    if (c && F.tab !== 'saved') c.scrollIntoView({ block: 'center' });
+  };
+
+  /* ================= the home ================= */
+  /* one card: the sūrah to open, in its calligraphy (ink.js), and the day's share under it */
+  function link(w) {
+    return '#/q/' + w.p + (w.id === 'review' ? '/test/' + w.to : '');
+  }
+  function hero(n) {
+    var s = K.suraOf(n.p),
+      opens = Q.s.findIndex(function (x) {
+        return x[5] === n.p;
+      });
+    if (opens >= 0) s = opens + 1;
+    if (n.a) s = n.a;
+    var letters = glyph(s === 1 ? 0xe001 : 0xe100 + s);
+    return (
+      '<section class="card qh-now"><a class="qh-go" draggable="false" href="' +
+      link(n) +
+      '"><small>' +
+      esc(n.t) +
+      '</small><span class="ink" data-ink="' +
+      letters +
+      '" aria-hidden="true"><span>' +
+      letters +
+      '</span></span><span class="qh-to"><span class="grow"><b class="no-tr">' +
+      esc(K.name(s)) +
+      '</b><i>' +
+      U.range(n.p, n.id === 'review' ? n.to : n.p) +
+      ' · ' +
+      L('Juzʾ ', 'الجزء ') +
+      N(K.juzOf(n.p)) +
+      '</i></span><span class="qh-arrow">' +
+      ic('right', 's') +
+      '</span></span></a>' +
+      day() +
+      '</section>'
+    );
+  }
+  function day() {
+    var k = K.khatm(),
+      rm = K.forRamadan(),
+      next = false;
+    function pick(act, d, left) {
+      return (
+        '<button type="button" data-a="' +
+        act +
+        '" data-d="' +
+        d +
+        '"><b>' +
+        L(d + ' days', N(d) + (d <= 10 ? ' أيام' : ' يومًا')) +
+        '</b><small>' +
+        L(Math.ceil(left / d) + ' a day', N(Math.ceil(left / d)) + ' يوميًا') +
+        '</small></button>'
+      );
+    }
+    if (!k.on || k.late)
+      return (
+        '<div class="qh-day"><div class="qh-dt"><span>' +
+        (k.late
+          ? L(A.plural(k.left, 'page') + ' left. Finish in', 'بقيت ' + N(k.left) + ' صفحة، أكملها في')
+          : L('Finish the Qurʾān in', 'اختم القرآن في')) +
+        '</span>' +
+        (k.past ? '<em>' + L(A.plural(k.past, 'khatm') + ' so far', 'ختمت ' + N(k.past)) + '</em>' : '') +
+        '</div><div class="qh-days">' +
+        (k.late ? [3, 7, 15] : rm && rm.days > 2 ? [15, 30] : [15, 30, 60])
+          .map(function (d) {
+            return pick(k.late ? 'q-more' : 'q-begin', d, k.late ? k.left : 604);
+          })
+          .join('') +
+        (!k.late && rm && rm.days > 2
+          ? '<button type="button" data-a="q-rm"><b>' +
+            L('Ramaḍān', 'رمضان') +
+            '</b><small>' +
+            L(Math.ceil(604 / rm.days) + ' a day', N(Math.ceil(604 / rm.days)) + ' يوميًا') +
+            '</small></button>'
+          : '') +
+        '<button type="button" data-a="q-goal"><b>' +
+        L('My own', 'خطتي') +
+        '</b></button></div></div>'
+      );
+    return (
+      '<button type="button" class="qh-day" data-a="q-goal"><span class="qh-dt"><span>' +
+      (k.soon
+        ? L('Begins ', 'تبدأ ') + A.fmtDate(k.start, 'short')
+        : k.togo
+          ? L(A.plural(k.togo, 'page') + ' left today', 'بقيت اليوم ' + U.pagesWord(k.togo))
+          : L('Today’s share is done', 'تم ورد اليوم')) +
+      '</span><em>' +
+      N(Math.floor((k.read / K.pages) * 100)) +
+      '% · ' +
+      A.fmtDate(k.end, 'short') +
+      ic('edit', 'xs') +
+      '</em></span>' +
+      (k.soon
+        ? ''
+        : k.by === 'prayer'
+          ? '<span class="q-five">' +
+            K.shares()
+              .map(function (x) {
+                var now = !x.done && !next && x.n;
+                if (now) next = true;
+                return (
+                  '<span class="' +
+                  (x.done ? 'on' : now ? 'now' : '') +
+                  '"><i style="--f:' +
+                  (x.n ? x.got / x.n : 0) +
+                  '"></i><small>' +
+                  A.T(prayer(x.p)) +
+                  (x.done || !x.n ? '' : '<b class="num">' + N(x.n - x.got) + '</b>') +
+                  '</small></span>'
+                );
+              })
+              .join('') +
+            '</span>'
+          : '<span class="q-line" style="display:block"><i style="width:' +
+            Math.min(100, (k.now / Math.max(1, k.share)) * 100) +
+            '%"></i></span>') +
+      '</button>'
+    );
+  }
+  A.acts['q-more'] = function (el) {
+    K.reset(+el.dataset.d);
+    A.N.haptic('success');
+    A.rerender();
+  };
+  A.acts['q-rm'] = function () {
+    var r = K.forRamadan();
+    K.begin(r.days, 1, 'prayer', r.start);
+    A.N.haptic('success');
+    A.rerender();
+  };
+  function prayer(p) {
+    return { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'ʿAṣr', maghrib: 'Maghrib', isha: 'ʿIshāʾ' }[p];
+  }
+  function pill(href, icon, t, n) {
+    return (
+      '<a href="' +
+      href +
+      '">' +
+      ic(icon, 's') +
+      '<span>' +
+      t +
+      '</span>' +
+      (n ? '<em class="num">' + N(n) + '</em>' : '') +
+      '</a>'
+    );
+  }
+  /* what else is worth a tap, the nearest to hand first */
+  function strip(ways) {
+    var due = count(K.due()),
+      tw = K.tarawih(),
+      i = A.ramadanInfo && A.ramadanInfo(),
+      soon = i && i.daysTo <= 60;
+    var all = [
+      tw || soon ? pill('#/quran/tarawih', 'moonstar', L('Tarāwīḥ', 'التراويح'), tw && !tw.over ? tw.n : 0) : ''
+    ]
+      .concat(
+        ways.map(function (w) {
+          return w.id === 'kahf'
+            ? pill(link(w), 'sun', esc(K.name(18)))
+            : w.id === 'mulk'
+              ? pill(link(w), 'moon', esc(K.name(67)))
+              : w.id === 'khatm'
+                ? pill(link(w), 'book', L('Khatm', 'الختمة'))
+                : '';
+        }),
+        pill('#/quran/known', 'star', L('Memorised', 'الحفظ'), due),
+        pill('#/quran/lead', 'mosque', L('For prayer', 'للصلاة')),
+        ways.map(function (w) {
+          return w.id === 'resume' ? pill(link(w), 'clock', L('Page ', 'صفحة ') + N(w.p)) : '';
+        }),
+        '<button type="button" data-a="q-voice">' +
+          ic('phones', 's') +
+          '<span>' +
+          L('Recitation', 'التلاوة') +
+          '</span></button>'
+      )
+      .filter(Boolean);
+    return (
+      '<nav class="qh-ways n' + all.length + '" aria-label="' + L('More', 'المزيد') + '">' + all.join('') + '</nav>'
+    );
+  }
+  A.V.quran = function (a) {
+    if (a[0] === 'known') return known();
+    if (a[0] === 'lead') return lead();
+    if (a[0] === 'tarawih') return tarawih();
+    if (a[0] === 'juz' || a[0] === 'saved' || a[0] === 'map') F.tab = a[0];
+    var st = K.streak(),
+      ways = K.ways(),
+      off = A.N.has ? U.lacking(1, 604) : [];
+    M.ornaments();
+    return {
+      html:
+        '<header class="top"><div class="tt"><div class="eyebrow">' +
+        (st > 1
+          ? L(st + ' days in a row', N(st) + (st <= 10 ? ' أيام متتالية' : ' يومًا متتاليًا'))
+          : L('Recite and rise', 'اقرأ وارتقِ')) +
+        '</div><h1>' +
+        L('Qurʾān', 'القرآن') +
+        '</h1></div></header><div class="qh"><div class="qh-a">' +
+        hero(ways[0]) +
+        strip(ways.slice(1)) +
+        (off.length
+          ? '<button type="button" class="card row press q-off" data-a="q-get" data-j="0" data-au-tag="quran">' +
+            ic('download', 's') +
+            '<span class="grow"><b class="t">' +
+            L('Keep the whole Qurʾān here', 'احفظ المصحف كاملًا على جهازك') +
+            '</b><span class="au-dl"><i></i></span></span><small class="s au-dl-t">' +
+            U.weight(off) +
+            '</small></button>'
+          : '') +
+        '</div><section class="qx qh-b">' +
+        indexHTML() +
+        '</section></div>',
+      title: L('Qurʾān', 'القرآن'),
+      tab: 2,
+      mount: function (el) {
+        bindIndex(el);
+        A.ink($('.ink', el));
+      },
+      unmount: A.inkRest
+    };
+  };
+  function count(runs) {
+    return runs.reduce(function (n, r) {
+      return n + r.to - r.from + 1;
+    }, 0);
+  }
+  A.acts['q-begin'] = function (el) {
+    K.begin(+el.dataset.d, 1, 'prayer');
+    A.N.haptic('success');
+    A.rerender();
+  };
+  /* the goal, set or changed: how long, from where, and how the day is shared out */
+  A.acts['q-goal'] = function () {
+    var k = K.khatm(),
+      g = { d: k.on ? k.days : 30, from: k.on ? D().khatm.from : 1, by: k.on ? k.by : 'prayer' },
+      left = k.on ? k.left : 604;
+    function days(d) {
+      return L(A.plural(d, 'day'), N(d) + (d >= 3 && d <= 10 ? ' أيام' : ' يومًا'));
+    }
+    function opt(act, v, t, on) {
+      return (
+        '<button type="button" data-a="' + act + '" data-v="' + v + '" aria-pressed="' + on + '">' + t + '</button>'
+      );
+    }
+    var sh = A.sheet(
+      L('Finish the Qurʾān', 'ختم القرآن'),
+      '<div class="q-plan"><div class="q-big"><b class="num">' +
+        N(Math.ceil(left / g.d)) +
+        '</b><span>' +
+        L('pages a day', 'صفحة كل يوم') +
+        '</span></div><input type="range" id="qD" min="3" max="180" value="' +
+        g.d +
+        '" aria-label="' +
+        L('Days', 'الأيام') +
+        '" /><div class="row q-pl"><span id="qDt">' +
+        days(g.d) +
+        '</span><span class="gold" id="qDe">' +
+        A.fmtDate(A.shift(A.today(), g.d - 1), 'short') +
+        '</span></div>' +
+        (k.on || D().at.p < 2
+          ? ''
+          : '<div class="set q-set"><div class="t">' +
+            L('Begin from', 'ابدأ من') +
+            '</div><div class="seg sm">' +
+            opt('q-gf', 1, L('Al-Fātiḥah', 'الفاتحة'), true) +
+            opt('q-gf', D().at.p, U.range(D().at.p, D().at.p), false) +
+            '</div></div>') +
+        '<div class="set q-set"><div class="t">' +
+        L('Read', 'القراءة') +
+        '</div><div class="seg sm">' +
+        opt('q-gb', 'prayer', L('After each prayer', 'بعد كل صلاة'), g.by === 'prayer') +
+        opt('q-gb', 'day', L('Any time', 'أي وقت'), g.by === 'day') +
+        '</div></div><button type="button" class="btn pri wide" data-a="q-gs">' +
+        (k.on ? L('Save', 'حفظ') : L('Begin', 'ابدأ')) +
+        '</button>' +
+        (k.on
+          ? '<button type="button" class="btn ghost wide" data-a="q-gx">' +
+            L('End this khatm', 'إنهاء هذه الختمة') +
+            '</button>'
+          : '') +
+        '</div>'
+    );
+    var r = $('#qD', sh.el);
+    r.addEventListener('input', function () {
+      g.d = +r.value;
+      $('.q-big b', sh.el).textContent = N(Math.ceil(left / g.d));
+      $('#qDt', sh.el).textContent = days(g.d);
+      $('#qDe', sh.el).textContent = A.fmtDate(A.shift(A.today(), g.d - 1), 'short');
+    });
+    function press(el) {
+      [].forEach.call(el.parentNode.children, function (b) {
+        b.setAttribute('aria-pressed', b === el);
+      });
+    }
+    A.acts['q-gf'] = function (el) {
+      g.from = +el.dataset.v;
+      press(el);
+    };
+    A.acts['q-gb'] = function (el) {
+      g.by = el.dataset.v;
+      press(el);
+    };
+    A.acts['q-gs'] = function () {
+      if (k.on) {
+        D().khatm.by = g.by;
+        K.reset(g.d);
+      } else K.begin(g.d, g.from, g.by);
+      A.N.haptic('success');
+      A.closeSheets();
+      A.rerender();
+    };
+    A.acts['q-gx'] = function () {
+      A.closeSheets();
+      A.confirm(
+        L('End this khatm?', 'إنهاء هذه الختمة؟'),
+        L('Its place is forgotten. The pages you read each day stay.', 'يُنسى موضعها، وتبقى صفحات كل يوم.'),
+        L('End', 'إنهاء'),
+        function () {
+          K.stop();
+          A.rerender();
+        }
+      );
+    };
+  };
+
+  /* ================= memorised =================
+     A level is taken up like a brush and laid on as many juzʾ or sūrahs as are known, one tap each. */
+  var knownBy = 'juz',
+    brush = 3;
+  function cellAt(from, to, t, label) {
+    var l = K.levelOf(from, to);
+    return (
+      '<button type="button" class="q-c l' +
+      l.level +
+      (l.part < 1 && l.level ? ' part' : '') +
+      '" data-a="q-paint" data-f="' +
+      from +
+      '" data-t="' +
+      to +
+      '" data-n="' +
+      esc(label) +
+      '" aria-label="' +
+      esc(label + ', ' + L(LEVEL[l.level][0], LEVEL[l.level][1])) +
+      '" style="--p:' +
+      l.part +
+      '">' +
+      t +
+      '</button>'
+    );
+  }
+  function grid() {
+    var h = '';
+    if (knownBy === 'juz')
+      for (var j = 1; j <= 30; j++) {
+        /* a page two juzʾ share is counted with the first */
+        var x = K.juz(j),
+          from = j > 1 && K.juz(j - 1).end >= x.p ? x.p + 1 : x.p;
+        h += cellAt(from, x.end, '<b class="num">' + N(j) + '</b>', L('Juzʾ ', 'الجزء ') + N(j));
+      }
+    else
+      for (var s = 1; s <= 114; s++)
+        h += cellAt(
+          K.sura(s).p,
+          K.suraEnd(s),
+          '<small class="num">' + N(s) + '</small><b class="no-tr">' + esc(K.name(s)) + '</b>',
+          K.name(s)
+        );
+    return h;
+  }
+  function knownSum() {
+    var n = K.known(),
+      sure = n.strong + n.review;
+    return (
+      '<div class="row"><b class="num qh-big">' +
+      N(sure) +
+      '</b><span class="grow"><b>' +
+      L(sure === 1 ? 'page memorised' : 'pages memorised', 'صفحة محفوظة') +
+      '</b><small>' +
+      L('of 604', 'من ' + N(604)) +
+      (n.learning ? ' · ' + L(n.learning + ' being learnt', 'وتحفظ الآن ' + N(n.learning)) : '') +
+      '</small></span></div><div class="q-stack"><i class="l3" style="width:' +
+      n.strong / 6.04 +
+      '%"></i><i class="l2" style="width:' +
+      n.review / 6.04 +
+      '%"></i><i class="l1" style="width:' +
+      n.learning / 6.04 +
+      '%"></i></div>'
+    );
+  }
+  function known() {
+    var due = K.due();
+    return {
+      html:
+        A.back(L('Qurʾān', 'القرآن'), '#/quran') +
+        '<header class="top"><div class="tt"><h1>' +
+        L('Memorised', 'الحفظ') +
+        '</h1></div></header><section class="card q-know">' +
+        knownSum() +
+        '</section>' +
+        (due.length
+          ? '<div class="sec"><h2>' +
+            L('Review today', 'مراجعة اليوم') +
+            '</h2></div><div class="q-rev">' +
+            due
+              .slice(0, 6)
+              .map(function (r) {
+                return (
+                  '<a class="card press" href="#/q/' +
+                  r.from +
+                  '/test/' +
+                  r.to +
+                  '">' +
+                  name(K.suraOf(r.from)) +
+                  '<b class="no-tr">' +
+                  esc(K.name(K.suraOf(r.from))) +
+                  '</b><small>' +
+                  U.range(r.from, r.to) +
+                  '</small><small class="ago"><i class="q-dot l' +
+                  r.level +
+                  '"></i>' +
+                  (r.ago
+                    ? L(A.plural(r.ago, 'day') + ' ago', 'قبل ' + N(r.ago) + (r.ago <= 10 ? ' أيام' : ' يومًا'))
+                    : L('today', 'اليوم')) +
+                  '</small></a>'
+                );
+              })
+              .join('') +
+            '</div>'
+          : '') +
+        '<div class="sec"><h2>' +
+        L('What I know', 'ما أحفظه') +
+        '</h2><div class="seg sm">' +
+        [
+          ['juz', L('Juzʾ', 'الأجزاء')],
+          ['sura', L('Sūrahs', 'السور')]
+        ]
+          .map(function (b) {
+            return (
+              '<button type="button" data-a="q-by" data-v="' +
+              b[0] +
+              '" aria-pressed="' +
+              (knownBy === b[0]) +
+              '">' +
+              b[1] +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div></div><div class="q-brush" role="group" aria-label="' +
+        L('Choose, then tap what you know', 'اختر ثم اضغط ما تحفظه') +
+        '">' +
+        [3, 2, 1]
+          .map(function (l) {
+            return (
+              '<button type="button" data-a="q-brush" data-v="' +
+              l +
+              '" aria-pressed="' +
+              (brush === l) +
+              '"><i class="q-dot l' +
+              l +
+              '"></i>' +
+              L(LEVEL[l][0], LEVEL[l][1]) +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div><div class="q-grid ' +
+        knownBy +
+        '">' +
+        grid() +
+        '</div>',
+      title: L('Memorised', 'الحفظ'),
+      tab: 2
+    };
+  }
+  A.acts['q-by'] = function (el) {
+    knownBy = el.dataset.v;
+    A.rerender();
+  };
+  A.acts['q-brush'] = function (el) {
+    brush = +el.dataset.v;
+    $$('.q-brush button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b === el);
+    });
+    A.N.haptic('tick');
+  };
+  /* a second tap with the same brush wipes it */
+  A.acts['q-paint'] = function (el) {
+    var f = +el.dataset.f,
+      t = +el.dataset.t,
+      l = K.levelOf(f, t);
+    K.setLevel(f, t, l.level === brush && l.part === 1 ? 0 : brush);
+    A.N.haptic('tick');
+    $('.q-grid').innerHTML = grid();
+    $('.q-know').innerHTML = knownSum();
+    var again = $('.q-grid [data-n="' + el.dataset.n.replace(/"/g, '') + '"]');
+    if (again) again.focus({ preventScroll: true });
+  };
+
+  /* ================= passages for prayer ================= */
+  var RAK = { fajr: 2, maghrib: 2, isha: 2 },
+    LD = { p: '', skip: [] };
+  function planKey() {
+    return LD.p + ':' + D().lead.len + (LD.p === 'tarawih' ? D().tw.rak : '');
+  }
+  function raks() {
+    return LD.p === 'tarawih' ? D().tw.rak : RAK[LD.p];
+  }
+  function plan() {
+    var o = D().lead,
+      k = planKey(),
+      had = o.plan[k];
+    if (
+      had &&
+      had.length &&
+      had.every(function (id) {
+        var x = K.passage(id);
+        return K.levelOf(x.p, x.to).part === 1 && K.levelOf(x.p, x.to).level > 1;
+      })
+    )
+      return had;
+    var got = K.suggest(raks(), o.len, LD.skip);
+    o.plan[k] = got;
+    A.save();
+    return got;
+  }
+  function lead() {
+    if (!RAK[LD.p]) {
+      var n = A.now(),
+        nx = n.next && n.next.k;
+      LD.p = nx === 'maghrib' || nx === 'isha' || nx === 'fajr' ? nx : 'maghrib';
+    }
+    var can = K.canLead(),
+      all = can.length ? plan() : [];
+    return {
+      html:
+        A.back(L('Qurʾān', 'القرآن'), '#/quran') +
+        '<header class="top"><div class="tt"><h1>' +
+        L('For prayer', 'للصلاة') +
+        '</h1></div></header>' +
+        (!can.length
+          ? '<div class="card col q-empty"><p>' +
+            L(
+              'Mark the sūrahs you know, and a passage is chosen for each rakʿah.',
+              'حدّد السور التي تحفظها، ليُختار لكل ركعة مقطع.'
+            ) +
+            '</p><a class="btn pri" href="#/quran/known">' +
+            L('Mark what I know', 'حدّد ما أحفظه') +
+            '</a></div>'
+          : '<div class="seg">' +
+            ['fajr', 'maghrib', 'isha']
+              .map(function (p) {
+                return (
+                  '<button type="button" data-a="q-lp" data-v="' +
+                  p +
+                  '" aria-pressed="' +
+                  (p === LD.p) +
+                  '">' +
+                  A.T(prayer(p)) +
+                  '</button>'
+                );
+              })
+              .join('') +
+            '</div><div class="q-lens">' +
+            [
+              ['short', L('Short', 'قصير')],
+              ['usual', L('Usual', 'معتاد')],
+              ['long', L('Long', 'طويل')]
+            ]
+              .map(function (x) {
+                return (
+                  '<button type="button" class="chip' +
+                  (D().lead.len === x[0] ? ' on' : '') +
+                  '" data-a="q-ll" data-v="' +
+                  x[0] +
+                  '" aria-pressed="' +
+                  (D().lead.len === x[0]) +
+                  '">' +
+                  x[1] +
+                  '</button>'
+                );
+              })
+              .join('') +
+            '</div><div class="q-rks">' +
+            all
+              .map(function (id, i) {
+                var x = K.passage(id),
+                  last = D().led[id];
+                return (
+                  '<section class="card q-rk"><a href="#/q/' +
+                  x.p +
+                  '"><span class="no num" aria-label="' +
+                  L('Rakʿah ', 'الركعة ') +
+                  N(i + 1) +
+                  '">' +
+                  N(i + 1) +
+                  '</span><span class="grow"><b class="no-tr">' +
+                  esc(K.name(x.s)) +
+                  '</b><small>' +
+                  (x.whole
+                    ? L(A.plural(x.e, 'verse'), 'آياتها ' + N(x.e))
+                    : L('Verses ', 'الآيات ') + N(x.a) + L(' to ', ' إلى ') + N(x.e)) +
+                  ' · ' +
+                  onPage(x.p) +
+                  (last ? '<br>' + L('Last led ', 'آخر مرة ') + A.fmtDate(last, 'short') : '') +
+                  '</small></span>' +
+                  name(x.s) +
+                  '</a><button type="button" class="ib ghost" data-a="q-swap" data-i="' +
+                  i +
+                  '" aria-label="' +
+                  L('Another', 'أخرى') +
+                  '">' +
+                  ic('swap', 's') +
+                  '</button></section>'
+                );
+              })
+              .join('') +
+            '</div>' +
+            (all.length < raks() ? none(L('Mark more to fill every rakʿah', 'حدّد المزيد لتكتمل الركعات')) : '') +
+            '<button type="button" class="btn pri wide" data-a="q-prayed">' +
+            ic('check', 's') +
+            L('Prayed with these', 'صلّيت بها') +
+            '</button>'),
+      title: L('For prayer', 'للصلاة'),
+      tab: 2
+    };
+  }
+  /* ---------- tarāwīḥ: the night's portion, before it, in it and after it ---------- */
+  var tn = 0;
+  /* a portion divided by rakʿahs, each ending where a verse ends, as evenly as the verses allow */
+  function divide(a, b, rak) {
+    var ends = [],
+      base = (a.p - 1) * 15;
+    function after(s, v, x) {
+      return s > x.s || (s === x.s && v >= x.a);
+    }
+    for (var p = a.p; p <= b.p; p++)
+      M.parse(p).forEach(function (l) {
+        (l.items || []).forEach(function (i) {
+          if (i.t === 'e' && after(i.s, i.a, a) && !after(i.s, i.a, { s: b.s, a: b.a + 1 }))
+            ends.push({ s: i.s, a: i.a, p: p, y: (p - 1) * 15 + l.l - base });
+        });
+      });
+    rak = Math.min(rak, ends.length);
+    var y0 = a.line || 1,
+      all = ends[ends.length - 1].y - y0,
+      out = [],
+      from = 0;
+    for (var r = 1; r <= rak; r++) {
+      var want = y0 + (all * r) / rak,
+        e = from,
+        most = ends.length - 1 - (rak - r);
+      while (e < most && Math.abs(ends[e + 1].y - want) <= Math.abs(ends[e].y - want)) e++;
+      if (r === rak) e = ends.length - 1;
+      var f = from ? next(ends[from - 1]) : a;
+      out.push({ s: f.s, a: f.a, p: K.pageOf(f.s, f.a), es: ends[e].s, ea: ends[e].a });
+      from = e + 1;
+    }
+    return out;
+  }
+  function next(v) {
+    return v.a < Q.s[v.s - 1][3] ? { s: v.s, a: v.a + 1 } : { s: v.s + 1, a: 1 };
+  }
+  function endName(t, x) {
+    return (
+      '<span class="tw-end"><small>' +
+      t +
+      '</small>' +
+      name(x.s) +
+      '<b class="no-tr">' +
+      esc(ref(x.s, x.a)) +
+      '</b></span>'
+    );
+  }
+  function missed(last) {
+    var out = [];
+    for (var n = 1; n < last; n++) {
+      var t = K.tarawih(n);
+      if (!t.rak && !t.done) out.push(t);
+    }
+    return out.slice(-10);
+  }
+  var WAYS = [
+    ['imam', 'Behind an imam', 'خلف إمام', 'mosque'],
+    ['lead', 'I lead', 'أنا أؤمّ', 'people'],
+    ['home', 'At home', 'في البيت', 'home']
+  ];
+  function wayOf() {
+    return WAYS.find(function (x) {
+      return x[0] === D().tw.way;
+    });
+  }
+  function chips(act, list, on) {
+    return (
+      '<div class="q-lens">' +
+      list
+        .map(function (x) {
+          return (
+            '<button type="button" class="chip' +
+            (x[0] === on ? ' on' : '') +
+            '" data-a="' +
+            act +
+            '" data-v="' +
+            x[0] +
+            '" aria-pressed="' +
+            (x[0] === on) +
+            '">' +
+            x[1] +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  function twHead(eyebrow) {
+    var w = wayOf();
+    return (
+      A.back(L('Qurʾān', 'القرآن'), '#/quran') +
+      '<header class="top"><div class="tt"><div class="eyebrow">' +
+      eyebrow +
+      '</div><h1>' +
+      L('Tarāwīḥ', 'التراويح') +
+      '</h1></div>' +
+      (w
+        ? '<div class="acts"><button type="button" class="chip tw-role" data-a="tw-role">' +
+          ic(w[3], 's') +
+          L(w[1], w[2]) +
+          ic('down', 'xs') +
+          '</button></div>'
+        : '') +
+      '</header>'
+    );
+  }
+  /* asked once, in the words of the prayer row itself: each of the three has its own page */
+  function twAsk() {
+    return (
+      '<div class="tw-ways">' +
+      WAYS.map(function (w) {
+        return (
+          '<button type="button" class="card press" data-a="tw-way" data-v="' +
+          w[0] +
+          '">' +
+          ic(w[3]) +
+          '<b>' +
+          L(w[1], w[2]) +
+          '</b>' +
+          ic('right', 's') +
+          '</button>'
+        );
+      }).join('') +
+      '</div>'
+    );
+  }
+  function setRow(act, icon, label, value) {
+    return (
+      '<button type="button" class="tw-set" data-a="' +
+      act +
+      '">' +
+      ic(icon, 's') +
+      '<span class="grow">' +
+      label +
+      '</span><b>' +
+      value +
+      '</b>' +
+      ic('right', 'xs') +
+      '</button>'
+    );
+  }
+  var AFTER = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function afterName(p) {
+    return p ? L('After ', 'بعد ') + A.T(prayer(p)) : L('Off', 'متوقف');
+  }
+  /* a reminder follows a prayer: its hour moves with the sun, and so does this */
+  A.acts['q-rem'] = function (el) {
+    var id = el.dataset.v || 'tw';
+    A.options(
+      L('Daily reminder', 'تذكير يومي'),
+      [{ v: '', t: L('Off', 'متوقف') }].concat(
+        AFTER.map(function (p) {
+          return { v: p, t: afterName(p) };
+        })
+      ),
+      D().rem[id],
+      function (v) {
+        D().rem[id] = v;
+        A.save();
+        A.rerender();
+        if (v && A.N.has && !A.remindersOn()) A.acts.reminders(el);
+      }
+    );
+  };
+  function twSets(way) {
+    var o = D().tw,
+      info = A.ramadanInfo();
+    return (
+      '<div class="card pad0 tw-sets">' +
+      setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.tw)) +
+      (way === 'home'
+        ? ''
+        : setRow(
+            'tw-end',
+            'flag',
+            L('Khatm on night', 'الختم ليلة'),
+            N(o.end ? Math.min(o.end, info.len || 30) : info.len || 30)
+          )) +
+      (way === 'lead'
+        ? setRow(
+            'tw-part',
+            'split',
+            L('My share', 'نصيبي'),
+            [L('All of it', 'كله'), L('First half', 'النصف الأول'), L('Second half', 'النصف الثاني')][o.part]
+          )
+        : '') +
+      '</div>'
+    );
+  }
+  function ends(a, b, sub) {
+    return (
+      '<div class="tw-ends">' +
+      endName(L('From', 'من'), a) +
+      '<i>' +
+      ic('right', 's') +
+      '</i>' +
+      endName(L('To', 'إلى'), b) +
+      '</div><p class="tw-sub">' +
+      sub +
+      '</p>'
+    );
+  }
+  /* how well its pages are known: what has to be gone over most is seen at once */
+  function ready(a, b) {
+    var n = [0, 0, 0, 0];
+    for (var p = a.p; p <= b.p; p++) n[K.level(p)]++;
+    var all = b.p - a.p + 1;
+    if (n[0] === all) return '';
+    return (
+      '<div class="q-stack">' +
+      [3, 2, 1]
+        .map(function (l) {
+          return n[l] ? '<i class="l' + l + '" style="width:' + (n[l] / all) * 100 + '%"></i>' : '';
+        })
+        .join('') +
+      '</div><div class="tw-key">' +
+      [3, 2, 1, 0]
+        .map(function (l) {
+          return n[l]
+            ? '<span><i class="q-dot l' + l + '"></i>' + N(n[l]) + ' ' + L(U.LEVEL[l][0], U.LEVEL[l][1]) + '</span>'
+            : '';
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  function twNights(now) {
+    var h = '',
+      prayed = 0;
+    for (var i = 1; i <= now.len; i++) {
+      var x = K.tarawih(i),
+        open = i <= now.n;
+      if (open && x.rak) prayed++;
+      h +=
+        '<button type="button" class="' +
+        (open && x.rak ? 'on' : '') +
+        (i === tn ? ' cur' : '') +
+        '" data-a="tw-n" data-v="' +
+        i +
+        '" aria-label="' +
+        L('Night ', 'الليلة ') +
+        N(i) +
+        '" aria-pressed="' +
+        (i === tn) +
+        '"' +
+        (open ? '' : ' disabled') +
+        '>' +
+        N(i) +
+        '</button>';
+    }
+    return (
+      '<section class="card tw-nts"><div class="row"><b class="grow">' +
+      L('Nights', 'الليالي') +
+      '</b><span class="faint num">' +
+      L(prayed + ' of ' + now.n, N(prayed) + ' من ' + N(now.n)) +
+      '</span></div><div class="tw-nights">' +
+      h +
+      '</div></section>'
+    );
+  }
+  function stepper(t, label) {
+    var e = K.quarterEnd(t.to);
+    return (
+      '<div class="tw-step"><button type="button" class="ib ghost" data-a="tw-to" data-v="-1" aria-label="' +
+      L('A quarter less', 'أقل بربع') +
+      '"' +
+      (t.to <= t.from ? ' disabled' : '') +
+      '>−</button><span><small>' +
+      label +
+      '</small><b class="no-tr">' +
+      esc(ref(e.s, e.a)) +
+      '</b></span><button type="button" class="ib ghost" data-a="tw-to" data-v="1" aria-label="' +
+      L('A quarter more', 'أكثر بربع') +
+      '"' +
+      (t.to >= 240 ? ' disabled' : '') +
+      '>+</button></div>'
+    );
+  }
+  function twLog(t, step) {
+    var wait = t.now && !t.tonight;
+    return (
+      '<section class="card tw-log"><b>' +
+      (t.rak
+        ? L('Prayed', 'صُلّيت') + (t.rak > 1 ? ' · ' + L(t.rak + ' rakʿahs', A.plural(t.rak, 'rakʿah')) : '')
+        : wait
+          ? L('Tonight, after ʿIshāʾ', 'الليلة بعد العشاء')
+          : L('Did you pray it?', 'هل صلّيتها؟')) +
+      '</b>' +
+      (wait ? '' : step) +
+      '<div class="rak h-gold">' +
+      [1, 8, 11, 13, 20, 23]
+        .map(function (v) {
+          return (
+            '<button type="button"' +
+            (v === 1 ? ' class="any"' : '') +
+            ' data-a="tw-log" data-v="' +
+            v +
+            '" aria-pressed="' +
+            (t.rak === v) +
+            '"' +
+            (wait ? ' disabled' : '') +
+            '>' +
+            (v === 1 ? L('Prayed', 'صُلّيت') : N(v)) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
+  }
+  function rakRow(i, p, words, page) {
+    return (
+      '<a href="#/q/' +
+      p +
+      '"><b class="num">' +
+      N(i + 1) +
+      '</b><span class="grow no-tr">' +
+      words +
+      '</span><small class="num">' +
+      N(page) +
+      '</small></a>'
+    );
+  }
+  function span(f, e) {
+    return esc(ref(f.s, f.a)) + '<i>' + L(' to ', ' إلى ') + '</i>' + (e.s === f.s ? N(e.a) : esc(ref(e.s, e.a)));
+  }
+  /* the rakʿahs of the one who leads tonight: his own share, set out by the length of the page */
+  function myRows(t) {
+    var m = K.twMine(t),
+      o = D().tw;
+    return divide(K.quarter(m.from), K.quarterEnd(m.to), o.part ? o.rak / 2 : o.rak);
+  }
+  /* the reader's line under the sūrah's name: which rakʿah a page of tonight belongs to */
+  U.rakOf = function (p) {
+    if (D().tw.way !== 'lead') return '';
+    var t = K.tarawih();
+    if (!t || t.over || t.done || t.rak) return '';
+    var m = K.twMine(t);
+    if (p < K.quarter(m.from).p || p > K.quarterEnd(m.to).p) return '';
+    var on = myRows(t)
+        .map(function (r, i) {
+          return r.p <= p && K.pageOf(r.es, r.ea) >= p ? i + 1 : 0;
+        })
+        .filter(Boolean),
+      plus = D().tw.part === 2 ? D().tw.rak / 2 : 0;
+    if (!on.length) return '';
+    var x = on[0] + plus,
+      y = on[on.length - 1] + plus;
+    return L('Rakʿah ', 'الركعة ') + N(x) + (y > x ? '-' + N(y) : '');
+  };
+
+  function twLead(t, now) {
+    var g = K.twPages(t),
+      rows = myRows(t),
+      o = D().tw,
+      plus = o.part === 2 ? o.rak / 2 : 0,
+      by = t.now && !t.rak;
+    return (
+      '<section class="card tw-por">' +
+      ends(
+        g.a,
+        g.b,
+        U.pagesWord(g.n) + (by && g.got ? ' · ' + L(g.got + ' revised today', 'راجعت اليوم ' + N(g.got)) : '')
+      ) +
+      (by && g.got ? '<div class="q-line"><i style="width:' + (g.got / g.n) * 100 + '%"></i></div>' : '') +
+      ready(g.a, g.b) +
+      '<div class="tw-two"><a class="btn pri" href="#/q/' +
+      (by ? g.p : g.a.p) +
+      '">' +
+      ic('quran', 's') +
+      (by && g.got && !g.done ? L('Continue', 'تابع') : L('Revise', 'راجع')) +
+      '</a><a class="btn sec" href="#/q/' +
+      g.a.p +
+      '/test/' +
+      g.b.p +
+      '">' +
+      ic('eye', 's') +
+      L('Test myself', 'اختبر حفظي') +
+      '</a></div></section>' +
+      (by ? '' : twLog(t, stepper(t, L('Stopped at', 'وقفت عند')))) +
+      '<div class="sec"><h2>' +
+      L('Rakʿahs', 'الركعات') +
+      '</h2>' +
+      chips(
+        'tw-rak',
+        [8, 10, 20].map(function (v) {
+          return [v, N(v)];
+        }),
+        o.rak
+      ) +
+      '</div><div class="card pad0 tw-rows">' +
+      rows
+        .map(function (x, i) {
+          return rakRow(i + plus, x.p, span(x, { s: x.es, a: x.ea }), x.p);
+        })
+        .join('') +
+      '</div>' +
+      (by ? twLog(t, stepper(t, L('Stopped at', 'وقفت عند'))) : '') +
+      twSets('lead') +
+      twNights(now)
+    );
+  }
+  function twImam(t, now) {
+    var a = K.quarter(t.from),
+      b = K.quarterEnd(t.to),
+      by = t.now && !t.rak,
+      gone = missed(now.over ? now.n + 1 : now.n);
+    return (
+      '<section class="card tw-por">' +
+      ends(a, b, U.range(a.p, b.p)) +
+      '<a class="btn ' +
+      (by ? 'pri' : 'sec') +
+      ' wide" href="#/q/' +
+      (by ? K.twPages(t).p : a.p) +
+      '">' +
+      ic('quran', 's') +
+      (by ? L('Read it before the prayer', 'اقرأه قبل الصلاة') : L('Read it', 'اقرأه')) +
+      '</a></section>' +
+      twLog(t, stepper(t, L('He stopped at', 'وقف عند'))) +
+      (gone.length
+        ? '<div class="sec"><h2>' +
+          L('Nights you missed', 'ليالٍ فاتتك') +
+          '</h2></div><div class="card pad0 tw-rows">' +
+          gone
+            .map(function (x) {
+              var f = K.quarter(x.from),
+                e = K.quarterEnd(x.to),
+                next = 0;
+              for (var p = f.p; p <= e.p && !next; p++) if (!D().khatm.read[p]) next = p;
+              return (
+                '<a href="#/q/' +
+                (next || f.p) +
+                '"><b class="num">' +
+                N(x.n) +
+                '</b><span class="grow no-tr">' +
+                span(f, e) +
+                '</span>' +
+                (next ? '<small class="num">' + N(next) + '</small>' : ic('check', 's')) +
+                '</a>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
+      twSets('imam') +
+      twNights(now)
+    );
+  }
+  function needKnown() {
+    return (
+      '<div class="card col q-empty"><p>' +
+      L(
+        'Mark the sūrahs you know, and a passage is chosen for each rakʿah.',
+        'حدّد السور التي تحفظها، ليُختار لكل ركعة مقطع.'
+      ) +
+      '</p><a class="btn pri" href="#/quran/known">' +
+      L('Mark what I know', 'حدّد ما أحفظه') +
+      '</a></div>'
+    );
+  }
+  function twHome(t, now) {
+    LD.p = 'tarawih';
+    var can = K.canLead().length,
+      rows = can && !t.rak ? plan() : [],
+      o = D().tw;
+    return (
+      (can
+        ? (t.rak
+            ? ''
+            : '<div class="sec tw-first"><h2>' +
+              L('Tonight', 'الليلة') +
+              '</h2>' +
+              chips(
+                'tw-rak',
+                [8, 10, 20].map(function (v) {
+                  return [v, N(v)];
+                }),
+                o.rak
+              ) +
+              '</div><div class="card pad0 tw-rows">' +
+              rows
+                .map(function (id, i) {
+                  var x = K.passage(id);
+                  return rakRow(
+                    i,
+                    x.p,
+                    esc(K.name(x.s)) + (x.whole ? '' : ' <i>' + N(x.a) + '-' + N(x.e) + '</i>'),
+                    x.p
+                  );
+                })
+                .join('') +
+              '</div><button type="button" class="btn sec wide" data-a="tw-more">' +
+              ic('swap', 's') +
+              L('Others', 'غيرها') +
+              '</button>') +
+          (rows.length && rows.length < o.rak
+            ? none(L('Mark more to fill every rakʿah', 'حدّد المزيد لتكتمل الركعات'))
+            : '')
+        : needKnown()) +
+      twLog(t, '') +
+      twSets('home') +
+      twNights(now)
+    );
+  }
+  /* the weeks before Ramaḍān, for one who will lead: what is not yet firm, over the days that are left */
+  function twBefore() {
+    var info = A.ramadanInfo(),
+      days = Math.max(1, info.daysTo || 1),
+      weak = 0,
+      first = 0;
+    for (var p = 1; p <= K.pages; p++)
+      if (K.level(p) < 3) {
+        weak++;
+        first = first || p;
+      }
+    var each = Math.ceil(weak / days),
+      to = first;
+    while (to < K.pages && to - first + 1 < each && K.level(to + 1) < 3) to++;
+    return {
+      html:
+        twHead(L('In ' + A.plural(days, 'day'), 'بعد ' + N(days) + (days <= 10 && days > 2 ? ' أيام' : ' يومًا'))) +
+        (!wayOf()
+          ? twAsk()
+          : (D().tw.way === 'lead'
+              ? '<section class="card tw-por"><div class="row"><span class="qh-big num">' +
+                N(each) +
+                '</span><span class="q-know grow"><b>' +
+                L('pages a day to be ready', 'صفحة يوميًا لتكون مستعدًا') +
+                '</b><small>' +
+                L(A.plural(weak, 'page') + ' not yet strong', N(weak) + ' صفحة لم تُتقَن بعد') +
+                '</small></span></div>' +
+                (weak
+                  ? '<div class="tw-two"><a class="btn pri" href="#/q/' +
+                    first +
+                    '">' +
+                    ic('quran', 's') +
+                    L('Page ', 'صفحة ') +
+                    N(first) +
+                    '</a><a class="btn sec" href="#/q/' +
+                    first +
+                    '/test/' +
+                    to +
+                    '">' +
+                    ic('eye', 's') +
+                    L('Test myself', 'اختبر حفظي') +
+                    '</a></div>'
+                  : '') +
+                '</section>'
+              : D().tw.way === 'home' && !K.canLead().length
+                ? needKnown()
+                : '') +
+            '<a class="btn sec wide" href="#/quran/known">' +
+            ic('star', 's') +
+            L('Memorised', 'الحفظ') +
+            '</a>' +
+            twSets(D().tw.way)),
+      title: L('Tarāwīḥ', 'التراويح'),
+      tab: 2
+    };
+  }
+  function tarawih() {
+    var now = K.tarawih();
+    if (!now) return twBefore();
+    /* through the day, last night first if it has not been answered; from ʿIshāʾ, tonight. One who leads has tonight to
+       prepare, and always begins there. */
+    if (!tn || tn > now.n)
+      tn =
+        D().tw.way !== 'lead' &&
+        !now.over &&
+        now.n > 1 &&
+        !now.tonight &&
+        A.now().now < ((A.now().t || {}).asr || 0) &&
+        !K.tarawih(now.n - 1).rak
+          ? now.n - 1
+          : now.n;
+    var t = K.tarawih(tn),
+      way = D().tw.way;
+    return {
+      html:
+        twHead(L('Night ' + t.n + ' of ' + t.len, 'الليلة ' + N(t.n) + ' من ' + N(t.len))) +
+        '<div class="tw">' +
+        (!way
+          ? twAsk()
+          : way === 'home'
+            ? twHome(t, now)
+            : t.done
+              ? '<section class="card q-empty"><b>' +
+                L('The Qurʾān is complete', 'اكتمل ختم القرآن') +
+                '</b></section>' +
+                twLog(t, '') +
+                twSets(way) +
+                twNights(now)
+              : way === 'lead'
+                ? twLead(t, now)
+                : twImam(t, now)) +
+        '</div>',
+      title: L('Tarāwīḥ', 'التراويح'),
+      tab: 2
+    };
+  }
+  A.acts['tw-n'] = function (el) {
+    tn = +el.dataset.v;
+    A.rerender();
+    window.scrollTo({ top: 0, behavior: A.S.prefs.motion ? 'smooth' : 'auto' });
+  };
+  function pickWay(v) {
+    var d = D();
+    /* one who leads has a portion to prepare every day: the reminder is on from the start, and can be moved */
+    if (v === 'lead' && !d.tw.way && !d.rem.tw) d.rem.tw = 'dhuhr';
+    d.tw.way = v;
+    tn = 0;
+    A.save();
+    A.N.haptic('tick');
+    A.rerender();
+  }
+  A.acts['tw-way'] = function (el) {
+    pickWay(el.dataset.v);
+  };
+  A.acts['tw-role'] = function () {
+    A.options(
+      L('Tarāwīḥ', 'التراويح'),
+      WAYS.map(function (w) {
+        return { v: w[0], t: L(w[1], w[2]) };
+      }),
+      D().tw.way,
+      pickWay
+    );
+  };
+  A.acts['tw-end'] = function () {
+    var len = A.ramadanInfo().len || 30;
+    A.options(
+      L('Khatm on night', 'الختم ليلة'),
+      [21, 23, 25, 27, 29, 30]
+        .filter(function (v) {
+          return v < len;
+        })
+        .concat(0)
+        .map(function (v) {
+          return { v: v, t: v ? N(v) : N(len) };
+        }),
+      D().tw.end,
+      function (v) {
+        D().tw.end = +v;
+        A.save();
+        A.rerender();
+      }
+    );
+  };
+  A.acts['tw-part'] = function () {
+    A.options(
+      L('My share', 'نصيبي'),
+      [
+        { v: 0, t: L('All of it', 'كله') },
+        { v: 1, t: L('First half', 'النصف الأول') },
+        { v: 2, t: L('Second half', 'النصف الثاني') }
+      ],
+      D().tw.part,
+      function (v) {
+        D().tw.part = +v;
+        A.save();
+        A.rerender();
+      }
+    );
+  };
+  A.acts['tw-rak'] = function (el) {
+    D().tw.rak = +el.dataset.v;
+    A.save();
+    A.rerender();
+  };
+  A.acts['tw-more'] = function () {
+    var k = planKey(),
+      had = D().lead.plan[k] || [];
+    LD.skip = LD.skip.concat(had);
+    delete D().lead.plan[k];
+    if (K.suggest(raks(), D().lead.len, LD.skip).length < had.length) LD.skip = had;
+    if (!K.suggest(raks(), D().lead.len, LD.skip).length) LD.skip = [];
+    A.N.haptic('tick');
+    A.rerender();
+  };
+  A.acts['tw-to'] = function (el) {
+    var t = K.tarawih(tn);
+    K.twReach(t.k, A.clamp(t.to + +el.dataset.v, t.from, 240));
+    A.N.haptic('tick');
+    A.rerender();
+  };
+  A.acts['tw-log'] = function (el) {
+    var t = K.tarawih(tn),
+      v = +el.dataset.v,
+      way = D().tw.way,
+      done = S.ramadan.taraweeh;
+    if (t.rak === v) {
+      delete done[t.k];
+      delete D().tw.to[t.k];
+    } else if (way === 'home') {
+      LD.p = 'tarawih';
+      var set = !t.rak && D().lead.plan[planKey()];
+      done[t.k] = v;
+      if (set && set.length && t.now) {
+        K.led(set);
+        delete D().lead.plan[planKey()];
+        LD.skip = [];
+      }
+    } else {
+      var g = K.twPages(t);
+      K.twReach(t.k, t.to, v);
+      if (way === 'lead') K.log(g.a.p, g.b.p, 'prayed');
+    }
+    A.save();
+    A.N.haptic('success');
+    A.rerender();
+  };
+  A.acts['q-lp'] = function (el) {
+    LD.p = el.dataset.v;
+    LD.skip = [];
+    A.rerender();
+  };
+  A.acts['q-ll'] = function (el) {
+    D().lead.len = el.dataset.v;
+    LD.skip = [];
+    A.save();
+    A.rerender();
+  };
+  A.acts['q-swap'] = function (el) {
+    var o = D().lead,
+      k = planKey(),
+      now = o.plan[k].slice(),
+      out = now.splice(+el.dataset.i, 1)[0];
+    LD.skip.push(out);
+    var more = K.suggest(1, o.len, now.concat(LD.skip));
+    if (!more.length) {
+      LD.skip = [out];
+      more = K.suggest(1, o.len, now.concat(LD.skip));
+    }
+    o.plan[k] = now.concat(more.length ? more : [out]).sort(function (a, b) {
+      a = K.passage(a);
+      b = K.passage(b);
+      return a.s - b.s || a.a - b.a;
+    });
+    A.save();
+    A.N.haptic('tick');
+    A.rerender();
+  };
+  A.acts['q-prayed'] = function () {
+    var o = D().lead,
+      k = planKey();
+    K.led(o.plan[k]);
+    delete o.plan[k];
+    LD.skip = [];
+    A.save();
+    A.N.haptic('success');
+    A.toast(L('Recorded. The next plan brings others.', 'سُجّل، وستأتي الخطة القادمة بغيرها.'), 'check');
+    A.rerender();
+  };
+})();

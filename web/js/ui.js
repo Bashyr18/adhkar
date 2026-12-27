@@ -1185,7 +1185,8 @@
     }
     /* every page that is not a main tab gets a way back to wherever you came from */
     var main =
-      ['today', 'adhkar', 'quran', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 && !r.a.length;
+      ['today', 'adhkar', 'quran', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 &&
+      !r.a.length;
     if (!reuse && !main && !v.bare && v.html.indexOf('data-a="back"') < 0) v.html = A.back('Back', '#/') + v.html;
     titles[location.hash || '#/'] = v.title;
     /* A device rotation can rebuild Today under the open reminder sheet. */

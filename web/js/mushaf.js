@@ -60,12 +60,18 @@
       return AR[+d];
     });
   }
-  var FIRST =
-    'الأَوَّلُ|الثَّانِى|الثَّالِثُ|الرَّابِعُ|الخَامِسُ|السَّادِسُ|السَّابِعُ|الثَّامِنُ|التَّاسِعُ|العَاشِرُ|الحَادِى عَشَرَ|الثَّانِى عَشَرَ|الثَّالِثَ عَشَرَ|الرَّابِعَ عَشَرَ|الخَامِسَ عَشَرَ|السَّادِسَ عَشَرَ|السَّابِعَ عَشَرَ|الثَّامِنَ عَشَرَ|التَّاسِعَ عَشَرَ|العِشْرُونَ|الحَادِى وَالعِشْرُونَ|الثَّانِى وَالعِشْرُونَ|الثَّالِثُ وَالعِشْرُونَ|الرَّابِعُ وَالعِشْرُونَ|الخَامِسُ وَالعِشْرُونَ|السَّادِسُ وَالعِشْرُونَ|السَّابِعُ وَالعِشْرُونَ|الثَّامِنُ وَالعِشْرُونَ|التَّاسِعُ وَالعِشْرُونَ|الثَّلَاثُونَ'.split(
-      '|'
-    );
   var M = (A.mushafPage = {});
   M.num = num;
+  M.ornaments = ornaments;
+  /* a sūrah's banner by itself */
+  M.banner = function (s) {
+    ornaments();
+    return '<div class="q-ban">' + use('mq-ban', 'q-frame') + '<b>' + art(0xe000 + s) + '</b></div>';
+  };
+  M.seal = function (n) {
+    ornaments();
+    return use('mq-seal', 'q-seal') + '<b>' + num(n) + '</b>';
+  };
   /* the first verse of a page, and so any verse's place */
   M.first = function (p) {
     return Q.p[p - 1];
@@ -120,7 +126,14 @@
           return;
         }
         var n = k === '*' || k === 'S' ? 1 : +k;
-        items.push({ t: k === '*' ? 'star' : k === 'S' ? 'bow' : 'w', c: Q.o.substr(at, n), s: s, a: a, g: gap, cut: own['!' + i] });
+        items.push({
+          t: k === '*' ? 'star' : k === 'S' ? 'bow' : 'w',
+          c: Q.o.substr(at, n),
+          s: s,
+          a: a,
+          g: gap,
+          cut: own['!' + i]
+        });
         at += n;
       });
       out.push({ l: l, dy: +set[2] || 0, z: +set[3] || 0, mid: !!(m && m[1]), items: items });
@@ -134,12 +147,22 @@
     var mid = 165 + (x.l - 1) * 96.4 + (x.l > 2 && x.l < 15 ? 18 : 0);
     if (x.ban)
       return (
-        '<div class="q-ban" style="top:' + px((mid - 48).toFixed(1)) + '">' + use('mq-ban', 'q-frame') + '<b>' + art(0xe000 + x.ban) + '</b></div>'
+        '<div class="q-ban" style="top:' +
+        px((mid - 48).toFixed(1)) +
+        '">' +
+        use('mq-ban', 'q-frame') +
+        '<b>' +
+        art(0xe000 + x.ban) +
+        '</b></div>'
       );
     /* over at-Tīn and al-Qadr the bismillāh is printed with a shaddah on its first letter */
     if (x.bis)
       return (
-        '<div class="q-bis" style="top:' + px((mid + x.up).toFixed(1)) + '">' + (x.bis === 95 || x.bis === 97 ? art(0xe302) + art(0xe303) : art(0xe300) + art(0xe301)) + '</div>'
+        '<div class="q-bis" style="top:' +
+        px((mid + x.up).toFixed(1)) +
+        '">' +
+        (x.bis === 95 || x.bis === 97 ? art(0xe302) + art(0xe303) : art(0xe300) + art(0xe301)) +
+        '</div>'
       );
     var y = (LINE1 + (x.l - 1) * PITCH + x.dy).toFixed(1);
     var h = '';
@@ -147,15 +170,22 @@
     x.items.forEach(function (w) {
       var gap = w.g ? ' style="margin-inline-end:' + px((w.g * 0.065).toFixed(2)) + '"' : '',
         at = ' data-s="' + w.s + '" data-a="' + w.a + '"';
-      if (w.t === 'e')
-        h += seal(at + gap, w.a);
+      if (w.t === 'e') h += seal(at + gap, w.a);
       else if (w.t === 'star') h += '<span class="q-star"' + at + gap + '>' + w.c + use('mq-star', 'q-rub') + '</span>';
       else if (w.t === 'bow') h += '<span class="q-bow"' + at + gap + '>' + w.c + use('mq-bow', 'q-arch') + '</span>';
       else h += '<span class="q-w' + (w.cut ? ' cut' : '') + '"' + at + gap + '>' + w.c + '</span>';
     });
-    return '<div class="q-l' + (x.mid ? ' mid' : '') + '" style="top:' + px(y) + (x.z ? ';font-size:' + px(((x.z * 65) / 1000).toFixed(2)) : '') + '">' + h + '</div>';
+    return (
+      '<div class="q-l' +
+      (x.mid ? ' mid' : '') +
+      '" style="top:' +
+      px(y) +
+      (x.z ? ';font-size:' + px(((x.z * 65) / 1000).toFixed(2)) : '') +
+      '">' +
+      h +
+      '</div>'
+    );
   }
-  /* the names above the page: its juzʾ on the right, the sūrahs on it to the left */
   /* the names above a page, as the printing has them: the sūrah that has most of the page, or, where the last juzʾ opens two
      or three on one page, each of them; and the juzʾ (page 62 is named for the fourth, which its second verse opens) */
   function head(p) {
@@ -223,7 +253,15 @@
       Q.a[p]
         .map(function (x) {
           if (!x[0]) return '';
-          var at = ' data-s="' + p + '" data-a="' + x[0] + '" style="left:' + px(x.length > 3 ? x[1] : x[1] - 30) + ';top:' + px(x.length > 3 ? x[3] - 57 : x[2] + 18.1);
+          var at =
+            ' data-s="' +
+            p +
+            '" data-a="' +
+            x[0] +
+            '" style="left:' +
+            px(x.length > 3 ? x[1] : x[1] - 30) +
+            ';top:' +
+            px(x.length > 3 ? x[3] - 57 : x[2] + 18.1);
           return x.length > 3
             ? '<span class="q-w q-box"' + at + ';width:' + px(x[2]) + '"></span>'
             : seal(at + '"', x[0]);

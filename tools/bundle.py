@@ -13,7 +13,7 @@ PRELOAD = ['fonts/Quicksand-400-700-latin.woff2', 'fonts/Amiri-400-arabic.woff2'
 # Secondary routes and desktop-only code split out of cold-start app.js/app.css.
 # Dev mode (web/index.html) and jsdom smoke tests still load everything eagerly.
 CHUNKS = {
-    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js'],
+    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js', 'js/v-quran-home.js'],
     'quran-en': ['js/quran-en.js'],
     'learn': ['js/v-learn.js', 'js/v-purity.js', 'js/quiz.js'],
     'notebook': ['notebook.css', 'js/v-notebook.js'],
@@ -46,7 +46,7 @@ lazy_bytes = 0
 for name, files in CHUNKS.items():
     out_files = []
     c_styles = [p for p in styles if p in files]
-    c_scripts = [p for p in scripts if p in files]
+    c_scripts = [p for p in scripts if p in files] + [p for p in files if p.endswith('.js') and p not in scripts]   # some are only ever fetched
     if c_styles:
         c_css = esbuild('\n'.join(read(p) for p in c_styles), 'css')
         fn = 'chunk-%s.css' % name

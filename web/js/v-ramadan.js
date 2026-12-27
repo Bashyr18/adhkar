@@ -416,6 +416,25 @@
       nk = t && now < t.isha ? A.shift(k, -1) : k;
     return A.isRamadan(A.shift(nk, 1)) ? { k: nk, tonight: !t || now < t.fajr || now >= t.isha } : null;
   }
+  /* the night of tarāwīḥ to come or going on: from Fajr it is the next one, so tonight's portion can be read by day; in
+     Shawwāl it is the month gone by, for what was missed of it */
+  A.tarawihNight = function () {
+    var k = A.today(),
+      t = S.loc ? A.pday(k) : null,
+      now = Date.now(),
+      h = A.hijri(k),
+      info = A.ramadanInfo(),
+      nk = t && now < t.fajr ? A.shift(k, -1) : k,
+      n;
+    if (h.m === 10) {
+      info = bounds(A.shift(k, -h.d));
+      return { start: info.start, len: info.len, n: info.len, over: true };
+    }
+    n = A.daysBetween(info.start, nk) + 2;
+    if (nk < info.start && A.shift(nk, 1) !== info.start) return null;
+    if (n > info.len) return { start: info.start, len: info.len, n: info.len, over: true };
+    return { start: info.start, len: info.len, n: n, tonight: !t || now < t.fajr || now >= t.isha };
+  };
   /* rakʿahs as last logged, else simply "prayed" (kept as 1) */
   function twUsual() {
     var tw = R().taraweeh,
@@ -502,13 +521,23 @@
             : tx('Last night · ' + nn, 'ليلة أمس · ' + dg(nn))
       );
     }
-    tile(
-      'rm-juz-now',
-      jt || !nj,
-      'quran',
-      jt || nj ? tx('Juzʾ ' + (jt || nj), 'الجزء ' + dg(jt || nj)) : tx('Khatm', 'الختمة'),
-      jt ? tx('Read today', 'قُرئ اليوم') : nj ? tx('Tap when read', 'اضغط بعد قراءته') : tx('Complete', 'تمّت')
-    );
+    var q = A.quran && A.quran.khatm();
+    if (q && q.on)
+      tile(
+        'rm-read',
+        !q.togo && !q.late,
+        'quran',
+        tx('Page ' + q.next, 'صفحة ' + dg(q.next)),
+        q.togo ? tx(q.togo + ' to go', 'بقيت ' + dg(q.togo)) : tx('Read today', 'قُرئ اليوم')
+      );
+    else
+      tile(
+        'rm-juz-now',
+        jt || !nj,
+        'quran',
+        jt || nj ? tx('Juzʾ ' + (jt || nj), 'الجزء ' + dg(jt || nj)) : tx('Khatm', 'الختمة'),
+        jt ? tx('Read today', 'قُرئ اليوم') : nj ? tx('Tap when read', 'اضغط بعد قراءته') : tx('Complete', 'تمّت')
+      );
     return '<div class="rm-now">' + out.join('') + '</div>';
   };
   function saved(h) {
@@ -528,13 +557,29 @@
     }
     saved();
   };
+  /* a night prayed takes the prayer on by its portion, one taken back leaves it where it was; the portion is only kept once
+     the Qurʾān has been set to follow the nights (v-quran-home.js) */
+  function reached(k, on) {
+    var q = A.quran,
+      to = S.quran.tw.to;
+    if (!q || !Object.keys(to).length) return;
+    if (!on) delete to[k];
+    else if (!to[k]) {
+      var t = q.tarawih(A.daysBetween(A.tarawihNight().start, k) + 2);
+      if (t) to[k] = t.to;
+    }
+  }
   A.acts['rm-tw-now'] = function () {
     var n = twNight(),
       tw = R().taraweeh;
     if (!n) return;
     if (tw[n.k]) delete tw[n.k];
     else tw[n.k] = twUsual();
+    reached(n.k, !!tw[n.k]);
     saved();
+  };
+  A.acts['rm-read'] = function () {
+    A.go('#/q/' + A.quran.khatm().next);
   };
   A.acts['rm-juz-now'] = function () {
     var z = R().khatm.juz,
@@ -1196,7 +1241,9 @@
           '</div></div></div>') +
       '<div class="rm-nights" aria-hidden="true">' +
       dots +
-      '</div><div class="rm-folds">' +
+      '</div>' +
+      portionRow() +
+      '<div class="rm-folds">' +
       fold(
         tx('Staying until the imam finishes', 'القيام مع الإمام حتى ينصرف'),
         'tirmidhi:806',
@@ -1207,12 +1254,36 @@
       '</div></div>'
     );
   }
+  /* tonight's portion of the Qurʾān, and the way to it */
+  function portionRow() {
+    var t = A.quran && A.quran.tarawih();
+    if (!t) return '';
+    var a = A.quran.quarter(t.from),
+      b = A.quran.quarterEnd(t.to),
+      at = function (x) {
+        return esc(A.quran.name(x.s)) + ' ' + dg(x.s) + ':' + dg(x.a);
+      };
+    return (
+      '<a class="rm-por press" href="#/quran/tarawih">' +
+      ic('quran', 's') +
+      '<span class="grow"><b>' +
+      (t.over ? tx('The nights and what was recited', 'الليالي وما قُرئ فيها') : tx('Tonight’s portion', 'ورد الليلة')) +
+      '</b><small class="no-tr">' +
+      (t.over
+        ? tx('Juzʾ ' + Math.ceil(t.to / 8), 'الجزء ' + dg(Math.ceil(t.to / 8)))
+        : at(a) + tx(' to ', ' إلى ') + at(b)) +
+      '</small></span>' +
+      ic('right', 's') +
+      '</a>'
+    );
+  }
   function juzGap(n) {
     return n === 1 ? 'جزء واحد' : n === 2 ? 'جزأين' : dg(n) + (n <= 10 ? ' أجزاء' : ' جزءًا');
   }
   function khatmCard(info) {
     var r = R(),
       jz = r.khatm.juz,
+      q = A.quran && A.quran.khatm(),
       read = Array.from({ length: 30 }, function (_, i) {
         return jz[i + 1];
       }).filter(Boolean).length,
@@ -1223,6 +1294,7 @@
         (jz[j] ? ' on' : '') +
         '" style="--i:' +
         (j - 1) +
+        (q && q.on && !jz[j] ? ';--f:' + Math.round(A.quran.juzDone(j) * 100) + '%' : '') +
         '" data-a="rm-juz" data-v="' +
         j +
         '" aria-pressed="' +
@@ -1234,7 +1306,21 @@
         '</button>';
     /* the pace that finishes by the last night, and how far ahead or behind that is today */
     var pace;
-    if (info.on && read > 0 && read < 30) {
+    if (q && q.on)
+      pace =
+        '<div class="rm-pace' +
+        (q.togo || q.late ? '' : ' ahead') +
+        '">' +
+        (q.togo || q.late
+          ? tx(
+              A.plural(q.togo || q.left, 'page') + (q.late ? ' left' : ' to go today'),
+              'بقيت ' + dg(q.togo || q.left) + (q.late ? ' صفحة' : ' صفحة اليوم')
+            )
+          : tx('Today’s share is done', 'تم ورد اليوم')) +
+        '</div><div class="faint small">' +
+        tx(q.read + ' of 604 pages', dg(q.read) + ' من ' + dg(604) + ' صفحة') +
+        '</div>';
+    else if (info.on && read > 0 && read < 30) {
       var left = Math.max(1, info.len - info.day + 1),
         per = Math.round(((30 - read) / left) * 10) / 10,
         gap = Math.round((info.day / info.len) * 30 - read);
@@ -1272,7 +1358,23 @@
       pace +
       '</div></div><div class="rmgrid">' +
       grid +
-      '</div></div>'
+      '</div>' +
+      (!q
+        ? ''
+        : q.on
+          ? '<a class="btn sec sm" href="#/q/' +
+            q.next +
+            '">' +
+            ic('quran', 's') +
+            tx('Continue at page ' + q.next, 'تابع من صفحة ' + dg(q.next)) +
+            '</a>'
+          : info.on && read < 30
+            ? '<button type="button" class="btn sec sm" data-a="rm-plan">' +
+              ic('quran', 's') +
+              tx('Share it out by pages', 'وزّعها بالصفحات') +
+              '</button>'
+            : '') +
+      '</div>'
     );
   }
   function nightsCard(info) {
@@ -1529,6 +1631,7 @@
     }
     if (tw[n.k] === v) delete tw[n.k];
     else tw[n.k] = v;
+    reached(n.k, !!tw[n.k]);
     saved();
   };
   function khatmComplete(juz) {
@@ -1542,15 +1645,23 @@
     if (!Number.isInteger(j) || j < 1 || j > 30) return;
     if (z[j]) delete z[j];
     else z[j] = Date.now();
+    if (A.quran) A.quran.juzRead(j, !!z[j]);
     A.N.haptic('tick');
     A.save();
     A.rerender();
+  };
+  /* the days left of Ramaḍān, shared out by pages; what is ticked already is carried over */
+  A.acts['rm-plan'] = function () {
+    var f = A.quran.forRamadan();
+    A.quran.begin(f.days, 1, 'prayer');
+    saved();
   };
   A.acts['rm-khatm-save'] = function () {
     A.confirm('Save khatm', 'Save this khatm and start a new reading record?', 'Save khatm', function () {
       var kh = R().khatm;
       if (!khatmComplete(kh.juz)) return;
-      kh.done++;
+      if (A.quran && A.quran.khatm().on) A.quran.finish();
+      else kh.done++;
       kh.juz = {};
       A.save(true);
       A.rerender();

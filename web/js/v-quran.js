@@ -86,7 +86,14 @@
     );
   };
   /* ================= the reader ================= */
-  var R = null; /* the open reader: { p, from, el, spread, … } */
+  var R = null /* the open reader: { p, from, el, spread, … } */,
+    R0 = null; /* a recitation asked for before it is open */
+  var LEVEL = [
+    ['Not memorised', 'غير محفوظ'],
+    ['Learning', 'أحفظه الآن'],
+    ['To review', 'يحتاج مراجعة'],
+    ['Strong', 'متقَن']
+  ];
   function spreadNow() {
     return innerWidth >= 840 && innerWidth > innerHeight * 1.05;
   }
@@ -97,7 +104,9 @@
     return R.spread ? [i * 2 + 1, i * 2 + 2] : [i + 1];
   }
   A.V.q = function (a) {
-    var p = A.clamp(Math.round(+a[0]) || K.next().p, 1, K.pages),
+    var tw = a[0] === 'tw' && K.tarawih(),
+      kh = a[0] === 'khatm' && K.khatm(),
+      p = A.clamp(Math.round(+a[0]) || (tw ? K.twPages(tw).p : kh && kh.on ? kh.next : 0) || K.next().p, 1, K.pages),
       test = a[1] === 'test' ? A.clamp(+a[2] || p, p, K.pages) : 0;
     return {
       html:
@@ -180,17 +189,27 @@
       e.preventDefault();
     };
     addEventListener('keydown', R.keys);
+    var ask = R0;
+    R0 = null;
     if (test) {
       hide(true);
       bars(true);
-    } else
+    } else if (ask && ask[0] === p) play(p, ask[1], 1);
+    else
       R.quiet = setTimeout(function () {
         if (R && !$('.sheet:not(.out)')) bars(false);
       }, 2600);
     if (!D().hint) {
       D().hint = 1;
       setTimeout(function () {
-        if (R) A.toast(L('Tap the page for the controls. Hold a verse to open it.', 'اضغط الصفحة للأدوات، واضغط مطوّلًا على آية لفتحها.'), 'quran');
+        if (R)
+          A.toast(
+            L(
+              'Tap the page for the controls. Hold a verse to open it.',
+              'اضغط الصفحة للأدوات، واضغط مطوّلًا على آية لفتحها.'
+            ),
+            'quran'
+          );
       }, 900);
     }
   }
@@ -337,7 +356,16 @@
         .filter(Boolean);
     if (on.length) s = on[0];
     $('#qrT').textContent = K.name(s);
-    $('#qrS').textContent = L('Page ', 'صفحة ') + N(p) + ' · ' + L('Juzʾ ', 'الجزء ') + N(K.juzOf(p)) + ' · ' + L('Ḥizb ', 'الحزب ') + N(K.hizbOf(p));
+    $('#qrS').textContent =
+      L('Page ', 'صفحة ') +
+      N(p) +
+      ' · ' +
+      L('Juzʾ ', 'الجزء ') +
+      N(K.juzOf(p)) +
+      ' · ' +
+      L('Ḥizb ', 'الحزب ') +
+      N(K.hizbOf(p)) +
+      (K.ui.rakOf && K.ui.rakOf(p) ? ' · ' + K.ui.rakOf(p) : '');
   }
   function turned(p, first) {
     R.p = p;
@@ -366,7 +394,8 @@
     var x = sitting(),
       done = K.readToday(x[1]) && K.readToday(x[0]);
     b.classList.toggle('pri', !done);
-    b.innerHTML = ic('check', 's') + '<span>' + (done ? L('Read', 'قُرئت') : L('Read to here', 'قرأتُ إلى هنا')) + '</span>';
+    b.innerHTML =
+      ic('check', 's') + '<span>' + (done ? L('Read', 'قُرئت') : L('Read to here', 'قرأتُ إلى هنا')) + '</span>';
   }
   var undoT = null,
     kahfT = '';
@@ -521,10 +550,15 @@
     return t ? t[a - 1] : '';
   }
   function withMeaning(cb) {
-    if (window.QURAN_EN || !A.loadChunk || !window.ADHKAR_CHUNKS || !window.ADHKAR_CHUNKS['quran-en']) return cb();
-    A.loadChunk('quran-en', function () {
-      return !!window.QURAN_EN;
-    }).then(cb, cb);
+    if (window.QURAN_EN || A.ar()) return cb();
+    if (window.ADHKAR_CHUNKS && window.ADHKAR_CHUNKS['quran-en'])
+      return A.loadChunk('quran-en', function () {
+        return !!window.QURAN_EN;
+      }).then(cb, cb);
+    var s = document.createElement('script');
+    s.src = 'js/quran-en.js';
+    s.onload = s.onerror = cb;
+    document.head.appendChild(s);
   }
   function ref(s, a) {
     return K.name(s) + ' ' + N(s) + ':' + N(a);
@@ -537,7 +571,9 @@
       A.sheet(
         ref(s, a),
         verseHTML(s, a) +
-          (A.ar() || !meaning(s, a) ? '' : '<p class="q-en">' + esc(meaning(s, a)) + '</p><p class="faint small">The Clear Quran</p>') +
+          (A.ar() || !meaning(s, a)
+            ? ''
+            : '<p class="q-en">' + esc(meaning(s, a)) + '</p><p class="faint small">The Clear Quran</p>') +
           '<div class="q-acts">' +
           key('q-from', 'play', L('Listen', 'استماع'), s, a) +
           key('q-save', 'bookmark', K.saved(s, a) ? L('Saved', 'محفوظة') : L('Save', 'حفظ'), s, a, K.saved(s, a)) +
@@ -583,7 +619,17 @@
   A.acts['q-share'] = function (el) {
     var s = +el.dataset.s,
       a = +el.dataset.n,
-      t = (meaning(s, a) ? '“' + meaning(s, a) + '”\n' : '') + K.sura(s).en + ' ' + s + ':' + a + '\nhttps://quran.com/' + s + '/' + a;
+      t =
+        (meaning(s, a) ? '“' + meaning(s, a) + '”\n' : '') +
+        K.sura(s).en +
+        ' ' +
+        s +
+        ':' +
+        a +
+        '\nhttps://quran.com/' +
+        s +
+        '/' +
+        a;
     if (A.N.has) A.N.call('shareText', t);
     else if (navigator.share) navigator.share({ text: t }).catch(function () {});
   };
@@ -614,7 +660,11 @@
         range(p, p),
         h +
           (A.ar() ? '' : '<p class="faint small">The Clear Quran, Dr. Mustafa Khattab</p>') +
-          (p < K.pages ? '<button type="button" class="btn sec wide" data-a="q-mean-next">' + L('Next page', 'الصفحة التالية') + '</button>' : '')
+          (p < K.pages
+            ? '<button type="button" class="btn sec wide" data-a="q-mean-next">' +
+              L('Next page', 'الصفحة التالية') +
+              '</button>'
+            : '')
       );
       void sh;
     });
@@ -722,8 +772,7 @@
       list = list.filter(function (v) {
         return v.s === list[0].s;
       });
-    var
-      times = S.jumuah.kahf.rep || 1;
+    var times = S.jumuah.kahf.rep || 1;
     P.list = [];
     list.forEach(function (v) {
       for (var i = 0; i < times; i++) P.list.push(v);
@@ -884,7 +933,9 @@
     var on = P.on || P.paused || P.loading;
     au.hidden = !on;
     var b = $('.qr-keys [data-a="q-listen"]');
-    if (b) b.innerHTML = ic(P.on ? 'pausef' : 'play', 's') + '<span>' + (P.on ? L('Pause', 'إيقاف') : L('Listen', 'استماع')) + '</span>';
+    if (b)
+      b.innerHTML =
+        ic(P.on ? 'pausef' : 'play', 's') + '<span>' + (P.on ? L('Pause', 'إيقاف') : L('Listen', 'استماع')) + '</span>';
     if (!on) return;
     au.innerHTML =
       '<button type="button" class="qr-rec" data-a="q-voice"><b>' +
@@ -911,7 +962,15 @@
       list
         .map(function (x) {
           return (
-            '<button type="button" data-a="' + act + '" data-v="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '">' + x[1] + '</button>'
+            '<button type="button" data-a="' +
+            act +
+            '" data-v="' +
+            x[0] +
+            '" aria-pressed="' +
+            (x[0] === cur) +
+            '">' +
+            x[1] +
+            '</button>'
           );
         })
         .join('') +
@@ -1004,448 +1063,7 @@
       }
     );
   };
-  /* ================= going to a place ================= */
-  var F = { tab: 'sura' };
-  function plain(t) {
-    return String(t || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f\u064b-\u065f\u0670ʿʾ'`’\-\s]/g, '')
-      .replace(/[أإآٱ]/g, 'ا')
-      .replace(/ى/g, 'ي')
-      .replace(/ة/g, 'ه');
-  }
-  function row(p, a, t, s, x) {
-    return (
-      '<button type="button" class="q-row" data-a="q-to" data-p="' +
-      p +
-      '"><span class="q-n">' +
-      a +
-      '</span><span class="grow"><b>' +
-      t +
-      '</b><small>' +
-      s +
-      '</small></span><span class="q-pn">' +
-      (x || N(p)) +
-      '</span></button>'
-    );
-  }
-  function found(q) {
-    var m = /^\s*(\d{1,3})\s*[:.\s]\s*(\d{1,3})\s*$/.exec(western(q)),
-      n = /^\s*(\d{1,3})\s*$/.exec(western(q)),
-      h = '';
-    if (m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= Q.s[m[1] - 1][3])
-      return row(K.pageOf(+m[1], +m[2]), N(+m[1]), esc(ref(+m[1], +m[2])), L('Verse', 'آية'));
-    if (n && +n[1] >= 1 && +n[1] <= 604) h += row(+n[1], '#', L('Page ', 'صفحة ') + N(+n[1]), esc(K.name(K.suraOf(+n[1]))));
-    var w = plain(q);
-    Q.s.forEach(function (x, i) {
-      if ((n && +n[1] === i + 1) || (!n && w && (plain(x[0]).indexOf(w) >= 0 || plain(x[1]).indexOf(w) >= 0))) h += suraRow(i + 1);
-    });
-    return h || '<p class="faint q-none">' + L('Nothing by that name', 'لا شيء بهذا الاسم') + '</p>';
-  }
-  function western(t) {
-    return String(t).replace(/[٠-٩]/g, function (d) {
-      return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);
-    });
-  }
-  function suraRow(s) {
-    var x = K.sura(s);
-    return row(
-      x.p,
-      N(s),
-      '<span class="no-tr">' + esc(K.name(s)) + '</span>' + (A.ar() ? '' : ' <span class="ar q-an" lang="ar">' + x.ar + '</span>'),
-      (x.makki ? L('Makkan', 'مكية') : L('Madinan', 'مدنية')) + ' · ' + L(x.of + ' verses', 'آياتها ' + N(x.of))
-    );
-  }
-  function findBody() {
-    var h = '';
-    if (F.tab === 'sura') for (var s = 1; s <= 114; s++) h += suraRow(s);
-    else if (F.tab === 'juz')
-      for (var j = 1; j <= 30; j++) {
-        var x = K.juz(j),
-          d = K.juzDone(j);
-        h +=
-          '<div class="q-jz">' +
-          row(x.p, N(j), L('Juzʾ ', 'الجزء ') + N(j), esc(ref(x.s, x.a)) + (d ? ' · ' + N(Math.round(d * 100)) + '%' : '')) +
-          '<div class="q-hz">' +
-          [0, 1, 2, 3, 4, 5, 6, 7]
-            .map(function (i) {
-              var r = Q.r[(j - 1) * 8 + i];
-              return (
-                '<button type="button" data-a="q-to" data-p="' +
-                r[2] +
-                '" aria-label="' +
-                L('Ḥizb ', 'الحزب ') +
-                N((j - 1) * 2 + (i > 3 ? 2 : 1)) +
-                '">' +
-                (i % 4 ? ['', '¼', '½', '¾'][i % 4] : L('Ḥizb ', 'حزب ') + N((j - 1) * 2 + (i > 3 ? 2 : 1))) +
-                '</button>'
-              );
-            })
-            .join('') +
-          '</div></div>';
-      }
-    else
-      h =
-        D()
-          .marks.map(function (m) {
-            return row(K.pageOf(m.s, m.a), ic('bookmark', 'xs'), esc(ref(m.s, m.a)), A.fmtDate(A.keyAt(m.t), 'short'));
-          })
-          .join('') || '<p class="faint q-none">' + L('Hold a verse to save it', 'اضغط مطوّلًا على آية لحفظها') + '</p>';
-    return h;
-  }
-  A.acts['q-find'] = function () {
-    var sh = A.sheet(
-      L('Go to', 'انتقل إلى'),
-      '<input class="inp" id="qF" type="search" inputmode="search" autocomplete="off" placeholder="' +
-        L('Sūrah, page or 2:255', 'سورة أو صفحة أو ٢:٢٥٥') +
-        '" /><div class="seg q-seg">' +
-        [
-          ['sura', L('Sūrahs', 'السور')],
-          ['juz', L('Juzʾ and ḥizb', 'الأجزاء والأحزاب')],
-          ['saved', L('Saved', 'المحفوظة')]
-        ]
-          .map(function (x) {
-            return '<button type="button" data-a="q-tab" data-v="' + x[0] + '" aria-pressed="' + (F.tab === x[0]) + '">' + x[1] + '</button>';
-          })
-          .join('') +
-        '</div><div class="q-list" id="qL">' +
-        findBody() +
-        '</div>'
-    );
-    var i = $('#qF', sh.el);
-    i.addEventListener('input', function () {
-      $('#qL').innerHTML = i.value.trim() ? found(i.value) : findBody();
-    });
-    var now = R && F.tab === 'sura' && $$('.q-row', sh.el)[K.suraOf(R.p) - 1];
-    if (now) {
-      now.classList.add('cur');
-      now.scrollIntoView({ block: 'center' });
-    }
-  };
-  A.acts['q-tab'] = function (el) {
-    F.tab = el.dataset.v;
-    $$('.q-seg button').forEach(function (b) {
-      b.setAttribute('aria-pressed', b === el);
-    });
-    $('#qL').innerHTML = findBody();
-  };
-  A.acts['q-to'] = function (el) {
-    var p = +el.dataset.p;
-    A.closeSheets();
-    if (R) R.from = p;
-    K.go(p);
-  };
-  /* ================= the dashboard ================= */
-  var LEVEL = [
-      ['Not memorised', 'غير محفوظ'],
-      ['Learning', 'أحفظه الآن'],
-      ['To review', 'يحتاج مراجعة'],
-      ['Strong', 'متقَن']
-    ],
-    view = 'read';
-  /* the whole muṣḥaf at a glance: thirty columns, a mark for each page; gold is read in this khatm, green is memorised */
-  function mapHTML(which) {
-    var kh = D().khatm,
-      w = 30 * 10,
-      paths = { a: '', b: '', c: '', o: '' };
-    for (var j = 1; j <= 30; j++) {
-      var x = K.juz(j),
-        from = j > 1 && K.juz(j - 1).end >= x.p ? x.p + 1 : x.p;
-      if (j === 1) from = 1;
-      for (var p = from, r = 0; p <= x.end; p++, r++) {
-        var k = which === 'read' ? (kh.on && kh.read[p] ? 'a' : 'o') : ['o', 'c', 'b', 'a'][K.level(p)];
-        paths[k] += 'M' + ((A.ar() ? 30 - j : j - 1) * 10 + 1.5) + ' ' + (r * 6 + 1) + 'h7v4h-7Z';
-      }
-    }
-    return (
-      '<svg class="q-map ' +
-      which +
-      '" viewBox="0 0 ' +
-      w +
-      ' 140" role="img" aria-label="' +
-      L('The muṣḥaf, juzʾ by juzʾ', 'المصحف جزءًا جزءًا') +
-      '"><path class="o" d="' +
-      paths.o +
-      '"/><path class="c" d="' +
-      paths.c +
-      '"/><path class="b" d="' +
-      paths.b +
-      '"/><path class="a" d="' +
-      paths.a +
-      '"/></svg><div class="q-ax"><span>' +
-      N(1) +
-      '</span><span>' +
-      N(10) +
-      '</span><span>' +
-      N(20) +
-      '</span><span>' +
-      N(30) +
-      '</span></div>'
-    );
-  }
-  function hero() {
-    var n = K.next(),
-      k = K.khatm(),
-      s = K.suraOf(n.p),
-      open = Q.s.findIndex(function (x) {
-        return x[5] === n.p;
-      });
-    if (open >= 0) s = open + 1;
-    return (
-      '<a class="q-hero press" href="#/q/' +
-      n.p +
-      (n.id === 'review' ? '/test/' + n.to : '') +
-      '"><span class="q-hn" aria-hidden="true">' +
-      String.fromCharCode(0xe100 + (n.a || s)) +
-      '</span><span class="q-ht"><small>' +
-      esc(n.t) +
-      '</small><b class="no-tr">' +
-      esc(K.name(n.a || s)) +
-      '</b><i>' +
-      range(n.p, n.id === 'review' ? n.to : n.p) +
-      ' · ' +
-      L('Juzʾ ', 'الجزء ') +
-      N(K.juzOf(n.p)) +
-      '</i></span>' +
-      (k.on ? A.ring(k.read / K.pages, 58, '<b class="num">' + N(Math.floor((k.read / K.pages) * 100)) + '%</b>', 'var(--gold)', 4.5) : ic('right', 's')) +
-      '</a>'
-    );
-  }
-  function shareCard() {
-    var k = K.khatm();
-    if (!k.on)
-      return (
-        '<section class="card q-goal"><div class="row"><div class="grow"><b class="t">' +
-        L('Finish the Qurʾān', 'ختم القرآن') +
-        '</b><small class="s">' +
-        (k.past ? L(A.plural(k.past, 'khatm') + ' so far', 'ختمت ' + N(k.past)) : L('Choose how long', 'اختر المدة')) +
-        '</small></div></div><div class="q-days">' +
-        [7, 15, 30, 60]
-          .map(function (d) {
-            return (
-              '<button type="button" data-a="q-begin" data-d="' +
-              d +
-              '"><b>' +
-              N(d) +
-              '</b><small>' +
-              L('days', 'يومًا') +
-              '</small><i>' +
-              L(Math.ceil(604 / d) + ' a day', N(Math.ceil(604 / d)) + ' يوميًا') +
-              '</i></button>'
-            );
-          })
-          .join('') +
-        '</div><button type="button" class="linkbtn" data-a="q-goal">' +
-        L('My own plan', 'خطة خاصة') +
-        '</button></section>'
-      );
-    return (
-      '<section class="card q-share"><button type="button" class="row q-sh" data-a="q-goal"><span class="grow"><b class="t">' +
-      (k.togo ? L('Today, ' + pagesWord(k.togo) + ' to go', 'اليوم، بقيت ' + pagesWord(k.togo)) : L('Today’s share is done', 'تم ورد اليوم')) +
-      '</b><small class="s">' +
-      L('Day ' + k.day + ' of ' + k.len, 'اليوم ' + N(k.day) + ' من ' + N(k.len)) +
-      ' · ' +
-      L('finishes ', 'الختم ') +
-      A.fmtDate(k.end, 'short') +
-      '</small></span>' +
-      ic('edit', 's') +
-      '</button>' +
-      (k.by === 'prayer'
-        ? '<div class="q-five">' +
-          K.shares()
-            .map(function (x) {
-              return (
-                '<span class="' +
-                (x.done ? 'on' : '') +
-                '"><i style="--f:' +
-                (x.n ? x.got / x.n : 0) +
-                '">' +
-                (x.done ? ic('check', 'xs') : N(x.n - x.got)) +
-                '</i><small>' +
-                A.T(A.prayer ? P0(x.p) : x.p) +
-                '</small></span>'
-              );
-            })
-            .join('') +
-          '</div>'
-        : '<div class="q-line"><i style="width:' + Math.min(100, (k.now / Math.max(1, k.share)) * 100) + '%"></i></div>') +
-      '</section>'
-    );
-  }
-  function P0(p) {
-    return { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'ʿAṣr', maghrib: 'Maghrib', isha: 'ʿIshāʾ' }[p];
-  }
-  A.V.quran = function (a) {
-    if (a[0] === 'known') return known();
-    if (a[0] === 'lead') return lead();
-    var kn = K.known(),
-      due = K.due(),
-      st = K.streak(),
-      can = K.canLead().length;
-    if (view === 'known' && !kn.all) view = 'read';
-    return {
-      html:
-        '<header class="top"><div class="tt"><div class="eyebrow">' +
-        (st > 1 ? L(st + ' days in a row', N(st) + ' يومًا متتاليًا') : L('Recite and rise', 'اقرأ وارتقِ')) +
-        '</div><h1>' +
-        L('Qurʾān', 'القرآن') +
-        '</h1></div><div class="acts"><button type="button" class="ib ghost" data-a="q-find" aria-label="' +
-        L('Go to', 'انتقل إلى') +
-        '">' +
-        ic('search', 's') +
-        '</button></div></header>' +
-        hero() +
-        shareCard() +
-        '<section class="card q-see"><div class="row"><div class="seg sm" role="group"><button type="button" data-a="q-view" data-v="read" aria-pressed="' +
-        (view === 'read') +
-        '">' +
-        L('Read', 'القراءة') +
-        '</button><button type="button" data-a="q-view" data-v="known" aria-pressed="' +
-        (view === 'known') +
-        '">' +
-        L('Memorised', 'المحفوظ') +
-        '</button></div><span class="grow"></span><b class="num q-sum">' +
-        (view === 'read' ? N(K.khatm().on ? K.khatm().read : K.on(A.today())) + ' / ' + N(604) : N(kn.strong + kn.review) + ' / ' + N(604)) +
-        '</b></div>' +
-        mapHTML(view) +
-        '</section><div class="q-two"><a class="card press q-tile" href="#/quran/known"><i class="badge b-s h-jade">' +
-        ic('star', 's') +
-        '</i><b>' +
-        L('Memorise', 'الحفظ') +
-        '</b><small>' +
-        (due.length
-          ? L(pagesWord(count(due)) + ' to review', 'للمراجعة ' + pagesWord(count(due)))
-          : kn.all
-            ? L('Nothing due today', 'لا مراجعة اليوم')
-            : L('Mark what you know', 'حدّد ما تحفظه')) +
-        '</small></a><a class="card press q-tile" href="#/quran/lead"><i class="badge b-s h-gold">' +
-        ic('mosque', 's') +
-        '</i><b>' +
-        L('For prayer', 'للصلاة') +
-        '</b><small>' +
-        (can ? L('A passage for each rakʿah', 'مقطع لكل ركعة') : L('From what you know', 'مما تحفظه')) +
-        '</small></a></div>' +
-        (A.N.has && lacking(1, 604).length
-          ? '<button type="button" class="card row press q-off" data-a="q-get" data-j="0" data-au-tag="quran"><i class="badge b-s h-sand">' +
-            ic('download', 's') +
-            '</i><span class="grow"><b class="t">' +
-            L('Keep the whole Qurʾān here', 'احفظ المصحف كاملًا على جهازك') +
-            '</b><small class="s au-dl-t">' +
-            weight(lacking(1, 604)) +
-            '</small><span class="au-dl"><i></i></span></span></button>'
-          : ''),
-      title: L('Qurʾān', 'القرآن'),
-      tab: 2
-    };
-  };
-  function count(runs) {
-    return runs.reduce(function (n, r) {
-      return n + r.to - r.from + 1;
-    }, 0);
-  }
-  A.acts['q-view'] = function (el) {
-    view = el.dataset.v;
-    A.rerender();
-  };
-  A.acts['q-begin'] = function (el) {
-    K.begin(+el.dataset.d, 1, 'prayer');
-    A.N.haptic('success');
-    A.rerender();
-  };
-  /* the goal, set or changed: how long, from where, and how the day is shared out */
-  A.acts['q-goal'] = function () {
-    var k = K.khatm(),
-      g = { d: k.on ? k.days : 30, from: k.on ? D().khatm.from : D().at.p || 1, by: k.on ? k.by : 'prayer' };
-    function body() {
-      var left = k.on ? k.left : 604,
-        n = Math.ceil(left / g.d);
-      return (
-        '<div class="q-plan"><div class="q-big"><b class="num">' +
-        N(n) +
-        '</b><span>' +
-        L(n === 1 ? 'page a day' : 'pages a day', 'صفحة كل يوم') +
-        '</span></div><input type="range" id="qD" min="3" max="180" value="' +
-        g.d +
-        '" aria-label="' +
-        L('Days', 'الأيام') +
-        '" /><div class="row q-pl"><span id="qDt">' +
-        L(g.d + ' days', N(g.d) + ' يومًا') +
-        '</span><span class="gold" id="qDe">' +
-        A.fmtDate(A.shift(A.today(), g.d - 1), 'short') +
-        '</span></div>' +
-        (k.on
-          ? ''
-          : '<div class="set"><div class="grow"><div class="t">' +
-            L('Begin from', 'ابدأ من') +
-            '</div></div><div class="seg sm"><button type="button" data-a="q-gf" data-v="1" aria-pressed="' +
-            (g.from === 1) +
-            '">' +
-            L('Al-Fātiḥah', 'الفاتحة') +
-            '</button>' +
-            (D().at.p > 1
-              ? '<button type="button" data-a="q-gf" data-v="' + D().at.p + '" aria-pressed="' + (g.from > 1) + '">' + range(D().at.p, D().at.p) + '</button>'
-              : '') +
-            '</div></div>') +
-        '<div class="set"><div class="grow"><div class="t">' +
-        L('Read', 'القراءة') +
-        '</div></div><div class="seg sm"><button type="button" data-a="q-gb" data-v="prayer" aria-pressed="' +
-        (g.by === 'prayer') +
-        '">' +
-        L('After each prayer', 'بعد كل صلاة') +
-        '</button><button type="button" data-a="q-gb" data-v="day" aria-pressed="' +
-        (g.by === 'day') +
-        '">' +
-        L('Any time', 'أي وقت') +
-        '</button></div></div><button type="button" class="btn pri wide" data-a="q-gs">' +
-        (k.on ? L('Save', 'حفظ') : L('Begin', 'ابدأ')) +
-        '</button>' +
-        (k.on ? '<button type="button" class="btn ghost wide" data-a="q-gx">' + L('End this khatm', 'إنهاء هذه الختمة') + '</button>' : '') +
-        '</div>'
-      );
-    }
-    var sh = A.sheet(L('Finish the Qurʾān', 'ختم القرآن'), body());
-    function bind() {
-      var r = $('#qD', sh.el);
-      r.addEventListener('input', function () {
-        g.d = +r.value;
-        var n = Math.ceil((k.on ? k.left : 604) / g.d);
-        $('.q-big b', sh.el).textContent = N(n);
-        $('#qDt', sh.el).textContent = L(g.d + ' days', N(g.d) + ' يومًا');
-        $('#qDe', sh.el).textContent = A.fmtDate(A.shift(A.today(), g.d - 1), 'short');
-      });
-    }
-    bind();
-    var press = function (el) {
-      $$('[data-a="' + el.dataset.a + '"]', sh.el).forEach(function (b) {
-        b.setAttribute('aria-pressed', b === el);
-      });
-    };
-    A.acts['q-gf'] = function (el) {
-      g.from = +el.dataset.v;
-      press(el);
-    };
-    A.acts['q-gb'] = function (el) {
-      g.by = el.dataset.v;
-      press(el);
-    };
-    A.acts['q-gs'] = function () {
-      if (k.on) {
-        D().khatm.by = g.by;
-        K.reset(g.d);
-      } else K.begin(g.d, g.from, g.by);
-      A.N.haptic('success');
-      A.closeSheets();
-      A.rerender();
-    };
-    A.acts['q-gx'] = function () {
-      A.closeSheets();
-      A.confirm(L('End this khatm?', 'إنهاء هذه الختمة؟'), L('Its place is forgotten. The pages you read each day stay.', 'يُنسى موضعها، وتبقى صفحات كل يوم.'), L('End', 'إنهاء'), function () {
-        K.stop();
-        A.rerender();
-      });
-    };
-  };
+
   function khatmDone() {
     K.finish();
     A.N.haptic('heavy');
@@ -1453,102 +1071,6 @@
     A.toast(L('Khatm complete. May Allah accept it from you.', 'تمت الختمة. تقبّل الله منك.'), 'quran');
     A.go('#/quran', true);
   }
-  /* ================= memorised ================= */
-  var knownBy = 'juz';
-  function cell(from, to, t, act) {
-    var l = K.levelOf(from, to);
-    return (
-      '<button type="button" class="q-c l' +
-      l.level +
-      (l.part < 1 && l.level ? ' part' : '') +
-      '" data-a="q-level" data-f="' +
-      from +
-      '" data-t="' +
-      to +
-      '" data-n="' +
-      esc(act) +
-      '" aria-label="' +
-      esc(act + ', ' + L(LEVEL[l.level][0], LEVEL[l.level][1])) +
-      '" style="--p:' +
-      l.part +
-      '">' +
-      t +
-      '</button>'
-    );
-  }
-  function known() {
-    var due = K.due(),
-      h = '';
-    if (knownBy === 'juz')
-      for (var j = 1; j <= 30; j++) {
-        var x = K.juz(j);
-        h += cell(x.p, x.end, N(j), L('Juzʾ ', 'الجزء ') + N(j));
-      }
-    else
-      for (var s = 1; s <= 114; s++)
-        h += cell(K.sura(s).p, K.suraEnd(s), '<small>' + N(s) + '</small><b class="no-tr">' + esc(K.name(s)) + '</b>', K.name(s));
-    return {
-      html:
-        A.back(L('Qurʾān', 'القرآن'), '#/quran') +
-        '<header class="top"><div class="tt"><h1>' +
-        L('What I know', 'ما أحفظه') +
-        '</h1></div></header>' +
-        (due.length
-          ? '<div class="sec"><h2>' +
-            L('Review today', 'مراجعة اليوم') +
-            '</h2></div><div class="card pad0"><div class="list">' +
-            due
-              .slice(0, 5)
-              .map(function (r) {
-                return (
-                  '<a class="li" href="#/q/' +
-                  r.from +
-                  '/test/' +
-                  r.to +
-                  '"><i class="q-dot l' +
-                  r.level +
-                  '"></i><span class="grow"><span class="t no-tr">' +
-                  esc(K.name(K.suraOf(r.from))) +
-                  '</span><span class="s">' +
-                  range(r.from, r.to) +
-                  ' · ' +
-                  (r.ago ? L(A.plural(r.ago, 'day') + ' ago', 'قبل ' + N(r.ago) + ' يومًا') : L('today', 'اليوم')) +
-                  '</span></span><span class="btn sec sm">' +
-                  L('Test me', 'اختبرني') +
-                  '</span></a>'
-                );
-              })
-              .join('') +
-            '</div></div>'
-          : '') +
-        '<div class="sec"><div class="seg sm">' +
-        [
-          ['juz', L('Juzʾ', 'الأجزاء')],
-          ['sura', L('Sūrahs', 'السور')]
-        ]
-          .map(function (b) {
-            return '<button type="button" data-a="q-by" data-v="' + b[0] + '" aria-pressed="' + (knownBy === b[0]) + '">' + b[1] + '</button>';
-          })
-          .join('') +
-        '</div><span class="q-key">' +
-        [3, 2, 1]
-          .map(function (l) {
-            return '<span><i class="q-dot l' + l + '"></i>' + L(LEVEL[l][0], LEVEL[l][1]) + '</span>';
-          })
-          .join('') +
-        '</span></div><div class="q-grid ' +
-        knownBy +
-        '">' +
-        h +
-        '</div>',
-      title: L('What I know', 'ما أحفظه'),
-      tab: 2
-    };
-  }
-  A.acts['q-by'] = function (el) {
-    knownBy = el.dataset.v;
-    A.rerender();
-  };
   function askLevel(title, from, to, done) {
     A.options(
       title,
@@ -1563,149 +1085,39 @@
       }
     );
   }
-  A.acts['q-level'] = function (el) {
-    askLevel(el.dataset.n, +el.dataset.f, +el.dataset.t, A.rerender);
-  };
   A.acts['q-page-level'] = function (el) {
     var p = K.pageOf(+el.dataset.s, +el.dataset.n);
     A.closeSheets();
     askLevel(range(p, p), p, p, function () {});
   };
-  /* ================= passages for prayer ================= */
-  var RAK = { fajr: 2, maghrib: 2, isha: 2, tarawih: 8 },
-    LD = { p: '', skip: [] };
-  function plan(fresh) {
-    var o = D().lead,
-      k = LD.p + ':' + o.len,
-      had = o.plan[k];
-    if (!fresh && had && had.length) return had;
-    var got = K.suggest(RAK[LD.p], o.len, LD.skip);
-    o.plan[k] = got;
-    A.save();
-    return got;
-  }
-  function lead() {
-    if (!LD.p) {
-      var n = A.now(),
-        nx = n.next && n.next.k;
-      LD.p = nx === 'maghrib' || nx === 'isha' || nx === 'fajr' ? nx : 'maghrib';
+  /* a sūrah heard from its beginning, from wherever it was asked for */
+  function hear(s) {
+    var p = K.sura(s).p;
+    A.closeSheets();
+    if (R) {
+      R.from = p;
+      go(p);
+      play(p, s, 1);
+      return bars(true);
     }
-    var can = K.canLead(),
-      list = can.length ? plan() : [],
-      rm = A.ramadanInfo && A.ramadanInfo().on;
-    return {
-      html:
-        A.back(L('Qurʾān', 'القرآن'), '#/quran') +
-        '<header class="top"><div class="tt"><h1>' +
-        L('For prayer', 'للصلاة') +
-        '</h1></div></header>' +
-        (!can.length
-          ? '<div class="card col q-empty"><p>' +
-            L('Mark the sūrahs you know, and a passage is chosen for each rakʿah.', 'حدّد السور التي تحفظها، ليُختار لكل ركعة مقطع.') +
-            '</p><a class="btn pri" href="#/quran/known">' +
-            L('Mark what I know', 'حدّد ما أحفظه') +
-            '</a></div>'
-          : '<div class="trk-chips q-ps">' +
-            ['fajr', 'maghrib', 'isha']
-              .concat(rm || LD.p === 'tarawih' ? ['tarawih'] : [])
-              .map(function (p) {
-                return (
-                  '<button type="button" class="chip' +
-                  (p === LD.p ? ' on' : '') +
-                  '" data-a="q-lp" data-v="' +
-                  p +
-                  '" aria-pressed="' +
-                  (p === LD.p) +
-                  '">' +
-                  (p === 'tarawih' ? L('Tarāwīḥ', 'التراويح') : A.T(P0(p))) +
-                  '</button>'
-                );
-              })
-              .join('') +
-            '</div><div class="seg q-len">' +
-            [
-              ['short', L('Short', 'قصير')],
-              ['usual', L('Usual', 'معتاد')],
-              ['long', L('Long', 'طويل')]
-            ]
-              .map(function (x) {
-                return '<button type="button" data-a="q-ll" data-v="' + x[0] + '" aria-pressed="' + (D().lead.len === x[0]) + '">' + x[1] + '</button>';
-              })
-              .join('') +
-            '</div>' +
-            list
-              .map(function (s, i) {
-                var x = K.sura(s),
-                  last = D().led[s];
-                return (
-                  '<div class="card row q-rk"><span class="q-rn num">' +
-                  N(i + 1) +
-                  '</span><a class="grow" href="#/q/' +
-                  x.p +
-                  '"><b class="no-tr">' +
-                  esc(K.name(s)) +
-                  '</b><small>' +
-                  L(x.of + ' verses', 'آياتها ' + N(x.of)) +
-                  ' · ' +
-                  range(x.p, K.suraEnd(s)) +
-                  (last ? ' · ' + L('led ', 'صلّيت بها ') + A.fmtDate(last, 'short') : '') +
-                  '</small></a><button type="button" class="ib ghost" data-a="q-swap" data-i="' +
-                  i +
-                  '" aria-label="' +
-                  L('Another', 'أخرى') +
-                  '">' +
-                  ic('reset', 's') +
-                  '</button></div>'
-                );
-              })
-              .join('') +
-            (list.length < RAK[LD.p] ? '<p class="faint small q-none">' + L('Mark more to fill every rakʿah', 'حدّد المزيد لتكتمل الركعات') + '</p>' : '') +
-            '<button type="button" class="btn pri wide" data-a="q-prayed">' +
-            ic('check', 's') +
-            L('Prayed with these', 'صلّيت بها') +
-            '</button>'),
-      title: L('For prayer', 'للصلاة'),
-      tab: 2
-    };
+    R0 = [p, s];
+    A.go('#/q/' + p);
   }
-  A.acts['q-lp'] = function (el) {
-    LD.p = el.dataset.v;
-    LD.skip = [];
-    A.rerender();
-  };
-  A.acts['q-ll'] = function (el) {
-    D().lead.len = el.dataset.v;
-    LD.skip = [];
-    A.save();
-    A.rerender();
-  };
-  A.acts['q-swap'] = function (el) {
-    var o = D().lead,
-      k = LD.p + ':' + o.len,
-      now = o.plan[k].slice(),
-      out = now.splice(+el.dataset.i, 1)[0];
-    LD.skip.push(out);
-    var more = K.suggest(1, o.len, now.concat(LD.skip));
-    if (!more.length) {
-      LD.skip = [out];
-      more = K.suggest(1, o.len, now.concat(LD.skip));
+  /* what the home and the index (v-quran-home.js) take from here */
+  K.ui = {
+    LEVEL: LEVEL,
+    pagesWord: pagesWord,
+    range: range,
+    weight: weight,
+    lacking: lacking,
+    night: night,
+    askLevel: askLevel,
+    hear: hear,
+    at: function () {
+      return R ? R.p : 0;
+    },
+    from: function (p) {
+      if (R) R.from = p;
     }
-    o.plan[k] = now.concat(more.length ? more : [out]).sort(function (a, b) {
-      return a - b;
-    });
-    A.save();
-    A.N.haptic('tick');
-    A.rerender();
-  };
-  A.acts['q-prayed'] = function () {
-    var o = D().lead,
-      k = LD.p + ':' + o.len;
-    K.led(o.plan[k]);
-    delete o.plan[k];
-    LD.skip = [];
-    A.save();
-    A.N.haptic('success');
-    A.toast(L('Recorded. The next plan brings others.', 'سُجّل، وستأتي الخطة القادمة بغيرها.'), 'check');
-    A.rerender();
   };
 })();
