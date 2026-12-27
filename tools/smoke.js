@@ -209,6 +209,37 @@ const settled = JSON.parse(JSON.stringify(S));
   w.close();
 }
 
+/* The native plan must still make sense if the app stays closed for several weeks. */
+{
+  const { w } = boot('2026-11-02T09:00:00Z', settled);
+  const a = w.A,
+    k = a.quran,
+    d = a.S.quran,
+    day = a.today();
+  d.rem.khatm = 'fajr';
+  d.rem.hifz = 'asr';
+  k.begin(30, 1, 'day', a.shift(day, 2));
+  const rings = k.rings(35);
+  ok(
+    rings.length === 30 && rings[0].id === 'qkhatm-' + a.shift(day, 2),
+    'a future start arms its first day and no empty revision alerts'
+  );
+  ok(
+    rings[29].id === 'qkhatm-' + a.shift(day, 31) && rings[29].b === '604 pages',
+    'a plan with no further reading reaches its last day'
+  );
+  k.setLevel(1, 1, 3);
+  const revision = k.rings(35).filter((r) => r.id.startsWith('qhifz-'));
+  ok(revision.length === 21 && revision[0].id.endsWith(a.shift(day, 14)), 'revision starts on the actual due date');
+  a.S.loc = { name: 'Tokyo', lat: 35.67, lng: 139.65, tz: 'Asia/Tokyo' };
+  const card = a.cardRings(35).find((r) => r.id.startsWith('sc-'));
+  ok(
+    card && a.keyAt(card.at) === card.id.slice(3) && a.parts(card.at).h === 10,
+    'day cards use the city clock, including when the device is elsewhere'
+  );
+  w.close();
+}
+
 const views = [
   'modesty',
   'journal',

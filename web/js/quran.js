@@ -367,10 +367,25 @@
   /* ---------- reminders ----------
      Each of the reader's own rings follows a prayer they chose, says what there is to read, and opens on it. The phone
      and the computer both take them from here, some days ahead (core.js, desk.js). */
-  K.ring = function (k, t) {
+  /* The first review that can be due, with no more reading until the next sync.
+     A level-two page is due again the following day, as in K.due. */
+  function ringPlan() {
+    var d = D(),
+      due = '';
+    if (d.rem.hifz)
+      Object.keys(d.hifz).forEach(function (p) {
+        var x = d.hifz[p];
+        if (x[0] < 2) return;
+        var k = A.shift(x[1], x[0] === 2 ? 1 : x[2]);
+        if (!due || k < due) due = k;
+      });
+    return { kh: d.rem.khatm && K.khatm(), due: due };
+  }
+  K.ring = function (k, t, plan) {
+    plan = plan || ringPlan();
     var r = D().rem,
       out = [],
-      kh = K.khatm(),
+      kh = plan.kh,
       today = k === A.today(),
       L = function (en, ar) {
         return A.ar() ? ar : en;
@@ -389,8 +404,10 @@
     function at(x) {
       return K.name(x.s) + ' ' + N(x.a);
     }
-    if (r.khatm && kh.on && !kh.soon && k <= kh.end && !(today && !kh.togo))
-      add('khatm', L('Your Qurʾān for today', 'وردك من القرآن'), pages(today ? kh.togo : kh.share), '#/q/khatm');
+    if (kh && kh.on && kh.left && k >= kh.start && k <= kh.end && !(today && !kh.togo)) {
+      var share = today ? kh.togo : Math.ceil(kh.left / (A.daysBetween(k, kh.end) + 1));
+      add('khatm', L('Your Qurʾān for today', 'وردك من القرآن'), pages(share), '#/q/khatm');
+    }
     if (r.tw && !A.prayerExcused(k, 'isha')) {
       var tw = K.twOn(k),
         way = D().tw.way;
@@ -410,7 +427,7 @@
           '#/q/tw'
         );
     }
-    if (r.hifz && (K.due().length || !today))
+    if (plan.due && k >= plan.due)
       add(
         'hifz',
         L('Time to revise', 'حان وقت المراجعة'),
@@ -420,10 +437,13 @@
     return out;
   };
   K.rings = function (days) {
-    var out = [];
+    var out = [],
+      plan = ringPlan(),
+      today = A.today();
+    if (!S.loc || (!plan.due && !(plan.kh && plan.kh.on) && !D().rem.tw)) return out;
     for (var i = 0; i < days; i++) {
-      var k = A.shift(A.today(), i);
-      out = out.concat(K.ring(k, S.loc ? A.pday(k) : null));
+      var k = A.shift(today, i);
+      out = out.concat(K.ring(k, A.pday(k), plan));
     }
     return out;
   };

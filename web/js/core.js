@@ -3250,7 +3250,7 @@
               return d ? d.text.slice(0, 160) : '';
             })()
           },
-          quran: { rings: A.quran && S.loc ? A.quran.rings(8) : [] },
+          quran: { rings: A.quran && S.loc ? A.quran.rings(35) : [] },
           cards: A.cardRings ? A.cardRings(35) : [],
           /* the words that go with Jumuʿah's own picture */
           friday: A.greetCard && A.cardsOn() ? A.greetCard('jumuah').text() : '',
