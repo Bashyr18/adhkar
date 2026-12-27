@@ -1317,13 +1317,14 @@
                   N(i + 1) +
                   '</span><span class="grow"><b class="no-tr">' +
                   esc(K.name(x.s)) +
-                  '</b><small>' +
+                  '</b><small><span>' +
                   (x.whole
                     ? L(A.plural(x.e, 'verse'), 'آياتها ' + N(x.e))
                     : L('Verses ', 'الآيات ') + N(x.a) + L(' to ', ' إلى ') + N(x.e)) +
-                  ' · ' +
+                  '</span><span>' +
                   onPage(x.p) +
-                  (last ? '<br>' + L('Last led ', 'آخر مرة ') + A.fmtDate(last, 'short') : '') +
+                  '</span>' +
+                  (last ? '<span>' + L('Last led ', 'آخر مرة ') + A.fmtDate(last, 'short') + '</span>' : '') +
                   '</small></span>' +
                   name(x.s) +
                   '</a><button type="button" class="ib ghost" data-a="q-swap" data-i="' +

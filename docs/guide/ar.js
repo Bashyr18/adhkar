@@ -37,7 +37,7 @@
       'For a smaller gift or paying by card, <a href="https://b3templates.gumroad.com/coffee">Buy me a coffee</a>.':
         'لمساهمة أصغر أو للدفع بالبطاقة، <a href="https://b3templates.gumroad.com/coffee">ادعمني بفنجان قهوة</a>.',
       'Bank transfer': 'التحويل البنكي',
-      'By transfer to this account.': 'بالتحويل إلى هذا الحساب.',
+      Card: 'البطاقة',
       'Buy me a coffee': 'فنجان قهوة',
       'For a smaller gift, or if you would rather pay by card.': 'لمساهمة أصغر، أو لمن يفضّل الدفع بالبطاقة.',
       Bank: 'المصرف',

@@ -22,7 +22,8 @@ const PHONE = {
   today: '#/',
   adhkar: '#/adhkar',
   quran: '#/quran',
-  qpage: '#/q/604',
+  /* the page alone, its bars put away: a short phone would hide the last lines behind them */
+  qpage: '#/q/604|.q-pg',
   qknown: '#/quran/known',
   qlead: '#/quran/lead',
   collection: '#/c/morning',

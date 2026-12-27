@@ -1,12 +1,13 @@
-"""The guide's picture of the four widgets on a home screen, from the widgets' own pixels (328x214, 328x214, 157x186 and
-157x186 dp, at 2.625). The dusk behind them is painted here.
-Usage: python tools/widget-picture.py <prefix of the four pngs> <out.webp> [ar]"""
+"""The guide's picture of three widgets on a home screen: the prayer times, the page of the Qurʾān and the passages for
+prayer, each cut from a screenshot of a phone 1080 wide at 2.625. The dusk behind them is painted here.
+Usage: python tools/widget-picture.py <home1.png:x,y> <home2.png:x,y> <home2.png:x,y> <out.webp> [ar]
+  x,y is the top corner of the widget in the screenshot; every one is 944 x 584"""
 import glob, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
-src, out, ar = sys.argv[1], sys.argv[2], 'ar' in sys.argv[3:]
-S, W, H, D = 2, 720, 1491, 2.625
+cuts, out, ar = sys.argv[1:4], sys.argv[4], 'ar' in sys.argv[5:]
+S, W, H = 2, 720, 1491
 y = np.linspace(0, 1, H)[:, None]
 stops = [(0, (24, 34, 66)), (.45, (74, 74, 118)), (.74, (166, 122, 132)), (.9, (206, 158, 136)), (1, (150, 112, 112))]
 a = np.zeros((H, W, 3))
@@ -20,29 +21,30 @@ for k, (b, amp, col) in enumerate([(.80, 34, (112, 86, 112)), (.87, 28, (74, 58,
 im = Image.fromarray((a + np.random.default_rng(1).normal(0, .8, a.shape)).clip(0, 255).astype('uint8')).convert('RGBA')
 
 
-def put(i, x, y):
-    p = Image.open(f'{src}-{i}.png').convert('RGBA')
-    p = p.resize((round(p.width * S / D), round(p.height * S / D)), Image.LANCZOS)
+def put(cut, y):
+    file, at = cut.rsplit(':', 1)
+    x0, y0 = map(int, at.split(','))
+    p = Image.open(file).convert('RGBA').crop((x0, y0, x0 + 944, y0 + 584))
+    mask = Image.new('L', (944 * 4, 584 * 4), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, 944 * 4 - 1, 584 * 4 - 1), 73 * 4, fill=255)
+    p.putalpha(mask.resize(p.size, Image.LANCZOS))
+    p = p.resize((656, round(584 * 656 / 944)), Image.LANCZOS)
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    sh.paste((10, 8, 24, 120), (x * S, y * S + 12), p.getchannel('A'))
+    sh.paste((10, 8, 24, 120), (32, y + 12), p.getchannel('A'))
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(16)))
-    im.alpha_composite(p, (x * S, y * S))
+    im.alpha_composite(p, (32, y))
 
 
-# right to left, the smaller two change places, and so does the bar above
-small = (187, 16) if ar else (16, 187)
-put(0, 16, 48)
-put(1, 16, 276)
-put(2, small[0], 504)
-put(3, small[1], 504)
+for i, cut in enumerate(cuts):
+    put(cut, 108 + i * 436)
 
 bar = Image.new('RGBA', im.size, (0, 0, 0, 0))
 d = ImageDraw.Draw(bar)
 f = ImageFont.truetype(glob.glob(os.environ.get('WINDIR', 'C:/Windows') + '/Fonts/seguisb.ttf')[0], 27)
 if ar:
-    d.text((680, 28), '٧:٣٠', font=f, fill=(255, 255, 255, 235), anchor='ra')
+    d.text((680, 28), '٧:٤٢', font=f, fill=(255, 255, 255, 235), anchor='ra')
 else:
-    d.text((40, 28), '7:30', font=f, fill=(255, 255, 255, 235))
+    d.text((40, 28), '7:42', font=f, fill=(255, 255, 255, 235))
 o = -560 if ar else 0  # signal and battery
 for k in range(4):
     d.rounded_rectangle((600 + o + k * 9, 46 - k * 5, 605 + o + k * 9, 52), 2, fill=(255, 255, 255, 235))

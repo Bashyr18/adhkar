@@ -90,7 +90,7 @@ w('layout/w_prayer_full.xml',frame(SKY+
     row(CHRON+tv('at','W.Mid','android:textSize="13sp" android:textColor="#FFF3D7" android:layout_marginStart="9dp"','3:29 pm'),WRAP+' android:gravity="center_vertical" android:layout_marginTop="6dp"')+
     tv('sub','W.Label','android:layout_marginTop="7dp"')
     ,GROW)+
-    '<TextView android:id="@+id/day" style="@style/W" android:layout_height="32dp" android:gravity="center" android:paddingHorizontal="12dp" android:background="@drawable/widget_btn_d" android:textColor="#FFF5F0E7" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:text="" android:fallbackLineSpacing="false" />'
+    '<TextView android:id="@+id/day" style="@style/W" android:layout_height="32dp" android:gravity="center" android:textAlignment="center" android:paddingHorizontal="12dp" android:background="@drawable/widget_btn_d" android:textColor="#FFF5F0E7" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:text="" android:fallbackLineSpacing="false" />'
    ,WIDE+' android:paddingStart="18dp" android:paddingEnd="12dp" android:paddingTop="13dp" android:baselineAligned="false"')+
   col(row(''.join(cell(i) for i in range(5)),'android:id="@+id/row" android:layout_width="match_parent" android:layout_height="58dp"')+
       tv('extra','W.Label','android:layout_width="match_parent" android:textAlignment="center" android:layout_marginTop="7dp" android:layout_marginBottom="4dp"')
@@ -188,7 +188,7 @@ w('layout/w_quran_wide.xml',f'<LinearLayout {NS} android:id="@+id/root" {FULL} a
 w('layout/w_quran_tall.xml',panel(FACEQ(TOP2()+PIC('sura',ZERO+' android:layout_marginVertical="6dp"')+row(tv('name','W.Mid','android:textSize="16.5sp"')+tv('page','W.Label','android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="8dp"'),WIDE+' android:gravity="center_vertical"')+STRIP.replace('/>','android:layout_marginTop="9dp" />'),ZERO+' android:layout_marginBottom="12dp"')+
   row(go(40)+CHIP('open','android:layout_width="wrap_content" android:minWidth="92dp" android:layout_marginStart="6dp"').replace('36dp','40dp')+UNDO(40),WIDE+' android:gravity="center_vertical"'),14))
 # ---------- for prayer
-NUM=lambda i:f'<TextView android:id="@+id/r{i}n" style="@style/W" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/widget_btn" android:textColor="#FFF1D59E" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:fallbackLineSpacing="false" />'
+NUM=lambda i:f'<TextView android:id="@+id/r{i}n" style="@style/W" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:textAlignment="center" android:background="@drawable/widget_btn" android:textColor="#FFF1D59E" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:fallbackLineSpacing="false" />'
 def rak(i,pic,m):
     words=col(tv(f'r{i}a','W.Mid','android:textSize="14.5sp"')+tv(f'r{i}v','W.Label','android:layout_marginTop="1dp"'),GROW+' android:layout_marginStart="9dp"')
     return row(NUM(i)+words+(PIC(f'r{i}s','android:layout_width="112dp" android:layout_height="match_parent" android:layout_marginVertical="5dp"') if pic else ''),f'android:id="@+id/r{i}" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_tile"{f""" android:layout_marginTop="{m}dp" """ if m else ""} android:baselineAligned="false"')
