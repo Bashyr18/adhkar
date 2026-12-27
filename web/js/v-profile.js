@@ -1315,7 +1315,7 @@
               '<span class="ar" style="font-size:' + Math.min(30, S.prefs.ar) + 'px;color:var(--t2)">سُبْحَانَ اللَّهِ</span>',
               A.stepper(S.prefs.ar, 'ar-size')
             ),
-            row('Transliteration', '', swPref('tr')),
+            A.ar() ? '' : row('Transliteration', '', swPref('tr')),
             row('Translation', '', swPref('en')),
             A.countingRows ? A.countingRows() : '',
             row('Auto-advance', 'Move to the next remembrance when a count is complete', swPref('autoNext')),

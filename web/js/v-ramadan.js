@@ -1452,9 +1452,8 @@
         ? '<a class="rm-dua press" href="#/r/ramadan/4"><div class="eyebrow">The duʿāʾ of Laylat al-Qadr</div><p class="ar" lang="ar">' +
           esc(it.ar) +
           '</p>' +
-          (A.ar()
-            ? ''
-            : '<p class="rm-tr no-tr">' + esc(it.tr) + '</p><p class="rm-en no-tr">“' + esc(it.en) + '”</p>') +
+          (A.showTr() && it.tr ? '<p class="rm-tr no-tr">' + esc(it.tr) + '</p>' : '') +
+          (A.ar() ? '' : '<p class="rm-en no-tr">“' + esc(it.en) + '”</p>') +
           '<div class="faint small rm-ref">' +
           (A.ar()
             ? 'جامع الترمذي ' + dg(3513) + ' · صحيح (الألباني)'

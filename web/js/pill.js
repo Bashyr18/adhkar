@@ -438,9 +438,10 @@
             accent2: tok(cs, '--gold2', '#f1d59e')
           },
           phrases: phrases.map(function (p) {
-            var tr = ar ? null : mask(p.tr, '700 11px Quicksand', MAXW, 15, 11),
+            var showTr = !ar && (!A.showTr || A.showTr()) && !!p.tr,
+              tr = showTr ? mask(p.tr, '700 11px Quicksand', MAXW, 15, 11) : null,
               en =
-                !ar && (p.tr + p.en).length <= 50
+                showTr && tr && (p.tr + p.en).length <= 50
                   ? mask('·  ' + p.en.replace(/\.$/, ''), '600 11px Quicksand', MAXW - tr.w - 4, 15, 11)
                   : null;
             /* the translation comes along only where it fits whole */

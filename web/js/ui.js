@@ -225,7 +225,7 @@
     };
     if (linesOnly) return vn(it.en || '');
     var h = '';
-    if (S.prefs.tr && it.tr)
+    if (A.showTr() && it.tr)
       h +=
         '<section class="tx-b tx-tr"><div class="tx-h">' +
         A.T('Transliteration') +

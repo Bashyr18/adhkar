@@ -950,6 +950,10 @@
   }
   A.S = load();
   var S = A.S;
+  /* Arabic readers read the Arabic itself; their stored English choice is kept for when they switch back */
+  A.showTr = function () {
+    return !(A.ar ? A.ar() : S.prefs.lang === 'ar') && S.prefs.tr !== false;
+  };
   var storageWarned = false;
   var saveTimer;
   var saveNow = function (flush) {
@@ -3247,7 +3251,13 @@
             turn: A.nudgeClock ? A.nudgeClock().turn : 0,
             phrases: (A.nudgePhrases ? A.nudgePhrases() : []).map(function (t) {
               /* ms: the time one takes at your chosen pace, for the island's round at your pace (as on the computer) */
-              return { id: t.id, ar: t.ar, tr: t.tr, en: t.en || '', ms: A.pace ? A.pace.rep(t) : 2000 };
+              return {
+                id: t.id,
+                ar: t.ar,
+                tr: A.showTr() ? t.tr : '',
+                en: A.ar() ? '' : t.en || '',
+                ms: A.pace ? A.pace.rep(t) : 2000
+              };
             })
           },
           journal: {

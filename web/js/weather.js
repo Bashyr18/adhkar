@@ -169,7 +169,7 @@
       '</div></div></div><p class="ar no-tr" lang="ar" dir="rtl">' +
       A.esc(d.ar) +
       '</p>' +
-      (S.prefs.tr ? '<p class="rain-tr no-tr" dir="ltr" lang="en">' + A.esc(d.tr) + '</p>' : '') +
+      (A.showTr() ? '<p class="rain-tr no-tr" dir="ltr" lang="en">' + A.esc(d.tr) + '</p>' : '') +
       (S.prefs.en
         ? '<p class="rain-en"><span class="tx-h">' +
           A.T('Translation') +

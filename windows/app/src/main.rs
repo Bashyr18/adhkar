@@ -287,11 +287,12 @@ impl App {
                 return;
             }
         }
+        let is_ar = n["ar"].as_bool() == Some(true);
         let (ar, tr, hint) = (p["ar"].as_str().unwrap_or(""), p["tr"].as_str().unwrap_or(""), n["hint"].as_str().unwrap_or(""));
-        let body = if n["ar"].as_bool() == Some(true) || tr.is_empty() { hint.to_string() } else { format!("{}  ·  {}", tr, hint) };
+        let body = if is_ar || tr.is_empty() { hint.to_string() } else { format!("{}  ·  {}", tr, hint) };
         self.last_route.borrow_mut().replace("tracker".into());
         /* a notification's title holds 63 characters: a longer dhikr goes in its text whole */
-        if ar.encode_utf16().count() <= 63 { self.balloon(ar, &body); } else { self.balloon("أذكار · Adhkār", &format!("{}
+        if ar.encode_utf16().count() <= 63 { self.balloon(ar, &body); } else { self.balloon(if is_ar { "أذكار" } else { "أذكار · Adhkār" }, &format!("{}
 {}", ar, body)); }
         *self.last_nudge.borrow_mut() = p["id"].as_str().map(String::from);
     }
