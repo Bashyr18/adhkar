@@ -133,6 +133,8 @@ final class Overlay {
         JSONObject prefs = Store.config(app).optJSONObject("nudge");
         boolean motion = (prefs == null || prefs.optBoolean("motion", true)) && ValueAnimator.areAnimatorsEnabled();
         boolean haptics = prefs == null || prefs.optBoolean("haptics", true);
+        /* counting faster than 1× comes with a firmer touch */
+        final boolean firm = prefs != null && prefs.optBoolean("firm");
         final Dress dress = dress(app, prefs, System.currentTimeMillis());
         /* it never counts before you do: it asks, and the first tap begins (or counts one, in tap-only mode) */
         final boolean auto = phrase.optBoolean("auto", true);
@@ -309,7 +311,7 @@ final class Overlay {
             Store.bumpNudge(app, say.id);
             /* a firmer touch closes each eleven, as the larger bead does in the hand */
             if (haptics) words.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM
-                    : n % 11 == 0 ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.CLOCK_TICK);
+                    : firm ? HapticFeedbackConstants.LONG_PRESS : n % 11 == 0 ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.CLOCK_TICK);
             glyph.setVisibility(View.GONE);
             line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, say.normal);
             line.setText(full && L.ar ? "حُسبت" : say.sub);
@@ -347,7 +349,8 @@ final class Overlay {
             countOne.run();
             if (pacing[0] == 1 && count[0] < SET) {
                 describe.run();
-                due[0] = android.os.SystemClock.uptimeMillis() + say.rep;
+                /* timed from the one before it, so a late turn never slows the round */
+                due[0] = Math.max(android.os.SystemClock.uptimeMillis(), due[0] + say.rep);
                 h.postAtTime(beat[0], due[0]);
             }
         };
@@ -427,7 +430,7 @@ final class Overlay {
             sub = L.ar ? auto ? "اضغط للإيقاف" : ask : !en.isEmpty() && (tr + en).length() <= 34 ? tr + " · " + en : tr;
             this.ask = ask;
             wait = L.ar ? ask : tr + " · " + ask;
-            rep = Math.max(650, p.optLong("ms", 2000));
+            rep = Math.max(325, p.optLong("ms", 2000));
         }
         /** Puts the words in place and gives the width they need, kept between a small island (or the one already open) and
          *  the screen's edges. The prompt is not one of them: it is set smaller to fit the words' own line, and the line

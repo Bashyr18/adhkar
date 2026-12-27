@@ -846,13 +846,9 @@
             row('Transliteration', '', swPref('tr')),
             row('Translation', '', swPref('en')),
             A.countingRows ? A.countingRows() : '',
-            S.prefs.count === 'tap' ? row('Tap the Arabic to count', '', swPref('tapText')) : '',
             row('Auto-advance', 'Move to the next remembrance when a count is complete', swPref('autoNext')),
             row('Keep screen on', 'While reading and counting', swPref('wake')),
-            row('Haptics', 'A gentle tick on every count', swPref('haptics')),
-            A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && S.prefs.count === 'tap'
-              ? row('Volume keys count', 'In the reader and the tracker', swPref('volKeys'))
-              : ''
+            row('Haptics', 'A gentle tick on every count', swPref('haptics'))
           ].filter(Boolean)
         ) +
           (A.audio && A.audio.ok() && !A.audio.web
@@ -1259,7 +1255,6 @@
           ]) +
           group('Feedback', [
             row('Haptics', '', swPref('haptics')),
-            row('Volume keys count', '', swPref('volKeys')),
             '<button type="button" class="set" data-a="haptic-test"><div class="grow"><div class="t">Test haptics</div></div>' +
               ic('vib', 's') +
               '</button>'
@@ -2146,6 +2141,8 @@
       html: h,
       title: 'Welcome',
       bare: true,
+      /* the reminders, and what the phone allows: a switch there changes itself, not the page */
+      still: st === 3 ? (ob.check ? 'allow' : 'choose') : '',
       mount: function (el) {
         var box = $('.ob', el),
           head = $('.ob-ayah, h1', box),
@@ -2165,6 +2162,10 @@
           A.stage.foot(y, ob.practice);
         };
         stand();
+        this.settle = function () {
+          stand();
+          if (list0) more();
+        };
         /* a list with more below fades at its foot */
         var list0 = $('.card.pad0', box),
           more = function () {

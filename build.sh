@@ -84,7 +84,7 @@ if [ "${ADHKAR_DIRECT_AAB:-0}" = 1 ]; then
   PLAY_PKG="${PLAY_PKG:-com.b3labs.adhkar}"
   # Play updates its own copies (and does not allow an app to install its own updates): leave out REQUEST_INSTALL_PACKAGES,
   # UpdateStatusReceiver, and PackageInstaller bytecode while using the Play Store package ID & ShareProvider authority.
-  grep -v -E "REQUEST_INSTALL_PACKAGES|UpdateStatusReceiver" android/AndroidManifest.xml | sed "s/com\.adhkar\.app\.share/${PLAY_PKG}.share/g" > "$OUT/AndroidManifest.play.xml"
+  grep -v -E "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY|UpdateStatusReceiver" android/AndroidManifest.xml | sed "s/com\.adhkar\.app\.share/${PLAY_PKG}.share/g" > "$OUT/AndroidManifest.play.xml"
   mkdir -p "$OUT/play-res/xml" "$OUT/play-classes" "$OUT/play-dex"
   sed "s/android:targetPackage=\"com\.adhkar\.app\"/android:targetPackage=\"${PLAY_PKG}\"/g" android/res/xml/shortcuts.xml > "$OUT/play-res/xml/shortcuts.xml"
   "$BT/aapt2$EXE" compile --dir "$OUT/play-res" -o "$OUT/play-res.zip"

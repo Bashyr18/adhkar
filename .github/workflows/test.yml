@@ -59,7 +59,7 @@ jobs:
           trap 'rm -rf -- "$TMP"' EXIT
           mkdir -p "$TMP"/{gen,classes,wear-gen,wear-classes,wear-res/mipmap-anydpi-v26,wear-res/drawable,wear-res/drawable-nodpi,wear-res/font}
           "$BT/aapt2" compile --dir android/res -o "$TMP/res.zip"
-          grep -v -E "REQUEST_INSTALL_PACKAGES|UpdateStatusReceiver" android/AndroidManifest.xml > "$TMP/AndroidManifest.play.xml"
+          grep -v -E "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY|UpdateStatusReceiver" android/AndroidManifest.xml > "$TMP/AndroidManifest.play.xml"
           "$BT/aapt2" link -o "$TMP/base.apk" -I "$AJ" --manifest "$TMP/AndroidManifest.play.xml" --java "$TMP/gen" --min-sdk-version 26 --target-sdk-version 36 --auto-add-overlay "$TMP/res.zip"
           { find android/src "$TMP/gen" -name '*.java' | grep -v -E '/(Updater|UpdateStatusReceiver)\.java$'; echo "android/play/com/adhkar/app/Updater.java"; } > "$TMP/play-sources.txt"
           javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$TMP/classes" "@$TMP/play-sources.txt"

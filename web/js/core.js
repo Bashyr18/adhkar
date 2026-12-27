@@ -312,7 +312,6 @@
         wxSky: 'real',
         calm: false,
         wake: true,
-        tapText: true,
         autoNext: true,
         hfWait: false,
         recite: {
@@ -328,7 +327,8 @@
         /* before hijriFrom the calendar keeps hijriPrev: correcting one month leaves the days already past as they were */
         hijriFrom: '',
         hijriPrev: 0,
-        volKeys: true,
+        /* the speed of every count in the app: 1, 1.5 or 2 (pace.js) */
+        speed: 1,
         trackPrayers: true,
         sound: false,
         count: 'fingers',
@@ -538,6 +538,8 @@
     s.prefs.hijriPrev = A.clamp(Math.round(s.prefs.hijriPrev), -2, 2);
     if (!/^\d{4}-\d\d-\d\d$/.test(s.prefs.hijriFrom)) s.prefs.hijriFrom = '';
     s.ramadan.owed = A.clamp(Math.round(s.ramadan.owed) || 0, 0, 400);
+    /* counting is on the fingers for everyone: the tap counter is gone, and so is the choice of it */
+    s.prefs.count = 'fingers';
     s.prefs.nudge.every = A.clamp(Math.round(s.prefs.nudge.every) || 20, 5, 180);
     /* 14.6.1: the island reaches you over other apps (Android asks once for the permission) and counts on its own */
     if (s.prefs.nudgeV !== 1) {
@@ -780,7 +782,7 @@
       if (re.test(k) && r.wake[k]) s.counts[k + '|waking|wake'] = 1;
     });
     if (r.prefs) {
-      ['tr', 'en', 'h24', 'haptics', 'motion', 'wake', 'tapText', 'autoNext'].forEach(function (k) {
+      ['tr', 'en', 'h24', 'haptics', 'motion', 'wake', 'autoNext'].forEach(function (k) {
         if (typeof r.prefs[k] === 'boolean') s.prefs[k] = r.prefs[k];
       });
       if (['auto', 'dark', 'light'].indexOf(r.prefs.theme) >= 0) s.prefs.theme = r.prefs.theme;
@@ -2951,7 +2953,7 @@
             });
             return o;
           })(),
-          fingers: A.pace ? A.pace.on() : true,
+          fingers: true,
           fastOff: A.fastExcused(key),
           iqama: S.iqama,
           silence: S.profile.onboarded ? S.silence : Object.assign({}, S.silence, { on: false }),
@@ -2989,6 +2991,7 @@
             theme: S.prefs.theme,
             motion: S.prefs.motion && !S.prefs.calm,
             haptics: S.prefs.haptics,
+            firm: A.pace ? A.pace.x() > 1 : false,
             dress: A.islandDress ? A.islandDress() : null,
             last: A.nudgeClock ? A.nudgeClock().last : 0,
             turn: A.nudgeClock ? A.nudgeClock().turn : 0,

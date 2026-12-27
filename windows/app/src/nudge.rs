@@ -1036,7 +1036,7 @@ fn another(st: &mut St, by: i32) {
     s.id = p.id.clone();
     s.held = 0.0;
     s.swap = Some((s.t.max(1.0), old, by as f64));
-    if let Some(ms) = crate::app().and_then(|a| a.nudge_ms(&s.id)) { s.rep = ms.max(650.0); }
+    if let Some(ms) = crate::app().and_then(|a| a.nudge_ms(&s.id)) { s.rep = ms.max(325.0); }
     unsafe { SetTimer(Some(st.hwnd), FRAME, 16, None); }
     s.calm = false;
 }
@@ -1168,7 +1168,7 @@ pub fn show(id: &str, style: &str, light_name: &str, motion: &str, size: &str, h
             l, l2, words, id: p.id.clone(),
             face: pill_face.map(|f| f.0), from: (fw, fh, fh / 2.0), anchor,
             t0: now, last: now, t: 0.0, held: 0.0, closing: None, counted: None,
-            hover: false, on_x: false, on_ring: false, tracking: false, today, last_sig: None, calm: false, fill: 0.0, at: (0.0, 0.0), part: 0.0, burst: None, ticked: 0.0, swap: None, wheel: 0, rep: rep_ms.max(650.0), pace: None, auto,
+            hover: false, on_x: false, on_ring: false, tracking: false, today, last_sig: None, calm: false, fill: 0.0, at: (0.0, 0.0), part: 0.0, burst: None, ticked: 0.0, swap: None, wheel: 0, rep: rep_ms.max(325.0), pace: None, auto,
         });
         unsafe { SetTimer(Some(hwnd), FRAME, 16, None); }
         frame(st);

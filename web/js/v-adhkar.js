@@ -917,12 +917,10 @@
 
   /* Qurʾān passage in Muṣḥaf style: Bismillah as its own header line, āyāt flowing with numbered end-markers. */
   var AD = '٠١٢٣٤٥٦٧٨٩';
-  A.mushaf = function (segs, tap) {
+  A.mushaf = function (segs) {
     return (
       '<div class="mushaf' +
-      (tap ? ' tapzone' : '') +
       '" lang="ar" dir="rtl"' +
-      (tap ? ' data-a="rd-tap"' : '') +
       '>' +
       segs
         .map(function (g) {
@@ -1003,7 +1001,6 @@
     /* a reader left open past midnight starts afresh, so counts land on the new day */
     if (R && R.cid === cid && R.prayer === prayer && R.date === A.sessionDay(cid)) {
       if (S.prefs.wake) A.N.keepAwake(true);
-      if (S.prefs.volKeys && !A.pace.on()) A.N.volumeKeys(true);
       dir = idx > R.idx ? 1 : idx < R.idx ? -1 : 0;
       idx = A.clamp(idx, 0, R.items.length - 1);
       if (idx !== R.idx) R.visit++;
@@ -1070,7 +1067,6 @@
       if (shut() !== was) {
         var it = R.items[R.idx];
         if (R.shut) {
-          A.N.volumeKeys(false);
           if (R.guided) A.acts['rd-guided-stop']();
         }
         paintDock(it, A.cnt(R.date, R.ck, it.id));
@@ -1079,7 +1075,6 @@
     document.body.style.overflow = 'hidden';
     $('.nav').classList.add('hide');
     if (S.prefs.wake) A.N.keepAwake(true);
-    if (S.prefs.volKeys && !A.pace.on() && A.adhkarGate(cid).open) A.N.volumeKeys(true);
     bindGestures(el);
     /* hands-free: any touch, pointer or key lifts the dim at once and starts the quiet count again */
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
@@ -1252,7 +1247,6 @@
     var v = A.cur();
     if (!v || !v.bare) $('.nav').classList.remove('hide');
     A.N.keepAwake(false);
-    A.N.volumeKeys(false);
     if (A.pace) A.pace.stop();
     if (A.audio) {
       if (A.audio.setGuided) A.audio.setGuided(false);
@@ -1345,7 +1339,6 @@
           '</button>'
         : '') +
       '</div>';
-    var tap = S.prefs.tapText && !A.pace.on() && it.kind !== 'flag' && !R.memo && !shut();
     var learnable = it.kind !== 'flag' && it.ar && it.ar.length > 12;
     if (learnable && (R.memo || R.memoOpen))
       h +=
@@ -1391,15 +1384,8 @@
       R.memo && learnable
         ? memoText(it, R.memo)
         : it.qs
-          ? A.mushaf(it.qs, tap)
-          : '<div class="rd-ar ar' +
-            (it.long ? ' long' : '') +
-            (tap ? ' tapzone' : '') +
-            '" lang="ar"' +
-            (tap ? ' data-a="rd-tap"' : '') +
-            '>' +
-            esc(it.ar) +
-            '</div>';
+          ? A.mushaf(it.qs)
+          : '<div class="rd-ar ar' + (it.long ? ' long' : '') + '" lang="ar"' + '>' + esc(it.ar) + '</div>';
     if (A.audio) {
       A.audio.attach(it);
       if (!docked || listening) h += A.audio.bar(it, R.cid, false, listening);
@@ -1495,7 +1481,7 @@
      the session never stalls; it leaves the time it takes you to say it, counting down, then moves on */
   function guidedRead(it) {
     var wait = Math.max(
-        5000,
+        5000 / A.pace.x(),
         Math.min(600000, (A.pace && A.pace.rep ? A.pace.rep(it) : 6000) * Math.max(1, it.target || 1) * 1.1)
       ),
       end = Date.now() + wait;
@@ -1758,19 +1744,6 @@
   };
   /* a count short of the target changes the number, the ring and the marks where they stand, so the press, the ripple
      and the ring all run to their end; anything else draws the dock again. False when it could not. */
-  function stepDock(it, n) {
-    var b = $('#rdD .counter'),
-      t = it.target;
-    if (!b || b.dataset.it !== it.id || b.classList.contains('done') || (t && n >= t) || shut()) return false;
-    var f = t ? n / t : n ? 1 : 0,
-      pr = $('.pr', b),
-      ticks = b.querySelectorAll('.tick');
-    pr.setAttribute('stroke-dashoffset', (2 * Math.PI * 57 * (1 - f)).toFixed(1));
-    for (var q = 0; q < ticks.length; q++) ticks[q].classList.toggle('on', q / 48 < f);
-    $('.c', b).textContent = n;
-    b.setAttribute('aria-label', 'Count. ' + n + (t ? ' of ' + t : ''));
-    return true;
-  }
   function paintDock(it, n) {
     /* the dock is drawn again on every step: a focused control keeps its focus on its redrawn twin */
     var fa = document.activeElement,
@@ -1790,7 +1763,6 @@
     return !!R.shut;
   }
   function shutSay() {
-    A.N.volumeKeys(false);
     A.N.haptic('tick');
     A.toast(A.gateText(R.cid, R.shut), 'clock');
     var it = R.items[R.idx];
@@ -1818,13 +1790,11 @@
         '</button>';
       return;
     }
-    if (A.pace.on())
-      A.hint(
-        'fingers',
-        'Count on the fingers of your right hand. The circle keeps the pace, then tap it to confirm.',
-        'tap'
-      );
-    else A.hint('reader', 'Tap the circle to count · swipe for the next', 'tap');
+    A.hint(
+      'fingers',
+      'Count on the fingers of your right hand. The circle keeps the pace, then tap it to confirm.',
+      'tap'
+    );
     var d = $('#rdD'),
       h =
         '<button type="button" class="ib" data-a="rd-prev" aria-label="Previous"' +
@@ -1841,57 +1811,9 @@
         ic('check', 's') +
         (on ? 'Done · undo' : 'Mark as done') +
         '</button>';
-    } else if (A.pace.on()) {
+    } else {
       var pt = it.target || 1;
       h += A.pace.button(it, pt, n >= pt);
-    } else {
-      var t = it.target,
-        f = t ? Math.min(1, n / t) : n ? 1 : 0,
-        r = 57,
-        c = 2 * Math.PI * r,
-        done = t && n >= t,
-        ticks = '';
-      for (var q = 0; q < 48; q++) {
-        var an = (q * Math.PI) / 24 - Math.PI / 2,
-          lit = q / 48 < f;
-        ticks +=
-          '<line class="tick' +
-          (lit ? ' on' : '') +
-          '" x1="' +
-          (62 + 60.5 * Math.cos(an)).toFixed(2) +
-          '" y1="' +
-          (62 + 60.5 * Math.sin(an)).toFixed(2) +
-          '" x2="' +
-          (62 + (q % 4 ? 62.5 : 63.5) * Math.cos(an)).toFixed(2) +
-          '" y2="' +
-          (62 + (q % 4 ? 62.5 : 63.5) * Math.sin(an)).toFixed(2) +
-          '"/>';
-      }
-      h +=
-        '<button type="button" class="counter' +
-        (done ? ' done' : '') +
-        '" data-it="' +
-        it.id +
-        '" data-a="rd-count" aria-label="Count. ' +
-        n +
-        (t ? ' of ' + t : '') +
-        '"><i class="halo" aria-hidden="true"></i><svg viewBox="0 0 124 124" aria-hidden="true"><defs><linearGradient id="ctrG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--h)" stop-opacity=".55"/><stop offset="1" stop-color="var(--h)"/></linearGradient></defs>' +
-        ticks +
-        '<circle class="tr" cx="62" cy="62" r="' +
-        r +
-        '" fill="none" stroke-width="2.5"/><circle class="pr" cx="62" cy="62" r="' +
-        r +
-        '" fill="none" stroke="url(#ctrG)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="' +
-        c.toFixed(1) +
-        '" stroke-dashoffset="' +
-        (c * (1 - f)).toFixed(1) +
-        '"/></svg><i class="rip"></i><div class="face"><div class="c num">' +
-        (done
-          ? '<svg class="ic l" viewBox="0 0 24 24" style="width:40px;height:40px;stroke-width:2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
-          : n) +
-        '</div><div class="of">' +
-        (t ? (done ? 'DONE' : 'OF ' + t) : 'TAP') +
-        '</div></div></button>';
     }
     h += '<button type="button" class="ib" data-a="rd-next" aria-label="Next">' + ic('right') + '</button>';
     d.innerHTML = h;
@@ -1919,60 +1841,8 @@
       });
       A.pace.longPress(pb);
       A.knob(pb);
-    } else {
-      bindLongPress($('.counter', d));
-      A.knob($('.counter', d));
     }
     A.knob($('.flagbtn', d));
-  }
-  function bump(delta) {
-    if (!R || R.finished) return;
-    if (shut()) return shutSay();
-    var it = R.items[R.idx];
-    if (it.kind === 'flag' && delta > 0) return;
-    var n = A.cnt(R.date, R.ck, it.id),
-      t = it.target;
-    if (delta > 0 && t && n >= t) {
-      next();
-      return;
-    }
-    var m = Math.max(0, n + delta);
-    if (t) m = Math.min(m, t);
-    var res = A.setCnt(R.date, R.ck, it.id, m);
-    if (delta > 0) {
-      var rip = $('.counter .rip', R.el);
-      if (rip) {
-        rip.classList.remove('go');
-        void rip.offsetWidth;
-        rip.classList.add('go');
-      }
-    }
-    var reached = t && m >= t && n < t;
-    if (reached)
-      setTimeout(function () {
-        var cb = $('.counter', R && R.el);
-        if (cb) cb.classList.add('burst');
-      }, 10);
-    /* haptic rhythm: a tick per count, a firmer beat at every 33 on long counts, a flourish on completion */
-    A.N.haptic(reached ? 'success' : delta > 0 && t >= 99 && m % 33 === 0 ? 'click' : delta > 0 ? 'tick' : 'click');
-    if (reached) A.fx.done();
-    else if (delta > 0) A.fx.click();
-    storyStep(it, m);
-    if (!stepDock(it, m)) paintDock(it, m);
-    /* the delayed steps belong to this reader and this item: another collection opened meanwhile is left alone */
-    var r0 = R,
-      visit = R.visit;
-    if (res.completed) {
-      setTimeout(function () {
-        if (R === r0 && !R.finished && R.visit === visit) finish();
-      }, 520);
-      return;
-    }
-    if (reached && S.prefs.autoNext) {
-      setTimeout(function () {
-        if (R === r0 && !R.finished && R.visit === visit) next();
-      }, 480);
-    }
   }
   /* counted on the fingers and confirmed: the whole count is recorded at once */
   function complete(it) {
@@ -2021,16 +1891,6 @@
   function hashFor(i) {
     return '#/r/' + R.cid + '/' + i + (R.prayer ? '/' + R.prayer : '');
   }
-  A.acts['rd-count'] = function () {
-    if (R && R.longFired) {
-      R.longFired = false;
-      return;
-    }
-    bump(1);
-  };
-  A.acts['rd-tap'] = function () {
-    if (!A.pace.on()) bump(1);
-  };
   A.acts['rd-next'] = next;
   A.acts['rd-prev'] = prev;
   A.acts['rd-flag'] = function () {
@@ -2147,16 +2007,12 @@
       '<div class="divider"></div>' +
       A.countingRows() +
       '<div class="divider"></div>' +
-      (p.count === 'tap'
-        ? row('Tap the Arabic to count', 'Count by tapping the text as well as the button', p.tapText, 'tapText')
-        : '') +
       row('Auto-advance', 'Move on when a count is complete', p.autoNext, 'autoNext') +
       (A.audio && A.audio.ok()
         ? row('Pause for me to repeat', 'In hands-free. Off: recite along, with no gaps', p.hfWait, 'hfWait')
         : '') +
       row('Sound', 'A soft click on each count, a gentle tap when complete', p.sound, 'sound') +
-      row('Keep screen on', '', p.wake, 'wake') +
-      (A.N.has ? row('Volume keys count', 'Press volume up or down to count', p.volKeys, 'volKeys') : '');
+      row('Keep screen on', '', p.wake, 'wake');
     A.sheet('Reading', html, {
       onClose: function () {
         if (R) paintPage(0);
@@ -2187,7 +2043,6 @@
     A.save(k === 'widgets' || k === 'wearSync');
     if (k === 'widgets') A.rerender();
     if (k === 'wake' && R) A.N.keepAwake(v);
-    if (k === 'volKeys' && R) A.N.volumeKeys(v);
     if (k === 'motion' || k === 'h24' || k === 'calm') A.applyTheme();
     if (k === 'haptics' && v) A.N.haptic('click');
     if (k === 'weather') {
@@ -2204,13 +2059,8 @@
     if (b) b.textContent = S.prefs.ar;
     A.N.haptic('tick');
   };
-  window.__native.onVolume = function (d) {
-    if (R) {
-      if (A.pace.on()) return false;
-      bump(1);
-      return true;
-    }
-    if (A.trkVolume) return A.trkVolume();
+  /* the volume keys are the phone's own */
+  window.__native.onVolume = function () {
     return false;
   };
 
@@ -2322,31 +2172,4 @@
       }
     });
   }
-  function bindLongPress(btn) {
-    if (!btn) return;
-    var t = null;
-    var start = function () {
-      t = setTimeout(function () {
-        if (!R) return;
-        R.longFired = true;
-        bump(-1);
-        A.toast('Undone one count');
-      }, 550);
-    };
-    var cancel = function () {
-      clearTimeout(t);
-    };
-    btn.addEventListener('touchstart', start, { passive: true });
-    btn.addEventListener('touchend', cancel);
-    btn.addEventListener('touchmove', cancel, { passive: true });
-    btn.addEventListener('mousedown', start);
-    btn.addEventListener('mouseup', cancel);
-    btn.addEventListener('mouseleave', cancel);
-  }
-  /* rd-tap ignores the tap that ended a swipe */
-  var origTap = A.acts['rd-tap'];
-  A.acts['rd-tap'] = function (el, e) {
-    if (R && R.swiped && Date.now() - R.swiped < 400) return;
-    origTap(el, e);
-  };
 })();

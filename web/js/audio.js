@@ -563,7 +563,10 @@
       /* hands-free: a calm pause to say it, then the next time or the next dhikr. Nothing is counted here: the reader
          asks at the end */
       if (along(P.it)) return stepDone();
-      var waitG = Math.max(2800, Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)),
+      var waitG = Math.max(
+          2800 / A.pace.x(),
+          Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)
+        ),
         gt0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);
@@ -588,7 +591,10 @@
     }
     if (P.learn && P.round < 2) {
       /* your turn: as long as you take to say it (your pace for this dhikr), counting down; tap to go on sooner */
-      var wait = Math.max(2500, Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.12)),
+      var wait = Math.max(
+          2500 / A.pace.x(),
+          Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.12)
+        ),
         t0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);

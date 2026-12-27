@@ -585,6 +585,77 @@ for (let i = 0; i < 6; i++) {
   env.w.close();
 }
 
+/* A switch in setup changes itself: the page, its glass and its gold button stay the same nodes, so nothing flashes. */
+{
+  const env = boot('2026-11-24T12:00:00Z', null, (w) => {
+      w.AndroidBridge = {
+        updateCan: () => 'yes',
+        notificationState: () => JSON.stringify({ granted: false, exact: false, nextAt: 0 }),
+        batteryOk: () => false,
+        overlayOk: () => false,
+        dndOk: () => false
+      };
+    }),
+    doc = env.w.document,
+    A = env.w.A,
+    $ = (s) => doc.querySelector(s),
+    rows = () => [...doc.querySelectorAll('.ob .set .t')].map((x) => x.textContent).join();
+  A.S.loc = { name: 'Lagos', country: 'Nigeria', cc: 'NG', lat: 6.45, lng: 3.39, tz: 'Africa/Lagos', src: 'city' };
+  for (let i = 0; i < 3; i++) A.obNext();
+  const box = $('.ob'),
+    back = $('.ob-top .back'),
+    go = $('[data-a="ob-notif"]'),
+    sw = $('[data-a="nudge-on"]'),
+    was = sw.getAttribute('aria-checked'),
+    full = rows();
+  sw.click();
+  ok(sw === $('[data-a="nudge-on"]') && sw.getAttribute('aria-checked') !== was, 'the switch itself turns');
+  ok(box === $('.ob') && back === $('.ob-top .back') && go === $('[data-a="ob-notif"]'), 'the page around it stays');
+  $('[data-a="ob-quiet"]').click();
+  ok(go.isConnected && back.isConnected && A.S.silence.on, 'and so for silencing the phone');
+  $('[data-a="ob-reminders"]').click();
+  ok(box.isConnected && !$('[data-k="morning"]') && !$('.ob-notif'), 'reminders off takes its rows away');
+  ok(/Continue/.test(go.textContent) && go.isConnected, 'and the same button now says Continue');
+  $('[data-a="ob-reminders"]').click();
+  ok(rows() === full && !!$('.ob-notif') && !env.errors.length, 'on again puts them back in their order');
+  env.w.close();
+}
+
+/* The counting speed: one choice for every dhikr, exact, kept, and offered until it is made. */
+{
+  const env = boot('2026-11-24T12:00:00Z', settled),
+    { A } = env.w,
+    doc = env.w.document,
+    all = env.w.DATA.tasbih,
+    at1 = all.map((t) => A.pace.rep(t));
+  visit(env, '#/settings/reading');
+  const key = (v) => doc.querySelector('.spd [data-v="' + v + '"]');
+  ok(key(1).getAttribute('aria-pressed') === 'true' && !!key(1.5) && !!key(2), 'three speeds, 1× to begin with');
+  for (const x of [1.5, 2]) {
+    key(x).click();
+    ok(
+      A.S.prefs.speed === x && key(x).getAttribute('aria-pressed') === 'true' && A.S.hints.speed === 1,
+      'chosen ' + x + '×'
+    );
+    ok(
+      all.every((t, i) => Math.abs(A.pace.rep(t) - at1[i] / x) <= 1),
+      'every dhikr takes its time over ' + x
+    );
+  }
+  ok(A.pace.touch() === 'heavy', 'the touch is firmest at 2×');
+  A.S.paceMs = { 'trk:x': 3000 };
+  ok(A.pace.rep({ uid: 'trk:x', ar: 'ا' }) === 1500, 'your own learnt pace quickens with it');
+  const again = boot('2026-11-24T12:00:00Z', JSON.parse(A.exportJSON()).state);
+  ok(again.w.A.pace.x() === 2, 'the speed is kept');
+  again.w.close();
+  A.S.prefs.speed = 9;
+  ok(A.pace.x() === 1, 'a speed there is not counts as 1×');
+  A.pace.setSpeed(1);
+  ok(all.every((t, i) => A.pace.rep(t) === at1[i]) && A.pace.touch() === 'tick', 'back at 1× all is as it was');
+  ok(!doc.querySelector('.dnudge [data-a="speed-pick"]') && !env.errors.length, 'nothing is added to the island');
+  env.w.close();
+}
+
 /* a dhikr that left the app leaves every page of an older record working */
 {
   const env = boot('2026-11-24T08:00:00Z', {
@@ -1242,7 +1313,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     A = env.w.A,
     S = A.S,
     doc = env.w.document;
-  ok(S.prefs.count === 'fingers' && A.pace.on(), 'finger counting is the default');
+  ok(S.prefs.count === 'fingers' && !A.acts['count-mode'], 'counting is on the fingers, with no other choice');
   const kursi = env.w.DATA.items.kursi,
     sub = env.w.DATA.items['t-subhan'];
   ok(

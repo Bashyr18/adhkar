@@ -334,7 +334,51 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     /* ---------- lifecycle ---------- */
-    @Override protected void onResume() { super.onResume(); visible = true; if (updater != null) updater.onResume(); Recital.attach(this); Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
+    /* Where the battery is left unrestricted. First Android's own question, one tap, where this copy may ask it (the
+       direct one: Google Play keeps it from most apps); then the app's battery page; then the app's own page, with
+       Battery on it; then the long list. Samsung closes the battery page the moment another app opens it, so it is
+       passed over there, and anywhere it closes at once the next way is taken. */
+    private int batteryTried = -1;
+    private long batteryAt;
+    private void batteryWay(int from) {
+        Uri me = Uri.parse("package:" + getPackageName());
+        batteryAt = 0;
+        for (int i = from; i < 4; i++) {
+            Intent way;
+            String say = null;
+            if (i == 0) {
+                if (checkSelfPermission("android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) continue;
+                way = new Intent("android.settings.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", me);
+            } else if (i == 1) {
+                if (Build.VERSION.SDK_INT < 31 || "samsung".equalsIgnoreCase(Build.MANUFACTURER)) continue;
+                way = new Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", me);
+                say = Build.VERSION.SDK_INT < 34 ? L.t("Choose Unrestricted", "اختر «غير مقيّد»") : L.t("Background usage, then Unrestricted", "الاستخدام في الخلفية ثم «غير مقيّد»");
+            } else if (i == 2) {
+                way = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me);
+                say = L.t("Battery, then Unrestricted", "البطارية ثم «غير مقيّد»");
+            } else {
+                way = new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                say = L.t("Choose Adhkār, then Don't optimise", "اختر التطبيق ثم «عدم التحسين»");
+            }
+            try {
+                startActivity(way);
+                if (say != null) toast(say);
+                batteryTried = i;
+                batteryAt = i == 0 ? 0 : android.os.SystemClock.uptimeMillis();
+                return;
+            } catch (Exception ignored) { }
+        }
+    }
+    /* back again before anyone could have read the page: it closed by itself */
+    private void batteryBack() {
+        long gone = android.os.SystemClock.uptimeMillis() - batteryAt;
+        boolean shut = batteryAt != 0 && gone < 1200;
+        batteryAt = 0;
+        android.os.PowerManager pm = getSystemService(android.os.PowerManager.class);
+        if (shut && batteryTried < 3 && pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) batteryWay(batteryTried + 1);
+    }
+
+    @Override protected void onResume() { super.onResume(); visible = true; batteryBack(); if (updater != null) updater.onResume(); Recital.attach(this); Overlay.dismiss(); if (loaded) js("__native.onResume&&__native.onResume()"); }
     @Override protected void onPause() {
         visible = false;
         if (notebook != null) notebook.cancel();
@@ -689,25 +733,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             android.os.PowerManager pm = getSystemService(android.os.PowerManager.class);
             return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
         }
-        /* the app's own battery page, where the choice is; Android's long list only where that page is missing */
-        @JavascriptInterface public void openBattery() {
-            ui.post(() -> {
-                Uri me = Uri.parse("package:" + getPackageName());
-                Intent[] ways = {
-                        new Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", me),
-                        new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
-                        new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me)
-                };
-                for (int i = 0; i < ways.length; i++) {
-                    if (i == 0 && Build.VERSION.SDK_INT < 31) continue;
-                    try {
-                        startActivity(ways[i]);
-                        toast(i == 1 ? L.t("Choose Adhkār, then Don't optimise", "اختر التطبيق ثم «عدم التحسين»") : i == 0 && Build.VERSION.SDK_INT < 34 ? L.t("Choose Unrestricted", "اختر «غير مقيّد»") : i == 0 ? L.t("Background usage, then Unrestricted", "الاستخدام في الخلفية ثم «غير مقيّد»") : L.t("Battery, then Unrestricted", "البطارية ثم «غير مقيّد»"));
-                        return;
-                    } catch (Exception ignored) { }
-                }
-            });
-        }
+        @JavascriptInterface public void openBattery() { ui.post(() -> batteryWay(0)); }
         /* first view painted: release the splash */
         @JavascriptInterface public void ready(final double ms) {
             if (ready) return;

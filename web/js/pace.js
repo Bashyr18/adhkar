@@ -20,21 +20,36 @@
      the recording takes 52 s over is never given 24 s */
   var OF_REC = { calm: 0.9, steady: 0.72, brisk: 0.56 };
 
+  var SPEEDS = [1, 1.5, 2];
+  /* the time one recitation takes before the chosen speed */
+  function natural(it) {
+    /* once you have shown your own pace for this dhikr, that is used */
+    var own = it.uid && S.paceMs && S.paceMs[it.uid];
+    if (own) return Math.max(MIN, own);
+    var lt = it.lt || (it.ar ? it.ar.replace(/[^ء-ي]/g, '').length : 12),
+      r = RATE[S.prefs.pace] || RATE.steady;
+    var est = Math.round((lt / (r * (it.quran ? QURAN : 1))) * 1000) + GAP;
+    if (it.rd) est = Math.max(est, Math.round(it.rd * 1000 * (OF_REC[S.prefs.pace] || OF_REC.steady)) + GAP);
+    return Math.max(MIN, est);
+  }
+
   var P = (A.pace = {
-    on: function () {
-      return S.prefs.count !== 'tap';
+    /* how fast everything counts: 1, 1.5 or 2, set once in Reading settings for every dhikr, the island included */
+    x: function () {
+      var x = +S.prefs.speed;
+      return x === 1.5 || x === 2 ? x : 1;
     },
-    /* milliseconds for one recitation of an item */
+    /* the touch on each count is firmer as it quickens */
+    touch: function () {
+      return ['tick', 'click', 'heavy'][SPEEDS.indexOf(P.x())];
+    },
+    /* the shortest a count may be */
+    least: function () {
+      return Math.round(MIN / P.x());
+    },
+    /* milliseconds for one recitation of an item, at that speed */
     rep: function (it) {
-      /* once you have shown your own pace for this dhikr, that is used */
-      if (it.ms) return it.ms; /* a fixed pace (the counting tour) */
-      var own = it.uid && S.paceMs && S.paceMs[it.uid];
-      if (own) return Math.max(MIN, own);
-      var lt = it.lt || (it.ar ? it.ar.replace(/[^ء-ي]/g, '').length : 12),
-        r = RATE[S.prefs.pace] || RATE.steady;
-      var est = Math.round((lt / (r * (it.quran ? QURAN : 1))) * 1000) + GAP;
-      if (it.rd) est = Math.max(est, Math.round(it.rd * 1000 * (OF_REC[S.prefs.pace] || OF_REC.steady)) + GAP);
-      return Math.max(MIN, est);
+      return it.ms || Math.max(P.least(), Math.round(natural(it) / P.x()));
     },
     total: function (it, n) {
       return P.rep(it) * Math.max(1, n || 1);
@@ -167,7 +182,7 @@
       void pc.offsetWidth;
       pc.classList.add('roll');
     }
-    A.N.haptic('tick');
+    A.N.haptic(P.touch());
     say(el, A.fmtN(Math.min(run.n, k + 1)) + (run.n > 1 ? ' ' + A.T('of') + ' ' + A.fmtN(run.n) : ''));
     emit('count', k);
   }
@@ -241,7 +256,7 @@
       e = now - run.repStart;
     if (e > 250) {
       run.taps.push(e);
-      if (e < run.ms) run.ms = Math.max(MIN, Math.round(run.ms * 0.55 + e * 0.45));
+      if (e < run.ms) run.ms = Math.max(P.least(), Math.round(run.ms * 0.55 + e * 0.45));
     }
     run.done++;
     run.repStart = now;
@@ -259,7 +274,8 @@
       }),
       mid = t[Math.floor(t.length / 2)];
     S.paceMs = S.paceMs || {};
-    S.paceMs[run.it.uid] = Math.max(MIN, Math.round(mid));
+    /* kept as it would be at 1×, so what you showed is what you get at the speed you showed it in */
+    S.paceMs[run.it.uid] = Math.max(MIN, Math.round(mid * P.x()));
     var keys = Object.keys(S.paceMs);
     if (keys.length > 300) delete S.paceMs[keys[0]];
   }
@@ -277,6 +293,7 @@
       P.stop();
       A.N.haptic('success');
       o.onDone();
+      if (!o.it.ms) P.offerSpeed();
       return;
     }
     if (st === 'idle') {
@@ -400,6 +417,140 @@
       true
     );
   };
+  /* ---------- the speed, for everything that counts ----------
+     One choice, in Reading settings: 1×, 1.5× or 2×. The ring beside it counts a few of Subḥānallāh at that very speed,
+     with the touch it will have, and comes to rest. */
+  function sample() {
+    return (window.DATA.tasbih || []).filter(function (t) {
+      return t.id === 'subhanallah';
+    })[0];
+  }
+  function xText(x) {
+    var t = String(x);
+    return (A.ar && A.ar() ? A.fmtN(Math.floor(x)) + (x % 1 ? '٫' + A.fmtN(5) : '') : t) + '×';
+  }
+  function speedKeys() {
+    return (
+      '<div class="spd-keys" role="group" aria-label="' +
+      esc(A.T('Counting speed')) +
+      '" style="--at:' +
+      SPEEDS.indexOf(P.x()) +
+      '"><i aria-hidden="true"></i>' +
+      SPEEDS.map(function (x) {
+        return (
+          '<button type="button" class="no-tr" data-a="speed-pick" data-v="' +
+          x +
+          '" aria-pressed="' +
+          (x === P.x()) +
+          '">' +
+          xText(x) +
+          '</button>'
+        );
+      }).join('') +
+      '</div>'
+    );
+  }
+  function speedTime() {
+    var it = sample();
+    return it ? P.label(P.total(it, 33)) : '';
+  }
+  A.speedCard = function () {
+    var it = sample();
+    if (!it) return '';
+    return (
+      '<div class="spd" data-spd><div class="spd-top"><span class="spd-ring" aria-hidden="true"><svg viewBox="0 0 44 44"><circle class="t" cx="22" cy="22" r="19"/><circle class="p" cx="22" cy="22" r="19" pathLength="1"/></svg><b class="num" data-spd-n>' +
+      A.fmtN(33) +
+      '</b></span><div class="grow"><div class="t">' +
+      A.T('Counting speed') +
+      '</div><div class="s">' +
+      A.T('For every dhikr') +
+      '</div></div><span class="spd-time num no-tr" data-spd-t>' +
+      esc(speedTime()) +
+      '</span></div>' +
+      speedKeys() +
+      '</div>'
+    );
+  };
+  var demo = 0;
+  function speedDemo(card) {
+    clearTimeout(demo);
+    var ring = card.querySelector('.p'),
+      num = card.querySelector('[data-spd-n]'),
+      ms = P.rep(sample()),
+      n = 0,
+      at = performance.now();
+    function rest() {
+      num.textContent = A.fmtN(33);
+      card.classList.remove('go');
+    }
+    function one() {
+      if (!card.isConnected || document.hidden) return;
+      if (n >= 5) return rest();
+      n++;
+      num.textContent = A.fmtN(n);
+      A.N.haptic(P.touch());
+      if (ring.animate && S.prefs.motion)
+        ring.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: ms, easing: 'linear' });
+      at += ms;
+      demo = setTimeout(one, Math.max(0, at - performance.now()));
+    }
+    card.classList.add('go');
+    one();
+  }
+  P.setSpeed = function (x) {
+    x = SPEEDS.indexOf(+x) < 0 ? 1 : +x;
+    S.hints.speed = 1; /* chosen, 1× included: it is not offered again */
+    var f = P.x() / x;
+    S.prefs.speed = x;
+    /* a count in progress goes on from where it is */
+    if (run && f !== 1 && !run.it.ms) {
+      var now = run.paused ? run.pausedAt : Date.now(),
+        part = Math.min(1, Math.max(0, (now - run.repStart) / run.ms));
+      run.base = Math.max(P.least(), Math.round(run.base * f));
+      run.ms = Math.max(P.least(), Math.round(run.ms * f));
+      run.repStart = now - part * run.ms;
+      run.taps = [];
+    }
+    A.$$('.spd-keys').forEach(function (g) {
+      g.style.setProperty('--at', SPEEDS.indexOf(x));
+      A.$$('button', g).forEach(function (b) {
+        b.setAttribute('aria-pressed', +b.dataset.v === x);
+      });
+    });
+    A.$$('[data-spd-t]').forEach(function (t) {
+      t.textContent = speedTime();
+    });
+    /* circles still waiting show the time a round now takes */
+    A.$$('.counter.pace[data-state="idle"]').forEach(function (b) {
+      var l = b.querySelector('[data-pl]');
+      if (l && b._pace) l.textContent = P.label(P.total(b._pace.it, b._pace.n));
+    });
+    A.save();
+    /* the island over other apps and the one on the computer take it at once */
+    if (A.N.sync) A.N.sync();
+  };
+  A.acts['speed-pick'] = function (el) {
+    var card = el.closest('[data-spd]');
+    P.setSpeed(el.dataset.v);
+    if (card) return speedDemo(card);
+    A.N.haptic(P.touch());
+    /* chosen from the offer */
+    setTimeout(function () {
+      A.toast(xText(P.x()) + ' · ' + A.T('Change it in Settings, Reading'), 'check');
+    }, 420);
+  };
+  /* Offered now and then after a count is finished, until a speed is chosen: never twice in a day, never over a sheet,
+     and the choice can be made on the spot. */
+  P.offerSpeed = function (sure) {
+    if (S.hints.speed || !S.profile.onboarded) return;
+    if (!sure && (Date.now() - (S.hints.speedAt || 0) < 20 * 36e5 || Math.random() > 0.35)) return;
+    setTimeout(function () {
+      if (S.hints.speed || document.hidden || document.querySelector('.sheet') || run) return;
+      S.hints.speedAt = Date.now();
+      A.save();
+      A.toast(A.T('Your counting speed?'), '', speedKeys());
+    }, 1500);
+  };
   /* the choice, in Reading settings and the reader's sheet */
   A.countingRows = function () {
     var seg = function (act, cur, opts) {
@@ -424,38 +575,19 @@
       );
     };
     var h =
-      '<div class="set"><div class="grow"><div class="t">Counting</div><div class="s">' +
-      (P.on() ? 'On your fingers, as the Sunnah teaches; the app keeps the pace' : 'Tap to count each one') +
-      '</div></div><div class="ctl">' +
-      seg('count-mode', S.prefs.count === 'tap' ? 'tap' : 'fingers', [
-        ['fingers', 'Fingers'],
-        ['tap', 'Tap']
+      '<div class="set"><div class="grow"><div class="t">Pace</div><div class="s">How long each recitation takes</div></div><div class="ctl">' +
+      seg('pace-pick', S.prefs.pace || 'steady', [
+        ['calm', 'Calm'],
+        ['steady', 'Steady'],
+        ['brisk', 'Brisk']
       ]) +
       '</div></div>';
-    if (P.on())
-      h +=
-        '<div class="set"><div class="grow"><div class="t">Pace</div><div class="s">How long each recitation takes</div></div><div class="ctl">' +
-        seg('pace-pick', S.prefs.pace || 'steady', [
-          ['calm', 'Calm'],
-          ['steady', 'Steady'],
-          ['brisk', 'Brisk']
-        ]) +
-        '</div></div>';
-    if (P.on())
-      h +=
-        '<button type="button" class="set press" data-a="count-tour"><div class="grow"><div class="t">How counting works</div><div class="s">A short practice, under a minute</div></div>' +
-        ic('right', 's') +
-        '</button>';
+    h += A.speedCard();
+    h +=
+      '<button type="button" class="set press" data-a="count-tour"><div class="grow"><div class="t">How counting works</div><div class="s">A short practice, under a minute</div></div>' +
+      ic('right', 's') +
+      '</button>';
     return h;
-  };
-  A.acts['count-mode'] = function (el) {
-    S.prefs.count = el.dataset.v;
-    A.save();
-    A.N.haptic('tick');
-    if (S.prefs.count !== 'tap') A.N.volumeKeys(false);
-    A.rerender();
-    var s = document.querySelector('.sheet .sh-b [data-a="count-mode"]');
-    if (s && A.readingSheet) A.readingSheet();
   };
   A.acts['pace-pick'] = function (el) {
     S.prefs.pace = el.dataset.v;

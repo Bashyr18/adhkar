@@ -22,7 +22,7 @@ for watch in [False, True]:
         for src in [*(root/'android/res').glob('*/ic_launcher*'), *(root/'android/res/font').glob('*.ttf')]:
             copy(src,out/'res'/src.parent.name/src.name)
     else:
-        manifest='\n'.join(l for l in manifest.splitlines() if 'REQUEST_INSTALL_PACKAGES' not in l and 'UpdateStatusReceiver' not in l)
+        manifest='\n'.join(l for l in manifest.splitlines() if 'REQUEST_INSTALL_PACKAGES' not in l and 'REQUEST_IGNORE_BATTERY' not in l and 'UpdateStatusReceiver' not in l)
         manifest=manifest.replace('com.adhkar.app.share','com.b3labs.adhkar.share')
         src=out/'java/com/adhkar/app'
         (src/'UpdateStatusReceiver.java').unlink()

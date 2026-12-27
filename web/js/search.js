@@ -282,6 +282,7 @@
       'Settings · Appearance',
       'rain snow cloud storm fog sky forecast مطر ثلج غيم'
     ],
+    ['Counting speed', '#/settings/reading', 'fingers', 'Settings', 'speed fast 1.5x 2x pace count faster timing'],
     ['How counting works', '#/counting', 'fingers', 'Adhkār', 'fingers pace count right hand']
   ];
 

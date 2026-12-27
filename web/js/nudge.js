@@ -261,7 +261,7 @@
       it = (window.DATA.tasbih || []).find(function (t) {
         return t.id === p.id;
       }),
-      rep = Math.max(650, (A.pace && it ? A.pace.rep(it) : 2000) || 2000);
+      rep = A.pace && it ? A.pace.rep(it) : 2000;
     var due = 0,
       remaining = rep,
       holdT = 0;
@@ -274,11 +274,16 @@
       due = performance.now() + delay;
       beatT = setTimeout(beat, delay);
     }
+    /* each is timed from the one before it, so a late timer never slows the round */
+    function following() {
+      due = Math.max(performance.now(), due + rep);
+      beatT = setTimeout(beat, due - performance.now());
+    }
     function beat() {
       if (pacing !== 1 || el !== mine || n >= SET) return;
       if (blocked()) return hide();
       step();
-      if (pacing === 1 && n < SET) schedule(rep);
+      if (pacing === 1 && n < SET) following();
     }
     function describe() {
       var tally = A.fmtN(n) + ' / ' + A.fmtN(SET);
@@ -318,7 +323,7 @@
           if (el !== mine) return;
           p = next;
           it = p;
-          rep = Math.max(650, (A.pace ? A.pace.rep(it) : 2000) || 2000);
+          rep = A.pace ? A.pace.rep(it) : 2000;
           remaining = rep;
           var say = lines(p),
             tr = main.querySelector('.dn-tr');
@@ -380,7 +385,7 @@
       var full = n >= SET;
       A.trkAddPhrase(p.id, 1);
       /* a firmer touch closes each eleven, as the larger bead does in the hand */
-      A.N.haptic(full ? 'success' : n % 11 ? 'tick' : 'click');
+      A.N.haptic(full ? 'success' : n % 11 ? A.pace.touch() : A.pace.x() > 1 ? 'heavy' : 'click');
       if (A.fx && A.fx.click) A.fx.click();
       mine.classList.add('counting');
       mine.classList.toggle('done', full);

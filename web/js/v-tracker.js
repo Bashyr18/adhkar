@@ -49,96 +49,18 @@
     for (var i = 0; i < l.length; i++) if (l[i].id === T().cur) return l[i];
     return l[0];
   };
-  function view() {
-    var t = T().target,
-      live = T().live || 0;
-    return { c: t ? (live === 0 ? 0 : ((live - 1) % t) + 1) : live, laps: t ? Math.floor(live / t) : 0, t: t };
-  }
-  /* tick dial: one tick per count up to 100, otherwise 60 ticks showing the lap fraction */
-  function dial(N, lit) {
-    var R1 = 44.5,
-      R2 = N > 60 ? 48 : 48.5,
-      w = N > 60 ? 1.1 : N > 40 ? 1.6 : 2.2,
-      s = '';
-    for (var i = 0; i < N; i++) {
-      var a = -Math.PI / 2 + (i * 2 * Math.PI) / N,
-        x1 = 50 + R1 * Math.cos(a),
-        y1 = 50 + R1 * Math.sin(a),
-        x2 = 50 + R2 * Math.cos(a),
-        y2 = 50 + R2 * Math.sin(a);
-      s +=
-        '<line class="tk' +
-        (i < lit - 1 ? ' on' : i === lit - 1 ? ' on cur' : '') +
-        '" x1="' +
-        x1.toFixed(2) +
-        '" y1="' +
-        y1.toFixed(2) +
-        '" x2="' +
-        x2.toFixed(2) +
-        '" y2="' +
-        y2.toFixed(2) +
-        '" stroke-width="' +
-        w +
-        '"/>';
-    }
-    var r = 41.5,
-      circ = 2 * Math.PI * r,
-      f = N ? lit / N : 0;
-    s += '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--line)" stroke-width=".8"/>';
-    s +=
-      '<circle class="arcp" cx="50" cy="50" r="' +
-      r +
-      '" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="' +
-      circ.toFixed(2) +
-      '" stroke-dashoffset="' +
-      (circ * (1 - f)).toFixed(2) +
-      '" transform="rotate(-90 50 50)"/>';
-    return (
-      '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="trkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--gold3)"/><stop offset="1" stop-color="var(--gold2)"/></linearGradient></defs>' +
-      s +
-      '</svg>'
-    );
-  }
   function paint(el) {
-    var v = view(),
-      p = A.trkPhrase(),
+    var p = A.trkPhrase(),
       k = A.today(),
       today = T().days[k] || 0;
     var all = $('[data-all]', el),
       th = $('[data-this]', el);
     if (all) all.textContent = A.fmtN(T().total || 0);
     if (th) th.textContent = A.fmtN((T().per || {})[p.id] || 0);
-    var face = $('[data-dial]', el);
-    if (!face) return;
-    var direct = v.t && v.t <= 100,
-      count = direct ? v.t : 60,
-      lit = direct ? v.c : Math.round((v.t ? v.c / v.t : (v.c % 100) / 100) * 60),
-      previous = face._lit;
-    if (!face._ticks || face._ticks.length !== count || !face.contains(face._arc)) {
-      face.innerHTML = dial(count, lit);
-      face._ticks = face.querySelectorAll('.tk');
-      face._arc = face.querySelector('.arcp');
-    } else if (lit !== previous) {
-      // Include the former cursor on a forward step and the new one on undo.
-      var first = Math.max(0, Math.min(previous, lit) - 1);
-      for (var i = first; i < Math.max(previous, lit); i++)
-        face._ticks[i].setAttribute('class', i < lit - 1 ? 'tk on' : i === lit - 1 ? 'tk on cur' : 'tk');
-      face._arc.setAttribute('stroke-dashoffset', (2 * Math.PI * 41.5 * (1 - lit / count)).toFixed(2));
-    }
-    face._lit = lit;
-    $('[data-c]', el).textContent = A.fmtN(v.c);
-    $('[data-of]', el).textContent = v.t ? 'of ' + A.fmtN(v.t) : 'count';
-    var lp = $('[data-lap]', el);
-    lp.textContent = v.laps ? '× ' + v.laps : '';
-    lp.style.display = v.laps ? '' : 'none';
     var td = $('[data-today]', el);
     if (td) td.textContent = A.fmtN(today);
     var tp = $('[data-tp]', el);
     if (tp) tp.textContent = A.fmtN(todayOf(p.id));
-    $('[data-dialbtn]', el).setAttribute('aria-label', 'Count. ' + v.c + (v.t ? ' of ' + v.t : ''));
-  }
-  function click() {
-    A.fx.click();
   }
   /* close the running session into the history log */
   function logSession() {
@@ -175,28 +97,9 @@
       A.N.haptic('success');
     }
   }
-  function add(n, quiet) {
-    var tr = T(),
-      p = A.trkPhrase();
-    if (!quiet) tr.live = (tr.live || 0) + n;
-    credit(p.id, n, A.today());
+  function add(n) {
+    credit(A.trkPhrase().id, n, A.today());
     A.save();
-    if (quiet) return;
-    var v = view(),
-      el = $('#app'),
-      lap = v.t && tr.live % v.t === 0;
-    A.N.haptic(lap ? 'heavy' : 'tick');
-    if (lap) A.fx.done();
-    else click();
-    if (lap) {
-      var f = $('.dial .flash', el);
-      if (f) {
-        f.classList.remove('go');
-        void f.offsetWidth;
-        f.classList.add('go');
-      }
-    }
-    if ($('[data-dial]', el)) paint(el);
   }
   /* what the home-screen widget did while the app was closed: taps continue the same round as the app, a reset
      closes it, and a round finished on the fingers is logged as a session. Each event names its phrase and day. */
@@ -244,7 +147,7 @@
       today: todayOf(p.id),
       goal: sn.goal || 0,
       after: sn.after || 0,
-      fingers: A.pace.on(),
+      fingers: true,
       /* every phrase, so that the widget changes from one to the next by itself */
       all: phrases().map(function (x) {
         var s = SUNNAH[x.id] || {};
@@ -270,15 +173,6 @@
         })
     };
   };
-  A.trkVolume = function () {
-    var c = A.cur();
-    if (!A.pace.on() && c && c.key && c.key.indexOf('tracker') === 0) {
-      add(1);
-      return true;
-    }
-    return false;
-  };
-
   function recent() {
     var log = (T().log || []).slice(-4).reverse(),
       names = {};
@@ -334,8 +228,6 @@
       pick(a[0]);
       return { redirect: '#/tracker' };
     }
-    var fingers = A.pace.on();
-    if (A.N.has && S.prefs.volKeys && !fingers) A.hint('tracker', 'The volume keys count too', 'tracker');
     var p = A.trkPhrase(),
       tr = T(),
       sn = SUNNAH[p.id],
@@ -394,66 +286,37 @@
           '</button>'
         : '<span class="lp-tag k-s">' + A.T('No set number') + '</span>') +
       '</div></div>';
-    if (fingers) {
-      h +=
-        '<div class="trk-pace">' +
-        A.pace.button(
-          { lt: p.lt || (p.ar ? p.ar.replace(/[^ء-ي]/g, '').length : 12), ar: p.ar, uid: 'trk:' + p.id },
-          round,
-          false,
-          'big'
-        ) +
-        '</div>';
-      h +=
-        '<div class="trk-tools"><button type="button" class="chip on" data-a="trk-target" style="min-height:44px;padding:0 16px;font-size:13px">' +
-        ic('target', 'xs') +
-        A.T('Round') +
-        ' ' +
-        A.fmtN(round) +
-        '</button></div>';
-      h += S.hints.countTut
-        ? '<p class="faint small trk-how">' +
-          A.T('Count on your right hand; the circle keeps the pace.') +
-          ' <button type="button" class="linkbtn" data-a="count-tour">' +
-          A.T('How it works') +
-          '</button></p>'
-        : '<button type="button" class="ct-banner" data-a="count-tour"><span class="badge b-s">' +
-          ic('fingers', 's') +
-          '</span><span class="grow"><b>' +
-          A.T('New to counting on your fingers?') +
-          '</b><span>' +
-          A.T('A short practice, under a minute') +
-          '</span></span>' +
-          ic('right', 's') +
-          '</button>';
-    } else {
-      h +=
-        '<div class="dial" data-a="trk-tap" data-dialbtn role="button" tabindex="0"><div data-dial></div><div class="core"><div class="c num" data-c>0</div><div class="of" data-of></div><div class="lap" data-lap></div></div><i class="flash"></i></div>';
-      h +=
-        '<div class="trk-tools"><button type="button" class="ib" data-a="trk-reset" aria-label="Finish and reset">' +
-        ic('reset', 's') +
-        '</button><button type="button" class="chip on" data-a="trk-target" style="min-height:48px;padding:0 18px;font-size:13px">' +
-        ic('target', 'xs') +
-        (tr.target ? A.T('Target') + ' ' + A.fmtN(tr.target) : A.T('No target')) +
-        '</button>' +
-        '<button type="button" class="ib' +
-        (S.prefs.sound ? ' on' : '') +
-        '" data-a="trk-sound" aria-pressed="' +
-        !!S.prefs.sound +
-        '" aria-label="Sound">' +
-        ic('vol', 's') +
-        '</button>' +
-        (A.N.has
-          ? '<button type="button" class="ib' +
-            (S.prefs.volKeys ? ' on' : '') +
-            '" data-a="trk-vol" aria-pressed="' +
-            !!S.prefs.volKeys +
-            '" aria-label="Volume keys">' +
-            ic('vib', 's') +
-            '</button>'
-          : '') +
-        '</div>';
-    }
+    h +=
+      '<div class="trk-pace">' +
+      A.pace.button(
+        { lt: p.lt || (p.ar ? p.ar.replace(/[^ء-ي]/g, '').length : 12), ar: p.ar, uid: 'trk:' + p.id },
+        round,
+        false,
+        'big'
+      ) +
+      '</div>';
+    h +=
+      '<div class="trk-tools"><button type="button" class="chip on" data-a="trk-target" style="min-height:44px;padding:0 16px;font-size:13px">' +
+      ic('target', 'xs') +
+      A.T('Round') +
+      ' ' +
+      A.fmtN(round) +
+      '</button></div>';
+    h += S.hints.countTut
+      ? '<p class="faint small trk-how">' +
+        A.T('Count on your right hand; the circle keeps the pace.') +
+        ' <button type="button" class="linkbtn" data-a="count-tour">' +
+        A.T('How it works') +
+        '</button></p>'
+      : '<button type="button" class="ct-banner" data-a="count-tour"><span class="badge b-s">' +
+        ic('fingers', 's') +
+        '</span><span class="grow"><b>' +
+        A.T('New to counting on your fingers?') +
+        '</b><span>' +
+        A.T('A short practice, under a minute') +
+        '</span></span>' +
+        ic('right', 's') +
+        '</button>';
     h += '</div>';
     /* today: the numbers the Sunnah sets, each on its own, and the day's total as a figure */
     var goals = Object.keys(SUNNAH).filter(function (id) {
@@ -531,7 +394,7 @@
         '<button type="button" class="card coll press h-teal" data-a="pin-widget" data-w="tasbih"><div class="badge">' +
         ic('widget') +
         '</div><div class="grow"><div class="t">Add the tracker widget</div><div class="s">' +
-        (fingers ? 'Your Sunnah numbers for today, on your home screen' : 'Count straight from your home screen') +
+        'Your Sunnah numbers for today, on your home screen' +
         '</div></div>' +
         ic('right', 's') +
         '</button>';
@@ -550,7 +413,7 @@
               var t2 = T();
               logSession();
               t2.live = round;
-              add(round, true);
+              add(round);
               logSession();
               t2.live = 0;
               A.save();
@@ -561,16 +424,11 @@
           });
           A.pace.longPress(pb);
           A.knob(pb);
-        } else {
-          var dl = $('.dial', el);
-          if (dl) A.knob(dl);
-          if (S.prefs.volKeys) A.N.volumeKeys(true);
         }
         if (S.prefs.wake) A.N.keepAwake(true);
       },
       unmount: function () {
         A.pace.stop();
-        A.N.volumeKeys(false);
         A.N.keepAwake(false);
       }
     };
@@ -591,45 +449,17 @@
         '</a></div>'
     );
   };
-  A.acts['trk-tap'] = function () {
-    add(1);
-  };
   A.acts['trk-pick'] = function (el) {
     if (pick(el.dataset.id)) {
       A.N.haptic('click');
       A.rerender();
     }
   };
-  A.acts['trk-reset'] = function () {
-    var tr = T();
-    if (!tr.live) return;
-    logSession();
-    tr.live = 0;
-    A.save();
-    A.N.haptic('click');
-    A.rerender();
-    A.toast('Session saved, counter reset');
-  };
-  A.acts['trk-sound'] = function (el) {
-    S.prefs.sound = !S.prefs.sound;
-    A.save();
-    el.classList.toggle('on', S.prefs.sound);
-    el.setAttribute('aria-pressed', S.prefs.sound);
-    if (S.prefs.sound) click();
-  };
-  A.acts['trk-vol'] = function (el) {
-    S.prefs.volKeys = !S.prefs.volKeys;
-    A.save();
-    el.classList.toggle('on', S.prefs.volKeys);
-    el.setAttribute('aria-pressed', S.prefs.volKeys);
-    A.N.volumeKeys(S.prefs.volKeys);
-    A.toast(S.prefs.volKeys ? 'Volume keys now count' : 'Volume keys released');
-  };
   A.acts['trk-target'] = function () {
     /* counted on the fingers, a phrase with its own daily number keeps rounds that fit it: only those are offered */
     var sn = SUNNAH[A.trkPhrase().id],
       fit =
-        S.prefs.count === 'fingers' && sn && sn.goal
+        sn && sn.goal
           ? TARGETS.filter(function (t) {
               return t && (sn.goal % t === 0 || t % sn.goal === 0);
             })

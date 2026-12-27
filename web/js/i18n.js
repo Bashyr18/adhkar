@@ -158,6 +158,10 @@
     Next: 'التالي',
     'your pace': 'وتيرتك',
     'Normal pace': 'الوتيرة المعتادة',
+    'Counting speed': 'سرعة العدّ',
+    'For every dhikr': 'لكل ذكر',
+    'Your counting speed?': 'سرعة عدّك؟',
+    'Change it in Settings, Reading': 'غيّرها من الإعدادات، القراءة',
     'How counting works': 'كيف يعمل العدّ',
     'A short practice, under a minute': 'تدريب قصير، أقل من دقيقة',
     'How it works': 'كيف يعمل',
@@ -425,14 +429,12 @@
     'Animations and transitions': 'الحركات والانتقالات',
     '24-hour clock': 'نظام ٢٤ ساعة',
     'Arabic size': 'حجم الخط العربي',
-    'Tap the Arabic to count': 'اضغط النص للعدّ',
     'Auto-advance': 'الانتقال التلقائي',
     'Move to the next remembrance when a count is complete': 'انتقل إلى الذكر التالي عند اكتمال العدد',
     'Keep screen on': 'إبقاء الشاشة مضاءة',
     'While reading and counting': 'أثناء القراءة والعدّ',
     Haptics: 'الاهتزاز',
     'A gentle tick on every count': 'نقرة خفيفة مع كل عدّة',
-    'Volume keys count': 'العدّ بأزرار الصوت',
     'In the reader and the tracker': 'في القارئ والعدّاد',
     Recitations: 'التلاوات',
     'Downloaded audio': 'الصوتيات المحمّلة',
@@ -1290,8 +1292,6 @@
     Paused: 'متوقف',
     'Tap when done': 'اضغط عند الانتهاء',
     Counting: 'العدّ',
-    'On your fingers, as the Sunnah teaches; the app keeps the pace': 'على الأصابع كما في السنة، والتطبيق يضبط الإيقاع',
-    'Tap to count each one': 'اضغط لعدّ كل مرة',
     Fingers: 'الأصابع',
     Tap: 'الضغط',
     Pace: 'الإيقاع',
@@ -2462,8 +2462,8 @@
     }
   };
   var toast = A.toast;
-  A.toast = function (msg, icon) {
-    return toast(A.ar() ? A.T(msg) : msg, icon);
+  A.toast = function (msg, icon, more) {
+    return toast(A.ar() ? A.T(msg) : msg, icon, more);
   };
   var confirm = A.confirm;
   A.confirm = function (t, m, ok, cb, danger, no) {

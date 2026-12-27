@@ -379,10 +379,13 @@
       A.toast(msg, icon || 'info');
     }, 1100);
   };
-  A.toast = function (msg, icon) {
+  /* `more` is a control of the app's own to answer with: the toast then stays longer and takes a touch */
+  A.toast = function (msg, icon, more) {
     var t = $('#toast');
     if (!t) return;
-    t.innerHTML = (icon ? '<i class="ti">' + ic(icon, 's') + '</i>' : '') + '<span>' + esc(msg) + '</span>';
+    t.innerHTML =
+      (icon ? '<i class="ti">' + ic(icon, 's') + '</i>' : '') + '<span>' + esc(msg) + '</span>' + (more || '');
+    t.classList.toggle('ask', !!more);
     t.classList.toggle('hi', !!$('.reader'));
     t.classList.remove('on');
     void t.offsetWidth;
@@ -392,7 +395,7 @@
       function () {
         t.classList.remove('on');
       },
-      Math.min(4200, 1800 + msg.length * 30)
+      more ? 9000 : Math.min(4200, 1800 + msg.length * 30)
     );
   };
 
@@ -1044,6 +1047,69 @@
         window.AndroidBridge.notebookBio('clear', '', '', '', false);
     } catch (e) {}
   };
+  /* A choice made on a page that stays where it is changes only what it changed. Building the page again took its glass
+     and its fixed foot away for a frame or two, which was seen as a flash at every switch. A view asks for this by naming
+     its state (`still`): the same name twice, and what is on screen is brought up to date node by node. */
+  function nodeKey(n) {
+    if (n.nodeType !== 1) return '#' + n.nodeType;
+    var c = n.hasAttribute('data-a') ? n : n.classList.contains('set') ? n.querySelector('[data-a]') : null;
+    if (n.classList.contains('set')) {
+      var t = n.querySelector('.t');
+      return 'set|' + (t ? t.textContent : c ? c.dataset.a : '');
+    }
+    return n.nodeName + '|' + (n.classList[0] || '') + (c ? '|' + (c.dataset.k || '') : '');
+  }
+  function bring(a, b) {
+    if (a.nodeType !== 1) {
+      if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue;
+      return;
+    }
+    [].slice.call(a.attributes).forEach(function (x) {
+      if (!b.hasAttribute(x.name)) a.removeAttribute(x.name);
+    });
+    [].slice.call(b.attributes).forEach(function (x) {
+      if (a.getAttribute(x.name) !== x.value) a.setAttribute(x.name, x.value);
+    });
+    bringIn(a, b);
+  }
+  function bringIn(a, b) {
+    var old = [].slice.call(a.childNodes),
+      at = a.firstChild;
+    [].slice.call(b.childNodes).forEach(function (n) {
+      var k = nodeKey(n),
+        i = -1;
+      for (var j = 0; j < old.length; j++)
+        if (nodeKey(old[j]) === k) {
+          i = j;
+          break;
+        }
+      if (i < 0) {
+        a.insertBefore(n, at);
+        return;
+      }
+      var m = old.splice(i, 1)[0];
+      if (m === at) at = at.nextSibling;
+      else a.insertBefore(m, at);
+      bring(m, n);
+    });
+    old.forEach(function (n) {
+      n.remove();
+    });
+  }
+  function renew(v) {
+    var view = app.querySelector('.view'),
+      fresh = document.createElement('div');
+    if (!view) return false;
+    fresh.innerHTML = v.html;
+    A.nameSwitches(fresh);
+    A.localize(fresh);
+    var a = view.firstElementChild,
+      b = fresh.firstElementChild;
+    if (!a || !b || view.children.length !== 1 || fresh.children.length !== 1 || a.nodeName !== b.nodeName)
+      return false;
+    bringIn(a, b);
+    return true;
+  }
   var paintId = 0;
   function paint(r, opts) {
     var request = ++paintId,
@@ -1123,6 +1189,11 @@
     titles[location.hash || '#/'] = v.title;
     /* A device rotation can rebuild Today under the open reminder sheet. */
     if (!same || !opts.keep || !document.querySelector('.sheet:not(.out) .rem-hub')) A.closeSheets();
+    if (same && opts.keep && v.still && cur && cur.key === key && cur.still === v.still && renew(v)) {
+      built = { key: key, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow() };
+      if (cur.settle) cur.settle();
+      return;
+    }
     if (cur && cur.unmount) cur.unmount(app);
     cur = v;
     cur.key = key;
