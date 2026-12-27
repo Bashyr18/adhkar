@@ -48,6 +48,56 @@
     );
   }
 
+  /* every part of the settings, on the person's page and on a page of its own */
+  function settingsList() {
+    return (
+      '<div class="card pad0"><div class="list">' +
+      [
+        ['notifications', 'bell', 'rose', 'Reminders', A.remindersOn() ? 'On' : 'Off'],
+        ['recite', 'play', 'jade', 'Voice and recitation', 'Morning, evening and bedtime'],
+        ['appearance', 'palette', 'gold', 'Appearance', 'Theme, motion, clock, Hijri date'],
+        ['reading', 'text', 'dawn', 'Reading', 'Arabic size, transliteration, counting'],
+        ['prayer', 'mosque', 'jade', 'Prayer times', P.METHODS[S.calc.method].name],
+        [
+          'device',
+          'widget',
+          'teal',
+          window.ADHKAR_DESKTOP ? 'Desktop & device' : window.ADHKAR_IOS || !A.N.has ? 'Device' : 'Widgets & device',
+          window.ADHKAR_DESKTOP
+            ? 'Desktop settings & feedback'
+            : window.ADHKAR_IOS
+              ? 'Haptics, keep screen on'
+              : !A.N.has
+                ? 'Screen & feedback'
+                : 'Home-screen widgets, shortcuts, haptics'
+        ],
+        ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
+        ['print', 'print', 'dawn', 'Print and PDF', 'Adhkār booklets and the prayer timetable'],
+        ['modesty', 'garment', 'rose', 'Dress & ʿawrah', 'From the Qurʾān and Sunnah'],
+        ['about', 'info', 'indigo', 'About, sources & contact', 'References, privacy, feedback']
+      ]
+        .map(function (r) {
+          return (
+            '<a class="set h-' +
+            r[2] +
+            '" href="' +
+            (r[0] === 'modesty' || r[0] === 'print' ? '#/' + r[0] : '#/settings/' + r[0]) +
+            '"><span class="badge">' +
+            ic(r[1], 's') +
+            '</span><div class="grow"><div class="t">' +
+            r[3] +
+            '</div><div class="s clamp1">' +
+            esc(r[4]) +
+            '</div></div><span class="faint">' +
+            ic('right', 's') +
+            '</span></a>'
+          );
+        })
+        .join('') +
+      '</div></div>'
+    );
+  }
+
   A.V.profile = function () {
     var st = A.streaks(),
       tot = A.totals(),
@@ -152,51 +202,7 @@
         })
         .join('') +
       '</div>';
-    h +=
-      '<div class="sec"><h2>Settings</h2></div><div class="card pad0"><div class="list">' +
-      [
-        ['notifications', 'bell', 'rose', 'Reminders', A.remindersOn() ? 'On' : 'Off'],
-        ['recite', 'play', 'jade', 'Voice and recitation', 'Morning, evening and bedtime'],
-        ['appearance', 'palette', 'gold', 'Appearance', 'Theme, motion, clock, Hijri date'],
-        ['reading', 'text', 'dawn', 'Reading', 'Arabic size, transliteration, counting'],
-        ['prayer', 'mosque', 'jade', 'Prayer times', P.METHODS[S.calc.method].name],
-        [
-          'device',
-          'widget',
-          'teal',
-          window.ADHKAR_DESKTOP ? 'Desktop & device' : window.ADHKAR_IOS || !A.N.has ? 'Device' : 'Widgets & device',
-          window.ADHKAR_DESKTOP
-            ? 'Desktop settings & feedback'
-            : window.ADHKAR_IOS
-              ? 'Haptics, keep screen on'
-              : !A.N.has
-                ? 'Screen & feedback'
-                : 'Home-screen widgets, shortcuts, haptics'
-        ],
-        ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
-        ['print', 'print', 'dawn', 'Print and PDF', 'Adhkār booklets and the prayer timetable'],
-        ['modesty', 'garment', 'rose', 'Dress & ʿawrah', 'From the Qurʾān and Sunnah'],
-        ['about', 'info', 'indigo', 'About, sources & contact', 'References, privacy, feedback']
-      ]
-        .map(function (r) {
-          return (
-            '<a class="set h-' +
-            r[2] +
-            '" href="' +
-            (r[0] === 'modesty' || r[0] === 'print' ? '#/' + r[0] : '#/settings/' + r[0]) +
-            '"><span class="badge">' +
-            ic(r[1], 's') +
-            '</span><div class="grow"><div class="t">' +
-            r[3] +
-            '</div><div class="s clamp1">' +
-            esc(r[4]) +
-            '</div></div><span class="faint">' +
-            ic('right', 's') +
-            '</span></a>'
-          );
-        })
-        .join('') +
-      '</div></div>';
+    h += '<div class="sec"><h2>Settings</h2></div>' + settingsList();
     return {
       html: h,
       title: 'Profile',
@@ -1387,6 +1393,17 @@
     }
   });
   A.V.settings = function (a) {
+    if (!a[0])
+      return {
+        html:
+          A.back('Profile', '#/profile') +
+          '<header class="top"><div class="tt"><h1>' +
+          A.T('Settings') +
+          '</h1></div></header>' +
+          settingsList(),
+        title: 'Settings',
+        tab: 0
+      };
     var sec = Object.prototype.hasOwnProperty.call(SECTIONS, a[0]) ? a[0] : 'appearance',
       r = SECTIONS[sec]();
     return {

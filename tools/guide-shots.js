@@ -56,7 +56,7 @@ const PHONE = {
   's-prayer': '#/settings/prayer',
   's-reminders': '#/settings/notifications',
   's-data': '#/settings/data',
-  settings: '#/settings',
+  settings: '#/settings/appearance',
   'print-times': '#/print|[data-w="times"]'
 };
 /* Ramaḍān and Friday: the screens that change with them */

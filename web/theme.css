@@ -9836,7 +9836,7 @@ html.calm .sky .hr-ans.now {
   height: 100%;
   z-index: -1;
 }
-/* Today · one button in the corner, and what it lets down: the person, search, reminders, the light of the app */
+/* Today · one button in the corner, and what it lets down: the person, reminders, settings, the light of the app */
 .top:has(.me-btn) .tt {
   overflow-wrap: anywhere;
 }

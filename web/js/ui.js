@@ -596,7 +596,7 @@
     p.focus({ preventScroll: true });
     return o;
   };
-  /* Today's corner: the person, search, reminders and the light of the app, all under one button */
+  /* Today's corner: the person, the reminders, the settings and the light of the app, all under one button */
   A.meButton = function () {
     return (
       '<button type="button" class="me-btn' +
@@ -631,8 +631,8 @@
         A.avatar(30),
         name ? '<b class="no-tr" dir="auto">' + esc(name) + '</b>' : '<b>' + A.T('Profile') + '</b>'
       ) +
-        row('#/search', ic('search', 's'), A.T('Search')) +
         row('reminders', ic('bell', 's'), A.T('Reminders'), on) +
+        row('#/settings', ic('gear', 's'), A.T('Settings')) +
         '<div class="dr-look"><div class="seg sm" role="group" aria-label="' +
         A.T('Theme') +
         '">' +

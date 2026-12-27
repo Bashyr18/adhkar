@@ -826,7 +826,9 @@
       (name ? esc(name) : A.ar() ? A.T('Welcome back') : 'Welcome <em>back</em>') +
       '</h1></div><div class="acts"><span class="up-chip-slot">' +
       (A.upd ? A.upd.chip() : '') +
-      '</span>' +
+      '</span><a class="ib ghost" href="#/search" aria-label="Search">' +
+      ic('search', 's') +
+      '</a>' +
       A.meButton() +
       '</div></header>';
     if (rm.on) {
