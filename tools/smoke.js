@@ -282,6 +282,39 @@ const settled = JSON.parse(JSON.stringify(S));
   w.close();
 }
 
+/* The reader can shrink to zero while rotating, and overscroll can go past either end. */
+{
+  const env = boot('2026-12-01T13:00:00Z', settled),
+    w = env.w,
+    a = w.A;
+  w.innerWidth = 390;
+  visit(env, '#/q/42');
+  const track = w.document.querySelector('#qrTrack');
+  a.acts['q-done']();
+  a.acts['q-done']();
+  a.acts['q-undo']();
+  ok(!a.quran.on(a.today()), 'a second tap does not replace the first undo with a no-op');
+  let frame;
+  w.requestAnimationFrame = (fn) => {
+    frame = fn;
+    return 42;
+  };
+  function scroll(left) {
+    track.scrollLeft = left;
+    track.dispatchEvent(new w.Event('scroll'));
+    frame();
+  }
+  scroll(0);
+  ok(a.quran.ui.at() === 42, 'a zero-width scroll preserves the current page');
+  Object.defineProperty(track, 'clientWidth', { value: 320 });
+  scroll(500);
+  ok(a.quran.ui.at() === 1, 'overscroll before the first page stays on the first page');
+  scroll(-320 * 700);
+  ok(a.quran.ui.at() === 604, 'overscroll beyond the final page stays on the final page');
+  visit(env, '#/');
+  w.close();
+}
+
 const views = [
   'modesty',
   'journal',

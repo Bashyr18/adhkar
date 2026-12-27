@@ -204,7 +204,7 @@
       }, 2600);
     if (!D().hint) {
       D().hint = 1;
-      setTimeout(function () {
+      R.hint = setTimeout(function () {
         if (R)
           A.toast(
             L(
@@ -220,7 +220,10 @@
     if (!R) return;
     halt();
     clearTimeout(R.quiet);
+    clearTimeout(R.hint);
     clearTimeout(R.ahead);
+    clearTimeout(R.press);
+    if (R.raf) cancelAnimationFrame(R.raf);
     removeEventListener('resize', R.fit);
     removeEventListener('keydown', R.keys);
     A.N.keepAwake(false);
@@ -271,7 +274,9 @@
       if (!R) return;
       R.raf = 0;
       R.moved = Date.now();
-      var i = Math.round(-R.track.scrollLeft / R.track.clientWidth);
+      var width = R.track.clientWidth;
+      if (!width) return;
+      var i = A.clamp(Math.round(-R.track.scrollLeft / width), 0, R.track.children.length - 1);
       if (i !== slideOf(R.p)) turned(pagesOf(i)[0]);
     });
   }
@@ -325,10 +330,10 @@
       }
       M.font(p).then(
         function () {
-          place(M.html(p));
+          if (R === now && s.isConnected) place(M.html(p));
         },
         function () {
-          place(missing(p));
+          if (R === now && s.isConnected) place(missing(p));
         }
       );
     });
@@ -415,6 +420,16 @@
     if (k.on && k.next <= last && last - k.next < 60 && k.next >= 1) a = Math.min(k.next, last);
     return [a, last];
   }
+  function recorded(x) {
+    var d = D(),
+      today = A.today(),
+      pages = d.days[today],
+      kh = d.khatm;
+    if (!Array.isArray(pages)) return false;
+    for (var p = x[0]; p <= x[1]; p++)
+      if (pages.indexOf(p) < 0 || (kh.on && today >= kh.start && !kh.read[p])) return false;
+    return true;
+  }
   function paintDone() {
     var b = $('#qrDone');
     if (!b) return;
@@ -422,8 +437,7 @@
       b.innerHTML = ic('check', 's') + '<span>' + L('How was it?', 'كيف كان؟') + '</span>';
       return;
     }
-    var x = sitting(),
-      done = K.readToday(x[1]) && K.readToday(x[0]);
+    var done = recorded(sitting());
     b.classList.toggle('pri', !done);
     b.innerHTML =
       ic('check', 's') + '<span>' + (done ? L('Read', 'قُرئت') : L('Mark as read', 'علّمها مقروءة')) + '</span>';
@@ -434,7 +448,8 @@
     if (R.test) return grade();
     var x = sitting(),
       f = A.jumuah ? A.jumuah() : { on: false };
-    undoT = K.log(x[0], x[1], 'read');
+    if (recorded(x)) return;
+    undoT = R.undo = { had: K.log(x[0], x[1], 'read'), from: R.from };
     R.from = Math.min(K.pages, x[1] + 1);
     A.N.haptic('success');
     var k = K.khatm(),
@@ -469,7 +484,8 @@
     if (!undoT) return;
     if (kahfT && S.jumuah.days[kahfT]) delete S.jumuah.days[kahfT].kahf;
     kahfT = '';
-    K.undo(undoT);
+    K.undo(undoT.had);
+    if (R && R.undo === undoT) R.from = undoT.from;
     undoT = null;
     $('#toast').classList.remove('on');
     if (R) paintDone();
@@ -481,12 +497,13 @@
   function presses(track) {
     var t = null;
     track.addEventListener('pointerdown', function (e) {
-      if (e.button > 0) return;
+      if (e.button > 0 || !R || R.track !== track) return;
+      clearTimeout(R.press);
       var w = e.target.closest('[data-a][data-s]');
       t = { x: e.clientX, y: e.clientY, at: Date.now(), long: false };
       if (w)
-        t.timer = setTimeout(function () {
-          if (!t || t.moved) return;
+        R.press = t.timer = setTimeout(function () {
+          if (!R || R.track !== track || !t || t.moved) return;
           t.long = true;
           A.N.haptic('click');
           verse(+w.dataset.s, +w.dataset.a);
@@ -497,6 +514,9 @@
         t.moved = true;
         clearTimeout(t.timer);
       }
+    });
+    track.addEventListener('pointerup', function () {
+      if (t) clearTimeout(t.timer);
     });
     track.addEventListener('pointercancel', function () {
       if (t) clearTimeout(t.timer);
