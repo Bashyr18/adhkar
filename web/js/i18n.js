@@ -159,6 +159,7 @@
     'your pace': 'وتيرتك',
     'Normal pace': 'الوتيرة المعتادة',
     'Counting speed': 'سرعة العدّ',
+    'Tahlīl, 10 or 100 times': 'لا إله إلا الله وحده، ١٠ أو ١٠٠ مرة',
     'For every dhikr': 'لكل ذكر',
     'Your counting speed?': 'سرعة عدّك؟',
     'Change it in Settings, Reading': 'غيّرها من الإعدادات، القراءة',

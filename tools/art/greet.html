@@ -182,7 +182,7 @@ float minar(vec3 p){ /* an eight-sided shaft, two galleries, a lantern and a cre
   {float w=max(abs(mod(an,PI/4.)-PI/8.)*r-.42,min(abs(y-42.)-1.9,abs(y-51.)-1.9));if(r*k<2.75)d=max(d,-max(w,2.45-r*k));}float f=clamp((y-74.)/3.,0.,1.);d=min(d,max(r-mix(2.,3.1,f*f),abs(y-75.5)-1.5));
   d=min(d,max(max(r-2.2,-(min(abs(p.x),abs(p.z))-.0)+.0-9.),abs(y-79.)-2.));
   float t=clamp((y-81.)/9.,0.,1.);d=min(d,max(r-2.4*sqrt(max(0.,1.-t*t))*(1.-.35*t),max(81.-y,y-90.))*.7);
-  d=min(d,max(r-.16,abs(y-93.)-3.5));vec3 c=p-vec3(0,98.,0);d=min(d,max(max(length(c.xy)-1.5,-(length(c.xy-vec2(0,.55))-1.25)),abs(c.z)-.16));
+  d=min(d,max(r-.16,abs(y-93.)-3.5));vec3 c=p-vec3(0,98.,0);d=min(d,max(max(length(c.xy)-1.5,-(length(c.xy-vec2(0,.55))-1.25)),abs(c.z)-.30));
   return d*.9;}
 float drape(vec3 q){ /* the cloth hangs in long shallow folds and is drawn in at its foot */
   float s=abs(q.z)>abs(q.x)*KS.z/KS.x?q.x:q.z;float y=q.y;
@@ -343,12 +343,12 @@ void mat(vec3 p,float m,float t,inout vec3 n,out vec3 alb,out float rough,out ve
   vec3 q=toK(p);
   if(m<60.5){ /* the court: great slabs of white marble, worn to a shine */
     float r=length(p.xz),a=atan(p.z,p.x)/(2.*PI);float ro_=floor(r/1.7),nn=floor((ro_*1.7+.85)*2.*PI/3.1);vec2 u=vec2(a*nn+.5*mod(ro_,2.),r/1.7);vec2 c=floor(u);c.x=mod(c.x,nn);vec2 f=(.5-abs(fract(u)-.5))*vec2(3.1,1.7);float jo=min(f.x,f.y);float v=fbm(p.xz*.55+hash(c)*9.+fbm(p.xz*1.4)*1.5);float ve=pow(1.-abs(2.*fbm(p.xz*.35+hash(c+5.)*30.+v)-1.),14.);
-    alb=mix(vec3(.70,.665,.61),vec3(.84,.81,.76),v)*(.90+.13*hash(c+3.))*(1.-.16*ve);float lw=.012+t*.0004;float jn=1.-smoothstep(lw*.5,lw*1.5,jo);alb*=1.-.5*jn*exp(-max(t-14.,0.)*.022);rough=.075+.05*hash(c+8.)+.05*fbm(p.xz*.9)+.2*jn;f0=vec3(.055);
+    alb=mix(vec3(.70,.665,.61),vec3(.84,.81,.76),v)*(.90+.13*hash(c+3.))*(1.-.16*ve);float lw=.012+t*.0004;float jn=1.-smoothstep(lw*.5,lw*1.5,jo);alb*=1.-.5*jn*exp(-max(t-14.,0.)*.022);rough=.075+.05*hash(c+8.)+.05*fbm(p.xz*.9)+.2*jn;f0=vec3(.040);
     n=normalize(n+vec3(hash(c+1.)-.5,0,hash(c+2.)-.5)*.005);
     float g=min(abs(r-22.1)-.09,abs(r-22.6)-.03);if(g<0.)alb*=vec3(.34,.33,.31);
   }else if(m<61.5){ /* black silk woven with a chevron; the belt and its panels worked in gold */
     bool sx=abs(q.x)-KS.x>abs(q.z)-KS.z;float s=sx?q.z:q.x,y=q.y;float ch=abs(fract(y*1.15+abs(fract(s*.62)-.5)*1.3)-.5);float w=smoothstep(.20,.26,ch);
-    alb=mix(vec3(.0050,.0048,.0054),vec3(.0078,.0072,.0074),w);rough=mix(.62,.50,w);f0=vec3(.018)+.007*w;
+    alb=mix(vec3(.0036,.0042,.0056),vec3(.0044,.0050,.0064),w);rough=mix(.60,.54,w);f0=vec3(.017)+.0025*w;
     n=normalize(n+vec3(noise(vec2(s*60.,y*7.))-.5,0,noise(vec2(s*60.,y*7.)+9.)-.5)*.10);
     float b=abs(y-9.35);float gd=0.;float L=sx?KS.z:KS.x;
     if(b<.62){ /* scrollwork, not writing: no verse is imitated here */
@@ -369,7 +369,7 @@ void mat(vec3 p,float m,float t,inout vec3 n,out vec3 alb,out float rough,out ve
     float an=atan(p.x,-p.z)*78.;float v=fbm(vec2(an,p.y)*.4);alb=mix(vec3(.36,.315,.265),vec3(.50,.445,.38),v);rough=.55;
     an=atan(p.x,-p.z)*(AR+4.);float ar=length(p.xz*vec2(.86,1.))-AR,cb=an-round(an/BS)*BS;
     if(m<65.95){
-      if(m>65.8){em=vec3(1.,.70,.36)*9.;return;}
+      if(m>65.8){em=vec3(1.,.70,.36)*4.5;return;}
       /* the lamps light the halls: brightest under each */
       float ly=p.y<10.6?6.3:16.9;vec3 lq=vec3(cb,p.y-ly,ar-1.9);if(ar>.5)em=LITC*alb*3.2/(1.6+dot(lq,lq)*.22)+LITC*.10*alb;
       if(m>65.25&&m<65.35){float a2=arch(vec2(cb,p.y<10.6?p.y:p.y-11.3),1.5,4.4,.8);alb*=a2<0.?.45:1.;em*=a2<0.?.35:1.;}
@@ -457,12 +457,14 @@ void main(){
   o=vec4(texelFetch(prev,ivec2(gl_FragCoord.xy),0).rgb+c,1.);}
 `;
     const FSO = `#version 300 es
-precision highp float;uniform sampler2D t;uniform float n,ex,bl,knee;uniform vec2 R;uniform vec3 lift;out vec4 o;
+precision highp float;uniform sampler2D t;uniform float n,ex,bl,knee;uniform vec2 R;uniform float toe;out vec4 o;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);vec3 c=texelFetch(t,p,0).rgb/n;
   /* what shines blooms a little, as in a lens */
   vec3 b=vec3(0);float w=0.;for(int i=-11;i<=11;i++)for(int j=-11;j<=11;j++){vec2 d=vec2(i,j)*R.y*.0085;ivec2 q=clamp(p+ivec2(d),ivec2(0),ivec2(R)-1);float g=exp(-float(i*i+j*j)/42.);b+=min(max(texelFetch(t,q,0).rgb/n-knee,0.),vec3(6.))*g;w+=g;}
   c+=b/w*bl;
+  /* black silk stays black in warm light */
+  float y=dot(c,vec3(.3,.6,.1));c=mix(c,vec3(y),toe*smoothstep(.09,.02,y));
   c=aces(c*ex);c=pow(c,vec3(1./2.2));
   vec2 v=gl_FragCoord.xy/R-.5;c*=1.-.32*dot(v,v);
   o=vec4(c,1.);}`;
@@ -555,9 +557,9 @@ ROOMC vec3(4.4,3.5,2.6)`,
       adha: {
         def: `HARAM
 DX -2.6
-MQ vec2(-1.2,17.5)
+MQ vec2(-1.2,14.2)
 STEPS 340
-FAR 190.
+FAR 250.
 EPS .003
 TE .12
 NE .008
@@ -566,10 +568,10 @@ SOFT .04
 BOUNCES 4
 LITC vec3(1.5,.80,.30)
 FOGC vec3(.62,.40,.27)`,
-        cam: { p: [-1.5, 2.4, 33], t: [0, 0, 0], f: 0.47, s: [0, 0.36], lens: 0, focal: 1 },
-        sunC: [5.6, 2.9, 1.25], sunD: [-0.80, 0.26, 0.42], fill: [0, 0, 0], lamp: [0, 0, 0],
-        low: 0, turn: 0, gain: 0.85, ex: 1.0, bloom: 0.35, knee: 1.0,
-        sky: ['#ffd08c', '#f8c08c', '#dfb79c', '#9db0b8', '#47749c'], sun: [0.26, 0.02, 0.3, '255,196,120'],
+        cam: { p: [-1.5, 2.6, 36], t: [0, 0, 0], f: 0.46, s: [0, 0.33], lens: 0, focal: 1 },
+        sunC: [6.4, 3.7, 1.8], sunD: [-0.80, 0.36, 0.44], fill: [0, 0, 0], lamp: [0, 0, 0],
+        low: 0, turn: 0, gain: 0.85, ex: 1.0, bloom: 0.35, knee: 1.0, toe: 0.85,
+        sky: ['#ffd08c', '#f8c08c', '#e2bea2', '#9fb4bc', '#4c7da3'], sun: [0.26, 0.02, 0.3, '255,196,120'],
         clouds: [['today/cloud-set-far', 0.0, 0.03, 1.0, 0.9]]
       },
       arafah: {
@@ -588,7 +590,7 @@ FOGC vec3(.92,.52,.36)`,
         sunC: [5.6, 2.9, 1.2], sunD: [-0.80, 0.27, 0.10], fill: [0, 0, 0], lamp: [0, 0, 0],
         low: 0, turn: 0, gain: 1.0, ex: 0.98, bloom: 0.3, knee: 1.1,
         sky: ['#ffbd6e', '#f0a070', '#bf8a8c', '#6f7ba6', '#36588f'], sun: [0.16, 0.05, 0.34, '255,205,120'],
-        clouds: [['today/cloud-set-near', -0.24, 0.05, 1.24, 0.85]]
+        clouds: [['today/cloud-set-near', -0.2, 0.055, 1.04, 0.85]]
       }
     };
     const pics = {};
@@ -755,6 +757,7 @@ FOGC vec3(.92,.52,.36)`,
       gl.uniform1f(v('ex'), S.ex);
       gl.uniform1f(v('bl'), S.bloom);
       gl.uniform1f(v('knee'), S.knee);
+      gl.uniform1f(v('toe'), S.toe || 0);
       gl.uniform2f(v('R'), w, h);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.finish();

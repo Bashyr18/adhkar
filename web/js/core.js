@@ -370,6 +370,8 @@
         hijriPrev: 0,
         /* the speed of every count in the app: 1, 1.5 or 2 (pace.js) */
         speed: 1,
+        /* the tahlīl of the morning and the evening: 10 times, or the 100 of the day */
+        tahlil: 10,
         trackPrayers: true,
         sound: false,
         count: 'fingers',
@@ -1903,7 +1905,10 @@
       })
       .map(function (e, i) {
         var it = D.items[e.u],
-          target = e.n != null ? e.n : it.count;
+          target = e.n != null ? e.n : it.count,
+          full = e.u === 'tahlil' && c.track && S.prefs.tahlil === 100 && D.items.daily100;
+        /* the hundred of the day, said here by those who choose it: its number and its reference come together */
+        if (full) target = full.count;
         return {
           uid: e.u,
           id: e.u.split(':').pop(),
@@ -1917,7 +1922,7 @@
           tr: it.tr,
           en: it.en,
           note: it.note,
-          refs: it.refs,
+          refs: full ? full.refs : it.refs,
           tag: it.tag,
           long: !!it.long,
           kind: it.kind === 'flag' ? 'flag' : target ? 'fixed' : 'open',

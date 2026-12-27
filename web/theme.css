@@ -4442,59 +4442,80 @@ html.calm .dnudge.dn-island.in {
 .gr-art {
   position: absolute;
   inset: 0 0 auto;
-  height: max(32vh, 210px);
+  height: var(--ah, max(32vh, 210px));
   overflow: hidden;
   pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 64%, transparent);
   mask-image: linear-gradient(#000 64%, transparent);
 }
+.gr-art img,
 .gr-art canvas {
   position: absolute;
-  inset-block-start: -3%;
-  left: -4%;
+  inset: -3% -4%;
   width: 108%;
   height: 106%;
   transition: transform 0.7s var(--out);
 }
-.gr-art canvas:nth-child(1) {
-  transform: translate(calc(var(--gx, 0) * 3px), calc(var(--gy, 0) * 2px));
+.gr-art img {
+  object-fit: cover;
+  transform: translate(calc(var(--gx, 0) * 5px), calc(var(--gy, 0) * 3px));
 }
-.gr-art canvas:nth-child(2) {
-  transform: translate(calc(var(--gx, 0) * 8px), calc(var(--gy, 0) * 3px));
+.gr-art canvas {
+  transform: translate(calc(var(--gx, 0) * 12px), calc(var(--gy, 0) * 6px));
 }
-.gr-art canvas:nth-child(3) {
-  transform: translate(calc(var(--gx, 0) * 15px), calc(var(--gy, 0) * 5px));
+.gr-art canvas + canvas {
+  transform: translate(calc(var(--gx, 0) * 22px), calc(var(--gy, 0) * 10px));
+}
+/* the lantern hangs clear of the close key, whichever side that is on */
+:root:not([dir='rtl']) .gr-ramadan img,
+:root:not([dir='rtl']) .gr-fitr img {
+  scale: -1 1;
 }
 /* it opens as a place does when one walks up to it */
+.gr-art.live img {
+  animation: grIn 1.8s var(--out) backwards;
+}
+/* and the light in it stays alive */
 .gr-art.live canvas {
-  animation: grIn 1.5s var(--out) backwards;
+  animation: grAir 11s ease-in-out infinite alternate;
 }
-.gr-art.live canvas:nth-child(2) {
-  --from: 1.07;
-}
-.gr-art.live canvas:nth-child(3) {
-  --from: 1.16;
+.gr-art.live canvas + canvas {
+  animation-duration: 17s;
+  animation-direction: alternate-reverse;
 }
 @keyframes grIn {
   from {
     opacity: 0;
-    transform: scale(var(--from, 1.02));
+    transform: scale(1.1);
+  }
+}
+@keyframes grAir {
+  from {
+    opacity: 0.35;
+    translate: -8px 9px;
+  }
+  to {
+    opacity: 0.95;
+    translate: 9px -10px;
   }
 }
 .sheet:has(> .gr-fitr) {
-  --gr: #061a20;
+  /* few words, so more of the place */
+  --ah: max(37vh, 230px);
+  --gr: #23160f;
 }
 .sheet:has(> .gr-adha) {
-  --gr: #1d1128;
+  --ah: max(37vh, 230px);
+  --gr: #101b26;
 }
 .sheet:has(> .gr-arafah) {
-  --gr: #2a1230;
+  --gr: #2a1420;
 }
 .sheet:has(> .gr-jumuah) {
-  --gr: #05231d;
+  --gr: #07211b;
 }
 .sheet:has(> .gr-ramadan) {
-  --gr: #090820;
+  --gr: #0a0f24;
 }
 .greet .grab {
   position: relative;
@@ -4503,7 +4524,7 @@ html.calm .dnudge.dn-island.in {
 .greet .sh-h {
   position: relative;
   padding: 0 20px 2px;
-  margin-top: calc(max(32vh, 210px) - 48px);
+  margin-top: calc(var(--ah, max(32vh, 210px)) - 48px);
 }
 .greet .sh-h h3 {
   text-align: center;
@@ -4513,7 +4534,7 @@ html.calm .dnudge.dn-island.in {
 .greet .sh-h .ib {
   position: absolute;
   inset-inline-end: 14px;
-  top: calc(52px - max(32vh, 210px));
+  top: calc(52px - var(--ah, max(32vh, 210px)));
   color: #fff;
   background: rgba(10, 12, 26, 0.34);
 }
@@ -4545,6 +4566,11 @@ html.calm .dnudge.dn-island.in {
   color: #f6dfae;
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(244, 220, 164, 0.22);
+}
+
+/* rows laid straight in a pop-out keep to its own margin */
+.sh-b > .set {
+  padding-inline: 0;
 }
 
 /* ---------- share ---------- */

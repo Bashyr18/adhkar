@@ -277,6 +277,14 @@
     cv.width = cv.height = 0;
     return s.slice(s.indexOf(',') + 1);
   }
+  /* the letters and, where the card has one, its picture */
+  function ready(c, then) {
+    document.fonts.ready.then(function () {
+      if (c && c.ready) c.ready(then);
+      else then();
+    });
+  }
+  A.cardReady = ready;
   A.cardPictures = function () {
     if (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || !S.notif.enabled || !A.cardsOn()) return;
     var lang = A.ar() ? 'ar' : 'en',
@@ -290,9 +298,9 @@
       var r = todo.shift();
       if (!r) return;
       (window.requestIdleCallback || setTimeout)(function () {
-        document.fonts.ready.then(function () {
-          var c = A.cardFor(r.c, r.id.slice(3) || A.today()),
-            cv = c && c.draw('post', 1),
+        var c = A.cardFor(r.c, r.id.slice(3) || A.today());
+        ready(c, function () {
+          var cv = c && c.draw('post', 1),
             w = cv && (c.wide ? c.wide() : wide(cv, c));
           if (w) A.N.call('cardSave', r.c + '-' + lang, data(cv), data(w));
           setTimeout(next, 1500);

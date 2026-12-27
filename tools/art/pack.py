@@ -5,7 +5,8 @@
    python tools/art/pack.py lands <folder of PNGs>      ->  web/img/today/<land>/<masjid or sand>-<light>.webp and
                                                              web/img/today/lands/<land>.webp for choosing one
    python tools/art/pack.py friday <folder of PNGs>     ->  web/img/today/friday-<theme>.webp
-   python tools/art/pack.py lantern <folder of PNGs>    ->  web/img/ramadan/<lantern, tassel or chain>-<light>.webp"""
+   python tools/art/pack.py lantern <folder of PNGs>    ->  web/img/ramadan/<lantern, tassel or chain>-<light>.webp
+   python tools/art/pack.py greet <folder of PNGs>      ->  web/img/greet/<day>.webp"""
 import glob
 import os
 import sys
@@ -80,7 +81,7 @@ def tidy(im, far):
     return Image.fromarray(px.clip(0, 255).astype('uint8'), 'RGBA')
 
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'img', {'notebook': 'desk', 'sections': 'desk', 'today': 'today', 'friday': 'today', 'lantern': 'ramadan'}[KIND])
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'web', 'img', {'notebook': 'desk', 'sections': 'desk', 'today': 'today', 'friday': 'today', 'lantern': 'ramadan', 'greet': 'greet'}[KIND])
 # the size each layer is kept at, and how hard it is pressed
 os.makedirs(OUT, exist_ok=True)
 for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
@@ -114,6 +115,8 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
         # cut close: lamps.css places them by these proportions
         box, (w, h) = {'tas': ((18, 26, 122, 350), (52, 162)), 'cha': ((0, 0, 120, 240), (36, 72))}.get(name[:3], ((48, 56, 272, 504), (176, 352)))
         im = im.crop(box)
+    elif KIND == 'greet':
+        im, w, h, q = im.convert('RGB'), 1080, 1080, 74
     elif KIND == 'friday':
         im, w, h, q, name = im.convert('RGB'), 900, 600, 78, 'friday-' + name
     to = os.path.join(OUT, name + '.webp')

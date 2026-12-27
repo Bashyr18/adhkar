@@ -584,10 +584,29 @@
       '</div></div>';
     h += A.speedCard();
     h +=
+      '<div class="set"><div class="grow"><div class="t">' +
+      (A.ar() ? 'لا إله إلا الله وحده' : 'Lā ilāha illallāhu waḥdah') +
+      '</div><div class="s">' +
+      (A.ar() ? 'في الصباح والمساء' : 'Morning and evening') +
+      '</div></div><div class="ctl">' +
+      seg('tahlil-pick', S.prefs.tahlil === 100 ? 100 : 10, [
+        [10, A.fmtN(10) + '×'],
+        [100, A.fmtN(100) + '×']
+      ]) +
+      '</div></div>';
+    h +=
       '<button type="button" class="set press" data-a="count-tour"><div class="grow"><div class="t">How counting works</div><div class="s">A short practice, under a minute</div></div>' +
       ic('right', 's') +
       '</button>';
     return h;
+  };
+  A.acts['tahlil-pick'] = function (el) {
+    S.prefs.tahlil = +el.dataset.v === 100 ? 100 : 10;
+    A.save(true);
+    A.N.haptic('tick');
+    A.$$('[data-a="tahlil-pick"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b === el);
+    });
   };
   A.acts['pace-pick'] = function (el) {
     S.prefs.pace = el.dataset.v;

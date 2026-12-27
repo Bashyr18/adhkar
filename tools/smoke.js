@@ -674,6 +674,19 @@ for (let i = 0; i < 6; i++) {
     visit(env, h);
   ok(!env.errors.length, 'a removed dhikr in an older record breaks no page ' + env.errors.join(' | '));
   ok(env.w.A.items('morning').length === 15, 'the morning adhkār are fifteen');
+  {
+    const A = env.w.A,
+      find = (c) => A.items(c).filter((x) => x.id === 'tahlil')[0],
+      was = A.S.prefs.tahlil;
+    A.S.prefs.tahlil = 10;
+    ok(find('morning').target === 10 && find('evening').target === 10, 'the tahlīl is ten by itself');
+    A.S.prefs.tahlil = 100;
+    ok(
+      find('morning').target === 100 && find('evening').target === 100 && /3293/.test(find('morning').refs[0].l),
+      'and the hundred of the day, with its own reference, by choice'
+    );
+    A.S.prefs.tahlil = was;
+  }
   env.w.close();
 }
 {
@@ -3772,7 +3785,9 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     }
     for (const r of rs)
       ok(
-        r.at > t.fajr && r.at < t.maghrib + 3600000 && r.r === (/^sg-/.test(r.id) ? '#/greet/' : '#/share/') + r.c,
+        r.at > t.fajr &&
+          r.at < t.maghrib + 3600000 &&
+          r.r === (/^g-/.test(r.c) ? '#/greet/' + r.c.slice(2) : '#/share/' + r.c),
         'reminder of ' + r.id + ' on its day'
       );
   }

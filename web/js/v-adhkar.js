@@ -845,7 +845,7 @@
       head: A.shareFmt,
       mount: function (sh, o) {
         var draw = function () {
-          document.fonts.ready.then(function () {
+          A.cardReady(card, function () {
             if (!sh.isConnected) return;
             var cv = card.draw(fmt);
             if (cv) A.showCard(sh, cv, fmt, card.title);

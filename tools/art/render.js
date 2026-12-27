@@ -1,5 +1,5 @@
 /* Renders the app's pictures from their models and saves PNGs; tools/art/pack.py packs them as WebP.
-   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cloud|friday|lantern|greet> <outdir> [jobs.json] */
+   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cloud|friday|lantern|greet|jumuah> <outdir> [jobs.json] */
 const { spawn } = require('child_process'),
   fs = require('fs'),
   path = require('path'),
@@ -9,7 +9,8 @@ const EDGE = [
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe'
 ].find(fs.existsSync);
 const set = process.argv[2],
-  page = { sections: 'notebook', today: 'sky', lands: 'sky', trees: 'palm', groves: 'palm' }[set] || set,
+  page =
+    { jumuah: 'friday', sections: 'notebook', today: 'sky', lands: 'sky', trees: 'palm', groves: 'palm' }[set] || set,
   out = path.resolve(process.argv[3]),
   PORT = 9600 + (process.pid % 300);
 /* the five lights of the day, and the place in rain and in snow, by day and by night */
@@ -134,6 +135,13 @@ const JOBS = {
     ),
   /* the card that leads Friday, for the dark theme and the light */
   friday: () => ['dark', 'light'].map((light) => ({ name: light, args: [light, 1200, 800, 700] })),
+  /* Jumuʿah among the great days, from the same hall */
+  jumuah: () => [
+    {
+      name: 'jumuah',
+      args: ['beams', 1200, 1200, 700, { p: [-0.8, 1.6, 5.9], t: [0.35, 0, 0], f: 0.46, x: 0, y: 0.02 }]
+    }
+  ],
   /* the great days: the pop-out, the notice and the card to share are cut from one square picture */
   greet: () =>
     ['ramadan', 'fitr', 'adha', 'arafah'].map((day) => ({ name: day, args: [day, 1200, 1200, 700, { pics: GREET }] }))

@@ -375,8 +375,13 @@
     if (!S.hints || S.hints[id] || !S.profile.onboarded) return;
     S.hints[id] = 1;
     A.save();
-    /* never over something that has been opened: it waits until that is put away */
+    var at = A.route().name;
+    /* never over something that has been opened: it waits until that is put away; and never on another screen than its own */
     setTimeout(function say() {
+      if (A.route().name !== at) {
+        delete S.hints[id];
+        return A.save();
+      }
       if (sheetStack.length || A.readerOpen()) return setTimeout(say, 1500);
       A.toast(msg, icon || 'info');
       $('#toast').dataset.hint = id;
