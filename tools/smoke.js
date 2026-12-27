@@ -3857,6 +3857,206 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   p.w.close();
 }
 
+/* Arabic mode never shows transliteration (even when S.prefs.tr is true), and keeps the stored English choice */
+{
+  const TR_DIACRITIC = /[ʿʾāīūḥṣḍṭẓĀĪŪḤṢḌṬẒ]/;
+  const TR_SEL = '.tx-tr, .rd-tr, .rm-tr, .rain-tr, .pp-tr, .trk-phrase .tr';
+  const visText = (el) => {
+    if (!el) return '';
+    let out = '';
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) out += ' ' + n.nodeValue;
+      else if (n.nodeType === 1) {
+        const tag = n.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG') continue;
+        if (n.hidden || (n.style && n.style.display === 'none')) continue;
+        out += visText(n);
+      }
+    }
+    return out;
+  };
+  const arState = JSON.parse(JSON.stringify(settled));
+  arState.profile.name = 'أحمد';
+  arState.prefs.lang = 'ar';
+  arState.prefs.tr = true;
+  arState.prefs.en = false;
+  arState.tasbih = {
+    cur: 'subhanallah',
+    target: 33,
+    live: 5,
+    total: 120,
+    days: { '2027-03-05': 40 },
+    per: { subhanallah: 100, c1: 20 },
+    pd: { '2027-03-05': { subhanallah: 40, c1: 10 } },
+    log: [
+      { t: new Date('2027-03-05T09:00:00Z').getTime(), id: 'subhanallah', n: 33 },
+      { t: new Date('2027-03-05T08:50:00Z').getTime(), id: 'c1', n: 10 }
+    ],
+    custom: [{ id: 'c1', tr: 'Yā Ḥayyu yā Qayyūm', ar: 'يَا حَيُّ يَا قَيُّومُ', en: '', n: 0 }]
+  };
+  let lastSync = null;
+  const arEnv = boot('2027-03-05T09:00:00Z', arState, (w) => {
+    w.AndroidBridge = {
+      sync(j) {
+        lastSync = JSON.parse(j);
+      }
+    };
+  });
+  const w = arEnv.w,
+    A = w.A,
+    doc = w.document;
+  A.S.prefs.tr = true;
+  A.S.prefs.en = false;
+  ok(A.ar() === true && A.showTr() === false, 'A.showTr() is false in Arabic even with S.prefs.tr === true');
+
+  const arRoutes = [
+    '#/',
+    '#/adhkar',
+    '#/c/morning',
+    '#/c/salah/fajr',
+    '#/c/ramadan',
+    '#/r/morning/0',
+    '#/r/morning/1',
+    '#/r/ramadan/4',
+    '#/journal',
+    '#/answered',
+    '#/deeds',
+    '#/tracker',
+    '#/tasbih',
+    '#/insights/tracker',
+    '#/quran',
+    '#/salah',
+    '#/explore',
+    '#/learn',
+    '#/learn/fajr',
+    '#/ramadan',
+    '#/settings',
+    '#/settings/reading',
+    '#/print'
+  ];
+  for (const r of arRoutes) {
+    A.rev++;
+    w.location.hash = r;
+    A.render();
+    const root = r.startsWith('#/r/') ? doc.querySelector('.reader') : doc.getElementById('app');
+    if (r.startsWith('#/r/') && root) A.localize(root);
+    const trEls = root ? root.querySelectorAll(TR_SEL) : [];
+    ok(trEls.length === 0, 'no transliteration element on Arabic ' + r);
+    const txt = visText(root);
+    const hits = txt.match(/[^\s]*[ʿʾāīūḥṣḍṭẓĀĪŪḤṢḌṬẒ][^\s]*/g);
+    ok(!hits, 'no Latin transliteration diacritics on Arabic ' + r + (hits ? ': ' + hits.slice(0, 5).join(', ') : ''));
+  }
+
+  /* Reading sheet hides the transliteration toggle in Arabic */
+  w.location.hash = '#/r/morning/0';
+  A.render();
+  A.acts['rd-menu']();
+  const rdSh = doc.querySelector('.sheet');
+  if (rdSh) A.localize(rdSh);
+  ok(
+    !!rdSh && !rdSh.querySelector('[data-k="tr"]') && !visText(rdSh).includes('النطق'),
+    'Reading sheet hides Transliteration in Arabic'
+  );
+  A.closeSheets();
+
+  /* Settings -> Reading and wide-profile Reading summary omit transliteration in Arabic */
+  w.location.hash = '#/settings/reading';
+  A.render();
+  ok(
+    !doc.querySelector('[data-k="tr"]') && !visText(doc.getElementById('app')).includes('النطق'),
+    'Settings -> Reading hides Transliteration in Arabic'
+  );
+  const oldRoomy = A.roomy;
+  A.roomy = () => true;
+  A.rev++;
+  w.location.hash = '#/profile';
+  A.render();
+  ok(
+    !visText(doc.getElementById('app')).includes('النطق'),
+    'wide profile Reading summary omits transliteration in Arabic'
+  );
+  A.roomy = oldRoomy;
+
+  /* Custom tracker phrase sheet asks for Arabic dhikr, not transliteration, and tracker never falls back to p.tr */
+  A.S.tasbih.cur = 'c1';
+  A.S.prefs.en = true;
+  A.rev++;
+  w.location.hash = '#/tracker';
+  A.render();
+  ok(!doc.querySelector('.trk-phrase .tr'), 'Arabic tracker never falls back to p.tr even when S.prefs.en is true');
+  A.acts['trk-custom']();
+  const trkSh = doc.querySelector('.sheet');
+  if (trkSh) A.localize(trkSh);
+  ok(
+    !!trkSh && !trkSh.querySelector('#cTr') && !visText(trkSh).includes('النطق') && !TR_DIACRITIC.test(visText(trkSh)),
+    'Arabic custom phrase sheet omits transliteration field'
+  );
+  A.closeSheets();
+  A.S.prefs.en = false;
+
+  /* Share text and rain card omit transliteration in Arabic */
+  const shTxt = A.shareText([A.items('morning')[0]], 'Morning');
+  ok(!TR_DIACRITIC.test(shTxt), 'Arabic shareText carries no transliteration');
+  A.wx.now = () => ({ kind: 'rain', demo: false, name: 'Rain', temp: 20 });
+  const rainHtml = A.wx.rainCard();
+  ok(!rainHtml.includes('rain-tr') && !TR_DIACRITIC.test(rainHtml), 'Arabic rainCard carries no transliteration');
+
+  /* Native sync payloads strip tr in Arabic */
+  const ts = A.trkSync();
+  ok(
+    ts.tr === '' && ts.all.every((x) => x.tr === '') && ts.goals.every((x) => x.tr === ''),
+    'trkSync sends empty tr in Arabic'
+  );
+  A.N.sync(true);
+  ok(
+    lastSync && lastSync.nudge && lastSync.nudge.phrases.every((x) => x.tr === ''),
+    'native sync nudge phrases send empty tr in Arabic'
+  );
+
+  /* Stored S.prefs.tr is preserved across language switch */
+  A.S.prefs.lang = 'en';
+  A.applyLang();
+  ok(A.showTr() === true, 'switching back to English restores transliteration when S.prefs.tr was true');
+  A.S.prefs.tr = false;
+  ok(A.showTr() === false, 'turning S.prefs.tr off in English disables A.showTr()');
+  A.S.prefs.lang = 'ar';
+  A.applyLang();
+  A.S.prefs.lang = 'en';
+  A.applyLang();
+  ok(A.S.prefs.tr === false && A.showTr() === false, 'a stored false S.prefs.tr survives English -> Arabic -> English');
+  arEnv.w.close();
+
+  /* English mode still renders transliteration across reader, sheets, settings, Ramaḍān, rain card and share text */
+  const enState = JSON.parse(JSON.stringify(settled));
+  enState.prefs.lang = 'en';
+  enState.prefs.tr = true;
+  enState.prefs.en = true;
+  const enEnv = boot('2027-03-05T09:00:00Z', enState);
+  const ew = enEnv.w,
+    eA = ew.A,
+    edoc = ew.document;
+  ok(eA.showTr() === true, 'A.showTr() is true in English by default');
+  ew.location.hash = '#/r/morning/0';
+  eA.render();
+  ok(!!edoc.querySelector('.reader .tx-tr'), 'English reader renders transliteration');
+  eA.acts['rd-menu']();
+  ok(!!edoc.querySelector('.sheet [data-k="tr"]'), 'English Reading sheet keeps Transliteration toggle');
+  eA.closeSheets();
+  ew.location.hash = '#/settings/reading';
+  eA.render();
+  ok(!!edoc.querySelector('[data-k="tr"]'), 'English Settings -> Reading keeps Transliteration toggle');
+  ew.location.hash = '#/ramadan';
+  eA.render();
+  ok(!!edoc.querySelector('.rm-tr'), 'English Ramaḍān last-ten card keeps transliteration');
+  eA.wx.now = () => ({ kind: 'rain', demo: false, name: 'Rain', temp: 20 });
+  ok(eA.wx.rainCard().includes('rain-tr'), 'English rainCard keeps transliteration');
+  ok(
+    eA.shareText([eA.items('morning')[0]], 'Morning').includes(eA.items('morning')[0].tr),
+    'English shareText keeps transliteration'
+  );
+  enEnv.w.close();
+}
+
 setTimeout(function () {
   ok(global.__arEnv.w.__arCheck(), 'the reader is translated in Arabic mode');
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');
