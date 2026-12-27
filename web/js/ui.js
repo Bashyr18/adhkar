@@ -375,8 +375,11 @@
     if (!S.hints || S.hints[id] || !S.profile.onboarded) return;
     S.hints[id] = 1;
     A.save();
-    setTimeout(function () {
+    /* never over something that has been opened: it waits until that is put away */
+    setTimeout(function say() {
+      if (sheetStack.length || A.readerOpen()) return setTimeout(say, 1500);
       A.toast(msg, icon || 'info');
+      $('#toast').dataset.hint = id;
     }, 1100);
   };
   /* `more` is a control of the app's own to answer with: the toast then stays longer and takes a touch */
@@ -385,6 +388,7 @@
     if (!t) return;
     t.innerHTML =
       (icon ? '<i class="ti">' + ic(icon, 's') + '</i>' : '') + '<span>' + esc(msg) + '</span>' + (more || '');
+    delete t.dataset.hint;
     t.classList.toggle('ask', !!more);
     t.classList.toggle('hi', !!$('.reader'));
     t.classList.remove('on');
@@ -426,6 +430,9 @@
   };
   A.sheet = function (title, body, opts) {
     opts = opts || {};
+    /* a hint about the page beneath makes way */
+    var said = $('#toast');
+    if (said && said.dataset.hint) said.classList.remove('on');
     var prevFocus = document.activeElement,
       tid = 'sh-t-' + ++sheetSeq,
       scrim = document.createElement('div'),
@@ -1054,6 +1061,15 @@
     if (r.name !== 'welcome' && !S.profile.onboarded) A.stage.end();
     if (!S.profile.onboarded && r.name !== 'welcome' && r.name !== 'location') {
       A.go('#/welcome', true);
+      return;
+    }
+    /* a reminder's card: Today beneath it, or Ramaḍān in its month */
+    if (r.name === 'share') {
+      var card = r.a[0];
+      A.go(/^rm-/.test(card) ? '#/ramadan' : '#/', true);
+      setTimeout(function () {
+        A.openDayCard(card);
+      }, 420);
       return;
     }
     if (r.name === 'r') {

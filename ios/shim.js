@@ -140,6 +140,8 @@
     'shareImage',
     'canSaveImage',
     'saveImage',
+    'cardHas',
+    'cardSave',
     'reciteStart',
     'reciteCmd',
     'reciteState',

@@ -20,8 +20,10 @@ public class ShareProvider extends ContentProvider {
         if (name == null || name.equals(".") || name.equals("..") || name.contains("..") || !name.matches("[A-Za-z0-9._-]+"))
             throw new FileNotFoundException();
         try {
-            File root = new File(getContext().getCacheDir(), "share").getCanonicalFile();
-            File f = new File(root, name).getCanonicalFile();
+            /* card-…: a day's card, kept for its reminder; the rest are pictures sent from the page */
+            boolean card = name.startsWith("card-");
+            File root = (card ? new File(getContext().getFilesDir(), "cards") : new File(getContext().getCacheDir(), "share")).getCanonicalFile();
+            File f = new File(root, card ? name.substring(5) : name).getCanonicalFile();
             if (!f.getPath().startsWith(root.getPath() + File.separator) || !f.isFile()) throw new FileNotFoundException();
             return f;
         } catch (FileNotFoundException e) {

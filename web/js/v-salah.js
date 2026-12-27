@@ -1766,18 +1766,17 @@
       away = A.travelling();
     var sh = A.sheet(
       'Travel guide',
-      '<div class="col trv-guide"><a class="row trv-place press" href="#/location">' +
+      '<div class="col trv-guide"><div class="trv-top"><a class="trv-place press" href="#/location">' +
         ic('pin', 's') +
-        '<b class="grow no-tr">' +
+        '<span class="grow"><b class="no-tr">' +
         esc(A.town(S.loc)) +
         '</b>' +
-        ic('right', 's') +
-        '</a>' +
-        '<button class="btn ' +
+        (active ? '<small>' + A.T('Travel mode ends at Fajr.') + '</small>' : '') +
+        '</span></a><button class="btn ' +
         (active ? 'sec' : 'pri') +
-        ' wide" type="button" data-trip>' +
+        ' sm" type="button" data-trip>' +
         (active ? 'End travel mode' : 'Travelling today') +
-        '</button><p class="muted small">Travel mode ends at Fajr.</p>' +
+        '</button></div>' +
         '<div class="card col trv-card"><div class="trv-rule"><b>Joining</b><span>When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.</span></div>' +
         pairRoute('dhuhr', A.pday(day)) +
         pairRoute('maghrib', A.pday(day)) +
@@ -1788,12 +1787,12 @@
         '<span class="grow">Find the qibla</span>' +
         ic('right', 's') +
         '</a>' +
-        '<p class="muted small">Follow the travel ruling you trust.</p>' +
         (away && !active && S.travel.dismissed !== day
           ? '<button class="btn ghost" type="button" data-stay>Not travelling today</button>'
           : '') +
         (away ? '<button class="btn ghost" data-a="travel-home" type="button">I live here now</button>' : '') +
-        '</div>'
+        '</div>',
+      { cls: 'ample' }
     );
     function chooseTravel(enable) {
       sh.close(true);

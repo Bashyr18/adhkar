@@ -740,15 +740,15 @@
         N(Math.ceil(left / g.d)) +
         '</b><span>' +
         L('pages a day', 'صفحة كل يوم') +
-        '</span></div><input type="range" id="qD" min="3" max="180" value="' +
+        '</span><span class="q-pl"><b id="qDt">' +
+        days(g.d) +
+        '</b><small id="qDe">' +
+        A.fmtDate(A.shift(A.today(), g.d - 1), 'short') +
+        '</small></span></div><input type="range" id="qD" min="3" max="180" value="' +
         g.d +
         '" aria-label="' +
         L('Days', 'الأيام') +
-        '" /><div class="row q-pl"><span id="qDt">' +
-        days(g.d) +
-        '</span><span class="gold" id="qDe">' +
-        A.fmtDate(A.shift(A.today(), g.d - 1), 'short') +
-        '</span></div>' +
+        '" />' +
         (k.on || D().at.p < 2
           ? ''
           : '<div class="set q-set"><div class="t">' +

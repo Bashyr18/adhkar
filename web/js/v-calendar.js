@@ -349,14 +349,7 @@
         return o.nofast;
       }),
       t = A.pday(d);
-    var body =
-      '<div class="spread"><div><div class="ar" style="font-size:22px;color:var(--gold2)">' +
-      esc(hh.ar) +
-      '</div><div class="muted small">' +
-      esc(A.fmtDate(d)) +
-      '</div></div><div class="serif" style="font-size:40px;line-height:1">' +
-      hh.d +
-      '</div></div>';
+    var body = '<div class="cd-day">' + esc(A.fmtDate(d)) + '</div>';
     if (oc.length)
       body +=
         '<div class="refs">' +
@@ -369,12 +362,17 @@
     body += A.dayTruthFor(d);
     if (t)
       body +=
-        '<dl class="kv">' +
+        '<dl class="cd-times">' +
         P.ORDER.map(function (k) {
-          return '<dt>' + (k === 'sunrise' ? 'Sunrise' : A.pName(k, d)) + '</dt><dd>' + A.fmtTxt(t[k]) + '</dd>';
+          return (
+            '<div><dt>' +
+            (k === 'sunrise' ? 'Sunrise' : A.pName(k, d)) +
+            '</dt><dd>' +
+            A.fmtT(t[k], 'bare') +
+            '</dd></div>'
+          );
         }).join('') +
         '</dl>';
-    body += '<div class="divider"></div>';
     var future = d > A.today(),
       plan = (S.fastPlan = S.fastPlan || {})[d];
     if (noFast)
@@ -388,7 +386,7 @@
         (A.remindersOn() || window.ADHKAR_DESKTOP
           ? '<p class="muted small" style="margin:6px 0 12px">You will be reminded at Maghrib the evening before.</p>'
           : '') +
-        '<div class="col" style="gap:8px">' +
+        '<div class="cd-fasts">' +
         FAST_TYPES.filter(function (x) {
           /* a Ramaḍān fast is planned only for a day of Ramaḍān, and any other only outside it */
           return (x[0] === 'ramadan') === !!(A.isRamadan && A.isRamadan(d));
@@ -409,7 +407,7 @@
         '</div>';
     else
       body +=
-        '<div class="eyebrow">Fasting</div><div class="col" style="gap:8px">' +
+        '<div class="eyebrow">Fasting</div><div class="cd-fasts">' +
         FAST_TYPES.filter(function (x) {
           return (x[0] === 'ramadan') === !!(A.isRamadan && A.isRamadan(d));
         })

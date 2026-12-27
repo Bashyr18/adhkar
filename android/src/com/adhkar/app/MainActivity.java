@@ -824,6 +824,22 @@ public class MainActivity extends Activity implements SensorEventListener {
                 startActivity(ch);
             } catch (Exception e) { toast(L.t("Could not share the image", "تعذّرت مشاركة الصورة")); }
         }
+        /** the cards of the days ahead, drawn by the page for their reminders (Scheduler.card) */
+        @JavascriptInterface public boolean cardHas(String name) { File f = Scheduler.cardFile(MainActivity.this, name); return f != null && f.isFile() && System.currentTimeMillis() - f.lastModified() < 40 * 86400_000L; }
+        @JavascriptInterface public void cardSave(String name, String b64, String wide) {
+            File f = Scheduler.cardFile(MainActivity.this, name), w = Scheduler.cardFile(MainActivity.this, name + "-w");
+            if (f == null || w == null) return;
+            try {
+                f.getParentFile().mkdirs();
+                File[] old = f.getParentFile().listFiles();
+                if (old != null && old.length > 14) {
+                    java.util.Arrays.sort(old, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                    for (int k = 12; k < old.length; k++) old[k].delete();
+                }
+                try (FileOutputStream fo = new FileOutputStream(w)) { fo.write(Base64.decode(wide, Base64.DEFAULT)); }
+                try (FileOutputStream fo = new FileOutputStream(f)) { fo.write(Base64.decode(b64, Base64.DEFAULT)); }
+            } catch (Exception ignored) { f.delete(); w.delete(); }
+        }
         /** the person's own pictures, in a folder of the app's name: no permission is needed from Android 10 */
         @JavascriptInterface public boolean canSaveImage() { return Build.VERSION.SDK_INT >= 29; }
         @JavascriptInterface public boolean saveImage(String b64, String file) {

@@ -606,7 +606,7 @@
     g.fillText(headTitle, W / 2, hy);
     g.font = isAr ? '400 28px Amiri, serif' : '600 27px Quicksand, sans-serif';
     g.fillStyle = 'rgba(245,240,231,.6)';
-    g.fillText(A.hijriText(A.today()), W / 2, hy + 44);
+    g.fillText(A.hijriText(it.day || A.today()), W / 2, hy + 44);
     /* body: generous real-estate usage so Arabic and translation read effortlessly on mobile screens */
     var top = hy + 92,
       bottom = H - (fmt === 'post' ? 196 : 254),
@@ -810,61 +810,78 @@
       }
     });
   };
+  /* the foot of a share sheet: the picture first, then its words, a saved copy and the Arabic, as keys beside it */
+  A.shareFoot = function (arabic) {
+    var key = function (act, icon, t) {
+      return (
+        '<button type="button" class="ib" data-sh="' +
+        act +
+        '" aria-label="' +
+        A.T(t) +
+        '" title="' +
+        A.T(t) +
+        '">' +
+        ic(icon, 's') +
+        '</button>'
+      );
+    };
+    return (
+      '<div class="sh-foot"><button type="button" class="btn pri" data-sh="img">' +
+      ic('share', 's') +
+      A.T('Share image') +
+      '</button>' +
+      key('txt', 'text', 'Share text') +
+      (A.N.canSave() ? key('save', 'download', 'Save picture') : '') +
+      (arabic ? key('ar', 'copy', 'Copy the Arabic') : '') +
+      '</div>'
+    );
+  };
+  A.shareFmt =
+    '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div>';
   A.openCardSheet = function (card) {
     var fmt = 'status';
-    A.sheet(
-      'Share',
-      '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
-        ic('share', 's') +
-        'Share image</button><button type="button" class="btn sec" data-sh="txt">' +
-        ic('copy', 's') +
-        'Share text</button></div><div class="grid2">' +
-        (A.N.canSave()
-          ? '<button type="button" class="btn ghost" data-sh="save">' + ic('download', 's') + 'Save picture</button>'
-          : '') +
-        (card.arabic ? '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button>' : '') +
-        '</div>',
-      {
-        mount: function (sh, o) {
-          var draw = function () {
-            document.fonts.ready.then(function () {
-              if (!sh.isConnected) return;
-              var cv = card.draw(fmt);
-              if (cv) A.showCard(sh, cv, fmt, card.title);
-            });
-          };
-          draw();
-          sh.addEventListener('click', function (e) {
-            var f = e.target.closest('[data-fmt]');
-            if (f) {
-              fmt = f.dataset.fmt;
-              Array.prototype.forEach.call(sh.querySelectorAll('[data-fmt]'), function (x) {
-                x.setAttribute('aria-pressed', x === f);
-              });
-              A.N.haptic('tick');
-              draw();
-              return;
-            }
-            var b = e.target.closest('[data-sh]');
-            if (!b) return;
-            if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
-              A.sendCard(
-                function (k) {
-                  return card.draw(fmt, k);
-                },
-                card.title,
-                b.dataset.sh === 'save'
-              );
-            } else if (b.dataset.sh === 'txt') A.N.share(card.text());
-            else {
-              A.copy(card.arabic);
-              A.toast('Arabic copied', 'copy');
-            }
-            o.close();
+    A.sheet('Share', '<div class="shareprev"></div>' + A.shareFoot(card.arabic), {
+      cls: 'ample',
+      head: A.shareFmt,
+      mount: function (sh, o) {
+        var draw = function () {
+          document.fonts.ready.then(function () {
+            if (!sh.isConnected) return;
+            var cv = card.draw(fmt);
+            if (cv) A.showCard(sh, cv, fmt, card.title);
           });
-        }
+        };
+        draw();
+        sh.addEventListener('click', function (e) {
+          var f = e.target.closest('[data-fmt]');
+          if (f) {
+            fmt = f.dataset.fmt;
+            Array.prototype.forEach.call(sh.querySelectorAll('[data-fmt]'), function (x) {
+              x.setAttribute('aria-pressed', x === f);
+            });
+            A.N.haptic('tick');
+            draw();
+            return;
+          }
+          var b = e.target.closest('[data-sh]');
+          if (!b) return;
+          if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
+            A.sendCard(
+              function (k) {
+                return card.draw(fmt, k);
+              },
+              card.title,
+              b.dataset.sh === 'save'
+            );
+          } else if (b.dataset.sh === 'txt') A.N.share(card.text());
+          else {
+            A.copy(card.arabic);
+            A.toast('Arabic copied', 'copy');
+          }
+          o.close();
+        });
       }
-    );
+    });
   };
   function hexA(h, a) {
     var r = parseInt(h.slice(1, 3), 16),
@@ -914,6 +931,8 @@
       });
     return lines;
   }
+
+  A.wrapText = wrap;
 
   /* Qurʾān passage in Muṣḥaf style: Bismillah as its own header line, āyāt flowing with numbered end-markers. */
   var AD = '٠١٢٣٤٥٦٧٨٩';
@@ -1727,8 +1746,6 @@
             ic(c.icon, 's') +
             '</span><div class="grow"><div class="t">' +
             esc(c.title) +
-            '</div><div class="s clamp1">' +
-            esc(c.sub) +
             '</div></div></a>'
           );
         })

@@ -2549,6 +2549,10 @@
     return A.withAppLink(parts.join('\n\n'));
   }
 
+  A.ramadanShareText = rmShareText;
+  A.ramadanLabel = function (i) {
+    return rmBadge(RM_CARDS[i], A.ramadanInfo().len);
+  };
   A.openRamadanShare = function (initialIdx) {
     var curIdx = A.clamp(initialIdx != null ? Number(initialIdx) : A.ramadanTodayIdx(), 0, RM_CARDS.length - 1),
       fmt = 'status';
@@ -2570,16 +2574,11 @@
             return '<button type="button" class="chip sm" data-rm-jump="' + j[0] + '">' + esc(A.T(j[1])) + '</button>';
           })
           .join('') +
-        '</div><div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div><div class="shareprev"></div><div class="grid2"><button type="button" class="btn pri" data-sh="img">' +
-        ic('share', 's') +
-        'Share image</button><button type="button" class="btn sec" data-sh="txt">' +
-        ic('copy', 's') +
-        'Share text</button></div><div class="grid2">' +
-        (A.N.canSave()
-          ? '<button type="button" class="btn ghost" data-sh="save">' + ic('download', 's') + 'Save picture</button>'
-          : '') +
-        '<button type="button" class="btn ghost" data-sh="ar">Copy the Arabic</button></div>',
+        '</div><div class="shareprev"></div>' +
+        A.shareFoot(true),
       {
+        cls: 'ample',
+        head: A.shareFmt,
         mount: function (sh, o) {
           var draw = function () {
             var d = A.ramadanDayEntry(curIdx);

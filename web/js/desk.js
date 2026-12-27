@@ -1479,6 +1479,10 @@
         A.quran.ring(key, t).forEach(function (r) {
           out.push({ t: r.at, title: r.t, body: r.b, route: r.r.slice(2) });
         });
+      if (key >= todayKey && A.cardsOn())
+        A.cardRing(key, t).forEach(function (r) {
+          out.push({ t: r.at, title: r.t, body: r.b, route: r.r.slice(2) });
+        });
       var tomorrow = A.shift(key, 1),
         plan = S.fastPlan && S.fastPlan[tomorrow];
       if (plan && !exc && !A.noFastDay(A.hijri(tomorrow)) && isFinite(t.maghrib))

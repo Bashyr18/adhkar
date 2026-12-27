@@ -137,6 +137,12 @@ SPEC = {
     'muslim:1162#5': ('q1', ('It is (the day) when I was born', None)),
     'muslim:1162#2': (('وَسُئِلَ عَنْ صَوْمِ يَوْمِ عَاشُورَاءَ', 'السَّنَةَ الْمَاضِيَةَ'), ("He was asked about fasting on the day of 'Ashura", 'preceding year.')),
     'muslim:1163': ('q1', ('The most excellent fast after Ramadan', None)),
+    # the days worth sharing (js/cards.js)
+    'muslim:1162#1': (('صِيَامُ يَوْمِ عَرَفَةَ', 'وَالسَّنَةَ الَّتِي بَعْدَهُ'), ("I seek from Allah that fasting on the day of 'Arafa", 'the preceding and the coming years')),
+    'muslim:1348': ('q1', ('There is no day when God', None)),
+    'muslim:1977#3': ('q1', ('When any one of you intending', 'touched (cut).')),
+    'muslim:1961#5': (('إِنَّ أَوَّلَ مَا نَبْدَأُ بِهِ', 'أَصَابَ سُنَّتَنَا'), ('The first (act) with which', 'our Sunnah (practice).')),
+    'muslim:1141': ('q1', ('The days of Tashriq', None)),
     'muslim:1134#2': ('q1', ('If I live till the next (year)', 'on the 9th')),
 }
 # typing errors in the source English, corrected (the sunnah.com page reads as fixed here)

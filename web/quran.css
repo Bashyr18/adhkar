@@ -1502,12 +1502,25 @@
 .q-big {
   display: flex;
   align-items: baseline;
-  justify-content: center;
   gap: 10px;
-  padding: 6px 0 12px;
+  padding: 0 0 4px;
+}
+.q-big .q-pl {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.q-big .q-pl b {
+  display: block;
+  font: 700 15px/1.2 var(--f-ui);
+  letter-spacing: 0;
+  color: var(--t1);
+}
+.q-big .q-pl small {
+  color: var(--gold2);
+  font: 600 13px/1.4 var(--f-ui);
 }
 .q-big b {
-  font: 700 54px/1 var(--f-ui);
+  font: 700 44px/1 var(--f-ui);
   letter-spacing: -0.03em;
   color: var(--gold2);
 }
@@ -1550,6 +1563,12 @@
 }
 .q-plan .btn {
   margin-top: 12px;
+}
+/* what is set stands at the foot, always in reach */
+.q-plan .btn.pri {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 0 0 10px var(--s1);
 }
 .q-plan .q-set {
   display: grid;

@@ -951,7 +951,7 @@
         .map(function (r, i) {
           var target = String(r.route || '').replace(/^#\//, '');
           var jump =
-            /^(salah|calendar|kahf|q\/(khatm|tw)|quran(\/[a-z]+)?|duha|ramadan|journal|night|c\/(morning|evening|sleep)|answered\/[a-z]+:\d+)$/.test(
+            /^(salah|calendar|kahf|q\/(khatm|tw)|quran(\/[a-z]+)?|duha|ramadan|share\/[\w-]+|journal|night|c\/(morning|evening|sleep)|answered\/[a-z]+:\d+)$/.test(
               target
             );
           var time = A.fmtTxt(r.t),
@@ -1640,7 +1640,8 @@
               'Jumuʿah',
               'Al-Kahf in the morning, the hour of response before Maghrib',
               A.sw(N.friday.on, 'notif-on', ' data-k="friday"')
-            )
+            ),
+            row('Cards to share', 'Key days, and each day of Ramaḍān', A.sw(A.cardsOn(), 'notif-on', ' data-k="cards"'))
           ])
       ];
     },

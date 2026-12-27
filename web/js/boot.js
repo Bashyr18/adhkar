@@ -34,6 +34,7 @@
       window.A.boot();
       watchWide();
       setTimeout(window.A.audio.unpack, 4000);
+      setTimeout(window.A.cardPictures, 9000);
     };
     if (window.ADHKAR_CHUNKS && window.ADHKAR_CHUNKS.desk && needsDesk() && window.A && A.loadChunk) {
       A.loadChunk('desk', function () {

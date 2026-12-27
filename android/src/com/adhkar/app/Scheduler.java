@@ -39,6 +39,8 @@ final class Scheduler {
         /* the notice leaves by itself once what it says is no longer true: a prayer's with the next, a window's as it closes */
         Ev until(long end) { gone = end; return this; }
         String clockTitle;
+        /* a card to share: the name of its picture, and the words sent with it */
+        String card, words;
         Ev advance(String prayer) { clockTitle = prayer; return this; }
         Ev(String id, long at, String ch, String title, String text, String route, String action, String actionRoute, boolean snooze) {
             this.id = id; this.at = at; this.ch = ch; this.title = title; this.text = text; this.route = route; this.action = action; this.actionRoute = actionRoute; this.snooze = snooze;
@@ -179,6 +181,15 @@ final class Scheduler {
             /* a share finished from the widget is not asked for again */
             if (r.optString("id").startsWith("qkhatm") && off == 0) { Shelf.Reading x = Shelf.reading(c, key); if (x.on && !x.late && x.togo() == 0) continue; }
             out.add(new Ev(r.optString("id"), r.optLong("at"), CH_ADHKAR, r.optString("t"), r.optString("b"), r.optString("r", "#/quran"), null, null, false).through(d.nextFajr));
+        }
+        /* the day's card to share, worded and timed by the page (cards.js) five weeks ahead */
+        org.json.JSONArray cards = cfg.optJSONArray("cards");
+        for (int i = 0; cards != null && i < cards.length(); i++) {
+            JSONObject r = cards.optJSONObject(i);
+            if (r == null || !r.optString("id").endsWith(key)) continue;
+            Ev card = new Ev(r.optString("id"), r.optLong("at"), CH_SUNNAH, r.optString("t"), r.optString("b"), r.optString("r", "#/"), null, null, false);
+            card.card = r.optString("c") + ("ar".equals(cfg.optString("lang")) ? "-ar" : "-en"); card.words = r.optString("x");
+            out.add(card.through(Math.max(d.isha, card.at + 180 * MIN)));
         }
         JSONObject m = n.optJSONObject("morning");
         if (m != null && m.optBoolean("on") && !(smart && today.optBoolean("morning")))
@@ -586,6 +597,34 @@ final class Scheduler {
         } catch (Throwable t) { android.util.Log.w("Adhkar", "notice picture", t); }
     }
 
+    static java.io.File cardFile(Context c, String name) {
+        return name != null && name.matches("[A-Za-z0-9-]{1,40}") ? new java.io.File(new java.io.File(c.getFilesDir(), "cards"), name + ".jpg") : null;
+    }
+
+    /** The card's picture in the notice, and one press to send it with its words and the app's link. Before the page
+     *  has drawn it, the press opens the card in the app instead. */
+    private static void card(Context c, Notification.Builder b, Ev e, int id) {
+        PendingIntent send = open(c, e.route, id + 5);
+        try {
+            java.io.File full = cardFile(c, e.card), wide = cardFile(c, e.card + "-w");
+            if (full != null && full.isFile() && wide != null && wide.isFile()) {
+                android.graphics.Bitmap art = android.graphics.BitmapFactory.decodeFile(wide.getPath());
+                if (art != null) {
+                    Notification.BigPictureStyle style = new Notification.BigPictureStyle().bigPicture(art).setSummaryText(e.text);
+                    if (Build.VERSION.SDK_INT >= 31) style.setContentDescription(e.title + ". " + e.text);
+                    b.setStyle(style);
+                }
+                Uri u = Uri.parse("content://" + c.getPackageName() + ".share/card-" + e.card + ".jpg");
+                Intent i = new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_TEXT, e.words)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(android.content.ClipData.newRawUri(e.title, u));
+                Intent ch = Intent.createChooser(i, L.t("Share", "مشاركة")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                send = PendingIntent.getActivity(c, id + 5, ch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            }
+        } catch (Throwable t) { android.util.Log.w("Adhkar", "card", t); }
+        b.addAction(new Notification.Action.Builder(null, L.t("Share", "مشاركة"), send).build());
+    }
+
     /** The app's own mark for what the notice is about. */
     private static int mark(Ev e) {
         switch (e.id.substring(0, Math.max(0, e.id.indexOf('-')))) {
@@ -593,8 +632,9 @@ final class Scheduler {
             case "e": return R.drawable.ic_sc_evening;
             case "s": return R.drawable.ic_n_sleep;
             case "d": return R.drawable.ic_n_sun;
-            case "n": case "rt": return R.drawable.ic_n_night;
+            case "n": case "rt": case "sn": return R.drawable.ic_n_night;
             case "ja": return R.drawable.ic_n_dua;
+            case "sc": return R.drawable.ic_n_sun;
             case "fp": case "wd": case "rs": case "rg": case "rq": return R.drawable.ic_n_fast;
             case "ri": return R.drawable.ic_n_dates;
             case "rz": return R.drawable.ic_n_give;
@@ -646,6 +686,7 @@ final class Scheduler {
         long leaves = Math.max(e.expires, e.gone) - System.currentTimeMillis();
         if (e.gone > 0 || CH_ADHKAR.equals(e.ch)) b.setTimeoutAfter(leaves);
         if (e.id.startsWith("p-")) scene(c, b, e);
+        if (e.card != null) card(c, b, e, id);
         Notification.WearableExtender wear = new Notification.WearableExtender();
         if (e.countdown && e.route.startsWith("#/answered/")) {
             Notification.Action dial = new Notification.Action.Builder(null, L.t("Open dial", "افتح القرص"),

@@ -2771,6 +2771,10 @@ button.card:active,
   animation: sheetIn 0.42s var(--out);
   padding-bottom: var(--sab);
 }
+/* a picture or a route to look at needs a little more */
+.sheet.ample {
+  max-height: max(60vh, 400px);
+}
 .sheet.tall,
 .sheet:has(:is(input:not([type='range'], [type='checkbox']), textarea):focus) {
   max-height: 88vh;

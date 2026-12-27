@@ -407,6 +407,7 @@
         night: { on: false, off: 0, beforeFajr: 0 },
         duha: { on: false },
         white: { on: false },
+        cards: { on: true },
         friday: { on: true },
         ramadan: { suhoor: true, suhoorMin: 45, iftar: true, ten: true, fitr: true, qada: true },
         smart: true
@@ -3224,6 +3225,7 @@
             })()
           },
           quran: { rings: A.quran && S.loc ? A.quran.rings(8) : [] },
+          cards: A.cardRings ? A.cardRings(35) : [],
           dod: dz && {
             ar: dz.it.ar,
             en: dz.it.en,

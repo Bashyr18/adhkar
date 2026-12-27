@@ -943,9 +943,12 @@
       soon = !!wd && wd.in <= 2 && !wd.planned;
     var truth = A.dayTruthRow(k, n.t && n.now >= n.t.maghrib);
     if (truth) h += truth;
+    var card = truth ? '' : A.dayCardRow(k);
+    h += card;
     if (soon) h += '<div class="today-white">' + A.whiteRow() + '</div>';
     else if (
       !truth &&
+      !card &&
       occ.length &&
       !/^Ramaḍān · day/.test(occ[0].t) &&
       !(fasting && occ[0].ic === 'fast') &&

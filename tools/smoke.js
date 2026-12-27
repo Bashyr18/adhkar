@@ -3748,6 +3748,92 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   tray.w.close();
 }
 
+/* ---------- the days worth sharing, and the phone's own pages (smoke otherwise sees the wide layout) ---------- */
+{
+  const e = boot('2026-12-28T09:00:00Z', settled),
+    { A } = e.w,
+    S = A.S,
+    doc = e.w.document;
+  S.notif.enabled = true;
+  const seen = {},
+    len = A.ramadanInfo().len;
+  for (let i = 0; i < 355; i++) {
+    const k = A.shift(A.today(), i),
+      id = A.dayCard(k),
+      t = A.pday(k),
+      rs = A.cardRing(k, t, true);
+    if (id) (seen[id] = seen[id] || []).push(k);
+    if (id) {
+      const c = A.cardFor(id, k);
+      ok(
+        !!(c && c.title && c.head && /play\.google\.com/.test(c.text())),
+        'card ' + id + ' has its words and the link'
+      );
+    }
+    for (const r of rs)
+      ok(
+        r.at > t.fajr && r.at < t.maghrib + 3600000 && r.r === '#/share/' + r.c,
+        'reminder of ' + r.id + ' on its day'
+      );
+  }
+  for (let n = 0; n < len; n++)
+    ok(seen['rm-' + n] && seen['rm-' + n].length === 1, 'Ramaḍān card ' + (n + 1) + ' has one day');
+  ['rm-30', 'rm-31', 'ten', 'arafahEve', 'arafah', 'adha', 'tashriq', 'muharram', 'ashura', 'shaban'].forEach((id) =>
+    ok(seen[id] && seen[id].length === 1, 'one day in the year for ' + id)
+  );
+  ok(A.hijri(seen.arafah[0]).d === 9 && A.hijri(seen.arafah[0]).m === 12, 'ʿArafah on the ninth of Dhū al-Ḥijjah');
+  const nights = [];
+  for (let i = 0; i < len + 3; i++) {
+    const r = A.cardRing(A.shift(A.ramadanInfo().start, i - 1), A.pday(A.shift(A.ramadanInfo().start, i - 1)));
+    nights.push(...r.map((x) => x.c));
+  }
+  ok(new Set(nights).size === nights.length, 'no card is brought twice in the month ' + nights.join());
+  for (let n = 0; n < len; n++) ok(nights.includes('rm-' + n), 'Ramaḍān card ' + (n + 1) + ' is brought');
+  S.notif.cards.on = false;
+  ok(A.cardRings(200).length === 0, 'switched off, none is sent');
+  S.notif.cards.on = true;
+  ok(A.cardRings(60).length > 10, 'the phone holds the weeks ahead');
+  ok(A.cardFor('nothing') === null && A.cardFor('constructor') === null, 'an unknown card is no card');
+  Object.defineProperty(doc, 'fonts', { value: { ready: new Promise(() => {}) }, configurable: true });
+  A.openDayCard('arafah');
+  ok(!!doc.querySelector('.sheet.ample .shareprev'), 'a card opens on its sheet');
+  e.w.close();
+
+  const p = boot('2026-12-27T09:00:00Z', settled),
+    B = p.w.A,
+    d = p.w.document;
+  B.roomy = () => false;
+  B.S.notif.enabled = true;
+  ['profile', 'settings', 'quran/progress', 'settings/notifications', ''].forEach((r) => {
+    for (const lang of ['en', 'ar']) {
+      B.S.prefs.lang = lang;
+      p.w.location.hash = '#/' + r;
+      B.render();
+      ok(d.querySelector('#app, main, .view').textContent.length > 80, 'the phone’s ' + (r || 'today') + ' in ' + lang);
+      ok(!/undefined|NaN|\[object/.test(d.body.textContent), 'and nothing broken in it');
+    }
+  });
+  B.S.prefs.lang = 'en';
+  p.w.location.hash = '#/profile';
+  B.render();
+  ok(
+    !!d.querySelector('.yo-h') && d.querySelectorAll('.yo-m').length === B.BADGES.length,
+    'the phone’s profile has every achievement'
+  );
+  B.N.has = true;
+  p.w.location.hash = '#/settings/notifications';
+  B.render();
+  const sw = d.querySelector('[data-k="cards"]');
+  ok(!!sw, 'the cards have their switch');
+  sw.click();
+  ok(B.S.notif.cards.on === false, 'and it turns');
+  ok(
+    !p.errors.filter((x) => !/getContext|not implemented/i.test(x)).length,
+    'no page error ' + p.errors.join(' ').slice(0, 300)
+  );
+  p.w.close();
+}
+
 setTimeout(function () {
   ok(global.__arEnv.w.__arCheck(), 'the reader is translated in Arabic mode');
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');

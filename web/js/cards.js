@@ -1,0 +1,295 @@
+/* The days worth sharing: a card for each (the hadith verbatim, from tools/build_hadith.py), the reminder that brings it
+   on its morning, and the small picture the phone shows with it. Ramaḍān's own thirty are in v-ramadan.js. */
+(function () {
+  'use strict';
+  var A = window.A,
+    S = A.S,
+    ic = A.icon,
+    esc = A.esc;
+  function L(en, ar) {
+    return A.ar() ? ar : en;
+  }
+  /* k: the hadith, t: its title, d: the day it belongs to, r: its reference, h: its light */
+  var CARDS = {
+    muharram: {
+      k: 'muslim:1163',
+      t: ['Fast in Muḥarram', 'صم من المحرم'],
+      d: ['Muḥarram', 'شهر الله المحرم'],
+      r: ['Ṣaḥīḥ Muslim 1163', 'صحيح مسلم ١١٦٣'],
+      h: 'teal'
+    },
+    ashura: {
+      k: 'muslim:1162#2',
+      t: ['The fast of ʿĀshūrāʾ', 'صيام عاشوراء'],
+      d: ['ʿĀshūrāʾ', 'عاشوراء'],
+      r: ['Ṣaḥīḥ Muslim 1162', 'صحيح مسلم ١١٦٢'],
+      h: 'teal'
+    },
+    shaban: {
+      k: 'bukhari:1969',
+      t: ['Fast often in Shaʿbān', 'أكثر الصيام في شعبان'],
+      d: ['Shaʿbān', 'شعبان'],
+      r: ['Ṣaḥīḥ al-Bukhārī 1969', 'صحيح البخاري ١٩٦٩'],
+      h: 'indigo'
+    },
+    ten: {
+      k: 'muslim:1977',
+      t: ['Before you sacrifice', 'لمن أراد أن يضحي'],
+      d: ['First ten of Dhū al-Ḥijjah', 'عشر ذي الحجة'],
+      r: ['Ṣaḥīḥ Muslim 1977', 'صحيح مسلم ١٩٧٧'],
+      h: 'goldh'
+    },
+    arafahEve: {
+      k: 'muslim:1162#1',
+      t: ['Fast the Day of ʿArafah', 'صم يوم عرفة'],
+      d: ['Tomorrow is ʿArafah', 'غدًا يوم عرفة'],
+      r: ['Ṣaḥīḥ Muslim 1162', 'صحيح مسلم ١١٦٢'],
+      h: 'goldh'
+    },
+    arafah: {
+      k: 'muslim:1348',
+      t: ['The day most are freed from the Fire', 'أكثر الأيام عتقًا من النار'],
+      d: ['Day of ʿArafah', 'يوم عرفة'],
+      r: ['Ṣaḥīḥ Muslim 1348', 'صحيح مسلم ١٣٤٨'],
+      h: 'goldh'
+    },
+    adha: {
+      k: 'muslim:1961',
+      t: ['Pray, then sacrifice', 'الصلاة ثم النحر'],
+      d: ['ʿĪd al-Aḍḥā', 'عيد الأضحى'],
+      r: ['Ṣaḥīḥ Muslim 1961', 'صحيح مسلم ١٩٦١'],
+      h: 'rose'
+    },
+    tashriq: {
+      k: 'muslim:1141',
+      t: ['Days of eating and drinking', 'أيام أكل وشرب'],
+      d: ['Days of Tashrīq', 'أيام التشريق'],
+      r: ['Ṣaḥīḥ Muslim 1141', 'صحيح مسلم ١١٤١'],
+      h: 'rose'
+    },
+    three: {
+      k: 'bukhari:1981',
+      t: ['Three fasts a month', 'ثلاثة أيام من كل شهر'],
+      d: ['The white days', 'الأيام البيض'],
+      r: ['Ṣaḥīḥ al-Bukhārī 1981', 'صحيح البخاري ١٩٨١'],
+      h: 'sand'
+    }
+  };
+  /* which card a day brings: 'rm-3' is the third of Ramaḍān's own */
+  A.dayCard = function (key) {
+    var h = A.hijri(key),
+      m = h.m,
+      d = h.d;
+    if (m === 9) return 'rm-' + (d - 1);
+    if (m === 10 && d === 1) return 'rm-30';
+    if (m === 10 && d === 2) return 'rm-31';
+    if (m === 12)
+      return d === 1
+        ? 'ten'
+        : d === 8
+          ? 'arafahEve'
+          : d === 9
+            ? 'arafah'
+            : d === 10
+              ? 'adha'
+              : d === 11
+                ? 'tashriq'
+                : '';
+    if (m === 1 && d === 1) return 'muharram';
+    if (m === 1 && d === 8) return 'ashura';
+    if (m === 8 && d === 1) return 'shaban';
+    return d === 12 ? 'three' : '';
+  };
+  /* everything the sheet, the reminder and the picture need, from one place */
+  A.cardFor = function (id, day) {
+    var rm = /^rm-(\d+)$/.exec(id || '');
+    if (rm) {
+      var i = +rm[1],
+        e = A.ramadanDayEntry(i);
+      return {
+        id: id,
+        title: e.title,
+        head: A.ramadanLabel(i),
+        text: function () {
+          return A.ramadanShareText(i);
+        },
+        draw: function (fmt, k) {
+          return A.ramadanShareCard(i, fmt, k);
+        },
+        open: function () {
+          A.openRamadanShare(i);
+        }
+      };
+    }
+    var c = Object.prototype.hasOwnProperty.call(CARDS, id) && CARDS[id],
+      H = c && window.HADITH[c.k];
+    if (!H) return null;
+    var title = L(c.t[0], c.t[1]),
+      ref = L(c.r[0], c.r[1]),
+      self = {
+        id: id,
+        title: title,
+        head: L(c.d[0], c.d[1]),
+        arabic: H.ar,
+        text: function () {
+          return A.withAppLink([title, H.ar, A.ar() ? '' : '“' + H.en + '”', ref].filter(Boolean).join('\n\n'));
+        },
+        draw: function (fmt, k) {
+          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: ref }], day: day }, title, c.h, fmt, k);
+        },
+        open: function () {
+          A.openCardSheet(self);
+        }
+      };
+    return self;
+  };
+  A.openDayCard = function (id) {
+    var c = A.cardFor(id);
+    if (c) c.open();
+  };
+  A.acts['day-card'] = function (el) {
+    A.openDayCard(el.dataset.id);
+  };
+  /* on Today: the day's name, its card's title, and the card one press away */
+  A.dayCardRow = function (key) {
+    var id = A.dayCard(key),
+      c = id && !/^rm-/.test(id) && A.cardFor(id);
+    return c
+      ? '<button type="button" class="occ slim press day-truth h-' +
+          CARDS[id].h +
+          '" data-a="day-card" data-id="' +
+          id +
+          '"><span class="badge b-s">' +
+          ic(/^(adha|tashriq|ten)$/.test(id) ? 'cal' : 'fast', 's') +
+          '</span><span class="grow no-tr"><span class="t">' +
+          esc(c.head) +
+          '</span><span class="d">' +
+          esc(c.title) +
+          '</span></span><span class="gold" aria-label="' +
+          esc(A.T('Share card')) +
+          '">' +
+          ic('share', 's') +
+          '</span></button>'
+      : '';
+  };
+
+  /* ---------- the reminder ----------
+     Ten in the morning, or an hour after Fajr on an ʿĪd. From the twenty-first night of Ramaḍān the card comes with the
+     night itself, after Maghrib. The phone holds five weeks of them, so a month goes on with the app closed. */
+  A.cardRing = function (k, t, words) {
+    var id = A.dayCard(k),
+      next = A.hijri(A.shift(k, 1)),
+      now = A.hijri(k),
+      ten = new Date(t.dhuhr).setHours(10, 0, 0, 0),
+      out = [];
+    function add(kind, card, at) {
+      var c = isFinite(at) && A.cardFor(card, k);
+      if (c)
+        out.push({
+          id: kind + '-' + k,
+          c: card,
+          at: at,
+          t: c.head,
+          b: c.title,
+          r: '#/share/' + card,
+          x: words ? c.text() : undefined
+        });
+    }
+    if (id && !(now.m === 9 && now.d > 20))
+      add('sc', id, id === 'rm-30' || id === 'adha' ? t.fajr + 3600000 : ten < t.sunrise ? t.sunrise + 3600000 : ten);
+    if (next.m === 9 && next.d > 20) add('sn', 'rm-' + (next.d - 1), t.maghrib + 45 * 60000);
+    return out;
+  };
+  A.cardsOn = function () {
+    var c = S.notif.cards;
+    return !!(c && c.on);
+  };
+  A.cardRings = function (days) {
+    var out = [];
+    if (!S.loc || !A.cardsOn()) return out;
+    for (var i = 0; i < days; i++) {
+      var k = A.shift(A.today(), i),
+        t = (A.dayCard(k) || A.hijri(A.shift(k, 1)).m === 9) && A.pday(k),
+        r = t && A.cardRing(k, t, true);
+      if (r) out = out.concat(r);
+    }
+    return out;
+  };
+
+  /* ---------- its picture ----------
+     The phone draws nothing itself: the next few cards are drawn here in a quiet moment and handed over, one to send
+     and one, wide, to show in the notice. */
+  function wide(cv, c) {
+    var W = 1080,
+      H = 540,
+      g = A.cardPage(W, H, 1);
+    if (!g) return null;
+    var ar = A.ar(),
+      bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a0d1b');
+    bg.addColorStop(1, '#1a1533');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    var h = 484,
+      w = (h * cv.width) / cv.height,
+      x = ar ? 36 : W - w - 36,
+      y = (H - h) / 2;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.5)';
+    g.shadowBlur = 40;
+    g.drawImage(cv, x, y, w, h);
+    g.restore();
+    var left = ar ? x + w + 44 : 56,
+      room = W - w - 36 - 56 - 44,
+      edge = ar ? left + room : left,
+      face = ar ? 'Amiri, serif' : 'Quicksand, sans-serif',
+      size = ar ? 78 : 68,
+      lines;
+    g.direction = ar ? 'rtl' : 'ltr';
+    g.textAlign = ar ? 'right' : 'left';
+    for (; size > 34; size -= 2) {
+      g.font = '700 ' + size + 'px ' + face;
+      lines = A.wrapText(g, c.title, room);
+      if (lines.length <= 3) break;
+    }
+    var lh = size * (ar ? 1.5 : 1.2),
+      top = H / 2 - (lines.length * lh) / 2 + 24;
+    g.fillStyle = '#f1d59e';
+    g.font = '700 ' + (ar ? 36 : 31) + 'px ' + face;
+    g.fillText(c.head, edge, top - 18, room);
+    g.fillStyle = '#faf5eb';
+    g.font = '700 ' + size + 'px ' + face;
+    lines.forEach(function (l, i) {
+      g.fillText(l, edge, top + size * 0.95 + i * lh);
+    });
+    return g.canvas;
+  }
+  A.cardWide = wide;
+  function data(cv) {
+    var s = cv.toDataURL('image/jpeg', 0.88);
+    cv.width = cv.height = 0;
+    return s.slice(s.indexOf(',') + 1);
+  }
+  A.cardPictures = function () {
+    if (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || !S.notif.enabled || !A.cardsOn()) return;
+    var lang = A.ar() ? 'ar' : 'en',
+      todo = A.cardRings(35)
+        .slice(0, 3)
+        .filter(function (r) {
+          return A.N.call('cardHas', r.c + '-' + lang) === false;
+        });
+    (function next() {
+      var r = todo.shift();
+      if (!r) return;
+      (window.requestIdleCallback || setTimeout)(function () {
+        document.fonts.ready.then(function () {
+          var c = A.cardFor(r.c, r.id.slice(3)),
+            cv = c && c.draw('post', 1),
+            w = cv && wide(cv, c);
+          if (w) A.N.call('cardSave', r.c + '-' + lang, data(cv), data(w));
+          setTimeout(next, 1500);
+        });
+      });
+    })();
+  };
+})();
