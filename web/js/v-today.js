@@ -846,15 +846,7 @@
       fr = !rm.on && !eid && A.jumuah ? A.jumuah() : { on: false };
     var h =
       '<header class="top"><div class="tt"><div class="eyebrow">' +
-      (rm.on
-        ? 'Ramaḍān Mubārak'
-        : A.season(k) === 'eid'
-          ? 'ʿĪd Mubārak'
-          : fr.on
-            ? fr.phase === 'night'
-              ? 'The night of Jumuʿah'
-              : 'Yawm al-Jumuʿah'
-            : 'As-salāmu ʿalaykum') +
+      (rm.on ? 'Ramaḍān Mubārak' : A.season(k) === 'eid' ? 'ʿĪd Mubārak' : 'As-salāmu ʿalaykum') +
       '</div><h1 class="' +
       /* a long greeting sets smaller, and a single name never breaks inside itself */
       (name ? 'no-tr one' : '') +

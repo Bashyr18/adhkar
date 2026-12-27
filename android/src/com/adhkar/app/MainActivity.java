@@ -136,11 +136,11 @@ public class MainActivity extends Activity implements SensorEventListener {
         root.setBackgroundColor(bg); web.setBackgroundColor(bg);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
-        /* hold the splash until the page has painted its first view (never longer than 1.5 s) */
+        /* hold the splash until the page has painted its first view (never longer than 3.5 s, on a slow phone) */
         final long t0 = android.os.SystemClock.uptimeMillis();
         root.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
-                if (!ready && android.os.SystemClock.uptimeMillis() - t0 < 1500) return false;
+                if (!ready && android.os.SystemClock.uptimeMillis() - t0 < 3500) return false;
                 root.getViewTreeObserver().removeOnPreDrawListener(this);
                 return true;
             }
@@ -736,12 +736,13 @@ public class MainActivity extends Activity implements SensorEventListener {
             return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
         }
         @JavascriptInterface public void openBattery() { ui.post(() -> batteryWay(0)); }
-        /* first view painted: release the splash */
+        /* the first view is laid out: the splash goes once the screen's own next drawing holds it */
         @JavascriptInterface public void ready(final double ms) {
             if (ready) return;
-            ready = true;
             android.util.Log.i("Adhkar", "first view in " + Math.round(ms) + " ms");
-            ui.post(() -> root.invalidate());
+            ui.post(() -> web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                @Override public void onComplete(long id) { ready = true; root.invalidate(); }
+            }));
         }
         /* durable mirror of the web state, used if WebView storage is ever wiped */
         @JavascriptInterface public void saveState(final String json) {

@@ -790,8 +790,7 @@
           (day ? '<path class="run" stroke="url(#skw)"/>' : ''),
         marks = '';
       el._line = line;
-      /* on Friday the two hours of response are light falling from the sky: a soft curtain of gold from the arc down to
-         the horizon, and the arc above it set with beads. One is the khuṭbah and the prayer from when the imam sits on
+      /* on Friday the two hours of response are a stretch of gold on the sun's own way, with a soft halo. One is the khuṭbah and the prayer from when the imam sits on
          the minbar (about forty minutes), the other the last hour before sunset. Faint before its time, lit while it is
          here, and quiet once it has passed. */
       if (fri) {
@@ -799,8 +798,6 @@
           at = function (ms) {
             return A.clamp((ms - t.sunrise) / (t.maghrib - t.sunrise), 0, 1);
           };
-        s +=
-          '<defs><linearGradient id="hra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe2a6" stop-opacity=".34"/><stop offset=".6" stop-color="#ffd98e" stop-opacity=".1"/><stop offset="1" stop-color="#ffd98e" stop-opacity="0"/></linearGradient></defs>';
         [
           [J.minbar.from, J.minbar.from + 40 * MIN],
           [J.last.from, J.last.to]
@@ -811,13 +808,9 @@
           s +=
             '<g class="hr-ans' +
             (n.now >= w[0] && n.now < w[1] ? ' now' : n.now >= w[1] ? ' past' : '') +
-            '"><path d="' +
+            '"><path class="halo" d="' +
             line(a, b) +
-            'L' +
-            spot(b)[0].toFixed(1) +
-            ' 100L' +
-            spot(a)[0].toFixed(1) +
-            ' 100Z" fill="url(#hra)"/><path class="beads" d="' +
+            '"/><path class="beads" d="' +
             line(a, b) +
             '"/></g>';
         });
