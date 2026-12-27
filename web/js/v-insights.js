@@ -453,14 +453,8 @@
       period > 30 ? 'Grouped by week' : 'By day',
       A.chart.legend(SERIES) + '<div class="chart" id="chSess"></div>'
     );
-    if (S.prefs.trackPrayers)
-      h += chartCard('salah', 'Ṣalāh log', 'Last 14 days · tap the circles on the Ṣalāh tab to log', salahLog(c.end));
-    h += chartCard(
-      'tod',
-      'When you remember',
-      'Completed sessions and tracker sessions by time of day',
-      '<div class="chart" id="chTod"></div>'
-    );
+    if (S.prefs.trackPrayers) h += chartCard('salah', 'Ṣalāh log', 'Last 14 days', salahLog(c.end));
+    h += chartCard('tod', 'When you remember', '', '<div class="chart" id="chTod"></div>');
     h += chartCard('heat', 'Consistency', 'Last 18 weeks', heatmap(c.end));
     h += chartCard('phr', 'Tracker phrases', 'All time', topPhrases());
     return {

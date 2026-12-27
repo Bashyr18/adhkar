@@ -802,6 +802,7 @@
     'Low accuracy, calibrate': 'دقة منخفضة، عايِر البوصلة',
     'Sun-referenced · no sensors': 'بالشمس · دون مستشعرات',
     'Times of duʿāʾ': 'أوقات الإجابة',
+    'Adhkār, duʿāʾ and dhikr are still yours.': 'الأذكار والدعاء والذكر باقية لك.',
     'Adhkār, duʿāʾ and dhikr are still yours. Your streak is safe.':
       'الأذكار والدعاء والذكر باقية لك، ومواظبتك محفوظة.',
     'Reminders paused': 'التنبيهات متوقفة',

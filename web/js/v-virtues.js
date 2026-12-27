@@ -977,15 +977,7 @@
           return '<span><i class="' + x[1] + '"></i>' + A.T(x[2]) + '</span>';
         })
         .join('') +
-      '</div><p class="dl-hint">' +
-      esc(
-        A.T(
-          window.ADHKAR_DESKTOP
-            ? 'Hover or tap a time to read of it. Tap again to return to now.'
-            : 'Tap a time to read of it.'
-        )
-      ) +
-      '</p></div></div></div>'
+      '</div></div></div></div>'
     );
   }
   var tallKey = '',
@@ -1671,9 +1663,9 @@
       A.ring(n / DEEDS.length, 64, '<b style="font-size:16px;color:var(--t1)">' + n + '</b>', 'var(--rose)', 4) +
       '<div class="grow"><div style="font-weight:700;font-size:16px">' +
       (n ? n + ' done today' : 'Begin with one') +
-      '</div><div class="muted small">' +
-      (streak > 1 ? streak + ' days in a row · ' : '') +
-      'Tick a deed when you do it.</div></div></div>';
+      '</div>' +
+      (streak > 1 ? '<div class="muted small">' + streak + ' days in a row</div>' : '') +
+      '</div></div>';
     DEEDS.forEach(function (x) {
       if (x.g !== last) {
         groups.push('<div class="sec"><h2>' + esc(x.g) + '</h2></div><div class="card pad0"><div class="list">');

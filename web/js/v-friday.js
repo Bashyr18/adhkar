@@ -218,7 +218,11 @@
       '</a></div>'
     );
   }
-  A.acts['fr-ev'] = function (el) {
+  A.acts['fr-ev'] = function (el, e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     var x = SUNNAH.filter(function (s) {
       return s.id === el.dataset.k;
     })[0];
@@ -457,7 +461,7 @@
     if (!night) h += day1;
     else h += sec('Tonight');
     h +=
-      '<a class="card fr-kahf press" href="#/kahf"><div class="fr-kahf-a" lang="ar">الكهف</div><div class="grow"><div class="eyebrow">' +
+      '<div class="card fr-kahf"><a class="fr-kahf-go press" href="#/kahf"><div class="fr-kahf-a" lang="ar">الكهف</div><div class="grow"><div class="eyebrow">' +
       esc(A.T('Every Friday')) +
       '</div><div class="ttl">' +
       esc(
@@ -470,8 +474,11 @@
       '</div><div class="sub">' +
       esc(A.T('110 verses · 12 pages')) +
       (read ? ' · ' + A.fmtN(read) + ' ' + esc(A.T(read === 1 ? 'Jumuʿah read' : 'Jumuʿahs read')) : '') +
-      '</div></div>' +
-      '<button type="button" class="ib ghost fr-tick' +
+      '</div></div></a><div class="fr-kahf-acts"><button type="button" class="ib ghost sm" data-a="fr-ev" data-k="kahf" aria-label="' +
+      esc(A.T('The evidence')) +
+      '">' +
+      ic('info', 's') +
+      '</button><button type="button" class="ib ghost fr-tick' +
       (rec.kahf ? ' on' : '') +
       '" data-a="kf-done" aria-pressed="' +
       !!rec.kahf +
@@ -479,7 +486,7 @@
       esc(A.T('I have read it')) +
       '">' +
       ic('check', 's') +
-      '</button></a>';
+      '</button></div></div>';
     /* the Sunnahs */
     var list = sunnahs(),
       main = list.filter(function (s) {
@@ -549,6 +556,9 @@
       });
     }
     var dc = doneCount(rec);
+    main = main.filter(function (s) {
+      return s.x.id !== 'kahf';
+    });
     h +=
       (night
         ? ''
@@ -664,6 +674,7 @@
     var j = J();
     j.khutbah = A.clamp(j.khutbah + +el.dataset.d * 5, -60, 120);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['fr-notif'] = function () {
@@ -673,6 +684,7 @@
         if (ok) {
           N.friday.on = true;
           A.save();
+          A.N.haptic('tick');
           A.rerender();
         }
       });
@@ -680,6 +692,7 @@
     }
     N.friday.on = !N.friday.on;
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['fr-ov-grant'] = function () {
@@ -689,6 +702,7 @@
     var j = J();
     j.overlay = !j.overlay;
     A.save();
+    A.N.haptic('tick');
     if (j.overlay && A.N.call('overlayOk') === false) A.N.call('openOverlay');
     A.rerender();
   };

@@ -969,7 +969,7 @@
       cells +
       '</div><div class="legend"><span><i class="lg-on"></i>Fasted</span><span><i class="lg-ex"></i>Break</span><span><i class="lg-off"></i>Missed</span>' +
       (past ? '' : '<span><i class="lg-today"></i>Today</span>') +
-      '</div><p class="faint small">Tap a day to log whether you fasted.</p></div>'
+      '</div></div>'
     );
   }
   /* the last Ramaḍān stays open to be completed until the next begins */
@@ -1107,14 +1107,7 @@
           ? tx(A.plural(info.daysTo, 'day') + ' to Ramaḍān', A.plural(info.daysTo, 'day') + ' حتى رمضان')
           : 'Qaḍāʾ') +
         '</span></div><div class="card col rm-qada">';
-    if (!q.missed)
-      return info.on
-        ? ''
-        : head +
-            earlier +
-            '<p class="faint small">' +
-            tx('Add any you owe, then log each one as you make it up.', 'أضف ما عليك، ثم سجّل كل يوم تقضيه.') +
-            '</p></div>';
+    if (!q.missed) return info.on ? '' : head + earlier + '</div>';
     var k = A.today(),
       logged = S.fasts[k] === 'qada',
       why = [];
@@ -1355,11 +1348,7 @@
     } else if (read === 30)
       pace =
         '<div class="rm-pace ahead">Khatm complete</div><button type="button" class="btn sec sm" data-a="rm-khatm-save">Save khatm</button>';
-    else if (!read)
-      pace =
-        '<div class="rm-pace">' +
-        tx('One juzʾ a night', 'جزء كل ليلة') +
-        '</div><div class="faint small">Tap each juzʾ as you finish it.</div>';
+    else if (!read) pace = '<div class="rm-pace">' + tx('One juzʾ a night', 'جزء كل ليلة') + '</div>';
     else pace = '<div class="rm-pace">' + tx(read + ' juzʾ read', 'قرأت ' + juzGap(read)) + '</div>';
     return (
       '<div class="sec"><h2>Qurʾān khatm</h2><span class="aside">' +
@@ -1506,7 +1495,7 @@
     var h =
       A.back('Back', '#/') +
       '<header class="top"><div class="tt"><div class="eyebrow">' +
-      (info.on || shaw ? esc(A.hijriText(k)) : 'Begins ' + esc(A.fmtDate(info.start, 'short'))) +
+      esc(A.hijriText(k)) +
       '</div><h1>' +
       (eid ? 'ʿĪd <em>Mubārak</em>' : shaw ? 'Shawwāl' : 'Ramaḍān' + (info.on ? ' <em>Mubārak</em>' : '')) +
       '</h1></div></header>';
@@ -1685,12 +1674,14 @@
   A.acts['rm-imsak'] = function (el) {
     S.prefs.imsak = A.clamp((S.prefs.imsak || 0) + +el.dataset.d * 5, 0, 20);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['rm-sm'] = function (el) {
     var N = S.notif.ramadan;
     N.suhoorMin = A.clamp(N.suhoorMin + +el.dataset.d * 15, 15, 120);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   /* ---------- Day 1 to Day 30, the Last Ten Nights, ʿĪd al-Fiṭr & Shawwāl shareable cards ---------- */

@@ -796,9 +796,15 @@
       '</button>'
     );
   }
-  function group(title, rows) {
+  function group(title, rows, aside) {
     return (
-      (title ? '<div class="sec"><h2 style="font-size:18px">' + title + '</h2></div>' : '') +
+      (title
+        ? '<div class="sec"><h2 style="font-size:18px">' +
+          title +
+          '</h2>' +
+          (aside ? '<span class="aside">' + aside + '</span>' : '') +
+          '</div>'
+        : '') +
       '<div class="card pad0"><div class="list">' +
       rows.join('') +
       '</div></div>'
@@ -1368,8 +1374,8 @@
         .concat(A.PRAYERS.slice(1))
         .map(function (k) {
           return row(
-            (k === 'sunrise' ? 'Sunrise' : P.NAMES[k]) + ' adjustment',
-            'Minutes',
+            k === 'sunrise' ? 'Sunrise' : P.NAMES[k],
+            '',
             A.stepper((S.calc.adj[k] > 0 ? '+' : '') + S.calc.adj[k], 'adj', ' data-k="' + k + '"')
           );
         });
@@ -1464,17 +1470,13 @@
                             '">'
                         );
                       }
-                      return row(
-                        P.NAMES[k],
-                        'Minutes after the adhān',
-                        A.stepper(S.iqama[k], 'iqama-step', ' data-k="' + k + '"')
-                      );
+                      return row(P.NAMES[k], '', A.stepper(S.iqama[k] + ' min', 'iqama-step', ' data-k="' + k + '"'));
                     })
                   )
                 : []
             )
           ) +
-          group('Fine-tune', adj) +
+          group('Fine-tune', adj, 'Minutes') +
           '<p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Where your masjid differs, follow your masjid.</p>'
       ];
     },
@@ -1757,7 +1759,7 @@
             '</span><div class="grow"><div class="t">Export backup</div><div class="s">Save everything to a file</div></div></button>',
           '<button type="button" class="set" data-a="import"><span class="badge h-teal">' +
             ic('upload', 's') +
-            '</span><div class="grow"><div class="t">Import backup</div><div class="s">From a backup file</div></div></button>',
+            '</span><div class="grow"><div class="t">Import backup</div></div></button>',
           A.canKeepCopy()
             ? '<div class="set"><span class="badge h-gold">' +
               ic('archive', 's') +
@@ -1870,8 +1872,7 @@
               ic('link', 's') +
               '</a>'
           ]) +
-          '<div class="card"><div class="eyebrow">Please note</div><p class="muted small" style="margin-top:8px">Learn the wording from a teacher.</p></div>' +
-          '<div class="card col"><div class="eyebrow">Privacy</div><p class="muted small">No accounts, ads or tracking.</p></div>'
+          '<div class="card col"><div><div class="eyebrow">Please note</div><p class="muted small" style="margin-top:6px">Learn the wording from a teacher.</p></div><div class="divider"></div><div><div class="eyebrow">Privacy</div><p class="muted small" style="margin-top:6px">No accounts, ads or tracking.</p></div></div>'
       ];
     }
   });
@@ -1979,6 +1980,7 @@
     var k = el.dataset.k;
     S.calc.adj[k] = A.clamp((S.calc.adj[k] | 0) + +el.dataset.d, -30, 30);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['hijri-adj'] = function (el) {
@@ -1986,6 +1988,7 @@
     S.prefs.hijriFrom = '';
     S.prefs.hijriPrev = 0;
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['notif-master'] = function () {
@@ -2045,6 +2048,7 @@
     var o = S.notif[el.dataset.k];
     o.after = A.clamp(o.after + +el.dataset.d * 5, 0, 180);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['pick-pre'] = function () {
@@ -2887,11 +2891,13 @@
   A.acts['silence-min'] = function (el) {
     S.silence.min = A.clamp(S.silence.min + +el.dataset.d * 5, 5, 90);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['silence-jum'] = function (el) {
     S.silence.jumuah = A.clamp(S.silence.jumuah + +el.dataset.d * 5, 15, 120);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['travel-home'] = function () {
@@ -2915,6 +2921,7 @@
   A.acts['travel-km'] = function (el) {
     S.travel.km = A.clamp(S.travel.km + +el.dataset.d * 5, 40, 200);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['nudge-on'] = function () {
@@ -3053,6 +3060,7 @@
     S.iqama[k] = A.clamp(S.iqama[k] + +el.dataset.d, 0, 60);
     S.iqama.at = Date.now();
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['iqama-mode'] = function (el) {
@@ -3467,6 +3475,7 @@
       k = el.dataset.k;
     h[k] = A.clamp((h[k] || (k === 'len' ? 7 : 28)) + +el.dataset.d, k === 'len' ? 1 : 15, k === 'len' ? 15 : 60);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['cyc-remind'] = function () {
