@@ -2,6 +2,7 @@
 
 Android cannot read the web's woff2 files, so this turns them into the TrueType files res/font holds:
   amiri_bold.ttf      Amiri 700, its Arabic subset: the dhikr as the app writes it, with every mark of tashkīl
+  amiri_quran.ttf     Amiri Quran: the āyāt, its pause marks set beside their words (see pauses)
   quicksand_bold.ttf  Quicksand at 700, its Latin and Latin Extended subsets in one face (ḥ, ā, ʿ and the rest)
   sura_names.ttf      the calligraphy of the 114 sūrahs' names alone, out of the muṣḥaf's own ornament font
 The first two are under the SIL Open Font License (see NOTICE.md). Run it again only when web/fonts changes:
@@ -12,6 +13,8 @@ import os
 import sys
 
 from fontTools.merge import Merger
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.subset import Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
@@ -26,6 +29,25 @@ def ttf(font, name):
     path = os.path.join(OUT, name)
     font.save(path)
     print(f'{name}: {os.path.getsize(path) // 1024} KB')
+
+
+def pauses(font):
+    """The pause marks (U+06D6 to U+06DC) as signs of their own, beside the word and level with the top of its letters.
+    The face draws them to float over a letter; it has no place for them after a word, and Android then sets them a
+    whole line too high. The shapes are the face's own, made a little smaller and lowered; the text is untouched."""
+    glyphs, cmap, kinds = font['glyf'], font.getBestCmap(), font['GDEF'].table.GlyphClassDef.classDefs
+    size, foot, side = 0.8, 590, 45
+    for code in range(0x06D6, 0x06DD):
+        name = cmap[code]
+        old = glyphs[name]
+        pen = TTGlyphPen(None)
+        shape = TransformPen(pen, (size, 0, 0, size, side - old.xMin * size, foot - old.yMin * size))
+        font.getGlyphSet()[name].draw(shape)
+        glyphs[name] = pen.glyph()
+        glyphs[name].recalcBounds(glyphs)
+        font['hmtx'][name] = (glyphs[name].xMax + side, side)
+        kinds[name] = 1
+    return font
 
 
 def static(name, weight):
@@ -43,6 +65,7 @@ def static(name, weight):
 def main():
     os.makedirs(OUT, exist_ok=True)
     ttf(TTFont(os.path.join(FONTS, 'Amiri-700-arabic.woff2')), 'amiri_bold.ttf')
+    ttf(pauses(TTFont(os.path.join(FONTS, 'AmiriQuran-400-arabic.woff2'))), 'amiri_quran.ttf')
     parts = [static('Quicksand-400-700-latin.woff2', 700), static('Quicksand-400-700-latin-ext.woff2', 700)]
     ttf(Merger().merge(parts), 'quicksand_bold.ttf')
     names = TTFont(os.path.join(FONTS, 'mushaf-art.woff2'))

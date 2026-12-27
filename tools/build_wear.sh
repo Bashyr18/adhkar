@@ -23,7 +23,7 @@ mkdir -p "$OUT"/{gen,classes,dex,res/mipmap-anydpi-v26,res/drawable,res/drawable
 cp android/res/mipmap-anydpi-v26/* "$OUT/res/mipmap-anydpi-v26/"
 cp android/res/drawable/ic_launcher_*.xml "$OUT/res/drawable/"
 cp android/res/drawable-nodpi/ic_launcher_fg.webp "$OUT/res/drawable-nodpi/"
-cp android/res/font/*.ttf "$OUT/res/font/"
+cp android/res/font/{amiri_bold,quicksand_bold}.ttf "$OUT/res/font/"   # the watch writes no āyāt and no sūrah names
 cp -r wear/res/. "$OUT/res/"
 cp web/img/today/moon.webp "$OUT/res/drawable-nodpi/"
 

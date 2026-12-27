@@ -18,21 +18,26 @@ final class Ink {
     private static final android.util.LruCache<String, Bitmap> kept = new android.util.LruCache<String, Bitmap>(6 << 20) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
-    private static Typeface arabic, latin, names;
+    private static Typeface arabic, quran, latin, names;
     static float density(Context c) { return c.getResources().getDisplayMetrics().density; }
     private static Typeface arabic(Context c) { if (arabic == null) arabic = c.getResources().getFont(R.font.amiri_bold); return arabic; }
+    /** The words of the Qurʾān are known by their own letters and pause marks, and take the face made for them, with
+     *  its pause marks set beside their words. */
+    private static boolean isQuran(String s) { return s.matches("(?s).*[\u0671\u06D6-\u06DE\u06E1].*"); }
+    private static Typeface quran(Context c) { if (quran == null) quran = c.getResources().getFont(R.font.amiri_quran); return quran; }
     private static Typeface latin(Context c) { if (latin == null) latin = c.getResources().getFont(R.font.quicksand_bold); return latin; }
 
     /** Arabic set within a width (dp), no taller than a height where one is given: it is set smaller to fit, down to
      *  the least size; what still does not fit runs on, for the widget to scroll. */
     static Bitmap words(Context c, String text, float most, float least, int widthDp, int heightDp) {
         float u = density(c);
-        text = text.replaceAll("\\s+(?=[\u06DD\u0660-\u0669\uFD3E])", "\u00A0"); /* a verse's number stays with its verse */
+        text = text.replaceAll("\\s+(?=[\u06DD\u0660-\u0669\uFD3E])", "\u00A0") /* a verse's number stays with its verse */
+                .replaceAll("\\s+(?=[\u06D6-\u06DC])", ""); /* and a pause mark beside the word it follows: drawing alone, see build_android_fonts.py */
         String key = "w" + most + "|" + least + "|" + widthDp + "|" + heightDp + "|" + u + "|" + text;
         Bitmap b = kept.get(key);
         if (b != null) return b;
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
-        p.setTypeface(arabic(c));
+        p.setTypeface(isQuran(text) ? quran(c) : arabic(c));
         int w = Math.max(1, Math.round(widthDp * u)), pad = Math.round(3 * u);
         StaticLayout l = null;
         for (float s = most; ; s -= 1f) {

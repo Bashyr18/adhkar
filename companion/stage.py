@@ -19,7 +19,7 @@ for watch in [False, True]:
         for name in ['PrayerCalc.java','MoonCalc.java']:
             copy('android/src/com/adhkar/app/'+name,out/'java/com/adhkar/app'/name)
         copy('web/img/today/moon.webp',out/'res/drawable-nodpi/moon.webp')
-        for src in [*(root/'android/res').glob('*/ic_launcher*'), *(root/'android/res/font').glob('*.ttf')]:
+        for src in [*(root/'android/res').glob('*/ic_launcher*'), *(root/'android/res/font'/f for f in ('amiri_bold.ttf','quicksand_bold.ttf'))]:
             copy(src,out/'res'/src.parent.name/src.name)
     else:
         manifest='\n'.join(l for l in manifest.splitlines() if 'REQUEST_INSTALL_PACKAGES' not in l and 'REQUEST_IGNORE_BATTERY' not in l and 'UpdateStatusReceiver' not in l)
