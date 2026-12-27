@@ -826,17 +826,9 @@
       (name ? esc(name) : A.ar() ? A.T('Welcome back') : 'Welcome <em>back</em>') +
       '</h1></div><div class="acts"><span class="up-chip-slot">' +
       (A.upd ? A.upd.chip() : '') +
-      '</span><button type="button" class="ib ghost rem-bell' +
-      (A.nudgeQuiet() ? ' is-quiet' : '') +
-      '" data-a="reminders" aria-label="Reminders" aria-haspopup="dialog">' +
-      ic('bell', 's') +
-      '</button><a class="ib ghost" href="#/search" aria-label="Search">' +
-      ic('search', 's') +
-      '</a><button type="button" class="ib ghost" data-a="theme" aria-label="Theme">' +
-      ic('palette', 's') +
-      '</button><a href="#/profile" aria-label="Profile">' +
-      A.avatar(42) +
-      '</a></div></header>';
+      '</span>' +
+      A.meButton() +
+      '</div></header>';
     if (rm.on) {
       h += A.ramadanCard() + A.ramadanNow() + A.rmRows([A.sightingRow(), A.gapsRow(), A.fitrRow()]);
       var frR = A.jumuah ? A.jumuah() : { on: false };

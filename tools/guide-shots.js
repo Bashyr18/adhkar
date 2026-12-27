@@ -81,7 +81,7 @@ const NEW = {
   cities: '#/cities'
 };
 /* the theme sheet, opened from Today's palette button */
-const SHEET = { 'theme-sheet': '#/|[data-a="theme"]', masjids: 'masjids' };
+const SHEET = { 'theme-sheet': '#/profile|[data-a="theme"]', masjids: 'masjids' };
 /* what is published: the default run takes these and no others */
 const USED = {
   scene: 'wide,tall',

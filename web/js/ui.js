@@ -531,6 +531,154 @@
       s.close(true);
     });
   };
+  /* A small panel let down from the button that opened it. It stands with the sheets, so Back, Escape and a tap outside
+     close it as they close them. */
+  A.drop = function (from, body, label, mount) {
+    var pane = document.createElement('div'),
+      p = document.createElement('div'),
+      r = from.getBoundingClientRect(),
+      W = document.documentElement.clientWidth,
+      end = r.left + r.width / 2 > W / 2;
+    pane.className = 'drop-pane';
+    p.className = 'drop';
+    p.setAttribute('role', 'dialog');
+    p.setAttribute('aria-modal', 'true');
+    p.setAttribute('aria-label', label);
+    p.tabIndex = -1;
+    p.innerHTML = body;
+    p.style.top = Math.round(r.bottom + 8) + 'px';
+    p.style[end ? 'right' : 'left'] = Math.max(12, Math.round(end ? W - r.right : r.left)) + 'px';
+    p.style.transformOrigin = (end ? 'calc(100% - ' : '') + Math.round(r.width / 2) + 'px' + (end ? ')' : '') + ' -8px';
+    document.body.appendChild(pane);
+    document.body.appendChild(p);
+    from.setAttribute('aria-expanded', 'true');
+    var o = {
+      el: p,
+      close: function (silent) {
+        if (o.closed) return;
+        o.closed = true;
+        sheetStack.splice(sheetStack.indexOf(o), 1);
+        A.syncBack();
+        from.setAttribute('aria-expanded', 'false');
+        pane.remove();
+        p.classList.add('out');
+        setTimeout(function () {
+          p.remove();
+        }, 160);
+        if (from.isConnected) from.focus({ preventScroll: true });
+      }
+    };
+    p.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        o.close();
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        var all = $$('a, button', p),
+          i = all.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+        e.preventDefault();
+        all[(i + all.length) % all.length].focus();
+      } else A.trapFocus(p, e);
+    });
+    /* what is chosen opens over the page and not over the panel */
+    p.addEventListener('click', function (e) {
+      if (e.target.closest('a, [data-a]')) o.close(true);
+    });
+    pane.addEventListener('click', function () {
+      o.close();
+    });
+    pane.addEventListener('wheel', function () {
+      o.close();
+    });
+    sheetStack.push(o);
+    A.syncBack();
+    if (mount) mount(p, o);
+    p.focus({ preventScroll: true });
+    return o;
+  };
+  /* Today's corner: the person, search, reminders and the light of the app, all under one button */
+  A.meButton = function () {
+    return (
+      '<button type="button" class="me-btn' +
+      (A.nudgeQuiet() ? ' is-quiet' : '') +
+      '" data-a="me" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">' +
+      A.avatar(42) +
+      '<i>' +
+      ic('down', 'xs') +
+      '</i></button>'
+    );
+  };
+  A.acts.me = function (el) {
+    function row(attr, icon, t, say) {
+      var a = attr.charAt(0) === '#';
+      return (
+        (a ? '<a href="' + attr + '"' : '<button type="button" data-a="' + attr + '"') +
+        ' class="dr">' +
+        icon +
+        '<span>' +
+        t +
+        '</span>' +
+        (say ? '<small>' + A.T(say) + '</small>' : '') +
+        (a ? '</a>' : '</button>')
+      );
+    }
+    var name = (S.profile.name || '').trim(),
+      on = A.nudgeQuiet() ? 'Paused' : A.N.has ? (A.remindersOn() ? 'On' : 'Off') : '';
+    A.drop(
+      el,
+      row(
+        '#/profile',
+        A.avatar(30),
+        name ? '<b class="no-tr" dir="auto">' + esc(name) + '</b>' : '<b>' + A.T('Profile') + '</b>'
+      ) +
+        row('#/search', ic('search', 's'), A.T('Search')) +
+        row('reminders', ic('bell', 's'), A.T('Reminders'), on) +
+        '<div class="dr-look"><div class="seg sm" role="group" aria-label="' +
+        A.T('Theme') +
+        '">' +
+        [
+          ['auto', 'Auto', 'halfsun'],
+          ['light', 'Light', 'sun'],
+          ['dark', 'Dark', 'moon']
+        ]
+          .map(function (m) {
+            return (
+              '<button type="button" data-mode="' +
+              m[0] +
+              '" aria-label="' +
+              A.T(m[1]) +
+              '" title="' +
+              A.T(m[1]) +
+              '" aria-pressed="' +
+              (S.prefs.theme === m[0]) +
+              '">' +
+              ic(m[2], 's') +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div><button type="button" class="dr-acc" data-a="theme" aria-label="' +
+        A.T('Accent') +
+        '" title="' +
+        A.T('Accent') +
+        '"><i></i></button></div>',
+      A.T('Menu'),
+      function (p) {
+        if (A.readyNotebook) A.readyNotebook();
+        p.addEventListener('click', function (e) {
+          var m = e.target.closest('[data-mode]');
+          if (!m) return;
+          S.prefs.theme = m.dataset.mode;
+          A.N.haptic('tick');
+          A.save();
+          $$('[data-mode]', p).forEach(function (b) {
+            b.setAttribute('aria-pressed', b === m);
+          });
+          dress();
+        });
+      }
+    );
+  };
   A.acts['sheet-close'] = function (el) {
     var s = sheetStack[sheetStack.length - 1];
     if (s) s.close();

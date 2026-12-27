@@ -3812,10 +3812,10 @@ textarea.input {
 /* Keep the greeting from showing through either end of a centred island. */
 @media (max-width: 600px) {
   /* The next row of controls on very small screens remains fully legible. */
-  header.top:has(.rem-bell) .tt {
+  header.top:has(.me-btn) .tt {
     transition: opacity 0.22s var(--out);
   }
-  body:has(.dn-island:is(.in, .settle)) header.top:has(.rem-bell) .tt {
+  body:has(.dn-island:is(.in, .settle)) header.top:has(.me-btn) .tt {
     opacity: 0;
   }
 }
@@ -9836,47 +9836,188 @@ html.calm .sky .hr-ans.now {
   height: 100%;
   z-index: -1;
 }
-/* Today · the bell opens a live, device-local reminder plan. */
-.top .acts .rem-bell {
-  color: var(--gold2);
-  border: 1px solid var(--gold-line);
-  background: var(--gold-soft);
-}
-.rem-bell.is-quiet::after {
-  content: '';
-  position: absolute;
-  width: 2px;
-  height: 23px;
-  transform: rotate(-43deg);
-  border-radius: 2px;
-  background: currentColor;
-  box-shadow: 0 0 0 2px var(--bg);
-}
-.top:has(.rem-bell) .tt {
+/* Today · one button in the corner, and what it lets down: the person, search, reminders, the light of the app */
+.top:has(.me-btn) .tt {
   overflow-wrap: anywhere;
 }
-@media (max-width: 440px) {
-  .top:has(.rem-bell) .acts {
-    gap: 2px;
-    align-items: center;
-  }
-  .top:has(.rem-bell) {
-    gap: 6px;
-  }
-  .top:has(.rem-bell) .up-chip-slot:empty {
-    display: none;
+.top:has(.me-btn) .acts {
+  align-items: center;
+}
+.me-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+}
+.me-btn .avatar {
+  transition: transform 0.24s var(--out);
+}
+.me-btn:active .avatar {
+  transform: scale(0.94);
+}
+.me-btn > i {
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: -1px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  color: var(--t1);
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.me-btn > i svg {
+  width: 11px;
+  height: 11px;
+  transition: transform 0.24s var(--out);
+}
+.me-btn[aria-expanded='true'] > i svg {
+  transform: rotate(180deg);
+}
+.me-btn.is-quiet::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--t3);
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.drop-pane {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  touch-action: none;
+}
+.drop {
+  position: fixed;
+  z-index: 81;
+  width: min(236px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.55);
+  outline: 0;
+  animation: drop-in 0.22s var(--out);
+}
+.drop.out {
+  opacity: 0;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.14s,
+    transform 0.14s;
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
   }
 }
-@media (max-width: 355px) {
-  .top:has(.rem-bell) {
-    flex-wrap: wrap;
+html.calm .drop {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop {
+    animation: none;
   }
-  .top:has(.rem-bell) .tt {
-    min-width: 105px;
+}
+.dr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 16px;
+  color: var(--t1);
+  font: 600 14.5px/1.2 var(--f-ui);
+  text-align: start;
+}
+.dr > .ic {
+  width: 20px;
+  margin-inline: 5px;
+  color: var(--gold2);
+}
+.dr > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dr > small {
+  color: var(--t2);
+  font-size: 12.5px;
+}
+.dr .avatar span {
+  font-size: 12px;
+}
+.dr:active,
+.dr:focus-visible {
+  background: var(--gold-soft);
+}
+@media (hover: hover) {
+  .dr:hover {
+    background: var(--gold-soft);
   }
-  .top:has(.rem-bell) .acts {
-    margin-inline-start: auto;
-  }
+}
+.dr-look {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.dr-look .seg {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.dr-look .seg.seg button {
+  flex: 1;
+  min-height: 42px;
+  padding: 0;
+  border-radius: 14px;
+}
+.dr-look .seg button[aria-pressed='true'] {
+  color: var(--gold2);
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+}
+.dr-look [data-mode='auto'] svg .f {
+  fill: currentColor;
+  opacity: 1;
+}
+.dr-acc {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 14px;
+}
+.dr-acc i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6 0, transparent 45%), var(--gold);
+  box-shadow:
+    0 0 0 3px var(--s1),
+    0 0 0 4px var(--line2);
 }
 .rem-hub {
   display: grid;
@@ -10383,7 +10524,6 @@ body:has(.rem-hub) #toast.on {
     border-color: transparent;
     color: var(--t1);
   }
-  .view[data-cap].compact > .top .rem-bell,
   .view[data-cap].compact > :is(.top, .cap-summary) .cap-extra,
   .view[data-cap='c'] .cap-summary a {
     color: var(--page, var(--gold2));
@@ -10397,11 +10537,15 @@ body:has(.rem-hub) #toast.on {
   .view[data-cap='today'] .up-chip span {
     display: none;
   }
-  .view[data-cap='today'].compact .acts a[href='#/profile'] {
-    display: grid;
-    place-items: center;
+  .view[data-cap='today'].compact .me-btn {
     width: 44px;
     height: 44px;
+  }
+  .view[data-cap='today'].compact .me-btn > i {
+    inset-inline-end: 0;
+    bottom: 1px;
+    width: 16px;
+    height: 16px;
   }
   .view[data-cap='today'].compact .acts .avatar {
     transform: scale(0.78);

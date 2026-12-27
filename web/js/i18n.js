@@ -1503,6 +1503,7 @@
     Phone: 'الهاتف',
     Light: 'فاتح',
     Accent: 'اللون',
+    Menu: 'القائمة',
     'Adhkār needs JavaScript.': 'يحتاج التطبيق إلى جافاسكربت.',
     London: 'لندن'
   };

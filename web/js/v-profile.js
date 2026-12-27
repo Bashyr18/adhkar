@@ -608,8 +608,8 @@
     if (plan) updateRegion(plan, agenda(A.N.notifState(), plan.dataset.remPlan === 'listed'));
     if (controls) updateRegion(controls, dhikrControls());
     if (quiet) updateRegion(quiet, quietControl(true));
-    var bell = $('[data-a="reminders"]');
-    if (bell) bell.classList.toggle('is-quiet', !!A.nudgeQuiet());
+    var me = $('.me-btn');
+    if (me) me.classList.toggle('is-quiet', !!A.nudgeQuiet());
   };
   function reminderTick(root) {
     if (document.hidden) return;

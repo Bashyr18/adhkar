@@ -973,7 +973,7 @@
       );
     h +=
       '<div class="next"><div class="lbl" data-sky-lbl>' +
-      (n.next.k === 'sunrise' ? 'Fajr ends' : 'Next prayer') +
+      (n.next.k === 'sunrise' ? 'Fajr ends' : A.ar() ? 'التالية' : 'Next') +
       '</div><div class="nm" data-sky-nm>' +
       nameOf(n.next.k, n.next.at) +
       '</div><div class="cd" data-sky-cdl><span data-sky-cd>' +
