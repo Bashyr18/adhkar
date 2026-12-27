@@ -67,7 +67,7 @@
   }
   function downloaded() {
     if (!A.N.has) return [];
-    if (!here) look();
+    look();
     var out = [];
     for (var p = 1; p <= K.pages; p++) if (!M.has(p) && here[p]) out.push(p);
     return out;

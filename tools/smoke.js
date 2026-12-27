@@ -4305,6 +4305,530 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   enEnv.w.close();
 }
 
+/* Qurʾān plumbing: sanitiser guard, passages, tarāwīḥ (29 & 30 nights), juzʾ/ḥizb rings, khatm lifecycle,
+   device merge, backup/restore round trip, reading reminders, search, post-ṣalāh link, insights, page drop & wipe. */
+{
+  /* 1. Sanitiser withstands malformed input without dropping good records */
+  const env = boot('2026-11-02T09:00:00Z', settled),
+    A = env.w.A,
+    K = A.quran,
+    today = A.today(),
+    yest = A.shift(today, -1);
+  const raw = JSON.parse(A.exportJSON());
+  const hugeDays = Array.from({ length: 4000 }, (_, i) => (i % 3 === 0 ? 999 : i % 3 === 1 ? -1 : 'bad'));
+  hugeDays.push(1, 42, '604', 42, 0, 605, 1.5);
+  const hugePast = Array.from({ length: 600 }, (_, i) => ({
+    start: '2024-01-01',
+    end: '2024-01-30',
+    extra: 'drop' + i
+  }));
+  hugePast.push({ start: '2026-03-01', end: '2026-03-29', evil: 1 }, { start: '2026-04-10', end: '2026-04-01' }, null);
+  const hugeMarks = Array.from({ length: 300 }, (_, i) => ({ s: 2, a: (i % 280) + 1, t: 1700000000000 + i, junk: 1 }));
+  hugeMarks.unshift({ s: 1, a: 99, t: 10 }, { s: 115, a: 1, t: 10 }, { s: 2, a: 255, t: 1700000999999, extra: true });
+  raw.state.quran = {
+    unknownTopKey: 'drop-me',
+    at: { p: 605, t: -99, extra: 1 },
+    days: {
+      [today]: hugeDays,
+      [yest]: 12,
+      '2026-02-30': [1, 2],
+      'not-a-date': [3],
+      '2026-10-01': [0, 605, 'x'],
+      '2026-10-02': 0,
+      '2026-10-03': 700
+    },
+    khatm: {
+      on: true,
+      start: yest,
+      end: A.shift(today, 28),
+      from: 999,
+      by: 'bogus',
+      read: { 1: yest, 2: today, 0: today, 605: today, foo: today, 3: '2026-02-30' },
+      past: hugePast,
+      unknown: 1
+    },
+    hifz: {
+      604: [3, yest, 14, 'extra1', 'extra2', 'extra3'],
+      603: [2, today, 999],
+      602: [4, today, 1],
+      605: [3, today, 14],
+      bad: [3, today, 14]
+    },
+    marks: hugeMarks,
+    led: { 112: yest, r1: today, 0: today, 115: today, r241: today, 2: '2026-02-30', bad: today },
+    lead: {
+      len: 'huge',
+      plan: {
+        'fajr:usual': ['2', 'bad', 999, 'r3', ...Array.from({ length: 40 }, () => 112)],
+        'unknown:key': [112],
+        'isha:short': ['bad', 0]
+      }
+    },
+    tw: { way: 'alien', rak: 99, part: 9, end: 50, to: { [yest]: '12', [today]: 241, '2026-02-30': 5, bad: 1 } },
+    rem: { khatm: 'fajr', tw: 'midnight', hifz: 123, extra: 'fajr' },
+    home: 'nowhere',
+    night: 'purple',
+    till: 'forever',
+    set: -5,
+    hint: 'yes'
+  };
+  A.importJSON(JSON.stringify(raw), 'replace');
+  const q = A.S.quran;
+  ok(!('unknownTopKey' in q), 'sanitiser drops unknown top-level quran keys');
+  ok(q.at.p === 0 && q.at.t === 0, 'sanitiser resets out-of-range page and negative timestamp in at');
+  ok(
+    Array.isArray(q.days[today]) &&
+      q.days[today].length === 3 &&
+      q.days[today].includes(1) &&
+      q.days[today].includes(42) &&
+      q.days[today].includes(604) &&
+      q.days[yest] === 12 &&
+      !q.days['2026-02-30'] &&
+      !q.days['2026-10-01'] &&
+      !q.days['2026-10-02'] &&
+      !q.days['2026-10-03'],
+    'sanitiser preserves valid pages/counts in days and removes invalid/empty entries'
+  );
+  ok(
+    q.khatm.on &&
+      q.khatm.from === 1 &&
+      q.khatm.by === 'prayer' &&
+      Object.keys(q.khatm.read).length === 2 &&
+      q.khatm.read[1] === yest &&
+      q.khatm.read[2] === today &&
+      q.khatm.past.length === 500 &&
+      q.khatm.past[499].end === '2026-03-29' &&
+      !('evil' in q.khatm.past[499]),
+    'sanitiser cleans khatm fields, strips unknown keys and caps huge past arrays without losing latest'
+  );
+  ok(
+    q.hifz[604].length === 3 &&
+      q.hifz[604][0] === 3 &&
+      q.hifz[603][2] === 1 &&
+      !q.hifz[602] &&
+      !q.hifz[605] &&
+      !q.hifz.bad,
+    'sanitiser normalises hifz tuples and keeps valid pages'
+  );
+  ok(
+    q.marks.length === 200 &&
+      q.marks[0].s === 2 &&
+      q.marks[0].a === 255 &&
+      !('extra' in q.marks[0]) &&
+      !q.marks.some((m) => m.s === 1 && m.a === 99),
+    'sanitiser enforces per-sūrah verse bounds, strips unknown keys and caps marks at 200'
+  );
+  ok(
+    q.led[112] === yest &&
+      q.led.r1 === today &&
+      !q.led[0] &&
+      !q.led[115] &&
+      !q.led.r241 &&
+      !q.led[2] &&
+      q.lead.len === 'usual' &&
+      q.lead.plan['fajr:usual'].length === 20 &&
+      q.lead.plan['fajr:usual'][0] === 2 &&
+      q.lead.plan['fajr:usual'][1] === 'r3' &&
+      !q.lead.plan['unknown:key'] &&
+      !q.lead.plan['isha:short'],
+    'sanitiser cleans led and lead.plan without dropping good passages'
+  );
+  ok(
+    q.tw.way === '' &&
+      q.tw.rak === 8 &&
+      q.tw.part === 0 &&
+      q.tw.end === 0 &&
+      q.tw.to[yest] === 12 &&
+      !q.tw.to[today] &&
+      q.rem.khatm === 'fajr' &&
+      q.rem.tw === '' &&
+      q.rem.hifz === '' &&
+      q.home === '' &&
+      q.night === '' &&
+      q.till === 'on',
+    'sanitiser guards tarāwīḥ, reminders and display enums'
+  );
+
+  /* 2. Passages for prayer: levels, suggest, muṣḥaf order, avoid, led, isPassage */
+  A.reset();
+  A.S.profile.onboarded = true;
+  A.S.loc = settled.loc;
+  K.setLevel(604, 604, 1); /* learning: excluded */
+  ok(K.canLead().length === 0, 'pages still being learnt are never offered for prayer');
+  K.setLevel(602, 604, 3); /* strong: short sūrahs 106..114 */
+  K.setLevel(601, 601, 2); /* to review: 103..105 */
+  const can = K.canLead();
+  ok(
+    can.some((x) => x.id === 112 && !x.due) && can.some((x) => x.id === 103 && x.due),
+    'canLead marks review pages as due and strong pages as ready'
+  );
+  const pick1 = K.suggest(2, 'short');
+  ok(pick1.length === 2 && pick1[0] < pick1[1], 'suggest returns two passages in muṣḥaf order');
+  const pickAvoid = K.suggest(2, 'short', pick1);
+  ok(
+    pickAvoid.every((id) => !pick1.includes(id)),
+    'suggest respects avoid list'
+  );
+  K.led(pick1, today);
+  const pickAfter = K.suggest(2, 'short');
+  ok(
+    pickAfter.every((id) => !pick1.includes(id)) && A.S.quran.led[pick1[0]] === today,
+    'led records today and moves those passages to the back of the queue'
+  );
+  /* Long sūrah quarter passage */
+  K.setLevel(1, 25, 3);
+  ok(
+    K.canLead().some((x) => x.id === 'r2') &&
+      K.isPassage(112) &&
+      K.isPassage('r240') &&
+      !K.isPassage(0) &&
+      !K.isPassage(115) &&
+      !K.isPassage('r0') &&
+      !K.isPassage('r241') &&
+      !K.isPassage('bad'),
+    'long sūrah quarters enter canLead and isPassage validates bounds'
+  );
+
+  /* 3. Juzʾ and ḥizb boundaries, progress and dial rings */
+  let boundsOk = K.juz(1).p === 1 && K.juz(30).end === 604 && K.hizb(1).p === 1 && K.hizb(60).end === 604;
+  for (let j = 1; j <= 30; j++) {
+    const x = K.juz(j);
+    if (!(x.p >= 1 && x.p <= x.end && x.end <= 604)) boundsOk = false;
+  }
+  for (let h = 1; h <= 60; h++) {
+    const x = K.hizb(h);
+    if (!(x.p >= 1 && x.p <= x.end && x.end <= 604)) boundsOk = false;
+  }
+  for (let p = 1; p <= 604; p++) {
+    const j = K.juzOf(p),
+      h = K.hizbOf(p);
+    if (!(j >= 1 && j <= 30 && h >= 1 && h <= 60)) boundsOk = false;
+  }
+  ok(boundsOk, 'all 30 juzʾ, 60 ḥizb and 604 pages have valid boundaries');
+  ok(
+    /stroke-dasharray:0\.930 2/.test(K.dial(0.99)) && /stroke-dasharray:1\.000 2/.test(K.dial(1)),
+    'dial ring stays open short of completion and closes at 1'
+  );
+
+  /* 4. Khatm start, shares, progress, undo, finish and stop */
+  K.begin(30, 1, 'prayer');
+  const kh0 = K.khatm(),
+    shares = K.shares();
+  ok(
+    kh0.on &&
+      kh0.left === 604 &&
+      kh0.share === Math.ceil(604 / 30) &&
+      kh0.togo === kh0.share &&
+      shares.length === 5 &&
+      shares.reduce((s, x) => s + x.n, 0) === kh0.share,
+    'khatm start computes daily share split evenly across the five prayers'
+  );
+  const had1 = K.log(1, 5, 'read');
+  ok(
+    K.khatm().read === 5 && K.khatm().next === 6 && K.juzDone(1) > 0 && K.juzDone(1) < 1,
+    'khatm log advances read, next and juzDone'
+  );
+  K.undo(had1);
+  ok(K.khatm().read === 0 && K.khatm().next === 1 && K.juzDone(1) === 0, 'khatm undo restores read, next and juzDone');
+  K.log(1, 604, 'read');
+  ok(K.khatm().done && K.juzDone(30) === 1, 'logging all 604 pages marks khatm and juzʾ 30 complete');
+  K.finish();
+  ok(!K.khatm().on && K.khatm().past === 1 && A.S.quran.khatm.past.length === 1, 'khatm finish archives completion');
+  K.begin(15, 1, 'day');
+  K.log(1, 3, 'read');
+  K.stop();
+  ok(!K.khatm().on && K.on(today) >= 3, 'khatm stop ends plan while keeping daily reading record');
+
+  /* 5. Backup then restore round trip carries every Qurʾān record */
+  K.begin(30, 10, 'prayer');
+  K.log(10, 14, 'read');
+  K.at(14);
+  K.save(2, 255);
+  K.setLevel(604, 604, 3);
+  K.led([112], today);
+  A.S.quran.lead.len = 'long';
+  A.S.quran.lead.plan['maghrib:long'] = [112, 114];
+  A.S.quran.tw = { way: 'lead', rak: 20, part: 1, end: 27, to: { [yest]: 16 } };
+  A.S.quran.rem = { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr' };
+  A.S.quran.home = 'khatm';
+  A.S.quran.night = 'on';
+  A.S.quran.till = 'sura';
+  const snap = JSON.parse(JSON.stringify(A.S.quran));
+  const exported = A.exportJSON();
+  A.reset();
+  ok(!K.everRead() && !K.khatm().on && !A.S.quran.marks.length, 'reset clears every Qurʾān record');
+  A.importJSON(exported, 'replace');
+  ok(
+    JSON.stringify(A.S.quran) === JSON.stringify(snap),
+    'backup then restore round trip preserves every S.quran field'
+  );
+
+  /* 6. Merge of two devices' Qurʾān records (Wi-Fi sync / merge import) */
+  const devA = JSON.parse(A.exportJSON());
+  devA.state.quran = {
+    at: { p: 10, t: 1000 },
+    days: { [today]: [1, 2], [yest]: [5] },
+    khatm: {
+      on: true,
+      start: yest,
+      end: A.shift(today, 28),
+      from: 1,
+      by: 'prayer',
+      read: { 1: yest, 2: today },
+      past: [{ start: '2025-01-01', end: '2025-01-30' }]
+    },
+    hifz: { 604: [2, yest, 1] },
+    marks: [{ s: 2, a: 255, t: 100 }],
+    led: { 112: yest },
+    lead: { len: 'usual', plan: {} },
+    tw: { way: '', rak: 8, part: 0, end: 0, to: { [yest]: 8 } },
+    rem: { khatm: 'fajr', tw: '', hifz: '' },
+    home: '',
+    night: '',
+    till: 'on',
+    set: 0,
+    hint: 0
+  };
+  const devB = JSON.parse(A.exportJSON());
+  devB.state.quran = {
+    at: { p: 25, t: 2000 },
+    days: { [today]: [2, 3, 4], [A.shift(today, -2)]: [9] },
+    khatm: {
+      on: true,
+      start: yest,
+      end: A.shift(today, 28),
+      from: 1,
+      by: 'prayer',
+      read: { 2: today, 3: today, 4: today },
+      past: [{ start: '2026-01-01', end: '2026-01-30' }]
+    },
+    hifz: { 604: [3, today, 14], 603: [3, today, 14] },
+    marks: [
+      { s: 2, a: 255, t: 100 },
+      { s: 18, a: 10, t: 200 }
+    ],
+    led: { 112: today, 114: yest },
+    lead: { len: 'long', plan: { 'isha:long': [112, 114] } },
+    tw: { way: 'lead', rak: 20, part: 2, end: 27, to: { [yest]: 16, [today]: 24 } },
+    rem: { khatm: '', tw: 'dhuhr', hifz: 'maghrib' },
+    home: 'khatm',
+    night: 'on',
+    till: 'sura',
+    set: 0,
+    hint: 0
+  };
+  A.importJSON(JSON.stringify(devA), 'replace');
+  A.mergeSync(JSON.stringify(devB));
+  A.mergeSync(JSON.stringify(devB)); /* idempotent */
+  const mq = A.S.quran;
+  ok(
+    mq.at.p === 25 &&
+      mq.days[today].length === 4 &&
+      mq.days[yest].length === 1 &&
+      mq.days[A.shift(today, -2)].length === 1 &&
+      Object.keys(mq.khatm.read).length === 4 &&
+      mq.khatm.past.length === 2 &&
+      mq.hifz[604][0] === 3 &&
+      mq.hifz[603][0] === 3 &&
+      mq.marks.length === 2 &&
+      mq.led[112] === today &&
+      mq.led[114] === yest &&
+      mq.lead.len === 'long' &&
+      mq.lead.plan['isha:long'].length === 2 &&
+      mq.tw.way === 'lead' &&
+      mq.tw.rak === 20 &&
+      mq.tw.part === 2 &&
+      mq.tw.end === 27 &&
+      mq.tw.to[yest] === 16 &&
+      mq.tw.to[today] === 24 &&
+      mq.rem.khatm === 'fajr' &&
+      mq.rem.tw === 'dhuhr' &&
+      mq.rem.hifz === 'maghrib' &&
+      mq.home === 'khatm' &&
+      mq.night === 'on',
+    'two devices’ Qurʾān records merge completely and idempotently across Wi-Fi sync'
+  );
+
+  /* 7. Search finds Qurʾān home, sūrahs (EN, AR, number), juz, page, 2:255, khatm, memorising, passages, tarāwīḥ, progress */
+  const topHref = (qs) => {
+    const r = A.searchAll(qs).list;
+    return r.length ? r[0].d.href : '';
+  };
+  ok(topHref('quran') === '#/quran', 'search finds Qurʾān home');
+  ok(topHref('Al-Baqarah') === '#/q/2' && topHref('baqarah') === '#/q/2', 'search finds sūrah by English name');
+  ok(topHref('الكهف') === '#/q/293' && topHref('الفاتحة') === '#/q/1', 'search finds sūrah by Arabic name');
+  ok(
+    topHref('18') === '#/q/293' && topHref('surah 36') === '#/q/440' && topHref('سورة ١١٢') === '#/q/604',
+    'search finds sūrah by number'
+  );
+  ok(topHref('juz 30') === '#/q/582' && topHref('جزء ١') === '#/q/1', 'search finds juz N');
+  ok(topHref('page 42') === '#/q/42' && topHref('صفحة ٦٠٤') === '#/q/604', 'search finds page N');
+  ok(topHref('2:255') === '#/q/42' && topHref('٢:٢٥٥') === '#/q/42', 'search finds 2:255 verse references');
+  ok(
+    A.searchAll('khatm').list.some((x) => x.d.href === '#/quran/khatm'),
+    'search finds khatm'
+  );
+  ok(
+    A.searchAll('memorising').list.some((x) => x.d.href === '#/quran/known'),
+    'search finds memorising'
+  );
+  ok(
+    A.searchAll('passages for prayer').list.some((x) => x.d.href === '#/quran/lead'),
+    'search finds passages for prayer'
+  );
+  ok(
+    A.searchAll('tarawih').list.some((x) => x.d.href === '#/quran/tarawih'),
+    'search finds tarāwīḥ'
+  );
+  ok(
+    A.searchAll('reading progress').list.some((x) => x.d.href === '#/quran/progress'),
+    'search finds reading progress'
+  );
+
+  /* 8. Insights includes Qurʾān reading when there is a record, and omits it when none */
+  visit(env, '#/insights');
+  ok(!!env.w.document.querySelector('#chQuran'), 'Insights shows Qurʾān reading chart when a record exists');
+  A.S.quran.days = {};
+  visit(env, '#/insights');
+  ok(!env.w.document.querySelector('#chQuran'), 'Insights omits Qurʾān reading chart when no record exists');
+
+  /* 9. Post-ṣalāh finish offers quiet "Read your pages" only when khatm has pages left today */
+  K.begin(30, 1, 'prayer');
+  const sItems = A.items('salah', 'fajr'),
+    sCk = A.colKey('salah', 'fajr');
+  sItems.slice(0, -1).forEach((it) => {
+    if (it.kind !== 'open') A.setCnt(today, sCk, it.id, it.target);
+  });
+  const lastSalah = sItems[sItems.length - 1];
+  visit(env, '#/r/salah/' + (sItems.length - 1) + '/fajr');
+  A.setCnt(today, sCk, lastSalah.id, lastSalah.target - 1);
+  /* Complete the last item via reader confirm button */
+  env.w.A.acts['rd-flag'] ? null : null;
+  A.setCnt(today, sCk, lastSalah.id, 0);
+  visit(env, '#/r/salah/' + (sItems.length - 1) + '/fajr');
+  /* Trigger completion directly by navigating to finish via pace/flag */
+  const lastIt = sItems[sItems.length - 1];
+  if (lastIt.kind === 'flag') env.w.document.querySelector('[data-a="rd-flag"]').click();
+  else {
+    A.setCnt(today, sCk, lastIt.id, lastIt.target);
+    env.w.document.querySelector('[data-a="rd-next"]').click();
+  }
+  const readLink = env.w.document.querySelector('.finish a[href="#/q/khatm"]');
+  ok(
+    !!readLink && /Read your pages/.test(readLink.textContent),
+    'after-ṣalāh finish offers "Read your pages" when khatm has pages left today'
+  );
+  K.log(1, K.khatm().share, 'read');
+  visit(env, '#/r/salah/' + (sItems.length - 1) + '/fajr');
+  env.w.document.querySelector('[data-a="rd-next"]').click();
+  ok(
+    !env.w.document.querySelector('.finish a[href="#/q/khatm"]'),
+    'after-ṣalāh finish hides "Read your pages" once today’s share is read'
+  );
+
+  /* 10. Backup & data page removal + erase-everything drops downloaded pages */
+  const dlCalls = [];
+  A.N.has = true;
+  const origCall = A.N.call;
+  let mockHave = ['qp20.woff2', 'qp21.woff2'];
+  A.N.call = function (fn, arg1, arg2) {
+    if (fn === 'audioHave') return JSON.stringify(mockHave);
+    if (fn === 'audioDownload') {
+      dlCalls.push({ list: JSON.parse(arg1), tag: arg2 });
+      if (arg2 === 'quran-drop') {
+        mockHave = [];
+        env.w.__native.onAudio(JSON.stringify({ tag: arg2, state: 'done', done: 2, total: 2 }));
+      }
+      return;
+    }
+    return origCall.apply(this, arguments);
+  };
+  visit(env, '#/settings/data');
+  ok(
+    !!env.w.document.querySelector('[data-a="q-drop-pages"]'),
+    'Backup & data offers removing downloaded Qurʾān pages'
+  );
+  K.dropPages();
+  ok(
+    dlCalls.length === 1 &&
+      dlCalls[0].tag === 'quran-drop' &&
+      dlCalls[0].list.length === 2 &&
+      dlCalls[0].list.every((x) => x.u === 'drop:') &&
+      K.downloaded().length === 0,
+    'dropPages deletes downloaded Qurʾān pages alone via drop: protocol'
+  );
+  mockHave = ['qp20.woff2'];
+  A.acts.wipe();
+  env.w.document.querySelector('.confirm-actions [data-ok]').click();
+  ok(
+    dlCalls.length === 2 && !K.everRead() && !K.khatm().on,
+    'erase-everything clears Qurʾān data and downloaded pages'
+  );
+  A.N.call = origCall;
+  env.w.close();
+
+  /* 11. Tarāwīḥ reckoning over 29-night and 30-night Ramaḍān + reminders */
+  for (const [iso, wantLen] of [
+    ['2026-02-20T21:00:00Z', 30],
+    ['2027-02-20T21:00:00Z', 29]
+  ]) {
+    const tEnv = boot(iso, settled),
+      tA = tEnv.w.A,
+      tK = tA.quran,
+      ri = tA.ramadanInfo();
+    const len = ri.len;
+    ok(len === wantLen, 'Ramaḍān at ' + iso.slice(0, 10) + ' has ' + wantLen + ' nights (got ' + len + ')');
+    tA.S.quran.tw.way = 'imam';
+    let monotonic = true,
+      prevTo = 0;
+    for (let n = 1; n <= len; n++) {
+      const r = tK.tarawih(n);
+      if (!r || r.from !== prevTo + 1 || r.to < r.from || r.to > 240) monotonic = false;
+      prevTo = r.to;
+    }
+    ok(monotonic && prevTo === 240, 'tarāwīḥ reckoning covers quarters 1..240 evenly over ' + len + ' nights');
+    /* leading with halves + early khatm night 27 */
+    tA.S.quran.tw.way = 'lead';
+    tA.S.quran.tw.end = 27;
+    const n27 = tK.tarawih(27);
+    ok(n27.to === 240, 'khatm on night 27 reaches quarter 240 on night 27');
+    tA.S.quran.tw.end = 0;
+    tA.S.quran.tw.part = 1;
+    const h1 = tK.twMine(tK.tarawih(1));
+    tA.S.quran.tw.part = 2;
+    const h2 = tK.twMine(tK.tarawih(1));
+    ok(
+      h1.from === 1 && h2.from === h1.to + 1 && h2.to === tK.tarawih(1).to,
+      'two-imam halves partition the night cleanly'
+    );
+    /* reminders for tarāwīḥ (lead, imam, home) and khatm done-today skip */
+    tA.S.quran.tw.part = 0;
+    tA.S.quran.rem = { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr' };
+    const td = tA.today();
+    const twRings = tK.ring(td, tA.pday(td));
+    ok(
+      twRings.some((r) => r.id === 'qtw-' + td && r.r === '#/q/tw'),
+      'tarāwīḥ reminder schedules for leading'
+    );
+    tA.S.quran.tw.way = 'home';
+    ok(
+      tK.ring(td, tA.pday(td)).some((r) => r.id === 'qtw-' + td && r.r === '#/quran/tarawih'),
+      'tarāwīḥ reminder schedules for home'
+    );
+    tK.begin(30, 1, 'day');
+    ok(
+      tK.ring(td, tA.pday(td)).some((r) => r.id === 'qkhatm-' + td),
+      'khatm reminder fires when pages remain today'
+    );
+    tK.log(1, tK.khatm().share, 'read');
+    ok(
+      !tK.ring(td, tA.pday(td)).some((r) => r.id === 'qkhatm-' + td),
+      'khatm reminder stays quiet once today’s share is read'
+    );
+    tEnv.w.close();
+  }
+}
+
 setTimeout(function () {
   ok(global.__arEnv.w.__arCheck(), 'the reader is translated in Arabic mode');
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');

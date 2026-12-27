@@ -650,8 +650,9 @@
     }
     /* sanitize free-form map & array entries so totals and views never throw on damaged backups */
     (function (q) {
+      if (!q || typeof q !== 'object') return;
       var page = function (p) {
-        return (num(p) || typeof p === 'string') && /^[1-9]\d{0,2}$/.test(p) && +p <= 604;
+        return (num(p) || typeof p === 'string') && /^[1-9]\d{0,2}$/.test(String(p)) && +p <= 604;
       };
       function date(k) {
         if (typeof k !== 'string' || !ISO_RE.test(k)) return false;
@@ -659,54 +660,107 @@
         return isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === k;
       }
       function period(x) {
-        return x && date(x.start) && date(x.end) && x.start <= x.end;
+        return !!x && typeof x === 'object' && !Array.isArray(x) && date(x.start) && date(x.end) && x.start <= x.end;
       }
+      var maxAyah = function (sura) {
+        return window.QURAN && window.QURAN.s && window.QURAN.s[sura - 1] ? window.QURAN.s[sura - 1][3] : 286;
+      };
       Object.keys(q.days).forEach(function (k) {
         var d = q.days[k];
         if (!date(k)) delete q.days[k];
-        else if (Array.isArray(d)) q.days[k] = Array.from(new Set(d.filter(page).map(Number)));
-        else if (!num(d) || d < 0 || d > 604 || d % 1) delete q.days[k];
+        else if (Array.isArray(d)) {
+          var seen = {},
+            out = [];
+          for (var i = 0; i < d.length && out.length < 604; i++) {
+            var v = d[i];
+            if (page(v)) {
+              var n = +v;
+              if (!seen[n]) {
+                seen[n] = 1;
+                out.push(n);
+              }
+            }
+          }
+          if (out.length) q.days[k] = out;
+          else delete q.days[k];
+        } else if (!num(d) || d <= 0 || d > 604 || d % 1) delete q.days[k];
       });
+      q.khatm.on = q.khatm.on === true;
       if (q.khatm.on && !period(q.khatm)) q.khatm.on = false;
-      q.khatm.past = q.khatm.past.filter(period);
-      if (!page(q.khatm.from)) q.khatm.from = 1;
+      if (!date(q.khatm.start)) q.khatm.start = '';
+      if (!date(q.khatm.end)) q.khatm.end = '';
+      if (q.khatm.by !== 'day') q.khatm.by = 'prayer';
+      q.khatm.past = q.khatm.past
+        .filter(period)
+        .map(function (x) {
+          return { start: x.start, end: x.end };
+        })
+        .slice(-500);
+      q.khatm.from = page(q.khatm.from) ? +q.khatm.from : 1;
       Object.keys(q.khatm.read).forEach(function (p) {
         if (!page(p) || !date(q.khatm.read[p])) delete q.khatm.read[p];
       });
       Object.keys(q.hifz).forEach(function (p) {
         var h = q.hifz[p];
         if (!page(p) || !Array.isArray(h) || [1, 2, 3].indexOf(h[0]) < 0 || !date(h[1])) delete q.hifz[p];
-        else if (!num(h[2]) || h[2] < 1 || h[2] > 60 || h[2] % 1) h[2] = h[0] === 3 ? 14 : 1;
+        else {
+          var iv = num(h[2]) && h[2] >= 1 && h[2] <= 60 && h[2] % 1 === 0 ? h[2] : h[0] === 3 ? 14 : 1;
+          q.hifz[p] = [h[0], h[1], iv];
+        }
       });
-      q.marks = q.marks.filter(function (m) {
-        if (!m || !Number.isInteger(m.s) || m.s < 1 || m.s > 114 || !Number.isInteger(m.a) || m.a < 1 || m.a > 286)
-          return false;
-        if (!num(m.t) || !isFinite(new Date(m.t).getTime())) m.t = 0;
-        return true;
-      });
+      var seenMarks = {},
+        cleanMarks = [];
+      for (var mi = 0; mi < q.marks.length && cleanMarks.length < 200; mi++) {
+        var m = q.marks[mi];
+        if (
+          !m ||
+          typeof m !== 'object' ||
+          Array.isArray(m) ||
+          !Number.isInteger(m.s) ||
+          m.s < 1 ||
+          m.s > 114 ||
+          !Number.isInteger(m.a) ||
+          m.a < 1 ||
+          m.a > maxAyah(m.s)
+        )
+          continue;
+        var mk = m.s + ':' + m.a;
+        if (seenMarks[mk]) continue;
+        seenMarks[mk] = 1;
+        var mt = num(m.t) && m.t >= 0 && isFinite(new Date(m.t).getTime()) ? m.t : 0;
+        cleanMarks.push({ s: m.s, a: m.a, t: mt });
+      }
+      q.marks = cleanMarks;
       q.at.p = page(q.at.p) ? +q.at.p : 0;
+      q.at.t = num(q.at.t) && q.at.t >= 0 ? q.at.t : 0;
+      if (['', 'on', 'off'].indexOf(q.night) < 0) q.night = '';
       if (['page', 'sura', 'on'].indexOf(q.till) < 0) q.till = 'on';
+      q.set = num(q.set) && q.set >= 0 ? Math.floor(q.set) : 0;
+      q.hint = q.hint ? 1 : 0;
       /* a passage is a sūrah's number, or 'r' and the number of a quarter of a ḥizb */
       var place = function (x) {
-        var r = /^r(\d+)$/.exec(x);
-        return r ? +r[1] >= 1 && +r[1] <= 240 : /^\d+$/.test(x) && +x >= 1 && +x <= 114;
+        var str = String(x),
+          r = /^r([1-9]\d{0,2})$/.exec(str);
+        return r ? +r[1] <= 240 : /^[1-9]\d{0,2}$/.test(str) && +str <= 114;
       };
       Object.keys(q.led).forEach(function (x) {
-        if (!place(x) || !ISO_RE.test(q.led[x])) delete q.led[x];
+        if (!place(x) || !date(q.led[x])) delete q.led[x];
       });
+      var PLAN_KEY = /^(?:fajr|maghrib|isha|tarawih):(?:short|usual|long)(?:8|10|20)?$/;
       Object.keys(q.lead.plan).forEach(function (k) {
         var set = q.lead.plan[k];
-        if (
-          !Array.isArray(set) ||
-          !set.every(function (id) {
-            return (num(id) || typeof id === 'string') && place(id);
-          })
-        )
+        if (!PLAN_KEY.test(k) || !Array.isArray(set)) {
           delete q.lead.plan[k];
-        else
-          q.lead.plan[k] = set.map(function (id) {
-            return typeof id === 'string' && id.charAt(0) === 'r' ? id : +id;
-          });
+          return;
+        }
+        var clean = [];
+        for (var pi = 0; pi < set.length && clean.length < 20; pi++) {
+          var id = set[pi];
+          if ((num(id) || typeof id === 'string') && place(id))
+            clean.push(typeof id === 'string' && id.charAt(0) === 'r' ? id : +id);
+        }
+        if (clean.length) q.lead.plan[k] = clean;
+        else delete q.lead.plan[k];
       });
       if (['short', 'usual', 'long'].indexOf(q.lead.len) < 0) q.lead.len = 'usual';
       if (['imam', 'lead', 'home'].indexOf(q.tw.way) < 0) q.tw.way = '';
@@ -719,7 +773,8 @@
       if ([8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
       Object.keys(q.tw.to).forEach(function (k) {
         var n = q.tw.to[k];
-        if (!date(k) || !(num(n) || typeof n === 'string') || !(n >= 1 && n <= 240) || n % 1) delete q.tw.to[k];
+        if (!date(k) || !(num(n) || typeof n === 'string') || !/^[1-9]\d{0,2}$/.test(String(n)) || +n > 240)
+          delete q.tw.to[k];
         else q.tw.to[k] = +n;
       });
     })(s.quran);

@@ -297,10 +297,16 @@
     for (var m = n - 1; m >= 1 && !at; m--) if ((q = tw.to[A.shift(start, m - 2)] || 0)) at = m;
     var step = (240 - q) / Math.max(1, len - at),
       from = tw.way === 'lead' ? q : Math.round(q + step * (n - at - 1)),
-      left = 240 - from;
+      left = 240 - from,
+      to =
+        tw.way === 'lead'
+          ? from + Math.max(1, Math.ceil(left / Math.max(1, len - n + 1)))
+          : n >= len
+            ? 240
+            : Math.max(from + 1, Math.round(q + step * (n - at)));
     return {
       from: Math.min(240, from + 1),
-      to: Math.min(240, from + Math.max(1, Math.ceil(left / Math.max(1, len - n + 1)))),
+      to: Math.min(240, to),
       done: from >= 240
     };
   }
