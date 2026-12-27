@@ -2760,6 +2760,7 @@
     'Also when my phone is on silent': 'التشغيل حتى في الوضع الصامت',
     'Waits while you are on a call, praying or listening.': 'ينتظر إن كنت في مكالمة أو صلاة أو استماع.',
     'Plays while Adhkār is open or in the tray.': 'يعمل والتطبيق مفتوح أو في شريط المهام.',
+    'Finish setting up': 'أكمل الإعداد',
     'Ready on this phone': 'جاهزية الهاتف',
     'Ready on': 'جاهزية',
     'this phone': 'الهاتف',

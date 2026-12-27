@@ -201,8 +201,35 @@
     );
   }
 
-  /* Android: the island only reaches you inside the app until it may show over other apps; asked once, here */
+  /* One Android checklist. A feature switched off deliberately is not unfinished setup. */
   function overCard() {
+    if (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || !S.profile.onboarded || S.hints.phoneSetup) return '';
+    var missing = A.phoneMissing().filter(function (x) {
+      if (x.id === 'over') return !S.hints.overCard;
+      return (
+        S.notif.enabled ||
+        x.id === 'quiet' ||
+        (x.id !== 'notifications' && (S.silence.on || (S.prefs.nudge.on && S.prefs.nudge.over)))
+      );
+    });
+    if (missing.length)
+      return (
+        '<div class="card over-card phone-setup" data-phone><details><summary class="row">' +
+        ic('bell', 's') +
+        '<span class="grow">' +
+        A.T('Finish setting up') +
+        ' · ' +
+        A.fmtN(missing.length) +
+        '</span>' +
+        ic('down', 's') +
+        '</summary>' +
+        A.phoneRows(missing).join('') +
+        '</details><button type="button" class="ib" data-a="over-later" aria-label="' +
+        A.T('Not now') +
+        '">' +
+        ic('close', 's') +
+        '</button></div>'
+      );
     if (A.overNoteDue && A.overNoteDue())
       return (
         '<div class="card col over-card"><div class="row"><span class="badge b-s">' +
@@ -217,20 +244,7 @@
         A.T('Turn it off') +
         '</button></div></div>'
       );
-    if (!A.overBlocked || !A.overBlocked() || S.hints.overCard) return '';
-    return (
-      '<div class="card col over-card"><div class="row"><span class="badge b-s">' +
-      ic('bell', 's') +
-      '</span><div class="grow"><div style="font-weight:700">' +
-      A.T('Let the dhikr reach you over other apps') +
-      '</div><div class="faint small">' +
-      A.T('From Fajr until an hour after ʿIshāʾ') +
-      '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="over-later">' +
-      A.T('Not now') +
-      '</button><button type="button" class="btn pri sm" data-a="over-allow">' +
-      A.T('Allow') +
-      '</button></div></div>'
-    );
+    return '';
   }
   /* Gentle local backup reminder: appears only once a person has an established record (14+ days logged,
      30+ days since oldest log) and has not backed up or snoozed in the last 30 days. */

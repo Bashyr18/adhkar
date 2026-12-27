@@ -3169,6 +3169,37 @@ html.rest .rn.now svg {
 .rc-x .seg {
   width: auto;
 }
+.phone-setup {
+  position: relative;
+  padding-block: 6px;
+}
+.phone-setup summary {
+  min-height: 44px;
+  margin-inline-end: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+}
+.phone-setup summary::-webkit-details-marker {
+  display: none;
+}
+.phone-setup details[open] summary > .ic:last-child {
+  transform: rotate(180deg);
+}
+.phone-setup .set {
+  padding: 6px 0;
+  min-height: 52px;
+  column-gap: 8px;
+}
+.phone-setup .set > .grow {
+  flex-basis: 100px;
+}
+.phone-setup > .ib {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 6px;
+}
 .rc-ck .rc-dot {
   color: var(--gold-ink);
 }

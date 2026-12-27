@@ -1790,8 +1790,16 @@
     if (!sheetStack.length) {
       var name = parse().name;
       /* back from the phone's settings: what it now allows is shown at once */
-      if (document.querySelector('.ob[data-step="4"], #app .rc-ck, #app [data-phone]')) A.rerender();
-      else if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null) A.rerender();
+      if (document.querySelector('.ob[data-step="4"], #app .rc-ck, #app [data-phone]')) {
+        var setup = document.querySelector('#app .phone-setup details[open]');
+        A.rerender();
+        if (setup) {
+          var left = document.querySelector('#app .phone-setup details');
+          if (left) left.open = true;
+          if (!A.overAsked) A.N.sync(true);
+        }
+      } else if ((name === 'answered' || name === 'jumuah' || A.overAsked) && A.N.call('overlayOk') != null)
+        A.rerender();
       else A.resume();
     }
     if (A.answerActivitySync) A.answerActivitySync(true);

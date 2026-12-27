@@ -551,6 +551,43 @@ for (let i = 0; i < 6; i++) {
   ok(/rc-ck/.test(A.V.settings(['notifications']).html), 'Reminders lists what the phone must allow');
   phone.exact = true;
   ok(!/rc-ck/.test(A.V.settings(['notifications']).html), 'with nothing missing the list is not shown');
+  A.S.profile.onboarded = true;
+  A.S.hints.overNote = 1;
+  phone.granted = phone.exact = phone.battery = phone.quiet = false;
+  A.S.silence.on = true;
+  visit(env, '#/');
+  const setup = () => doc.querySelector('.phone-setup details');
+  ok(
+    setup() && !setup().open && setup().querySelectorAll('.rc-ck').length === 4,
+    'Today lists only missing permissions'
+  );
+  setup().querySelector('summary').click();
+  opened.length = 0;
+  setup().querySelector('[data-w="notifications"]').click();
+  phone.granted = true;
+  w.__native.onResume();
+  ok(setup().open && setup().querySelectorAll('.rc-ck').length === 3, 'return keeps the unfinished list open');
+  setup().querySelector('[data-w="exact"]').click();
+  setup().querySelector('[data-a="ob-battery"]').click();
+  setup().querySelector('[data-a="dnd-access"]').click();
+  ok(opened.join() === 'notifications,exact,battery,quiet', 'each missing permission opens its own screen');
+  phone.exact = phone.battery = phone.quiet = true;
+  w.__native.onResume();
+  ok(!setup(), 'finishing removes the entry');
+  phone.over = false;
+  A.S.prefs.nudge.over = false;
+  A.S.prefs.lang = 'ar';
+  visit(env, '#/');
+  ok(setup().textContent.includes('أكمل الإعداد'), 'the checklist is localised');
+  setup().querySelector('[data-a="nudge-access"]').click();
+  ok(!A.S.prefs.nudge.over && opened.at(-1) === 'over', 'countdown access leaves the island switched off');
+  A.S.silence.on = false;
+  A.S.notif.enabled = false;
+  phone.battery = phone.exact = phone.granted = false;
+  visit(env, '#/');
+  ok(!setup(), 'deliberately disabled reminders and overlay do not prompt');
+  A.S.notif.enabled = true;
+  A.S.prefs.lang = 'en';
   A.S.loc = null;
   ok(requests === 1 && A.S.notif.enabled, 'the default choice prompts once and system denial is independent');
   A.S.notif.enabled = false;
