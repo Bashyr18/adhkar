@@ -14,12 +14,13 @@ Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 • Rain, frost and dust as they are outside
 • Ramaḍān lanterns, a calmer Notebook, and layouts for foldables
 
-## Next: what's new in v14.20.2 (after 14.20.0 is approved; 500 chars max)
-• Every dhikr now rests on the Qurʾān or a sound narration: three with weak wording were removed or replaced
+## Next: what's new in v14.20.3 (after 14.20.0 is approved; 500 chars max)
+• Every dhikr now rests on the Qurʾān or a sound narration
+• Counting speed: 1×, 1.5× or 2× for every dhikr
 • Evening adhkār read after midnight count for that evening
 • Watch: the app, Tiles and watch faces agree on the next time, and prayers marked before their time are refused
+• Setup no longer flashes
 • Notes beside the adhkār in Arabic
-• A smaller download
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
