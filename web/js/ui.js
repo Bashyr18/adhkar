@@ -1696,6 +1696,9 @@
   var layT = 0;
   A.syncLayers = function (now) {
     clearTimeout(layT);
+    sheetStack.forEach(function (s, i) {
+      under(s.el, i !== sheetStack.length - 1);
+    });
     if (!now && sheetStack.length && !app.inert) {
       app.setAttribute('aria-hidden', 'true');
       layT = setTimeout(layers, 360);
@@ -2109,7 +2112,7 @@
       }
       byClock = true;
       try {
-        if (cur && cur.tick && !document.hidden) cur.tick(app);
+        if (!sheetStack.length && !A.readerOpen() && cur && cur.tick) cur.tick(app);
       } finally {
         byClock = false;
       }

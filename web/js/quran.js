@@ -462,13 +462,14 @@
         for (var o = s + 1; o <= 114 && Q.s[o - 1][5] <= p; o++) if (Q.s[o - 1][5] === p) s = up.length ? s : o;
         up.push([p, s, K.name(s)]);
       }
-    if (K.canLead().length)
+    var candidates = K.canLead();
+    if (candidates.length)
       ['fajr', 'maghrib', 'isha'].forEach(function (x) {
         var had = D().lead.plan[x + ':' + D().lead.len],
           skip = [];
         lead[x] = [0, 1, 2]
           .map(function (n) {
-            var set = !n && had && had.length ? had : K.suggest(2, D().lead.len, skip);
+            var set = !n && had && had.length ? had : K.suggest(2, D().lead.len, skip, candidates);
             skip = skip.concat(set);
             return set.map(function (id) {
               var v = K.passage(id);
@@ -676,9 +677,9 @@
     });
     return out;
   };
-  K.suggest = function (rakahs, len, avoid) {
+  K.suggest = function (rakahs, len, avoid, candidates) {
     var span = LINES[len] || LINES.usual,
-      can = K.canLead(),
+      can = candidates || K.canLead(),
       fit = can.filter(function (x) {
         return x.lines >= span[0] && x.lines <= span[1];
       }),

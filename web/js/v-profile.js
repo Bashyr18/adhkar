@@ -1085,7 +1085,7 @@
     if (me) me.classList.toggle('is-quiet', !!A.nudgeQuiet());
   };
   function reminderTick(root) {
-    if (document.hidden) return;
+    if (document.hidden || root.inert) return;
     var t = $('[data-rem-at]', root),
       pause = $('[data-until]', root),
       now = Date.now();

@@ -668,10 +668,12 @@
     if (!firstDue) firstDue = now + 90000;
     if (!el && now >= (lastShown ? lastShown + n.every * 60000 : firstDue)) show();
   }
-  setInterval(tick, 15000);
+  var tickTimer = document.hidden ? null : setInterval(tick, 15000);
   document.addEventListener('visibilitychange', function () {
+    clearInterval(tickTimer);
     if (document.hidden) hide();
     else {
+      tickTimer = setInterval(tick, 15000);
       if (!lastShown) firstDue = Date.now() + 90000;
       if (quietUntil && Date.now() >= quietUntil) tick();
     }

@@ -119,6 +119,7 @@
     season();
   };
   setInterval(function () {
+    if (document.hidden) return;
     var was = document.documentElement.hasAttribute('data-friday');
     if (
       season() !== was &&

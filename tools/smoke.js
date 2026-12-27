@@ -240,6 +240,48 @@ const settled = JSON.parse(JSON.stringify(S));
   w.close();
 }
 
+/* Modal clocks: the top sheet owns input, and the page underneath rests until Back. */
+{
+  let clock;
+  const { w } = boot('2026-12-01T13:00:00Z', settled, (w) => {
+    const every = w.setInterval;
+    w.setInterval = function (fn, ms, ...args) {
+      if (fn.name === 'updateClock') {
+        clock = fn;
+        return 0;
+      }
+      return every.call(this, fn, ms, ...args);
+    };
+  });
+  const a = w.A;
+  let draws = 0;
+  a.skyTick = () => draws++;
+  const first = a.sheet('Example', '<button>One</button>');
+  const second = a.sheet('Example', '<button>Two</button>');
+  clock();
+  ok(first.el.inert && !second.el.inert && draws === 0, 'only the top sheet is interactive and Today is quiet');
+  a.handleBack();
+  clock();
+  ok(second.closed && !first.closed && !first.el.inert && draws === 0, 'Back restores the previous sheet alone');
+  a.handleBack();
+  clock();
+  ok(first.closed && draws === 1, 'Today resumes on the next tick after the last sheet');
+  const k = a.quran,
+    can = k.canLead;
+  k.setLevel(1, 604, 3);
+  let scans = 0;
+  k.canLead = function () {
+    scans++;
+    return can();
+  };
+  const shelf = k.shelf();
+  ok(
+    scans === 1 && shelf.lead.fajr.length === 3 && shelf.lead.isha.length === 3,
+    'one scan fills every widget suggestion'
+  );
+  w.close();
+}
+
 const views = [
   'modesty',
   'journal',
