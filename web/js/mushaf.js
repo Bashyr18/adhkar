@@ -132,11 +132,11 @@
   }
   function lineHTML(x, open) {
     /* the opening pages stand their lines in a roundel, closer together */
-    var y = (open ? 630 + (x.l - open) * 83 : LINE1 + (x.l - 1) * PITCH).toFixed(1);
+    var y = (open ? 730 + (x.l - open) * 83.3 : LINE1 + (x.l - 1) * PITCH).toFixed(1);
     if (x.ban)
       return (
         '<div class="q-ban" style="top:' +
-        px(open ? 382 - 48 : (165 + (x.l - 1) * 96.4 - 48 + (x.l > 1 && x.l < 15 ? 14 : 0)).toFixed(1)) +
+        px(open ? 477 - 48 : (165 + (x.l - 1) * 96.4 - 48 + (x.l > 1 && x.l < 15 ? 14 : 0)).toFixed(1)) +
         '">' +
         (open ? '' : use('mq-ban', 'q-frame')) +
         '<b>' +
@@ -144,8 +144,21 @@
         String.fromCharCode(parseInt('e' + ('00' + x.ban).slice(-3), 16)) +
         '</b></div>'
       );
-    if (x.bis)
-      return '<div class="q-bis" style="top:' + px(open ? +y - 8 : +y - (x.l === 2 ? 14 : 4)) + '">\u00f3</div>';
+    /* on the opening page the bismillāh is written as al-Fātiḥah's own first verse is */
+    if (x.bis && open)
+      return (
+        '<div class="q-l mid" style="font-family:QP1;top:' +
+        px(y) +
+        '">' +
+        M.parse(1)[1]
+          .items.slice(0, -1)
+          .map(function (w) {
+            return '<span>' + w.c + '</span>';
+          })
+          .join('') +
+        '</div>'
+      );
+    if (x.bis) return '<div class="q-bis" style="top:' + px(+y - (x.l === 2 ? 14 : 4)) + '">\u00f3</div>';
     var h = '';
     x.items.forEach(function (w, i) {
       var nx = x.items[i + 1],
@@ -229,7 +242,7 @@
       '" style="--qf:QP' +
       p +
       '">' +
-      (p < 3 && M.opening ? M.opening(p) : head(p, rows)) +
+      (p < 3 ? '<img class="q-ill" src="img/quran-open.webp" alt="" decoding="async" />' : head(p, rows)) +
       rows
         .map(function (x) {
           return lineHTML(x, p < 3 ? 2 : 0);
@@ -250,6 +263,9 @@
     return 'quran/p' + p + '.woff2';
   };
   M.font = function (p) {
+    return p === 2 ? Promise.all([one(1), one(2)]) : one(p);
+  };
+  function one(p) {
     if (fonts[p]) return fonts[p];
     var f = new FontFace('QP' + p, 'url(' + M.src(p) + ')');
     document.fonts.add(f);
@@ -258,5 +274,5 @@
       document.fonts.delete(f);
       throw e;
     }));
-  };
+  }
 })();

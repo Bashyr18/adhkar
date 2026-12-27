@@ -433,6 +433,19 @@
       silence: { on: false, min: 20, jumuah: 50 },
       journal: { items: [], nudge: { night: true, friday: true, adhan: '' } },
       memo: {},
+      /* the Qurʾān (quran.js): the last place, pages read each day, the khatm, what is memorised, saved verses, sūrahs led */
+      quran: {
+        at: { p: 0, t: 0 },
+        days: {},
+        khatm: { on: false, start: '', end: '', from: 1, by: 'prayer', read: {}, past: [] },
+        hifz: {},
+        marks: [],
+        led: {},
+        lead: { len: 'usual', plan: {} },
+        night: '',
+        set: 0,
+        hint: 0
+      },
       travel: { on: true, km: 80, home: null, day: '', dismissed: '', dismissCount: 0, dismissPlace: '' },
       hints: {},
       learn: { last: null, done: {}, quiz: {}, qlog: [] },
@@ -585,6 +598,32 @@
       s.excused.on = false;
     }
     /* sanitize free-form map & array entries so totals and views never throw on damaged backups */
+    (function (q) {
+      var page = function (p) {
+        return /^\d+$/.test(p) && +p >= 1 && +p <= 604;
+      };
+      Object.keys(q.days).forEach(function (k) {
+        var d = q.days[k];
+        if (!ISO_RE.test(k)) delete q.days[k];
+        else if (Array.isArray(d))
+          q.days[k] = d.filter(function (p) {
+            return page(p);
+          });
+        else if (!num(d) || d < 0) delete q.days[k];
+      });
+      if (q.khatm.on && !(ISO_RE.test(q.khatm.start) && ISO_RE.test(q.khatm.end))) q.khatm.on = false;
+      Object.keys(q.khatm.read).forEach(function (p) {
+        if (!page(p) || !ISO_RE.test(q.khatm.read[p])) delete q.khatm.read[p];
+      });
+      Object.keys(q.hifz).forEach(function (p) {
+        var h = q.hifz[p];
+        if (!page(p) || !Array.isArray(h) || !(h[0] >= 1 && h[0] <= 3) || !ISO_RE.test(h[1])) delete q.hifz[p];
+      });
+      q.marks = q.marks.filter(function (m) {
+        return m && m.s >= 1 && m.s <= 114 && m.a >= 1 && m.a <= 286;
+      });
+      q.at.p = page(q.at.p) ? +q.at.p : 0;
+    })(s.quran);
     Object.keys(s.counts).forEach(function (k) {
       if (!num(s.counts[k]) || s.counts[k] < 0) delete s.counts[k];
     });
@@ -909,6 +948,47 @@
     });
     return s;
   }
+  /* two devices' reading joined: a day's pages are the pages of both, the khatm begun last is kept with what each read of
+     it, and a page's memorisation is that practised last */
+  function mergeQuran(a, b) {
+    if (!b) return;
+    if (((b.at && b.at.t) || 0) > (a.at.t || 0)) a.at = b.at;
+    Object.keys(b.days || {}).forEach(function (k) {
+      var x = a.days[k],
+        y = b.days[k];
+      if (Array.isArray(x) && Array.isArray(y))
+        a.days[k] = x.concat(
+          y.filter(function (p) {
+            return x.indexOf(p) < 0;
+          })
+        );
+      else if (!x) a.days[k] = y;
+      else if (!Array.isArray(x) || !Array.isArray(y))
+        a.days[k] = Math.max(Array.isArray(x) ? x.length : +x || 0, Array.isArray(y) ? y.length : +y || 0);
+    });
+    var ka = a.khatm,
+      kb = b.khatm || {};
+    if (kb.on && (!ka.on || kb.start > ka.start)) a.khatm = Object.assign({}, kb, { past: ka.past });
+    else if (kb.on && ka.on && kb.start === ka.start)
+      Object.keys(kb.read).forEach(function (p) {
+        if (!ka.read[p]) ka.read[p] = kb.read[p];
+      });
+    if ((kb.past || []).length > a.khatm.past.length) a.khatm.past = kb.past;
+    Object.keys(b.hifz || {}).forEach(function (p) {
+      if (!a.hifz[p] || b.hifz[p][1] > a.hifz[p][1]) a.hifz[p] = b.hifz[p];
+    });
+    Object.keys(b.led || {}).forEach(function (s) {
+      if (!a.led[s] || b.led[s] > a.led[s]) a.led[s] = b.led[s];
+    });
+    (b.marks || []).forEach(function (m) {
+      if (
+        !a.marks.some(function (x) {
+          return x.s === m.s && x.a === m.a;
+        })
+      )
+        a.marks.push(m);
+    });
+  }
   function mergeRecords(cur, inc) {
     var maxMap = function (dst, src) {
       Object.keys(src || {}).forEach(function (k) {
@@ -1064,6 +1144,7 @@
     });
     if (inc.jumuah && inc.jumuah.kahf)
       cur.jumuah.kahf.page = Math.max(cur.jumuah.kahf.page || 0, inc.jumuah.kahf.page || 0);
+    mergeQuran(cur.quran, inc.quran);
     var jids = {};
     cur.journal.items.forEach(function (d) {
       if (d && d.id) jids[d.id] = 1;

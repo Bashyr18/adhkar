@@ -232,117 +232,33 @@
   display: none;
 }
 
-/* the opening pages (mushaf-open.js) */
+/* the opening pages: the illumination, and the verses in its roundel; they stand taller than the rest */
 .q-open {
-  --o-teal: #74c1be;
-  --o-green: #1a8f4f;
-  --o-pink: #e59bb4;
-  --o-red: #d5205a;
-  --o-cream: #f6f0de;
-  --o-ink: #14120d;
+  height: calc(var(--u) * 1896);
 }
-.q-ill,
-.q-art {
+.q-ill {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.q-ill.flip {
+.q-open[data-p='2'] .q-ill {
   transform: scaleX(-1);
 }
-.q-open .q-l.mid,
-.q-open .q-bis,
-.q-open .q-ban {
+.q-open :is(.q-l.mid, .q-bis, .q-ban) {
   left: 0;
   right: auto;
-  width: calc(var(--u) * 846);
+  width: calc(var(--u) * 816);
 }
 .q-open[data-p='2'] :is(.q-l.mid, .q-bis, .q-ban) {
-  left: calc(var(--u) * 129);
+  left: calc(var(--u) * 159);
 }
 .q-open .q-no {
   display: none;
 }
 .q-open .q-ban b {
-  font-size: calc(var(--u) * 78);
-}
-.q-open .q-bis {
   font-size: calc(var(--u) * 72);
 }
-.o-teal,
-.o-tealf {
-  fill: #74c1be;
-}
-.o-green {
-  fill: #1a8f4f;
-}
-.o-leafy {
-  fill: #1a8f4f;
-}
-.o-sage {
-  fill: #8cc79b;
-}
-.o-pink,
-.o-pinkf {
-  fill: #e59bb4;
-}
-.o-rose {
-  fill: #e0678f;
-}
-.o-red {
-  fill: #d5205a;
-}
-.o-cream {
-  fill: #f6f0de;
-}
-.o-ink {
-  fill: #14120d;
-}
-.o-disc {
-  fill: var(--q-paper);
-}
-.o-l {
-  stroke: #2b4a3f;
-  stroke-width: 0.7;
-}
-.o-lc {
-  stroke: #f6f0de;
-  stroke-width: 2.4;
-}
-.o-lw {
-  stroke: #f6f0de;
-  stroke-width: 2.6;
-}
-.o-edge {
-  fill: none;
-  stroke: #14120d;
-  stroke-width: 6.4;
-}
-.o-vine,
-.o-stem {
-  fill: none;
-  stroke: #f6f0de;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-}
-.o-stem {
-  stroke: #f2c3d0;
-  stroke-width: 7;
-}
-.o-vein {
-  fill: none;
-  stroke: #d5205a;
-  stroke-width: 1.4;
-}
-.o-bar {
-  fill: none;
-  stroke: #0f7a40;
-  stroke-width: 6;
-}
-.o-rope {
-  fill: none;
-  stroke: #f6f0de;
-  stroke-width: 7;
-  stroke-dasharray: 9 5;
+.q-open .q-bis {
+  font-size: calc(var(--u) * 62);
 }
