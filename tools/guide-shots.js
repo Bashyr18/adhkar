@@ -21,6 +21,10 @@ const PORT = 5190,
 const PHONE = {
   today: '#/',
   adhkar: '#/adhkar',
+  quran: '#/quran',
+  qpage: '#/q/604',
+  qknown: '#/quran/known',
+  qlead: '#/quran/lead',
   collection: '#/c/morning',
   reader: '#/r/morning/0',
   search: '#/search',
@@ -66,7 +70,7 @@ const RAMADAN = {
   salah: '#/salah',
   tracker: '#/tracker',
   month: '#/ramadan',
-  taraweeh: '#/ramadan',
+  taraweeh: '#/quran/tarawih',
   fasts: '#/ramadan',
   nights: '#/ramadan'
 };
@@ -84,21 +88,33 @@ const NEW = {
 const SHEET = { 'theme-sheet': '#/profile|[data-a="theme"]', masjids: 'masjids' };
 /* what is published: the default run takes these and no others */
 const USED = {
-  scene: 'wide,tall',
-  dark: 'today,reader,salah,qibla,answered,notebook,tracker,collection,learn-fajr,wudu',
-  light: 'today,collection,salah',
-  ar: 'today,answered',
+  dark: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker,collection,learn-fajr,wudu',
+  light: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker,collection',
+  ar: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker',
+  'ar-light': 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker',
   new: 'rain,snow,voice',
   island: 'island',
+  'island-light': 'island',
+  'island-ar': 'island',
+  'island-ar-light': 'island',
   'island-friday': 'island',
   handsfree: 'handsfree',
   'handsfree-light': 'handsfree',
+  'handsfree-ar': 'handsfree',
+  'handsfree-ar-light': 'handsfree',
   friday: 'today',
   'friday-light': 'today,kahf',
-  ramadan: 'today,fasts,nights',
-  'ramadan-light': 'today',
+  'friday-ar': 'today',
+  'friday-ar-light': 'today,kahf',
+  ramadan: 'today,taraweeh,fasts,nights',
+  'ramadan-light': 'today,taraweeh',
+  'ramadan-ar': 'today,taraweeh',
+  'ramadan-ar-light': 'today,taraweeh',
   'ramadan-eid': 'month',
-  desk: 'today,tracker,reader,print'
+  desk: 'today,quran,tracker,reader,print',
+  'desk-light': 'today',
+  'desk-ar': 'today',
+  'desk-ar-light': 'today'
 };
 const GROUPS = {
   /* the app's own sky at dusk, with nothing over it: the guide opens on it */
@@ -108,10 +124,11 @@ const GROUPS = {
     /* the window, and what of it is kept */
     shots: { wide: [[1200, 675, 2]], tall: [[1200, 980, 2.5], { x: 660, y: 0, width: 452, height: 980, scale: 1 }] }
   },
-  /* every screen in all three: the guide's Day / Night and English / العربية switches change every picture */
+  /* every screen in all four: the guide's Day / Night and English / العربية switches change every picture */
   dark: { theme: 'dark', shots: Object.keys(PHONE) },
   light: { theme: 'light', shots: Object.keys(PHONE) },
   ar: { theme: 'dark', ar: true, shots: Object.keys(PHONE) },
+  'ar-light': { theme: 'light', ar: true, shots: Object.keys(PHONE) },
   extra: { theme: 'dark', shots: SHEET },
   'extra-light': { theme: 'light', dir: 'extra', suffix: '-light', shots: SHEET },
   'extra-ar': { theme: 'dark', ar: true, dir: 'extra', suffix: '-ar', shots: SHEET },
@@ -137,6 +154,14 @@ const GROUPS = {
   island: { theme: 'dark', touch: true, dir: 'extra', shots: { island: 'island' } },
   'island-light': { theme: 'light', touch: true, dir: 'extra', suffix: '-light', shots: { island: 'island' } },
   'island-ar': { theme: 'dark', ar: true, touch: true, dir: 'extra', suffix: '-ar', shots: { island: 'island' } },
+  'island-ar-light': {
+    theme: 'light',
+    ar: true,
+    touch: true,
+    dir: 'extra',
+    suffix: '-ar-light',
+    shots: { island: 'island' }
+  },
   'island-friday': {
     theme: 'dark',
     touch: true,
@@ -156,6 +181,14 @@ const GROUPS = {
   friday: { theme: 'dark', at: '2026-11-20T09:30:00', shots: FRIDAY },
   'friday-light': { theme: 'light', at: '2026-11-20T09:30:00', dir: 'friday', suffix: '-light', shots: FRIDAY },
   'friday-ar': { theme: 'dark', ar: true, at: '2026-11-20T09:30:00', dir: 'friday', suffix: '-ar', shots: FRIDAY },
+  'friday-ar-light': {
+    theme: 'light',
+    ar: true,
+    at: '2026-11-20T09:30:00',
+    dir: 'friday',
+    suffix: '-ar-light',
+    shots: FRIDAY
+  },
   'ramadan-light': {
     theme: 'light',
     at: '2027-02-18T15:20:00',
@@ -173,6 +206,15 @@ const GROUPS = {
     suffix: '-ar',
     shots: RAMADAN
   },
+  'ramadan-ar-light': {
+    theme: 'light',
+    ar: true,
+    at: '2027-02-18T15:20:00',
+    month: true,
+    dir: 'ramadan',
+    suffix: '-ar-light',
+    shots: RAMADAN
+  },
   /* the promo films' own screens (tools/promo): the reader with its recitation, al-Kahf with its translation,
      and the Ramaḍān page from top to foot, which the general film scrolls through */
   'promo-extra': {
@@ -184,6 +226,13 @@ const GROUPS = {
   handsfree: { theme: 'dark', dir: 'extra', shots: { handsfree: 'handsfree' } },
   'handsfree-light': { theme: 'light', dir: 'extra', suffix: '-light', shots: { handsfree: 'handsfree' } },
   'handsfree-ar': { theme: 'dark', ar: true, dir: 'extra', suffix: '-ar', shots: { handsfree: 'handsfree' } },
+  'handsfree-ar-light': {
+    theme: 'light',
+    ar: true,
+    dir: 'extra',
+    suffix: '-ar-light',
+    shots: { handsfree: 'handsfree' }
+  },
   'ramadan-ten': {
     theme: 'dark',
     at: '2027-03-01T21:00:00',
@@ -233,6 +282,7 @@ const GROUPS = {
     shots: {
       today: '#/',
       adhkar: '#/adhkar',
+      quran: '#/q/603',
       reader: '#/r/morning/0',
       tracker: '#/tracker',
       insights: '#/insights',
@@ -262,6 +312,14 @@ const GROUPS = {
     dir: 'desk',
     suffix: '-ar',
     shots: { today: '#/', tracker: '#/tracker', notebook: 'notebook' }
+  },
+  'desk-ar-light': {
+    theme: 'light',
+    ar: true,
+    desk: true,
+    dir: 'desk',
+    suffix: '-ar-light',
+    shots: { today: '#/' }
   },
   /* Google Play's tablet and foldable cards (tools/play_shots.js): the Android tablet layout, as a tablet or an
      opened foldable shows it (no ?desk, so none of the computer's parts), into build/play-raw */
@@ -339,9 +397,55 @@ function sample(now, g) {
   }
   const t = iso(new Date(now));
   prayed[t] = { fajr: 1 };
+  const shiftDay = (n) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() + n);
+    return iso(d);
+  };
+  /* sample Qurʾān state: a 30-day khatm in progress, Juzʾ 30 memorised with a few pages due for review, and tarāwīḥ */
+  const qRead = {},
+    qDays = {},
+    qHifz = {};
+  for (let i = 10; i >= 1; i--) {
+    const dk = shiftDay(-i),
+      p0 = (10 - i) * 20 + 1,
+      arr = [];
+    for (let p = p0; p < p0 + 20; p++) {
+      qRead[p] = dk;
+      arr.push(p);
+    }
+    qDays[dk] = arr;
+  }
+  qDays[t] = [201, 202, 203, 204];
+  qDays[t].forEach((p) => (qRead[p] = t));
+  for (let p = 582; p <= 604; p++) {
+    if (p <= 586) qHifz[p] = [2, shiftDay(-3), 1];
+    else if (p <= 590) qHifz[p] = [2, shiftDay(-2), 1];
+    else qHifz[p] = [3, shiftDay(-4), 14];
+  }
+  const quran = {
+    at: { p: 582, t: now - 3600e3 },
+    days: qDays,
+    khatm: { on: true, start: shiftDay(-10), end: shiftDay(19), from: 1, by: 'prayer', read: qRead, past: [] },
+    hifz: qHifz,
+    marks: [
+      { s: 2, a: 255, t: now - 5 * 864e5 },
+      { s: 18, a: 10, t: now - 2 * 864e5 },
+      { s: 112, a: 1, t: now - 864e5 }
+    ],
+    led: {},
+    lead: { len: 'usual', plan: {} },
+    tw: { way: 'lead', rak: 8, part: 0, end: 0, to: {} },
+    rem: { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr' },
+    home: '',
+    night: '',
+    till: 'on',
+    set: 1,
+    hint: 1
+  };
   /* the sample Ramaḍān (1448, from 8 February 2027): every day so far kept but the fourth, tarāwīḥ on all nights but
      one, and a juzʾ a day */
-  const extra = {};
+  const extra = { quran };
   if (g.month) {
     const first = new Date(2027, 1, 8, 12).getTime(),
       day = Math.round((new Date(now).setHours(12, 0, 0, 0) - first) / 864e5) + 1,
@@ -356,6 +460,9 @@ function sample(now, g) {
     }
     for (let n = 0; n < 29 && n < day - 1; n++) if (n !== 5) taraweeh[on(n)] = n % 3 ? 8 : 20;
     for (let j = 1; j <= Math.min(30, day); j++) juz[j] = 1;
+    const twTo = {};
+    for (let n = 1; n < day && n <= 29; n++) twTo[on(n - 1)] = Math.min(240, n * 8);
+    quran.tw.to = twTo;
     extra.fasts = fasts;
     extra.ramadan = { skip, taraweeh, khatm: { juz, done: 0 } };
   }
@@ -387,7 +494,7 @@ function sample(now, g) {
       { theme: g.theme, lang: g.ar ? 'ar' : null },
       g.phone && { recite: { morning: { mode: 'auto', times: 'full' }, evening: { mode: 'voice', times: 'full' } } }
     ),
-    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, lastBackupAt: now },
+    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, greet: t, lastBackupAt: now },
     saved: ['morning|kursi', 'morning|ikhlas', 'sleep|z-quls'],
     done,
     prayed,
@@ -470,8 +577,11 @@ async function run(page) {
   await page.eval("location.hash='#/';1");
   await page.wait(1200);
   for (const [shot, route] of Object.entries(shots)) {
-    /* from Today each time, so the key back names it */
-    if (route.indexOf('#/') === 0) {
+    /* from its parent tab each time, so the key back and active tab match */
+    if (route.indexOf('#/quran/') === 0) {
+      await page.eval("location.hash='#/quran';1");
+      await page.wait(500);
+    } else if (route.indexOf('#/') === 0 || route === 'notebook') {
       await page.eval("location.hash='#/';1");
       await page.wait(500);
     }
@@ -627,6 +737,14 @@ async function run(page) {
       const [hash, tap] = route.split('|');
       await page.eval(`location.hash=${JSON.stringify(hash)};1`);
       await page.wait(1500);
+      if (hash.indexOf('#/q/') === 0) {
+        for (let i = 0; i < 40; i++) {
+          const ready = await page.eval("!!document.querySelector('.q-pg:not(.q-wait)')");
+          if (ready) break;
+          await page.wait(150);
+        }
+        await page.wait(300);
+      }
       if (tap) {
         await page.eval(`(function(){var b=document.querySelector(${JSON.stringify(tap)});if(b)b.click();return 1})()`);
         await page.wait(1100);
