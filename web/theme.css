@@ -93,6 +93,35 @@ h1 em {
 [aria-current] > .ic.both > .sd {
   display: block;
 }
+/* selected tab icon: smooth opacity + scale cross-morph (transform & opacity only) */
+.nav a .ic.both > path:not(.sd) {
+  display: block;
+  opacity: 1;
+  transform: scale(1);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--t-fast) var(--e-out),
+    transform var(--t-mid) var(--e-out);
+}
+.nav a .ic.both > .sd {
+  display: block;
+  opacity: 0;
+  transform: scale(0.82);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--t-fast) var(--e-out),
+    transform var(--t-mid) var(--e-spring);
+}
+.nav a[aria-current] > .ic.both > path:not(.sd) {
+  opacity: 0;
+  transform: scale(0.88);
+}
+.nav a[aria-current] > .ic.both > .sd {
+  opacity: 1;
+  transform: scale(1);
+}
 
 /* ---------- per-page accent + ambient light ---------- */
 :root {
@@ -127,7 +156,7 @@ body::before {
 .nav .pill {
   background: color-mix(in srgb, var(--page) 14%, transparent);
   border-color: color-mix(in srgb, var(--page) 38%, transparent);
-  transition: transform 0.45s var(--spring);
+  transition: transform var(--t-slow) var(--e-spring);
 } /* only the slide animates: colour transitions would repaint the bar on every frame */
 .sec a {
   color: var(--page);
@@ -2183,12 +2212,61 @@ a,
   content-visibility: auto;
   contain-intrinsic-size: auto 58px;
 }
-.is-pressed:where(.btn, .set, .li, .chip, a.card, button.card, .qa a, .pdots button) {
-  transform: scale(0.975);
-  transition: transform 0.08s ease-out;
+/* instant press feedback across every tappable surface (transform & opacity only, zero delay) */
+.is-pressed:where(.btn, a.card, button.card, .feature, .qa a, .qa button, .jr, .jp, .rm-do, .xp-i, .opt, .fr-kahf-go) {
+  transform: scale(0.976);
+  transition: transform var(--t-fast) var(--e-out);
 }
-.is-pressed:where(.set, .li) {
-  background-color: color-mix(in srgb, var(--t1) 5%, transparent);
+.is-pressed:where(.set, .li, .qx-r, .st-r, .dr, .tw-set) {
+  transform: scale(0.988);
+  opacity: 0.86;
+  transition:
+    transform var(--t-fast) var(--e-out),
+    opacity var(--t-fast) var(--e-out);
+}
+.is-pressed:where(.ib, .back, .chip, .pdots button, .rak button, .seg button, .q-k, .rmd, .chk, .fr-tk, .nav a) {
+  transform: scale(0.93);
+  transition: transform var(--t-fast) var(--e-out);
+}
+.is-pressed.counter {
+  transform: scale(0.94);
+  transition: transform var(--t-fast) var(--e-out);
+}
+/* numbers rolling cleanly in place without layout shift */
+.num-roll-up {
+  display: inline-block;
+  animation: numRollUp var(--t-fast) var(--e-out) both;
+}
+.num-roll-dn {
+  display: inline-block;
+  animation: numRollDn var(--t-fast) var(--e-out) both;
+}
+@keyframes numRollUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 42%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes numRollDn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -42%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stepper b.num {
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
 }
 
 /* ---------- the welcome ---------- */
@@ -4405,10 +4483,10 @@ html.calm .dnudge.dn-island.in {
   box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.75);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  transform: translate(-50%, 12px) scale(0.97);
+  transform: translate3d(-50%, 14px, 0) scale(0.97);
   transition:
-    opacity 0.3s var(--out),
-    transform 0.45s var(--spring);
+    opacity var(--t-mid) var(--e-out),
+    transform var(--t-mid) var(--e-out);
 }
 .toast:not(:has(.ti)) {
   padding-left: 16px;
@@ -4428,7 +4506,7 @@ html.calm .dnudge.dn-island.in {
   height: 15px;
 }
 .toast.on {
-  transform: translate(-50%, 0) scale(1);
+  transform: translate3d(-50%, 0, 0) scale(1);
 }
 
 /* ---------- the great days ---------- */
@@ -4837,11 +4915,16 @@ body.reading-down .back {
 /* ---------- speed ---------- */
 /* a tab fades in as one layer, not one animation per card */
 .view.tabin {
-  animation: tabin 0.14s ease-out both;
+  animation: tabin var(--t-fast) var(--e-out) both;
 }
 @keyframes tabin {
   from {
     opacity: 0.001;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -6288,7 +6371,7 @@ html[dir='rtl'] body .tx-t {
   }
 }
 .counter.pace .c.roll {
-  animation: paceRoll 0.34s var(--out);
+  animation: paceRoll var(--t-mid) var(--e-out);
 }
 @keyframes paceRoll {
   from {
@@ -10194,6 +10277,15 @@ html.calm .drop {
   min-height: 42px;
   padding: 0;
   border-radius: 14px;
+}
+.dr-look .seg.has-thumb button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.dr-look .seg > .seg-thumb {
+  border-radius: 14px;
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
 }
 .dr-look .seg button[aria-pressed='true'] {
   color: var(--gold2);

@@ -23,6 +23,12 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  /* shared motion tokens: 130 / 210 / 260 ms, two curves */
+  --t-fast: 130ms;
+  --t-mid: 210ms;
+  --t-slow: 260ms;
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-spring: cubic-bezier(0.32, 1.28, 0.48, 1);
   --nav-h: 68px;
   --fs-display: clamp(26px, 8.4vw, 34px);
   --fs-title: clamp(19px, 5.8vw, 22px);
@@ -291,35 +297,33 @@ svg {
 /* the page arrives as one: every card starts from the same place at the same moment, so the gaps between them never
    close up and open again on the way */
 .view.in > *:nth-child(-n + 9) {
-  animation: rise 0.28s var(--out) both;
+  animation: rise var(--t-slow) var(--e-out) both;
 }
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-/* a page's title rises from behind its own line, its eyebrow a moment before */
+/* a page's title rises with the same shared curve (transform and opacity only) */
 .view.in .top h1 {
-  animation: titlein 0.45s var(--out) both;
+  animation: titlein var(--t-slow) var(--e-out) both;
 }
 .view.in .top .eyebrow {
-  animation: fade 0.5s var(--out) both;
+  animation: fade var(--t-mid) var(--e-out) both;
 }
 @keyframes titlein {
   from {
     opacity: 0;
-    transform: translateY(0.5em);
-    clip-path: inset(0 -10% 100% -10%);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
     transform: none;
-    clip-path: inset(-20% -10% -30% -10%);
   }
 }
 @keyframes fade {
@@ -413,9 +417,7 @@ svg {
   border: 1px solid var(--line);
   color: var(--t1);
   flex: none;
-  transition:
-    transform 0.2s var(--ease),
-    background 0.2s;
+  transition: transform var(--t-fast) var(--e-out);
   position: relative;
 }
 .ib:active {
@@ -512,9 +514,7 @@ svg {
 }
 a.card,
 button.card {
-  transition:
-    transform 0.22s var(--ease),
-    border-color 0.2s;
+  transition: transform var(--t-fast) var(--e-out);
 }
 a.card:active,
 button.card:active,
@@ -655,9 +655,8 @@ button.card:active,
   font: 700 14.5px/1.2 var(--f-ui);
   text-align: center;
   transition:
-    transform 0.18s var(--ease),
-    opacity 0.2s,
-    background 0.2s;
+    transform var(--t-fast) var(--e-out),
+    opacity var(--t-fast) var(--e-out);
   user-select: none;
   position: relative;
   overflow: hidden;
@@ -784,8 +783,8 @@ button.card:active,
   contain: layout paint style;
   backface-visibility: hidden;
   transition:
-    transform 0.35s var(--out),
-    opacity 0.3s;
+    transform var(--t-slow) var(--e-out),
+    opacity var(--t-mid) var(--e-out);
 }
 .nav.hide {
   transform: translate3d(0, 130%, 0);
@@ -816,13 +815,13 @@ button.card:active,
 .nav a .ic {
   width: 23px;
   height: 23px;
-  transition: transform 0.35s var(--spring);
+  transition: transform var(--t-mid) var(--e-spring);
 }
 .nav a[aria-current] {
   color: var(--gold2);
 }
 .nav a[aria-current] .ic {
-  transform: translateY(-1px) scale(1.06);
+  transform: translateY(-1.5px) scale(1.08);
 }
 .nav .pill {
   position: absolute;
@@ -835,7 +834,7 @@ button.card:active,
   background: var(--gold-soft);
   border: 1px solid var(--gold-line);
   transform: translate3d(calc(var(--i, 0) * 100%), 0, 0);
-  transition: transform 0.45s var(--spring);
+  transition: transform var(--t-slow) var(--e-spring);
 }
 .navfade {
   position: fixed;
@@ -1279,6 +1278,7 @@ button.card:active,
   background: #fff;
 }
 .seg {
+  position: relative;
   display: flex;
   padding: 4px;
   gap: 4px;
@@ -1299,6 +1299,8 @@ button.card:active,
   }
 }
 .seg button {
+  position: relative;
+  z-index: 1;
   flex: 1 0 auto;
   min-width: 0;
   min-height: 40px;
@@ -1312,13 +1314,29 @@ button.card:active,
   gap: 6px;
   white-space: nowrap;
   transition:
-    background 0.2s,
-    color 0.2s;
+    color var(--t-fast) var(--e-out),
+    transform var(--t-fast) var(--e-out);
 }
 .seg button[aria-pressed='true'] {
   background: var(--s3);
   color: var(--t1);
   box-shadow: var(--hi);
+}
+.seg.has-thumb button[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.seg-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 4px;
+  left: 0;
+  border-radius: 12px;
+  background: var(--s3);
+  box-shadow: var(--hi);
+  pointer-events: none;
+  transform-origin: left center;
+  will-change: transform;
 }
 .seg button .ok {
   width: 6px;
@@ -1341,12 +1359,12 @@ button.card:active,
   flex-direction: column;
   background: var(--bg);
   padding-top: var(--sat);
-  animation: readerIn 0.42s var(--out);
+  animation: readerIn var(--t-slow) var(--e-out);
 }
 @keyframes readerIn {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.985);
+    transform: translate3d(0, 18px, 0) scale(0.988);
   }
   to {
     opacity: 1;
@@ -1354,12 +1372,12 @@ button.card:active,
   }
 }
 .reader.out {
-  animation: readerOut 0.28s var(--ease) forwards;
+  animation: readerOut var(--t-mid) var(--e-out) forwards;
 }
 @keyframes readerOut {
   to {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 18px, 0);
   }
 }
 .reader::before {
@@ -1883,13 +1901,47 @@ button.card:active,
   place-items: center;
   color: transparent;
   flex: none;
-  transition: all 0.2s;
+  transition:
+    transform var(--t-fast) var(--e-out),
+    opacity var(--t-fast) var(--e-out);
 }
 .chk.on {
   background: var(--gold);
   border-color: var(--gold);
   color: var(--on-gold);
-  animation: pop 0.35s var(--spring);
+}
+.chk.just-on,
+.pdot.just-on b,
+.fr-tk.just-on,
+.fr-tick.just-on,
+.rm-do.just-on i {
+  animation: tickPop var(--t-mid) var(--e-spring);
+}
+.just-on .ic path {
+  stroke-dasharray: 28;
+  stroke-dashoffset: 0;
+  animation: tickDraw var(--t-mid) var(--e-out) both;
+}
+@keyframes tickPop {
+  0% {
+    transform: scale(0.84);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes tickDraw {
+  from {
+    stroke-dashoffset: 28;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
 }
 .pt .bell {
   width: 38px;
@@ -1963,7 +2015,7 @@ button.card:active,
   border: 1px solid var(--line);
   font: 800 14px/1 var(--f-ui);
   color: var(--t2);
-  transition: all 0.2s;
+  transition: transform var(--t-fast) var(--e-out);
 }
 .rak button[aria-pressed='true'] {
   background: var(--h, var(--gold));
@@ -2650,25 +2702,48 @@ button.card:active,
   border-radius: 99px;
   background: var(--s4);
   flex: none;
-  transition: background 0.25s;
+  transition: background-color var(--t-mid) var(--e-out);
 }
 .sw::after {
   content: '';
   position: absolute;
   top: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s var(--spring);
+  transform-origin: left center;
+  will-change: transform;
+  transition: transform var(--t-mid) var(--e-spring);
+}
+[dir='rtl'] .sw::after {
+  transform-origin: right center;
 }
 .sw[aria-checked='true'] {
   background: var(--gold);
 }
 .sw[aria-checked='true']::after {
-  transform: translateX(20px);
+  transform: translate3d(20px, 0, 0);
+  transform-origin: right center;
+}
+[dir='rtl'] .sw[aria-checked='true']::after {
+  transform: translate3d(-20px, 0, 0);
+  transform-origin: left center;
+}
+.sw.is-pressed::after,
+.sw:active::after {
+  transform: scaleX(1.18) scaleY(0.94);
+  transition-duration: var(--t-fast);
+}
+.sw.is-pressed[aria-checked='true']::after,
+.sw:active[aria-checked='true']::after {
+  transform: translate3d(20px, 0, 0) scaleX(1.18) scaleY(0.94);
+}
+[dir='rtl'] .sw.is-pressed[aria-checked='true']::after,
+[dir='rtl'] .sw:active[aria-checked='true']::after {
+  transform: translate3d(-20px, 0, 0) scaleX(1.18) scaleY(0.94);
 }
 .stepper {
   display: inline-flex;
@@ -2741,12 +2816,13 @@ button.card:active,
   inset: 0;
   z-index: 80;
   background: rgba(2, 3, 8, 0.55);
-  animation: fade 0.25s;
+  animation: fade var(--t-mid) var(--e-out);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
+  transition: opacity var(--t-mid) var(--e-out);
 }
 .scrim.out {
-  animation: fade 0.2s reverse forwards;
+  animation: fade var(--t-mid) var(--e-out) reverse forwards;
 }
 .sheet {
   position: fixed;
@@ -2756,9 +2832,7 @@ button.card:active,
   z-index: 81;
   /* half the page at most; drawn up by its handle, or while words are typed in it, it may take more */
   max-height: max(50vh, 340px);
-  transition:
-    max-height 0.36s var(--out),
-    transform 0.3s var(--out);
+  transition: transform var(--t-slow) var(--e-out);
   display: flex;
   flex-direction: column;
   margin: 0 auto;
@@ -2768,8 +2842,9 @@ button.card:active,
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, 0.7);
-  animation: sheetIn 0.42s var(--out);
+  animation: sheetIn var(--t-slow) var(--e-out);
   padding-bottom: var(--sab);
+  will-change: transform;
 }
 /* a picture or a route to look at needs a little more */
 .sheet.ample {
@@ -2780,11 +2855,11 @@ button.card:active,
   max-height: 88vh;
 }
 .sheet.out {
-  animation: sheetOut 0.25s var(--ease) forwards;
+  animation: sheetOut var(--t-mid) var(--e-out) forwards;
 }
 @keyframes sheetIn {
   from {
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
   }
   to {
     transform: none;
@@ -2792,7 +2867,7 @@ button.card:active,
 }
 @keyframes sheetOut {
   to {
-    transform: translateY(100%);
+    transform: translate3d(0, 100%, 0);
   }
 }
 .sheet .grab {
@@ -2927,15 +3002,24 @@ button.card:active,
   display: grid;
   place-items: center;
 }
-.opt[aria-pressed='true'] .rad {
-  border-color: var(--gold);
-}
-.opt[aria-pressed='true'] .rad::after {
+.opt .rad::after {
   content: '';
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--gold);
+  opacity: 0;
+  transform: scale(0.2);
+  transition:
+    transform var(--t-fast) var(--e-spring),
+    opacity var(--t-fast) var(--e-out);
+}
+.opt[aria-pressed='true'] .rad {
+  border-color: var(--gold);
+}
+.opt[aria-pressed='true'] .rad::after {
+  opacity: 1;
+  transform: scale(1);
 }
 
 /* toast */
@@ -2944,7 +3028,7 @@ button.card:active,
   left: 50%;
   bottom: calc(var(--sab) + var(--nav-h) + 26px);
   z-index: 120;
-  transform: translate(-50%, 20px);
+  transform: translate3d(-50%, 16px, 0);
   opacity: 0;
   pointer-events: none;
   width: max-content;
@@ -2955,10 +3039,13 @@ button.card:active,
   color: var(--bg);
   font: 700 13.5px/1.35 var(--f-ui);
   box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.6);
-  transition: all 0.35s var(--out);
+  transition:
+    transform var(--t-mid) var(--e-out),
+    opacity var(--t-mid) var(--e-out);
   display: flex;
   align-items: center;
   gap: 10px;
+  will-change: transform, opacity;
 }
 .toast span {
   min-width: 0;
@@ -2966,7 +3053,9 @@ button.card:active,
 }
 .toast.on {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+  touch-action: none;
 }
 .toast.hi {
   bottom: calc(var(--sab) + 150px);

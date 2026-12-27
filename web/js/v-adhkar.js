@@ -2069,11 +2069,16 @@
     if (k === 'sound' && v) A.fx.click();
   };
   A.acts['ar-size'] = function (el) {
-    S.prefs.ar = A.clamp(S.prefs.ar + +el.dataset.d * 2, 22, 52);
+    var d = +el.dataset.d,
+      prev = S.prefs.ar;
+    S.prefs.ar = A.clamp(S.prefs.ar + d * 2, 22, 52);
     A.applyTheme();
     A.save();
     var b = el.parentNode.querySelector('b');
-    if (b) b.textContent = S.prefs.ar;
+    if (b) {
+      if (S.prefs.ar !== prev && A.rollNum) A.rollNum(b, A.fmtN(S.prefs.ar), d);
+      else b.textContent = A.fmtN(S.prefs.ar);
+    }
     A.N.haptic('tick');
   };
   /* the volume keys are the phone's own */
