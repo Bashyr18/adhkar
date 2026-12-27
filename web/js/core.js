@@ -954,6 +954,9 @@
   A.showTr = function () {
     return !(A.ar ? A.ar() : S.prefs.lang === 'ar') && S.prefs.tr !== false;
   };
+  A.showEn = function () {
+    return !(A.ar ? A.ar() : S.prefs.lang === 'ar') && S.prefs.en !== false;
+  };
   var storageWarned = false;
   var saveTimer;
   var saveNow = function (flush) {

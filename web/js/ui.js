@@ -232,7 +232,7 @@
         '</div><div class="tx-t" dir="ltr" lang="en">' +
         vn(it.tr) +
         '</div></section>';
-    if (S.prefs.en && it.en)
+    if (A.showEn() && it.en)
       h +=
         '<section class="tx-b tx-en"><div class="tx-h">' +
         A.T('Translation') +

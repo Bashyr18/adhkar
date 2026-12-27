@@ -427,7 +427,7 @@
     'About, sources & contact': 'حول التطبيق والمصادر والتواصل',
     'References, privacy, feedback': 'المراجع والخصوصية والملاحظات',
     'Theme, motion, clock, Hijri date': 'المظهر والحركة والساعة والتاريخ الهجري',
-    'Arabic size, transliteration, counting': 'حجم الخط والترجمة والعدّ',
+    'Arabic size, transliteration, counting': 'حجم الخط والإيقاع والعدّ',
     'Home-screen widgets, shortcuts, haptics': 'أدوات الشاشة والاختصارات والاهتزاز',
     'Export, import, reset': 'تصدير واستيراد ومسح',
     'Theme and accent': 'المظهر واللون',
@@ -1643,6 +1643,12 @@
       }
     ],
     [
+      /^(Tonight is n|N)ight (\d+)(?: of Ramaḍān)?$/,
+      function (m) {
+        return m[1] === 'N' ? 'ليلة ' + m[2] + ' من رمضان' : 'الليلة هي الليلة ' + m[2];
+      }
+    ],
+    [
       /^(.{1,24}\d.{0,12}) to (.{1,24}\d.{0,12})$/,
       function (m) {
         return T(m[1]) + ' إلى ' + T(m[2]);
@@ -2489,12 +2495,8 @@
   };
   A.setLang = function (lang) {
     S.prefs.lang = lang;
-    /* Arabic readers read the dhikr itself; transliteration is off in Arabic while their English choice is kept */
-    if (lang === 'ar') {
-      S.prefs.en = false;
-    } else {
-      S.prefs.en = true;
-    }
+    /* Arabic never shows either (A.showTr, A.showEn). Earlier versions turned the translation off there, so it comes back on */
+    if (lang !== 'ar') S.prefs.en = true;
     A.save(true);
     A.N.sync();
     location.reload();
@@ -2506,9 +2508,6 @@
   /* first run on an Arabic phone starts in Arabic */
   if (S.prefs.lang == null) {
     S.prefs.lang = /^ar/i.test(navigator.language || '') ? 'ar' : 'en';
-    if (S.prefs.lang === 'ar') {
-      S.prefs.en = false;
-    }
   }
   /* the notes beside the adhkār: instructions, and the words of a narration where the note quotes one (Muslim 807, al-Bukhārī
      1154, Abū Dāwūd 521) */
@@ -2832,7 +2831,30 @@
     'In the last third of every night, Allah answers whoever calls upon Him.':
       'في الثلث الأخير من كل ليلة يستجيب الله لمن دعاه.',
     'It is prayed two by two, and closed with one before Fajr.': 'تُصلى مثنى مثنى، وتُختم بركعة قبل الفجر.',
-    'Sunnah moments': 'سنن اليوم'
+    'Sunnah moments': 'سنن اليوم',
+    'Seek Laylat al-Qadr': 'تحرَّ ليلة القدر',
+    'Ramaḍān begins tonight': 'يبدأ رمضان الليلة',
+    'The first tarāwīḥ is tonight and the first fast is tomorrow, if the crescent is confirmed. Ramaḍān Mubārak.':
+      'أول التراويح الليلة وأول الصيام غدًا إن ثبتت رؤية الهلال. رمضان مبارك.',
+    'ʿĪd is tomorrow': 'العيد غدًا',
+    'The takbīr begins from sunset. Give zakāt al-fiṭr before the ʿĪd prayer.':
+      'يبدأ التكبير من غروب الشمس. أخرج زكاة الفطر قبل صلاة العيد.',
+    'An odd night of the last ten. Seek Laylat al-Qadr: Allāhumma innaka ʿafuwwun tuḥibbu al-ʿafwa faʿfu ʿannī.':
+      'ليلة وتر من العشر الأواخر. تحرَّ ليلة القدر.',
+    'The last ten nights. Keep striving in prayer, Qurʾān and duʿāʾ.':
+      'العشر الأواخر. واصل الاجتهاد في الصلاة والقرآن والدعاء.',
+    'Send abundant ṣalawāt upon the Prophet ﷺ tonight and tomorrow.': 'أكثر من الصلاة على النبي ﷺ الليلة وغدًا.',
+    'Fasting it expiates two years of sins (Muslim 1162). Best of duʿāʾ is on this day.':
+      'صيامه يكفّر ذنوب سنتين (مسلم ١١٦٢)، وخير الدعاء في هذا اليوم.',
+    'The day of ʿĪd': 'يوم العيد',
+    'Taqabbalallāhu minnā wa minkum: may Allah accept from us and from you. The greeting of the Companions.':
+      'تقبّل الله منّا ومنكم. بهذا كان الصحابة يهنّئ بعضهم بعضًا.',
+    ʿĀshūrāʾ: 'عاشوراء',
+    'Fasting the 10th (with the 9th) expiates the year before (Muslim 1162).':
+      'صيام العاشر (مع التاسع) يكفّر السنة التي قبله (مسلم ١١٦٢).',
+    'The first ten of Dhū al-Ḥijjah': 'عشر ذي الحجة الأولى',
+    'No days are dearer to Allah for good deeds. Increase in takbīr, taḥmīd and tahlīl.':
+      'العمل الصالح فيها أحب إلى الله منه في غيرها. أكثر من التكبير والتحميد والتهليل.'
   });
   A.applyLang();
 })();

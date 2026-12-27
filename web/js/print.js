@@ -128,7 +128,7 @@
       items = A.items(cid),
       ar = A.ar(),
       showTr = A.showTr(),
-      showEn = !ar && S.prefs.en !== false;
+      showEn = A.showEn();
     var rows = items
       .map(function (it, i) {
         var refs = (it.refs || [])

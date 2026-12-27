@@ -1316,7 +1316,7 @@
               A.stepper(S.prefs.ar, 'ar-size')
             ),
             A.ar() ? '' : row('Transliteration', '', swPref('tr')),
-            row('Translation', '', swPref('en')),
+            A.ar() ? '' : row('Translation', '', swPref('en')),
             A.countingRows ? A.countingRows() : '',
             row('Auto-advance', 'Move to the next remembrance when a count is complete', swPref('autoNext')),
             row('Keep screen on', 'While reading and counting', swPref('wake')),

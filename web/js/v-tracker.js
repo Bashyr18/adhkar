@@ -268,14 +268,8 @@
     h +=
       '<div class="trk-phrase">' +
       (p.ar ? '<div class="ar" lang="ar">' + esc(p.ar) + '</div>' : '') +
-      /* in Arabic the phrase itself is the meaning: the English gloss stays only when translations are on */
-      (A.ar()
-        ? S.prefs.en && p.en
-          ? '<div class="tr">' + esc(p.en) + '</div>'
-          : ''
-        : p.en || (A.showTr() && p.tr)
-          ? '<div class="tr">' + esc(p.en || p.tr) + '</div>'
-          : '') +
+      /* in Arabic the phrase itself is the meaning */
+      (A.ar() ? '' : p.en || (A.showTr() && p.tr) ? '<div class="tr">' + esc(p.en || p.tr) + '</div>' : '') +
       '<div class="trk-sn">' +
       (sn
         ? '<span class="lp-tag ' +

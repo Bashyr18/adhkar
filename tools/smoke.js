@@ -4127,7 +4127,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   arState.profile.name = 'أحمد';
   arState.prefs.lang = 'ar';
   arState.prefs.tr = true;
-  arState.prefs.en = false;
+  arState.prefs.en = true;
   arState.tasbih = {
     cur: 'subhanallah',
     target: 33,
@@ -4154,8 +4154,9 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     A = w.A,
     doc = w.document;
   A.S.prefs.tr = true;
-  A.S.prefs.en = false;
+  A.S.prefs.en = true;
   ok(A.ar() === true && A.showTr() === false, 'A.showTr() is false in Arabic even with S.prefs.tr === true');
+  ok(A.showEn() === false, 'the English translation never shows in Arabic, whatever was stored');
 
   const arRoutes = [
     '#/',
@@ -4180,7 +4181,17 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     '#/ramadan',
     '#/settings',
     '#/settings/reading',
-    '#/print'
+    '#/print',
+    '#/profile',
+    '#/friday',
+    '#/travel',
+    '#/reminders',
+    '#/quran/khatm',
+    '#/quran/progress',
+    '#/c/evening',
+    '#/c/sleep',
+    '#/r/evening/3',
+    '#/r/sleep/2'
   ];
   for (const r of arRoutes) {
     A.rev++;
@@ -4193,6 +4204,31 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     const txt = visText(root);
     const hits = txt.match(/[^\s]*[ʿʾāīūḥṣḍṭẓĀĪŪḤṢḌṬẒ][^\s]*/g);
     ok(!hits, 'no Latin transliteration diacritics on Arabic ' + r + (hits ? ': ' + hits.slice(0, 5).join(', ') : ''));
+    const eng = txt.match(/[A-Za-z’'`]+(?:[ ,;:.]+[A-Za-z’'`]+){2,}/g);
+    ok(!eng, 'no English sentence on Arabic ' + r + (eng ? ': ' + eng.slice(0, 3).join(' | ') : ''));
+  }
+
+  /* the banner and the answered times of the great days and nights speak Arabic too */
+  for (const [d, eve] of [
+    ['2027-02-07', true],
+    ['2027-02-15', false],
+    ['2027-02-28', true],
+    ['2027-03-01', true],
+    ['2027-03-08', true],
+    ['2027-03-09', true],
+    ['2027-05-08', false],
+    ['2027-05-14', true],
+    ['2027-05-15', false],
+    ['2027-06-14', true],
+    ['2027-03-04', true]
+  ]) {
+    const box = doc.createElement('div');
+    box.innerHTML = A.occasion(d, eve)
+      .map((o) => '<p>' + A.esc(o.t) + '</p><p>' + A.esc(o.d) + '</p>')
+      .join('');
+    A.localize(box);
+    const left = visText(box).match(/[A-Za-zʿʾāīūḥṣḍṭẓĀĪŪḤṢḌṬẒ]{3,}[^<]*/);
+    ok(!left, 'the banner of ' + d + ' is all Arabic' + (left ? ': ' + left[0] : ''));
   }
 
   /* Reading sheet hides the transliteration toggle in Arabic */
@@ -4202,7 +4238,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   const rdSh = doc.querySelector('.sheet');
   if (rdSh) A.localize(rdSh);
   ok(
-    !!rdSh && !rdSh.querySelector('[data-k="tr"]') && !visText(rdSh).includes('النطق'),
+    !!rdSh && !rdSh.querySelector('[data-k="tr"], [data-k="en"]') && !visText(rdSh).includes('النطق'),
     'Reading sheet hides Transliteration in Arabic'
   );
   A.closeSheets();
@@ -4211,7 +4247,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   w.location.hash = '#/settings/reading';
   A.render();
   ok(
-    !doc.querySelector('[data-k="tr"]') && !visText(doc.getElementById('app')).includes('النطق'),
+    !doc.querySelector('[data-k="tr"], [data-k="en"]') && !visText(doc.getElementById('app')).includes('النطق'),
     'Settings -> Reading hides Transliteration in Arabic'
   );
   const oldRoomy = A.roomy;
@@ -4227,7 +4263,6 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
 
   /* Custom tracker phrase sheet asks for Arabic dhikr, not transliteration, and tracker never falls back to p.tr */
   A.S.tasbih.cur = 'c1';
-  A.S.prefs.en = true;
   A.rev++;
   w.location.hash = '#/tracker';
   A.render();
@@ -4240,14 +4275,17 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'Arabic custom phrase sheet omits transliteration field'
   );
   A.closeSheets();
-  A.S.prefs.en = false;
 
   /* Share text and rain card omit transliteration in Arabic */
   const shTxt = A.shareText([A.items('morning')[0]], 'Morning');
   ok(!TR_DIACRITIC.test(shTxt), 'Arabic shareText carries no transliteration');
+  ok(!shTxt.includes('“'), 'Arabic shareText carries no translation');
   A.wx.now = () => ({ kind: 'rain', demo: false, name: 'Rain', temp: 20 });
   const rainHtml = A.wx.rainCard();
-  ok(!rainHtml.includes('rain-tr') && !TR_DIACRITIC.test(rainHtml), 'Arabic rainCard carries no transliteration');
+  ok(
+    !rainHtml.includes('rain-tr') && !rainHtml.includes('rain-en') && !TR_DIACRITIC.test(rainHtml),
+    'Arabic rainCard carries no transliteration'
+  );
 
   /* Native sync payloads strip tr in Arabic */
   const ts = A.trkSync();

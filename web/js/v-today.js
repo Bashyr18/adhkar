@@ -771,7 +771,7 @@
       esc(x.c.id === 'morning' ? 'Morning & evening' : x.c.title) +
       '</span></div>' +
       (x.it.qs ? A.mushaf(x.it.qs, false) : '<div class="ar" lang="ar">' + esc(x.it.ar) + '</div>') +
-      (A.ar() && !S.prefs.en ? '' : '<div class="en tx-t">' + A.txLines(x.it.en || '') + '</div>') +
+      (A.ar() ? '' : '<div class="en tx-t">' + A.txLines(x.it.en || '') + '</div>') +
       '<div class="foot"><span class="faint small clamp1" style="flex:1">' +
       esc(x.it.refs && x.it.refs[0] ? x.it.refs[0].l : '') +
       '</span><button type="button" class="ib ghost sm" data-a="dod-share" aria-label="Share">' +

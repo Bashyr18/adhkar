@@ -461,7 +461,7 @@
           (x.target > 1 ? '  (×' + A.fmtN(x.target) + ')' : '');
         var parts = [title, x.ar];
         if (A.showTr() && x.tr) parts.push(x.tr);
-        if (S.prefs.en && x.en) parts.push('“' + x.en + '”');
+        if (A.showEn() && x.en) parts.push('“' + x.en + '”');
         if (x.refs && x.refs.length)
           parts.push(
             x.refs
@@ -2019,9 +2019,9 @@
       '<div class="set" style="padding:6px 0"><div class="grow"><div class="t">Arabic size</div><div class="s ar" style="font-size:20px;color:var(--t2)">بِسْمِ اللَّهِ</div></div>' +
       A.stepper(p.ar, 'ar-size') +
       '</div><div class="divider"></div>' +
-      (A.ar() ? '' : row('Transliteration', '', p.tr, 'tr')) +
-      row('Translation', '', p.en, 'en') +
-      '<div class="divider"></div>' +
+      (A.ar()
+        ? ''
+        : row('Transliteration', '', p.tr, 'tr') + row('Translation', '', p.en, 'en') + '<div class="divider"></div>') +
       A.countingRows() +
       '<div class="divider"></div>' +
       row('Auto-advance', 'Move on when a count is complete', p.autoNext, 'autoNext') +
