@@ -94,7 +94,7 @@ h1 em {
   display: block;
 }
 /* selected tab icon: smooth opacity + scale cross-morph (transform & opacity only) */
-.nav a .ic.both > path:not(.sd) {
+.nav a .ic.both > path:not(.sd, .f) {
   display: block;
   opacity: 1;
   transform: scale(1);
@@ -11772,4 +11772,14 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+/* the day's times standing alone in a card need no line above them */
+.card > .ob-times:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.set .t + .refs {
+  margin-top: 8px;
 }
