@@ -32,8 +32,8 @@ module.exports = async function (p) {
   await wait("typeof A.V.notebook==='function' && !document.querySelector('.sheet:not(.out) [data-retry-view]')");
   assert.equal(await ev('attempts'), 3);
   // Rapid navigation across deferred routes must land cleanly on the final target without stale paint.
-  await ev(`A.go('#/learn'); A.go('#/insights'); A.go('#/kahf'); true`);
-  await wait("A.route().name==='kahf' && typeof A.V.kahf==='function' && !!window.KAHF");
-  assert.equal(await ev('A.route().name'), 'kahf');
+  await ev(`A.go('#/learn'); A.go('#/insights'); A.go('#/q/293'); true`);
+  await wait("A.route().name==='q' && typeof A.V.q==='function' && !!window.QURAN.l");
+  assert.equal(await ev('A.route().name'), 'q');
   console.log('Missing script, missing registration, explicit retry and rapid deferred navigation passed');
 };

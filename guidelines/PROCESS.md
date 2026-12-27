@@ -12,7 +12,7 @@ Run everything from the repository's root, in Git Bash on Windows or a shell on 
 
 | You are changing | Change here | Then |
 |---|---|---|
-| Religious text | the scripts and `tools/src/` | `python tools/build_content.py`, `build_hadith.py`, `build_kahf.py`; name the reviewer |
+| Religious text | the scripts and `tools/src/` | `python tools/build_content.py`, `build_hadith.py`, `build_quran.py`; name the reviewer |
 | A screen | `web/js/v-*.js`, `web/app.css`, `web/theme.css` | its Arabic in `web/js/i18n.js`, a new setting in `defaults()` |
 | Prayer times | `web/js/prayer.js` **and** `android/src/com/adhkar/app/PrayerCalc.java` | `node tools/test.js` compares the two to the minute |
 | An icon | `web/js/core.js` | `node tools/android_icons.js` |

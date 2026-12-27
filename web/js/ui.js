@@ -622,15 +622,10 @@
         (a ? '</a>' : '</button>')
       );
     }
-    var name = (S.profile.name || '').trim(),
-      on = A.nudgeQuiet() ? 'Paused' : A.N.has ? (A.remindersOn() ? 'On' : 'Off') : '';
+    var on = A.nudgeQuiet() ? 'Paused' : A.N.has ? (A.remindersOn() ? 'On' : 'Off') : '';
     A.drop(
       el,
-      row(
-        '#/profile',
-        A.avatar(30),
-        name ? '<b class="no-tr" dir="auto">' + esc(name) + '</b>' : '<b>' + A.T('Profile') + '</b>'
-      ) +
+      row('#/profile', A.avatar(30), A.T('Profile')) +
         row('reminders', ic('bell', 's'), A.T('Reminders'), on) +
         row('#/settings', ic('gear', 's'), A.T('Settings')) +
         '<div class="dr-look"><div class="seg sm" role="group" aria-label="' +

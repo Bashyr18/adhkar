@@ -1,5 +1,5 @@
 """One-off fetch of the whole Madinah muṣḥaf (King Fahd Complex, 1405 setting: 604 pages of 15 lines), approved by the owner on
-2026-12-27. It is the source al-Kahf already uses (tools/fetch_friday.py), kept exactly as served:
+2026-12-27. Kept exactly as served:
 
   tools/src/mushaf/pages.json     every page: its verses, and every word with its line and its glyph in the page's font
   tools/src/mushaf/chapters.json  the 114 sūrahs: names, place of revelation, verses, pages

@@ -9,8 +9,9 @@ Everything the app, the guide and the film are made of. Terms and credits are in
 | Raw sources, untouched | `tools/src/` | `tools/fetch_*.py`; the city lists and audio measurements live here too |
 | Adhkār, duʿāʾ, lessons | `web/js/data.js` | `python tools/build_content.py` |
 | Hadith with their grades | `web/js/hadith.js` | `python tools/build_hadith.py` (corrections in `FIX`, notes in `NOTE`, each with its reason) |
-| Sūrat al-Kahf | `web/js/kahf.js` | `python tools/build_kahf.py` |
-| Its muṣḥaf pages, 293 to 304 | `web/img/kahf/` | `python tools/import_kahf_pages.py`; shown unaltered, pictured in the light theme |
+| The Qurʾān: its places, its 604 pages, the kept page fonts | `web/js/quran-index.js`, `quran-data.js`, `web/quran/` | `python tools/build_quran.py`; see [docs/QURAN.md](../docs/QURAN.md). Pictured in the light theme |
+| Its translation | `web/js/quran-en.js` | `python tools/build_quran_en.py` |
+| The sūrahs' titles, the bismillāh, the two opening pages | `web/fonts/mushaf-art.woff2`, `web/img/quran-*.svg` | `python tools/build_mushaf_titles.py` |
 
 ## The mark and the icons
 

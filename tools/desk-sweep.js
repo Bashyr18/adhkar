@@ -34,7 +34,7 @@ const ROUTES = [
   '#/calendar',
   '#/ramadan',
   '#/jumuah',
-  '#/kahf',
+  '#/q/293',
   '#/print',
   '#/settings/appearance',
   '#/settings/reading',

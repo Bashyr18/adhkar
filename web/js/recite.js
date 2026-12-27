@@ -124,7 +124,7 @@
   }
   /* reading, or listening to something else: nothing begins over it */
   function busy() {
-    var v = document.querySelector('.reader, .kahf, #notebook, .nb-shell, .nb-gate');
+    var v = document.querySelector('.reader, .qr, #notebook, .nb-shell, .nb-gate');
     return !!W || AU.active() || !!v || document.documentElement.classList.contains('au-on');
   }
 
@@ -259,7 +259,7 @@
   /* the app tells the phone when something is being read, so nothing begins over it */
   var told = null;
   function reading() {
-    var r = !!document.querySelector('body > .reader, .kahf, #notebook, .nb-shell, .nb-gate');
+    var r = !!document.querySelector('body > .reader, .qr, #notebook, .nb-shell, .nb-gate');
     if (own() && r !== told) A.N.call('reciteReading', (told = r));
   }
   window.addEventListener('hashchange', function () {

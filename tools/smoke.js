@@ -51,6 +51,12 @@ function boot(nowISO, state, setup) {
     addListener() {},
     removeListener() {}
   });
+  Object.defineProperty(w.document, 'fonts', { value: { add() {}, delete() {} }, configurable: true });
+  w.FontFace = class {
+    load() {
+      return new Promise(() => {});
+    }
+  };
   w.IntersectionObserver = class {
     observe() {}
     unobserve() {}
@@ -763,7 +769,7 @@ for (let i = 0; i < 6; i++) {
   A.hideNudge();
   A.S.prefs.nudge.auto = true;
   Object.defineProperty(w.navigator, 'maxTouchPoints', { value: 0, configurable: true });
-  for (const route of ['#/kahf', '#/counting', '#/purity/wudu']) {
+  for (const route of ['#/kahf', '#/q/293', '#/counting', '#/purity/wudu']) {
     visit(env, route);
     const count = w.document.querySelectorAll('.dnudge').length;
     A.nudgeNow();
@@ -1556,12 +1562,8 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'the Jumuʿah page shows the prayer and the two hours'
   );
   ok(!/If you attend the masjid/.test(jp), 'a brother sees every Sunnah of attending as his');
-  const kh = visit(fri, '#/kahf');
-  ok((kh.match(/class="kf-page"/g) || []).length === 12, 'al-Kahf opens on its twelve Madani pages');
-  ok(
-    new Set((kh.match(/kf-w end" data-v="(\d+)"/g) || []).map((x) => x.match(/\d+/)[0])).size === 110,
-    'every verse end of al-Kahf is on the pages'
-  );
+  visit(fri, '#/kahf');
+  ok(/^#\/q\/293/.test(fri.w.location.hash), 'al-Kahf opens in the muṣḥaf at its own page');
   A.S.profile.gender = 'f';
   const sp = visit(fri, '#/jumuah');
   ok(
@@ -1786,7 +1788,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
 
   /* 5. Kahf view exposes unmount; !S.loc provides nightKey; Object.prototype keys safe */
   const kenv = boot('2026-11-13T10:00:00Z', settled);
-  ok(typeof kenv.w.A.V.kahf().unmount === 'function', 'A.V.kahf defines unmount to release observers and audio');
+  ok(typeof kenv.w.A.V.q(['293']).unmount === 'function', 'the muṣḥaf defines unmount to release observers and audio');
   kenv.w.A.S.loc = null;
   ok(kenv.w.A.now().nightKey === kenv.w.A.today(), 'A.now().nightKey falls back to today when location is unset');
   kenv.w.A.S.prefs.lang = 'ar';
@@ -2919,7 +2921,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       nA.S.excused.cycles.length === 2 && nA.S.excused.nifas.length === 1,
       'backup merge preserves excused.cycles and excused.nifas'
     );
-    ok(nA.V.print().tab === 4 && nA.V.jumuah().tab === 0, 'print and jumuah views preserve active nav tab');
+    ok(nA.V.print().tab === 0 && nA.V.jumuah().tab === 0, 'print and jumuah views preserve active nav tab');
     nEnv.w.close();
   }
 

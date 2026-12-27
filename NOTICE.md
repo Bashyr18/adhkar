@@ -16,7 +16,7 @@ The app shows all of these verbatim. Any correction or explanation is recorded, 
 
 ## Recitations
 
-Downloaded by the app at the user's request, not bundled: the Ḥiṣn al-Muslim recordings (hisnmuslim.com) and Mishary al-ʿAfāsī (everyayah.com). For Sūrat al-Kahf the reader also offers, verse by verse from everyayah.com, Maḥmūd Khalīl al-Ḥuṣarī, Muḥammad Ṣiddīq al-Minshāwī, ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad, ʿAbd ar-Raḥmān as-Sudais, Saʿūd ash-Shuraim, Māhir al-Muʿaiqlī, Yāsir ad-Dawsarī, Abū Bakr ash-Shāṭirī, ʿAlī al-Ḥudhaifī, Aḥmad al-ʿAjamī, Nāṣir al-Qaṭāmī, Muḥammad Ayyūb, ʿAbdullāh Baṣfar and Muḥammad Jibrīl.
+Downloaded by the app at the user's request, not bundled: the Ḥiṣn al-Muslim recordings (hisnmuslim.com) and Mishary al-ʿAfāsī (everyayah.com). For the Qurʾān the reader also offers, verse by verse from everyayah.com, Maḥmūd Khalīl al-Ḥuṣarī, Muḥammad Ṣiddīq al-Minshāwī, ʿAbd al-Bāsiṭ ʿAbd aṣ-Ṣamad, ʿAbd ar-Raḥmān as-Sudais, Saʿūd ash-Shuraim, Māhir al-Muʿaiqlī, Yāsir ad-Dawsarī, Abū Bakr ash-Shāṭirī, ʿAlī al-Ḥudhaifī, Aḥmad al-ʿAjamī, Nāṣir al-Qaṭāmī, Muḥammad Ayyūb, ʿAbdullāh Baṣfar and Muḥammad Jibrīl.
 
 Bundled (`web/audio/`): the adhkār that have no separate recording, and the short spoken reminders, read by a computer-generated voice (Google Gemini text-to-speech) from the app's own text and checked back against it with speech recognition. The app marks them "Generated voice". The Qurʾān is never voiced this way; it is heard only from its reciters.
 
@@ -38,7 +38,7 @@ Bundled in `web/fonts/` and `docs/guide/fonts/`, each under the SIL Open Font Li
 - IBM Plex Sans Arabic, by IBM
 - Aref Ruqaa, by the Aref Ruqaa Project Authors, and Alyamama, by the Alyamama Project Authors (the guide's Arabic page)
 
-The pages of Sūrat al-Kahf (`web/img/kahf/p293.webp`–`p304.webp`) are the Madinah Muṣḥaf of the King Fahd Glorious Qurʾān Printing Complex, pages 293–304, from page images supplied by the project's owner on 4 December 2026 and shown unaltered (only the surrounding app bars cropped, by `tools/import_kahf_pages.py`). The Complex's QCF v1 page fonts for those pages, served via Quran.com, are kept in `tools/src/mushaf-v1/` only to measure where each word lies on the page; the app does not ship them.
+The Qurʾān's pages are the Madinah Muṣḥaf of the King Fahd Glorious Qurʾān Printing Complex. Their words are the Complex's own page fonts of the 1405 printing (`web/quran/`, `web/fonts/mushaf-head.woff2`, `mushaf-num.woff2`, and `verses.quran.foundation` for the pages fetched when they are opened), served by Quran.com and used unaltered, each checked against its SHA-256. The sūrahs' titles, the bismillāh and the two opening pages (`web/fonts/mushaf-art.woff2`, `web/img/quran-1.svg`, `quran-2.svg`) are outlines from the Complex's digital muṣḥaf of 1441 (qurancomplex.gov.sa), copied point for point. The frame, the medallions and the banners are drawn by the app after page images supplied by the project's owner. The Complex has no part in this app.
 
 ## Illustrations
 

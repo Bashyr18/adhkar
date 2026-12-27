@@ -36,7 +36,6 @@ jobs:
         run: |
           python tools/build_content.py
           python tools/build_hadith.py
-          python tools/build_kahf.py
       - name: Content tests
         run: |
           node tools/test.js
@@ -132,7 +131,6 @@ jobs:
         run: |
           python tools/build_content.py
           python tools/build_hadith.py
-          python tools/build_kahf.py
       # the Windows app is Rust (windows/): the runner already has rustup's stable MSVC toolchain and the Windows SDK
       - uses: actions/cache@v6
         with:
@@ -182,7 +180,6 @@ jobs:
         run: |
           python tools/build_content.py
           python tools/build_hadith.py
-          python tools/build_kahf.py
       - name: Build and test the iOS app
         run: python -I tools/build_ios.py --test
       - uses: actions/upload-artifact@v7

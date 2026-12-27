@@ -45,7 +45,7 @@ One calm place for the whole day's remembrance. Today leads with what is due now
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count. The basmalah always stands on its own line. No music: only the human adhān.
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, pages for ʿĪd morning and the six of Shawwāl, make-up fasts with a weekly reminder, and the Hijri calendar with its Sunnah fasts.
 - **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using. Your first tap starts it, then it counts 33 at the dhikr's own pace. Tap to pause, shake to scatter the light, and your count joins the Tracker.
-- **Four widgets that work by themselves.** Prayer, Adhkār, Tasbīḥ and Calendar. Mark a prayer, turn to the next dhikr, count, or tick a fast without opening the app, in the light or dark you choose.
+- **Six widgets that work by themselves.** Prayer, Adhkār, Tasbīḥ, Calendar, the Qurʾān, and what to recite in prayer. Mark a prayer, turn to the next dhikr, count, or tick a fast without opening the app, in the light or dark you choose.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
 - **On the phone.** As you scroll, compact headers keep your place and keep controls such as the theme switch on Today within reach. The reader opens directly on the remembrance, with recitation controls that show the time left and the playback pace.
 - **Hands-free.** Recites each dhikr in sequence so you can recite along (with an optional pause after each dhikr to repeat it). It carries on with the screen off on Android and while minimised on Windows, with pause, next and stop in the notification and on your headphones. It asks whether you said them before it counts anything.
@@ -225,17 +225,17 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 1. **Install it** on your phone, your computer, or both ([Download](#download)).
 2. **Begin.** Choose English or العربية, tell it your name and Brother or Sister, and choose your city or use your location. Prayer times are worked out on the device from then on.
 3. **Learn to count on your fingers.** A practice of under a minute teaches the three gestures: tap to begin, tap to move on, hold to pause.
-4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session. The bell at the top shows the reminders still to come and can pause the on-screen dhikr for an hour.
+4. **Follow Today.** After Fajr it leads with the morning adhkār; from ʿAṣr, the evening. Tap the play key to begin a session. Under your picture at the top are the reminders still to come, which can pause the on-screen dhikr for an hour, your settings, and light or dark.
 5. **Log your prayers** by tapping each circle once you have prayed.
 6. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. Open **Today → Notebook** for **Waṣiyyah**, **Habit tracker** and **Reflections**. Earlier private notes appear in Reflections. Supported Android devices offer optional biometric unlock. Keep your password for encrypted backups.
-7. **Make it yours.** Under **You** are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
+7. **Make it yours.** Under your picture, in **Settings**, are the theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, backups and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
 
 ## Sources and privacy
 
 - **Adhkār:** Arabic from the Ḥiṣn al-Muslim API (hisnmuslim.com); translation and transliteration from sunnah.com's Ḥiṣn al-Muslim.
-- **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. Sūrat al-Kahf's page layout and fonts from the Quran.com API and the King Fahd Complex (QCF v1).
+- **Qurʾān:** the Uthmani text from Quran.com; the translation is *The Clear Quran* (Dr Mustafa Khattab), used with permission. The 604 pages are the King Fahd Complex's Madinah muṣḥaf, set from its own page fonts. Other projects may build on them: [docs/QURAN.md](docs/QURAN.md).
 - **Hadith:** Arabic and the sunnah.com English from fawazahmed0/hadith-api, with grades as given on sunnah.com; only authentic narrations are used.
-- **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), fifteen reciters to choose from for Sūrat al-Kahf (everyayah.com), plus bundled generated-voice dhikr/prompt clips (never used for Qurʾān), downloaded only when you ask.
+- **Recitations:** Ḥiṣn al-Muslim recordings and Mishary al-ʿAfāsī (everyayah.com), fifteen reciters to choose from for the Qurʾān (everyayah.com), plus bundled generated-voice dhikr/prompt clips (never used for Qurʾān), downloaded only when you ask.
 - **Privacy:** prayer times, counts, logs and preferences stay on the device. The **Private notebook** is encrypted on-device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry sharing using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document). Internet use is limited to recitations you choose to download, optional real weather via Open-Meteo.com (location rounded to ~11 km, off by default), optional GPS place-name lookup via Android or iOS, and, in copies downloaded from the release page, a daily check of the version number against GitHub Releases. A copy from Google Play makes no such check. See the [privacy policy](https://bashyr18.github.io/adhkar/privacy.html).
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md).
@@ -305,7 +305,7 @@ Once a day, `.github/workflows/stats.yml` keeps GitHub's release download counts
 
 | Command | What it proves |
 |---|---|
-| `node tools/test.js` | Content: every item against its source, hadith grades, Sūrat al-Kahf's pages, prayer times against references, the JavaScript and Java prayer engines to the minute |
+| `node tools/test.js` | Content: every item against its source, hadith grades, every glyph of the muṣḥaf's 604 pages, prayer times against references, the JavaScript and Java prayer engines to the minute |
 | `node tools/smoke.js` | The interface: boots the real app in jsdom in both languages, opens every screen and drives the actions |
 | `node tools/bridge-check.js` | Every bridge method the Android app has also exists in the Windows app |
 | `bash tools/rest-check.sh` | A page left alone draws nothing: every animated page at two sizes, watched until it rests |
@@ -324,7 +324,7 @@ The first three, the formatting and the browser checks run on every push and pul
 | `web/js/v-*.js` | One file per area of screens |
 | `web/js/pace.js`, `prayer.js`, `audio.js`, `quiz.js`, `search.js`, `update.js` | The engines |
 | `web/js/desk.js`, `web/desk.css` | The computer's layer: the rail, the day band, layouts, Ctrl K, print, the pill |
-| `web/js/data.js`, `hadith.js`, `kahf.js` | **Generated** religious text. Never edit these; edit the build scripts |
+| `web/js/data.js`, `hadith.js`, `quran-*.js` | **Generated** religious text. Never edit these; edit the build scripts |
 | `android/` | The Android shell: a locked-down WebView, reminders, widgets, the tile, updates. No libraries |
 | `ios/` | The iOS shell, in Swift: `WKWebView` over a custom scheme, `UNUserNotificationCenter` prayer reminders, CoreLocation + Qibla compass, `AVAudioPlayer` recitations, backup import/export, `shim.js` (the page's bridge), `project.yml` (XcodeGen) |
 | `windows/` | The Windows shell, in Rust: `app/` (WebView2, the record and backups, PDF, the tray, reminders, the pill, updates), `setup/` (the installer and its window), `common/` (installing, shared Windows plumbing), `shim.js` (the page's bridge) |

@@ -232,7 +232,7 @@
       A.readerOpen() ||
       document.querySelector('.sheet') ||
       (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) ||
-      /^(notebook|learn|kahf|welcome)$/.test(A.route().name) ||
+      /^(notebook|learn|q|kahf|welcome)$/.test(A.route().name) ||
       (S.upd.asked === S.upd.v && Date.now() - (S.upd.askedAt || 0) < 3 * DAY)
     )
       return;

@@ -70,7 +70,7 @@ const RAMADAN = {
   fasts: '#/ramadan',
   nights: '#/ramadan'
 };
-const FRIDAY = { today: '#/', jumuah: '#/jumuah', kahf: '#/kahf' };
+const FRIDAY = { today: '#/', jumuah: '#/jumuah', kahf: '#/q/293' };
 /* the real weather on Today (over London, where it can snow), the voice at each reminder, and every page in one place.
    These pages show what only an installed app can do, so a stand-in for the phone answers them. */
 const NEW = {
@@ -204,7 +204,7 @@ const GROUPS = {
     theme: 'dark',
     at: '2026-11-20T09:30:00',
     dir: 'friday',
-    shots: { 'kahf-tr': '#/kahf|[data-a="kf-mode"][data-m="tr"]' }
+    shots: { 'kahf-tr': '#/q/293' }
   },
   'promo-ramadan': {
     theme: 'dark',

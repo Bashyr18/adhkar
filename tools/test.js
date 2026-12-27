@@ -205,7 +205,7 @@ const BANNED = [
 ];
 const shown = fs
   .readdirSync(path.join(ROOT, 'web/js'))
-  .filter((f) => f !== 'cities.js' && f !== 'kahf.js' && f !== 'quran-en.js') /* generated: verbatim sources keep their own punctuation */
+  .filter((f) => f !== 'cities.js' && f !== 'quran-en.js') /* generated: verbatim sources keep their own punctuation */
   .map((f) => [f, fs.readFileSync(path.join(ROOT, 'web/js', f), 'utf8')]);
 shown.forEach(([f, src]) => {
   const text = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -213,83 +213,101 @@ shown.forEach(([f, src]) => {
   ok(!/['"`][^'"`\n]*—[^'"`\n]*['"`]/.test(text), 'em dash in displayed text in ' + f);
 });
 
-/* Sūrat al-Kahf: the mushaf pages and the verses, exactly as the sources give them */
+/* The muṣḥaf: what the app draws is, glyph for glyph and line for line, what the King Fahd Complex set on its 604 pages
+   (tools/src/mushaf). tools/check_mushaf.py proves the same against a second printed copy. */
 {
-  const sandbox = {};
-  new Function('window', fs.readFileSync(path.join(ROOT, 'web/js/kahf.js'), 'utf8'))(sandbox);
-  const K = sandbox.KAHF;
-  ok(K && K.verses.length === 110, 'al-Kahf has 110 verses');
-  ok(
-    K.verses.every((v, i) => v.n === i + 1),
-    'al-Kahf verses run 1 to 110 in order'
+  const w = {};
+  ['quran-index.js', 'quran-data.js', 'quran-en.js'].forEach((f) =>
+    new Function('window', fs.readFileSync(path.join(ROOT, 'web/js', f), 'utf8'))(w)
   );
+  const Q = w.QURAN,
+    src = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/src/mushaf', f), 'utf8')),
+    pages = src('pages.json'),
+    sums = src('fonts.json'),
+    chapters = src('chapters.json'),
+    crypto = require('crypto');
+  ok(Q.s.length === 114 && Q.l.length === 604 && Q.p.length === 604, 'the muṣḥaf has its 114 sūrahs and 604 pages');
+  ok(Q.j.length === 30 && Q.r.length === 240 && Q.b.length === 15, 'thirty juzʾ, 240 quarters and fifteen sajdahs');
   ok(
-    K.verses.every((v) => v.ar && v.en && !/[<>]/.test(v.en)),
-    'every verse of al-Kahf has its Arabic and a clean translation'
+    Q.s.reduce((n, s) => n + s[3], 0) === 6236 && chapters.every((c, i) => c.verses_count === Q.s[i][3]),
+    'the sūrahs hold 6236 verses, as the source counts them'
   );
-  ok(
-    K.pages.map((p) => p.p).join() === '293,294,295,296,297,298,299,300,301,302,303,304',
-    'al-Kahf is on Madani pages 293 to 304'
-  );
-  /* each page whole, as printed: page 293 is al-Isrāʾ 105-111 in lines 1 to 9, al-Kahf's title and bismillah in 10
-     and 11, and its first verses in 12 to 15; every other page fills its fifteen lines */
-  K.pages.forEach((p) => {
-    const ls = p.lines.map((l) => l.l).join(),
-      want = p.p === 293 ? '1,2,3,4,5,6,7,8,9,12,13,14,15' : '1,2,3,4,5,6,7,8,9,10,11,12,13,14,15';
-    ok(ls === want, 'page ' + p.p + ' has its lines ' + want);
-    ok(
-      p.juz === (p.p >= 302 ? 16 : 15) && p.sura === (p.p === 293 ? 17 : 18),
-      'page ' + p.p + ' heads with its juzʾ and sūrah'
-    );
-  });
-  {
-    const isra = K.pages[0].lines.filter((l) => l.l <= 9),
-      marks = isra.reduce((n, l) => n + l.w.filter((w) => w[0] === 0 && w[1]).length, 0);
-    ok(
-      isra.every((l) => l.w.every((w) => w[0] === 0)) && marks === 7,
-      'page 293 opens with the seven closing verses of al-Isrāʾ, as printed'
-    );
+  /* two words the source's map puts a line away from where they are printed; read on the page itself */
+  const moved = { '443 36:52 11': 13, '177 8:6 10': 12 } /* page, verse, which of its words */,
+    /* and the sajdah's sign that opens the line after its last word */
+    sign = '454 38:24',
+    wrong = [];
+  let next = [1, 1],
+    marks = 0,
+    sajdahs = 0,
+    stars = 0;
+  for (let p = 1; p <= 604; p++) {
+    const order = Array.from(Q.x[p] || Q.o),
+      drawn = [],
+      rows = Q.l[p - 1].split('|');
+    let at = 0;
+    if (rows.length !== 15) wrong.push(p + ': ' + rows.length + ' lines');
+    rows.forEach((row, i) => {
+      if (row[0] === '^') return;
+      const code = row.replace(/^[^:]*:/, '').split(';')[0];
+      if (!/^[\dE*S]*$/.test(code)) wrong.push(p + ':' + (i + 1) + ' is not a line');
+      for (const k of code) {
+        const n = /\d/.test(k) ? +k : 1;
+        for (let g = 0; g < n; g++) drawn.push([order[at++], i + 1, k]);
+        if (k === 'E') marks++;
+        if (k === 'S') sajdahs++;
+        if (k === '*') stars++;
+      }
+    });
+    const given = [];
+    pages[p].forEach((v, i) => {
+      if (i === 0 && v.k !== Q.p[p - 1].join(':')) wrong.push(p + ' does not open with ' + v.k);
+      if (v.k !== next.join(':')) wrong.push(p + ': ' + v.k + ' comes where ' + next.join(':') + ' should');
+      next = next[1] < Q.s[next[0] - 1][3] ? [next[0], next[1] + 1] : [next[0] + 1, 1];
+      v.w.forEach(([l, g, end], n) => {
+        const line = moved[p + ' ' + v.k + ' ' + (n + 1)] || l;
+        for (const c of g.replace(/ /g, '')) given.push([c, line, end, v.k]);
+      });
+    });
+    if (drawn.length !== given.length) wrong.push(p + ': ' + drawn.length + ' glyphs of ' + given.length);
+    else
+      drawn.forEach((d, i) => {
+        const g = given[i];
+        if (d[0] !== g[0] || !!g[2] !== (d[2] === 'E')) wrong.push(p + ': glyph ' + i + ' of ' + g[3]);
+        if (d[1] !== g[1] && !(d[2] === 'S' && p + ' ' + g[3] === sign))
+          wrong.push(p + ': a word of ' + g[3] + ' is on line ' + d[1] + ', not ' + g[1]);
+      });
   }
-  /* the line breaks of the printed page (King Fahd Complex 15-line layout): a few that tell the layouts apart */
-  const lineOf = (p, v, last) => {
-    const pg = K.pages.find((x) => x.p === p);
-    for (const l of pg.lines) if (l.w[l.w.length - 1][0] === v && !!l.w[l.w.length - 1][1] === last) return l.l;
-  };
-  ok(lineOf(293, 1, true) === 12, 'al-Kahf 1 ends on line 12 of page 293');
-  ok(lineOf(303, 97, true) === 15, 'page 303 ends with verse 97');
-  const ends = {},
-    words = {};
-  K.pages.forEach((p) =>
-    p.lines.forEach((l) =>
-      l.w.forEach((w) => {
-        if (w[1]) ends[w[0]] = (ends[w[0]] || 0) + 1;
-        else words[w[0]] = (words[w[0]] || 0) + 1;
-      })
-    )
+  ok(
+    !wrong.length,
+    'every page has every word of the source, in its order and on its line ' + wrong.slice(0, 4).join('; ')
+  );
+  ok(next.join() === '115,1' && marks === 6236, 'every verse comes once, in its place, and closes with one medallion');
+  ok(sajdahs === 15, 'the sign of each sajdah stands where it is printed');
+  ok(stars > 180 && stars <= 240, 'the star of each quarter stands where one is printed');
+  ok(
+    Q.k.every((p) => {
+      const h = crypto
+        .createHash('sha256')
+        .update(fs.readFileSync(path.join(ROOT, 'web/quran/p' + p + '.woff2')))
+        .digest('hex');
+      return h === sums[p][1];
+    }),
+    'the letters kept in the app are the Complex’s own files, unaltered'
   );
   ok(
-    K.verses.every((v) => ends[v.n] === 1),
-    'every verse of al-Kahf ends with exactly one verse mark'
+    Q.z.every((z, i) => z === sums[i + 1][0]) &&
+      Q.h ===
+        Object.keys(sums)
+          .sort((a, b) => a - b)
+          .map((p) => sums[p][1].slice(0, 16))
+          .join(''),
+    'every page that is fetched later is checked against its own size and sum'
   );
   ok(
-    K.verses.every(
-      (v) => words[v.n] === v.ar.split(/\s+/).filter((x) => !/^[\u06D6-\u06ED\u0660-\u0669۝]+$/.test(x)).length
-    ),
-    'each verse has one mushaf glyph per word of its text'
-  );
-  ok(K.bismillah.indexOf('بِسْمِ') === 0, 'the bismillah comes from al-Fātiḥah 1:1');
-  /* the pages are the owner's page images, and every word's box lies on its page, read right to left */
-  ok(
-    K.pages.every((p) => fs.existsSync(path.join(ROOT, 'web/img/kahf/p' + p.p + '.webp'))),
-    'every page of al-Kahf has its page image'
-  );
-  ok(
-    K.pages.every((p) =>
-      p.lines.every((l) =>
-        l.w.every((w, i) => w[2] >= 0 && w[3] <= 1 && w[2] < w[3] && (i === 0 || w[3] <= l.w[i - 1][2] + 1e-4))
-      )
-    ),
-    'every word of al-Kahf has its place on the page, right to left along its line'
+    w.QURAN_EN.length === 114 &&
+      w.QURAN_EN.every((s, i) => s.length === Q.s[i][3] && s.every((t) => t && !/[<>]/.test(t))),
+    'every verse has its translation, clean of markup'
   );
 }
 

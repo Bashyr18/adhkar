@@ -8,7 +8,7 @@ module.exports = async (p) => {
   await ev('A.S.profile.onboarded=true;A.save(true);true');
   // Small deeds and bottom nav remain unchanged with no duplicate tracker routes.
   const navHrefs = await ev("Array.from(document.querySelectorAll('#nav a')).map(a=>a.getAttribute('href'))");
-  assert.deepEqual(navHrefs, ['#/', '#/adhkar', '#/tracker', '#/salah', '#/profile']);
+  assert.deepEqual(navHrefs, ['#/', '#/adhkar', '#/quran', '#/tracker', '#/salah']);
   assert.equal(await ev('typeof A.V.deeds'), 'function');
 
   await p.go('notebook');
