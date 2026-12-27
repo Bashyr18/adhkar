@@ -1320,7 +1320,7 @@
       return JSON.stringify(S[k]) !== JSON.stringify(empty[k]);
     });
   };
-  A.importJSON = function (text, mode, requireStorage) {
+  A.importJSON = function (text, mode, finishSetup) {
     var s = A.readBackup(text);
     // Permission for scheduled sound belongs to this installation.
     s.prefs.recite = defaults().prefs.recite;
@@ -1329,24 +1329,9 @@
     // And the link with the watch, which is asked for on this device.
     s.prefs.wearSync = S.prefs.wearSync;
     if (s.needsRebuild) rebuildDone(s);
-    if (mode === 'merge') {
-      var merged = JSON.parse(JSON.stringify(S));
-      mergeRecords(merged, s);
-      if (requireStorage) localStorage.setItem(KEY, JSON.stringify(merged));
-      Object.keys(S).forEach(function (k) {
-        delete S[k];
-      });
-      Object.assign(S, merged);
-    } else {
-      compactCounts(s);
-      if (requireStorage) localStorage.setItem(KEY, JSON.stringify(s));
-      Object.keys(S).forEach(function (k) {
-        delete S[k];
-      });
-      Object.assign(S, s);
-    }
-    A.rev++;
-    saveNow(true);
+    var next = mode === 'merge' ? mergeRecords(JSON.parse(JSON.stringify(S)), s) : compactCounts(s);
+    if (finishSetup) next.profile.onboarded = true;
+    commitRecord(next);
   };
   /* Strict backup schema validator + atomic LAN sync merge (clone-before-commit so storage failure never mutates live S) */
   A.validBackup = function (text) {
@@ -1376,7 +1361,10 @@
         localHas = !!(next.iqama && (next.iqama.masjid || next.iqama.mode === 'fixed' || next.iqama.on));
       if (ra > la || (remoteHas && !localHas && ra === la)) next.iqama = Object.assign({}, s.iqama);
     }
-    /* Commit to durable storage BEFORE mutating live S (single serialization) */
+    return commitRecord(next);
+  };
+  /* File import and sync both commit once, before changing the live record or native mirror. */
+  function commitRecord(next) {
     next.savedAt = Math.max(Date.now(), (S.savedAt || 0) + 1);
     var json = JSON.stringify(next);
     localStorage.setItem(KEY, json);
@@ -1390,7 +1378,7 @@
     A.N.sync(true);
     mirrorSoon(json, true);
     return true;
-  };
+  }
   /* End-to-end encrypted local Wi-Fi sync cryptography (PBKDF2-SHA256 + AES-256-GCM + SHA-256 verifier) */
   var SYNC_ALPHA = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   function toHex(buf) {

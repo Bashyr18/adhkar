@@ -2091,10 +2091,13 @@
     var text = recoveryCopy();
     if (text) window.__native.onImport(text);
   };
-  function finishImport(text, mode, requireStorage) {
-    A.importJSON(text, mode, requireStorage);
-    S.profile.onboarded = true;
-    A.save(true);
+  function finishImport(text, mode) {
+    try {
+      A.importJSON(text, mode, true);
+    } catch (e) {
+      A.toast('Could not save the imported record. Free storage and try again.', 'info');
+      return;
+    }
     A.applyTheme();
     if (A.applyLang) A.applyLang();
     A.toast(mode === 'merge' ? 'Backup merged' : 'Backup restored', 'check');
@@ -2109,11 +2112,7 @@
       return;
     }
     if (!A.hasLocalBackupData()) {
-      try {
-        finishImport(text, 'replace');
-      } catch (e) {
-        A.toast('That file is not an Adhkār backup');
-      }
+      finishImport(text, 'replace');
       return;
     }
     var sh = A.sheet(
@@ -2126,11 +2125,7 @@
         mount: function (el) {
           $('#impMerge', el).addEventListener('click', function () {
             sh.close(true);
-            try {
-              finishImport(text, 'merge');
-            } catch (e) {
-              A.toast('That file is not an Adhkār backup');
-            }
+            finishImport(text, 'merge');
           });
           $('#impRep', el).addEventListener('click', function () {
             try {
@@ -2140,11 +2135,7 @@
               return;
             }
             sh.close(true);
-            try {
-              finishImport(text, 'replace', true);
-            } catch (e) {
-              A.toast('Could not save the imported record. Free storage and try again.', 'info');
-            }
+            finishImport(text, 'replace');
           });
         }
       }
