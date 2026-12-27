@@ -668,7 +668,7 @@
       '</div><h1>' +
       esc(topic === 'review' ? A.T('Your mistakes') : topic ? L(TOPICS[topic]) : A.T('The prayer')) +
       '</h1></div></header>';
-    if (Z.i >= Z.ids.length) return { html: h + result(), title: A.T('Test yourself'), tab: 3 };
+    if (Z.i >= Z.ids.length) return { html: h + result(), title: A.T('Test yourself'), tab: 4 };
     var q = BY[Z.ids[Z.i]],
       sel = Z.picked;
     h +=
@@ -740,7 +740,7 @@
         '</button>';
     }
     h += '</div>';
-    return { html: h, title: A.T('Test yourself'), tab: 3 };
+    return { html: h, title: A.T('Test yourself'), tab: 4 };
   };
   function result() {
     if (!Z.logged) {

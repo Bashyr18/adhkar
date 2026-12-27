@@ -200,7 +200,7 @@
     return {
       html: h,
       title: 'Profile',
-      tab: 4,
+      tab: 0,
       mount: function () {
         var f = A.checkBadges();
         if (f.length) {
@@ -1395,7 +1395,7 @@
         '</h1></div></header>' +
         r[1],
       title: r[0],
-      tab: 4,
+      tab: 0,
       tick: sec === 'notifications' ? reminderTick : null,
       unmount: function () {
         clearTimeout(this.reminderRefresh);

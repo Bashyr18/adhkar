@@ -21,8 +21,9 @@ SIZE, GOOD = 63.6, 0.93   # the letter size of that copy; how much of a word mus
 
 
 def data():
-    s = io.open(os.path.join(ROOT, 'web', 'js', 'quran-data.js'), encoding='utf-8').read()
-    return json.loads(s[s.index('=') + 1:s.rindex(';')])
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    from quran_data import load
+    return load()
 
 
 def words(q, p):
@@ -30,7 +31,7 @@ def words(q, p):
     at, out = 0, []
     for row in q['l'][p - 1].split('|'):
         line = []
-        for k in re.sub(r'^[^:]*:', '', row):
+        for k in re.sub(r'^[^:]*:', '', row).split(';')[0] if not row.startswith('^') else '':
             n = 1 if k in 'E*S' else int(k)
             line.append((q['o'][at:at + n], k))
             at += n

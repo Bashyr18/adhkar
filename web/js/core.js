@@ -443,6 +443,7 @@
         led: {},
         lead: { len: 'usual', plan: {} },
         night: '',
+        till: 'on',
         set: 0,
         hint: 0
       },
@@ -623,6 +624,7 @@
         return m && m.s >= 1 && m.s <= 114 && m.a >= 1 && m.a <= 286;
       });
       q.at.p = page(q.at.p) ? +q.at.p : 0;
+      if (['page', 'sura', 'on'].indexOf(q.till) < 0) q.till = 'on';
     })(s.quran);
     Object.keys(s.counts).forEach(function (k) {
       if (!num(s.counts[k]) || s.counts[k] < 0) delete s.counts[k];

@@ -139,7 +139,7 @@
       '</div><div class="grow"><div class="t">When duʿāʾ is answered</div><div class="s">The times and states from the authentic Sunnah</div></div>' +
       ic('right', 's') +
       '</a>';
-    return { html: h, title: 'My duʿāʾs', tab: 3 };
+    return { html: h, title: 'My duʿāʾs', tab: 4 };
   };
   function row(t, s, right) {
     return (

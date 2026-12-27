@@ -13,7 +13,8 @@ PRELOAD = ['fonts/Quicksand-400-700-latin.woff2', 'fonts/Amiri-400-arabic.woff2'
 # Secondary routes and desktop-only code split out of cold-start app.js/app.css.
 # Dev mode (web/index.html) and jsdom smoke tests still load everything eagerly.
 CHUNKS = {
-    'kahf': ['js/kahf.js'],
+    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js'],
+    'quran-en': ['js/quran-en.js'],
     'learn': ['js/v-learn.js', 'js/v-purity.js', 'js/quiz.js'],
     'notebook': ['notebook.css', 'js/v-notebook.js'],
     'insights': ['js/charts.js', 'js/v-insights.js'],
@@ -74,6 +75,7 @@ shutil.copytree(os.path.join(WEB, 'fonts'), os.path.join(OUT, 'fonts'), dirs_exi
 shutil.copy(os.path.join(WEB, 'icon.svg'), OUT)
 shutil.copy(os.path.join(WEB, 'cities-extra.js'), OUT)
 shutil.copytree(os.path.join(WEB, 'img'), os.path.join(OUT, 'img'), dirs_exist_ok=True)   # Ṣalāh guide postures
+shutil.copytree(os.path.join(WEB, 'quran'), os.path.join(OUT, 'quran'), dirs_exist_ok=True)   # the pages of the muṣḥaf kept in the app
 if os.path.isdir(os.path.join(WEB, 'audio')):   # your own recordings for adhkār without a verified one
     shutil.copytree(os.path.join(WEB, 'audio'), os.path.join(OUT, 'audio'), dirs_exist_ok=True)
 

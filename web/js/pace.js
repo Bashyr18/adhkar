@@ -878,7 +878,7 @@
         '</h1></div></header>' +
         P.tourHtml(false),
       title: 'How counting works',
-      tab: 2,
+      tab: 3,
       mount: function (el) {
         P.tourMount(el, function () {
           A.goBack('#/tracker');

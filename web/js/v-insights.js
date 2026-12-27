@@ -466,7 +466,7 @@
     return {
       html: h,
       title: 'Insights',
-      tab: 4,
+      tab: 0,
       mount: function (el) {
         draw(el, c);
         var pickDay = function (i) {

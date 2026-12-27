@@ -867,9 +867,9 @@
   var TABS = [
     ['today', 'Today', 'home', '#/'],
     ['adhkar', 'Adhkār', 'book', '#/adhkar'],
+    ['quran', 'Qurʾān', 'quran', '#/quran'],
     ['tracker', 'Tracker', 'tracker', '#/tracker'],
-    ['salah', 'Ṣalāh', 'mosque', '#/salah'],
-    ['profile', 'You', 'user', '#/profile']
+    ['salah', 'Ṣalāh', 'mosque', '#/salah']
   ];
   function buildNav() {
     nav.innerHTML =
@@ -991,7 +991,8 @@
     });
   };
   var ROUTE_CHUNK = {
-    kahf: 'kahf',
+    quran: 'quran',
+    q: 'quran',
     learn: 'learn',
     purity: 'learn',
     learnQuiz: 'learn',
@@ -1115,7 +1116,7 @@
     var request = ++paintId,
       need = ROUTE_CHUNK[r.name];
     function ready() {
-      return Object.prototype.hasOwnProperty.call(A.V, r.name) && (r.name !== 'kahf' || !!window.KAHF);
+      return Object.prototype.hasOwnProperty.call(A.V, r.name);
     }
     if (need && window.ADHKAR_CHUNKS && window.ADHKAR_CHUNKS[need] && !ready()) {
       A.loadChunk(need, ready)
@@ -1184,7 +1185,7 @@
     }
     /* every page that is not a main tab gets a way back to wherever you came from */
     var main =
-      ['today', 'adhkar', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 && !r.a.length;
+      ['today', 'adhkar', 'quran', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 && !r.a.length;
     if (!reuse && !main && !v.bare && v.html.indexOf('data-a="back"') < 0) v.html = A.back('Back', '#/') + v.html;
     titles[location.hash || '#/'] = v.title;
     /* A device rotation can rebuild Today under the open reminder sheet. */
@@ -1369,7 +1370,7 @@
      first, so it feels held rather than triggered. Swipes that start at the screen's edges belong to the system's
      back gesture, and anything that scrolls or drags sideways itself (chips, sliders, the counting circle) keeps its
      own gesture. */
-  var MAIN = ['today', 'adhkar', 'tracker', 'salah', 'profile'];
+  var MAIN = ['today', 'adhkar', 'quran', 'tracker', 'salah'];
   function sideScroller(el) {
     for (; el && el !== app; el = el.parentElement) {
       if (el.matches('input, textarea, select, .pace, .counter, .dial, .seg, .rak, [data-noswipe]')) return true;
@@ -1667,6 +1668,8 @@
     witr: '#/salah',
     duha: '#/salah',
     location: '#/salah',
+    quran: '#/quran',
+    kahf: '#/quran',
     settings: '#/profile'
   };
   /* a list opened once stays open until the app is closed, so coming back to it finds the same page */

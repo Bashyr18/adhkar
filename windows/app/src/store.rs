@@ -170,9 +170,39 @@ pub fn audio_name(n: &str) -> bool {
 fn allowed(u: &str) -> bool {
     HOSTS.iter().any(|h| u.strip_prefix(h).map(|rest| rest.ends_with(".mp3") && rest.len() <= 10 && rest[..rest.len() - 4].chars().all(|c| c.is_ascii_digit())).unwrap_or(false))
 }
-pub fn audio_file(n: &str) -> Option<PathBuf> { if audio_name(n) { Some(audio_dir().join(n)) } else { None } }
+/* A page of the muṣḥaf: the font its words are set in. It comes from one address only, and is kept only when it is, byte for
+   byte, the file the app knows (the sum sent with it). Pages stand apart from the recordings, so clearing those leaves them. */
+const PAGES: &str = "https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p";
+pub fn page_name(n: &str) -> bool {
+    n.strip_prefix("qp").and_then(|r| r.strip_suffix(".woff2")).map(|d| (1..=3).contains(&d.len()) && !d.starts_with('0') && d.chars().all(|c| c.is_ascii_digit())).unwrap_or(false)
+}
+pub fn audio_file(n: &str) -> Option<PathBuf> {
+    if audio_name(n) { Some(audio_dir().join(n)) } else if page_name(n) { Some(root().join("pages").join(n)) } else { None }
+}
+pub fn fetch_page(n: &str, u: &str, sum: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    if !page_name(n) { return false; }
+    let Some(dst) = audio_file(n) else { return false };
+    if u == "drop:" { let _ = fs::remove_file(&dst); return true; }
+    if dst.is_file() { return true; }
+    if u.strip_prefix(PAGES) != Some(&n[2..]) || sum.len() != 16 { return false; }
+    (|| -> Option<()> {
+        if CANCEL.load(Ordering::SeqCst) { return None; }
+        let r = crate::net::agent_no_redirect().get(u).call().ok()?;
+        if r.status() != 200 { return None; }
+        let mut b = Vec::new();
+        r.into_reader().take(1024 * 1024).read_to_end(&mut b).ok()?;
+        let got: String = Sha256::digest(&b).iter().take(8).map(|x| format!("{:02x}", x)).collect();
+        if got != sum { return None; }
+        fs::create_dir_all(dst.parent()?).ok()?;
+        let tmp = dst.with_extension("part");
+        fs::write(&tmp, &b).ok()?;
+        fs::rename(&tmp, &dst).ok()
+    })().is_some()
+}
 /* one file: from the app's own recordings, or from its source once; true when it is here */
 pub fn fetch_audio(n: &str, u: &str) -> bool {
+    if !audio_name(n) { return false; }
     let Some(dst) = audio_file(n) else { return false };
     if fs::metadata(&dst).map(|m| m.len() > 0).unwrap_or(false) { return true; }
     let tmp = dst.with_extension("mp3.part");

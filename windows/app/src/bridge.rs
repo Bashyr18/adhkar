@@ -138,7 +138,9 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
                 for it in &l {
                     if store::CANCEL.load(std::sync::atomic::Ordering::SeqCst) { state = "cancelled"; break; }
                     let (n, u) = (it["n"].as_str().unwrap_or(""), it["u"].as_str().unwrap_or(""));
-                    if store::fetch_audio(n, u) || store::fetch_audio(n, u) { done += 1; } else { failed += 1; }
+                    let sum = it["h"].as_str().unwrap_or("");
+                    let one = || if store::page_name(n) { store::fetch_page(n, u, sum) } else { store::fetch_audio(n, u) };
+                    if one() || one() { done += 1; } else { failed += 1; }
                     report(&tag, "progress", done + failed, total);
                 }
                 if state == "done" && failed > 0 { state = if done > 0 { "partial" } else { "error" }; }

@@ -5,16 +5,22 @@ Nothing is retyped. The words are glyphs of the Complex's own page fonts and sta
 needs so that it fills the page's measure, as in print. The app draws the page from it (web/js/mushaf.js).
 
 A line is a string, read right to left as the line is: a digit is a word of that many glyphs, E closes a verse, * is
-the star that opens a quarter of a ḥizb, and S the sign of a sajdah. A line may begin with its space in thousandths of
-the letter size and a colon (and, after a comma, the room on each side of a medallion); "c" there means the line stands in the middle. An empty line is a banner or a bismillāh:
-the reader knows which from where the sūrahs open.
+the star that opens a quarter of a ḥizb, and S the sign of a sajdah. Before a colon stand, in thousandths of the letter
+size, the space between words and that beside a medallion, then how far the line is moved down, then the size of its letters
+where they are a little smaller; "c" there means the line stands in the middle. After a semicolon come the places that need
+a space of their own (tools/mushaf_ink.py measures the ink, so that nothing touches), and "!" for a word whose shape carries
+a speck of dust, to be cut off. A line without words is a banner or a bismillāh ("^" and how far it is raised): the reader
+knows which from where the sūrahs open.
 
-Output: web/js/quran-data.js (window.QURAN), web/quran/pN.woff2 for the pages kept in the app, web/fonts/mushaf-*.woff2"""
-import hashlib, io, json, os, re, shutil, subprocess, sys
+Output: web/js/quran-index.js and quran-data.js (window.QURAN), web/quran/pN.woff2 for the pages kept in the app, web/fonts/mushaf-*.woff2"""
+import concurrent.futures as cf, hashlib, io, json, os, re, sys
 
 from fontTools.ttLib import TTFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import mushaf_ink as ink
+
 SRC = os.path.join(ROOT, 'tools', 'src', 'mushaf')
 FONTS = os.path.join(ROOT, 'build', 'mushaf')
 KEPT = [1] + list(range(293, 305)) + list(range(582, 605))   # al-Fātiḥah, al-Kahf and juzʾ 30 are always there
@@ -25,6 +31,7 @@ MEDAL = 60 / SIZE       # the place of a verse's medallion
 SHORT = 14 / SIZE       # a line needing more space than this between words is a short one, and stands in the middle
 NATURAL = -4.6 / SIZE   # the usual space between two words
 LOOSE = -3 / SIZE       # beyond this the room goes to the medallions
+CLEAR = 2.5             # the least height between the ink of two lines
 # the word map has a word on the wrong line here; read on the printed page (tools/check_mushaf.py compares them all)
 MOVED = {(443, '36:52', 11): 13, (177, '8:6', 10): 12}
 SIGN = {(454, '38:24'): 12}      # a sajdah's sign that opens the line after its last word
@@ -88,31 +95,62 @@ def build():
                 row.append((str(len(c)), adv(c)))
                 if tail:
                     lines.setdefault(SIGN.get((p, v['k']), l), []).append(('S', adv(tail)))
-        packed = []
-        for l in range(1, 16):
-            row = lines.get(l)
-            if not row:
-                packed.append('')
-                continue
-            code = ''.join(k for k, _ in row)
-            if p < 3:
-                packed.append(code)
-                continue
-            gaps = sum(1 for (x, _), (y, _) in zip(row, row[1:]) if x != 'E' and y != 'E')
-            need = (MEASURE - sum(w for _, w in row)) / max(1, gaps)
-            if need > SHORT:
-                packed.append('c%d:%s' % (round(NATURAL * 1000), code))
-                continue
-            # room to spare goes round the medallions; the words keep to their usual space
-            sides = sum((x == 'E') + (y == 'E') for (x, _), (y, _) in zip(row, row[1:]))
-            if need > LOOSE and sides:
-                left = MEASURE - sum(w for _, w in row) - gaps * LOOSE
-                packed.append('%d,%d:%s' % (round(LOOSE * 1000), round(left / sides * 1000), code))
-            else:
-                packed.append('%d:%s' % (round(need * 1000), code))
-        out_pages.append('|'.join(packed))
+        out_pages.append((p, lines, glyphs, [l for sura, v, q, l in verses if q == p and v == 1 and sura > 1 and sura != 9]))
         out_glyphs.append(glyphs)
+    with cf.ProcessPoolExecutor(min(8, os.cpu_count() or 1)) as ex:
+        out_pages = list(ex.map(set_page, out_pages, chunksize=8))
     return out_pages, out_glyphs, verses, rubs, juzs, sajdah
+
+
+def set_page(job):
+    """one page's lines, spaced so that they fill the measure as in print and no ink touches other ink"""
+    p, lines, glyphs, opens = job
+    code = {l: ''.join(k for k, _ in row) for l, row in lines.items()}
+    if p < 3:
+        return '|'.join(code.get(l, '') for l in range(1, 16))
+    f, at, out = ink.font(p), 0, {}
+    for l in range(1, 16):
+        if l not in lines:
+            continue
+        pieces = []
+        for k, w in lines[l]:
+            n = 1 if k in 'E*S' else int(k)
+            pieces.append((ink.SEAL, 60.0) if k == 'E' else (ink.word(f, glyphs[at:at + n]), w * SIZE))
+            at += n
+        words = sum(1 for a, b in zip(code[l], code[l][1:]) if a != 'E' and b != 'E')
+        short = (MEASURE - sum(w for _, w in lines[l])) / max(1, words) > SHORT
+        out[l] = ink.Line(code[l], pieces, short, NATURAL * SIZE, LOOSE * SIZE)
+    # the lines that would touch are moved apart by the little they need, and the page keeps its middle
+    down, shift = 0.0, {}
+    prints = {l: x.ink() for l, x in out.items()}
+    for l in range(2, 16):
+        if l in out and l - 1 in out:
+            down += max(0, CLEAR - ink.clear(prints[l - 1], prints[l]))
+        shift[l] = down
+    for l in out:
+        out[l].dy = round(shift.get(l, 0) - down / 2, 1)
+    # and a bismillāh stands clear of the tall letters under it
+    for l in opens:
+        if l in out and l - 1 not in out:
+            # its middle stands 9.6 (at the head of a page) or 2 lower than a line would
+            off = 165 + (l - 2) * 96.4 + (18 if l - 1 > 2 else 0) - (ink.LINE1 + (l - 2) * ink.PITCH)
+            gap = ink.clear(ink.BIS, prints[l], ink.PITCH - off + out[l].dy)
+            if gap < CLEAR:
+                out[l].bis = round(gap - CLEAR, 1)
+    packed = []
+    for l in range(1, 16):
+        if l not in out:
+            nxt = out.get(l + 1)
+            packed.append(('^%g' % nxt.bis) if nxt is not None and getattr(nxt, 'bis', 0) else '')
+            continue
+        x, m = out[l], lambda v: round(v / SIZE * 1000)
+        extra = ['%d=%d' % (i, m(d)) for i, (d, side) in enumerate(zip(x.gaps, x.seal))
+                 if abs(d - (x.e if side else x.g)) > 0.03] + ['%d!' % i for i in x.dust]
+        head = [m(x.g), m(x.e), x.dy, round(x.s * 1000) if x.s != 1 else 0]
+        while len(head) > 1 and not head[-1]:
+            head.pop()
+        packed.append(('c' if x.mid else '') + ','.join('%g' % v for v in head) + ':' + code[l] + (';' + ' '.join(extra) if extra else ''))
+    return '|'.join(packed)
 
 
 def glyph_runs(all_glyphs):
@@ -142,17 +180,23 @@ def main():
         'l': pg, 'o': order, 'x': odd, 'k': KEPT,
         'h': ''.join(sums[str(p)][1][:16] for p in range(1, 605)),
         'z': [sums[str(p)][0] for p in range(1, 605)],
+        # where each verse's words and medallion stand on the two opening pages (tools/build_mushaf_titles.py)
+        'a': json.load(open(os.path.join(ROOT, 'tools', 'src', 'mushaf', 'art.json'))),
     }
-    js = ('/* Generated by tools/build_quran.py from tools/src/mushaf. Do not edit. */\nwindow.QURAN='
-          + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    io.open(os.path.join(ROOT, 'web', 'js', 'quran-data.js'), 'w', encoding='utf-8', newline='\n').write(js)
+    # the places open with the app; the pages themselves come when the Qurʾān is opened
+    size = 0
+    for f, keys, form in (('quran-index.js', 'sjrbp', 'window.QURAN=%s;\n'), ('quran-data.js', 'loxkhza', 'Object.assign(window.QURAN,%s);\n')):
+        js = '/* Generated by tools/build_quran.py from tools/src/mushaf. Do not edit. */\n' + form % json.dumps(
+            {k: data[k] for k in keys}, ensure_ascii=False, separators=(',', ':'))
+        io.open(os.path.join(ROOT, 'web', 'js', f), 'w', encoding='utf-8', newline='\n').write(js)
+        size += len(js.encode('utf-8'))
     os.makedirs(os.path.join(ROOT, 'web', 'quran'), exist_ok=True)
     for p in KEPT:
         b = open(os.path.join(FONTS, 'p%d.woff2' % p), 'rb').read()
         assert hashlib.sha256(b).hexdigest() == sums[str(p)][1], p
         open(os.path.join(ROOT, 'web', 'quran', 'p%d.woff2' % p), 'wb').write(b)
     print('quran: 604 pages, 6236 verses, %d KB; %d pages kept in the app; %d pages number their glyphs their own way'
-          % (len(js.encode('utf-8')) // 1024, len(KEPT), len(odd)))
+          % (size // 1024, len(KEPT), len(odd)))
 
 
 if __name__ == '__main__':

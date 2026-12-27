@@ -116,6 +116,7 @@
   var NAV = [
     ['today', 'Today', 'اليوم', 'home', '#/', ['today']],
     ['adhkar', 'Adhkār', 'الأذكار', 'book', '#/adhkar', ['adhkar', 'c', 'saved', 'search']],
+    ['quran', 'Qurʾān', 'القرآن', 'quran', '#/quran', ['quran', 'q', 'kahf']],
     ['tracker', 'Tracker', 'العدّاد', 'tracker', '#/tracker', ['tracker', 'insights']],
     [
       'salah',

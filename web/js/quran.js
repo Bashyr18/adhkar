@@ -7,7 +7,6 @@
     Q = window.QURAN;
   if (!Q) return;
   var PAGES = 604;
-  var M = A.mushafPage;
   function D() {
     return S.quran;
   }
@@ -55,7 +54,17 @@
     var r = Q.r[(h - 1) * 4];
     return { p: r[2], s: r[0], a: r[1], end: h < 60 ? endBefore(Q.r[h * 4]) : PAGES };
   };
-  K.juzOf = M.juzOf;
+  K.juzOf = function (p) {
+    var j = 1;
+    while (j < 30 && Q.j[j][2] <= p) j++;
+    /* a juzʾ that opens lower down the page belongs to the page before */
+    if (Q.j[j - 1][2] === p && j > 1) {
+      var f = Q.p[p - 1],
+        s = Q.j[j - 1];
+      if (f[0] !== s[0] || f[1] !== s[1]) j--;
+    }
+    return j;
+  };
   K.hizbOf = function (p) {
     var h = 1;
     while (h < 60 && K.hizb(h + 1).p <= p) h++;

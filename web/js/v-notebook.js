@@ -1602,7 +1602,7 @@
     }
     return {
       title: title(),
-      tab: 4,
+      tab: 0,
       html:
         A.back('Back', '#/profile') +
         '<header class="top no-tr"><div class="tt"><h1>' +

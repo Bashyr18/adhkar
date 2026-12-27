@@ -552,7 +552,7 @@
       '<a class="card coll press" href="#/c/inprayer"><span class="badge b-s">' +
       ic('book', 's') +
       '</span><div class="grow"><div class="t">Practise the words</div><div class="s">Listen and memorise</div></div></a></div>';
-    return { html: h, title: 'Learn the prayer', tab: 3 };
+    return { html: h, title: 'Learn the prayer', tab: 4 };
   };
   function row(t, s, ctl) {
     return (
@@ -771,7 +771,7 @@
       '<footer class="lp-dock"><button type="button" class="ib lp-prev" data-a="lp-prev" aria-label="Previous step">' +
       ic('left', 's') +
       '</button><button type="button" class="btn pri lp-next" data-a="lp-next"></button></footer></div>';
-    return { html: h, title: pname(p), bare: true, tab: 3, mount: mount, unmount: unmount };
+    return { html: h, title: pname(p), bare: true, tab: 4, mount: mount, unmount: unmount };
   }
   var front = 'a',
     keyH = null;

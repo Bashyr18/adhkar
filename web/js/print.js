@@ -383,7 +383,7 @@
     return {
       html: h,
       title: T('Print and PDF'),
-      tab: 4,
+      tab: 0,
       mount: function (el) {
         var box = $('.pr-prev', el),
           w = box && $('.pr-wrap', box);

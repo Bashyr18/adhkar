@@ -339,7 +339,7 @@
     return {
       html: h,
       title: 'Ṣalāh',
-      tab: 3,
+      tab: 4,
       tick: function (el) {
         if (!isToday) return;
         var nn = A.now(),
@@ -726,7 +726,7 @@
     return {
       html: h,
       title: 'Qibla',
-      tab: 3,
+      tab: 4,
       mount: function () {
         Q.q = q;
         Q.sun = sun;
@@ -1019,7 +1019,7 @@
     return {
       html: h,
       title: 'Timetable',
-      tab: 3,
+      tab: 4,
       mount: function (el) {
         var c = $('tr.cur', el);
         if (c)
@@ -1221,7 +1221,7 @@
     return {
       html: h,
       title: 'The Night',
-      tab: 3,
+      tab: 4,
       tick: function (el) {
         if (document.querySelector('.sheet:not(.out) #third-minutes')) return;
         var ms = Date.now(),
@@ -1441,7 +1441,7 @@
     return {
       html: h,
       title: title,
-      tab: 3,
+      tab: 4,
       tick: function () {
         if (witr && k === current && Date.now() >= t.nextFajr && A.now().nightKey !== k) A.rerender();
       }
@@ -1562,7 +1562,7 @@
     return {
       html: h,
       title: 'Ḍuḥā',
-      tab: 3,
+      tab: 4,
       tick: function (el) {
         if (k !== today) return;
         var ms = Date.now(),
@@ -2320,7 +2320,7 @@
       '</div></div>';
     h += '';
     if (all) h += '<button type="button" class="btn ghost wide" data-a="qd-reset">Clear the record</button>';
-    return { html: h, title: 'Make-up prayers', tab: 3 };
+    return { html: h, title: 'Make-up prayers', tab: 4 };
   };
   A.acts['qd-add'] = function (el) {
     var k = el.dataset.k;

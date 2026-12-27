@@ -267,7 +267,7 @@
       minute = Math.floor(now / 60000);
     return {
       title: 'Compare cities',
-      tab: 3,
+      tab: 4,
       html:
         A.back('Back') +
         '<header class="top"><div class="tt"><h1>Compare cities</h1></div></header><p class="muted small">The times here do not change your reminders.</p>' +

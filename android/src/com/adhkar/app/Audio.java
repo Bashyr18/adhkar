@@ -29,6 +29,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -200,6 +201,17 @@ final class Audio {
         return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
     }
     private static boolean safeName(String n) { return n != null && n.matches("[a-z0-9]{1,24}\\.mp3"); }
+    /** A page of the muṣḥaf: the font its words are set in. It comes from one address only, and is kept only when it is, byte
+     *  for byte, the file the app knows (the sum sent with it). Pages stand apart from the recordings, so clearing those
+     *  leaves them. */
+    private static final String PAGES = "https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p";
+    static boolean page(String n) { return n != null && n.matches("qp[1-9][0-9]{0,2}\\.woff2"); }
+    static File pageFile(Context c, String n) { File d = new File(c.getFilesDir(), "pages"); if (!d.exists()) d.mkdirs(); return new File(d, n); }
+    private File file(String n) { return page(n) ? pageFile(c, n) : new File(dir(), n); }
+    private void fetchPage(String n, String u, String sum, File dst) throws Exception {
+        if (!u.equals(PAGES + n.substring(2)) || !sum.matches("[0-9a-f]{16}")) throw new Exception("page");
+        fetch(u, dst, "font/", 1024 * 1024, sum);
+    }
     private static boolean allowed(String u) { if (u == null) return false; for (String h : HOSTS) if (u.startsWith(h) && u.substring(h.length()).matches("[0-9]{1,6}\\.mp3")) return true; return false; }
 
     /** every one of these recordings is on the device */
@@ -214,7 +226,7 @@ final class Audio {
     /** names (JSON array) → the subset already on the device */
     String have(String names) {
         JSONArray out = new JSONArray();
-        try { JSONArray a = new JSONArray(names); for (int i = 0; i < a.length(); i++) { String n = a.optString(i); if (safeName(n) && new File(dir(), n).isFile()) out.put(n); } } catch (Exception ignored) { }
+        try { JSONArray a = new JSONArray(names); for (int i = 0; i < a.length(); i++) { String n = a.optString(i); if ((safeName(n) || page(n)) && file(n).isFile()) out.put(n); } } catch (Exception ignored) { }
         return out.toString();
     }
 
@@ -243,13 +255,15 @@ final class Audio {
                 for (int i = 0; i < a.length(); i++) {
                     if (cancel) { state = "cancelled"; break; }
                     JSONObject o = a.getJSONObject(i); String n = o.optString("n"), u = o.optString("u");
-                    File f = new File(dir(), n);
+                    if (!safeName(n) && !page(n)) { failed++; report(tag, "progress", done + failed, total); continue; }
+                    File f = file(n);
                     boolean ok = false;
                     for (int attempt = 0; attempt < 2 && !ok && !cancel; attempt++) {
                         try {
                             if (u.startsWith("asset:") && safeName(n) && u.substring(6).matches("audio/[a-z0-9-]{1,40}\\.mp3")) { if (!f.isFile()) copyAsset(u.substring(6), f); ok = true; }
-                            else if (!safeName(n) || !allowed(u)) break;
-                            else { if (!f.isFile()) fetch(u, f); ok = true; }
+                            else if (page(n)) { if (u.equals("drop:")) f.delete(); else if (!f.isFile()) fetchPage(n, u, o.optString("h"), f); ok = true; }
+                            else if (!allowed(u)) break;
+                            else { if (!f.isFile()) fetch(u, f, "audio/", MAX_BYTES, null); ok = true; }
                         } catch (Exception e) { new File(f.getPath() + ".part").delete(); }
                     }
                     if (ok) done++; else failed++;
@@ -268,18 +282,25 @@ final class Audio {
         if (!tmp.renameTo(dst)) throw new Exception("rename");
     }
 
-    private void fetch(String u, File dst) throws Exception {
+    private void fetch(String u, File dst, String type, long most, String sum) throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
         h.setConnectTimeout(15000); h.setReadTimeout(20000); h.setInstanceFollowRedirects(false);
         try {
             if (h.getResponseCode() != 200) throw new Exception("http " + h.getResponseCode());
             String ct = h.getContentType();
-            if (ct != null && !ct.startsWith("audio/")) throw new Exception("type " + ct);
+            if (ct != null && !ct.startsWith(type)) throw new Exception("type " + ct);
             File tmp = new File(dst.getPath() + ".part");
             long n = 0;
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
             try (InputStream in = h.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
                 byte[] b = new byte[32768]; int r;
-                while ((r = in.read(b)) > 0) { if (cancel) throw new Exception("cancelled"); n += r; if (n > MAX_BYTES) throw new Exception("too large"); out.write(b, 0, r); }
+                while ((r = in.read(b)) > 0) { if (cancel) throw new Exception("cancelled"); n += r; if (n > most) throw new Exception("too large"); md.update(b, 0, r); out.write(b, 0, r); }
+            }
+            if (sum != null) {
+                StringBuilder s = new StringBuilder();
+                byte[] d = md.digest();
+                for (int i = 0; i < 8; i++) s.append(String.format(java.util.Locale.ROOT, "%02x", d[i]));
+                if (!s.toString().equals(sum)) throw new Exception("not the page expected");
             }
             if (!tmp.renameTo(dst)) throw new Exception("rename");
         } finally { h.disconnect(); }

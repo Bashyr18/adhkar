@@ -120,7 +120,7 @@
     return {
       html: h,
       title: 'Dress & ʿawrah',
-      tab: 4,
+      tab: 0,
       mount: function (el) {
         var v = A.$('.view', el);
         if (v) v.classList.add('gd-page');

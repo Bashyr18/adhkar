@@ -401,7 +401,7 @@
     return {
       html: h,
       title: 'Tracker',
-      tab: 2,
+      tab: 3,
       mount: function (el) {
         paint(el);
         var pb = $('.trk-pace .pace', el);

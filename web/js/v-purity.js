@@ -253,7 +253,7 @@
       html: h,
       title: L(lessons[K].title[0], lessons[K].title[1]),
       bare: true,
-      tab: 3,
+      tab: 4,
       mount: mount,
       unmount: unmount
     };

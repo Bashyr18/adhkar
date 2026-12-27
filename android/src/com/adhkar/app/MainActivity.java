@@ -314,7 +314,9 @@ public class MainActivity extends Activity implements SensorEventListener {
             if (path == null || path.isEmpty() || path.equals("/")) path = "/index.html";
             String clean = path.replaceFirst("^/+", "");
             if (clean.contains("..") || clean.contains("\\")) return blocked();
-            InputStream is = getAssets().open("www/" + clean);
+            /* a page of the muṣḥaf downloaded to this phone (Audio.java) */
+            boolean page = clean.startsWith("rec/") && Audio.page(clean.substring(4));
+            InputStream is = page ? new java.io.FileInputStream(Audio.pageFile(this, clean.substring(4))) : getAssets().open("www/" + clean);
             String ext = clean.substring(clean.lastIndexOf('.') + 1).toLowerCase(Locale.US);
             String mime = MIME.containsKey(ext) ? MIME.get(ext) : "application/octet-stream";
             Map<String, String> h = new HashMap<>();
