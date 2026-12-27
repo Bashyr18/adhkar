@@ -1317,6 +1317,16 @@
 .qh-ways.n4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+/* five fill two rows: three, then two wider */
+.qh-ways.n5 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.qh-ways.n5 > * {
+  grid-column: span 2;
+}
+.qh-ways.n5 > :nth-child(n + 4) {
+  grid-column: span 3;
+}
 .qh-ways > * {
   position: relative;
   min-height: 72px;

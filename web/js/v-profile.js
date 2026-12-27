@@ -279,12 +279,12 @@
       '</span><div class="grow"><b class="num">' +
       A.fmtN(st.cur) +
       '</b> <span>' +
-      L('day streak', 'أيام متتالية') +
+      (A.ar() ? A.runWords(st.cur) : 'day streak') +
       '</span><small>' +
       L('Best ', 'الأفضل ') +
       A.fmtN(st.best) +
       ' · ' +
-      L(A.plural(st.days, 'active day'), A.fmtN(st.days) + ' يوم نشاط') +
+      L(A.plural(st.days, 'active day'), 'نشط في ' + A.plural(st.days, 'day')) +
       '</small></div><div class="yo-wk" aria-hidden="true">' +
       week.join('') +
       '</div></div><div class="seg sm" role="group" aria-label="' +

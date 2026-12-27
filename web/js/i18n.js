@@ -96,23 +96,30 @@
   A.fmtN = function (n) {
     return A.ar() ? digits(en.fmtN(n)).replace(/,/g, '٬') : en.fmtN(n);
   };
-  /* Arabic counts: 1 singular, 2 dual, 3 to 10 plural, 11 and above singular */
+  /* Arabic counts: 1 singular, 2 dual, 3 to 10 plural, 11 to 99 singular in the accusative (given where it is written
+     differently), then the singular again */
   var NOUN = {
-    item: ['عنصر', 'عنصران', 'عناصر'],
-    day: ['يوم', 'يومان', 'أيام'],
+    item: ['عنصر', 'عنصران', 'عناصر', 'عنصرًا'],
+    day: ['يوم', 'يومان', 'أيام', 'يومًا'],
     prayer: ['صلاة', 'صلاتان', 'صلوات'],
     night: ['ليلة', 'ليلتان', 'ليال'],
-    remembrance: ['ذكر', 'ذكران', 'أذكار'],
-    duʿāʾ: ['دعاء', 'دعاءان', 'أدعية'],
-    recording: ['تسجيل', 'تسجيلان', 'تسجيلات'],
+    remembrance: ['ذكر', 'ذكران', 'أذكار', 'ذكرًا'],
+    duʿāʾ: ['دعاء', 'دعاءان', 'أدعية', 'دعاءً'],
+    recording: ['تسجيل', 'تسجيلان', 'تسجيلات', 'تسجيلًا'],
     khatm: ['ختمة', 'ختمتان', 'ختمات'],
     rakʿah: ['ركعة', 'ركعتان', 'ركعات'],
     note: ['ملاحظة', 'ملاحظتان', 'ملاحظات'],
     session: ['جلسة', 'جلستان', 'جلسات'],
     time: ['مرة', 'مرتان', 'مرات'],
-    week: ['أسبوع', 'أسبوعان', 'أسابيع'],
-    fast: ['صيام', 'صيامان', 'أيام صيام'],
-    deed: ['عمل', 'عملان', 'أعمال']
+    week: ['أسبوع', 'أسبوعان', 'أسابيع', 'أسبوعًا'],
+    fast: ['صيام', 'صيامان', 'أيام صيام', 'يوم صيام'],
+    deed: ['عمل', 'عملان', 'أعمال', 'عملًا']
+  };
+  /* the words after a number of days without a break */
+  A.runWords = function (n) {
+    var mod = n % 100;
+    if (n === 2) return 'يومان متتاليان';
+    return mod >= 3 && mod <= 10 ? 'أيام متتالية' : mod > 10 ? 'يومًا متتاليًا' : 'يوم متتالٍ';
   };
   A.plural = function (n, one, many) {
     var w = NOUN[one];
@@ -120,7 +127,7 @@
     if (n === 1) return w[0];
     if (n === 2) return w[1];
     var mod = Math.abs(n) % 100;
-    return digits(n) + ' ' + (n === 0 || (mod >= 3 && mod <= 10) ? w[2] : w[0]);
+    return digits(n) + ' ' + (n === 0 || (mod >= 3 && mod <= 10) ? w[2] : mod > 10 ? w[3] || w[0] : w[0]);
   };
 
   /* ---------- the dictionary ---------- */
@@ -921,8 +928,8 @@
     'Sleep adhkār 7 times': 'أذكار النوم ٧ مرات',
     'Log 7 days of fasting': 'سجّل ٧ أيام صيام',
     'A 7-day streak': '٧ أيام متتالية',
-    'A 30-day streak': '٣٠ يومًا متتالية',
-    'A 100-day streak': '١٠٠ يوم متتالية',
+    'A 30-day streak': '٣٠ يومًا متتاليًا',
+    'A 100-day streak': '١٠٠ يوم متتالٍ',
     '1,000 glorifications': '١٠٠٠ تسبيحة',
     '10,000 glorifications': '١٠٠٠٠ تسبيحة',
     '100 completed sessions': '١٠٠ جلسة مكتملة',

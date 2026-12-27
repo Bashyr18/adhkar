@@ -97,7 +97,7 @@
     return K.suraOf(U.at() || D().at.p || 1);
   }
   function onPage(p) {
-    return L('page ', 'صفحة ') + N(p);
+    return L('Page ', 'صفحة ') + N(p);
   }
   function suraRow(s, curSura) {
     var x = K.sura(s),
@@ -548,7 +548,7 @@
         '" data-d="' +
         d +
         '"><b>' +
-        L(d + ' days', N(d) + (d <= 10 ? ' أيام' : ' يومًا')) +
+        A.plural(d, 'day') +
         '</b><small>' +
         L(Math.ceil(left / d) + ' a day', N(Math.ceil(left / d)) + ' يوميًا') +
         '</small></button>'
@@ -696,7 +696,7 @@
       html:
         '<header class="top"><div class="tt"><div class="eyebrow">' +
         (st > 1
-          ? L(st + ' days in a row', N(st) + (st <= 10 ? ' أيام متتالية' : ' يومًا متتاليًا'))
+          ? L(st + ' days in a row', A.ar() ? N(st) + ' ' + A.runWords(st) : '')
           : L('Recite and rise', 'اقرأ وارتقِ')) +
         '</div><h1>' +
         L('Qurʾān', 'القرآن') +
@@ -740,7 +740,7 @@
       g = { d: k.on ? k.days : 30, from: k.on ? D().khatm.from : 1, by: k.on ? k.by : 'prayer' },
       left = k.on ? k.left : 604;
     function days(d) {
-      return L(A.plural(d, 'day'), N(d) + (d >= 3 && d <= 10 ? ' أيام' : ' يومًا'));
+      return A.plural(d, 'day');
     }
     function opt(act, v, t, on) {
       return (
@@ -1139,7 +1139,7 @@
                   r.level +
                   '"></i>' +
                   (r.ago
-                    ? L(A.plural(r.ago, 'day') + ' ago', 'قبل ' + N(r.ago) + (r.ago <= 10 ? ' أيام' : ' يومًا'))
+                    ? L(A.plural(r.ago, 'day') + ' ago', 'قبل ' + (r.ago === 2 ? 'يومين' : A.plural(r.ago, 'day')))
                     : L('today', 'اليوم')) +
                   '</small></a>'
                 );
@@ -1900,7 +1900,7 @@
     while (to < K.pages && to - first + 1 < each && K.level(to + 1) < 3) to++;
     return {
       html:
-        twHead(L('In ' + A.plural(days, 'day'), 'بعد ' + N(days) + (days <= 10 && days > 2 ? ' أيام' : ' يومًا'))) +
+        twHead(L('In ' + A.plural(days, 'day'), 'بعد ' + (days === 2 ? 'يومين' : A.plural(days, 'day')))) +
         (!wayOf()
           ? twAsk()
           : (D().tw.way === 'lead'

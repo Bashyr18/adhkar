@@ -468,7 +468,9 @@
     /* only figures that mean something yet */
     var stats = [
       trk ? stat('#/tracker', 'bars', '<b>' + A.fmtN(trk) + '</b> counted') : '',
-      st.cur ? stat('#/insights', 'flame', '<b>' + A.fmtN(st.cur) + '</b> day streak') : '',
+      st.cur
+        ? stat('#/insights', 'flame', '<b>' + A.fmtN(st.cur) + '</b> ' + (A.ar() ? A.runWords(st.cur) : 'day streak'))
+        : '',
       S.loc
         ? stat('#/qibla', 'qibla', 'Qibla <b dir="ltr">' + A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) + '°</b>')
         : ''
