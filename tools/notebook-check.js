@@ -10,6 +10,8 @@ module.exports = async (p) => {
   const navHrefs = await ev("Array.from(document.querySelectorAll('#nav a')).map(a=>a.getAttribute('href'))");
   assert.deepEqual(navHrefs, ['#/', '#/adhkar', '#/quran', '#/tracker', '#/salah']);
   assert.equal(await ev('typeof A.V.deeds'), 'function');
+  await p.go('');
+  assert.ok(await ev('!!document.querySelector("a[href=\\"#/notebook\\"]")'), 'notebook link on Today');
 
   await p.go('notebook');
   const click = async (action, fields = {}, selector) => {
@@ -235,7 +237,7 @@ module.exports = async (p) => {
   await click('lock');
   assert.ok(await click('unlock', { pass: other }));
   assert.equal(await click('unlock', { pass }), '');
-  await p.go('profile');
+  await p.go('');
   await p.go('notebook');
   assert.ok(await ev("!!document.getElementById('pass')"));
 

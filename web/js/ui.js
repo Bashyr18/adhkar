@@ -1525,8 +1525,8 @@
   A.resume = function () {
     var away = hiddenAt ? Date.now() - hiddenAt : 0;
     hiddenAt = 0;
-    /* the reader keeps its place (a recitation, a pause, the closing page): its clock and window are its own */
-    if (A.readerOpen() && built && built.day === A.today()) return;
+    /* the reader and the private notebook keep their own state across visibility changes */
+    if ((A.readerOpen() || A.route().name === 'notebook') && built && built.day === A.today()) return;
     if (!built || built.rev !== A.rev || built.day !== A.today() || built.phase !== phaseNow() || away > 120000) {
       A.rerender();
       return;

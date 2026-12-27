@@ -55,26 +55,42 @@ function harvest(tag) {
 const routes = [
   '',
   'adhkar',
+  'quran',
+  'quran/progress',
+  'quran/known',
+  'quran/lead',
+  'quran/tarawih',
   'tracker',
   'salah',
   'profile',
+  'settings',
+  'explore',
+  'notebook',
   'insights',
   'calendar',
   'answered',
   'deeds',
   'ramadan',
+  'jumuah',
+  'kahf',
   'qibla',
   'month',
   'night',
   'duha',
+  'fajr-sunnah',
+  'witr',
   'location',
   'search',
   'saved',
   'journal',
-  'qada'
+  'qada',
+  'modesty',
+  'print',
+  'counting',
+  'learn'
 ];
 w.DATA.collections.forEach((c) => routes.push('c/' + c.id));
-['appearance', 'reading', 'prayer', 'notifications', 'device', 'data', 'about'].forEach((s) =>
+['appearance', 'reading', 'recite', 'prayer', 'notifications', 'device', 'data', 'about'].forEach((s) =>
   routes.push('settings/' + s)
 );
 for (const r of routes) {

@@ -36,7 +36,7 @@ module.exports = async function (p) {
     await frame();
   };
   const routes =
-    '|adhkar|tracker|tasbih|salah|profile|c/morning|saved|search|learn|learn/fajr|learn/quiz|purity/wudu/3|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|journal|answered|deeds|modesty|calendar|print|settings|settings/notifications|ramadan|jumuah|kahf|counting|settings/reading|settings/data|settings/prayer|settings/device|settings/about|c/salah/fajr'.split(
+    '|adhkar|quran|quran/progress|quran/known|quran/lead|quran/tarawih|tracker|tasbih|salah|profile|explore|c/morning|saved|search|learn|learn/fajr|learn/quiz|purity/wudu/3|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|journal|answered|deeds|modesty|calendar|print|settings|settings/notifications|ramadan|jumuah|kahf|counting|settings/reading|settings/data|settings/prayer|settings/device|settings/about|c/salah/fajr'.split(
       '|'
     );
   for (const [w, h, ar] of [
@@ -104,11 +104,10 @@ module.exports = async function (p) {
         assert.equal(await ev('scrollY'), 0);
       }
       if (!route) {
-        await ev("document.querySelector('header [data-a=theme]').click();true");
+        await ev('document.querySelector(\'header a[href="#/search"]\').click();true');
         await frame();
-        assert.ok(await ev("!!document.querySelector('.sheet:not(.out)')"), 'theme after scroll');
-        await ev('A.closeSheets();true');
-        await p.wait(260);
+        assert.equal(await ev('location.hash'), '#/search', 'header action after scroll');
+        await p.go('', 150);
         await scroll(0);
         assert.ok(await ev("!document.querySelector('.view.compact')"), 'expanded');
       }
@@ -135,7 +134,7 @@ module.exports = async function (p) {
       const rate=buttons[0], rect=rate.getBoundingClientRect(), range=document.createRange();
       range.selectNodeContents(rate);
       const label=range.getBoundingClientRect();
-      return {jump:!!page.querySelector('.rd-jump'),sections: ['.tx-tr','.tx-en','.rd-src','.au'].every(k=>page.querySelector(k)),
+      return {jump:!!page.querySelector('.rd-jump'),sections: ${lang === 'ar' ? "!page.querySelector('.tx-tr') && ['.tx-en','.rd-src','.au'].every(k=>page.querySelector(k))" : "['.tx-tr','.tx-en','.rd-src','.au'].every(k=>page.querySelector(k))"},
         centered:Math.abs(rect.left+rect.width/2-label.left-label.width/2)<2,
         fits:dock.length===3 && dock.every((b,i)=>b.left>=0&&b.right<=innerWidth+1&&b.width>=44&&(!i||b.left>=dock[i-1].right)) && page.scrollWidth<=page.clientWidth+1 && buttons.length===2 && buttons.every(b=>b.offsetWidth>=44 && b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)};
     })()`);
