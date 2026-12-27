@@ -15,12 +15,12 @@
       m = v / p;
     return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
   }
+  function short(v, ar, en) {
+    var t = v.toFixed(1).replace(/\.0$/, '');
+    return A.ar() ? A.arDigits(t).replace('.', '٫') + ar : t + en;
+  }
   function compact(n) {
-    return n >= 1e6
-      ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M'
-      : n >= 1000
-        ? (n / 1000).toFixed(n % 1000 ? 1 : 0).replace('.0', '') + 'K'
-        : String(Math.round(n));
+    return n >= 1e6 ? short(n / 1e6, ' مليون', 'M') : n >= 1000 ? short(n / 1000, ' ألف', 'K') : String(Math.round(n));
   }
   A.chart.compact = compact;
 

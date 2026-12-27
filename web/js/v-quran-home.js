@@ -618,6 +618,9 @@
   function prayer(p) {
     return { fajr: 'Fajr', dhuhr: 'Dhuhr', asr: 'ʿAṣr', maghrib: 'Maghrib', isha: 'ʿIshāʾ' }[p];
   }
+  function pct(f) {
+    return N(Math.floor(f * 100)) + (A.ar() ? '٪' : '%');
+  }
   function pill(href, icon, t, n) {
     return (
       '<a href="' +
@@ -667,6 +670,7 @@
     );
   }
   A.V.quran = function (a) {
+    if (a[0] === 'progress') return progress();
     if (a[0] === 'known') return known();
     if (a[0] === 'lead') return lead();
     if (a[0] === 'tarawih') return tarawih();
@@ -819,6 +823,206 @@
         }
       );
     };
+  };
+
+  /* ================= progress ================= */
+  var G = { by: 'month', at: -1 };
+  function bars() {
+    var month = G.by === 'month',
+      list = [];
+    if (month) list = K.months(12);
+    else
+      for (var i = 29; i >= 0; i--) {
+        var d = A.shift(A.today(), -i);
+        list.push({ start: d, pages: K.on(d), days: K.on(d) ? 1 : 0, m: A.hijri(d).m });
+      }
+    var top = Math.max.apply(
+        null,
+        list
+          .map(function (x) {
+            return x.pages;
+          })
+          .concat(1)
+      ),
+      at = G.at < 0 || G.at >= list.length ? list.length - 1 : G.at,
+      x = list[at];
+    return (
+      '<div class="q-bars' +
+      (month ? '' : ' many') +
+      '">' +
+      list
+        .map(function (b, i) {
+          var say = month ? b.name : A.fmtDate(b.start, 'short');
+          return (
+            '<button type="button" data-a="q-bar" data-i="' +
+            i +
+            '" aria-pressed="' +
+            (i === at) +
+            '" class="' +
+            (b.m === 9 ? 'rm' : '') +
+            (b.pages ? '' : ' nil') +
+            '" aria-label="' +
+            esc(say + ', ' + U.pagesWord(b.pages)) +
+            '"><i style="--h:' +
+            (b.pages / top).toFixed(3) +
+            '"></i>' +
+            (month && b.m === 9 ? ic('moon', 'xs') : '') +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><div class="q-bcap" aria-live="polite"><b>' +
+      esc(month ? x.name : A.fmtDate(x.start)) +
+      '</b><span>' +
+      (x.pages
+        ? U.pagesWord(x.pages) + (month ? ' · ' + L(A.plural(x.days, 'day'), A.plural(x.days, 'day')) : '')
+        : L('Nothing marked', 'لا شيء')) +
+      '</span></div>'
+    );
+  }
+  function fig(n, t) {
+    return '<div><b class="num">' + N(n) + '</b><span>' + t + '</span></div>';
+  }
+  function progress() {
+    var p = K.progress(),
+      k = p.khatm,
+      r = p.ramadan,
+      f = k.on ? k.read / K.pages : p.week.days / 7,
+      kept = p.since && p.since.of > 0;
+    return {
+      html:
+        A.back(L('Qurʾān', 'القرآن'), '#/quran') +
+        '<header class="top"><div class="tt"><h1>' +
+        L('Progress', 'التقدّم') +
+        '</h1></div></header><section class="card q-prog"><button type="button" class="q-pr" data-a="q-goal"><i>' +
+        K.dial(f) +
+        '<b class="num">' +
+        (k.on ? pct(f) : N(p.week.days) + '/' + N(7)) +
+        '</b></i><span class="grow"><b>' +
+        (k.on
+          ? k.late
+            ? L(A.plural(k.left, 'page') + ' left', 'بقيت ' + U.pagesWord(k.left))
+            : k.soon
+              ? L('Begins ', 'تبدأ ') + A.fmtDate(k.start, 'short')
+              : L('Day ' + k.day + ' of ' + k.len, 'اليوم ' + N(k.day) + ' من ' + N(k.len))
+          : L('Days read this week', 'أيام القراءة هذا الأسبوع')) +
+        '</b><small>' +
+        (k.on
+          ? L('Ends ', 'تنتهي ') +
+            A.fmtDate(k.end, 'short') +
+            (k.soon || k.late
+              ? ''
+              : ' · <em>' +
+                (p.pace > 0
+                  ? L(A.plural(p.pace, 'page') + ' ahead', 'متقدم ' + U.pagesWord(p.pace))
+                  : p.pace < 0
+                    ? L(A.plural(-p.pace, 'page') + ' behind', 'متأخر ' + U.pagesWord(-p.pace))
+                    : L('on pace', 'على الموعد')) +
+                '</em>')
+          : L('Begin a khatm', 'ابدأ ختمة')) +
+        '</small></span>' +
+        ic('right', 's') +
+        '</button><div class="q-figs">' +
+        fig(p.today, L('Today', 'اليوم')) +
+        fig(p.week.pages, L('7 days', '٧ أيام')) +
+        fig(p.month.pages, L('This month', 'هذا الشهر')) +
+        fig(p.all, L('In all', 'المجموع')) +
+        '</div></section><section class="card q-chart"><div class="seg sm" role="group">' +
+        [
+          ['month', L('12 months', '١٢ شهرًا')],
+          ['day', L('30 days', '٣٠ يومًا')]
+        ]
+          .map(function (b) {
+            return (
+              '<button type="button" data-a="q-gby" data-v="' +
+              b[0] +
+              '" aria-pressed="' +
+              (G.by === b[0]) +
+              '">' +
+              b[1] +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div><div class="q-bbox">' +
+        bars() +
+        '</div></section>' +
+        (r.on || r.pages || r.nights || r.khatms
+          ? '<section class="card q-rmd"><div class="q-rmt">' +
+            ic('moonstar', 's') +
+            '<b>' +
+            L('Ramaḍān ', 'رمضان ') +
+            (A.ar() ? A.arDigits(r.y) : r.y) +
+            '</b>' +
+            (r.on
+              ? '<small>' + L('Day ' + r.day + ' of ' + r.len, 'اليوم ' + N(r.day) + ' من ' + N(r.len)) + '</small>'
+              : '') +
+            '</div><div class="q-figs">' +
+            fig(r.pages, L('Pages', 'صفحة')) +
+            fig(r.days, L('Days read', 'أيام القراءة')) +
+            fig(r.nights, L('Tarāwīḥ', 'التراويح')) +
+            fig(r.khatms, L('Khatms', 'ختمات')) +
+            '</div>' +
+            (kept
+              ? '<div class="q-kept"><span>' +
+                L('Since Ramaḍān', 'منذ رمضان') +
+                '</span><span class="q-line"><i style="width:' +
+                ((p.since.days / Math.max(1, p.since.of)) * 100).toFixed(1) +
+                '%"></i></span><small class="num">' +
+                L(
+                  p.since.days + ' of ' + A.plural(p.since.of, 'day'),
+                  N(p.since.days) + ' من ' + A.plural(p.since.of, 'day')
+                ) +
+                '</small></div>'
+              : '') +
+            '</section>'
+          : '') +
+        (p.past.length
+          ? '<div class="sec"><h2>' +
+            L('Khatms', 'الختمات') +
+            '</h2><span class="aside">' +
+            N(p.past.length) +
+            '</span></div><div class="card pad0 q-khs">' +
+            p.past
+              .slice(0, 12)
+              .map(function (x) {
+                var rm = A.isRamadan(x.end);
+                return (
+                  '<div>' +
+                  ic(rm ? 'moonstar' : 'check', 's') +
+                  '<b>' +
+                  A.fmtDate(x.end) +
+                  '</b><small>' +
+                  L(
+                    A.plural(A.daysBetween(x.start, x.end) + 1, 'day'),
+                    A.plural(A.daysBetween(x.start, x.end) + 1, 'day')
+                  ) +
+                  '</small></div>'
+                );
+              })
+              .join('') +
+            '</div>'
+          : ''),
+      title: L('Progress', 'التقدّم'),
+      tab: 2
+    };
+  }
+  A.acts['q-gby'] = function (el) {
+    G.by = el.dataset.v;
+    G.at = -1;
+    $$('button', el.parentNode).forEach(function (b) {
+      b.setAttribute('aria-pressed', b === el);
+    });
+    $('.q-bbox').innerHTML = bars();
+    A.N.haptic('tick');
+  };
+  A.acts['q-bar'] = function (el) {
+    G.at = +el.dataset.i;
+    var box = $('.q-bbox');
+    box.innerHTML = bars();
+    box.classList.add('still');
+    $('[data-i="' + G.at + '"]', box).focus({ preventScroll: true });
+    A.N.haptic('tick');
   };
 
   /* ================= memorised =================

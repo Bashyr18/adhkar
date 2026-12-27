@@ -345,6 +345,7 @@
     calendar: 1,
     qibla: 1
   };
+  A.roomy = roomy;
   /* the page's key: a lesson or the quiz inside Learn are pages of their own, never split like Learn itself */
   function pageKey() {
     var r = A.route();
@@ -732,7 +733,7 @@
       }
     }
     /* You: this week's remembrance under the Insights link, so the profile side carries real figures too */
-    if (name === 'profile') {
+    if (name === 'profile' && v.querySelector('.phead')) {
       var ins = v.querySelector('a[href="#/insights"]'),
         pw = v.querySelector('.dk-week'),
         ph = ins ? week() : '';

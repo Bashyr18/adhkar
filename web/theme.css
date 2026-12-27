@@ -10,6 +10,7 @@ body {
   letter-spacing: 0.005em;
 }
 .top h1,
+.yo-h h1,
 .phead h1,
 .chead h1,
 .ob h1,
@@ -10021,32 +10022,15 @@ html.calm .drop {
 }
 .rem-hub {
   display: grid;
-  gap: 14px;
+  gap: 10px;
   grid-template-columns: minmax(0, 1fr);
 }
 .rem-hub [data-rem-plan]:empty {
   display: none;
 }
-.rem-over {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--line);
-  text-align: start;
-}
-.rem-over .btn {
-  flex: none;
-}
-.rem-over small {
-  display: block;
-  color: var(--t2);
-  font-size: 12px;
-  margin-top: 2px;
-}
 .rem-plan,
 .rem-dhikr {
-  background: var(--s1);
+  background: var(--s2);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   overflow: hidden;
@@ -10054,48 +10038,63 @@ html.calm .drop {
 .rem-row,
 .rem-empty,
 .rem-warning,
-.rem-manage,
+.rem-over,
 .rem-line {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 11px 16px;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 14px;
   text-align: start;
+  font-size: 14px;
 }
 .rem-row {
   position: relative;
-  font-size: 14px;
+  color: var(--t2);
 }
+.rem-row b {
+  font-weight: 600;
+  color: var(--t1);
+}
+.rem-row .grow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the next one stands large, with the time left to it running beside it */
 .rem-row:first-child {
-  padding-block: 17px;
-  background: linear-gradient(118deg, var(--gold-soft), transparent);
+  min-height: 68px;
+  background: linear-gradient(105deg, var(--gold-soft), transparent 78%);
+}
+.rem-row:first-child:not(:last-child) {
   border-bottom: 1px solid var(--line);
 }
-.rem-row:first-child b {
-  font-size: 18px;
-  line-height: 1.28;
-}
-.rem-row .eyebrow {
+.rem-row:first-child .grow b {
   display: block;
-  color: var(--gold2);
-  font-size: 10px;
-  margin-bottom: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 700;
 }
-.rem-row .grow,
-.rem-line,
-.rem-empty,
-.rem-example {
-  overflow-wrap: anywhere;
+.rem-row small,
+.rem-line small {
+  display: block;
+  color: var(--t2);
+  font: 600 12.5px/1.35 var(--f-ui);
+  font-variant-numeric: tabular-nums;
 }
 .rem-point {
   flex: none;
   display: grid;
   place-items: center;
+  align-self: stretch;
   width: 34px;
   color: var(--gold2);
 }
 .rem-row:first-child .rem-point {
+  align-self: center;
   height: 34px;
   background: var(--gold-soft);
   border: 1px solid var(--gold-line);
@@ -10121,77 +10120,87 @@ html.calm .drop {
   border-radius: 50%;
 }
 .rem-at {
-  text-align: end;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
   flex: none;
-}
-.rem-at small {
-  display: block;
-  font-size: 12px;
+  text-align: end;
   font-weight: 600;
-  color: var(--t2);
+  font-variant-numeric: tabular-nums;
 }
-.rem-at .num {
+.rem-row:first-child .rem-at .num {
   color: var(--gold2);
-  margin-top: 3px;
-}
-.rem-warning,
-.rem-manage {
-  width: 100%;
-  font-size: 14px;
+  font-size: 19px;
   font-weight: 700;
-  color: var(--gold2);
-}
-.rem-warning span,
-.rem-manage span {
-  flex: 1;
 }
 .rem-warning {
+  width: 100%;
+  font-weight: 700;
+  color: var(--gold2);
   background: var(--gold-soft);
 }
-.rem-manage {
-  padding-inline: 6px;
-  color: var(--t1);
+.rem-warning span,
+.rem-empty > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .rem-empty {
+  min-height: 56px;
   color: var(--t2);
-  font-size: 14px;
-  flex-wrap: wrap;
 }
-.rem-empty .chip {
-  margin-inline-start: auto;
+.rem-empty > :is(.btn, .chip),
+.rem-over .btn {
+  flex: none;
+  margin: 0;
+}
+.rem-over {
+  border-top: 1px solid var(--line);
+  color: var(--t2);
 }
 .rem-line {
-  justify-content: space-between;
-  flex-wrap: wrap;
-  font-size: 14px;
-  gap: 6px;
+  min-height: 62px;
 }
-.rem-line span {
-  color: var(--gold2);
-  font-size: 13px;
+.rem-line b {
+  display: block;
   font-weight: 700;
 }
-.rem-example {
-  padding: 10px 16px 18px;
-  text-align: center;
-  background: radial-gradient(ellipse at center, var(--gold-soft), transparent 70%);
-}
-.rem-example .ar {
-  display: block;
-  font-size: 27px;
-  line-height: 1.65;
-  color: var(--gold2);
-}
-.rem-example small {
-  color: var(--t2);
-}
-.rem-tools {
+/* round keys: one dhikr now, and pause, whose rim empties as the hour's rest runs out */
+.rem-key {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(134px, 100%), 1fr));
-  gap: 8px;
-  padding: 8px 14px 14px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--t1);
+  background: var(--s1);
+  border: 1px solid var(--line2);
+  transition:
+    transform 0.2s var(--out),
+    color 0.2s,
+    background-color 0.2s;
+}
+.rem-key:active {
+  transform: scale(0.9);
+}
+.rem-key[aria-pressed='true'] {
+  color: var(--gold2);
+  background: var(--gold-soft);
+  border-color: transparent;
+}
+.rem-ring {
+  position: absolute;
+  inset: -1px;
+  width: 46px;
+  height: 46px;
+  transform: rotate(-90deg);
+}
+.rem-ring circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: var(--left, 1) 2;
+  transition: stroke-dasharray 1s linear;
 }
 [data-rem-quiet] {
   display: grid;
@@ -10202,53 +10211,34 @@ html.calm .drop {
   color: var(--t2);
   text-align: end;
 }
-.rem-tools .btn,
 [data-rem-quiet] .btn {
   min-height: 46px;
-  padding-inline: 8px;
+  padding-inline: 12px;
   white-space: normal;
   line-height: 1.3;
 }
-.rem-row:focus-visible,
-.rem-warning:focus-visible {
+:is(.rem-row, .rem-warning):focus-visible {
   outline-offset: -3px;
 }
 @media (hover: hover) {
-  a.rem-row:hover,
-  .rem-manage:hover {
+  :is(a.rem-row, .rem-key):hover {
     background-color: var(--gold-soft);
   }
 }
-[dir='rtl'] .rem-manage .ic:last-child,
 [dir='rtl'] .rem-warning .ic:last-child {
   transform: scaleX(-1);
 }
 @media (max-width: 360px) {
-  .rem-row {
-    gap: 8px;
+  .rem-row,
+  .rem-line {
     padding-inline: 10px;
   }
-  .rem-row:first-child b {
-    font-size: 16px;
+  .rem-row:first-child .grow b {
+    font-size: 15.5px;
   }
-  .rem-row .rem-point {
-    width: 26px;
+  .rem-row:first-child .rem-at .num {
+    font-size: 16.5px;
   }
-  .rem-row:first-child .rem-point {
-    height: 26px;
-  }
-}
-
-.rem-tools .btn {
-  margin: 0;
-  align-self: stretch;
-  height: auto;
-}
-.rem-tools .btn.pri {
-  margin-block: 0;
-}
-.rem-hub .rem-tools {
-  align-items: stretch;
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.calm):is([data-season='ramadan'], [data-friday]) .dn-island.in::before {
@@ -10361,41 +10351,6 @@ body:has(.rem-hub) #toast.on {
 }
 .dn-island.paused .dn-go::before {
   background: color-mix(in srgb, var(--isl-gold) 17%, var(--isl-bg));
-}
-.rem-rest {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: center;
-  align-items: center;
-  gap: 0 12px;
-  padding: 10px 12px 16px;
-  background: radial-gradient(ellipse at center, var(--gold-soft), transparent 70%);
-}
-.rem-rest .num {
-  font-size: 24px;
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-.rem-rest span:last-child {
-  font-size: 12px;
-  color: var(--t2);
-}
-.rem-orbit {
-  grid-row: span 2;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--gold2);
-  background: conic-gradient(var(--gold2) var(--remaining, 1turn), var(--line) 0);
-}
-.rem-orbit .ic {
-  width: 41px;
-  height: 41px;
-  border-radius: 50%;
-  padding: 12px;
-  background: var(--s1);
 }
 .dn-island .dn-go:active {
   transform: scale(0.93);
@@ -11042,4 +10997,419 @@ body:has(.rem-hub) #toast.on {
 .toast.ask .spd-keys {
   flex: none;
   width: 168px;
+}
+
+/* ---------- the person's page ---------- */
+.yo-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: calc(-1 * var(--gap));
+  opacity: 0;
+  transition:
+    grid-template-rows 0.34s var(--out),
+    margin-top 0.34s var(--out),
+    opacity 0.2s;
+}
+.yo-fold > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.yo-fold.on {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+}
+.yo-me {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.yo-me label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--t2);
+  font: 600 13.5px/1 var(--f-ui);
+}
+.yo-me .input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+}
+.yo-hues {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+}
+.yo-hues button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.yo-hues i {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--c1), var(--c2));
+  transition:
+    transform 0.28s var(--spring),
+    box-shadow 0.2s;
+}
+.yo-hues button:active i {
+  transform: scale(0.84);
+}
+.yo-hues [aria-pressed='true'] i {
+  transform: scale(0.88);
+  box-shadow:
+    0 0 0 3px var(--s1),
+    0 0 0 5px var(--c1);
+}
+.yo-n {
+  display: grid;
+  gap: 14px;
+  padding: 16px 16px 6px;
+}
+.yo-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.yo-fl {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--gold2);
+  background: var(--gold-soft);
+}
+.yo-fl.off {
+  color: var(--t3);
+  background: var(--s2);
+}
+.yo-top .grow > b {
+  font: 700 24px/1.1 var(--f-ui);
+}
+.yo-top .grow > span {
+  font: 700 13px/1.2 var(--f-ui);
+}
+.yo-top small {
+  display: block;
+  margin-top: 2px;
+  color: var(--t2);
+  font: 600 12px/1.35 var(--f-ui);
+}
+.yo-wk {
+  display: flex;
+  gap: 5px;
+  flex: none;
+}
+.yo-wk i {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: 11px;
+  font: 700 9.5px/1 var(--f-ui);
+  color: var(--t3);
+}
+.yo-wk s {
+  width: 9px;
+  height: 22px;
+  border-radius: 9px;
+  background: var(--line2);
+}
+.yo-wk .on s {
+  background: linear-gradient(var(--gold2), var(--gold));
+}
+.yo-wk .ex s {
+  background: color-mix(in srgb, var(--rose) 45%, transparent);
+}
+.yo-wk .now {
+  color: var(--t1);
+}
+.yo-n > .seg {
+  background: var(--s2);
+}
+.yo-g {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+}
+.yo-f {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 62px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  text-align: center;
+  transition: background-color 0.2s;
+}
+.yo-f b {
+  font: 700 21px/1.1 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+}
+.yo-f span {
+  font: 600 12px/1.25 var(--f-ui);
+  color: var(--t2);
+}
+.yo-f.zero .num {
+  color: var(--t3);
+}
+.yo-f .hint {
+  font-size: 14px;
+  line-height: 23px;
+  color: var(--gold2);
+}
+.yo-f:active {
+  background: var(--gold-soft);
+}
+.yo-ins {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  font: 700 14px/1 var(--f-ui);
+}
+.yo-ins > span {
+  flex: 1;
+}
+.yo-ins > .ic {
+  color: var(--t3);
+}
+.yo-g.in .yo-f b,
+.yo-cap.in > * {
+  animation: yo-in 0.34s var(--out) backwards;
+}
+@keyframes yo-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* sixteen medals, four in a row; the rim round one still ahead fills as it nears; what is touched is told below */
+.yo-md {
+  padding: 14px 10px 0;
+}
+.yo-ms {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px 2px;
+}
+.yo-m {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 7px 2px;
+  border-radius: 16px;
+  transition: background-color 0.2s;
+}
+.md-art {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s var(--spring);
+}
+.yo-m:active .md-art {
+  transform: scale(0.9);
+}
+.yo-m b {
+  font: 700 11.5px/1.25 var(--f-ui);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.yo-m[aria-pressed='true'] {
+  background: var(--gold-soft);
+}
+.yo-m.locked .md-art > svg:first-child {
+  opacity: 0.32;
+  filter: grayscale(1);
+}
+.yo-m.locked b {
+  color: var(--t2);
+}
+.md-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.md-ring circle {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.yo-cap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  margin-top: 10px;
+  padding: 8px 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.yo-cap b,
+.yo-cap span {
+  display: block;
+  font: 700 14px/1.35 var(--f-ui);
+}
+.yo-cap span {
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--t2);
+}
+.yo-cap small {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold2);
+  font: 700 12.5px/1 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+}
+/* ---------- settings: one line each, with how it is set now at its end ---------- */
+.st-g {
+  display: grid;
+  gap: 12px;
+}
+.st-c {
+  overflow: hidden;
+}
+.st-r {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 16px;
+  font: 600 15px/1.25 var(--f-ui);
+  transition: background-color 0.2s;
+}
+.st-r > .ic:first-child {
+  flex: none;
+  color: var(--gold2);
+}
+.st-r > .ic:last-child {
+  flex: none;
+  color: var(--t3);
+}
+.st-r > span {
+  flex: 1 1 auto;
+}
+.st-r > small {
+  flex: 0 1 auto;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t2);
+  font: 600 13px/1.3 var(--f-ui);
+}
+.st-r + .st-r::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  inset-inline-start: 50px;
+  height: 1px;
+  background: var(--line);
+}
+.st-r:active {
+  background: var(--gold-soft);
+}
+.st-r:focus-visible {
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  :is(.st-r, .yo-f, .yo-m):hover {
+    background: var(--gold-soft);
+  }
+}
+@media (max-width: 360px) {
+  .yo-n {
+    padding-inline: 12px;
+  }
+  .yo-wk {
+    gap: 3px;
+  }
+  .yo-top {
+    gap: 9px;
+  }
+  .st-r {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+}
+
+/* how far the khatm has come: a ring that fills, on Today and in its own page */
+.q-rg {
+  transform: rotate(-90deg);
+}
+.q-rg circle {
+  fill: none;
+  stroke: var(--line2);
+  stroke-width: 3.4;
+}
+.q-rg .on {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.7s var(--out);
+}
+.qa-rg {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.qa-rg > * {
+  grid-area: 1 / 1;
+}
+.qa-rg .q-rg {
+  width: 100%;
+  height: 100%;
+}
+.qa .qa-rg .ic {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+}
+/* a whole khatm: the ring closes into a seal of plain gold */
+.qa-rg.full .q-rg {
+  display: none;
+}
+.qa .qa-rg.full {
+  border-radius: 50%;
+  background: var(--gold);
+}
+.qa .qa-rg.full .ic {
+  color: var(--on-gold);
+  stroke-width: 2.6;
+}
+.qa .ic.qa-rg {
+  width: 34px;
+  height: 34px;
+}
+.desk-row .qa .ic.qa-rg {
+  width: 28px;
+  height: 28px;
+  margin: -3px 0;
+}
+.desk-row .qa .qa-rg .ic {
+  width: 13px;
+  height: 13px;
+  stroke-width: 1.8;
+}
+.desk-row .qa-rg .q-rg circle {
+  stroke-width: 3;
+}
+.desk-row .qa .qa-rg.full .ic {
+  width: 17px;
+  height: 17px;
 }

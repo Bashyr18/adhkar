@@ -231,10 +231,35 @@
     if (!D().khatm.on || !A.ramadanInfo || !A.ramadanInfo().on) return;
     for (var j = 1; j <= 30; j++) if (!z[j] && K.juzDone(j) >= 1) z[j] = Date.now();
   }
+  /* a juzʾ ticked by hand is reading too: its pages join the day's record, but for those Ramaḍān already has */
+  function juzLog(x, on, k) {
+    var d = D().days,
+      list = Array.isArray(d[k]) ? d[k] : [],
+      p;
+    if (!on)
+      list = list.filter(function (q) {
+        return q < x.p || q > x.end;
+      });
+    else {
+      var had = {},
+        i = A.ramadanInfo ? A.ramadanInfo() : { on: false };
+      for (var back = 0; back < (i.on ? i.day : 1); back++) {
+        var v = d[A.shift(k, -back)];
+        if (Array.isArray(v))
+          v.forEach(function (q) {
+            had[q] = 1;
+          });
+      }
+      for (p = x.p; p <= x.end; p++) if (!had[p]) list.push(p);
+    }
+    if (list.length) d[k] = list;
+    else delete d[k];
+  }
   K.juzRead = function (j, on, day) {
     var kh = D().khatm,
       x = K.juz(j),
       k = day || A.today();
+    if (!day) juzLog(x, on, k);
     if (!kh.on) return;
     for (var p = x.p; p <= x.end; p++)
       if (on) kh.read[p] = kh.read[p] || k;
@@ -719,6 +744,9 @@
     var d = D().days[A.today()];
     return Array.isArray(d) && d.indexOf(p) >= 0;
   };
+  K.everRead = function () {
+    return Object.keys(D().days).length > 0;
+  };
   K.streak = function () {
     var k = A.today(),
       n = 0;
@@ -728,6 +756,103 @@
       k = A.shift(k, -1);
     }
     return n;
+  };
+  /* ---------- how far one has come ----------
+     The same record all year: month by month as the Hijri calendar runs, with Ramaḍān and what has been kept since. */
+  function sum(from, to) {
+    var o = { pages: 0, days: 0, of: 0 };
+    for (var k = from; k <= to; k = A.shift(k, 1)) {
+      var n = K.on(k);
+      o.of++;
+      o.pages += n;
+      if (n) o.days++;
+    }
+    return o;
+  }
+  K.sum = sum;
+  K.months = function (n) {
+    var out = [],
+      end = A.today();
+    for (var i = 0; i < n; i++) {
+      var h = A.hijri(end),
+        start = A.shift(end, 1 - h.d),
+        o = sum(start, end);
+      o.start = start;
+      o.end = end;
+      o.m = h.m;
+      o.name = A.ar() ? h.ar : h.name;
+      out.unshift(o);
+      end = A.shift(start, -1);
+    }
+    return out;
+  };
+  K.progress = function () {
+    var today = A.today(),
+      k = K.khatm(),
+      r = A.lastRamadan(),
+      t = (S.ramadan && S.ramadan.taraweeh) || {},
+      past = D().khatm.past,
+      all = 0,
+      ram = sum(r.start, r.on ? today : r.end);
+    Object.keys(D().days).forEach(function (d) {
+      all += K.on(d);
+    });
+    ram.on = r.on;
+    ram.y = r.y;
+    ram.day = r.day;
+    ram.len = r.len;
+    ram.nights = Object.keys(t).filter(function (d) {
+      return t[d] && d >= A.shift(r.start, -1) && d <= r.end;
+    }).length;
+    ram.khatms = past.filter(function (x) {
+      return x.end >= r.start && x.end <= r.end;
+    }).length;
+    /* where an even pace would have it by last night, against where it is */
+    var pace = 0;
+    if (k.on && !k.soon) pace = k.read - k.now - Math.round((PAGES * Math.min(k.day - 1, k.len)) / k.len);
+    return {
+      khatm: k,
+      pace: pace,
+      today: K.on(today),
+      week: sum(A.shift(today, -6), today),
+      month: sum(A.shift(today, 1 - A.hijri(today).d), today),
+      streak: K.streak(),
+      all: all,
+      ramadan: ram,
+      since: r.on ? null : sum(A.shift(r.end, 1), today),
+      past: past.slice().reverse()
+    };
+  };
+  /* short of the whole, the ends of the ring never meet */
+  K.dial = function (f) {
+    return (
+      '<svg class="q-rg" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="on" cx="20" cy="20" r="17" pathLength="1" style="stroke-dasharray:' +
+      (f >= 1 ? 1 : Math.max(0, Math.min(0.93, f))).toFixed(3) +
+      ' 2"/></svg>'
+    );
+  };
+  /* what Today's tile says: the khatm and what is left of the day's share, or the days read this week */
+  K.brief = function () {
+    var k = K.khatm(),
+      on = k.on && !k.soon,
+      n = on ? 0 : sum(A.shift(A.today(), -6), A.today()).days,
+      L = function (en, ar) {
+        return A.ar() ? ar : en;
+      };
+    return {
+      f: on ? k.read / PAGES : n / 7,
+      done: on ? k.done : n === 7,
+      s: !on
+        ? L(n + ' of 7 days', A.fmtN(n) + ' من ٧ أيام')
+        : k.done
+          ? L('complete', 'تمت الختمة')
+          : L(Math.floor((k.read / PAGES) * 100) + '% · ', A.fmtN(Math.floor((k.read / PAGES) * 100)) + '٪ · ') +
+            (k.late
+              ? L('late', 'متأخر')
+              : k.togo
+                ? L(k.togo + ' left', 'بقيت ' + A.fmtN(k.togo))
+                : L('done today', 'تم اليوم'))
+    };
   };
   K.at = function (p) {
     D().at = { p: p, t: Date.now() };

@@ -146,6 +146,8 @@
     hands:
       'M3.2 21.8C4.5 20.4 4.7 19.1 4.1 17.6C3 14.9 2.2 13.2 2.4 10.8L2.6 9.1C2.8 7.4 5.3 7.4 5.4 9.2L5.5 12.4M5 7.8L6.9 4.1C7.4 3.1 8.6 2.9 9.2 3.8M7.7 10.8L8.9 4.6C9.4 1.7 11.4 2 10.9 5.2C10.5 7.6 10.4 9.5 9.8 11.4M6.9 12.9C9 13.8 9.9 15.6 9.6 17.7L8.9 21.8M20.8 21.8C19.5 20.4 19.3 19.1 19.9 17.6C21 14.9 21.8 13.2 21.6 10.8L21.4 9.1C21.2 7.4 18.7 7.4 18.6 9.2L18.5 12.4M19 7.8L17.1 4.1C16.6 3.1 15.4 2.9 14.8 3.8M16.3 10.8L15.1 4.6C14.6 1.7 12.6 2 13.1 5.2C13.5 7.6 13.6 9.5 14.2 11.4M17.1 12.9C15 13.8 14.1 15.6 14.4 17.7L15.1 21.8',
     leaf: 'M5 19C5 10 10 4.5 20 4c-.5 10-6 15-15 15zM5 19l7-7',
+    eyeoff:
+      'M4 4l16 16M9.9 5.700A10 10 0 0 1 12 5.500c6.400 0 10 6.500 10 6.500a17 17 0 0 1-3 3.700M6.300 7.300A16.500 16.500 0 0 0 2 12s3.600 6.500 10 6.500a9.700 9.700 0 0 0 4.300-1M9.900 9.900a3 3 0 0 0 4.200 4.200',
     eye: 'M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 11.5v1',
     locate: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3',
@@ -2129,6 +2131,9 @@
     Object.keys(S.fasts || {}).forEach(function (k) {
       set[k] = 1;
     });
+    Object.keys((S.quran && S.quran.days) || {}).forEach(function (k) {
+      set[k] = 1;
+    });
     return set;
   }
   /* Break-from-ṣalāh days are protected: they never break a streak (and never add to it on their own). */
@@ -2161,7 +2166,7 @@
       best = Math.max(best, run);
       prev = k;
     });
-    return { cur: cur, best: Math.max(best, cur), days: keys.length, todayActive: !!set[today] };
+    return { cur: cur, best: Math.max(best, cur), days: keys.length, todayActive: !!set[today], on: set };
   };
   /* ---- break from ṣalāh (ḥayḍ / nifās) ---- */
   A.isExcused = function (d) {
@@ -2475,6 +2480,7 @@
   };
 
   /* ================= achievements ================= */
+  /* each says how far along it is (at) and how far it goes (of) */
   A.BADGES = [
     {
       id: 'first-light',
@@ -2482,8 +2488,9 @@
       d: 'Complete the morning adhkār',
       h: 'dawn',
       ic: 'sunrise',
-      ok: function (x) {
-        return x.has('morning');
+      of: 1,
+      at: function (x) {
+        return x.n('morning');
       }
     },
     {
@@ -2492,8 +2499,9 @@
       d: 'Complete the evening adhkār',
       h: 'dusk',
       ic: 'sunset',
-      ok: function (x) {
-        return x.has('evening');
+      of: 1,
+      at: function (x) {
+        return x.n('evening');
       }
     },
     {
@@ -2502,8 +2510,9 @@
       d: 'After-ṣalāh adhkār for all five prayers in a day',
       h: 'jade',
       ic: 'mat',
-      ok: function (x) {
-        return x.fiveDay;
+      of: 5,
+      at: function (x) {
+        return x.five;
       }
     },
     {
@@ -2512,8 +2521,9 @@
       d: 'A 7-day streak',
       h: 'gold',
       ic: 'flame',
-      ok: function (x) {
-        return x.st.best >= 7;
+      of: 7,
+      at: function (x) {
+        return x.st.best;
       }
     },
     {
@@ -2522,8 +2532,9 @@
       d: 'A 30-day streak',
       h: 'gold',
       ic: 'flame',
-      ok: function (x) {
-        return x.st.best >= 30;
+      of: 30,
+      at: function (x) {
+        return x.st.best;
       }
     },
     {
@@ -2532,8 +2543,9 @@
       d: 'A 100-day streak',
       h: 'gold',
       ic: 'trophy',
-      ok: function (x) {
-        return x.st.best >= 100;
+      of: 100,
+      at: function (x) {
+        return x.st.best;
       }
     },
     {
@@ -2542,8 +2554,9 @@
       d: '1,000 glorifications',
       h: 'teal',
       ic: 'tracker',
-      ok: function (x) {
-        return x.tot.dhikr >= 1000;
+      of: 1000,
+      at: function (x) {
+        return x.tot.dhikr;
       }
     },
     {
@@ -2552,8 +2565,42 @@
       d: '10,000 glorifications',
       h: 'teal',
       ic: 'tracker',
-      ok: function (x) {
-        return x.tot.dhikr >= 10000;
+      of: 10000,
+      at: function (x) {
+        return x.tot.dhikr;
+      }
+    },
+    {
+      id: 'juz',
+      name: 'Twenty Pages',
+      d: 'Read 20 pages of the Qurʾān',
+      h: 'jade',
+      ic: 'quran',
+      of: 20,
+      at: function (x) {
+        return x.pages;
+      }
+    },
+    {
+      id: 'khatm',
+      name: 'Khatm',
+      d: 'Read the Qurʾān from beginning to end',
+      h: 'jade',
+      ic: 'star',
+      of: 1,
+      at: function (x) {
+        return x.khatm;
+      }
+    },
+    {
+      id: 'hifz',
+      name: 'In the Heart',
+      d: 'Have 20 pages of the Qurʾān by heart',
+      h: 'jade',
+      ic: 'bookmark',
+      of: 20,
+      at: function (x) {
+        return x.heart;
       }
     },
     {
@@ -2562,8 +2609,9 @@
       d: 'Log a night prayer',
       h: 'night',
       ic: 'moon',
-      ok: function (x) {
-        return x.tot.nights >= 1;
+      of: 1,
+      at: function (x) {
+        return x.tot.nights;
       }
     },
     {
@@ -2572,8 +2620,9 @@
       d: 'Pray Ḍuḥā on 7 days',
       h: 'goldh',
       ic: 'sun',
-      ok: function (x) {
-        return x.tot.duha >= 7;
+      of: 7,
+      at: function (x) {
+        return x.tot.duha;
       }
     },
     {
@@ -2582,8 +2631,9 @@
       d: 'Sleep adhkār 7 times',
       h: 'indigo',
       ic: 'bed',
-      ok: function (x) {
-        return x.n('sleep') >= 7;
+      of: 7,
+      at: function (x) {
+        return x.n('sleep');
       }
     },
     {
@@ -2592,8 +2642,9 @@
       d: 'Log 7 days of fasting',
       h: 'sand',
       ic: 'fast',
-      ok: function (x) {
-        return x.tot.fasts >= 7;
+      of: 7,
+      at: function (x) {
+        return x.tot.fasts;
       }
     },
     {
@@ -2602,36 +2653,48 @@
       d: '100 completed sessions',
       h: 'rose',
       ic: 'star',
-      ok: function (x) {
-        return x.tot.sessions >= 100;
+      of: 100,
+      at: function (x) {
+        return x.tot.sessions;
       }
     }
   ];
-  A.checkBadges = function () {
+  A.badgeFacts = function () {
     var cnt = {},
-      five = {};
+      five = {},
+      q = S.quran || {},
+      past = (q.khatm && q.khatm.past) || [],
+      ram = (S.ramadan && S.ramadan.khatm) || {};
     Object.keys(S.done).forEach(function (k) {
-      var c = k.slice(11);
-      var b = c.indexOf('salah-') === 0 ? 'salah' : c;
+      var c = k.slice(11),
+        b = c.indexOf('salah-') === 0 ? 'salah' : c;
       cnt[b] = (cnt[b] || 0) + 1;
       if (b === 'salah') five[k.slice(0, 10)] = (five[k.slice(0, 10)] || 0) + 1;
     });
-    var x = {
+    return {
       st: A.streaks(),
       tot: A.totals(),
-      has: function (c) {
-        return !!cnt[c];
-      },
       n: function (c) {
         return cnt[c] || 0;
       },
-      fiveDay: Object.keys(five).some(function (d) {
-        return five[d] >= 5;
-      })
+      five: Object.keys(five).reduce(function (m, d) {
+        return Math.max(m, five[d]);
+      }, 0),
+      pages: Object.keys(q.days || {}).reduce(function (n, d) {
+        var v = q.days[d];
+        return n + (Array.isArray(v) ? v.length : +v || 0);
+      }, 0),
+      khatm: Math.max(past.length, ram.done | 0),
+      heart: Object.keys(q.hifz || {}).filter(function (p) {
+        return q.hifz[p] && q.hifz[p][0] >= 2;
+      }).length
     };
-    var fresh = [];
+  };
+  A.checkBadges = function () {
+    var x = A.badgeFacts(),
+      fresh = [];
     A.BADGES.forEach(function (b) {
-      if (!S.badges[b.id] && b.ok(x)) {
+      if (!S.badges[b.id] && b.at(x) >= b.of) {
         S.badges[b.id] = A.today();
         fresh.push(b);
       }

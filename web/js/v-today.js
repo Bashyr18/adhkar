@@ -500,14 +500,35 @@
   };
   /* The first of the four tiles follows the hour: what is open now and easily missed, and the lessons when nothing is.
      Each is left once it has been done. */
-  function present(n, skipFast) {
+  /* reading the Qurʾān: its ring, all the year and through Ramaḍān */
+  function reading() {
+    var b = A.quran.brief();
+    return [
+      '#/quran/progress',
+      'quran',
+      'gold',
+      A.ar() ? 'القرآن' : 'Qurʾān',
+      b.s,
+      '',
+      '<i class="ic qa-rg' +
+        (b.done ? ' full' : '') +
+        '">' +
+        A.quran.dial(b.f) +
+        ic(b.done ? 'check' : 'quran') +
+        '</i>'
+    ];
+  }
+  function present(n, skipFast, hasQuran) {
     var L = function (en, ar) {
         return A.ar() ? ar : en;
       },
       until = function (ms) {
         return L('until ', 'حتى ') + A.fmtTxt(ms);
       },
-      learn = ['#/learn', 'mosque', 'jade', L('Learn', 'تعلّم'), L('Lessons, quiz', 'دروس واختبار')];
+      learn =
+        !hasQuran && A.quran && (S.quran.khatm.on || A.quran.everRead())
+          ? reading()
+          : ['#/learn', 'mosque', 'jade', L('Learn', 'تعلّم'), L('Lessons, quiz', 'دروس واختبار')];
     if (!n.t) return learn;
     var k = A.today(),
       /* a break that ended in the night or the morning leaves what comes after it open to her */
@@ -546,6 +567,7 @@
     ['moments', 'Daily moments', 'spark', 'jade', '', 'moments'],
     ['explore', 'Explore', 'widget', 'teal', '#/explore'],
     ['days', 'Sunnah reminders', 'star', 'teal', '', 'day-list'],
+    ['quran', 'Qurʾān progress', 'quran', 'gold', '#/quran/progress'],
     ['daily', 'Daily pick'],
     ['smart', 'Smart'],
     ['discover', 'Discover']
@@ -613,6 +635,7 @@
       if (!S.fastPlan[tomorrow] && !S.excused.on && !A.isRamadan(k) && sunnahFast(tomorrow)) o = choices[1];
       else o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
     }
+    if (o[0] === 'quran') return reading();
     label = A.T(o[1]);
     switch (o[0]) {
       case 'kahf':
@@ -645,7 +668,7 @@
   }
   function tilePair(n) {
     var last = shortcut(n);
-    return { first: present(n, last[5] === 'next-fast'), last: last };
+    return { first: present(n, last[5] === 'next-fast', last[0] === '#/quran/progress'), last: last };
   }
   function tiles(n, pair) {
     var ans = A.answered(n.now),
@@ -681,7 +704,7 @@
           ' class="h-' +
           x[2] +
           '">' +
-          ic(x[1]) +
+          (x[6] || ic(x[1])) +
           '<span>' +
           esc(x[3]) +
           '</span><small>' +

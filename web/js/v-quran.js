@@ -131,8 +131,8 @@
         [
           ['q-listen', 'play', L('Listen', 'استماع')],
           ['q-mean', 'book', L('Meaning', 'المعنى')],
-          ['q-hide', 'eye', L('Hide', 'إخفاء')],
-          ['q-night', 'moon', L('Night', 'ليلي')]
+          ['q-hide', 'eyeoff', L('Hide', 'إخفاء')],
+          ['q-night', 'moonstar', L('Night', 'ليلي')]
         ]
           .map(function (k) {
             return (
@@ -407,7 +407,7 @@
     if (p >= 293 && p <= 304) S.jumuah.kahf.page = p - 293;
     paintDone();
   }
-  /* what "read to here" would record: on from the khatm's own place when the page is near it, or else this sitting */
+  /* what "mark as read" would record: on from the khatm's own place when the page is near it, or else this sitting */
   function sitting() {
     var last = R.spread ? Math.min(K.pages, pagesOf(slideOf(R.p))[1]) : R.p,
       k = K.khatm(),
@@ -426,7 +426,7 @@
       done = K.readToday(x[1]) && K.readToday(x[0]);
     b.classList.toggle('pri', !done);
     b.innerHTML =
-      ic('check', 's') + '<span>' + (done ? L('Read', 'قُرئت') : L('Read to here', 'قرأتُ إلى هنا')) + '</span>';
+      ic('check', 's') + '<span>' + (done ? L('Read', 'قُرئت') : L('Mark as read', 'علّمها مقروءة')) + '</span>';
   }
   var undoT = null,
     kahfT = '';

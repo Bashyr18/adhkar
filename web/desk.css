@@ -431,7 +431,7 @@ html.is-desk .sheet {
   width: min(620px, calc(100vw - 64px));
   max-width: none;
   height: fit-content;
-  max-height: min(82vh, 760px);
+  max-height: min(82vh, max(50vh, 520px));
   border: 1px solid var(--line2);
   border-radius: 22px;
   padding-bottom: 6px;
@@ -439,6 +439,9 @@ html.is-desk .sheet {
     0 40px 90px -30px rgba(0, 0, 0, 0.75),
     0 0 0 1px rgba(255, 255, 255, 0.02);
   animation: dkSheetIn 0.26s var(--out);
+}
+html.is-desk .sheet:is(.tall, :has(:is(input:not([type='range'], [type='checkbox']), textarea):focus)) {
+  max-height: min(82vh, 760px);
 }
 html.is-desk .sheet.out {
   animation: dkSheetOut 0.18s var(--ease) forwards;

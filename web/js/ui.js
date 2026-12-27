@@ -441,7 +441,9 @@
       tid +
       '">' +
       esc(title) +
-      '</h3><button type="button" class="ib ghost" data-a="sheet-close" aria-label="Close">' +
+      '</h3>' +
+      (opts.head || '') +
+      '<button type="button" class="ib ghost" data-a="sheet-close" aria-label="Close">' +
       ic('close', 's') +
       '</button></div><div class="sh-b">' +
       body +
@@ -494,27 +496,43 @@
     }
     return o;
   };
+  /* The handle: down to close, up to let a long panel take more than half the page; a touch of it does the same. */
   function dragClose(sh, o) {
     var y0 = null,
       dy = 0,
+      h0 = 0,
       grab = $('.grab', sh),
-      head = $('.sh-h', sh);
+      head = $('.sh-h', sh),
+      body = $('.sh-b', sh);
+    function room() {
+      return body.scrollHeight - body.clientHeight > 4;
+    }
+    function edge() {
+      sh.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 10);
+    }
     function start(e) {
       y0 = e.touches[0].clientY;
       dy = 0;
+      h0 = room() || sh.classList.contains('tall') ? sh.offsetHeight : 0;
       sh.style.transition = 'none';
     }
     function move(e) {
       if (y0 == null) return;
-      dy = Math.max(0, e.touches[0].clientY - y0);
-      sh.style.transform = 'translateY(' + dy + 'px)';
+      dy = e.touches[0].clientY - y0;
+      if (dy < 0 && h0) sh.style.maxHeight = Math.min(window.innerHeight * 0.88, h0 - dy) + 'px';
+      else sh.style.transform = 'translateY(' + (dy < 0 ? dy / 12 : dy) + 'px)';
     }
     function end() {
       if (y0 == null) return;
-      sh.style.transition = '';
-      if (dy > 90) o.close();
-      else sh.style.transform = '';
+      var tall = sh.classList.contains('tall');
       y0 = null;
+      sh.style.transition = '';
+      sh.style.maxHeight = '';
+      if (dy < -36 && h0) sh.classList.add('tall');
+      if (dy > (tall ? 240 : 90)) return o.close();
+      if (tall && dy > 60) sh.classList.remove('tall');
+      sh.style.transform = '';
+      setTimeout(edge, 380);
     }
     [grab, head].forEach(function (h) {
       h.addEventListener('touchstart', start, { passive: true });
@@ -525,6 +543,14 @@
         end();
       });
     });
+    grab.addEventListener('click', function () {
+      if (!room() && !sh.classList.contains('tall')) return;
+      sh.classList.toggle('tall');
+      A.N.haptic('tick');
+      setTimeout(edge, 380);
+    });
+    body.addEventListener('scroll', edge, { passive: true });
+    requestAnimationFrame(edge);
   }
   A.closeSheets = function () {
     sheetStack.slice().forEach(function (s) {
@@ -1047,7 +1073,7 @@
   function mobileHeader(name, view, y) {
     mast = null;
     var top = view.querySelector(':scope > .top'),
-      cover = view.querySelector(':scope > .phead, :scope > .chead'),
+      cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead'),
       back = view.querySelector(':scope > .back');
     if (!top && !cover && name !== 'search') return;
     view.dataset.cap = name;
@@ -1065,11 +1091,7 @@
           '</b>';
       if (profile)
         summary +=
-          '<button class="ib ghost" data-a="edit-profile" aria-label="Edit profile">' +
-          ic('edit', 's') +
-          '</button><button class="ib ghost" data-a="theme" aria-label="Theme">' +
-          ic('palette', 's') +
-          '</button>';
+          '<a class="ib ghost" href="#/settings" aria-label="' + A.T('Settings') + '">' + ic('gear', 's') + '</a>';
       else if (link)
         summary +=
           '<a class="ib" href="' +
@@ -1106,7 +1128,7 @@
             '</button>'
         );
     }
-    mast = { view: view, top: top, at: cover ? (back ? 152 : 196) : back ? 18 : 14 };
+    mast = { view: view, top: top, at: name === 'profile' ? 76 : cover ? (back ? 152 : 196) : back ? 18 : 14 };
     view.classList.remove('compact', 'unfolding');
     foldHeader(y);
   }
@@ -1158,12 +1180,12 @@
     return (L[p[0]] || p[0]) + (p[1] ? ' ' + p[1] : '');
   };
   A.chart = A.chart || {};
+  var short = function (v, ar, en) {
+    var t = v.toFixed(1).replace(/\.0$/, '');
+    return A.ar() ? A.arDigits(t).replace('.', '٫') + ar : t + en;
+  };
   A.chart.compact = function (n) {
-    return n >= 1e6
-      ? (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + 'M'
-      : n >= 1000
-        ? (n / 1000).toFixed(n % 1000 ? 1 : 0).replace('.0', '') + 'K'
-        : String(Math.round(n));
+    return n >= 1e6 ? short(n / 1e6, ' مليون', 'M') : n >= 1000 ? short(n / 1000, ' ألف', 'K') : String(Math.round(n));
   };
   A.notebookLink = function () {
     var ar = A.ar();
@@ -1822,7 +1844,9 @@
     location: '#/salah',
     quran: '#/quran',
     kahf: '#/quran',
-    settings: '#/profile'
+    settings: '#/',
+    print: '#/settings',
+    explore: '#/settings'
   };
   /* a list opened once stays open until the app is closed, so coming back to it finds the same page */
   A.unfolded = {};

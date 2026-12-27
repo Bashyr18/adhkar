@@ -12,7 +12,14 @@
   function sinceText() {
     var a = String(S.profile.since || '').split('-'),
       m = A.MONTHS[+a[1] - 1];
-    return m && a[0] ? m + ' ' + a[0] : '';
+    if (!m || !a[0]) return '';
+    return A.ar()
+      ? A.fmtDate(a[0] + '-' + a[1] + '-01')
+          .split(' ')
+          .pop() +
+          ' ' +
+          A.arDigits(a[0])
+      : m + ' ' + a[0];
   }
   /* 14-day sparkline for the Insights preview */
   function spark(tot) {
@@ -48,8 +55,349 @@
     );
   }
 
-  /* every part of the settings, on the person's page and on a page of its own */
+  /* every part of the settings on one page. What stands beside a name is how it is set now, never what is inside. */
   function settingsList() {
+    var theme = { auto: 'Auto', dark: 'Dark', light: 'Light' }[S.prefs.theme] || 'Auto',
+      kept = S.hints.lastBackupAt;
+    var g = [
+      [
+        ['#/settings/notifications', 'bell', 'Reminders', A.N.has ? A.T(A.remindersOn() ? 'On' : 'Off') : ''],
+        ['#/settings/recite', 'play', 'Voice and recitation'],
+        ['#/settings/prayer', 'mosque', 'Prayer times', S.loc ? A.town(S.loc) : A.T('Set location')]
+      ],
+      [
+        ['#/settings/appearance', 'palette', 'Appearance', A.T(theme)],
+        ['#/settings/reading', 'text', 'Reading and counting', A.fmtN(S.prefs.speed || 1) + '×'],
+        [
+          '#/settings/device',
+          'widget',
+          window.ADHKAR_DESKTOP ? 'Desktop & device' : window.ADHKAR_IOS || !A.N.has ? 'Device' : 'Widgets & device'
+        ]
+      ],
+      [
+        ['#/settings/data', 'archive', 'Backup & data', kept ? A.fmtDate(A.keyAt(kept), 'short') : ''],
+        ['#/print', 'print', 'Print and PDF']
+      ],
+      [
+        ['#/explore', 'widget', 'Everything in the app'],
+        ['#/modesty', 'garment', 'Dress & ʿawrah'],
+        ['#/settings/about', 'info', 'About, sources & contact']
+      ]
+    ];
+    return (
+      '<div class="st-g">' +
+      g
+        .map(function (rows) {
+          return (
+            '<div class="card pad0 st-c">' +
+            rows
+              .map(function (r) {
+                return (
+                  '<a class="st-r" href="' +
+                  r[0] +
+                  '">' +
+                  ic(r[1], 's') +
+                  '<span>' +
+                  A.T(r[2]) +
+                  '</span>' +
+                  (r[3] ? '<small class="no-tr" dir="auto">' + esc(r[3]) + '</small>' : '') +
+                  ic('right', 'xs') +
+                  '</a>'
+                );
+              })
+              .join('') +
+            '</div>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+
+  /* ---------- the person's page ---------- */
+  function L(en, ar) {
+    return A.ar() ? ar : en;
+  }
+  var pf = { span: 7, edit: false, medal: '' };
+  function whoLine() {
+    var g = S.profile.gender;
+    return [
+      g === 'm' ? L('Brother', 'أخ') : g === 'f' ? L('Sister', 'أخت') : '',
+      S.loc ? A.town(S.loc) : '',
+      sinceText() ? L('since ', 'منذ ') + (A.ar() ? sinceText() : sinceText().replace(/^(\S{3})\S*/, '$1')) : ''
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+  function meHead() {
+    return (
+      '<div class="yo-h">' +
+      A.avatar(64) +
+      '<div class="ph-t"><h1 class="no-tr" dir="auto">' +
+      esc(S.profile.name || A.T('Your profile')) +
+      '</h1><div class="s no-tr">' +
+      esc(whoLine()) +
+      '</div></div><button type="button" class="ib ghost" data-a="edit-profile" aria-expanded="' +
+      pf.edit +
+      '" aria-controls="pfMe" aria-label="' +
+      A.T('Edit profile') +
+      '">' +
+      ic('edit', 's') +
+      '</button><a class="ib ghost" href="#/settings" aria-label="' +
+      A.T('Settings') +
+      '">' +
+      ic('gear', 's') +
+      '</a></div>'
+    );
+  }
+  /* name, brother or sister, and colour, changed in place: each is kept as it is made */
+  function meEdit() {
+    return (
+      '<div class="yo-fold' +
+      (pf.edit ? ' on' : '') +
+      '" id="pfMe"' +
+      (pf.edit ? '' : ' inert') +
+      '><div><section class="card yo-me no-tr"><label><span>' +
+      L('Name', 'الاسم') +
+      '</span><input class="input" id="pfName" maxlength="40" autocomplete="given-name" enterkeyhint="done" dir="auto" value="' +
+      esc(S.profile.name) +
+      '"></label><div class="seg sm" role="group" aria-label="' +
+      A.T('About you') +
+      '">' +
+      [
+        ['m', L('Brother', 'أخ')],
+        ['f', L('Sister', 'أخت')]
+      ]
+        .map(function (x) {
+          return (
+            '<button type="button" data-a="yo-gender" data-v="' +
+            x[0] +
+            '" aria-pressed="' +
+            (S.profile.gender === x[0]) +
+            '">' +
+            x[1] +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><div class="yo-hues" role="group" aria-label="' +
+      A.T('Colour') +
+      '">' +
+      Object.keys(A.HUES)
+        .map(function (h) {
+          return (
+            '<button type="button" data-a="yo-hue" data-v="' +
+            h +
+            '" aria-label="' +
+            esc(A.T(h[0].toUpperCase() + h.slice(1))) +
+            '" aria-pressed="' +
+            ((S.profile.hue || 'gold') === h) +
+            '" style="--c1:' +
+            A.HUES[h][0] +
+            ';--c2:' +
+            A.HUES[h][1] +
+            '"><i></i></button>'
+          );
+        })
+        .join('') +
+      '</div></section></div></div>'
+    );
+  }
+  /* the figures of the last days, or of all time, each a way to the place it is made */
+  function figures(days, tot) {
+    var from = days ? A.shift(A.today(), 1 - days) : '',
+      since = function (o, val) {
+        return Object.keys(o || {}).reduce(function (n, k) {
+          return k.slice(0, 10) >= from ? n + (val ? val(o[k]) : 1) : n;
+        }, 0);
+      };
+    return {
+      dhikr: days
+        ? since(tot.byDay, function (v) {
+            return v;
+          })
+        : tot.dhikr,
+      sess: since(S.done),
+      pray: since(S.prayed, function (d) {
+        return Object.keys(d).length;
+      }),
+      read: since(S.quran && S.quran.days, function (d) {
+        return Array.isArray(d) ? d.length : +d || 0;
+      }),
+      night: since(S.nights, function (n) {
+        return n && n.pray ? 1 : 0;
+      }),
+      fast: since(S.fasts)
+    };
+  }
+  var FIGS = [
+    ['dhikr', 'tracker', '#/tracker', 'Remembrances', 'الأذكار'],
+    ['sess', 'book', '#/adhkar', 'Sessions', 'الجلسات'],
+    ['pray', 'mosque', '#/salah', 'Prayers', 'الصلوات'],
+    ['read', 'quran', '#/quran', 'Qurʾān pages', 'صفحات القرآن'],
+    ['night', 'moon', '#/night', 'Nights prayed', 'ليالي القيام'],
+    ['fast', 'fast', '#/calendar', 'Days fasted', 'أيام الصيام']
+  ];
+  function figCells(tot) {
+    var now = figures(pf.span, tot),
+      ever = figures(0, tot);
+    return FIGS.map(function (f) {
+      var n = now[f[0]],
+        shown = f[0] === 'dhikr' ? A.chart.compact(n) : A.fmtN(n);
+      return (
+        '<a class="yo-f' +
+        (n ? '' : ' zero') +
+        '" href="' +
+        f[2] +
+        '">' +
+        (ever[f[0]] ? '<b class="num">' + shown + '</b>' : '<b class="hint">' + L('Begin', 'ابدأ') + '</b>') +
+        '<span>' +
+        L(f[3], f[4]) +
+        '</span></a>'
+      );
+    }).join('');
+  }
+  function record(st, tot) {
+    var k = A.today(),
+      week = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = A.shift(k, -i);
+      week.push(
+        '<i class="' +
+          (st.on[d] ? 'on' : A.isExcused(d) ? 'ex' : '') +
+          (i ? '' : ' now') +
+          '"><s></s>' +
+          (A.ar() ? 'حنثرخجس' : 'SMTWTFS').charAt(A.dow(d)) +
+          '</i>'
+      );
+    }
+    return (
+      '<section class="card yo-n no-tr"><div class="yo-top"><span class="yo-fl' +
+      (st.cur ? '' : ' off') +
+      '">' +
+      ic('flame', 's') +
+      '</span><div class="grow"><b class="num">' +
+      A.fmtN(st.cur) +
+      '</b> <span>' +
+      L('day streak', 'أيام متتالية') +
+      '</span><small>' +
+      L('Best ', 'الأفضل ') +
+      A.fmtN(st.best) +
+      ' · ' +
+      L(A.plural(st.days, 'active day'), A.fmtN(st.days) + ' يوم نشاط') +
+      '</small></div><div class="yo-wk" aria-hidden="true">' +
+      week.join('') +
+      '</div></div><div class="seg sm" role="group" aria-label="' +
+      L('Period', 'المدة') +
+      '">' +
+      [
+        [7, L('7 days', '٧ أيام')],
+        [30, L('30 days', '٣٠ يومًا')],
+        [0, L('All time', 'الكل')]
+      ]
+        .map(function (x) {
+          return (
+            '<button type="button" data-a="yo-span" data-v="' +
+            x[0] +
+            '" aria-pressed="' +
+            (pf.span === x[0]) +
+            '">' +
+            x[1] +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><div class="yo-g">' +
+      figCells(tot) +
+      '</div><a class="yo-ins" href="#/insights"><span>' +
+      A.T('Insights') +
+      '</span>' +
+      spark(tot) +
+      ic('right', 'xs') +
+      '</a></section>'
+    );
+  }
+  /* what is said of one achievement: earned and when, or how far along it is */
+  function medalSay(b, x) {
+    var on = S.badges[b.id],
+      at = Math.min(b.at(x), b.of);
+    return (
+      '<div class="grow"><b>' +
+      esc(A.T(b.name)) +
+      '</b><span>' +
+      esc(A.T(b.d)) +
+      '</span></div><small>' +
+      (on
+        ? ic('check', 'xs') + (/^\d{4}-/.test(on) ? esc(A.fmtDate(on, 'short')) : L('Earned', 'نِلته'))
+        : A.fmtN(at) + ' / ' + A.fmtN(b.of)) +
+      '</small>'
+    );
+  }
+  /* the one spoken of first: the nearest still ahead */
+  function nearest(x) {
+    var best = null,
+      top = -1;
+    A.BADGES.forEach(function (b) {
+      var f = Math.min(1, b.at(x) / b.of);
+      if (!S.badges[b.id] && f > top) {
+        top = f;
+        best = b;
+      }
+    });
+    return best || A.BADGES[A.BADGES.length - 1];
+  }
+  function medals() {
+    var x = A.badgeFacts(),
+      say =
+        A.BADGES.find(function (b) {
+          return b.id === pf.medal;
+        }) || nearest(x);
+    return (
+      '<div class="sec"><h2>Achievements</h2><span class="aside">' +
+      A.BADGES.filter(function (b) {
+        return S.badges[b.id];
+      }).length +
+      ' of ' +
+      A.BADGES.length +
+      '</span></div><section class="card yo-md no-tr"><div class="yo-ms">' +
+      A.BADGES.slice()
+        .sort(function (a, b) {
+          return (S.badges[b.id] ? 1 : 0) - (S.badges[a.id] ? 1 : 0);
+        })
+        .map(function (b) {
+          var on = !!S.badges[b.id],
+            f = on ? 1 : Math.min(1, b.at(x) / b.of);
+          return (
+            '<button type="button" class="yo-m' +
+            (on ? '' : ' locked') +
+            '" data-a="medal" data-id="' +
+            b.id +
+            '" aria-pressed="' +
+            (b === say) +
+            '" aria-label="' +
+            esc(A.T(b.name) + (on ? L(', earned', '، نِلته') : L(', not yet', '، لم يُنل بعد'))) +
+            '"><span class="md-art">' +
+            A.medal(b, on, 46) +
+            (on || !f
+              ? ''
+              : '<svg class="md-ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" pathLength="1" style="stroke-dasharray:' +
+                f.toFixed(3) +
+                ' 1"/></svg>') +
+            '</span><b>' +
+            esc(A.T(b.name)) +
+            '</b></button>'
+          );
+        })
+        .join('') +
+      '</div><div class="yo-cap" aria-live="polite">' +
+      medalSay(say, x) +
+      '</div></section>'
+    );
+  }
+
+  /* ---------- on a computer ----------
+     The page a wide window has room for: the settings stand beside the record. */
+  function deskList() {
     return (
       '<div class="card pad0"><div class="list">' +
       [
@@ -98,7 +446,7 @@
     );
   }
 
-  A.V.profile = function () {
+  function deskProfile() {
     var st = A.streaks(),
       tot = A.totals(),
       earned = A.BADGES.filter(function (b) {
@@ -202,7 +550,7 @@
         })
         .join('') +
       '</div>';
-    h += '<div class="sec"><h2>Settings</h2></div>' + settingsList();
+    h += '<div class="sec"><h2>Settings</h2></div>' + deskList();
     return {
       html: h,
       title: 'Profile',
@@ -215,8 +563,8 @@
         }
       }
     };
-  };
-  A.acts['edit-profile'] = function () {
+  }
+  function deskEdit() {
     var hues = Object.keys(A.HUES);
     var sh = A.sheet(
       'Edit profile',
@@ -299,6 +647,126 @@
       }
     );
     void sh;
+  }
+
+  A.V.profile = function () {
+    if (A.roomy && A.roomy()) return deskProfile();
+    var st = A.streaks(),
+      tot = A.totals(),
+      h = meHead() + meEdit();
+    if (!tot.dhikr && !tot.sessions && !tot.prayed && !st.days && !(A.quran && A.quran.everRead())) {
+      var due =
+        ['asr', 'maghrib', 'isha'].indexOf(A.now().cur) >= 0
+          ? 'evening'
+          : 'morning'; /* the adhkār of this part of the day */
+      h +=
+        '<div class="card col first-week h-gold"><div class="t">Your record begins today</div><div class="row" style="gap:8px;flex-wrap:wrap"><a class="chip" href="#/c/' +
+        due +
+        '">' +
+        ic('book', 'xs') +
+        'Begin the adhkār</a><a class="chip" href="#/salah">' +
+        ic('mosque', 'xs') +
+        'Log a prayer</a></div></div>';
+    } else h += record(st, tot);
+    h += cycleCard() + medals();
+    return {
+      html: h,
+      title: 'Profile',
+      tab: 0,
+      mount: function (el) {
+        var f = A.checkBadges(),
+          name = $('#pfName', el);
+        if (name) {
+          name.addEventListener('input', function () {
+            S.profile.name = name.value.trim().slice(0, 40);
+            A.save();
+            wear(el);
+          });
+          name.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') A.acts['edit-profile']();
+          });
+        }
+        if (f.length) {
+          pf.medal = f[0].id;
+          A.toast('Achievement unlocked: ' + f[0].name, 'trophy');
+          setTimeout(A.rerender, 50);
+        }
+      }
+    };
+  };
+  /* the name, the line under it and the picture, wherever they stand on the page */
+  function wear(root) {
+    root = root || document;
+    var h = $('.yo-h', root),
+      cap = $('.cap-summary', root),
+      put = function (box, size) {
+        var a = $('.avatar', box);
+        if (a) a.outerHTML = A.avatar(size);
+      };
+    if (!h) return;
+    put(h, 64);
+    $('h1', h).textContent = S.profile.name || A.T('Your profile');
+    $('.s', h).textContent = whoLine();
+    if (cap) {
+      put(cap, 32);
+      $('.cap-name', cap).textContent = $('h1', h).textContent;
+    }
+  }
+  A.acts['edit-profile'] = function () {
+    if ($('.phead')) return deskEdit();
+    var box = $('#pfMe'),
+      b = $('.yo-h [data-a="edit-profile"]');
+    pf.edit = !box || !pf.edit;
+    if (!box) return A.go('#/profile');
+    box.classList.toggle('on', pf.edit);
+    box.inert = !pf.edit;
+    if (b) b.setAttribute('aria-expanded', pf.edit);
+    A.N.haptic('tick');
+    if (!pf.edit && b) b.focus({ preventScroll: true });
+  };
+  function press(el) {
+    $$('button', el.parentNode).forEach(function (b) {
+      b.setAttribute('aria-pressed', b === el);
+    });
+    A.N.haptic('tick');
+  }
+  A.acts['yo-gender'] = function (el) {
+    if (S.profile.gender === el.dataset.v) return;
+    S.profile.gender = el.dataset.v;
+    if (S.profile.gender !== 'f' && S.excused.on) A.setExcused(false);
+    A.save(true);
+    press(el);
+    A.rerender();
+  };
+  A.acts['yo-hue'] = function (el) {
+    S.profile.hue = el.dataset.v;
+    A.save(true);
+    press(el);
+    wear();
+  };
+  A.acts['yo-span'] = function (el) {
+    pf.span = +el.dataset.v;
+    press(el);
+    var g = $('.yo-g');
+    if (!g) return;
+    g.innerHTML = figCells(A.totals());
+    g.classList.remove('in');
+    void g.offsetWidth;
+    g.classList.add('in');
+  };
+  A.acts.medal = function (el) {
+    var x = A.badgeFacts(),
+      b = A.BADGES.find(function (m) {
+        return m.id === el.dataset.id;
+      }),
+      cap = $('.yo-cap');
+    if (!b || !cap) return;
+    pf.medal = b.id;
+    press(el);
+    cap.innerHTML = medalSay(b, x);
+    cap.classList.remove('in');
+    void cap.offsetWidth;
+    cap.classList.add('in');
   };
 
   /* ================= settings ================= */
@@ -434,18 +902,10 @@
   }
   /* The host owns the schedule. Never infer an alert from a prayer time alone. */
   function agenda(ns, listed) {
+    /* a browser schedules nothing: there is nothing to list */
+    if (!A.N.has) return '';
     var now = Date.now(),
       tomorrow = A.shift(A.today(), 1);
-    if (!A.N.has)
-      return (
-        '<div class="rem-empty no-tr">' +
-        ic('info', 's') +
-        '<span>' +
-        (A.ar()
-          ? 'يظهر الذكر هنا ما دامت الصفحة مفتوحة. للتذكيرات المجدولة استخدم التطبيق المثبّت.'
-          : 'Works while this page is open.') +
-        '</span></div>'
-      );
     var mute = (ns && ns.muted) || [],
       blocked = ns && ns.granted === false; /* listed: the page itself has the row that asks for exact timing */
     var rows =
@@ -479,7 +939,11 @@
         '<span>' +
         A.T(msg) +
         '</span>' +
-        (msg === 'Choose location' ? '<a class="chip" href="#/location">' + A.T('Set location') + '</a>' : '') +
+        (msg === 'Choose location'
+          ? '<a class="chip" href="#/location">' + A.T('Set location') + '</a>'
+          : msg === 'Reminders off' && !listed
+            ? '<button type="button" class="btn pri sm" data-a="notif-master">' + A.T('Turn on') + '</button>'
+            : '') +
         '</div>';
     } else {
       h += rows
@@ -494,26 +958,23 @@
             nextDay = A.keyAt(r.t) === tomorrow;
           var title = r.title || A.T('Next scheduled reminder');
           if (title.endsWith(' · ' + time)) title = title.slice(0, -time.length - 3);
-          var tag = jump ? 'a' : 'div';
+          var tag = jump ? 'a' : 'div',
+            at = (nextDay ? A.T('Tomorrow') + ' ' : '') + time;
           return (
             '<' +
             tag +
             ' class="rem-row" ' +
             (jump ? 'href="#/' + target + '"' : '') +
-            '>' +
-            '<span class="rem-point">' +
+            '><span class="rem-point">' +
             (i ? '' : ic('bell', 's')) +
-            '</span><span class="grow">' +
-            (!i ? '<small class="eyebrow">' + A.T('Next scheduled reminder') + '</small>' : '') +
-            '<b dir="auto" class="no-tr">' +
+            '</span><span class="grow"><b dir="auto" class="no-tr">' +
             esc(title) +
-            '</b></span>' +
-            '<span class="rem-at">' +
-            (nextDay ? '<small>' + A.T('Tomorrow') + '</small>' : '') +
-            esc(time) +
-            (!i
-              ? '<small class="num" data-rem-at="' + Number(r.t) + '">' + esc(A.fmtCountdown(r.t - now)) + '</small>'
-              : '') +
+            '</b>' +
+            (i ? '' : '<small class="no-tr">' + esc(at) + '</small>') +
+            '</span><span class="rem-at no-tr">' +
+            (i
+              ? esc(at)
+              : '<b class="num" data-rem-at="' + Number(r.t) + '">' + esc(A.fmtCountdown(r.t - now)) + '</b>') +
             '</span></' +
             tag +
             '>'
@@ -551,51 +1012,57 @@
       '</button>'
     );
   }
+  /* the dhikr on the screen in one line: how often it comes (or how long it rests), one now, and pause */
   function dhikrControls() {
     var n = S.prefs.nudge,
-      until = A.nudgeQuiet();
-    if (!n.on)
-      return '<div class="rem-empty">' + ic('belloff', 's') + A.T('On-screen dhikr') + ' · ' + A.T('Off') + '</div>';
-    var phrases = A.nudgePhrases(),
-      sample = phrases[A.nudgeClock().turn % phrases.length];
+      until = n.on ? A.nudgeQuiet() : 0,
+      key = function (act, icon, say, more) {
+        return (
+          '<button type="button" class="rem-key" data-a="' +
+          act +
+          '" aria-label="' +
+          A.T(say) +
+          '" title="' +
+          A.T(say) +
+          '"' +
+          (more || '') +
+          '>' +
+          icon +
+          '</button>'
+        );
+      };
     return (
-      '<section class="rem-dhikr"><div class="rem-line" role="status"><b>' +
+      '<section class="rem-dhikr" role="status"><div class="rem-line"><span class="grow"><b>' +
       A.T('On-screen dhikr') +
-      '</b><span>' +
-      (until ? A.T('Paused until') + ' ' + esc(A.fmtTxt(until)) : A.T('Every') + ' ' + A.T(n.every + ' min')) +
-      '</span></div>' +
-      (until && !window.ADHKAR_DESKTOP
-        ? '<div class="rem-rest"><span class="rem-orbit" aria-hidden="true">' +
-          ic('pause', 's') +
-          '</span><b class="num" data-rem-rest="' +
-          until +
-          '">' +
-          esc(A.fmtCountdown(until - Date.now())) +
-          '</b><span>' +
-          A.T('Paused') +
-          '</span></div>'
-        : sample
-          ? '<div class="rem-example"><span class="ar" lang="ar" dir="rtl">' +
-            esc(sample.ar) +
-            '</span>' +
-            (A.ar() ? '' : '<small>' + esc(sample.tr) + '</small>') +
-            '</div>'
-          : '') +
-      (A.overBlocked()
-        ? '<div class="rem-over"><span class="grow"><b>' +
+      '</b><small>' +
+      (!n.on
+        ? A.T('Off')
+        : until
+          ? A.T('Paused until') + ' ' + esc(A.fmtTxt(until))
+          : A.T('Every') + ' ' + A.T(n.every + ' min')) +
+      '</small></span>' +
+      (n.on
+        ? key('rem-preview', ic('eye', 's'), 'Show one now') +
+          key(
+            'quiet-dhikr',
+            (until && !window.ADHKAR_DESKTOP
+              ? '<svg class="rem-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" pathLength="1"/></svg><span hidden data-rem-rest="' +
+                until +
+                '"></span>'
+              : '') + ic(until ? 'play' : 'pause', 's'),
+            until ? 'Resume now' : 'Pause 1 hour',
+            ' data-until="' + until + '" aria-pressed="' + !!until + '"'
+          )
+        : A.sw(false, 'nudge-on')) +
+      '</div>' +
+      (n.on && A.overBlocked()
+        ? '<div class="rem-over"><span class="grow">' +
           A.T('Over other apps') +
-          '</b><small>' +
-          A.T('Only inside Adhkār until you allow it') +
-          '</small></span><button type="button" class="btn sec sm" data-a="over-allow">' +
+          '</span><button type="button" class="btn sec sm" data-a="over-allow">' +
           A.T('Allow') +
           '</button></div>'
         : '') +
-      '<div class="rem-tools"><button type="button" class="btn pri sm" data-a="rem-preview">' +
-      ic('play', 's') +
-      A.T('Show one now') +
-      '</button>' +
-      quietControl() +
-      '</div></section>'
+      '</section>'
     );
   }
   function updateRegion(node, html) {
@@ -627,8 +1094,7 @@
     var rest = $('[data-rem-rest]', root);
     if (rest) {
       var ms = Math.max(0, +rest.dataset.remRest - now);
-      rest.textContent = A.fmtCountdown(ms);
-      rest.parentNode.style.setProperty('--remaining', Math.min(1, ms / 3600000) + 'turn');
+      rest.parentNode.style.setProperty('--left', Math.min(1, ms / 3600000).toFixed(4));
     }
     if (t) {
       var left = A.fmtCountdown(+t.dataset.remAt - now);
@@ -645,14 +1111,14 @@
         '</div>' +
         '<div data-rem-controls>' +
         dhikrControls() +
-        '</div><a class="rem-manage" href="#/settings/notifications">' +
-        ic('gear', 's') +
-        '<span>' +
-        A.T('Manage reminders') +
-        '</span>' +
-        ic('right', 's') +
-        '</a></div>',
+        '</div></div>',
       {
+        head:
+          '<a class="ib ghost" href="#/settings/notifications" aria-label="' +
+          A.T('Manage reminders') +
+          '">' +
+          ic('gear', 's') +
+          '</a>',
         mount: function (sh) {
           reminderTick(sh);
           timer = setInterval(function () {
@@ -1396,11 +1862,11 @@
     if (!a[0])
       return {
         html:
-          A.back('Profile', '#/profile') +
+          A.back('Today', '#/') +
           '<header class="top"><div class="tt"><h1>' +
           A.T('Settings') +
           '</h1></div></header>' +
-          settingsList(),
+          (A.roomy && A.roomy() ? deskList() : settingsList()),
         title: 'Settings',
         tab: 0
       };
@@ -1408,7 +1874,7 @@
       r = SECTIONS[sec]();
     return {
       html:
-        A.back('Profile', '#/profile') +
+        A.back('Settings', '#/settings') +
         '<header class="top"><div class="tt"><h1>' +
         r[0] +
         '</h1></div></header>' +
