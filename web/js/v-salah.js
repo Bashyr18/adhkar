@@ -1055,7 +1055,7 @@
       st = [
         ['Maghrib', 'The night begins', t.maghrib, ic('sunset', 'xs'), 'dusk'],
         ['ʿIshāʾ', 'Night prayer may follow ʿishāʾ', t.isha, ic('star', 'xs'), 'deep'],
-        ['Middle of the night', 'Half of the night has passed', t.midnight, half, 'mid'],
+        ['Middle of the night', '', t.midnight, half, 'mid'],
         ['Last third', 'The most virtuous time to pray and call upon Him', t.lastThird, ic('hands', 'xs'), 'key'],
         ['Fajr', 'The night ends', t.nextFajr, ic('sunrise', 'xs'), 'dawn']
       ],
@@ -1121,7 +1121,7 @@
       ic('alarm') +
       '</div><div class="grow"><div style="font-weight:800">The last third</div><div class="third-range">' +
       A.thirdRange(t) +
-      '</div><div class="muted small">It lasts until Fajr. Choose when to wake.</div></div></div>' +
+      '</div></div></div>' +
       '<div class="seg sm third-off">' +
       [
         [-30, '30 min before'],
@@ -1479,14 +1479,7 @@
       '<header class="top"><div class="tt"><div class="eyebrow">The forenoon prayer</div><h1 class="no-tr">' +
       (A.ar() ? 'صلاة <em>الضحى</em>' : 'Ṣalāt <em>al-Ḍuḥā</em>') +
       '</h1></div></header>';
-    h +=
-      '<div class="card col h-gold"><div class="spread" style="flex-wrap:wrap"><div style="font-weight:800" data-duha-now>' +
-      state(now) +
-      '</div><span class="chip on">' +
-      A.fmtTxt(t.duhaStart) +
-      ' to ' +
-      A.fmtTxt(t.duhaEnd) +
-      '</span></div>';
+    h += '<div class="card col h-gold"><div style="font-weight:800" data-duha-now>' + state(now) + '</div>';
     h +=
       '<div class="window"><i style="inset-inline-start:' +
       X(t.duhaStart) +
@@ -1536,10 +1529,10 @@
     h +=
       '<div class="card pad0"><div class="list"><div class="set"><div class="grow"><div class="t">Remind me when it opens</div></div><div class="ctl">' +
       A.sw(A.remindersOn() && S.notif.duha.on, 'notif-toggle', ' data-k="duha"') +
-      '</div></div><div class="set"><div class="grow"><div class="t">Start after sunrise</div><div class="s">Minutes</div></div><div class="ctl">' +
-      A.stepper(S.offsets.ds, 'offset', ' data-k="ds"') +
-      '</div></div><div class="set"><div class="grow"><div class="t">End before Dhuhr</div><div class="s">Minutes</div></div><div class="ctl">' +
-      A.stepper(S.offsets.de, 'offset', ' data-k="de"') +
+      '</div></div><div class="set"><div class="grow"><div class="t">Start after sunrise</div></div><div class="ctl">' +
+      A.stepper(S.offsets.ds + ' min', 'offset', ' data-k="ds"') +
+      '</div></div><div class="set"><div class="grow"><div class="t">End before Dhuhr</div></div><div class="ctl">' +
+      A.stepper(S.offsets.de + ' min', 'offset', ' data-k="de"') +
       '</div></div></div></div>';
     h +=
       '<div class="card">' +
@@ -2279,8 +2272,6 @@
         return (
           '<div class="set qd-row"><div class="grow"><div class="t">' +
           P.NAMES[k] +
-          '</div><div class="s">' +
-          (q[k] ? A.fmtN(q[k]) + ' owed' : 'None owed') +
           '</div></div><div class="ctl qd-ctl"><button type="button" class="ib ghost" data-a="qd-add" data-k="' +
           k +
           '" data-n="-1" aria-label="One fewer ' +

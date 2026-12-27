@@ -124,7 +124,7 @@
       ) +
       row(
         'Between adhān and iqāmah',
-        rem && N.adhan ? 'At ' + P.NAMES[N.adhan] : 'Off',
+        '',
         '<button type="button" class="chip on" data-a="dua-adhan-pick">' +
           (rem && N.adhan ? P.NAMES[N.adhan] : 'Off') +
           ic('down', 'xs') +

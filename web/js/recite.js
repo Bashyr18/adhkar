@@ -363,7 +363,6 @@
           ],
           ' data-k="' + id + '"'
         );
-    if (p.mode === 'off') h += '<p class="rc-say">' + A.T('You get a notification.') + '</p>';
     if (p.mode === 'voice')
       h +=
         '<div class="rc-x"><span class="rc-say">' +
@@ -430,9 +429,6 @@
           '</p>'
       ];
     var h =
-      '<p class="rc-lead">' +
-      A.T('Choose what happens at the time of each.') +
-      '</p>' +
       IDS.map(card).join('') +
       '<a class="btn ghost wide" href="#/settings/notifications">' +
       ic('clock', 's') +
