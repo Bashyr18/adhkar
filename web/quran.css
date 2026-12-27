@@ -1,0 +1,348 @@
+/* The Qurʾān: the page as printed, and what the app puts round it. */
+@font-face {
+  font-family: 'Mushaf Head';
+  src: url('fonts/mushaf-head.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Mushaf Num';
+  src: url('fonts/mushaf-num.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Mushaf Names';
+  src: url('fonts/mushaf-names.woff2') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'Mushaf Orn';
+  src: url('fonts/mushaf-orn.woff2') format('woff2');
+  font-display: block;
+}
+.q-pg {
+  --q-paper: #f3f0dd;
+  --q-ink: #000;
+  --q-gold: #d3b65f;
+  --q-edge: #a88c45;
+  --q-green: #8aa97d;
+  --q-deep: #4c6b4b;
+  --q-in: #fdfdf8;
+  position: relative;
+  width: calc(var(--u) * 975);
+  height: calc(var(--u) * 1710);
+  background: var(--q-paper);
+  color: var(--q-ink);
+  direction: rtl;
+  font-size: calc(var(--u) * 65);
+  -webkit-user-select: none;
+  user-select: none;
+  contain: layout style;
+}
+.q-l {
+  position: absolute;
+  right: calc(var(--u) * 45);
+  height: 0;
+  margin-top: -0.2839em;
+  line-height: 0;
+  white-space: nowrap;
+  font-family: var(--qf);
+}
+.q-l.mid {
+  right: 0;
+  left: 0;
+  text-align: center;
+}
+.q-l > span {
+  display: inline-block;
+  line-height: 0;
+}
+.q-e {
+  position: relative;
+  display: inline-block;
+  width: calc(var(--u) * 60);
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  vertical-align: baseline;
+}
+.q-bow,
+.q-star {
+  position: relative;
+  color: transparent;
+}
+.q-arch {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -44);
+  width: calc(var(--u) * 42);
+  height: calc(var(--u) * 63);
+  transform: translateX(-50%);
+}
+.q-rub {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * -32);
+  width: calc(var(--u) * 48);
+  height: calc(var(--u) * 48);
+  transform: translateX(-50%);
+}
+.q-seal {
+  position: absolute;
+  left: calc(var(--u) * -2);
+  top: calc(var(--u) * -65);
+  width: calc(var(--u) * 64);
+  height: calc(var(--u) * 83);
+}
+.q-e b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * -23.5);
+  text-align: center;
+  font: 400 calc(var(--u) * 33) / 0 'Mushaf Num';
+}
+.q-gold {
+  fill: var(--q-gold);
+}
+.q-thin {
+  stroke: var(--q-edge);
+  stroke-width: 0.5;
+}
+.q-green,
+.q-leaf {
+  fill: var(--q-green);
+}
+.q-leaf {
+  stroke: var(--q-deep);
+  stroke-width: 0.6;
+}
+#mq-q path {
+  stroke: var(--q-edge);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+#mq-q .q-green {
+  stroke: var(--q-deep);
+  stroke-width: 6;
+}
+#mq-q .q-vein {
+  fill: none;
+  stroke-width: 4;
+}
+.q-ring {
+  fill: none;
+  stroke: var(--q-green);
+  stroke-width: 5;
+}
+.q-in {
+  fill: var(--q-in);
+}
+.q-dot {
+  fill: #80703b;
+}
+.q-dash {
+  fill: none;
+  stroke: #7a7434;
+  stroke-width: 2.4;
+}
+.q-eye {
+  fill: var(--q-deep);
+}
+.q-rule {
+  fill: none;
+  stroke: var(--q-edge);
+  stroke-width: 2.4;
+}
+.q-line {
+  fill: var(--q-in);
+  stroke: var(--q-deep);
+  stroke-width: 1.6;
+}
+.q-knot path {
+  fill: none;
+  stroke: var(--q-gold);
+  stroke-width: 4;
+}
+.q-stem path {
+  fill: none;
+  stroke: var(--q-green);
+  stroke-width: 5;
+}
+.q-ban {
+  position: absolute;
+  left: calc(var(--u) * 52);
+  width: calc(var(--u) * 870);
+  height: calc(var(--u) * 96);
+}
+.q-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.q-ban b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 48);
+  text-align: center;
+  font: 400 calc(var(--u) * 82) / 0 'Mushaf Names';
+  direction: rtl;
+  unicode-bidi: bidi-override;
+  word-spacing: 0;
+  letter-spacing: -0.1em;
+}
+.q-bis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  text-align: center;
+  font: 400 calc(var(--u) * 86) / 0 'Mushaf Orn';
+}
+.q-head {
+  position: absolute;
+  top: calc(var(--u) * 55);
+  left: calc(var(--u) * 47);
+  right: calc(var(--u) * 47);
+  height: 0;
+  display: flex;
+  justify-content: space-between;
+  font: 400 calc(var(--u) * 44) / 0 'Mushaf Head';
+  word-spacing: -0.17em;
+}
+.q-head i {
+  display: inline-block;
+  font-style: normal;
+}
+.q-head i + i {
+  margin-inline-start: calc(var(--u) * 34);
+}
+.q-no {
+  position: absolute;
+  top: calc(var(--u) * 1668);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 400 calc(var(--u) * 42) / 0 'Mushaf Num';
+}
+.q-mark {
+  display: none;
+}
+
+/* the opening pages (mushaf-open.js) */
+.q-open {
+  --o-teal: #74c1be;
+  --o-green: #1a8f4f;
+  --o-pink: #e59bb4;
+  --o-red: #d5205a;
+  --o-cream: #f6f0de;
+  --o-ink: #14120d;
+}
+.q-ill,
+.q-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.q-ill.flip {
+  transform: scaleX(-1);
+}
+.q-open .q-l.mid,
+.q-open .q-bis,
+.q-open .q-ban {
+  left: 0;
+  right: auto;
+  width: calc(var(--u) * 846);
+}
+.q-open[data-p='2'] :is(.q-l.mid, .q-bis, .q-ban) {
+  left: calc(var(--u) * 129);
+}
+.q-open .q-no {
+  display: none;
+}
+.q-open .q-ban b {
+  font-size: calc(var(--u) * 78);
+}
+.q-open .q-bis {
+  font-size: calc(var(--u) * 72);
+}
+.o-teal,
+.o-tealf {
+  fill: #74c1be;
+}
+.o-green {
+  fill: #1a8f4f;
+}
+.o-leafy {
+  fill: #1a8f4f;
+}
+.o-sage {
+  fill: #8cc79b;
+}
+.o-pink,
+.o-pinkf {
+  fill: #e59bb4;
+}
+.o-rose {
+  fill: #e0678f;
+}
+.o-red {
+  fill: #d5205a;
+}
+.o-cream {
+  fill: #f6f0de;
+}
+.o-ink {
+  fill: #14120d;
+}
+.o-disc {
+  fill: var(--q-paper);
+}
+.o-l {
+  stroke: #2b4a3f;
+  stroke-width: 0.7;
+}
+.o-lc {
+  stroke: #f6f0de;
+  stroke-width: 2.4;
+}
+.o-lw {
+  stroke: #f6f0de;
+  stroke-width: 2.6;
+}
+.o-edge {
+  fill: none;
+  stroke: #14120d;
+  stroke-width: 6.4;
+}
+.o-vine,
+.o-stem {
+  fill: none;
+  stroke: #f6f0de;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.o-stem {
+  stroke: #f2c3d0;
+  stroke-width: 7;
+}
+.o-vein {
+  fill: none;
+  stroke: #d5205a;
+  stroke-width: 1.4;
+}
+.o-bar {
+  fill: none;
+  stroke: #0f7a40;
+  stroke-width: 6;
+}
+.o-rope {
+  fill: none;
+  stroke: #f6f0de;
+  stroke-width: 7;
+  stroke-dasharray: 9 5;
+}
