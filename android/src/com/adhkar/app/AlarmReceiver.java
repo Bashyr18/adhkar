@@ -26,15 +26,15 @@ public class AlarmReceiver extends BroadcastReceiver {
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             long at = System.currentTimeMillis() + 15 * 60000L;
             if (id == null || at >= i.getLongExtra("expires", Long.MAX_VALUE)) return;
-            if (nm != null) nm.cancel(id.replaceAll("-\\d{4}-\\d{2}-\\d{2}$", "").hashCode());
             Intent s = new Intent(i).setClass(c, AlarmReceiver.class).setAction(Scheduler.ACTION_SNOOZED);
             int rc = 7000 + (id.hashCode() & 0x0fffffff);
             PendingIntent pi = PendingIntent.getBroadcast(c, rc, s, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             AlarmManager am = c.getSystemService(AlarmManager.class);
-            if (am != null) {
-                if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            }
+            if (am != null) try {
+                try { Scheduler.wake(am, at, pi, Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()); }
+                catch (SecurityException denied) { Scheduler.wake(am, at, pi, false); }
+                if (nm != null) nm.cancel(Scheduler.noticeId(id));
+            } catch (RuntimeException ex) { android.util.Log.w("Adhkar", "snooze", ex); }
             return;
         }
         if (Scheduler.ACTION_SNOOZED.equals(a)) {

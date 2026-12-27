@@ -59,6 +59,11 @@ final class Scheduler {
     }
 
     static void channels(Context c) {
+        try { ensureChannels(c); }
+        catch (RuntimeException ex) { android.util.Log.w("Adhkar", "channels", ex); }
+    }
+
+    private static void ensureChannels(Context c) {
         Store.config(c);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
@@ -80,7 +85,8 @@ final class Scheduler {
             g.enableVibration(true); g.setVibrationPattern(new long[]{0, 60, 120, 60});
             nm.createNotificationChannel(g);
         }
-        if (nm.getNotificationChannel(CH_PRAYER) != null) { renameChannels(nm); return; }
+        if (nm.getNotificationChannel(CH_PRAYER) != null && nm.getNotificationChannel(CH_ADHKAR) != null
+                && nm.getNotificationChannel(CH_SUNNAH) != null) { renameChannels(nm); return; }
         NotificationChannel p = new NotificationChannel(CH_PRAYER, L.t("Prayer times", "مواقيت الصلاة"), NotificationManager.IMPORTANCE_HIGH);
         p.setDescription(L.t("A soft tap when each prayer begins", "نقرة هادئة عند دخول كل صلاة"));
         p.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.tap), att);
@@ -89,7 +95,9 @@ final class Scheduler {
         a.setDescription(L.t("Morning, evening and sleep remembrance", "أذكار الصباح والمساء والنوم"));
         NotificationChannel s = new NotificationChannel(CH_SUNNAH, L.t("Sunnah & night", "السنن والليل"), NotificationManager.IMPORTANCE_DEFAULT);
         s.setDescription(L.t("Ḍuḥā, the last third of the night and Jumuʿah", "الضحى، وثلث الليل الآخر، والجمعة"));
-        nm.createNotificationChannel(p); nm.createNotificationChannel(a); nm.createNotificationChannel(s);
+        if (nm.getNotificationChannel(CH_PRAYER) == null) nm.createNotificationChannel(p);
+        if (nm.getNotificationChannel(CH_ADHKAR) == null) nm.createNotificationChannel(a);
+        if (nm.getNotificationChannel(CH_SUNNAH) == null) nm.createNotificationChannel(s);
     }
 
     /** The channel a reminder speaks through. With "a voice tells me" chosen, the morning, evening and sleep reminders
@@ -428,7 +436,8 @@ final class Scheduler {
                     unlock = null;
                 }
                 Store.prefs(app).edit().putLong("nudgeAt", System.currentTimeMillis()).apply();
-                new Thread(() -> run(app)).start();
+                final PendingResult result = goAsync();
+                new Thread(() -> { try { run(app); } finally { result.finish(); } }).start();
             }
         };
         android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_USER_PRESENT);
@@ -454,20 +463,48 @@ final class Scheduler {
     static void run(Context c) { run(c, false); }
     /** @param alarm rung by the exact alarm itself, the only background moment at which sound may begin */
     static synchronized void run(Context c, boolean alarm) {
-        try { runUnsafe(c, alarm); } catch (Throwable t) { android.util.Log.w("Adhkar", "scheduler", t); }
+        try {
+            runUnsafe(c, alarm);
+            if (Store.prefs(c).contains("scheduleRetry")) Store.prefs(c).edit().remove("scheduleRetry").apply();
+        } catch (Throwable t) {
+            android.util.Log.w("Adhkar", "scheduler", t);
+            try {
+                AlarmManager am = c.getSystemService(AlarmManager.class);
+                android.content.SharedPreferences sp = Store.prefs(c);
+                int delay = Math.min(360, sp.getInt("scheduleRetry", 5) * 2);
+                if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + delay * MIN, rescue(c));
+                sp.edit().putInt("scheduleRetry", delay).apply();
+            } catch (RuntimeException ex) { android.util.Log.w("Adhkar", "scheduler retry", ex); }
+        }
+    }
+
+    private static PendingIntent rescue(Context c) {
+        return PendingIntent.getBroadcast(c, 4, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static void wake(AlarmManager am, long at, PendingIntent pi, boolean exact) {
+        if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
     }
 
     private static void runUnsafe(Context c, boolean alarm) {
         JSONObject cfg = Store.config(c);   /* read first: it sets the language for the channel names */
         channels(c);
         PrayerCalc.Opts o = Store.opts(cfg);
-        long pillRefresh = Widgets.updateAll(c);
+        long pillRefresh = Long.MAX_VALUE;
+        try { pillRefresh = Widgets.updateAll(c); }
+        catch (RuntimeException ex) { android.util.Log.w("Adhkar", "widget refresh", ex); }
         AlarmManager am = c.getSystemService(AlarmManager.class);
         PendingIntent tick = PendingIntent.getBroadcast(c, 1, new Intent(c, AlarmReceiver.class).setAction(ACTION_TICK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (o == null) {
             silence(c, cfg, null, System.currentTimeMillis());
             Store.prefs(c).edit().remove("nextReminderAt").remove("reminderPlan").apply();
-            if (am != null) am.cancel(tick);
+            if (am != null) {
+                am.cancel(tick);
+                am.cancel(rescue(c));
+                am.cancel(PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_IMMUTABLE));
+                am.cancel(PendingIntent.getBroadcast(c, 2, new Intent(c, AlarmReceiver.class).setAction(ACTION_SUN), PendingIntent.FLAG_IMMUTABLE));
+            }
             return;
         }
         long now = System.currentTimeMillis();
@@ -560,18 +597,32 @@ final class Scheduler {
         mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 5); mid.set(Calendar.MILLISECOND, 0);
         seen = Math.min(seen, mid.getTimeInMillis());
         if (am == null) return;
-        /* The picture on the home screen follows the sun. This one never wakes the phone: it rings when next in use. */
-        PendingIntent sun = PendingIntent.getBroadcast(c, 2, new Intent(c, AlarmReceiver.class).setAction(ACTION_SUN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (Widgets.skyShown(c)) am.setWindow(AlarmManager.RTC, now + 20 * MIN, 10 * MIN, sun);
-        else am.cancel(sun);
-        boolean exactly = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
-        if (next == Long.MAX_VALUE) am.cancel(tick);
-        else if (exactly) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, tick);
-        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, tick);
         PendingIntent face = PendingIntent.getBroadcast(c, 3, new Intent(c, AlarmReceiver.class).setAction(ACTION_SEEN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (seen >= next) am.cancel(face);   /* the reminder's own ring draws them too */
-        else if (exactly) am.setExact(AlarmManager.RTC, seen, face);
-        else am.setWindow(AlarmManager.RTC, seen, 10 * MIN, face);
+        AlarmPlan.arm(new AlarmPlan.Clock() {
+            public void tick(long at, boolean exact) {
+                if (at == Long.MAX_VALUE) am.cancel(tick);
+                else wake(am, at, tick, exact);
+            }
+            public void rescue(long at, boolean wake) {
+                try {
+                    PendingIntent backup = Scheduler.rescue(c);
+                    if (Build.VERSION.SDK_INT < 31 || at == Long.MAX_VALUE) am.cancel(backup);
+                    else if (wake) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, backup);
+                    else am.setWindow(AlarmManager.RTC, at, 10 * MIN, backup);
+                } catch (RuntimeException ex) { android.util.Log.w("Adhkar", "backup alarm", ex); }
+            }
+            public void face(long at, boolean exact) {
+                if (at == Long.MAX_VALUE) am.cancel(face);
+                else if (exact) am.setExact(AlarmManager.RTC, at, face);
+                else am.setWindow(AlarmManager.RTC, at, 10 * MIN, face);
+            }
+        }, next, seen, Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+        /* The picture on the home screen follows the sun. This one never wakes the phone: it rings when next in use. */
+        try {
+            PendingIntent sun = PendingIntent.getBroadcast(c, 2, new Intent(c, AlarmReceiver.class).setAction(ACTION_SUN), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            if (Widgets.skyShown(c)) am.setWindow(AlarmManager.RTC, now + 20 * MIN, 10 * MIN, sun);
+            else am.cancel(sun);
+        } catch (RuntimeException ex) { android.util.Log.w("Adhkar", "sky refresh", ex); }
     }
 
     static synchronized void postSnooze(Context c, String id) {
@@ -662,12 +713,20 @@ final class Scheduler {
     }
 
     static boolean post(Context c, Ev e) {
+        try { return postNotice(c, e); }
+        catch (RuntimeException ex) { android.util.Log.w("Adhkar", "reminder", ex); return false; }
+    }
+
+    private static boolean postNotice(Context c, Ev e) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || !nm.areNotificationsEnabled()) return false;
         NotificationChannel channel = nm.getNotificationChannel(e.ch);
         if (channel == null || channel.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
+        String chosen = e.ch;
+        try { chosen = voice(c, nm, e); }
+        catch (RuntimeException ex) { android.util.Log.w("Adhkar", "voice channel", ex); }
         int id = noticeId(e.id);
-        Notification.Builder b = new Notification.Builder(c, voice(c, nm, e))
+        Notification.Builder b = new Notification.Builder(c, chosen)
                 .setSmallIcon(R.drawable.ic_notif).setColor(0xFFD9B26F)
                 .setContentTitle(e.title).setContentText(e.text).setStyle(new Notification.BigTextStyle().bigText(e.text))
                 .setContentIntent(open(c, e.route, id)).setAutoCancel(true).setWhen(e.at).setShowWhen(true)
