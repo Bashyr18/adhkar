@@ -348,7 +348,7 @@
       ic('moonstar') +
       '</span><div class="grow"><div class="eyebrow">Break from ṣalāh · day ' +
       d +
-      '</div><div class="brk-t">Your remembrance continues</div><div class="muted small" style="margin-top:3px">Adhkār, duʿāʾ and dhikr are still yours. Your streak is safe.</div></div></div>' +
+      '</div><div class="brk-t">Your remembrance continues</div><div class="muted small" style="margin-top:3px">Adhkār, duʿāʾ and dhikr are still yours.</div></div></div>' +
       (beads ? '<div class="brk-beads" aria-hidden="true">' + beads + '</div>' : '') +
       '<div class="brk-chips"><span class="brk-chip">' +
       ic('check', 'xs') +

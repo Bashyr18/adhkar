@@ -312,10 +312,8 @@
       A.fmtN(round) +
       '</button></div>';
     h += S.hints.countTut
-      ? '<p class="faint small trk-how">' +
-        A.T('Count on your right hand; the circle keeps the pace.') +
-        ' <button type="button" class="linkbtn" data-a="count-tour">' +
-        A.T('How it works') +
+      ? '<p class="faint small trk-how"><button type="button" class="linkbtn" data-a="count-tour">' +
+        A.T('How counting works') +
         '</button></p>'
       : '<button type="button" class="ct-banner" data-a="count-tour"><span class="badge b-s">' +
         ic('fingers', 's') +
@@ -376,13 +374,16 @@
           );
         })
         .join('') +
-      '<div class="set trk-this"><div class="grow"><div class="t">' +
-      esc(label(p)) +
-      '</div><div class="s">' +
-      A.T('This phrase today') +
-      '</div></div><b class="num" data-tp>' +
-      A.fmtN(td) +
-      '</b></div></div>';
+      (sn && sn.goal
+        ? ''
+        : '<div class="set trk-this"><div class="grow"><div class="t">' +
+          esc(label(p)) +
+          '</div><div class="s">' +
+          A.T('This phrase today') +
+          '</div></div><b class="num" data-tp>' +
+          A.fmtN(td) +
+          '</b></div>') +
+      '</div>';
     h +=
       '<div class="grid2"><div class="card stat h-teal">' +
       ic('tracker', 's') +

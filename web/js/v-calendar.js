@@ -203,11 +203,7 @@
       ic('right', 's') +
       '</button></div></header>';
     var calTopRight =
-      cur.y !== th.y || cur.m !== th.m
-        ? '<button type="button" class="chip on" data-a="cal-today">Today</button>'
-        : fasted
-          ? '<span class="chip">' + fasted + ' fasted</span>'
-          : '';
+      cur.y !== th.y || cur.m !== th.m ? '<button type="button" class="chip on" data-a="cal-today">Today</button>' : '';
     h +=
       '<div class="card col">' +
       (!A.ar() || calTopRight

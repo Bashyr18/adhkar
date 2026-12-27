@@ -353,8 +353,24 @@
 .fr-kahf {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 18px;
+  gap: 8px;
+  padding: 12px 10px 12px 16px;
+}
+:root[dir='rtl'] .fr-kahf {
+  padding: 12px 16px 12px 10px;
+}
+.fr-kahf-go {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fr-kahf-acts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
 }
 .fr-kahf-a {
   flex: none;
