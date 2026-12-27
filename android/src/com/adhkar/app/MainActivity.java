@@ -1002,14 +1002,17 @@ public class MainActivity extends Activity implements SensorEventListener {
                 if (r.update(u, v, null, null) != 1) throw new java.io.IOException();
             } catch (Exception e) { if (u != null) try { r.delete(u, null, null); } catch (Exception x) { } return false; }
             try (android.database.Cursor c = r.query(all, new String[]{"_id"}, "relative_path=? AND owner_package_name=? AND _display_name LIKE 'adhkar-backup-%'",
-                    new String[]{dir, getPackageName()}, "date_added DESC, _id DESC")) {
-                for (int i = 0; c != null && c.moveToNext(); i++) if (i > 3) r.delete(android.content.ContentUris.withAppendedId(all, c.getLong(0)), null, null);
+                    new String[]{dir, getPackageName()}, "_id DESC")) { /* in the order they were written: a clock once set wrong must not cost the newest copy */
+                for (int i = 0; c != null && c.moveToNext(); i++) if (i > 3 && c.getLong(0) != android.content.ContentUris.parseId(u)) r.delete(android.content.ContentUris.withAppendedId(all, c.getLong(0)), null, null);
             } catch (Exception ignored) { }
             return true;
         }
         @JavascriptInterface public void importFile() {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                     .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+            /* opened where the weekly copies are kept; where there are none yet, the picker opens as it always has */
+            if (Build.VERSION.SDK_INT >= 26) i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
+                    android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/Adhkar"));
             ui.post(() -> { try { startActivityForResult(i, REQ_IMPORT); } catch (Exception e) { toast(L.t("No file manager available", "لا يوجد مدير ملفات")); } });
         }
         @JavascriptInterface public void openSettings(String which) { ui.post(() -> MainActivity.this.openSettings(which)); }

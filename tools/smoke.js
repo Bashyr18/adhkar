@@ -3150,6 +3150,11 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
 
     const freshEnv = boot('2026-11-28T09:00:00Z', {});
     ok(freshEnv.w.A.hasLocalBackupData() === false, 'fresh un-onboarded install hasLocalBackupData() is false');
+    freshEnv.w.A.S.notif.enabled = true;
+    freshEnv.w.A.S.prefs.tahlil = 100;
+    ok(!freshEnv.w.A.hasLocalBackupData(), 'settings touched during setup are not a record to merge a backup with');
+    freshEnv.w.A.S.counts['2026-11-28x'] = 1;
+    ok(freshEnv.w.A.hasLocalBackupData(), 'a count made before setup is finished is kept safe');
     freshEnv.w.close();
 
     const backup = JSON.stringify({

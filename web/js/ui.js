@@ -176,6 +176,23 @@
       (el.dataset.d ? '[data-d="' + el.dataset.d + '"]' : '')
     );
   }
+  function layThumb(thumb, cur) {
+    thumb.style.left = cur.offsetLeft + 'px';
+    thumb.style.top = cur.offsetTop + 'px';
+    thumb.style.width = cur.offsetWidth + 'px';
+    thumb.style.height = cur.offsetHeight + 'px';
+  }
+  /* a page settles after it is drawn (its letters arrive, a scrollbar comes): the thumb keeps to its button */
+  var segWatch =
+    window.ResizeObserver &&
+    new ResizeObserver(function (all) {
+      all.forEach(function (x) {
+        var seg = x.target.closest('.seg'),
+          cur = seg && seg.querySelector(':scope > button[aria-pressed="true"]'),
+          thumb = seg && seg.querySelector(':scope > .seg-thumb');
+        if (cur && thumb && cur.offsetWidth) layThumb(thumb, cur);
+      });
+    });
   A.syncSegs = function (root) {
     root = root || document;
     var now = Date.now(),
@@ -193,16 +210,17 @@
         thumb.className = 'seg-thumb';
         thumb.setAttribute('aria-hidden', 'true');
         seg.insertBefore(thumb, seg.firstChild);
+        if (segWatch)
+          Array.prototype.forEach.call(seg.querySelectorAll(':scope > button'), function (b) {
+            segWatch.observe(b);
+          });
       }
       seg.classList.add('has-thumb');
       var r = cur.getBoundingClientRect(),
         key = segKey(seg),
         prev =
           seg._prevRect || (lastSegFlip && lastSegFlip.key === key && now - lastSegFlip.at < 260 ? lastSegFlip : null);
-      thumb.style.left = cur.offsetLeft + 'px';
-      thumb.style.top = cur.offsetTop + 'px';
-      thumb.style.width = cur.offsetWidth + 'px';
-      thumb.style.height = cur.offsetHeight + 'px';
+      layThumb(thumb, cur);
       if (prev && A.motionOn() && (Math.abs(prev.left - r.left) > 1 || Math.abs(prev.top - r.top) > 1)) {
         var dx = prev.left - r.left,
           dy = prev.top - r.top,

@@ -2107,7 +2107,7 @@
   };
   A.keepCopy = function (now) {
     if (!S.prefs.autoCopy || !S.profile.onboarded) return false;
-    if (!now && Date.now() - (S.hints.autoCopyAt || 0) < 7 * 864e5) return false;
+    if (!now && Math.abs(Date.now() - (S.hints.autoCopyAt || 0)) < 7 * 864e5) return false;
     if (!A.canKeepCopy() || !A.N.call('keepCopy', 'adhkar-backup-' + A.today() + '.json', A.exportJSON())) return false;
     S.hints.autoCopyAt = S.hints.lastBackupAt = Date.now();
     A.save();
@@ -2148,6 +2148,8 @@
     A.applyTheme();
     if (A.applyLang) A.applyLang();
     A.toast(mode === 'merge' ? 'Backup merged' : 'Backup restored', 'check');
+    /* restored from the welcome: its sky goes with it */
+    if (A.stage) A.stage.end();
     A.go('#/profile');
     A.rerender();
   }

@@ -1415,11 +1415,12 @@
   A.hasLocalBackupData = function () {
     var empty = sane(storedDefaults());
     empty.profile.since = S.profile.since;
-    if (!S.profile.onboarded) {
-      empty.prefs.lang = S.prefs.lang;
-      empty.prefs.arV = S.prefs.arV;
-    }
+    /* before setup is finished there are only settings the app itself began with; a record is what would be lost */
+    var own = S.profile.onboarded
+      ? []
+      : ['profile', 'prefs', 'notif', 'hints', 'upd', 'loc', 'calc', 'offsets', 'savedAt'];
     return Object.keys(empty).some(function (k) {
+      if (own.indexOf(k) >= 0) return false;
       return JSON.stringify(S[k]) !== JSON.stringify(empty[k]);
     });
   };

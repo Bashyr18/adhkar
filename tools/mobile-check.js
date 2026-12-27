@@ -134,7 +134,7 @@ module.exports = async function (p) {
       const rate=buttons[0], rect=rate.getBoundingClientRect(), range=document.createRange();
       range.selectNodeContents(rate);
       const label=range.getBoundingClientRect();
-      return {jump:!!page.querySelector('.rd-jump'),sections: ${lang === 'ar' ? "!page.querySelector('.tx-tr') && ['.tx-en','.rd-src','.au'].every(k=>page.querySelector(k))" : "['.tx-tr','.tx-en','.rd-src','.au'].every(k=>page.querySelector(k))"},
+      return {jump:!!page.querySelector('.rd-jump'),sections: ${lang === 'ar' ? "!page.querySelector('.tx-tr') && !page.querySelector('.tx-en') && ['.rd-src','.au'].every(k=>page.querySelector(k))" : "['.tx-tr','.tx-en','.rd-src','.au'].every(k=>page.querySelector(k))"},
         centered:Math.abs(rect.left+rect.width/2-label.left-label.width/2)<2,
         fits:dock.length===3 && dock.every((b,i)=>b.left>=0&&b.right<=innerWidth+1&&b.width>=44&&(!i||b.left>=dock[i-1].right)) && page.scrollWidth<=page.clientWidth+1 && buttons.length===2 && buttons.every(b=>b.offsetWidth>=44 && b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth+1)};
     })()`);
