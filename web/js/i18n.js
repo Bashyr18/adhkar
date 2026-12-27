@@ -488,6 +488,8 @@
     'Mark your prayers, with a live countdown': 'علّم صلواتك، مع عدّ تنازلي حيّ',
     'Read and count the adhkār of the hour': 'اقرأ أذكار الوقت وعُدّها',
     'Count any dhikr': 'عُدّ أي ذكر',
+    'Your next page, and a tap when it is read': 'صفحتك القادمة، وضغطة عند قراءتها',
+    'A passage for each rakʿah': 'مقطع لكل ركعة',
     'The moon, the month and your fasts': 'القمر والشهر وصيامك',
     'Count from your home screen': 'عُدّ من الشاشة الرئيسية',
     'Glows at the times duʿāʾ is answered': 'يتوهّج في أوقات الإجابة',

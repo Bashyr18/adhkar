@@ -6,19 +6,10 @@
 .scene {
   position: absolute;
   z-index: -2;
-  inset: 0 0 auto;
+  /* a pixel inside the card: at its very edge a phone's rounding let the glow through as a line */
+  inset: 0 1px auto;
   height: max(calc(100cqi * 0.72), 122px);
   overflow: hidden;
-}
-/* the ground of the scene runs into the ground of the card */
-.scene::after {
-  content: '';
-  position: absolute;
-  inset: 70% 0 0;
-  background: linear-gradient(transparent, #17233e 88%);
-}
-.feature.dusk .scene::after {
-  background: linear-gradient(transparent, #140e29 88%);
 }
 /* the same place and the same layers as Today's sky (sky.css), nearer, and held at one hour */
 .sk-view.lib {

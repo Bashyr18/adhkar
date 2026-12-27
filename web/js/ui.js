@@ -866,7 +866,7 @@
   A.route = parse;
   var TABS = [
     ['today', 'Today', 'home', '#/'],
-    ['adhkar', 'Adhkār', 'book', '#/adhkar'],
+    ['adhkar', 'Adhkār', 'adhkar', '#/adhkar'],
     ['quran', 'Qurʾān', 'quran', '#/quran'],
     ['tracker', 'Tracker', 'tracker', '#/tracker'],
     ['salah', 'Ṣalāh', 'mosque', '#/salah']
@@ -875,7 +875,7 @@
     nav.innerHTML =
       '<i class="pill"></i>' +
       TABS.map(function (t) {
-        return '<a href="' + t[3] + '" data-tab="' + t[0] + '">' + ic(t[2]) + '<span>' + t[1] + '</span></a>';
+        return '<a href="' + t[3] + '" data-tab="' + t[0] + '">' + ic(t[2], 'both') + '<span>' + t[1] + '</span></a>';
       }).join('');
   }
   A.render = function (opts) {

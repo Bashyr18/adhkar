@@ -486,11 +486,13 @@
     if (n.a) s = n.a;
     var letters = glyph(s === 1 ? 0xe001 : 0xe100 + s);
     return (
-      '<section class="card qh-now"><a class="qh-go" draggable="false" href="' +
-      link(n) +
-      '"><small>' +
+      '<section class="card qh-now"><div class="qh-hd"><b>' +
       esc(n.t) +
-      '</small><span class="ink" data-ink="' +
+      '</b>' +
+      goal() +
+      '</div><a class="qh-go" draggable="false" href="' +
+      link(n) +
+      '"><span class="ink" data-ink="' +
       letters +
       '" aria-hidden="true"><span>' +
       letters +
@@ -501,12 +503,27 @@
       ' · ' +
       L('Juzʾ ', 'الجزء ') +
       N(K.juzOf(n.p)) +
-      '</i></span><span class="qh-arrow">' +
+      '</i></span><span class="qh-res">' +
+      (n.id === 'review' || (n.id === 'tarawih' && D().tw.way === 'lead')
+        ? L('Revise', 'راجع')
+        : n.id === 'resume' || (n.id === 'khatm' && K.khatm().read)
+          ? L('Resume', 'تابع')
+          : L('Read', 'اقرأ')) +
       ic('right', 's') +
       '</span></span></a>' +
       day() +
       '</section>'
     );
+  }
+  /* how far the khatm has come and the day it ends, and the way to change it */
+  function goal() {
+    var k = K.khatm();
+    return !k.on || k.late
+      ? ''
+      : '<button type="button" class="chip on" data-a="q-goal">' +
+          (k.soon ? '' : N(Math.floor((k.read / K.pages) * 100)) + (A.ar() ? '٪' : '%') + ' · ') +
+          A.fmtDate(k.end, 'short') +
+          '</button>';
   }
   function day() {
     var k = K.khatm(),
@@ -551,18 +568,13 @@
         '</b></button></div></div>'
       );
     return (
-      '<button type="button" class="qh-day" data-a="q-goal"><span class="qh-dt"><span>' +
+      '<div class="qh-day"><div class="qh-dt"><span>' +
       (k.soon
         ? L('Begins ', 'تبدأ ') + A.fmtDate(k.start, 'short')
         : k.togo
           ? L(A.plural(k.togo, 'page') + ' left today', 'بقيت اليوم ' + U.pagesWord(k.togo))
           : L('Today’s share is done', 'تم ورد اليوم')) +
-      '</span><em>' +
-      N(Math.floor((k.read / K.pages) * 100)) +
-      '% · ' +
-      A.fmtDate(k.end, 'short') +
-      ic('edit', 'xs') +
-      '</em></span>' +
+      '</span></div>' +
       (k.soon
         ? ''
         : k.by === 'prayer'
@@ -575,8 +587,10 @@
                   '<span class="' +
                   (x.done ? 'on' : now ? 'now' : '') +
                   '"><i style="--f:' +
-                  (x.n ? x.got / x.n : 0) +
-                  '"></i><small>' +
+                  (x.done ? 1 : x.n ? x.got / x.n : 0) +
+                  '">' +
+                  (x.done ? ic('check') : '') +
+                  '</i><small>' +
                   A.T(prayer(x.p)) +
                   (x.done || !x.n ? '' : '<b class="num">' + N(x.n - x.got) + '</b>') +
                   '</small></span>'
@@ -587,7 +601,7 @@
           : '<span class="q-line" style="display:block"><i style="width:' +
             Math.min(100, (k.now / Math.max(1, k.share)) * 100) +
             '%"></i></span>') +
-      '</button>'
+      '</div>'
     );
   }
   A.acts['q-more'] = function (el) {
@@ -609,7 +623,7 @@
       '<a href="' +
       href +
       '">' +
-      ic(icon, 's') +
+      ic(icon, 'solid') +
       '<span>' +
       t +
       '</span>' +
@@ -633,7 +647,7 @@
             : w.id === 'mulk'
               ? pill(link(w), 'moon', esc(K.name(67)))
               : w.id === 'khatm'
-                ? pill(link(w), 'book', L('Khatm', 'الختمة'))
+                ? pill(link(w), 'quran', L('Khatm', 'الختمة'))
                 : '';
         }),
         pill('#/quran/known', 'star', L('Memorised', 'الحفظ'), due),
@@ -642,7 +656,7 @@
           return w.id === 'resume' ? pill(link(w), 'clock', L('Page ', 'صفحة ') + N(w.p)) : '';
         }),
         '<button type="button" data-a="q-voice">' +
-          ic('phones', 's') +
+          ic('phones', 'solid') +
           '<span>' +
           L('Recitation', 'التلاوة') +
           '</span></button>'
@@ -744,7 +758,12 @@
         '</div><div class="seg sm">' +
         opt('q-gb', 'prayer', L('After each prayer', 'بعد كل صلاة'), g.by === 'prayer') +
         opt('q-gb', 'day', L('Any time', 'أي وقت'), g.by === 'day') +
-        '</div></div><button type="button" class="btn pri wide" data-a="q-gs">' +
+        '</div></div>' +
+        '<div class="card pad0 tw-sets">' +
+        setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.khatm), 'khatm') +
+        setRow('q-home', 'home', L('On Today', 'في «اليوم»'), onToday()) +
+        '</div>' +
+        '<button type="button" class="btn pri wide" data-a="q-gs">' +
         (k.on ? L('Save', 'حفظ') : L('Begin', 'ابدأ')) +
         '</button>' +
         (k.on
@@ -755,8 +774,13 @@
         '</div>'
     );
     var r = $('#qD', sh.el);
+    function fill() {
+      r.style.setProperty('--f', (r.value - r.min) / (r.max - r.min));
+    }
+    fill();
     r.addEventListener('input', function () {
       g.d = +r.value;
+      fill();
       $('.q-big b', sh.el).textContent = N(Math.ceil(left / g.d));
       $('#qDt', sh.el).textContent = days(g.d);
       $('#qDe', sh.el).textContent = A.fmtDate(A.shift(A.today(), g.d - 1), 'short');
@@ -871,6 +895,11 @@
         '</h1></div></header><section class="card q-know">' +
         knownSum() +
         '</section>' +
+        (due.length || D().rem.hifz
+          ? '<div class="card pad0 tw-sets">' +
+            setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.hifz), 'hifz') +
+            '</div>'
+          : '') +
         (due.length
           ? '<div class="sec"><h2>' +
             L('Review today', 'مراجعة اليوم') +
@@ -1226,10 +1255,39 @@
       '</div>'
     );
   }
-  function setRow(act, icon, label, value) {
+  var ON = [
+    ['', 'What is next', 'الأقرب'],
+    ['khatm', 'Khatm', 'الختمة'],
+    ['hifz', 'Revision', 'المراجعة'],
+    ['off', 'Nothing', 'لا شيء']
+  ];
+  function onToday() {
+    var x = ON.find(function (o) {
+      return o[0] === D().home;
+    });
+    return L(x[1], x[2]);
+  }
+  A.acts['q-home'] = function () {
+    A.options(
+      L('On Today', 'في «اليوم»'),
+      ON.map(function (o) {
+        return { v: o[0], t: L(o[1], o[2]) };
+      }),
+      D().home,
+      function (v) {
+        D().home = v;
+        A.save();
+        $$('[data-a="q-home"] b').forEach(function (b) {
+          b.textContent = onToday();
+        });
+      }
+    );
+  };
+  function setRow(act, icon, label, value, v) {
     return (
       '<button type="button" class="tw-set" data-a="' +
       act +
+      (v ? '" data-v="' + v : '') +
       '">' +
       ic(icon, 's') +
       '<span class="grow">' +
@@ -1260,6 +1318,9 @@
         D().rem[id] = v;
         A.save();
         A.rerender();
+        $$('.sheet [data-a="q-rem"][data-v="' + id + '"] b').forEach(function (b) {
+          b.textContent = afterName(v);
+        });
         if (v && A.N.has && !A.remindersOn()) A.acts.reminders(el);
       }
     );

@@ -115,7 +115,7 @@
   /* ================= the rail ================= */
   var NAV = [
     ['today', 'Today', 'اليوم', 'home', '#/', ['today']],
-    ['adhkar', 'Adhkār', 'الأذكار', 'book', '#/adhkar', ['adhkar', 'c', 'saved', 'search']],
+    ['adhkar', 'Adhkār', 'الأذكار', 'adhkar', '#/adhkar', ['adhkar', 'c', 'saved', 'search']],
     ['quran', 'Qurʾān', 'القرآن', 'quran', '#/quran', ['quran', 'q', 'kahf']],
     ['tracker', 'Tracker', 'العدّاد', 'tracker', '#/tracker', ['tracker', 'insights']],
     [
@@ -140,7 +140,7 @@
         'location'
       ]
     ],
-    ['journal', 'Duʿāʾ', 'الدعاء', null, '#/journal', ['journal', 'answered', 'deeds', 'modesty']],
+    ['journal', 'Duʿāʾ', 'الدعاء', 'journal', '#/journal', ['journal', 'answered', 'deeds', 'modesty']],
     ['profile', 'You', 'أنت', 'user', '#/profile', ['profile', 'notebook', 'settings']]
   ];
   var rail = document.createElement('aside');
@@ -191,7 +191,7 @@
           '"' +
           (on ? ' aria-current="page"' : '') +
           '>' +
-          (n[3] ? A.icon(n[3], 's') : ic('journal', 20)) +
+          A.icon(n[3], 's both') +
           '<span>' +
           esc(L(n[1], n[2])) +
           '</span></a>'
@@ -1086,7 +1086,7 @@
           var d = x.d;
           return {
             g: KIND[d.k] || d.k,
-            ic: A.icon(d.icon || (d.k === 'dhikr' ? 'book' : d.k === 'setting' ? 'gear' : 'text'), 's'),
+            ic: A.icon(d.icon || (d.k === 'dhikr' ? 'adhkar' : d.k === 'setting' ? 'gear' : 'text'), 's'),
             t: d.t,
             s: d.s || '',
             run: function () {
@@ -1474,6 +1474,10 @@
     [A.shift(todayKey, -1), todayKey, A.shift(todayKey, 1)].forEach(function (key) {
       var t = A.pday(key);
       if (!t) return;
+      if (A.quran && key >= todayKey)
+        A.quran.ring(key, t).forEach(function (r) {
+          out.push({ t: r.at, title: r.t, body: r.b, route: r.r.slice(2) });
+        });
       var tomorrow = A.shift(key, 1),
         plan = S.fastPlan && S.fastPlan[tomorrow];
       if (plan && !exc && !A.noFastDay(A.hijri(tomorrow)) && isFinite(t.maghrib))

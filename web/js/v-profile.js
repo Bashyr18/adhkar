@@ -481,7 +481,7 @@
         .map(function (r, i) {
           var target = String(r.route || '').replace(/^#\//, '');
           var jump =
-            /^(salah|calendar|kahf|duha|ramadan|journal|night|c\/(morning|evening|sleep)|answered\/[a-z]+:\d+)$/.test(
+            /^(salah|calendar|kahf|q\/(khatm|tw)|quran(\/[a-z]+)?|duha|ramadan|journal|night|c\/(morning|evening|sleep)|answered\/[a-z]+:\d+)$/.test(
               target
             );
           var time = A.fmtTxt(r.t),
@@ -1205,7 +1205,9 @@
                   ['prayer', 'mosque', 'jade', 'Prayer', 'Mark your prayers, with a live countdown'],
                   ['adhkar', 'sun', 'gold', 'Adhkār', 'Read and count the adhkār of the hour'],
                   ['tasbih', 'beads', 'teal', 'Tasbīḥ', 'Count any dhikr'],
-                  ['days', 'moon', 'indigo', 'Hijri calendar', 'The moon, the month and your fasts']
+                  ['days', 'moon', 'indigo', 'Hijri calendar', 'The moon, the month and your fasts'],
+                  ['quran', 'quran', 'gold', 'Qurʾān', 'Your next page, and a tap when it is read'],
+                  ['lead', 'mosque', 'jade', 'For prayer', 'A passage for each rakʿah']
                 ]
                   .map(function (x) {
                     return (
@@ -1878,7 +1880,7 @@
         (A.ar() ? 'الرعد ١٣:٢٨' : 'Ar-Raʿd 13:28') +
         '</p><div class="ob-pills">' +
         [
-          ['book', 'Adhkār'],
+          ['adhkar', 'Adhkār'],
           ['mosque', 'Prayer times'],
           ['qibla', 'Qibla'],
           ['lock', 'Private']

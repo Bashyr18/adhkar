@@ -77,15 +77,15 @@
     return Array.isArray(d) ? d.length : +d || 0;
   };
   /* pages from … to have been read; how: 'read' | 'prayed' | 'reviewed'. Returns what an undo needs. */
-  K.log = function (from, to, how) {
-    var k = A.today(),
+  K.log = function (from, to, how, day) {
+    var k = day || A.today(),
       d = D(),
       had = JSON.stringify([d.days[k] || null, d.khatm, d.hifz]);
     from = A.clamp(Math.round(from), 1, PAGES);
     to = A.clamp(Math.round(to), from, PAGES);
-    var day = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []);
+    var list = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []);
     for (var p = from; p <= to; p++) {
-      if (day.indexOf(p) < 0) day.push(p);
+      if (list.indexOf(p) < 0) list.push(p);
       if (d.khatm.on && !d.khatm.read[p]) d.khatm.read[p] = k;
       if (how !== 'read' && d.hifz[p]) practise(p, true);
     }
@@ -359,8 +359,15 @@
       add('khatm', L('Your Qurʾān for today', 'وردك من القرآن'), pages(today ? kh.togo : kh.share), '#/q/khatm');
     if (r.tw && !A.prayerExcused(k, 'isha')) {
       var tw = K.twOn(k),
-        way = D().tw.way,
-        x = tw && way !== 'home' && !tw.rak && K.twPages(tw);
+        way = D().tw.way;
+      if (tw && way === 'home' && !tw.rak)
+        add(
+          'tw',
+          L('Tarāwīḥ tonight', 'تراويح الليلة'),
+          L('Your passages, rakʿah by rakʿah', 'مقاطعك ركعة ركعة'),
+          '#/quran/tarawih'
+        );
+      var x = tw && way && way !== 'home' && !tw.rak && K.twPages(tw);
       if (x && !(today && x.done))
         add(
           'tw',
@@ -385,6 +392,99 @@
       out = out.concat(K.ring(k, S.loc ? A.pday(k) : null));
     }
     return out;
+  };
+  /* ---------- what the widgets are handed (core.js, Widgets.java) ----------
+     The pages to come, the khatm, the passages of each prayer read aloud and the nights of tarāwīḥ, for some days: the
+     widgets go on by themselves from there, with the app closed. */
+  K.shelf = function () {
+    var kh = K.khatm(),
+      at = kh.on ? kh.next : D().at.p || 1,
+      up = [],
+      lead = {},
+      nights = {};
+    for (var i = 0, p = at; i < PAGES && up.length < 60; i++, p = (p % PAGES) + 1)
+      if (!kh.on || !D().khatm.read[p]) {
+        var s = K.suraOf(p);
+        for (var o = s + 1; o <= 114 && Q.s[o - 1][5] <= p; o++) if (Q.s[o - 1][5] === p) s = up.length ? s : o;
+        up.push([p, s, K.name(s)]);
+      }
+    if (K.canLead().length)
+      ['fajr', 'maghrib', 'isha'].forEach(function (x) {
+        var had = D().lead.plan[x + ':' + D().lead.len],
+          skip = [];
+        lead[x] = [0, 1, 2]
+          .map(function (n) {
+            var set = !n && had && had.length ? had : K.suggest(2, D().lead.len, skip);
+            skip = skip.concat(set);
+            return set.map(function (id) {
+              var v = K.passage(id);
+              return [v.s, K.name(v.s), v.a, v.e, v.p, v.whole ? 1 : 0];
+            });
+          })
+          .filter(function (l) {
+            return l.length;
+          });
+      });
+    for (i = 0; i < 8 && D().tw.way && D().tw.way !== 'home'; i++) {
+      var k = A.shift(A.today(), i - 1),
+        t = K.twOn(k),
+        g = t && !A.prayerExcused(k, 'isha') && K.twPages(t);
+      if (g) nights[k] = [t.n, g.a.s, K.name(g.a.s), g.a.a, g.b.s, K.name(g.b.s), g.b.a, g.p, g.n, t.rak];
+    }
+    return {
+      d: A.today(),
+      up: up,
+      kh: kh.on ? { left: kh.left, now: kh.now, read: kh.read, start: kh.start, end: kh.end, by: kh.by } : null,
+      today: K.on(A.today()),
+      due: K.due().length,
+      lead: lead,
+      tw: nights,
+      role: D().tw.way
+    };
+  };
+  /* ---------- on Today ----------
+     One quiet line, only for those who read here, and only what they chose: the next thing to open, the khatm, or what
+     is due for revision. */
+  K.line = function () {
+    var want = D().home,
+      kh = K.khatm(),
+      due = K.due(),
+      n = K.known(),
+      L = function (en, ar) {
+        return A.ar() ? ar : en;
+      },
+      N = A.fmtN;
+    if (want === 'off') return null;
+    if (want === 'hifz') {
+      if (!due.length) return null;
+      return {
+        t: L('Revise ', 'راجع ') + K.name(K.suraOf(due[0].from)),
+        s: L('Page ', 'صفحة ') + N(due[0].from),
+        href: '#/q/' + due[0].from + '/test/' + due[0].to,
+        f: 0
+      };
+    }
+    if (want === 'khatm' && (!kh.on || kh.done)) return null;
+    if (!want && !kh.on && !D().at.p && !n.strong && !n.review && !(K.tarawih() && D().tw.way)) return null;
+    var w =
+      want === 'khatm'
+        ? { id: 'khatm', p: kh.next, t: L('Continue your khatm', 'تابع ختمتك') }
+        : K.ways().find(function (x) {
+            return x.id !== 'resume' && x.id !== 'start';
+          }) || K.next();
+    /* a khatm whose share is read asks for nothing more today */
+    if (w.id === 'khatm' && !kh.togo && !kh.late) return null;
+    return {
+      t: w.t,
+      s:
+        K.name(K.suraOf(w.p)) +
+        ' · ' +
+        L('page ', 'صفحة ') +
+        N(w.p) +
+        (w.id === 'khatm' && kh.togo ? ' · ' + L(kh.togo + ' left', 'بقيت ' + N(kh.togo)) : ''),
+      href: '#/q/' + w.p + (w.id === 'review' ? '/test/' + w.to : ''),
+      f: w.id === 'khatm' && kh.share ? Math.min(1, kh.now / kh.share) : 0
+    };
   };
   K.twReach = function (k, q, rak) {
     D().tw.to[k] = A.clamp(q, 1, 240);

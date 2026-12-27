@@ -1258,6 +1258,19 @@
   function portionRow() {
     var t = A.quran && A.quran.tarawih();
     if (!t) return '';
+    var way = S.quran.tw.way;
+    if (way !== 'imam' && way !== 'lead')
+      return (
+        '<a class="rm-por press" href="#/quran/tarawih">' +
+        ic('quran', 's') +
+        '<span class="grow"><b>' +
+        (way
+          ? tx('Tonight’s passages', 'مقاطع الليلة')
+          : tx('Behind an imam, leading or at home', 'خلف إمام أو إمامًا أو في البيت')) +
+        '</b></span>' +
+        ic('right', 's') +
+        '</a>'
+      );
     var a = A.quran.quarter(t.from),
       b = A.quran.quarterEnd(t.to),
       at = function (x) {

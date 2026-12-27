@@ -350,6 +350,24 @@
     return '<a class="st" href="' + href + '">' + ic(icon, 's') + '<span>' + text + '</span></a>';
   }
   /* One panel: today's progress ring, tap-to-log prayers, and the day's key numbers. */
+  /* the Qurʾān on Today, as the reader chose it (quran.js, K.line) */
+  function quranLine() {
+    var x = A.quran && A.quran.line();
+    return x
+      ? '<a class="occ slim press h-gold qline" href="' +
+          x.href +
+          '"><div class="badge b-s">' +
+          ic('quran', 's') +
+          '</div><div class="grow"><div class="t">' +
+          esc(x.t) +
+          '</div><small>' +
+          esc(x.s) +
+          '</small></div>' +
+          ic('right', 's') +
+          (x.f ? '<i style="width:' + Math.round(x.f * 100) + '%"></i>' : '') +
+          '</a>'
+      : '';
+  }
   function dash(k, n, st) {
     var d = A.dayDone(k),
       activeP = A.PRAYERS.filter(function (p) {
@@ -893,7 +911,7 @@
         '</a>';
     if (!rm.on && A.ramadanCard)
       h += A.rmRows([A.ramadanCard(), eid ? '' : A.sightingRow(), eid ? '' : A.gapsRow(), A.qadaRow(), A.sixRow()]);
-    h += dash(k, n, st);
+    h += quranLine() + dash(k, n, st);
     var pair = tilePair(n);
     h += quick(n, pair);
     h += A.answeredCard ? A.answeredCard() : '';

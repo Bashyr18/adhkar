@@ -225,7 +225,7 @@
     ['Insights', '#/insights', 'insights', 'You', 'stats streak history chart'],
     ['Saved', '#/saved', 'bookmark', 'Adhkār', 'bookmarks favourites'],
     ['Ramaḍān', '#/ramadan', 'moonstar', 'Today', 'fasting suhur iftar taraweeh khatm last ten'],
-    ['Adhkār library', '#/adhkar', 'book', 'Adhkār', 'collections morning evening sleep'],
+    ['Adhkār library', '#/adhkar', 'adhkar', 'Adhkār', 'collections morning evening sleep'],
     /* settings that only show once reminders are on, so they are listed here too */
     [
       'Reminders',
