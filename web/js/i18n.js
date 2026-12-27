@@ -298,6 +298,7 @@
     'good afternoon': 'طاب يومك',
     'good evening': 'مساء الخير',
     'Your profile': 'ملفك',
+    Welcome: 'مرحبًا بك',
     'Welcome back': 'أهلًا بعودتك',
     'Next prayer': 'الصلاة القادمة',
     'NEXT PRAYER': 'الصلاة القادمة',

@@ -1842,9 +1842,10 @@
     if (sync0) sync0(immediate);
     syncDesk(immediate);
   };
-  setInterval(function () {
-    paintNext();
+  function minute() {
     nextToHost();
+    if (document.hidden) return; /* nothing is drawn for a window no one sees; it is brought up to date when shown */
+    paintNext();
     var sk = $('.rl-sky');
     if (sk) sk.style.setProperty('--sky', sky(Date.now()));
     var band = $('.dk-day');
@@ -1852,7 +1853,9 @@
       band.outerHTML = dayBand();
       declutter($('.dk-day'));
     }
-  }, 60000);
+  }
+  setInterval(minute, 60000);
+  document.addEventListener('visibilitychange', minute);
   setInterval(schedule, 30 * 60000);
   /* the takbīr, when a prayer's reminder rings */
   var tk = null;

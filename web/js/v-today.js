@@ -203,7 +203,7 @@
 
   /* One Android checklist. A feature switched off deliberately is not unfinished setup. */
   function overCard() {
-    if (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || !S.profile.onboarded || S.hints.phoneSetup) return '';
+    if (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || !S.profile.onboarded) return '';
     var missing = A.phoneMissing().filter(function (x) {
       if (x.id === 'over') return !S.hints.overCard;
       return (
@@ -212,7 +212,8 @@
         (x.id !== 'notifications' && (S.silence.on || (S.prefs.nudge.on && S.prefs.nudge.over)))
       );
     });
-    if (missing.length)
+    /* put away, the checklist alone stays away */
+    if (missing.length && !S.hints.phoneSetup)
       return (
         '<div class="card over-card phone-setup" data-phone><details><summary class="row">' +
         ic('bell', 's') +
@@ -852,7 +853,13 @@
       (name ? 'no-tr one' : '') +
       ((name || 'Welcome back').length > 8 ? ' long' : '') +
       '">' +
-      (name ? esc(name) : A.ar() ? A.T('Welcome back') : 'Welcome <em>back</em>') +
+      (name
+        ? esc(name)
+        : S.profile.since === A.today() /* the first day: no one has come back yet */
+          ? A.T('Welcome')
+          : A.ar()
+            ? A.T('Welcome back')
+            : 'Welcome <em>back</em>') +
       '</h1></div><div class="acts"><span class="up-chip-slot">' +
       (A.upd ? A.upd.chip() : '') +
       '</span><a class="ib ghost" href="#/search" aria-label="Search">' +
