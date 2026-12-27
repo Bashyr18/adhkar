@@ -858,7 +858,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             return Store.takeTracker(MainActivity.this, t == null ? null : t.optString("id", null));
         }
         @JavascriptInterface public void shelf(String name, String json) {
-            syncExec.execute(() -> { Shelf.put(MainActivity.this, name, json); Widgets.update(MainActivity.this, "book".equals(name) ? Widgets.ADHKAR : Widgets.DAYS); });
+            syncExec.execute(() -> { Shelf.put(MainActivity.this, name, json); Widgets.update(MainActivity.this, "book".equals(name) ? Widgets.ADHKAR : "quran".equals(name) ? Widgets.QURAN | Widgets.LEAD : Widgets.DAYS); });
         }
         @JavascriptInterface public String takeShelfEvents() { return Shelf.take(MainActivity.this); }
         @JavascriptInterface public String takeWidgetEvents() { return Store.takeEvents(MainActivity.this); }
@@ -867,6 +867,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             AppWidgetManager m = getSystemService(AppWidgetManager.class);
             if (m == null || !m.isRequestPinAppWidgetSupported()) return false;
             Class<?> w = "days".equals(kind) ? MoonWidget.class : "tasbih".equals(kind) ? TasbihWidget.class
+                    : "quran".equals(kind) ? QuranWidget.class : "lead".equals(kind) ? LeadWidget.class
                     : "adhkar".equals(kind) ? AdhkarWidget.class : PrayerWidget.class;
             android.os.Bundle face = new android.os.Bundle();
             try { face.putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, Widgets.preview(MainActivity.this, w)); }

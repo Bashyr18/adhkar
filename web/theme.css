@@ -7454,6 +7454,8 @@ html:not(.has-rail) .feature .fbar {
   height: 3px;
   margin: 0;
   border-radius: 0;
+  /* nothing until there is something said */
+  background: none;
 }
 /* in Arabic the full name is the title, and is not said twice */
 html[dir='rtl']:not(.has-rail) .feature .t {

@@ -170,6 +170,16 @@ final class Scheduler {
                         Store.fmtTime(cfg, o, at) + L.t(" · a moment to make wuḍūʾ", " · وقت للوضوء"), "#/salah", null, null, false).advance(nm).through(at));
             }
         }
+        /* the reader's own rings for the Qurʾān, worded and timed by the page (quran.js) some days ahead */
+        JSONObject qr = cfg.optJSONObject("quran");
+        org.json.JSONArray rings = qr == null ? null : qr.optJSONArray("rings");
+        for (int i = 0; rings != null && i < rings.length(); i++) {
+            JSONObject r = rings.optJSONObject(i);
+            if (r == null || !r.optString("id").endsWith(key)) continue;
+            /* a share finished from the widget is not asked for again */
+            if (r.optString("id").startsWith("qkhatm") && off == 0) { Shelf.Reading x = Shelf.reading(c, key); if (x.on && !x.late && x.togo() == 0) continue; }
+            out.add(new Ev(r.optString("id"), r.optLong("at"), CH_ADHKAR, r.optString("t"), r.optString("b"), r.optString("r", "#/quran"), null, null, false).through(d.nextFajr));
+        }
         JSONObject m = n.optJSONObject("morning");
         if (m != null && m.optBoolean("on") && !(smart && today.optBoolean("morning")))
             out.add("sunrise".equals(m.optString("from")) ? new Ev("m-" + key, d.sunrise + m.optInt("after", 20) * MIN, CH_ADHKAR, L.t("Morning adhkār", "أذكار الصباح"),
@@ -588,7 +598,7 @@ final class Scheduler {
             case "fp": case "wd": case "rs": case "rg": case "rq": return R.drawable.ic_n_fast;
             case "ri": return R.drawable.ic_n_dates;
             case "rz": return R.drawable.ic_n_give;
-            case "fn": return R.drawable.ic_n_quran;
+            case "fn": case "qkhatm": case "qtw": case "qhifz": return R.drawable.ic_n_quran;
             case "fk": return "#/kahf".equals(e.route) ? R.drawable.ic_n_quran : R.drawable.ic_n_minbar;
             case "fh": return R.drawable.ic_n_hour;
             case "q": return R.drawable.ic_n_wudu;

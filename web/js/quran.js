@@ -656,7 +656,9 @@
   };
   /* a passage's name, as it may come back from outside the page */
   K.isPassage = function (id) {
-    return typeof id === 'number' ? id >= 1 && id <= 114 && id % 1 === 0 : /^r\d{1,3}$/.test(id) && !!Q.r[+id.slice(1) - 1];
+    return typeof id === 'number'
+      ? id >= 1 && id <= 114 && id % 1 === 0
+      : /^r\d{1,3}$/.test(id) && !!Q.r[+id.slice(1) - 1];
   };
   /* ---------- where to go next ----------
      What is worth opening now, by the hour and by what has been set: the first is the one to open, the rest stand by. */

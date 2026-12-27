@@ -24,4 +24,9 @@
     <string name="w_next">التالي</string>
     <string name="w_undo">تراجع</string>
     <string name="w_reset">إعادة</string>
+    <string name="w_swap">مقاطع أخرى</string>
+    <string name="w_quran">القرآن</string>
+    <string name="w_quran_d">صفحتك وورد اليوم</string>
+    <string name="w_lead">للصلاة</string>
+    <string name="w_lead_d">مقطع لكل ركعة، وتراويح الليلة</string>
 </resources>

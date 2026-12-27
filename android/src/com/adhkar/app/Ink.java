@@ -11,14 +11,14 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 
-/** What a widget cannot draw by itself: Arabic in the app's own hand, the 33 beads, the parts of a session and the
+/** What a widget cannot draw by itself: Arabic in the app's own hand, a sūrah's name in calligraphy, the 33 beads, the parts of a session and the
  *  month's moons. Words are kept as ink alone, one byte a point, and coloured where they are shown. */
 final class Ink {
     private Ink() {}
     private static final android.util.LruCache<String, Bitmap> kept = new android.util.LruCache<String, Bitmap>(6 << 20) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
-    private static Typeface arabic, latin;
+    private static Typeface arabic, latin, names;
     static float density(Context c) { return c.getResources().getDisplayMetrics().density; }
     private static Typeface arabic(Context c) { if (arabic == null) arabic = c.getResources().getFont(R.font.amiri_bold); return arabic; }
     private static Typeface latin(Context c) { if (latin == null) latin = c.getResources().getFont(R.font.quicksand_bold); return latin; }
@@ -53,6 +53,91 @@ final class Ink {
         return b;
     }
     static int high(Context c, Bitmap b) { return (int) Math.ceil(b.getHeight() / density(c)); }
+
+    /** The calligraphy of a sūrah's name, as large as its room allows. */
+    static Bitmap sura(Context c, int n, int widthDp, int heightDp) {
+        float u = density(c);
+        int w = Math.max(1, Math.round(Math.max(24, widthDp) * u)), h = Math.max(1, Math.round(Math.max(14, heightDp) * u));
+        String key = "s" + n + "|" + w + "|" + h;
+        Bitmap b = kept.get(key);
+        if (b != null) return b;
+        if (names == null) names = c.getResources().getFont(R.font.sura_names);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(names);
+        p.setTextSize(400);
+        android.graphics.Path way = new android.graphics.Path();
+        String glyph = String.valueOf((char) (n == 1 ? 0xE001 : 0xE100 + n));
+        p.getTextPath(glyph, 0, 1, 0, 0, way);
+        RectF box = new RectF();
+        way.computeBounds(box, true);
+        if (box.isEmpty()) return Bitmap.createBitmap(1, 1, Bitmap.Config.ALPHA_8);
+        float k = Math.min((w - 2 * u) / box.width(), (h - 2 * u) / box.height());
+        b = Bitmap.createBitmap(Math.max(1, (int) Math.ceil(box.width() * k + 2 * u)), Math.max(1, (int) Math.ceil(box.height() * k + 2 * u)), Bitmap.Config.ALPHA_8);
+        android.graphics.Matrix m = new android.graphics.Matrix();
+        m.setTranslate(-box.left, -box.top);
+        m.postScale(k, k);
+        m.postTranslate(u, u);
+        way.transform(m);
+        new Canvas(b).drawPath(way, p);
+        b.setDensity(c.getResources().getDisplayMetrics().densityDpi);
+        kept.put(key, b);
+        return b;
+    }
+
+    /** The day's pages: a part for each prayer, or one for the whole day; what is read is filled, and ticked when done. */
+    static Bitmap shares(Context c, int share, int now, boolean five, boolean names, int widthDp, int accent, boolean light) {
+        float u = density(c);
+        int w = Math.max(1, Math.round(widthDp * u)), bar = Math.round(12 * u), h = bar + (names ? Math.round(17 * u) : 0), n = five ? 5 : 1;
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        b.setDensity(c.getResources().getDisplayMetrics().densityDpi);
+        Canvas cv = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float gap = 5 * u, one = (w - gap * (n - 1)) / n, line = 1f * u;
+        int left = now;
+        boolean next = true;
+        for (int i = 0; i < n; i++) {
+            int part = five ? share / 5 + (i < share % 5 ? 1 : 0) : share, got = Math.min(part, left);
+            left -= got;
+            boolean done = part > 0 && got >= part, here = !done && part > 0 && next;
+            if (here) next = false;
+            float x = i * (one + gap);
+            if (L.ar) x = w - x - one;
+            RectF r = new RectF(x + line / 2, line / 2, x + one - line / 2, bar - line / 2);
+            p.setStyle(Paint.Style.FILL);
+            p.setColor(light ? 0x1A402E12 : 0x1FF5F0E7);
+            cv.drawRoundRect(r, bar, bar, p);
+            if (got > 0) {
+                cv.save();
+                float f = one * got / part;
+                cv.clipRect(L.ar ? new RectF(x + one - f, 0, x + one, bar) : new RectF(x, 0, x + f, bar));
+                p.setColor(accent);
+                cv.drawRoundRect(r, bar, bar, p);
+                cv.restore();
+            }
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(line);
+            p.setColor(done || here ? accent : light ? 0x33402E12 : 0x33F5F0E7);
+            cv.drawRoundRect(r, bar, bar, p);
+            if (done) {
+                float mx = x + one / 2, my = bar / 2f, s = 3.4f * u;
+                p.setStrokeWidth(1.7f * u); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); p.setColor(light ? 0xFFFFFDF9 : 0xFF1B2238);
+                android.graphics.Path t = new android.graphics.Path();
+                t.moveTo(mx - s, my); t.lineTo(mx - s * .25f, my + s * .7f); t.lineTo(mx + s, my - s * .75f);
+                cv.drawPath(t, p);
+            }
+            if (names && five) {
+                p.setStyle(Paint.Style.FILL);
+                p.setTypeface(L.ar ? arabic(c) : latin(c));
+                p.setTextAlign(Paint.Align.CENTER);
+                p.setTextSize(10.5f * u);
+                String word = Store.name(PrayerCalc.PRAYERS[i]);
+                p.setTextSize(Math.min(10.5f, 10.5f * (one + gap * .6f) / Math.max(1, p.measureText(word))) * u);
+                p.setColor(done || here ? accent : light ? 0xFF71695C : 0x99F5F0E7);
+                cv.drawText(word, x + one / 2, h - 3.5f * u, p);
+            }
+        }
+        return b;
+    }
 
     private static int alpha(int color, float a) { return Math.round(255 * a) << 24 | color & 0xffffff; }
 

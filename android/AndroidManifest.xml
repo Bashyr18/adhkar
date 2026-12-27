@@ -99,6 +99,14 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_adhkar" />
         </receiver>
+        <receiver android:name=".QuranWidget" android:exported="false" android:label="@string/w_quran">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quran" />
+        </receiver>
+        <receiver android:name=".LeadWidget" android:exported="false" android:label="@string/w_lead">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_lead" />
+        </receiver>
         <receiver android:name=".DhikrWidget" android:exported="false" android:label="@string/w_dhikr">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dhikr" />

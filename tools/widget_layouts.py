@@ -12,7 +12,7 @@ def icon(n,d,sw=2):
 </vector>''')
 icon('left','M15,5l-7,7 7,7'); icon('right','M9,5l7,7 -7,7'); icon('check','M5,12.5l4.5,4.5L19,7.5',2.2)
 icon('undo','M9,5L4.5,9.5 9,14M4.5,9.5H14a5,5 0,0 1,0 10h-3'); icon('clock','M12,3a9,9 0,1 0,0 18,9 9,0 0,0 0,-18zM12,7.5V12l3,2')
-icon('reset','M4,12a8,8 0,1 0,2.4 -5.7M4,4v4.5h4.5'); icon('list','M4,7h16M4,12h16M4,17h10'); icon('plus','M12,5v14M5,12h14')
+icon('reset','M4,12a8,8 0,1 0,2.4 -5.7M4,4v4.5h4.5'); icon('list','M4,7h16M4,12h16M4,17h10'); icon('plus','M12,5v14M5,12h14'); icon('swap','M7,4L3.5,7.5 7,11M3.5,7.5H17M17,13l3.5,3.5L17,20M20.5,16.5H7')
 def shape(n,fill,stroke,r,press='#33F5F0E7'):
     s=lambda f:f'<shape><corners android:radius="{r}" />{f}{f"""<stroke android:width="1dp" android:color="{stroke}" />""" if stroke else ""}</shape>'
     w(f'drawable/{n}.xml',f'''<selector {NS}>
@@ -32,7 +32,7 @@ os.makedirs(R+'anim',exist_ok=True)
 w('anim/widget_in.xml',f'''<set {NS} android:duration="190" android:interpolator="@android:interpolator/decelerate_quad"><translate android:fromYDelta="42%" android:toYDelta="0" /><alpha android:fromAlpha="0" android:toAlpha="1" /></set>''')
 w('anim/widget_out.xml',f'''<set {NS} android:duration="120" android:interpolator="@android:interpolator/accelerate_quad"><translate android:fromYDelta="0" android:toYDelta="-42%" /><alpha android:fromAlpha="1" android:toAlpha="0" /></set>''')
 w('values/widget_styles.xml','''<resources>
-    <!-- one set of words, buttons and margins for the four widgets -->
+    <!-- one set of words, buttons and margins for all the widgets -->
     <style name="W"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:includeFontPadding">false</item><item name="android:maxLines">1</item><item name="android:ellipsize">end</item><item name="android:textAlignment">viewStart</item></style>
     <style name="W.Label"><item name="android:textColor">#CCF5F0E7</item><item name="android:textSize">12sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
     <style name="W.Big"><item name="android:textColor">#FFFDF8</item><item name="android:textSize">26sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
@@ -173,13 +173,41 @@ w('layout/w_day_week.xml',panel(
   row('<ImageView android:id="@+id/moon" android:layout_width="38dp" android:layout_height="38dp" android:importantForAccessibility="no" />'+col(tv('month','W.Mid','android:textSize="16sp"','14 Rajab 1448')+tv('note','W.Label','android:layout_marginTop="2dp"'),GROW+' android:id="@+id/head" android:layout_marginStart="10dp" android:background="@drawable/widget_flat"')+go(38,'android:layout_width="wrap_content" android:minWidth="96dp" android:layout_marginStart="8dp"','13sp'),WIDE+' android:gravity="center_vertical"')+
   DOW.replace('android:layout_height="wrap_content" android:orientation','android:layout_height="wrap_content" android:layout_marginTop="6dp" android:layout_marginBottom="2dp" android:orientation')+
   f'<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><ImageView android:id="@+id/marks" {FULL} android:scaleType="fitXY" android:importantForAccessibility="no" /><LinearLayout android:id="@+id/weeks" {FULL} android:orientation="vertical" /></FrameLayout>',12))
+# ---------- the Qurʾān
+PIC=lambda id,a:f'<ImageView android:id="@+id/{id}" {a} android:scaleType="centerInside" android:importantForAccessibility="no" />'
+STRIP=PIC('shares','android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true"')
+UNDO=lambda d=38:rnd('undo','ic_w_undo',f'android:layout_width="{d}dp" android:layout_height="{d}dp" android:layout_marginStart="6dp" android:contentDescription="@string/w_undo"')
+ZERO='android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"'
+TOP2=lambda a='':row(tv('title','W.Label','android:layout_width="0dp" android:layout_weight="1" android:textColor="#FFF1D59E"')+tv('of','W.Label','android:layout_marginStart="6dp"'),WIDE+' android:id="@+id/top" android:gravity="center_vertical" '+a)
+FACEQ=lambda inner,a:f'<LinearLayout android:id="@+id/face" {a} android:orientation="vertical" android:gravity="center_horizontal" android:background="@drawable/widget_flat">\n{inner}\n</LinearLayout>'
+w('layout/w_quran_small.xml',panel(FACEQ(TOP2()+PIC('sura',ZERO+' android:layout_marginVertical="3dp"')+tv('name','W.Mid','android:layout_marginBottom="7dp" android:textSize="13.5sp"'),ZERO)+
+  row(go(38,size='13sp')+UNDO(),WIDE+' android:gravity="center_vertical"'),12))
+w('layout/w_quran_wide.xml',f'<LinearLayout {NS} android:id="@+id/root" {FULL} android:orientation="horizontal" android:background="@drawable/widget_sky_night" android:padding="14dp" android:gravity="center_vertical" android:baselineAligned="false">'+
+  FACEQ(TOP2()+PIC('sura',ZERO+' android:layout_marginVertical="4dp"')+STRIP,'android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="12dp"')+
+  col(tv('name','W.Mid','android:layout_width="match_parent" android:textAlignment="center"')+tv('page','W.Label','android:layout_width="match_parent" android:textAlignment="center" android:layout_marginTop="2dp" android:layout_marginBottom="8dp"')+row(go(40,size='13sp')+UNDO(40),WIDE+' android:gravity="center_vertical"'),'android:layout_width="124dp" android:layout_height="wrap_content"')+'</LinearLayout>')
+w('layout/w_quran_tall.xml',panel(FACEQ(TOP2()+PIC('sura',ZERO+' android:layout_marginVertical="6dp"')+row(tv('name','W.Mid','android:textSize="16.5sp"')+tv('page','W.Label','android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="8dp"'),WIDE+' android:gravity="center_vertical"')+STRIP.replace('/>','android:layout_marginTop="9dp" />'),ZERO+' android:layout_marginBottom="12dp"')+
+  row(go(40)+CHIP('open','android:layout_width="wrap_content" android:minWidth="92dp" android:layout_marginStart="6dp"').replace('36dp','40dp')+UNDO(40),WIDE+' android:gravity="center_vertical"'),14))
+# ---------- for prayer
+NUM=lambda i:f'<TextView android:id="@+id/r{i}n" style="@style/W" android:layout_width="24dp" android:layout_height="24dp" android:gravity="center" android:background="@drawable/widget_btn" android:textColor="#FFF1D59E" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:fallbackLineSpacing="false" />'
+def rak(i,pic,m):
+    words=col(tv(f'r{i}a','W.Mid','android:textSize="14.5sp"')+tv(f'r{i}v','W.Label','android:layout_marginTop="1dp"'),GROW+' android:layout_marginStart="9dp"')
+    return row(NUM(i)+words+(PIC(f'r{i}s','android:layout_width="112dp" android:layout_height="match_parent" android:layout_marginVertical="5dp"') if pic else ''),f'android:id="@+id/r{i}" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical" android:paddingHorizontal="10dp" android:background="@drawable/widget_tile"{f""" android:layout_marginTop="{m}dp" """ if m else ""} android:baselineAligned="false"')
+SWAP=lambda a='':rnd('swap','ic_w_swap',f'android:layout_width="38dp" android:layout_height="38dp" android:contentDescription="@string/w_swap" {a}')
+BLANK=tv('none','W.Mid',ZERO+' android:gravity="center" android:textAlignment="center" android:maxLines="3" android:visibility="gone"').replace('style="@style/W.Mid"','style="@style/W.Mid"')
+w('layout/w_lead_small.xml',panel(TOP2()+rak(0,False,6)+rak(1,False,5)+BLANK+row(go(38,size='13sp')+SWAP('android:layout_marginStart="6dp"'),WIDE+' android:gravity="center_vertical" android:layout_marginTop="7dp"'),11).replace('android:paddingHorizontal="10dp"','android:paddingHorizontal="7dp"'))
+w('layout/w_lead_wide.xml',f'<LinearLayout {NS} android:id="@+id/root" {FULL} android:orientation="horizontal" android:background="@drawable/widget_sky_night" android:padding="12dp" android:gravity="center_vertical" android:baselineAligned="false">'+
+  col(TOP2()+rak(0,False,6)+rak(1,False,5)+BLANK,'android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="10dp"')+
+  col(go(40,'android:layout_width="match_parent"','13sp')+rnd('swap','ic_w_swap','android:layout_width="match_parent" android:layout_height="38dp" android:layout_marginTop="6dp" android:contentDescription="@string/w_swap"'),'android:layout_width="104dp" android:layout_height="wrap_content"')+'</LinearLayout>')
+w('layout/w_lead_tall.xml',panel(TOP2()+rak(0,True,9)+rak(1,True,8)+BLANK+row(go(40)+SWAP('android:layout_marginStart="8dp"').replace('38dp','40dp'),WIDE+' android:gravity="center_vertical" android:layout_marginTop="10dp"'),14))
 S=[('w_prev','Previous','السابق'),('w_next','Next','التالي'),('w_undo','Undo','تراجع'),('w_reset','Reset','إعادة')]
+S2=[('w_swap','Other passages','مقاطع أخرى'),('w_quran','Qurʾān','القرآن'),('w_quran_d','Your page, and the share of the day','صفحتك وورد اليوم'),('w_lead','For prayer','للصلاة'),('w_lead_d','A passage for each rakʿah, and tonight’s tarāwīḥ','مقطع لكل ركعة، وتراويح الليلة')]
 def strings(p,k,ren):
     s=open(R+p,encoding='utf8').read()
     for a,v in ren.items():
         import re
         s,n=re.subn(rf'(<string name="{a}">).*?(</string>)',lambda m:m.group(1)+v+m.group(2),s); assert n==1,a
     if 'w_prev"' not in s: s=s.replace('</resources>',''.join(f'    <string name="{x[0]}">{x[k]}</string>\n' for x in S)+'</resources>')
+    if 'w_swap"' not in s: s=s.replace('</resources>',''.join(f'    <string name="{x[0]}">{x[k]}</string>\n' for x in S2)+'</resources>')
     open(R+p,'w',encoding='utf8',newline='\n').write(s)
 strings('values/strings.xml',1,{'w_prayer':'Prayer','w_prayer_d':'Mark your prayers, with a live countdown to each','w_adhkar':'Adhkār','w_adhkar_d':'Read and count the adhkār of the hour','w_tasbih':'Tasbīḥ','w_tasbih_d':'Count any dhikr','w_moon':'Hijri calendar','w_moon_d':'The moon, the Hijri month and your fasts','w_prayer_pill':'Now and next','w_sky':'Living sky'})
 strings('values-ar/strings.xml',2,{'w_prayer':'الصلاة','w_prayer_d':'علّم صلواتك، مع عدّ تنازلي لكل صلاة','w_adhkar':'الأذكار','w_adhkar_d':'اقرأ أذكار الوقت وعُدّها','w_tasbih':'التسبيح','w_tasbih_d':'عُدّ أي ذكر','w_moon':'التقويم الهجري','w_moon_d':'القمر والشهر الهجري وصيامك','w_prayer_pill':'الآن والتالية','w_sky':'السماء الآن'})
@@ -193,6 +221,8 @@ info('prayer',250,110,4,2,110,40,'w_prayer_wide','','w_prayer_d')
 info('adhkar',250,180,4,3,110,110,'w_adhkar_tall','','w_adhkar_d')
 info('tasbih',110,110,2,2,110,110,'w_tasbih_small','','w_tasbih_d')
 info('moon',250,250,4,4,110,48,'w_day_small','','w_moon_d')
+info('quran',250,110,4,2,110,110,'w_quran_wide','','w_quran_d')
+info('lead',250,110,4,2,110,110,'w_lead_wide','','w_lead_d')
 info('sky',250,110,4,2,110,40,'w_prayer_wide','','w_prayer_d',True)
 info('prayer_pill',166,40,3,1,110,40,'widget_prayer_pill','','w_prayer_d',True)
 info('dhikr',250,110,4,2,110,110,'w_adhkar_wide','','w_adhkar_d',True)

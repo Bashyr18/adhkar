@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** The four widgets: the prayers, the adhkār of the hour, tasbīḥ and the Hijri calendar. Each does its work where it
+/** The six widgets: the prayers, the adhkār of the hour, tasbīḥ, the Hijri calendar, the Qurʾān to be read and what to
+ *  recite in prayer. Each does its work where it
  *  stands; the app is told afterwards. Every one is laid out for the exact sizes the launcher gives it, so that a phone
  *  turned on its side, a foldable opened out and a tablet each have their own. */
 final class Widgets {
     private Widgets() {}
-    static final int PRAYER = 1, ADHKAR = 2, TASBIH = 4, DAYS = 8, ALL = 15;
+    static final int PRAYER = 1, ADHKAR = 2, TASBIH = 4, DAYS = 8, QURAN = 16, LEAD = 32, ALL = 63;
     /** The first of each kind is the one the launcher lists; the others are those placed before there were four. */
-    private static final Class<?>[][] KINDS = {{PrayerWidget.class, SkyWidget.class, PrayerPillWidget.class}, {AdhkarWidget.class, DhikrWidget.class}, {TasbihWidget.class}, {MoonWidget.class}};
+    private static final Class<?>[][] KINDS = {{PrayerWidget.class, SkyWidget.class, PrayerPillWidget.class}, {AdhkarWidget.class, DhikrWidget.class}, {TasbihWidget.class}, {MoonWidget.class}, {QuranWidget.class}, {LeadWidget.class}};
     /* colours by their part; each theme has its own (Skin) */
     private static final int WHITE = -1, SOFT = -2, DIM = -3, GOLD = -4, WORDS = -5;
     private static final int SHOW = View.VISIBLE, HIDE = View.GONE;
@@ -148,6 +149,8 @@ final class Widgets {
             case PRAYER: return prayer(c, s, w, h);
             case ADHKAR: return adhkar(c, s, w, h);
             case TASBIH: return tasbih(c, s, w, h);
+            case QURAN: return quran(c, s, w, h);
+            case LEAD: return lead(c, s, w, h);
             default: return days(c, s, w, h);
         }
     }
@@ -223,7 +226,7 @@ final class Widgets {
     static RemoteViews preview(Context c, Class<?> type) {
         Schedule s = new Schedule(c);
         for (int k = 0; k < KINDS.length; k++) for (Class<?> t : KINDS[k])
-            if (t == type) return one(c, s, 1 << k, k == 2 ? 180 : 340, k == 0 ? 200 : k == 1 ? 280 : k == 2 ? 190 : 340);
+            if (t == type) return one(c, s, 1 << k, k == 2 ? 180 : 340, k == 0 ? 200 : k == 1 ? 280 : k == 2 ? 190 : k == 3 ? 340 : 230);
         return one(c, s, PRAYER, 340, 200);
     }
 
@@ -319,6 +322,15 @@ final class Widgets {
                 kinds = TASBIH;
                 break;
             }
+            case "page":
+                Shelf.event(c, json("qp", Store.todayKey(Store.opts(cfg)), "p", Integer.parseInt(arg)));
+                if (Shelf.reading(c, Store.todayKey(Store.opts(cfg))).togo() == 0) touch = full;
+                kinds = QURAN;
+                break;
+            case "unpage": Shelf.unread(c); kinds = QURAN; break;
+            case "swap": Shelf.passagesEvent(c, "qs", arg, more); kinds = LEAD; break;
+            case "recited": Shelf.passagesEvent(c, "ql", arg, more); touch = full; kinds = LEAD; break;
+            case "tonight": leave(c, "tonight", arg); kinds = LEAD; break;
             case "month": leave(c, "month", arg); leave(c, "date", ""); kinds = DAYS; break;
             case "date": leave(c, "date", arg); kinds = DAYS; break;
             case "fast": if (fast(c, arg)) touch = full; kinds = DAYS; break;
@@ -326,6 +338,9 @@ final class Widgets {
         }
         buzz(c, cfg, touch);
         refresh(c, kinds, pr);
+    }
+    private static JSONObject json(String kind, String day, String k, Object v) {
+        try { return new JSONObject().put("k", kind).put("d", day).put(k, v); } catch (org.json.JSONException e) { return new JSONObject(); }
     }
     private static void buzz(Context c, JSONObject cfg, int fx) {
         JSONObject n = cfg.optJSONObject("nudge");
@@ -992,6 +1007,140 @@ final class Widgets {
         v.setTextViewText(R.id.round, "+" + L.n(t.round));
         v.setContentDescription(R.id.round, L.t("Finished ", "أتممت ") + L.n(t.round));
         v.setOnClickPendingIntent(R.id.round, tap(c, "round", ""));
+        return v;
+    }
+
+    /* ================= the Qurʾān ================= */
+    /** The page to read next under its sūrah's name, and the day's share of the khatm. The large button is for a page
+     *  read in any muṣḥaf; everything above it opens the page here. */
+    private static RemoteViews quran(Context c, Schedule s, int w, int h) {
+        Skin k = Skin.of(c, s.cfg);
+        Shelf.Reading r = Shelf.reading(c, Store.todayKey(s.opts));
+        float big = Math.max(1f, c.getResources().getConfiguration().fontScale);
+        boolean small = w < 236, wide = !small && h < 190 * big, low = small && h < 150;
+        RemoteViews v = face(c, small ? R.layout.w_quran_small : wide ? R.layout.w_quran_wide : R.layout.w_quran_tall);
+        k.back(v, R.id.root, air(s));
+        boolean share = r.on && !r.late && !r.soon && r.share > 0, done = share && r.togo() == 0;
+        String page = L.t("Page ", "صفحة ") + L.n(r.page);
+        v.setTextViewText(R.id.title, !r.on ? L.t("Qurʾān", "القرآن") : r.left == 0 ? L.t("Khatm complete", "اكتملت الختمة") : r.soon ? L.t("Begins soon", "تبدأ قريبًا")
+                : done ? L.t("Read for today", "تم ورد اليوم") : L.n(r.late ? r.left : r.togo()) + (small || wide || r.late ? L.t(" left", " متبقية") : L.t(r.togo() == 1 ? " page left today" : " pages left today", " متبقية اليوم")));
+        k.text(v, R.id.title, GOLD);
+        String of = r.on ? L.n(r.read * 100 / 604) + (L.ar ? "٪" : "%") : "";
+        v.setTextViewText(R.id.of, small || wide || of.isEmpty() ? of : of + " · " + date(r.end, true));
+        k.text(v, R.id.of, SOFT);
+        v.setViewVisibility(R.id.top, low ? HIDE : SHOW);
+        int across = w - (small ? 24 : wide ? 28 + 12 + 124 : 28);
+        int room = small ? h - 24 - 38 - (int) ((low ? 0 : 15 * big) + 16 * big) - 7 - 6 : wide ? h - 28 - (int) (15 * big) - 8 - (share ? 12 : 0)
+                : h - 28 - 40 - 12 - (int) (15 * big + 20 * big) - 12 - (share ? 9 + (r.byPrayer ? 29 : 12) : 0);
+        v.setImageViewBitmap(R.id.sura, Ink.sura(c, r.sura, across - 8, Math.min(wide ? 74 : small ? 66 : 96, room)));
+        k.icon(v, R.id.sura, GOLD);
+        v.setTextViewText(R.id.name, small ? r.name.isEmpty() ? page : r.name + " · " + L.n(r.page) : r.name.isEmpty() ? page : r.name);
+        k.text(v, R.id.name, WHITE);
+        if (!small) {
+            v.setTextViewText(R.id.page, r.name.isEmpty() ? "" : page);
+            k.text(v, R.id.page, SOFT);
+            v.setViewVisibility(R.id.shares, share ? SHOW : HIDE);
+            if (share) k.art(v, R.id.shares, l -> Ink.shares(c, r.share, r.now, r.byPrayer, !wide && r.byPrayer, across, k.color(GOLD, l), l));
+        }
+        PendingIntent open = Scheduler.open(c, "#/q/" + r.page, 1700 + r.page);
+        v.setOnClickPendingIntent(R.id.face, open);
+        v.setContentDescription(R.id.face, (r.name.isEmpty() ? "" : r.name + " · ") + page);
+        if (!small && !wide) {
+            v.setTextViewText(R.id.open, L.t("Open", "افتح"));
+            k.text(v, R.id.open, WHITE);
+            k.back(v, R.id.open, BTN);
+            v.setOnClickPendingIntent(R.id.open, open);
+        }
+        v.setViewVisibility(R.id.undo, r.undo ? SHOW : HIDE);
+        k.icon(v, R.id.undo, WHITE);
+        k.back(v, R.id.undo, BTN);
+        v.setOnClickPendingIntent(R.id.undo, tap(c, "unpage", ""));
+        if (r.on && r.left == 0) go(k, v, R.drawable.ic_w_check, L.t("Complete", "اكتملت"), 1000, true, Scheduler.open(c, "#/quran", 1699));
+        else go(k, v, R.drawable.ic_w_check, small || wide ? L.t("Page read", "قرأتُها") : L.t("Page " + r.page + " read", "قرأتُ صفحة " + L.n(r.page)), share ? Math.min(1000, r.now * 1000 / r.share) : 0, true, tap(c, "page", String.valueOf(r.page)));
+        return v;
+    }
+
+    /* ================= for prayer ================= */
+    private static final int[][] RAK = {{R.id.r0, R.id.r0n, R.id.r0a, R.id.r0v, R.id.r0s}, {R.id.r1, R.id.r1n, R.id.r1a, R.id.r1v, R.id.r1s}};
+    /** A passage for each rakʿah of the next prayer read aloud. In Ramaḍān, from Dhuhr until the night has been prayed,
+     *  the portion of tarāwīḥ; its title goes over to the other of the two. */
+    private static RemoteViews lead(Context c, Schedule s, int w, int h) {
+        Skin k = Skin.of(c, s.cfg);
+        float big = Math.max(1f, c.getResources().getConfiguration().fontScale);
+        boolean small = w < 236, wide = !small && h < 180 * big, slim = small && h < 160 * big;
+        RemoteViews v = face(c, small ? R.layout.w_lead_small : wide ? R.layout.w_lead_wide : R.layout.w_lead_tall);
+        k.back(v, R.id.root, air(s));
+        k.text(v, R.id.title, GOLD);
+        k.text(v, R.id.of, SOFT);
+        k.icon(v, R.id.swap, WHITE);
+        k.back(v, R.id.swap, BTN);
+        for (int[] r : RAK) { k.back(v, r[0], TILES); k.text(v, r[1], GOLD); k.back(v, r[1], BTN); k.text(v, r[2], WHITE); k.text(v, r[3], SOFT); if (!small && !wide) k.icon(v, r[4], GOLD); }
+        String prayer = null, day = "", night = "";
+        long at = 0;
+        JSONArray tw = null;
+        if (s.opts != null) {
+            for (int off = 0; off < 2 && prayer == null; off++) for (String p : new String[]{"fajr", "maghrib", "isha"}) {
+                PrayerCalc.Day d = s.day(off);
+                String key = PrayerCalc.key(d);
+                if (d.get(p) + 60 * 60000L <= s.now || Shelf.recited(c, p, key)) continue;
+                prayer = p; day = key; at = d.get(p);
+                break;
+            }
+            /* the night belongs to the day before it, until Fajr */
+            night = PrayerCalc.key(s.now < s.day(0).fajr ? s.day(-1) : s.day(0));
+            tw = Shelf.tarawih(c, night);
+        } else prayer = "isha";
+        List<Shelf.Passage> set = prayer == null ? new ArrayList<>() : Shelf.passages(c, prayer);
+        String see = left(c, "tonight");
+        boolean hour = s.opts != null && (s.now >= s.day(0).dhuhr || s.now < s.day(0).fajr);
+        boolean tonight = tw != null && (set.isEmpty() || (see.isEmpty() ? hour && tw.optInt(9) == 0 : "1".equals(see)));
+        if (tw != null && !set.isEmpty()) v.setOnClickPendingIntent(R.id.top, tap(c, "tonight", tonight ? "0" : "1"));
+        if (tonight) {
+            v.setTextViewText(R.id.title, small ? L.t("Tarāwīḥ · ", "التراويح · ") + L.n(tw.optInt(0)) : L.t("Tarāwīḥ · night ", "التراويح · ليلة ") + L.n(tw.optInt(0)));
+            v.setTextViewText(R.id.of, small ? "" : L.n(tw.optInt(8)) + L.t(" pages", " صفحة"));
+            int page = tw.optInt(7);
+            for (int i = 0; i < 2; i++) {
+                int[] r = RAK[i];
+                v.setTextViewText(r[1], i == 0 ? L.ar ? "من" : "→" : L.ar ? "إلى" : "⇥");
+                v.setTextViewText(r[2], tw.optString(2 + i * 3));
+                v.setTextViewText(r[3], (i == 0 ? L.t("From verse ", "من الآية ") : L.t("To verse ", "إلى الآية ")) + L.n(tw.optInt(3 + i * 3)));
+                v.setViewVisibility(r[3], slim ? HIDE : SHOW);
+                if (!small && !wide) v.setImageViewBitmap(r[4], Ink.sura(c, tw.optInt(1 + i * 3), 108, Math.min(44, (h - 28 - 15 - 17 - 50) / 2 - 12)));
+                v.setOnClickPendingIntent(r[0], Scheduler.open(c, "#/q/tw", 1698));
+            }
+            v.setViewVisibility(R.id.none, HIDE);
+            v.setViewVisibility(R.id.swap, HIDE);
+            go(k, v, 0, L.t(Shelf.leads(c) ? "Revise" : "Read ahead", Shelf.leads(c) ? "راجع" : "اقرأ قبلها"), 0, true, Scheduler.open(c, "#/q/tw", 1698));
+            return v;
+        }
+        boolean none = set.isEmpty();
+        v.setTextViewText(R.id.title, prayer == null || none ? L.t("For prayer", "للصلاة") : Store.name(prayer));
+        v.setTextViewText(R.id.of, none || at == 0 ? "" : Store.fmtTime(s.cfg, s.opts, at));
+        v.setViewVisibility(R.id.none, none ? SHOW : HIDE);
+        k.text(v, R.id.none, SOFT);
+        for (int i = 0; i < 2; i++) {
+            int[] r = RAK[i];
+            v.setViewVisibility(r[0], i < set.size() ? SHOW : HIDE);
+            if (i >= set.size()) continue;
+            Shelf.Passage p = set.get(i);
+            v.setTextViewText(r[1], L.n(i + 1));
+            v.setTextViewText(r[2], slim && !p.whole ? p.name + " " + p.verses() : p.name);
+            v.setTextViewText(r[3], L.t("Verses ", "الآيات ") + p.verses());
+            v.setViewVisibility(r[3], slim ? HIDE : SHOW);
+            if (!small && !wide) v.setImageViewBitmap(r[4], Ink.sura(c, p.sura, 108, Math.min(44, (h - 28 - 15 - 17 - 50) / 2 - 12)));
+            v.setOnClickPendingIntent(r[0], Scheduler.open(c, "#/q/" + p.page, 1700 + p.page));
+        }
+        if (none) {
+            v.setTextViewText(R.id.none, L.t("Mark what you have memorised", "علّم ما تحفظه"));
+            v.setViewVisibility(R.id.swap, HIDE);
+            go(k, v, 0, L.t("Memorised", "الحفظ"), 0, true, Scheduler.open(c, "#/quran/known", 1697));
+            return v;
+        }
+        v.setViewVisibility(R.id.swap, Shelf.choices(c, prayer) > 1 ? SHOW : HIDE);
+        v.setOnClickPendingIntent(R.id.swap, tap(c, "swap", prayer + "/" + (day.isEmpty() ? Store.todayKey(s.opts) : day)));
+        /* until its time has come in there is nothing to record: the first passage opens to be gone over */
+        if (at == 0 || s.now < at) go(k, v, 0, L.t("Revise", "راجع"), 0, true, Scheduler.open(c, "#/q/" + set.get(0).page, 1700 + set.get(0).page));
+        else go(k, v, R.drawable.ic_w_check, L.t("Recited", "قرأتُ بها"), 0, true, tap(c, "recited", prayer + "/" + day));
         return v;
     }
 

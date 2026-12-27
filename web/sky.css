@@ -990,6 +990,64 @@
   opacity: 1;
 }
 
+/* ---------- a phone: the day on one line, and how long is left beside its label, so the words are two lines and a name ---------- */
+@container (max-width: 559px) {
+  .sk-view {
+    --ah: clamp(92px, 28cqi, 128px);
+  }
+  .sky .meta {
+    align-items: flex-start;
+  }
+  .sky .hij {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 7px;
+    align-self: center;
+  }
+  .sky .hij b,
+  .sky .hij small {
+    margin: 0;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .sky .hij .d-l {
+    display: none;
+  }
+  .sky .hij .d-s {
+    display: inline;
+  }
+  .sky .next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 9px;
+    margin-top: 11px;
+  }
+  .sky .next .lbl {
+    font-size: 10.5px;
+    letter-spacing: 0.13em;
+  }
+  .sky .next .cd {
+    order: 1;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .sky .next .nm {
+    order: 2;
+    flex: 0 0 100%;
+    margin-top: 2px;
+  }
+  .sky .next .nm b {
+    font-size: clamp(31px, 10.4cqi, 42px);
+  }
+  .sk-hand {
+    height: clamp(138px, 41cqi, 184px);
+  }
+}
+
 /* ---------- a tablet held upright, an open foldable ---------- */
 @container (min-width: 560px) {
   .sk-view {

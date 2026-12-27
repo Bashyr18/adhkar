@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- one set of words, buttons and margins for the four widgets -->
+    <!-- one set of words, buttons and margins for all the widgets -->
     <style name="W"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:includeFontPadding">false</item><item name="android:maxLines">1</item><item name="android:ellipsize">end</item><item name="android:textAlignment">viewStart</item></style>
     <style name="W.Label"><item name="android:textColor">#CCF5F0E7</item><item name="android:textSize">12sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
     <style name="W.Big"><item name="android:textColor">#FFFDF8</item><item name="android:textSize">26sp</item><item name="android:fontFamily">sans-serif-medium</item></style>
