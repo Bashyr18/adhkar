@@ -4431,6 +4431,122 @@ html.calm .dnudge.dn-island.in {
   transform: translate(-50%, 0) scale(1);
 }
 
+/* ---------- the great days ---------- */
+.sheet.greet {
+  overflow: hidden;
+  max-height: max(64vh, 420px);
+  background: var(--gr, #0b0d1c);
+  color: #fbf6ec;
+  border-color: rgba(244, 220, 164, 0.26);
+}
+.gr-art {
+  position: absolute;
+  inset: 0 0 auto;
+  height: max(32vh, 210px);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 64%, transparent);
+  mask-image: linear-gradient(#000 64%, transparent);
+}
+.gr-art canvas {
+  position: absolute;
+  inset-block-start: -3%;
+  left: -4%;
+  width: 108%;
+  height: 106%;
+  transition: transform 0.7s var(--out);
+}
+.gr-art canvas:nth-child(1) {
+  transform: translate(calc(var(--gx, 0) * 3px), calc(var(--gy, 0) * 2px));
+}
+.gr-art canvas:nth-child(2) {
+  transform: translate(calc(var(--gx, 0) * 8px), calc(var(--gy, 0) * 3px));
+}
+.gr-art canvas:nth-child(3) {
+  transform: translate(calc(var(--gx, 0) * 15px), calc(var(--gy, 0) * 5px));
+}
+/* it opens as a place does when one walks up to it */
+.gr-art.live canvas {
+  animation: grIn 1.5s var(--out) backwards;
+}
+.gr-art.live canvas:nth-child(2) {
+  --from: 1.07;
+}
+.gr-art.live canvas:nth-child(3) {
+  --from: 1.16;
+}
+@keyframes grIn {
+  from {
+    opacity: 0;
+    transform: scale(var(--from, 1.02));
+  }
+}
+.sheet:has(> .gr-fitr) {
+  --gr: #061a20;
+}
+.sheet:has(> .gr-adha) {
+  --gr: #1d1128;
+}
+.sheet:has(> .gr-arafah) {
+  --gr: #2a1230;
+}
+.sheet:has(> .gr-jumuah) {
+  --gr: #05231d;
+}
+.sheet:has(> .gr-ramadan) {
+  --gr: #090820;
+}
+.greet .grab {
+  position: relative;
+  background: rgba(255, 255, 255, 0.5);
+}
+.greet .sh-h {
+  position: relative;
+  padding: 0 20px 2px;
+  margin-top: calc(max(32vh, 210px) - 48px);
+}
+.greet .sh-h h3 {
+  text-align: center;
+  font-size: clamp(23px, 7vw, 28px);
+  text-shadow: 0 1px 14px var(--gr);
+}
+.greet .sh-h .ib {
+  position: absolute;
+  inset-inline-end: 14px;
+  top: calc(52px - max(32vh, 210px));
+  color: #fff;
+  background: rgba(10, 12, 26, 0.34);
+}
+.greet .sh-b {
+  position: relative;
+  padding-top: 0;
+}
+.gr-say {
+  text-align: center;
+}
+.gr-say .ar {
+  font-size: clamp(21px, 6vw, 27px);
+  line-height: 1.7;
+  color: #f6dfae;
+}
+.gr-say .en {
+  color: rgba(251, 246, 236, 0.86);
+  line-height: 1.5;
+}
+.gr-say small {
+  display: block;
+  margin-top: 6px;
+  color: rgba(251, 246, 236, 0.6);
+}
+.greet .sh-foot {
+  background: linear-gradient(transparent, var(--gr) 14px);
+}
+.greet .sh-foot .ib {
+  color: #f6dfae;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(244, 220, 164, 0.22);
+}
+
 /* ---------- share ---------- */
 .sh-h .sh-fmt {
   flex: none;

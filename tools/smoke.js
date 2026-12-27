@@ -3772,7 +3772,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     }
     for (const r of rs)
       ok(
-        r.at > t.fajr && r.at < t.maghrib + 3600000 && r.r === '#/share/' + r.c,
+        r.at > t.fajr && r.at < t.maghrib + 3600000 && r.r === (/^sg-/.test(r.id) ? '#/greet/' : '#/share/') + r.c,
         'reminder of ' + r.id + ' on its day'
       );
   }
@@ -3788,7 +3788,30 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     nights.push(...r.map((x) => x.c));
   }
   ok(new Set(nights).size === nights.length, 'no card is brought twice in the month ' + nights.join());
-  for (let n = 0; n < len; n++) ok(nights.includes('rm-' + n), 'Ramaḍān card ' + (n + 1) + ' is brought');
+  ok(nights.includes('g-ramadan'), 'the month begins with its greeting');
+  for (let n = 1; n < len; n++) ok(nights.includes('rm-' + n), 'Ramaḍān card ' + (n + 1) + ' is brought');
+  /* the great days greet by name, once, on their own day */
+  const days = { fitr: 0, adha: 0, arafah: 0, ramadan: 0 };
+  for (let i = 0; i < 355; i++) {
+    const id = A.greetDay(A.shift(A.today(), i));
+    if (id in days) days[id]++;
+  }
+  ok(
+    Object.values(days).every((n) => n === 1),
+    'each great day once a year ' + JSON.stringify(days)
+  );
+  ok(A.greetDay('2027-01-01') === 'jumuah', 'and every Friday');
+  ok(A.greetDue() === '', 'an ordinary Monday greets nobody');
+  for (const id of ['fitr', 'adha', 'arafah', 'ramadan', 'jumuah']) {
+    A.greet(id);
+    const sh = doc.querySelector('.sheet.greet:not(.out)');
+    ok(!!sh && sh.querySelectorAll('.sh-foot .btn, .sh-foot .ib').length >= 2, 'the greeting of ' + id + ' opens');
+    ok(
+      /[\u0600-\u06ff]/.test(A.greetCard(id).text()) && /play\.google/.test(A.greetCard(id).text()),
+      'and can be sent'
+    );
+    sh.querySelector('[data-a="sheet-close"]').click();
+  }
   S.notif.cards.on = false;
   ok(A.cardRings(200).length === 0, 'switched off, none is sent');
   S.notif.cards.on = true;

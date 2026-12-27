@@ -3226,6 +3226,8 @@
           },
           quran: { rings: A.quran && S.loc ? A.quran.rings(8) : [] },
           cards: A.cardRings ? A.cardRings(35) : [],
+          /* the words that go with Jumuʿah's own picture */
+          friday: A.greetCard && A.cardsOn() ? A.greetCard('jumuah').text() : '',
           dod: dz && {
             ar: dz.it.ar,
             en: dz.it.en,

@@ -1064,11 +1064,13 @@
       return;
     }
     /* a reminder's card: Today beneath it, or Ramaḍān in its month */
-    if (r.name === 'share') {
+    if (r.name === 'share' || r.name === 'greet') {
       var card = r.a[0];
       A.go(/^rm-/.test(card) ? '#/ramadan' : '#/', true);
+      if (r.name === 'greet') S.hints.greet = A.today();
       setTimeout(function () {
-        A.openDayCard(card);
+        if (r.name === 'greet') A.greet(card);
+        else A.openDayCard(card);
       }, 420);
       return;
     }
@@ -2080,6 +2082,7 @@
         A.save(true);
         A.markHidden();
       } else if (!A.N.has && !sheetStack.length) A.resume();
+      if (!document.hidden) A.greetSoon();
     });
     /* ambient motion wakes on any input and rests cleanly after REST_MS (one timer) */
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
@@ -2119,6 +2122,7 @@
     var wt = A.N.trackerEvents();
     if (wt.length && A.trkWidget) A.trkWidget(wt);
     A.render();
+    A.greetSoon();
     requestAnimationFrame(function () {
       A.N.call('ready', Math.round(performance.now()));
     });

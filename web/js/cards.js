@@ -102,6 +102,7 @@
   };
   /* everything the sheet, the reminder and the picture need, from one place */
   A.cardFor = function (id, day) {
+    if (/^g-/.test(id || '')) return A.greetCard(id.slice(2));
     var rm = /^rm-(\d+)$/.exec(id || '');
     if (rm) {
       var i = +rm[1],
@@ -195,8 +196,14 @@
           x: words ? c.text() : undefined
         });
     }
-    if (id && !(now.m === 9 && now.d > 20))
-      add('sc', id, id === 'rm-30' || id === 'adha' ? t.fajr + 3600000 : ten < t.sunrise ? t.sunrise + 3600000 : ten);
+    /* a great day greets first, and its card goes with the greeting */
+    var g = A.greetDay(k);
+    if (g && g !== 'jumuah') {
+      add('sg', 'g-' + g, t.fajr + 3600000);
+      out[0].t = A.greetTitle(g);
+      out[0].b = L(A.greetWords(g).en, A.greetWords(g).ar);
+      out[0].r = '#/greet/' + g;
+    } else if (id && !(now.m === 9 && now.d > 20)) add('sc', id, ten < t.sunrise ? t.sunrise + 3600000 : ten);
     if (next.m === 9 && next.d > 20) add('sn', 'rm-' + (next.d - 1), t.maghrib + 45 * 60000);
     return out;
   };
@@ -275,6 +282,7 @@
     var lang = A.ar() ? 'ar' : 'en',
       todo = A.cardRings(35)
         .slice(0, 3)
+        .concat(S.notif.friday.on ? { c: 'g-jumuah', id: '' } : [])
         .filter(function (r) {
           return A.N.call('cardHas', r.c + '-' + lang) === false;
         });
@@ -283,9 +291,9 @@
       if (!r) return;
       (window.requestIdleCallback || setTimeout)(function () {
         document.fonts.ready.then(function () {
-          var c = A.cardFor(r.c, r.id.slice(3)),
+          var c = A.cardFor(r.c, r.id.slice(3) || A.today()),
             cv = c && c.draw('post', 1),
-            w = cv && wide(cv, c);
+            w = cv && (c.wide ? c.wide() : wide(cv, c));
           if (w) A.N.call('cardSave', r.c + '-' + lang, data(cv), data(w));
           setTimeout(next, 1500);
         });

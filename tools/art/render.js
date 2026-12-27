@@ -1,5 +1,5 @@
 /* Renders the app's pictures from their models and saves PNGs; tools/art/pack.py packs them as WebP.
-   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cloud|friday|lantern> <outdir> [jobs.json] */
+   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cloud|friday|lantern|greet> <outdir> [jobs.json] */
 const { spawn } = require('child_process'),
   fs = require('fs'),
   path = require('path'),
@@ -133,8 +133,13 @@ const JOBS = {
         .map((j) => ({ name: j[0] + '-' + light, args: [light].concat(j.slice(1), 1500) }))
     ),
   /* the card that leads Friday, for the dark theme and the light */
-  friday: () => ['dark', 'light'].map((light) => ({ name: light, args: [light, 1200, 800, 700] }))
+  friday: () => ['dark', 'light'].map((light) => ({ name: light, args: [light, 1200, 800, 700] })),
+  /* the great days: the pop-out, the notice and the card to share are cut from one square picture */
+  greet: () =>
+    ['ramadan', 'fitr', 'adha', 'arafah'].map((day) => ({ name: day, args: [day, 1200, 1200, 700, { pics: GREET }] }))
 };
+/* the app's own pictures that stand behind them */
+const GREET = ['cloud-night-far', 'cloud-set-far', 'cloud-set-near', 'masjid-night', 'masjid-rise'];
 /* a job may name a grove whose shadows fall on the ground: the picture is sent with it */
 const shape = (g) =>
   'data:image/png;base64,' +
@@ -146,7 +151,15 @@ if (process.env.PART) {
   jobs = jobs.filter((_, k) => Math.floor((k * n) / jobs.length) === i);
 }
 jobs = jobs.filter((x) => !fs.existsSync(path.join(out, x.name + '.png')) || !process.env.RESUME);
-jobs.forEach((x) => (x.args = x.args.map((a) => (a && a.shape ? shape(a.shape) : a))));
+const pics = (list) =>
+  Object.fromEntries(
+    list.map((k) => [
+      'today/' + k,
+      'data:image/webp;base64,' +
+        fs.readFileSync(path.join(__dirname, '../../web/img/today', k + '.webp')).toString('base64')
+    ])
+  );
+jobs.forEach((x) => (x.args = x.args.map((a) => (a && a.shape ? shape(a.shape) : a && a.pics ? pics(a.pics) : a))));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const json = (u) =>
   new Promise((ok, no) =>

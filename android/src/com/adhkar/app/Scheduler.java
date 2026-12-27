@@ -26,7 +26,7 @@ import java.util.Set;
 final class Scheduler {
     private Scheduler() {}
 
-    static final String CH_PRAYER = "prayer_tap", CH_ADHAN = "prayer_adhan", CH_ADHKAR = "adhkar", CH_SUNNAH = "sunnah";
+    static final String CH_PRAYER = "prayer_tap", CH_ADHAN = "prayer_adhan", CH_ADHKAR = "adhkar", CH_SUNNAH = "sunnah", CH_DAYS = "days";
     static boolean prayerCh(String ch) { return CH_PRAYER.equals(ch) || CH_ADHAN.equals(ch); }
     static final String ACTION_TICK = "com.adhkar.app.TICK", ACTION_SUN = "com.adhkar.app.SUN", ACTION_SEEN = "com.adhkar.app.SEEN", ACTION_SNOOZE = "com.adhkar.app.SNOOZE", ACTION_SNOOZED = "com.adhkar.app.SNOOZED";
     private static final long MIN = 60000L;
@@ -41,6 +41,12 @@ final class Scheduler {
         String clockTitle;
         /* a card to share: the name of its picture, and the words sent with it */
         String card, words;
+        /* Jumuʿah has a picture of its own too */
+        Ev friday(JSONObject cfg) {
+            words = cfg.optString("friday", "");
+            if (!words.isEmpty()) card = "g-jumuah" + ("ar".equals(cfg.optString("lang")) ? "-ar" : "-en");
+            return this;
+        }
         Ev advance(String prayer) { clockTitle = prayer; return this; }
         Ev(String id, long at, String ch, String title, String text, String route, String action, String actionRoute, boolean snooze) {
             this.id = id; this.at = at; this.ch = ch; this.title = title; this.text = text; this.route = route; this.action = action; this.actionRoute = actionRoute; this.snooze = snooze;
@@ -65,6 +71,14 @@ final class Scheduler {
             q.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.adhan_takbir), att);
             q.enableVibration(true); q.setVibrationPattern(new long[]{0, 60, 120, 60});
             nm.createNotificationChannel(q);
+        }
+        if (nm.getNotificationChannel(CH_DAYS) == null) {
+            /* the great days: it shows itself at the top of the screen, with the soft tap */
+            NotificationChannel g = new NotificationChannel(CH_DAYS, L.t("Great days", "الأيام العظيمة"), NotificationManager.IMPORTANCE_HIGH);
+            g.setDescription(L.t("ʿĪd, the first of Ramaḍān and ʿArafah", "العيدان وأول رمضان ويوم عرفة"));
+            g.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.tap), att);
+            g.enableVibration(true); g.setVibrationPattern(new long[]{0, 60, 120, 60});
+            nm.createNotificationChannel(g);
         }
         if (nm.getNotificationChannel(CH_PRAYER) != null) { renameChannels(nm); return; }
         NotificationChannel p = new NotificationChannel(CH_PRAYER, L.t("Prayer times", "مواقيت الصلاة"), NotificationManager.IMPORTANCE_HIGH);
@@ -107,6 +121,7 @@ final class Scheduler {
         String[][] names = {{CH_ADHAN, L.t("Adhān at prayer time", "الأذان عند دخول الوقت"), L.t("Allāhu akbar, Allāhu akbar, from Masjid an-Nabawi", "الله أكبر، الله أكبر، من المسجد النبوي")},
             {CH_PRAYER, L.t("Prayer times", "مواقيت الصلاة"), L.t("A soft tap when each prayer begins", "نقرة هادئة عند دخول كل صلاة")},
             {CH_ADHKAR, L.t("Adhkār reminders", "تذكير الأذكار"), L.t("Morning, evening and sleep remembrance", "أذكار الصباح والمساء والنوم")},
+            {CH_DAYS, L.t("Great days", "الأيام العظيمة"), L.t("ʿĪd, the first of Ramaḍān and ʿArafah", "العيدان وأول رمضان ويوم عرفة")},
             {CH_SUNNAH, L.t("Sunnah & night", "السنن والليل"), L.t("Ḍuḥā, the last third of the night and Jumuʿah", "الضحى، وثلث الليل الآخر، والجمعة")}};
         for (String[] n : names) {
             NotificationChannel ch = nm.getNotificationChannel(n[0]);
@@ -187,7 +202,7 @@ final class Scheduler {
         for (int i = 0; cards != null && i < cards.length(); i++) {
             JSONObject r = cards.optJSONObject(i);
             if (r == null || !r.optString("id").endsWith(key)) continue;
-            Ev card = new Ev(r.optString("id"), r.optLong("at"), CH_SUNNAH, r.optString("t"), r.optString("b"), r.optString("r", "#/"), null, null, false);
+            Ev card = new Ev(r.optString("id"), r.optLong("at"), r.optString("id").startsWith("sg-") ? CH_DAYS : CH_SUNNAH, r.optString("t"), r.optString("b"), r.optString("r", "#/"), null, null, false);
             card.card = r.optString("c") + ("ar".equals(cfg.optString("lang")) ? "-ar" : "-en"); card.words = r.optString("x");
             out.add(card.through(Math.max(d.isha, card.at + 180 * MIN)));
         }
@@ -307,9 +322,9 @@ final class Scheduler {
                     L.t("Sūrat al-Kahf and ṣalawāt. Khuṭbah tomorrow at " + Store.fmtTime(cfg, o, morrow.dhuhr + khutbah) + ".", "سورة الكهف والصلاة على النبي ﷺ. الخطبة غدًا " + Store.fmtTime(cfg, o, morrow.dhuhr + khutbah) + "."),
                     "#/jumuah", L.t("Read al-Kahf", "اقرأ الكهف"), "#/kahf", false).through(d.nextFajr));
         if (frOn && friday && !kahfRead)
-            out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Read Sūrat al-Kahf and send abundant ṣalawāt upon the Prophet ﷺ.", "اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ."), "#/kahf", L.t("Read al-Kahf", "اقرأ الكهف"), "#/kahf", false).through(d.maghrib));
+            out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Read Sūrat al-Kahf and send abundant ṣalawāt upon the Prophet ﷺ.", "اقرأ سورة الكهف وأكثر من الصلاة على النبي ﷺ."), "#/kahf", L.t("Read al-Kahf", "اقرأ الكهف"), "#/kahf", false).through(d.maghrib).friday(cfg));
         else if (frOn && friday && !sis)
-            out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Ghusl, siwāk, and go early. Khuṭbah at " + Store.fmtTime(cfg, o, d.dhuhr + khutbah) + ".", "الغسل والسواك والتبكير. الخطبة " + Store.fmtTime(cfg, o, d.dhuhr + khutbah) + "."), "#/jumuah", null, null, false).through(d.dhuhr + khutbah));
+            out.add(new Ev("fk-" + key, d.sunrise + 120 * MIN, CH_SUNNAH, L.t("Yawm al-Jumuʿah", "يوم الجمعة"), L.t("Ghusl, siwāk, and go early. Khuṭbah at " + Store.fmtTime(cfg, o, d.dhuhr + khutbah) + ".", "الغسل والسواك والتبكير. الخطبة " + Store.fmtTime(cfg, o, d.dhuhr + khutbah) + "."), "#/jumuah", null, null, false).through(d.dhuhr + khutbah).friday(cfg));
         if (friday && d.fridayStart > 0 && ((fr != null && fr.optBoolean("on")) || jFri))
             out.add(new Ev("fh-" + key, d.fridayStart, CH_SUNNAH, L.t("Friday duʿāʾ", "دعاء الجمعة"),
                     L.t("Seek the hour of response before sunset · ", "تحرّ ساعة الإجابة قبل الغروب · ") + Store.fmtTime(cfg, o, d.sunset),
@@ -634,7 +649,7 @@ final class Scheduler {
             case "d": return R.drawable.ic_n_sun;
             case "n": case "rt": case "sn": return R.drawable.ic_n_night;
             case "ja": return R.drawable.ic_n_dua;
-            case "sc": return R.drawable.ic_n_sun;
+            case "sc": case "sg": return R.drawable.ic_n_sun;
             case "fp": case "wd": case "rs": case "rg": case "rq": return R.drawable.ic_n_fast;
             case "ri": return R.drawable.ic_n_dates;
             case "rz": return R.drawable.ic_n_give;
