@@ -4302,6 +4302,53 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     eA.shareText([eA.items('morning')[0]], 'Morning').includes(eA.items('morning')[0].tr),
     'English shareText keeps transliteration'
   );
+
+  /* Pruning & micro-interactions checks */
+  ew.location.hash = '#/tracker';
+  eA.render();
+  ok(!edoc.querySelector('.trk-this'), 'Tracker omits duplicate this-phrase row when phrase is a Sunnah goal');
+  eA.acts['trk-pick']({ dataset: { id: 'alhamdulillah' } });
+  ok(!!edoc.querySelector('.trk-this'), 'Tracker shows this-phrase row for phrases outside the daily Sunnah goals');
+
+  ew.location.hash = '#/jumuah';
+  eA.render();
+  ok(
+    !!edoc.querySelector('.fr-kahf [data-a="fr-ev"][data-k="kahf"]') && !edoc.querySelector('.fr-list [data-k="kahf"]'),
+    'Jumuʿah shows al-Kahf once (with evidence button) instead of duplicating it in the Sunnahs list'
+  );
+
+  /* Shared motion gating: respects prefs.motion, prefs.calm, and prefers-reduced-motion */
+  eA.S.prefs.motion = true;
+  eA.S.prefs.calm = false;
+  ok(eA.motionOn() === true, 'A.motionOn() is true when motion is on and calm is off');
+  eA.S.prefs.calm = true;
+  ok(eA.motionOn() === false, 'A.motionOn() is false in Large & calm mode');
+  eA.S.prefs.calm = false;
+  eA.S.prefs.motion = false;
+  ok(eA.motionOn() === false, 'A.motionOn() is false when motion is off');
+  eA.S.prefs.motion = true;
+
+  /* Number rolling helper updates text cleanly and adds directional class only when motion is on */
+  const rollEl = edoc.createElement('b');
+  rollEl.className = 'num';
+  eA.rollNum(rollEl, '26', 1);
+  ok(rollEl.textContent === '26' && rollEl.classList.contains('num-roll-up'), 'A.rollNum rolls up on increment');
+  eA.rollNum(rollEl, '24', -1);
+  ok(rollEl.textContent === '24' && rollEl.classList.contains('num-roll-dn'), 'A.rollNum rolls down on decrement');
+  eA.S.prefs.motion = false;
+  rollEl.className = 'num';
+  eA.rollNum(rollEl, '22', -1);
+  ok(
+    rollEl.textContent === '22' && !rollEl.classList.contains('num-roll-dn'),
+    'A.rollNum skips animation when motion is off'
+  );
+  eA.S.prefs.motion = true;
+
+  /* Checkmark does not flash on initial render (only gets .just-on after an explicit user toggle) */
+  ew.location.hash = '#/salah';
+  eA.render();
+  ok(!edoc.querySelector('.just-on'), 'rendered view never starts with .just-on flash');
+
   enEnv.w.close();
 }
 

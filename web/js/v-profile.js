@@ -1980,6 +1980,7 @@
     var k = el.dataset.k;
     S.calc.adj[k] = A.clamp((S.calc.adj[k] | 0) + +el.dataset.d, -30, 30);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['hijri-adj'] = function (el) {
@@ -1987,6 +1988,7 @@
     S.prefs.hijriFrom = '';
     S.prefs.hijriPrev = 0;
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['notif-master'] = function () {
@@ -2046,6 +2048,7 @@
     var o = S.notif[el.dataset.k];
     o.after = A.clamp(o.after + +el.dataset.d * 5, 0, 180);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['pick-pre'] = function () {
@@ -2888,11 +2891,13 @@
   A.acts['silence-min'] = function (el) {
     S.silence.min = A.clamp(S.silence.min + +el.dataset.d * 5, 5, 90);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['silence-jum'] = function (el) {
     S.silence.jumuah = A.clamp(S.silence.jumuah + +el.dataset.d * 5, 15, 120);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['travel-home'] = function () {
@@ -2916,6 +2921,7 @@
   A.acts['travel-km'] = function (el) {
     S.travel.km = A.clamp(S.travel.km + +el.dataset.d * 5, 40, 200);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['nudge-on'] = function () {
@@ -3054,6 +3060,7 @@
     S.iqama[k] = A.clamp(S.iqama[k] + +el.dataset.d, 0, 60);
     S.iqama.at = Date.now();
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['iqama-mode'] = function (el) {
@@ -3468,6 +3475,7 @@
       k = el.dataset.k;
     h[k] = A.clamp((h[k] || (k === 'len' ? 7 : 28)) + +el.dataset.d, k === 'len' ? 1 : 15, k === 'len' ? 15 : 60);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['cyc-remind'] = function () {

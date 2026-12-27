@@ -1674,12 +1674,14 @@
   A.acts['rm-imsak'] = function (el) {
     S.prefs.imsak = A.clamp((S.prefs.imsak || 0) + +el.dataset.d * 5, 0, 20);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['rm-sm'] = function (el) {
     var N = S.notif.ramadan;
     N.suhoorMin = A.clamp(N.suhoorMin + +el.dataset.d * 15, 15, 120);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   /* ---------- Day 1 to Day 30, the Last Ten Nights, ʿĪd al-Fiṭr & Shawwāl shareable cards ---------- */

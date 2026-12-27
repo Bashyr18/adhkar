@@ -1182,6 +1182,7 @@
   }
   A.acts['q-by'] = function (el) {
     knownBy = el.dataset.v;
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['q-brush'] = function (el) {
@@ -1967,6 +1968,7 @@
   }
   A.acts['tw-n'] = function (el) {
     tn = +el.dataset.v;
+    A.N.haptic('tick');
     A.rerender();
     window.scrollTo({ top: 0, behavior: A.S.prefs.motion ? 'smooth' : 'auto' });
   };
@@ -2032,6 +2034,7 @@
   A.acts['tw-rak'] = function (el) {
     D().tw.rak = +el.dataset.v;
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['tw-more'] = function () {
@@ -2079,12 +2082,14 @@
   A.acts['q-lp'] = function (el) {
     LD.p = el.dataset.v;
     LD.skip = [];
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['q-ll'] = function (el) {
     D().lead.len = el.dataset.v;
     LD.skip = [];
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['q-swap'] = function (el) {

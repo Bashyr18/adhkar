@@ -1599,6 +1599,7 @@
     var k = el.dataset.k;
     S.offsets[k] = A.clamp(S.offsets[k] + +el.dataset.d * 5, 0, 60);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['notif-toggle'] = function (el) {
@@ -1608,6 +1609,7 @@
         if (ok) {
           if (S.notif[k]) S.notif[k].on = true;
           A.save();
+          A.N.haptic('tick');
           A.rerender();
         }
       });
@@ -1616,6 +1618,7 @@
     var o = S.notif[k];
     if (o && typeof o === 'object') o.on = !o.on;
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
 

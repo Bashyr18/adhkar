@@ -674,6 +674,7 @@
     var j = J();
     j.khutbah = A.clamp(j.khutbah + +el.dataset.d * 5, -60, 120);
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['fr-notif'] = function () {
@@ -683,6 +684,7 @@
         if (ok) {
           N.friday.on = true;
           A.save();
+          A.N.haptic('tick');
           A.rerender();
         }
       });
@@ -690,6 +692,7 @@
     }
     N.friday.on = !N.friday.on;
     A.save();
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['fr-ov-grant'] = function () {
@@ -699,6 +702,7 @@
     var j = J();
     j.overlay = !j.overlay;
     A.save();
+    A.N.haptic('tick');
     if (j.overlay && A.N.call('overlayOk') === false) A.N.call('openOverlay');
     A.rerender();
   };
