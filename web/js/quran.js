@@ -39,8 +39,13 @@
   K.suraOf = function (p) {
     return Q.p[p - 1][0];
   };
+  var SURA_END = null;
   K.suraEnd = function (s) {
-    return K.pageOf(s, Q.s[s - 1][3]);
+    if (!SURA_END) {
+      SURA_END = new Array(115);
+      for (var i = 1; i <= 114; i++) SURA_END[i] = K.pageOf(i, Q.s[i - 1][3]);
+    }
+    return SURA_END[s];
   };
   K.juz = function (j) {
     return { p: Q.j[j - 1][2], end: j < 30 ? endBefore(Q.j[j]) : PAGES, s: Q.j[j - 1][0], a: Q.j[j - 1][1] };
@@ -616,14 +621,21 @@
   };
   /* a juzʾ or a sūrah as a whole: the weakest of its pages speaks for it; part of it known is half a colour */
   K.levelOf = function (from, to) {
+    var h = D().hifz,
+      hasAny = false;
+    for (var k in h) {
+      hasAny = true;
+      break;
+    }
+    if (!hasAny) return { level: 0, part: 0 };
     var low = 4,
       some = 0,
       n = to - from + 1;
     for (var p = from; p <= to; p++) {
-      var l = K.level(p);
+      var l = h[p] ? h[p][0] : 0;
       if (l) {
         some++;
-        low = Math.min(low, l);
+        if (l < low) low = l;
       }
     }
     return { level: some ? low : 0, part: some / n };

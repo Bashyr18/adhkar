@@ -27,7 +27,9 @@
     return n + ' ' + (n === 1 ? one : many || one + 's');
   };
   A.fmtN = function (n) {
-    return Number(n || 0).toLocaleString('en-US');
+    n = Number(n || 0);
+    if (n >= 0 && n < 1000 && (n | 0) === n) return String(n);
+    return n.toLocaleString('en-US');
   };
   A.debounce = function (fn, ms) {
     var t;

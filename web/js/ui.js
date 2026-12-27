@@ -519,8 +519,13 @@
     function room() {
       return body.scrollHeight - body.clientHeight > 4;
     }
+    var edgeRaf = 0;
     function edge() {
+      edgeRaf = 0;
       sh.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 10);
+    }
+    function onSheetScroll() {
+      if (!edgeRaf) edgeRaf = requestAnimationFrame(edge);
     }
     function start(e) {
       y0 = e.touches[0].clientY;
@@ -561,7 +566,7 @@
       A.N.haptic('tick');
       setTimeout(edge, 380);
     });
-    body.addEventListener('scroll', edge, { passive: true });
+    body.addEventListener('scroll', onSheetScroll, { passive: true });
     requestAnimationFrame(edge);
   }
   A.closeSheets = function () {
@@ -1154,18 +1159,24 @@
             '</button>'
         );
     }
-    mast = { view: view, top: top, at: name === 'profile' ? 76 : cover ? (back ? 152 : 196) : back ? 18 : 14 };
+    mast = {
+      view: view,
+      top: top,
+      folded: false,
+      at: name === 'profile' ? 76 : cover ? (back ? 152 : 196) : back ? 18 : 14
+    };
     view.classList.remove('compact', 'unfolding');
     foldHeader(y);
   }
   function foldHeader(y) {
     if (!mast) return;
     var v = mast.view,
-      folded = v.classList.contains('compact');
+      folded = mast.folded;
     if (folded ? y > mast.at - 10 : y < mast.at) return;
     /* Preserve the exact footprint, including wrapped titles, so the viewport
        never jumps or oscillates at the threshold on a short page. */
     if (!folded && mast.top) mast.top.style.setProperty('--cap-rest', getComputedStyle(mast.top).height);
+    mast.folded = !folded;
     v.classList.toggle('compact', !folded);
     v.classList.toggle('unfolding', folded);
   }
@@ -1987,20 +1998,25 @@
       }
     });
     /* the back pill steps aside while you read down, and returns when you scroll up */
-    var lastY = 0;
+    var lastY = 0,
+      scrollRaf = 0;
+    function onWinScroll() {
+      scrollRaf = 0;
+      var y = window.scrollY;
+      if (mast) {
+        foldHeader(y);
+        return;
+      }
+      var d = y - lastY;
+      if (Math.abs(d) < 6) return;
+      var dn = d > 0 && y > 120;
+      if (dn !== document.body.classList.contains('reading-down')) document.body.classList.toggle('reading-down', dn);
+      lastY = y;
+    }
     window.addEventListener(
       'scroll',
       function () {
-        if (mast) {
-          foldHeader(window.scrollY);
-          return;
-        }
-        var y = window.scrollY,
-          d = y - lastY;
-        if (Math.abs(d) < 6) return;
-        var dn = d > 0 && y > 120;
-        if (dn !== document.body.classList.contains('reading-down')) document.body.classList.toggle('reading-down', dn);
-        lastY = y;
+        if (!scrollRaf) scrollRaf = requestAnimationFrame(onWinScroll);
       },
       { passive: true }
     );
