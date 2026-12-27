@@ -647,27 +647,38 @@
     /* sanitize free-form map & array entries so totals and views never throw on damaged backups */
     (function (q) {
       var page = function (p) {
-        return /^\d+$/.test(p) && +p >= 1 && +p <= 604;
+        return (num(p) || typeof p === 'string') && /^[1-9]\d{0,2}$/.test(p) && +p <= 604;
       };
+      function date(k) {
+        if (typeof k !== 'string' || !ISO_RE.test(k)) return false;
+        var ms = Date.parse(k + 'T00:00:00Z');
+        return isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === k;
+      }
+      function period(x) {
+        return x && date(x.start) && date(x.end) && x.start <= x.end;
+      }
       Object.keys(q.days).forEach(function (k) {
         var d = q.days[k];
-        if (!ISO_RE.test(k)) delete q.days[k];
-        else if (Array.isArray(d))
-          q.days[k] = d.filter(function (p) {
-            return page(p);
-          });
-        else if (!num(d) || d < 0) delete q.days[k];
+        if (!date(k)) delete q.days[k];
+        else if (Array.isArray(d)) q.days[k] = Array.from(new Set(d.filter(page).map(Number)));
+        else if (!num(d) || d < 0 || d > 604 || d % 1) delete q.days[k];
       });
-      if (q.khatm.on && !(ISO_RE.test(q.khatm.start) && ISO_RE.test(q.khatm.end))) q.khatm.on = false;
+      if (q.khatm.on && !period(q.khatm)) q.khatm.on = false;
+      q.khatm.past = q.khatm.past.filter(period);
+      if (!page(q.khatm.from)) q.khatm.from = 1;
       Object.keys(q.khatm.read).forEach(function (p) {
-        if (!page(p) || !ISO_RE.test(q.khatm.read[p])) delete q.khatm.read[p];
+        if (!page(p) || !date(q.khatm.read[p])) delete q.khatm.read[p];
       });
       Object.keys(q.hifz).forEach(function (p) {
         var h = q.hifz[p];
-        if (!page(p) || !Array.isArray(h) || !(h[0] >= 1 && h[0] <= 3) || !ISO_RE.test(h[1])) delete q.hifz[p];
+        if (!page(p) || !Array.isArray(h) || [1, 2, 3].indexOf(h[0]) < 0 || !date(h[1])) delete q.hifz[p];
+        else if (!num(h[2]) || h[2] < 1 || h[2] > 60 || h[2] % 1) h[2] = h[0] === 3 ? 14 : 1;
       });
       q.marks = q.marks.filter(function (m) {
-        return m && m.s >= 1 && m.s <= 114 && m.a >= 1 && m.a <= 286;
+        if (!m || !Number.isInteger(m.s) || m.s < 1 || m.s > 114 || !Number.isInteger(m.a) || m.a < 1 || m.a > 286)
+          return false;
+        if (!num(m.t) || !isFinite(new Date(m.t).getTime())) m.t = 0;
+        return true;
       });
       q.at.p = page(q.at.p) ? +q.at.p : 0;
       if (['page', 'sura', 'on'].indexOf(q.till) < 0) q.till = 'on';
@@ -680,7 +691,18 @@
         if (!place(x) || !ISO_RE.test(q.led[x])) delete q.led[x];
       });
       Object.keys(q.lead.plan).forEach(function (k) {
-        if (!Array.isArray(q.lead.plan[k]) || !q.lead.plan[k].every(place)) delete q.lead.plan[k];
+        var set = q.lead.plan[k];
+        if (
+          !Array.isArray(set) ||
+          !set.every(function (id) {
+            return (num(id) || typeof id === 'string') && place(id);
+          })
+        )
+          delete q.lead.plan[k];
+        else
+          q.lead.plan[k] = set.map(function (id) {
+            return typeof id === 'string' && id.charAt(0) === 'r' ? id : +id;
+          });
       });
       if (['short', 'usual', 'long'].indexOf(q.lead.len) < 0) q.lead.len = 'usual';
       if (['imam', 'lead', 'home'].indexOf(q.tw.way) < 0) q.tw.way = '';
@@ -693,7 +715,8 @@
       if ([8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
       Object.keys(q.tw.to).forEach(function (k) {
         var n = q.tw.to[k];
-        if (!ISO_RE.test(k) || !(n >= 1 && n <= 240) || n % 1) delete q.tw.to[k];
+        if (!date(k) || !(num(n) || typeof n === 'string') || !(n >= 1 && n <= 240) || n % 1) delete q.tw.to[k];
+        else q.tw.to[k] = +n;
       });
     })(s.quran);
     Object.keys(s.counts).forEach(function (k) {
@@ -1045,7 +1068,22 @@
       Object.keys(kb.read).forEach(function (p) {
         if (!ka.read[p]) ka.read[p] = kb.read[p];
       });
-    if ((kb.past || []).length > a.khatm.past.length) a.khatm.past = kb.past;
+    /* Keep distinct completions from both devices. For repeated same-day readings keep
+       the larger count, so importing the same backup twice never adds a completion. */
+    var past = a.khatm.past,
+      matched = {};
+    past.forEach(function (x) {
+      var id = x.start + '/' + x.end;
+      matched[id] = (matched[id] || 0) + 1;
+    });
+    (kb.past || []).forEach(function (x) {
+      var id = x.start + '/' + x.end;
+      if (matched[id]) matched[id]--;
+      else past.push(x);
+    });
+    past.sort(function (x, y) {
+      return x.end < y.end ? -1 : x.end > y.end ? 1 : 0;
+    });
     Object.keys(b.hifz || {}).forEach(function (p) {
       if (!a.hifz[p] || b.hifz[p][1] > a.hifz[p][1]) a.hifz[p] = b.hifz[p];
     });

@@ -80,13 +80,13 @@
   K.log = function (from, to, how, day) {
     var k = day || A.today(),
       d = D(),
-      had = JSON.stringify([d.days[k] || null, d.khatm, d.hifz]);
+      had = JSON.stringify([d.days[k] || null, d.khatm, d.hifz, k, juzs()]);
     from = A.clamp(Math.round(from), 1, PAGES);
     to = A.clamp(Math.round(to), from, PAGES);
     var list = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []);
     for (var p = from; p <= to; p++) {
       if (list.indexOf(p) < 0) list.push(p);
-      if (d.khatm.on && !d.khatm.read[p]) d.khatm.read[p] = k;
+      if (d.khatm.on && k >= d.khatm.start && !d.khatm.read[p]) d.khatm.read[p] = k;
       if (how !== 'read' && d.hifz[p]) practise(p, true);
     }
     prune(d);
@@ -96,11 +96,12 @@
   };
   K.undo = function (had) {
     var o = JSON.parse(had),
-      k = A.today();
+      k = o[3];
     if (o[0]) D().days[k] = o[0];
     else delete D().days[k];
     D().khatm = o[1];
     D().hifz = o[2];
+    S.ramadan.khatm.juz = o[4];
     A.save();
   };
   function prune(d) {
@@ -206,6 +207,7 @@
   };
   K.finish = function () {
     var kh = D().khatm;
+    if (!kh.on) return;
     kh.past.push({ start: kh.start, end: A.today() });
     kh.on = false;
     kh.read = {};
@@ -351,9 +353,16 @@
       n = i && i.start ? A.daysBetween(i.start, k) + 2 : 0;
     if (!(n >= 1 && n <= i.len)) return null;
     var r = reckon(i.start, i.len, n);
+    var got = D().tw.to[k];
     return r.done
       ? null
-      : { n: n, k: k, from: r.from, to: D().tw.to[k] || r.to, rak: (S.ramadan.taraweeh || {})[k] || 0 };
+      : {
+          n: n,
+          k: k,
+          from: got ? Math.min(got, r.from) : r.from,
+          to: got || r.to,
+          rak: (S.ramadan.taraweeh || {})[k] || 0
+        };
   };
   /* ---------- reminders ----------
      Each of the reader's own rings follows a prayer they chose, says what there is to read, and opens on it. The phone

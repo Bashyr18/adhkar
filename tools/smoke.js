@@ -153,6 +153,62 @@ S.loc = {
 };
 const settled = JSON.parse(JSON.stringify(S));
 
+/* Reading history survives damaged entries, repeated merges, and undo across midnight. */
+{
+  const { w } = boot('2027-02-18T12:00:00Z', settled);
+  const a = w.A,
+    k = a.quran,
+    today = a.today(),
+    yesterday = a.shift(today, -1);
+  const backup = JSON.parse(a.exportJSON()),
+    q = backup.state.quran;
+  q.days[today] = [1, '1', 1, 0, 605, [2]];
+  q.khatm.past = [null, { start: '2026-02-30', end: '2026-04-19' }, { start: yesterday, end: today }];
+  q.khatm.from = -4;
+  q.marks = [{ s: 1.5, a: 1, t: 1 }];
+  q.lead.plan['fajr:usual'] = ['2', 'r3'];
+  q.tw.to[yesterday] = '20';
+  a.importJSON(JSON.stringify(backup), 'replace');
+  const d = a.S.quran;
+  ok(
+    k.progress().past.length === 1 && k.on(today) === 1 && k.readToday(1),
+    'valid pages and completions survive malformed entries once'
+  );
+  ok(
+    d.khatm.from === 1 && !d.marks.length && d.tw.to[yesterday] === 20,
+    'invalid reading coordinates cannot enter the view'
+  );
+  ok(k.passage(d.lead.plan['fajr:usual'][0]).s === 2, 'a numeric passage survives a backup as a number');
+  const earlier = { start: '2025-01-01', end: '2025-01-30' };
+  q.khatm.past = [earlier];
+  a.mergeSync(JSON.stringify(backup));
+  a.importJSON(JSON.stringify(backup), 'merge');
+  ok(
+    k.progress().past.length === 2 && k.progress().past[0].end === today,
+    'equal-length histories unite once across sync and import'
+  );
+  k.begin(30, 1, 'day', a.shift(today, 1));
+  k.log(2, 2, 'read');
+  ok(k.khatm().read === 0 && k.on(today) === 2, 'reading before a scheduled start stays in the daily record only');
+  k.undo(k.log(9, 10, 'read', yesterday));
+  ok(k.on(today) === 2 && !k.on(yesterday), 'undo belongs to the original reading day');
+  k.begin(30, 1, 'day');
+  const had = k.log(1, k.juz(1).end, 'read');
+  ok(!!a.S.ramadan.khatm.juz[1], 'the last page joins the two reading records');
+  k.undo(had);
+  ok(!a.S.ramadan.khatm.juz[1] && !k.khatm().read, 'undo restores the linked reading record too');
+  const night = k.twOn(today);
+  if (night) {
+    a.S.quran.tw.to[today] = 1;
+    const revised = k.twOn(today);
+    ok(
+      revised.from <= revised.to && k.twPages(revised).n > 0,
+      'a shorter recorded night never gives a backwards range'
+    );
+  }
+  w.close();
+}
+
 const views = [
   'modesty',
   'journal',
