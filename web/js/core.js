@@ -370,6 +370,8 @@
         hijriPrev: 0,
         /* the speed of every count in the app: 1, 1.5 or 2 (pace.js) */
         speed: 1,
+        /* a copy of everything in Downloads once a week (Android) */
+        autoCopy: false,
         /* the tahlīl of the morning and the evening: 10 times, or the 100 of the day */
         tahlil: 10,
         trackPrayers: true,

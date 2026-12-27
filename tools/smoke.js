@@ -687,6 +687,35 @@ for (let i = 0; i < 6; i++) {
     );
     A.S.prefs.tahlil = was;
   }
+  {
+    /* the weekly copy: only when asked for, once a week, and what it writes is a backup that reads back */
+    const A = env.w.A,
+      call = A.N.call,
+      can = A.canKeepCopy,
+      on = A.S.profile.onboarded,
+      kept = [];
+    A.canKeepCopy = () => true;
+    A.N.call = (f, name, text) => (f === 'keepCopy' ? kept.push([name, text]) > 0 : undefined);
+    A.S.profile.onboarded = true;
+    A.S.prefs.autoCopy = false;
+    ok(A.keepCopy() === false && !kept.length, 'no copy is written unasked');
+    A.S.prefs.autoCopy = true;
+    ok(A.keepCopy() === true && A.keepCopy() === false && kept.length === 1, 'one copy a week');
+    let read = true;
+    try {
+      A.readBackup(kept[0][1]);
+    } catch (e) {
+      read = false;
+    }
+    ok(read && /^adhkar-backup-\d{4}-\d\d-\d\d\.json$/.test(kept[0][0]), 'the copy is a backup that can be restored');
+    A.S.hints.autoCopyAt -= 8 * 864e5;
+    ok(A.keepCopy() === true && kept.length === 2, 'and another when the week is out');
+    A.S.prefs.autoCopy = false;
+    A.S.profile.onboarded = on;
+    delete A.S.hints.autoCopyAt;
+    A.N.call = call;
+    A.canKeepCopy = can;
+  }
   env.w.close();
 }
 {

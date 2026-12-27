@@ -1758,6 +1758,17 @@
           '<button type="button" class="set" data-a="import"><span class="badge h-teal">' +
             ic('upload', 's') +
             '</span><div class="grow"><div class="t">Import backup</div><div class="s">From a backup file</div></div></button>',
+          A.canKeepCopy()
+            ? '<div class="set"><span class="badge h-gold">' +
+              ic('archive', 's') +
+              '</span><div class="grow"><div class="t">Save a copy every week</div><div class="s">' +
+              (S.prefs.autoCopy && S.hints.autoCopyAt
+                ? A.T('Last saved') + ' ' + esc(A.fmtDate(A.keyAt(S.hints.autoCopyAt)))
+                : A.T('In Downloads, Adhkar')) +
+              '</div></div>' +
+              A.sw(!!S.prefs.autoCopy, 'auto-copy') +
+              '</div>'
+            : '',
           recoveryCopy()
             ? '<button type="button" class="set" data-a="recover-import"><div class="grow"><div class="t">Restore pre-import copy</div></div></button>'
             : '',
@@ -2075,6 +2086,29 @@
       A.save();
       A.toast('Backup downloaded', 'download');
     }
+  };
+  /* a copy of everything in the phone's own Downloads, once a week, for those who ask for it: it is still there if the
+     app is taken off, and Import backup reads it */
+  A.canKeepCopy = function () {
+    return !!(A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && A.N.call('canKeepCopy'));
+  };
+  A.keepCopy = function (now) {
+    if (!S.prefs.autoCopy || !S.profile.onboarded) return false;
+    if (!now && Date.now() - (S.hints.autoCopyAt || 0) < 7 * 864e5) return false;
+    if (!A.canKeepCopy() || !A.N.call('keepCopy', 'adhkar-backup-' + A.today() + '.json', A.exportJSON())) return false;
+    S.hints.autoCopyAt = S.hints.lastBackupAt = Date.now();
+    A.save();
+    return true;
+  };
+  A.acts['auto-copy'] = function () {
+    S.prefs.autoCopy = !S.prefs.autoCopy;
+    A.N.haptic('tick');
+    if (S.prefs.autoCopy && !A.keepCopy(true)) {
+      S.prefs.autoCopy = false;
+      A.toast('Could not save the copy. Use Export backup.', 'info');
+    } else if (S.prefs.autoCopy) A.toast('Saved in Downloads, Adhkar', 'check');
+    A.save(true);
+    A.rerender();
   };
   A.acts.import = function () {
     A.N.importFile();

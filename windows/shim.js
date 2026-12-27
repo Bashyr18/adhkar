@@ -107,6 +107,8 @@
     'shareImage',
     'canSaveImage',
     'saveImage',
+    'canKeepCopy',
+    'keepCopy',
     'cardHas',
     'cardSave',
     'reciteStart',

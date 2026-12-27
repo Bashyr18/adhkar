@@ -982,6 +982,30 @@ public class MainActivity extends Activity implements SensorEventListener {
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name);
             ui.post(() -> { try { startActivityForResult(i, REQ_EXPORT); } catch (Exception e) { toast(L.t("No file manager available", "لا يوجد مدير ملفات")); } });
         }
+        /** the weekly copy, in Download/Adhkar: it outlives the app, and the last four are kept. Its own files only. */
+        @JavascriptInterface public boolean canKeepCopy() { return Build.VERSION.SDK_INT >= 29; }
+        @JavascriptInterface public boolean keepCopy(String name, String text) {
+            if (Build.VERSION.SDK_INT < 29 || text == null || name == null || !name.matches("adhkar-backup-[0-9-]+[.]json")) return false;
+            android.content.ContentResolver r = getContentResolver(); Uri u = null, all = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+            String dir = android.os.Environment.DIRECTORY_DOWNLOADS + "/Adhkar/";
+            try {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, dir);
+                v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1);
+                u = r.insert(all, v);
+                if (u == null) return false;
+                try (java.io.OutputStream o = r.openOutputStream(u)) { if (o == null) throw new java.io.IOException(); o.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+                v.clear(); v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
+                if (r.update(u, v, null, null) != 1) throw new java.io.IOException();
+            } catch (Exception e) { if (u != null) try { r.delete(u, null, null); } catch (Exception x) { } return false; }
+            try (android.database.Cursor c = r.query(all, new String[]{"_id"}, "relative_path=? AND owner_package_name=? AND _display_name LIKE 'adhkar-backup-%'",
+                    new String[]{dir, getPackageName()}, "date_added DESC, _id DESC")) {
+                for (int i = 0; c != null && c.moveToNext(); i++) if (i > 3) r.delete(android.content.ContentUris.withAppendedId(all, c.getLong(0)), null, null);
+            } catch (Exception ignored) { }
+            return true;
+        }
         @JavascriptInterface public void importFile() {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
                     .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});

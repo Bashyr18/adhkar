@@ -1087,6 +1087,9 @@
       return;
     }
     if (A.readerOpen()) A.closeReader();
+    /* a tip belongs to the screen it was said on */
+    var tip = $('#toast');
+    if (tip && tip.dataset.hint && cur && cur.name !== r.name) tip.classList.remove('on');
     paint(r, opts);
     A.syncBack();
   };
@@ -2087,7 +2090,10 @@
         A.save(true);
         A.markHidden();
       } else if (!A.N.has && !sheetStack.length) A.resume();
-      if (!document.hidden) A.greetSoon();
+      if (!document.hidden) {
+        A.greetSoon();
+        setTimeout(A.keepCopy, 6000);
+      }
     });
     /* ambient motion wakes on any input and rests cleanly after REST_MS (one timer) */
     ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
