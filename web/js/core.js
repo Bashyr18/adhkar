@@ -14,6 +14,36 @@
   A.$$ = function (s, r) {
     return Array.prototype.slice.call((r || document).querySelectorAll(s));
   };
+  /* The main pages stay laid out behind the one on the screen (ui.js, `.parked`), so that a tab opens at once. To the rest
+     of the app a parked page is not there: searches from the document and from the page's frame pass over it. */
+  A.live = function (n) {
+    return !!n && n.isConnected && !(A.parked && n.closest && n.closest('.parked'));
+  };
+  A.parked = 0;
+  function passOver(host) {
+    var one = host.querySelector,
+      all = host.querySelectorAll;
+    host.querySelector = function (s) {
+      var n = one.call(host, s);
+      if (!n || !A.parked || !n.closest('.parked')) return n;
+      return host.querySelectorAll(s)[0] || null;
+    };
+    host.querySelectorAll = function (s) {
+      var l = all.call(host, s);
+      if (!A.parked) return l;
+      return Array.prototype.filter.call(l, function (n) {
+        return !n.closest('.parked');
+      });
+    };
+  }
+  passOver(document);
+  A.passOver = passOver;
+  var byId = document.getElementById;
+  document.getElementById = function (id) {
+    var n = byId.call(document, id);
+    if (!n || !A.parked || !n.closest('.parked')) return n;
+    return document.querySelectorAll('[id="' + id + '"]')[0] || null;
+  };
   var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   A.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -390,6 +420,8 @@
           light: 'accent',
           motion: 'full',
           size: 'auto',
+          /* how firmly the phone answers each count on it: off, light, medium, strong */
+          touch: 'light',
           /* the first tap begins a round of 33 at your pace, another pauses it; off, each tap counts one */
           auto: true
         },
@@ -483,7 +515,16 @@
       memo: {},
       /* the Qurʾān (quran.js): the last place, pages read each day, the khatm, what is memorised, saved verses, sūrahs led */
       quran: {
-        at: { p: 0, t: 0 },
+        /* f: where this sitting began, for what "mark as read" records */
+        at: { p: 0, t: 0, f: 0 },
+        /* the page is on the screen: an app closed on it opens on it again (ui.js) */
+        open: 0,
+        /* where the small player was put, from its own place: over the page, and over the rest of the app */
+        pill: [0, 0, 0, 0],
+        /* where else one is reading: left for a look at another page, and still waiting */
+        trail: [],
+        /* the last verse heard, for the voice to go on from */
+        heard: { s: 0, a: 0, t: 0 },
         days: {},
         khatm: { on: false, start: '', end: '', from: 1, by: 'prayer', read: {}, past: [] },
         hifz: {},
@@ -735,7 +776,24 @@
       q.marks = cleanMarks;
       q.at.p = page(q.at.p) ? +q.at.p : 0;
       q.at.t = num(q.at.t) && q.at.t >= 0 ? q.at.t : 0;
-      if (['', 'on', 'off'].indexOf(q.night) < 0) q.night = '';
+      q.at.f = page(q.at.f) && +q.at.f <= q.at.p ? +q.at.f : q.at.p;
+      q.open = q.open ? 1 : 0;
+      if (!Array.isArray(q.pill) || q.pill.length !== 4) q.pill = [0, 0, 0, 0];
+      q.pill = q.pill.map(function (v) {
+        return num(v) && Math.abs(v) <= 1 ? v : 0;
+      });
+      q.trail = q.trail
+        .filter(function (x) {
+          return x && typeof x === 'object' && page(x.p) && num(x.t) && x.t >= 0;
+        })
+        .map(function (x) {
+          return { p: +x.p, t: x.t };
+        })
+        .slice(0, 3);
+      if (!(Number.isInteger(q.heard.s) && q.heard.s >= 1 && q.heard.s <= 114)) q.heard = { s: 0, a: 0, t: 0 };
+      else if (!(Number.isInteger(q.heard.a) && q.heard.a >= 1 && q.heard.a <= maxAyah(q.heard.s))) q.heard.a = 1;
+      q.heard.t = num(q.heard.t) && q.heard.t >= 0 ? q.heard.t : 0;
+      if (['', 'on', 'deep', 'off'].indexOf(q.night) < 0) q.night = '';
       if (['page', 'sura', 'on'].indexOf(q.till) < 0) q.till = 'on';
       q.set = num(q.set) && q.set >= 0 ? Math.floor(q.set) : 0;
       q.hint = q.hint ? 1 : 0;
@@ -1115,7 +1173,10 @@
      it, and a page's memorisation is that practised last */
   function mergeQuran(a, b) {
     if (!b) return;
-    if (((b.at && b.at.t) || 0) > (a.at.t || 0)) a.at = Object.assign({}, b.at);
+    if (((b.at && b.at.t) || 0) > (a.at.t || 0)) {
+      a.at = Object.assign({}, b.at);
+      a.trail = Array.isArray(b.trail) ? b.trail.slice() : [];
+    }
     Object.keys(b.days || {}).forEach(function (k) {
       var x = a.days[k],
         y = b.days[k];
@@ -3341,7 +3402,7 @@
             theme: S.prefs.theme,
             motion: S.prefs.motion && !S.prefs.calm,
             haptics: S.prefs.haptics,
-            firm: A.pace ? A.pace.x() > 1 : false,
+            touch: S.prefs.nudge.touch || 'light',
             dress: A.islandDress ? A.islandDress() : null,
             last: A.nudgeClock ? A.nudgeClock().last : 0,
             turn: A.nudgeClock ? A.nudgeClock().turn : 0,

@@ -41,7 +41,7 @@ Designed and built by [Bashir Badmus](https://www.linkedin.com/in/bashirbadmus/)
 
 One calm place for the Qurʾān and the whole day's remembrance. Today leads with what is due now: the morning adhkār after Fajr, the evening adhkār from ʿAṣr, your khatm line, the next prayer, and the times to make duʿāʾ over the next 24 hours. Every collection of Ḥiṣn al-Muslim is there, alongside the full 604-page Madinah muṣḥaf, counted on your fingers as the Sunnah teaches.
 
-- **The whole Qurʾān, 604 pages.** The King Fahd Complex Madinah muṣḥaf rendered as crisp text page by page (al-Fātiḥah, Sūrat al-Kahf and Juzʾ 30 come bundled; the rest are fetched once on demand and verified against SHA-256). Browse by sūrah, juzʾ, ḥizb, quarter, reading map or saved verses, mark what you read, switch night colours, read *The Clear Quran* translation, or listen to fifteen reciters. On Windows and wide screens it opens two pages wide.
+- **The whole Qurʾān, 604 pages.** The King Fahd Complex Madinah muṣḥaf rendered as crisp text page by page (al-Fātiḥah, Sūrat al-Kahf and Juzʾ 30 come bundled; the rest are fetched once on demand and verified against SHA-256). Browse by sūrah, juzʾ, ḥizb, quarter, reading map or saved verses, mark what you read, dim the page in two steps at night, read *The Clear Quran* translation, or listen to 36 recitations, each followed verse by verse. It opens again where you stopped, and a recitation goes on, in a small player, wherever you are in the app and with the screen off. On Windows and wide screens it opens two pages wide.
 - **Khatm, memorisation, prayer and tarāwīḥ.** Set a reading goal during or after Ramaḍān (shared across the five prayers or any time of day) with progress on Today. Mark memorised pages and test yourself with hidden-text review, get suggested passages per rakʿah for Fajr, Maghrib and ʿIshāʾ, and follow tarāwīḥ whether you lead, pray behind an imam or pray at home, with daily reminders to revise the night's portion.
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count, at `1×`, `1.5×` or `2×` speed, and lets you choose `10×` or `100×` for the morning and evening tahlīl. Arabic mode shows Arabic alone, with no translation or transliteration. The basmalah always stands on its own line. No music: only the human adhān.
@@ -103,12 +103,12 @@ What Adhkār does and how to use it, on one page that is quick to read on a phon
 <table>
 <tr>
 <td width="33%"><img src="docs/guide/shots/dark/quran.webp" alt="Qurʾān home with khatm progress and sūrah index"></td>
-<td width="33%"><img src="docs/guide/shots/dark/qpage.webp" alt="Madinah muṣḥaf page in night mode"></td>
+<td width="33%"><img src="docs/guide/shots/dark/qpage.webp" alt="Madinah muṣḥaf page, dimmed for the night"></td>
 <td width="33%"><img src="docs/guide/shots/dark/qknown.webp" alt="Memorised pages and daily review"></td>
 </tr>
 <tr>
 <td><b>The whole Qurʾān</b><br>Your khatm share, sūrah, juzʾ and ḥizb index, saved verses, and a 604-page map.</td>
-<td><b>The Madinah muṣḥaf</b><br>604 pages in the Complex's page fonts, with night colours, mark as read, meaning and fifteen reciters.</td>
+<td><b>The Madinah muṣḥaf</b><br>604 pages in the Complex's page fonts, dimmed at night, with mark as read, meaning and 36 recitations.</td>
 <td><b>Memorisation and review</b><br>Mark what you know by juzʾ or sūrah, revise due pages, and test yourself with hidden text.</td>
 </tr>
 <tr>
@@ -272,7 +272,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 - **Qurʾān text and pages:** the Uthmani text from Quran.com; the 604 pages are the King Fahd Glorious Qurʾān Printing Complex's Madinah muṣḥaf, set from its 1405 printing page fonts (served via Quran.com / `verses.quran.foundation`, used unaltered and checked against SHA-256) and 1441 digital muṣḥaf outlines (`qurancomplex.gov.sa`) for sūrah titles, bismillāh and opening pages. The Complex has no part in this app. Other projects may build on the layout and tools: [docs/QURAN.md](docs/QURAN.md).
 - **Qurʾān translation:** *The Clear Quran* (Dr Mustafa Khattab, Quran.com resource 131), used with permission.
 - **Hadith:** Arabic and the sunnah.com English from `fawazahmed0/hadith-api`, with grades as given on sunnah.com; only authentic narrations are used.
-- **Recitations:** Ḥiṣn al-Muslim recordings (`www.hisnmuslim.com`) and fifteen Qurʾān reciters (`everyayah.com`), downloaded only when you ask, plus bundled generated-voice dhikr/prompt clips (marked "Generated voice"; never used for the Qurʾān).
+- **Recitations:** Ḥiṣn al-Muslim recordings (`www.hisnmuslim.com`) and 36 Qurʾān recitations (`everyayah.com`, `cdn.mp3quran.net`), downloaded only when you ask, plus bundled generated-voice dhikr/prompt clips (marked "Generated voice"; never used for the Qurʾān).
 - **Fonts and datasets:** Quicksand, Amiri, Amiri Quran, IBM Plex Sans Arabic, and Aref Ruqaa + Alyamama (guide Arabic page) under the SIL Open Font License 1.1; offline city data derived from GeoNames (CC BY 4.0); optional weather and dust from Open-Meteo / Copernicus CAMS (CC BY 4.0).
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md) and [guidelines/ASSETS.md](guidelines/ASSETS.md).
@@ -286,7 +286,7 @@ The app only contacts these hosts when you use the features below:
 | Host | When used |
 |---|---|
 | `verses.quran.foundation` | Fetching Qurʾān muṣḥaf page fonts beyond the bundled pages (al-Fātiḥah, Sūrat al-Kahf and Juzʾ 30), verified against SHA-256 |
-| `www.hisnmuslim.com`, `everyayah.com` | Downloading or streaming recitations you request |
+| `www.hisnmuslim.com`, `everyayah.com`, `cdn.mp3quran.net` | Downloading or streaming recitations you request |
 | `api.open-meteo.com`, `air-quality-api.open-meteo.com` | Optional real weather and dust on Today (off by default; location rounded to one decimal, about 11 km) |
 | `api.github.com`, `github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com`, `github-releases.githubusercontent.com` | Daily version check and optional update download in direct-download copies (Android APK and Windows); Google Play copies make no such request |
 

@@ -122,10 +122,13 @@
   function hold(on) {
     if (window.ADHKAR_DESKTOP) A.N.call('audioSession', on);
   }
+  function quran() {
+    return !!(A.quran.sounding && A.quran.sounding());
+  }
   /* reading, or listening to something else: nothing begins over it */
   function busy() {
     var v = document.querySelector('.reader, .qr, #notebook, .nb-shell, .nb-gate');
-    return !!W || AU.active() || !!v || document.documentElement.classList.contains('au-on');
+    return !!W || AU.active() || !!v || quran() || document.documentElement.classList.contains('au-on');
   }
 
   /* ---------- the page's own player, for a computer ---------- */
@@ -231,7 +234,7 @@
         '<button type="button" class="ib ghost" data-a="rc" data-c="next" aria-label="' +
         esc(A.T('Next')) +
         '">' +
-        ic('right', 's') +
+        ic('skipf', 's fill') +
         '</button><button type="button" class="ib ghost" data-a="rc" data-c="stop" aria-label="' +
         esc(A.T('Stop')) +
         '">' +
@@ -247,7 +250,7 @@
     var b = el.querySelector('[data-c=toggle]');
     if (b.dataset.p !== String(!!st.playing)) {
       b.dataset.p = !!st.playing;
-      b.innerHTML = ic(st.playing ? 'pause' : 'play', 's');
+      b.innerHTML = ic(st.playing ? 'pausef' : 'play', 's fill');
       b.setAttribute('aria-label', A.T(st.playing ? 'Pause' : 'Play'));
     }
   }
@@ -259,9 +262,10 @@
   /* the app tells the phone when something is being read, so nothing begins over it */
   var told = null;
   function reading() {
-    var r = !!document.querySelector('body > .reader, .qr, #notebook, .nb-shell, .nb-gate');
+    var r = quran() || !!document.querySelector('body > .reader, .qr, #notebook, .nb-shell, .nb-gate');
     if (own() && r !== told) A.N.call('reciteReading', (told = r));
   }
+  A.recite.reading = reading;
   window.addEventListener('hashchange', function () {
     setTimeout(reading, 400);
   });

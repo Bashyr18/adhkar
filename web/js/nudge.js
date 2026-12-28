@@ -388,7 +388,7 @@
       var full = n >= SET;
       A.trkAddPhrase(p.id, 1);
       /* a firmer touch closes each eleven, as the larger bead does in the hand */
-      A.N.haptic(full ? 'success' : n % 11 ? A.pace.touch() : A.pace.x() > 1 ? 'heavy' : 'click');
+      A.nudgeTouch(full ? 33 : n);
       if (A.fx && A.fx.click) A.fx.click();
       mine.classList.add('counting');
       mine.classList.toggle('done', full);
@@ -566,6 +566,13 @@
     if (A.N.has && A.N.sync) A.N.sync();
   }
   /* Device-local. Pausing these popouts must never change prayer or adhkār alarms. */
+  /* as firm as it was asked to be: at its lightest a tick on each, a click on the eleventh, and a double at the end */
+  A.nudgeTouch = function (n) {
+    var t = { light: ['tick', 'click'], medium: ['click', 'heavy'], strong: ['heavy', 'heavy'] }[
+      S.prefs.nudge.touch || 'light'
+    ];
+    if (t) A.N.haptic(n >= 33 ? 'success' : t[n % 11 ? 0 : 1]);
+  };
   A.nudgeQuiet = function () {
     return quietUntil > Date.now() ? quietUntil : 0;
   };

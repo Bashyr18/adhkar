@@ -59,7 +59,7 @@
         '</span><span class="s">' +
         s +
         '</span></span>' +
-        ic('right', 's') +
+        (extra ? '' : ic('right', 's')) +
         '</a>' +
         (extra || '') +
         '</div>'
@@ -181,6 +181,15 @@
       trv = isToday && A.travelToday(),
       quietAway = S.loc && S.travel.dismissPlace === A.town(S.loc) && (S.travel.dismissCount || 0) >= 3,
       away = isToday && S.travel.dismissed !== key && !quietAway && A.travelling();
+    /* the way to face is asked for before anything else on this page */
+    h +=
+      '<a class="card row press qb-go" href="#/qibla"><span class="badge b-s">' +
+      ic('qibla', 's') +
+      '</span><b class="grow">Find the qibla</b><span class="qb-deg num no-tr" dir="ltr">' +
+      A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) +
+      '°</span>' +
+      ic('right', 's') +
+      '</a>';
     if (trv || away) h += journeyLink(trv, away);
     if (exc)
       h +=

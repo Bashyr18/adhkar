@@ -35,7 +35,7 @@ tools/.node/node_modules/.bin/prettier --check "web/js/*.js" "web/*.css" "tools/
 python tools/bundle.py web build/ci-bundle ci && bash tools/rest-check.sh     # a page left alone draws nothing
 ```
 
-In a browser with a fresh profile (`CDP_PROFILE`, `CDP_ORIGIN`, run through `tools/cdp.js`): `interaction-check.js`, `mobile-check.js`, `recovery-check.js`, `notebook-check.js`, `journey-check.js`, `desk-sweep.js` and, with `CDP_GPU=1`, `gpu-check.js`.
+In a browser with a fresh profile (`CDP_PROFILE`, `CDP_ORIGIN`, run through `tools/cdp.js`): `interaction-check.js`, `mobile-check.js`, `recovery-check.js`, `notebook-check.js`, `journey-check.js`, `place-check.js` (the Qurʾān opens where it was left), `listen-check.js` (the verse lit is the verse heard), `mend-check.js` (a tap changes only what it changes), `desk-sweep.js` and, with `CDP_GPU=1`, `gpu-check.js`.
 
 Then look with your own eyes, in English and Arabic, light and dark, at 320, 390, 673, 841, 1280 and 1600 wide. Text stands at least 12 px clear of every edge.
 

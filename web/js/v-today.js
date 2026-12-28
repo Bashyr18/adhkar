@@ -994,7 +994,7 @@
         var lead = el.querySelector('.fr-hero, .rm-hero');
         if (lead && window.IntersectionObserver) {
           var seen = new IntersectionObserver(function () {
-            if (lead.isConnected) A.answerCountdownTick(el);
+            if (A.live(lead)) A.answerCountdownTick(el);
             else seen.disconnect();
           });
           seen.observe(lead);

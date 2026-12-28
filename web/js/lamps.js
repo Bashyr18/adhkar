@@ -84,7 +84,7 @@
     return null;
   }
   function draw() {
-    if (!box || !box.isConnected) box = find();
+    if (!box || !A.live(box)) box = find();
     if (!box) return;
     lamps.forEach(function (p, i) {
       var arm = box.children[i] && box.children[i].firstChild.firstChild;
@@ -176,7 +176,7 @@
   }
   function loop(t) {
     raf = 0;
-    if (!box || !box.isConnected) box = find();
+    if (!box || !A.live(box)) box = find();
     if (!box || document.hidden) return;
     var dt = Math.min(0.034, (t - last) / 1000 || 0.016);
     last = t;
@@ -430,7 +430,7 @@
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) listen(false);
-    else if (box && box.isConnected && box.offsetParent) listen(true);
+    else if (box && A.live(box) && box.offsetParent) listen(true);
   });
   var watched = null;
   function ready(el) {
@@ -444,7 +444,7 @@
   }
   /* the page's own second hand tells when the card has come or gone */
   A.lampsTick = function () {
-    var el = watched && watched.isConnected && watched.offsetParent ? watched : find();
+    var el = watched && A.live(watched) && watched.offsetParent ? watched : find();
     if (el !== watched) ready(el);
   };
 })();

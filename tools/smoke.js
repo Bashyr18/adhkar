@@ -3415,11 +3415,11 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     };
     ok(
       leans(90).every((v) => v > 0.8) &&
-        leans(270).every((v) => v < -0.8) &&
-        leans(180).every((v) => Math.abs(v) < 0.4),
-      'the rain leans the way the wind truly blows, and falls straight when it blows at the eye'
+        leans(270).every((v) => v > 0.8) &&
+        leans(180).every((v) => v >= 0.3 && v < 0.5),
+      'rain, cloud and trees go one way whatever the wind, and hardest when it blows across the eye'
     );
-    ok(new Set(leans(180).map((v) => v.toFixed(2))).size > 4, 'the wind is never quite steady');
+    ok(new Set(leans(120).map((v) => v.toFixed(2))).size > 4, 'the wind is never quite steady');
     ok(
       leans(null).every((v) => v > 0.8),
       'a wind of unknown direction has one'

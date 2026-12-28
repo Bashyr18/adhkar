@@ -175,6 +175,9 @@ final class BridgeHandler {
         case "audioPlay":
             audio.play(namesJSON: str(0), speed: num(1))
             return nil
+        case "audioMore":
+            audio.more(namesJSON: str(0))
+            return nil
         case "audioPause":
             audio.pause()
             return nil

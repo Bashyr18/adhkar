@@ -227,6 +227,7 @@
   }
   function stopEl() {
     Q.gen++;
+    Q.wait = false;
     clearInterval(Q.t);
     if (Q.el) {
       Q.el.onended = Q.el.onerror = null;
@@ -257,8 +258,10 @@
         else if (nat().onAudioEnd) nat().onAudioEnd();
       };
     var cut = part(Q.list[Q.i]);
+    Q.wait = true;
     media('/rec/' + cut.n).then(function (url) {
       if (gen !== Q.gen) return;
+      Q.wait = false;
       var a = (Q.el = new Audio(url));
       a.playbackRate = Q.rate;
       a.cut = cut;
@@ -305,6 +308,14 @@
     Q.held = false;
     Q.rate = Math.max(0.5, Math.min(1.5, +rate || 1));
     if (Q.list.length) next();
+  };
+  /* more to follow what is playing, without a pause between */
+  B.audioMore = function (json) {
+    if (!Q.el && !Q.wait) return;
+    try {
+      Q.list = Q.list.concat(JSON.parse(json || '[]'));
+    } catch (e) {}
+    if (Q.i + 1 < Q.list.length) media('/rec/' + part(Q.list[Q.i + 1]).n).catch(function () {});
   };
   B.audioPause = function () {
     Q.held = true;

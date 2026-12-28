@@ -23,7 +23,7 @@ than typed, and the build can prove it.**
 | Qurʾān | Uthmani text from Quran.com | **The Clear Quran** (Dr Mustafa Khattab), Quran.com resource 131 | Adhkār used permission specific to that project. Confirm rights and edition for each new target. Its source was supplied via `tools/src/quran-translation.json` |
 | Hadith | fawazahmed0/hadith-api Arabic editions | sunnah.com English editions, via the same API | Muslim matched by its ʿAbd al-Bāqī number, the others by hadith number |
 | Grades | al-Albānī, as given on sunnah.com | | Shown beside every hadith reference |
-| Recitation | hisnmuslim.com audio (adhkār), everyayah.com Mishary al-ʿAfāsī 128 kbps (Qurʾān) | | Downloaded on request. The Qurʾān never in a generated voice (§ 5) |
+| Recitation | hisnmuslim.com audio (adhkār), everyayah.com Mishary al-ʿAfāsī 128 kbps and other reciters verse by verse, mp3quran.net whole sūrahs with its verse timings (Qurʾān) | | Downloaded on request. The Qurʾān never in a generated voice (§ 5) |
 | Adhān | archive.org "Azan Masjid Nabawi", first stanza only (Allāhu akbar ×2) | | Cut to an `.ogg` file and bundled as `res/raw` |
 
 For a new app's sources (for example a tafsīr, a seerah or a fiqh text), apply the same standard. Use

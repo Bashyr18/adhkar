@@ -575,10 +575,6 @@ body::before {
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     0 10px 24px -12px color-mix(in srgb, var(--gold) 70%, transparent);
 }
-[data-page='today'] {
-  --page: var(--gold2);
-  --page-glow: color-mix(in srgb, var(--gold) 16%, transparent);
-}
 .themes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3514,6 +3510,17 @@ textarea.input {
   color: var(--t3);
   font-size: 12.5px;
 }
+.qb-go {
+  gap: 12px;
+  padding: 11px 14px;
+}
+.qb-deg {
+  color: var(--gold2);
+  font-weight: 800;
+}
+.qb-go > .ic {
+  color: var(--t3);
+}
 .trv-guide .trv-place {
   min-height: 46px;
   overflow-wrap: anywhere;
@@ -4913,21 +4920,6 @@ body.reading-down .back {
 }
 
 /* ---------- speed ---------- */
-/* a tab fades in as one layer, not one animation per card */
-.view.tabin {
-  animation: tabin var(--t-fast) var(--e-out) both;
-}
-@keyframes tabin {
-  from {
-    opacity: 0.001;
-    transform: translate3d(0, 3px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* =====================================================================
    Learn the prayer
    ===================================================================== */
@@ -9234,10 +9226,6 @@ html.calm .pu-water i {
   color: var(--t3);
   flex: none;
 }
-/* where a chip sits at the end of the row, it is the way on: no second arrow */
-.pf-row:has(.pf-chip) .pf-main > .ic {
-  display: none;
-}
 .pf-art,
 .pf-ic {
   flex: none;
@@ -10655,7 +10643,7 @@ body:has(.rem-hub) #toast.on {
 /* Handset headers. Keep the original actions and their focus targets. The
    reserved space under a folded title belongs to the page, not the toolbar. */
 @media screen {
-  html[data-cap] {
+  html[data-capped] {
     scroll-padding-top: calc(var(--sat) + 66px);
     scroll-padding-bottom: calc(var(--sab) + var(--nav-h) + 22px);
   }
@@ -10823,7 +10811,7 @@ body:has(.rem-hub) #toast.on {
       0 1px var(--line),
       0 -5px var(--s1);
   }
-  html:is([data-cap='month'], [data-cap='search']) {
+  html:is([data-capped='month'], [data-capped='search']) {
     scroll-padding-top: calc(var(--sat) + 114px);
   }
   .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {

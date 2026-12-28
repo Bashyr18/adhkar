@@ -50,13 +50,42 @@
     }
     return null;
   }
-  /* Main tabs stay alive. Leaving one keeps its built page; coming back puts that page on screen again instead of
-     building it anew, as long as nothing has been saved since, it is the same day and under a minute old (times and
-     "now" badges move on). The Tracker is always rebuilt: its counter has to stop and start cleanly. */
-  var KEEP = { 'today/': 1, 'adhkar/': 1, 'salah/': 1, 'profile/': 1 },
+  /* Main tabs stay alive. On a phone the page that is left stays where it is, laid out and unseen (`.parked`), and the
+     tab pressed has only to be shown: nothing is built, styled or measured again. A page is good for as long as nothing
+     it shows has been saved since, on the same day and between the same two prayers. The others are made ready one at a
+     time while the phone is left alone (`ready`). A wide window keeps the page aside instead: its columns are laid when
+     it is put back. The Tracker is always rebuilt: its counter has to stop and start cleanly. */
+  var KEEP = { 'today/': 1, 'adhkar/': 1, 'salah/': 1, 'profile/': 1, 'quran/': 1 },
     kept = {},
     built = null,
-    KEEP_MS = 60000;
+    KEEP_MS = 600000;
+  function drop(key) {
+    var k = kept[key];
+    delete kept[key];
+    if (k && k.node.classList.contains('parked')) {
+      k.node.remove();
+      A.parked--;
+    }
+  }
+  /* Nothing moves on a page that waits: an animation of a part not drawn cannot run by itself, and would wake the whole page
+     at every frame. Each is brought to a stand, whatever its own styles say, and goes on at its own pace from there. */
+  function doze(node) {
+    if (!node.getAnimations) return;
+    node._still = node.getAnimations({ subtree: true }).map(function (a) {
+      var pace = a.playbackRate;
+      a.playbackRate = 0;
+      return [a, pace];
+    });
+  }
+  function rouse(node) {
+    (node._still || []).forEach(function (x) {
+      if (!x[0].playbackRate) x[0].playbackRate = x[1];
+    });
+    node._still = null;
+  }
+  function good(k) {
+    return !!k && k.rev === A.rev && k.day === A.today() && k.phase === phaseNow() && Date.now() - k.at < KEEP_MS;
+  }
   A.keptTabs = function () {
     return Object.keys(kept);
   };
@@ -182,62 +211,49 @@
     thumb.style.width = cur.offsetWidth + 'px';
     thumb.style.height = cur.offsetHeight + 'px';
   }
-  /* a page settles after it is drawn (its letters arrive, a scrollbar comes): the thumb keeps to its button */
-  var segWatch =
-    window.ResizeObserver &&
-    new ResizeObserver(function (all) {
-      all.forEach(function (x) {
-        var seg = x.target.closest('.seg'),
-          cur = seg && seg.querySelector(':scope > button[aria-pressed="true"]'),
-          thumb = seg && seg.querySelector(':scope > .seg-thumb');
-        if (cur && thumb && cur.offsetWidth) layThumb(thumb, cur);
-      });
-    });
+  /* The choice slides from the button it was on to the one pressed, and only then: the highlight is made for the slide and
+     is gone after it, when the button's own ground takes over. A page that is merely opened measures nothing. */
   A.syncSegs = function (root) {
-    root = root || document;
-    var now = Date.now(),
-      segs = root.querySelectorAll ? root.querySelectorAll('.seg') : [];
-    Array.prototype.forEach.call(segs, function (seg) {
-      var cur = seg.querySelector(':scope > button[aria-pressed="true"]'),
-        thumb = seg.querySelector(':scope > .seg-thumb');
-      if (!cur || !cur.offsetWidth) {
-        seg.classList.remove('has-thumb');
-        if (thumb) thumb.remove();
-        return;
-      }
-      if (!thumb) {
-        thumb = document.createElement('i');
-        thumb.className = 'seg-thumb';
-        thumb.setAttribute('aria-hidden', 'true');
-        seg.insertBefore(thumb, seg.firstChild);
-        if (segWatch)
-          Array.prototype.forEach.call(seg.querySelectorAll(':scope > button'), function (b) {
-            segWatch.observe(b);
-          });
-      }
-      seg.classList.add('has-thumb');
+    var f = lastSegFlip;
+    if (!f) return;
+    if (Date.now() - f.at >= 260 || !A.motionOn()) {
+      lastSegFlip = null;
+      return;
+    }
+    Array.prototype.some.call((root || document).querySelectorAll('.seg'), function (seg) {
+      var cur = seg.querySelector(':scope > button[aria-pressed="true"]');
+      if (!cur || segKey(seg) !== f.key) return false;
       var r = cur.getBoundingClientRect(),
-        key = segKey(seg),
-        prev =
-          seg._prevRect || (lastSegFlip && lastSegFlip.key === key && now - lastSegFlip.at < 260 ? lastSegFlip : null);
+        dx = f.left - r.left,
+        dy = f.top - r.top;
+      if (!r.width || (Math.abs(dx) <= 1 && Math.abs(dy) <= 1)) return false;
+      lastSegFlip = null;
+      var old = seg.querySelector(':scope > .seg-thumb'),
+        thumb = document.createElement('i');
+      if (old) old.remove();
+      thumb.className = 'seg-thumb';
+      thumb.setAttribute('aria-hidden', 'true');
       layThumb(thumb, cur);
-      if (prev && A.motionOn() && (Math.abs(prev.left - r.left) > 1 || Math.abs(prev.top - r.top) > 1)) {
-        var dx = prev.left - r.left,
-          dy = prev.top - r.top,
-          sx = prev.width / Math.max(1, r.width);
-        thumb.style.transition = 'none';
-        thumb.style.transform =
-          'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scaleX(' + sx.toFixed(4) + ')';
-        void thumb.offsetWidth;
-        thumb.style.transition = 'transform var(--t-mid) var(--e-out)';
-        thumb.style.transform = 'translate3d(0,0,0) scaleX(1)';
-      } else {
-        thumb.style.transition = '';
-        thumb.style.transform = '';
-      }
-      seg._prevRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+      thumb.style.transform =
+        'translate3d(' +
+        dx.toFixed(1) +
+        'px,' +
+        dy.toFixed(1) +
+        'px,0) scaleX(' +
+        (f.width / Math.max(1, r.width)).toFixed(4) +
+        ')';
+      seg.insertBefore(thumb, seg.firstChild);
+      seg.classList.add('has-thumb');
+      void thumb.offsetWidth;
+      thumb.style.transition = 'transform var(--t-mid) var(--e-out)';
+      thumb.style.transform = 'translate3d(0,0,0) scaleX(1)';
+      setTimeout(function () {
+        if (!thumb.isConnected) return;
+        thumb.remove();
+        seg.classList.remove('has-thumb');
+      }, 420);
+      return true;
     });
-    if (lastSegFlip && now - lastSegFlip.at >= 260) lastSegFlip = null;
   };
   function applyPendingFeedback(root) {
     var now = Date.now();
@@ -1108,8 +1124,15 @@
     if (before !== r.dataset.theme) {
       var m = $('meta[name="theme-color"]');
       if (m) m.content = light ? '#f5f1e9' : '#07080d';
-      A.N.statusBar(light);
+      A.bars();
     }
+  };
+  /* the clock and battery above the page: dark letters on light paper, light on dark. A page of the muṣḥaf goes up behind
+     them, whatever the app wears (v-quran.js says which) */
+  A.bars = function () {
+    var paper = A.paper && A.paper();
+    $('.statusscrim').hidden = !!paper;
+    A.N.statusBar(paper ? paper === 'light' : A.isLight());
   };
   /* theme sheet: mode and accent */
   var ACCENTS = [
@@ -1339,6 +1362,25 @@
       location.replace(h);
     } else location.hash = h;
   };
+  /* The page has moved on by itself, as the Qurʾān does with each page turned: this is where one is now. Nothing is redrawn
+     and Back is as it was; only a return, a redraw or a restart comes here and not to where it was first opened. */
+  A.moved = function (h) {
+    var was = location.hash || '#/';
+    if (was === h) return;
+    try {
+      history.replaceState(history.state, '', h);
+    } catch (e) {
+      return;
+    }
+    stack[Math.max(0, stack.length - 1)] = h;
+    shownHash = h;
+    titles[h] = titles[was];
+    if (lastKey === null) return;
+    var r = parse();
+    lastKey = r.name + '/' + r.a.join('/');
+    if (cur) cur.key = lastKey;
+    if (built) built.key = lastKey;
+  };
   var titles = {};
   /* the back link names the page you came from, and returns to it */
   A.backTarget = function () {
@@ -1403,11 +1445,9 @@
   /* The real header stays in the document. Only the two large cover pages need
      a separate summary. Never clone a live button, an input or an SVG id. */
   var mast = null;
-  function mobileHeader(name, view, y) {
-    mast = null;
+  function dressHeader(name, view) {
     var top = view.querySelector(':scope > .top'),
-      cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead'),
-      back = view.querySelector(':scope > .back');
+      cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead');
     if (!top && !cover && name !== 'search') return;
     view.dataset.cap = name;
     if (cover && !view.querySelector('.cap-summary')) {
@@ -1461,6 +1501,14 @@
             '</button>'
         );
     }
+  }
+  function mobileHeader(name, view, y) {
+    mast = null;
+    dressHeader(name, view);
+    var top = view.querySelector(':scope > .top'),
+      cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead'),
+      back = view.querySelector(':scope > .back');
+    if (!top && !cover && name !== 'search') return;
     mast = {
       view: view,
       top: top,
@@ -1617,6 +1665,175 @@
     applyPendingFeedback(view);
     return true;
   }
+  /* The same page after a choice made on it: only what the choice changed is changed (mend.js). False when it has to be
+     written whole: another language, or a page whose own scripts have rebuilt it. */
+  function written(html, name) {
+    var d = document.createElement('div');
+    d.innerHTML = html;
+    A.nameSwitches(d);
+    if (A.phoneLayout()) dressHeader(name, d);
+    if (A.ar()) A.localize(d);
+    return d;
+  }
+  function inPlace(v, name) {
+    var view = cur.view;
+    if (!view || view.parentNode !== app || cur.lang !== A.ar() || cur.phone !== A.phoneLayout()) return false;
+    if (A.beforePage) A.beforePage(view);
+    var was = written(cur.html, name),
+      now = written(v.html, name),
+      line = cur.line,
+      n = was.childNodes.length;
+    if (
+      line.length !== n ||
+      line.some(function (x) {
+        return !view.contains(x);
+      })
+    )
+      return false;
+    /* a computer sets the page in columns: it is put back in one line first, and set again before it is seen */
+    if (
+      view.childNodes.length !== n ||
+      line.some(function (x) {
+        return x.parentNode !== view;
+      })
+    ) {
+      line.forEach(function (x) {
+        view.appendChild(x);
+      });
+      while (view.childNodes.length > n) view.removeChild(view.firstChild);
+      view.classList.remove('dk-two');
+    }
+    var sum = now.querySelector(':scope > .cap-summary');
+    if (sum) sum = sum.cloneNode(true);
+    A.mend.parts(view, was, now);
+    if (sum) {
+      var shown = view.querySelector(':scope > .cap-summary');
+      if (shown && !shown.isEqualNode(sum)) shown.replaceWith(sum);
+    }
+    if (mast && mast.top !== view.querySelector(':scope > .top')) mobileHeader(name, view, window.scrollY);
+    return true;
+  }
+  /* a page's own part of itself: what it listens to, and what it draws */
+  function begin(v) {
+    v.view = app.querySelector(':scope > .view:not(.parked)');
+    v.line = [].slice.call(v.view.childNodes);
+    v.lang = A.ar();
+    v.phone = A.phoneLayout();
+    if (!v.mount) return;
+    try {
+      A.given(v.view, function () {
+        v.mount(app);
+      });
+    } catch (e) {
+      try {
+        console.error(e);
+      } catch (_) {}
+    }
+  }
+  /* the page on the screen goes; the background, and the pages waiting behind it, stay as they are */
+  function clear(but) {
+    [].slice.call(app.childNodes).forEach(function (n) {
+      if (n === but || (n.classList && (n.classList.contains('pattern') || n.classList.contains('parked')))) return;
+      app.removeChild(n);
+    });
+    if (!app.firstElementChild || !app.firstElementChild.classList.contains('pattern'))
+      app.insertAdjacentHTML('afterbegin', '<div class="pattern" aria-hidden="true"></div>');
+  }
+  /* Making the other tabs ready: one page, whole and laid out, in a moment when nothing is touched, scrolled, recited or
+     counted; then the next. After a save, only those it has made old. */
+  var NEXT = ['today', 'adhkar', 'quran', 'salah', 'profile'],
+    touchedAt = 0,
+    readyT = 0,
+    tried = {},
+    QUIET = 900;
+  ['pointerdown', 'pointermove', 'touchmove', 'scroll', 'keydown', 'wheel'].forEach(function (ev) {
+    window.addEventListener(
+      ev,
+      function () {
+        touchedAt = performance.now();
+      },
+      { passive: true, capture: true }
+    );
+  });
+  /* a page whose sky is moving is never quite idle: after a second its turn comes all the same */
+  function idle(f) {
+    if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 1000 });
+    else setTimeout(f, 1);
+  }
+  function readySoon(ms) {
+    clearTimeout(readyT);
+    readyT = setTimeout(ready, ms || QUIET);
+  }
+  A.readySoon = readySoon;
+  function ready() {
+    if (!built || document.hidden || !A.phoneLayout() || !S.profile.onboarded || app.className === 'bare') return;
+    if (
+      performance.now() - touchedAt < QUIET ||
+      sheetStack.length ||
+      A.readerOpen() ||
+      (A.pace.speed && A.pace.speed())
+    )
+      return readySoon();
+    var name = NEXT.filter(function (n) {
+      var c = ROUTE_CHUNK[n];
+      return (
+        n + '/' !== lastKey &&
+        !good(kept[n + '/']) &&
+        (A.V[n] || (c && window.ADHKAR_CHUNKS && window.ADHKAR_CHUNKS[c] && !tried[c]))
+      );
+    })[0];
+    if (!name) return;
+    /* a part of the app that has not been read yet is read now, and its page made at the next turn */
+    if (!A.V[name]) {
+      tried[ROUTE_CHUNK[name]] = 1;
+      A.loadChunk(ROUTE_CHUNK[name], function () {
+        return !!A.V[name];
+      }).then(readySoon.bind(null, 350), readySoon.bind(null, 350));
+      return;
+    }
+    idle(function () {
+      if (performance.now() - touchedAt < QUIET || document.hidden) return readySoon();
+      var key = name + '/',
+        node = document.createElement('div'),
+        v;
+      try {
+        v = A.V[name]([], { name: name, a: [] });
+      } catch (e) {
+        return;
+      }
+      drop(key);
+      if (v.redirect || key === lastKey) return;
+      node.className = 'view parked';
+      node.innerHTML = v.html;
+      A.nameSwitches(node);
+      if (A.ar()) A.localize(node);
+      dressHeader(name, node);
+      var it = { node: node, v: v, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow(), fresh: true },
+        parts = [].slice.call(node.childNodes);
+      parts.forEach(function (n) {
+        node.removeChild(n);
+      });
+      app.appendChild(node);
+      A.parked++;
+      /* a part of the page at a time, so that a finger put down meanwhile never waits for the whole of it */
+      (function piece() {
+        if (node.parentNode !== app || it.rev !== A.rev || lastKey === key) {
+          node.remove();
+          A.parked--;
+          return readySoon();
+        }
+        for (var t = performance.now(); parts.length && performance.now() - t < 5;) {
+          node.appendChild(parts.shift());
+          /* asked for its size, a page that is not shown is laid out all the same, and stays so */
+          if (node.lastElementChild) node.lastElementChild.getBoundingClientRect();
+        }
+        if (parts.length) return idle(piece);
+        doze(node);
+        kept[key] = it;
+        readySoon(350);
+      })();
+    });
+  }
   var paintId = 0;
   function paint(r, opts) {
     var request = ++paintId,
@@ -1659,13 +1876,9 @@
         kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day, phase: built.phase };
     }
     var hit = !same && !opts.keep && KEEP[key] && kept[key],
-      reuse =
-        hit &&
-        hit.node.hasAttribute('data-cap') === A.phoneLayout() &&
-        hit.rev === A.rev &&
-        hit.day === A.today() &&
-        Date.now() - hit.at < KEEP_MS;
-    delete kept[key];
+      reuse = hit && hit.node.hasAttribute('data-cap') === A.phoneLayout() && good(hit);
+    if (reuse) delete kept[key];
+    else drop(key);
     var v;
     try {
       v = reuse ? hit.v : fn(r.a, r);
@@ -1703,32 +1916,53 @@
       return;
     }
     if (cur && cur.unmount) cur.unmount(app);
+    if (same && opts.keep && r.name !== 'q' && !v.still && !reuse && cur && cur.key === key && cur.line) {
+      var fit = false;
+      try {
+        fit = inPlace(v, r.name);
+      } catch (e) {
+        try {
+          console.error(e);
+        } catch (_) {}
+      }
+      if (fit) {
+        cur = v;
+        cur.key = key;
+        built = { key: key, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow() };
+        document.title = (v.title ? v.title + ' · ' : '') + 'Adhkār';
+        A.syncSegs(app);
+        applyPendingFeedback(app);
+        begin(v);
+        if (A.afterPage) Promise.resolve().then(A.afterPage);
+        readySoon();
+        return;
+      }
+    }
+    if (leaving && kept[lastKey] && kept[lastKey].node === leaving && A.phoneLayout()) {
+      leaving.classList.remove('in', 'early');
+      doze(leaving);
+      leaving.classList.add('parked');
+      A.parked++;
+    }
     cur = v;
     cur.key = key;
     app.className = v.bare ? 'bare' : '';
-    var quick = v.tab != null && v.tab >= 0 && main; /* a main tab appears at once, with only a short fade */
+    var quick = v.tab != null && v.tab >= 0 && main; /* a main tab is there at once */
     if (reuse) {
       /* Preserve desktop layout classes (dk-wide, dk-two, dk-trk, etc.) so cached tabs never flash/merge */
-      hit.node.classList.remove('in', 'tabin');
-      if (S.prefs.motion) hit.node.classList.add('tabin');
-      app.innerHTML = '<div class="pattern" aria-hidden="true"></div>';
-      app.appendChild(hit.node);
+      hit.node.classList.remove('in');
+      clear(hit.node);
+      if (hit.node.classList.contains('parked')) {
+        hit.node.classList.remove('parked');
+        rouse(hit.node);
+        A.parked--;
+      } else app.appendChild(hit.node);
       built = { key: key, rev: hit.rev, at: hit.at, day: hit.day, phase: hit.phase };
     } else {
       var viewHtml =
-        '<div class="view' +
-        (same || opts.keep || !S.prefs.motion ? '' : quick ? ' tabin' : ' in') +
-        '">' +
-        v.html +
-        '</div>';
-      var pat = (same || opts.keep) && app.querySelector(':scope > .pattern');
-      if (pat) {
-        /* redrawn in place: the background stays where it is (re-inserting it replayed its fade, a flash) */
-        [].slice.call(app.childNodes).forEach(function (n) {
-          if (n !== pat) app.removeChild(n);
-        });
-        app.insertAdjacentHTML('beforeend', viewHtml);
-      } else app.innerHTML = '<div class="pattern" aria-hidden="true"></div>' + viewHtml;
+        '<div class="view' + (same || opts.keep || !S.prefs.motion || quick ? '' : ' in') + '">' + v.html + '</div>';
+      clear();
+      app.insertAdjacentHTML('beforeend', viewHtml);
       A.nameSwitches(app);
       /* the very first page: what fits the screen is laid out and shown, then the rest, a frame later. A phone spends
          most of its start setting Arabic text that is still below the fold. */
@@ -1764,8 +1998,8 @@
     if (!v.bare && A.phoneLayout()) mobileHeader(r.name, app.querySelector('.view'), back);
     /* said on <html> itself: asking with :has() restyled the whole page at every change inside it */
     var capped = app.querySelector('.view[data-cap]');
-    if (capped) document.documentElement.setAttribute('data-cap', capped.dataset.cap);
-    else document.documentElement.removeAttribute('data-cap');
+    if (capped) document.documentElement.setAttribute('data-capped', capped.dataset.cap);
+    else document.documentElement.removeAttribute('data-capped');
     function resetScroll(pos) {
       window.scrollTo(0, pos);
       if (document.documentElement) document.documentElement.scrollTop = pos;
@@ -1773,29 +2007,32 @@
     }
     /* the same view keeps its place at once; a new page goes to the top in the next frame, still before it paints,
        so the browser lays the new page out once, after it has mounted, rather than twice */
-    if (same) {
+    if (lastKey === null) {
+      /* the first page of all is at its top */
+    } else if (same) {
       if (back) resetScroll(back); /* at the top already: nothing to put back, and nothing to measure */
     } else
       requestAnimationFrame(function () {
         if (lastKey === key) resetScroll(0);
       });
     lastKey = key;
-    if (reuse) {
-      if (v.tick) {
+    readySoon();
+    if (reuse && !hit.fresh) {
+      /* bring the clock on a kept page up to the second */
+      if (v.tick || v.back) {
         try {
-          v.tick(app);
+          (v.tick || v.back)(app);
         } catch (e) {}
       }
-    } /* bring the clock on a kept page up to the second */
-    else if (v.mount) {
-      try {
-        v.mount(app);
-      } catch (e) {
-        try {
-          console.error(e);
-        } catch (_) {}
-      }
-    }
+      /* what it says of the hour beside the clock is looked at again once the page is up and left alone */
+      if (Date.now() - hit.at > 180000)
+        setTimeout(function again() {
+          if (lastKey !== key || built.at !== hit.at) return;
+          if (performance.now() - touchedAt < QUIET || sheetStack.length || A.readerOpen())
+            return setTimeout(again, QUIET);
+          A.rerender();
+        }, QUIET);
+    } else begin(v);
     if (A.pendingFocus && !v.bare && !A.readerOpen()) {
       var want = A.pendingFocus;
       A.pendingFocus = null;
@@ -1842,6 +2079,8 @@
   A.resume = function () {
     var away = hiddenAt ? Date.now() - hiddenAt : 0;
     hiddenAt = 0;
+    /* the Qurʾān stays on its page, and its recitation goes on */
+    if (A.route().name === 'q' && cur && cur.back) return cur.back(app);
     /* the reader and the private notebook keep their own state across visibility changes */
     if ((A.readerOpen() || A.route().name === 'notebook') && built && built.day === A.today()) return;
     if (!built || built.rev !== A.rev || built.day !== A.today() || built.phase !== phaseNow() || away > 120000) {
@@ -2234,6 +2473,7 @@
       history.scrollRestoration = 'manual';
     } catch (e) {}
     app = $('#app');
+    A.passOver(app);
     nav = $('#nav');
     /* the window is measured while the page is still empty: asked for later, it lays the whole page out once more */
     A.vw();
@@ -2300,7 +2540,6 @@
     /* real visible height (shrinks with the keyboard), for full-screen layouts */
     window.addEventListener('resize', function () {
       setVh();
-      A.syncSegs(document);
       var f = document.activeElement;
       if (f && f.tagName === 'INPUT')
         setTimeout(function () {
@@ -2529,6 +2768,9 @@
     A.N.shelfEvents();
     var wt = A.N.trackerEvents();
     if (wt.length && A.trkWidget) A.trkWidget(wt);
+    /* closed in the middle of reading and opened again soon after: the page is still open */
+    var qn = S.quran;
+    if (/^(#\/?)?$/.test(location.hash) && qn.open && qn.at.p && Date.now() - qn.at.t < 18e5) A.moved('#/q/' + qn.at.p);
     A.render();
     A.greetSoon();
     requestAnimationFrame(function () {

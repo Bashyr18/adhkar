@@ -20,6 +20,8 @@ static APP: OnceLock<PathBuf> = OnceLock::new();
 static STATE_LOCK: Mutex<()> = Mutex::new(());
 static DESK: Mutex<Option<Map<String, Value>>> = Mutex::new(None);
 pub static CANCEL: AtomicBool = AtomicBool::new(false);
+/* how many times a download was called off */
+pub static ASKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 pub fn init() {
     let r = installer::data_dir();
@@ -145,7 +147,7 @@ pub fn safe(name: &str) -> Option<String> {
 
 /* ---------- recitations: only from the two recitation sources, or the app's own recordings ---------- */
 /* the Ḥiṣn al-Muslim recordings, and the everyayah.com reciters the al-Kahf reader offers (web/js/v-friday.js) */
-const HOSTS: [&str; 16] = [
+const HOSTS: [&str; 29] = [
     "https://www.hisnmuslim.com/audio/ar/",
     "https://everyayah.com/data/Alafasy_128kbps/",
     "https://everyayah.com/data/Husary_128kbps/",
@@ -162,6 +164,30 @@ const HOSTS: [&str; 16] = [
     "https://everyayah.com/data/Muhammad_Ayyoub_128kbps/",
     "https://everyayah.com/data/Abdullah_Basfar_192kbps/",
     "https://everyayah.com/data/Muhammad_Jibreel_128kbps/",
+    "https://everyayah.com/data/Ghamadi_40kbps/",
+    "https://everyayah.com/data/Hani_Rifai_192kbps/",
+    "https://everyayah.com/data/Ali_Jaber_64kbps/",
+    "https://everyayah.com/data/Abdullaah_3awwaad_Al-Juhaynee_128kbps/",
+    "https://everyayah.com/data/Salah_Al_Budair_128kbps/",
+    "https://everyayah.com/data/Muhsin_Al_Qasim_192kbps/",
+    "https://everyayah.com/data/Salaah_AbdulRahman_Bukhatir_128kbps/",
+    "https://everyayah.com/data/Fares_Abbad_64kbps/",
+    "https://everyayah.com/data/Mohammad_al_Tablaway_128kbps/",
+    "https://everyayah.com/data/Husary_Muallim_128kbps/",
+    "https://everyayah.com/data/Husary_128kbps_Mujawwad/",
+    "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/",
+    "https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/",
+];
+/* reciters kept as whole sūrahs: only the verses asked for are fetched, as a part of the file ("…/002.mp3#from-to/size") */
+const WHOLE: [&str; 8] = [
+    "https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/",
+    "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/",
+    "https://cdn.mp3quran.net/audio/raad-kurdi/r1/",
+    "https://cdn.mp3quran.net/audio/bandar-baleela/r1/",
+    "https://cdn.mp3quran.net/audio/khalid-jalil/r1/",
+    "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
+    "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/",
+    "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/",
 ];
 const MAX_BYTES: u64 = 12 * 1024 * 1024;
 pub fn audio_name(n: &str) -> bool {
@@ -169,6 +195,16 @@ pub fn audio_name(n: &str) -> bool {
 }
 fn allowed(u: &str) -> bool {
     HOSTS.iter().any(|h| u.strip_prefix(h).map(|rest| rest.ends_with(".mp3") && rest.len() <= 10 && rest[..rest.len() - 4].chars().all(|c| c.is_ascii_digit())).unwrap_or(false))
+}
+/* the address, the part of it, and the length the whole must still have */
+pub fn part(u: &str) -> Option<(&str, &str, &str)> {
+    let rest = WHOLE.iter().find_map(|h| u.strip_prefix(h))?;
+    let (file, place) = rest.split_once('#')?;
+    let (range, size) = place.split_once('/')?;
+    let (a, b) = range.split_once('-')?;
+    let digits = |s: &str, most: usize| !s.is_empty() && s.len() <= most && s.bytes().all(|c| c.is_ascii_digit());
+    if file.len() != 7 || !digits(file.strip_suffix(".mp3")?, 3) || !digits(a, 9) || !digits(b, 9) || !digits(size, 9) { return None; }
+    Some((&u[..u.find('#')?], range, size))
 }
 /* A page of the muṣḥaf: the font its words are set in. It comes from one address only, and is kept only when it is, byte for
    byte, the file the app knows (the sum sent with it). Pages stand apart from the recordings, so clearing those leaves them. */
@@ -211,9 +247,17 @@ pub fn fetch_audio(n: &str, u: &str) -> bool {
             if !rel.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "-/.".contains(c)) || rel.contains("..") { return None; }
             fs::copy(app_dir().join("audio").join(rel.replace('/', "\\")), &tmp).ok()?;
         } else {
-            if !allowed(u) { return None; }
-            let r = crate::net::agent_no_redirect().get(u).call().ok()?;
-            if r.status() != 200 { return None; }
+            let r = if let Some((url, range, size)) = part(u) {
+                let r = crate::net::agent_no_redirect().get(url).set("Range", &format!("bytes={range}")).call().ok()?;
+                /* taken only when the recording is still the length its places were measured in */
+                if r.status() != 206 || r.header("Content-Range") != Some(format!("bytes {range}/{size}").as_str()) { return None; }
+                r
+            } else {
+                if !allowed(u) { return None; }
+                let r = crate::net::agent_no_redirect().get(u).call().ok()?;
+                if r.status() != 200 { return None; }
+                r
+            };
             if !r.content_type().starts_with("audio/") { return None; }
             let mut rd = r.into_reader();
             let mut o = fs::File::create(&tmp).ok()?;

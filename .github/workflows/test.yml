@@ -83,6 +83,7 @@ jobs:
           CDP_PROFILE="$PWD/build/ci-nb-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/notebook-check.js build/ci-notebook 9473
           CDP_PROFILE="$PWD/build/ci-mob-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/mobile-check.js build/ci-mobile 9474
           CDP_PROFILE="$PWD/build/ci-retry-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/recovery-check.js build/ci-recovery 9475
+          i=0; for c in place-check listen-check mend-check; do i=$((i+1)); CDP_PROFILE="$PWD/build/ci-$c-prof" CDP_ORIGIN="file://$PWD/web/index.html" node tools/cdp.js tools/$c.js build/ci-$c $((9475+i)); done
 
   play:
     runs-on: ubuntu-latest

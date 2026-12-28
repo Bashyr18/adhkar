@@ -55,13 +55,37 @@ final class Audio {
         "https://everyayah.com/data/Nasser_Alqatami_128kbps/",
         "https://everyayah.com/data/Muhammad_Ayyoub_128kbps/",
         "https://everyayah.com/data/Abdullah_Basfar_192kbps/",
-        "https://everyayah.com/data/Muhammad_Jibreel_128kbps/"};
+        "https://everyayah.com/data/Muhammad_Jibreel_128kbps/",
+        "https://everyayah.com/data/Ghamadi_40kbps/",
+        "https://everyayah.com/data/Hani_Rifai_192kbps/",
+        "https://everyayah.com/data/Ali_Jaber_64kbps/",
+        "https://everyayah.com/data/Abdullaah_3awwaad_Al-Juhaynee_128kbps/",
+        "https://everyayah.com/data/Salah_Al_Budair_128kbps/",
+        "https://everyayah.com/data/Muhsin_Al_Qasim_192kbps/",
+        "https://everyayah.com/data/Salaah_AbdulRahman_Bukhatir_128kbps/",
+        "https://everyayah.com/data/Fares_Abbad_64kbps/",
+        "https://everyayah.com/data/Mohammad_al_Tablaway_128kbps/",
+        "https://everyayah.com/data/Husary_Muallim_128kbps/",
+        "https://everyayah.com/data/Husary_128kbps_Mujawwad/",
+        "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/",
+        "https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/"};
+    /** reciters kept as whole sūrahs: only the verses asked for are fetched, as a part of the file ("…/002.mp3#from-to/size") */
+    private static final String[] WHOLE = {
+        "https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/",
+        "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/",
+        "https://cdn.mp3quran.net/audio/raad-kurdi/r1/",
+        "https://cdn.mp3quran.net/audio/bandar-baleela/r1/",
+        "https://cdn.mp3quran.net/audio/khalid-jalil/r1/",
+        "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
+        "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/",
+        "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/"};
     private static final long MAX_BYTES = 12L * 1024 * 1024;
     private final Context c;
     private final Sink sink;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService net = Executors.newSingleThreadExecutor();
-    private volatile boolean cancel;
+    /* what was cancelled stays cancelled, whatever is asked for next */
+    private volatile int asked;
     private MediaPlayer mp;
     private MediaSession session;
     private AudioFocusRequest focusReq;
@@ -208,10 +232,11 @@ final class Audio {
     static boolean page(String n) { return n != null && n.matches("qp[1-9][0-9]{0,2}\\.woff2"); }
     static File pageFile(Context c, String n) { File d = new File(c.getFilesDir(), "pages"); if (!d.exists()) d.mkdirs(); return new File(d, n); }
     private File file(String n) { return page(n) ? pageFile(c, n) : new File(dir(), n); }
-    private void fetchPage(String n, String u, String sum, File dst) throws Exception {
+    private void fetchPage(String n, String u, String sum, File dst, int mine) throws Exception {
         if (!u.equals(PAGES + n.substring(2)) || !sum.matches("[0-9a-f]{16}")) throw new Exception("page");
-        fetch(u, dst, "font/", 1024 * 1024, sum);
+        fetch(u, dst, "font/", 1024 * 1024, sum, mine);
     }
+    static boolean part(String u) { if (u == null) return false; for (String h : WHOLE) if (u.startsWith(h) && u.substring(h.length()).matches("[0-9]{3}\\.mp3#[0-9]{1,9}-[0-9]{1,9}/[0-9]{1,9}")) return true; return false; }
     private static boolean allowed(String u) { if (u == null) return false; for (String h : HOSTS) if (u.startsWith(h) && u.substring(h.length()).matches("[0-9]{1,6}\\.mp3")) return true; return false; }
 
     /** every one of these recordings is on the device */
@@ -242,28 +267,29 @@ final class Audio {
         });
     }
 
-    void cancel() { cancel = true; }
+    void cancel() { asked++; }
 
     /** [{n: name, u: url}] downloaded one by one; progress goes to __native.onAudio */
     void download(final String json, final String tag) {
-        cancel = false;
+        final int mine = asked;
         net.execute(() -> {
             /* every file is tried (twice, on a flaky connection); one failure never stops the rest */
             int done = 0, total = 0, failed = 0; String state = "done";
             try {
                 JSONArray a = new JSONArray(json); total = a.length();
                 for (int i = 0; i < a.length(); i++) {
-                    if (cancel) { state = "cancelled"; break; }
+                    if (mine != asked) { state = "cancelled"; break; }
                     JSONObject o = a.getJSONObject(i); String n = o.optString("n"), u = o.optString("u");
                     if (!safeName(n) && !page(n)) { failed++; report(tag, "progress", done + failed, total); continue; }
                     File f = file(n);
                     boolean ok = false;
-                    for (int attempt = 0; attempt < 2 && !ok && !cancel; attempt++) {
+                    for (int attempt = 0; attempt < 2 && !ok && mine == asked; attempt++) {
                         try {
                             if (u.startsWith("asset:") && safeName(n) && u.substring(6).matches("audio/[a-z0-9-]{1,40}\\.mp3")) { if (!f.isFile()) copyAsset(u.substring(6), f); ok = true; }
-                            else if (page(n)) { if (u.equals("drop:")) f.delete(); else if (!f.isFile()) fetchPage(n, u, o.optString("h"), f); ok = true; }
+                            else if (page(n)) { if (u.equals("drop:")) f.delete(); else if (!f.isFile()) fetchPage(n, u, o.optString("h"), f, mine); ok = true; }
+                            else if (part(u)) { if (!f.isFile()) fetch(u, f, "audio/", MAX_BYTES, null, mine); ok = true; }
                             else if (!allowed(u)) break;
-                            else { if (!f.isFile()) fetch(u, f, "audio/", MAX_BYTES, null); ok = true; }
+                            else { if (!f.isFile()) fetch(u, f, "audio/", MAX_BYTES, null, mine); ok = true; }
                         } catch (Exception e) { new File(f.getPath() + ".part").delete(); }
                     }
                     if (ok) done++; else failed++;
@@ -282,11 +308,16 @@ final class Audio {
         if (!tmp.renameTo(dst)) throw new Exception("rename");
     }
 
-    private void fetch(String u, File dst, String type, long most, String sum) throws Exception {
-        HttpURLConnection h = (HttpURLConnection) new URL(u).openConnection();
+    private void fetch(String u, File dst, String type, long most, String sum, int mine) throws Exception {
+        /* a part of a longer file: it is taken only when the file is still the length its places were measured in */
+        int hash = u.indexOf('#'), slash = u.indexOf('/', Math.max(0, hash));
+        String part = hash < 0 ? null : u.substring(hash + 1, slash), size = hash < 0 ? null : u.substring(slash);
+        HttpURLConnection h = (HttpURLConnection) new URL(hash < 0 ? u : u.substring(0, hash)).openConnection();
+        if (part != null) h.setRequestProperty("Range", "bytes=" + part);
         h.setConnectTimeout(15000); h.setReadTimeout(20000); h.setInstanceFollowRedirects(false);
         try {
-            if (h.getResponseCode() != 200) throw new Exception("http " + h.getResponseCode());
+            if (h.getResponseCode() != (part == null ? 200 : 206)) throw new Exception("http " + h.getResponseCode());
+            if (part != null && !("bytes " + part + size).equals(h.getHeaderField("Content-Range"))) throw new Exception("not the recording expected");
             String ct = h.getContentType();
             if (ct != null && !ct.startsWith(type)) throw new Exception("type " + ct);
             File tmp = new File(dst.getPath() + ".part");
@@ -294,7 +325,7 @@ final class Audio {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             try (InputStream in = h.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
                 byte[] b = new byte[32768]; int r;
-                while ((r = in.read(b)) > 0) { if (cancel) throw new Exception("cancelled"); n += r; if (n > most) throw new Exception("too large"); md.update(b, 0, r); out.write(b, 0, r); }
+                while ((r = in.read(b)) > 0) { if (mine != asked) throw new Exception("cancelled"); n += r; if (n > most) throw new Exception("too large"); md.update(b, 0, r); out.write(b, 0, r); }
             }
             if (sum != null) {
                 StringBuilder s = new StringBuilder();
@@ -325,6 +356,19 @@ final class Audio {
         if (queue.isEmpty()) return;
         rate = Math.max(.5f, Math.min(1.5f, speed));
         qi = 0; start();
+    }
+
+    /** more to follow what is playing, without a pause between; when it has already ended the page is told so by onAudioEnd, and asks again */
+    void more(String names) {
+        if (mp == null) return;
+        try {
+            JSONArray a = new JSONArray(names);
+            for (int i = 0; i < a.length(); i++) {
+                String n = bare(a.optString(i)); File f = new File(dir(), n);
+                if (!safeName(n) || !f.isFile()) return;
+                queue.add(f); cuts.add(cut(a.optString(i)));
+            }
+        } catch (Exception ignored) { }
     }
 
     /** a hands-free session begins or ends */

@@ -50,6 +50,63 @@
     d.innerHTML =
       '<svg class="q-defs" width="0" height="0" aria-hidden="true">' + SEAL + STAR + BOW + BANNER + MARK + '</svg>';
     document.body.appendChild(d.firstChild);
+    pictures();
+  }
+  /* What stands inside the lines (the medallion of every verse, the star, the bow) is one picture used many times over: drawn
+     as a copy of its shapes for each verse, a page took five times as long to lay out. */
+  var INK = {
+    gold: '#d3b65f',
+    green: '#8aa97d',
+    deep: '#4c6b4b',
+    in: '#fdfdf8'
+  };
+  function drawn(symbol, c) {
+    var css =
+      '.q-gold{fill:' +
+      c.gold +
+      '}.q-green,.q-leaf{fill:' +
+      c.green +
+      '}.q-leaf{stroke:' +
+      c.deep +
+      ';stroke-width:.6}' +
+      '.q-ring{fill:none;stroke:' +
+      c.green +
+      ';stroke-width:5}.q-in{fill:' +
+      c.in +
+      '}.q-dot{fill:#80703b}' +
+      '.q-dash{fill:none;stroke:#7a7434;stroke-width:2.4}.q-eye{fill:' +
+      c.deep +
+      '}' +
+      '.q-line{fill:' +
+      c.in +
+      ';stroke:' +
+      c.deep +
+      ';stroke-width:1.6}';
+    return (
+      'background-image:url("data:image/svg+xml,' +
+      encodeURIComponent(
+        symbol
+          .replace(/<symbol id="[^"]+"/, '<svg xmlns="http://www.w3.org/2000/svg"')
+          .replace('>', '><style>' + css + '</style>')
+          .replace('</symbol>', '</svg>')
+      ) +
+      '")'
+    );
+  }
+  function pictures() {
+    var kept = { gold: '#d3b65f', green: '#8aa97d', deep: '#4c6b4b', in: '#f0d98f' },
+      css = '';
+    [
+      ['q-seal', SEAL],
+      ['q-rub', STAR],
+      ['q-arch', BOW]
+    ].forEach(function (x) {
+      css += '.q-pg i.' + x[0] + '{' + drawn(x[1], INK) + '}';
+    });
+    css += '.q-pg .kept i.q-seal{' + drawn(SEAL, kept) + '}';
+    var s = document.createElement('style');
+    s.textContent = css;
+    document.head.appendChild(s);
   }
   function use(id, cls) {
     return '<svg class="' + cls + '" aria-hidden="true"><use href="#' + id + '"/></svg>';
@@ -190,8 +247,8 @@
       var gap = w.g ? ' style="margin-inline-end:' + px((w.g * 0.065).toFixed(2)) + '"' : '',
         at = ' data-s="' + w.s + '" data-a="' + w.a + '"';
       if (w.t === 'e') h += seal(at + gap, w.a);
-      else if (w.t === 'star') h += '<span class="q-star"' + at + gap + '>' + w.c + use('mq-star', 'q-rub') + '</span>';
-      else if (w.t === 'bow') h += '<span class="q-bow"' + at + gap + '>' + w.c + use('mq-bow', 'q-arch') + '</span>';
+      else if (w.t === 'star') h += '<span class="q-star"' + at + gap + '>' + w.c + '<i class="q-rub"></i></span>';
+      else if (w.t === 'bow') h += '<span class="q-bow"' + at + gap + '>' + w.c + '<i class="q-arch"></i></span>';
       else h += '<span class="q-w' + (w.cut ? ' cut' : '') + '"' + at + gap + '>' + w.c + '</span>';
     });
     return (
@@ -291,7 +348,7 @@
     );
   }
   function seal(at, a) {
-    return '<button type="button" class="q-e"' + at + '>' + use('mq-seal', 'q-seal') + '<b>' + num(a) + '</b></button>';
+    return '<button type="button" class="q-e"' + at + '><i class="q-seal"></i><b>' + num(a) + '</b></button>';
   }
   M.html = function (p) {
     ornaments();
@@ -334,6 +391,74 @@
   }
   /* the font itself, for a verse of any page shown away from it */
   M.letters = one;
+  /* the letters of several pages at once: each font that joins the document has every page in it laid out anew, so they join
+     together, in a quiet moment */
+  M.gather = function (list) {
+    list = list.filter(function (p) {
+      return p > 2 && !fonts[p];
+    });
+    if (!list.length) return Promise.resolve();
+    return Promise.all(
+      list.map(function (p) {
+        return fetch(M.src(p))
+          .then(function (r) {
+            return r.arrayBuffer();
+          })
+          .then(function (b) {
+            return new FontFace('QP' + p, b).load();
+          })
+          .then(
+            function (f) {
+              return [p, f];
+            },
+            function () {}
+          );
+      })
+    ).then(function (got) {
+      got.forEach(function (x) {
+        if (!x || fonts[x[0]]) return;
+        document.fonts.add(x[1]);
+        fonts[x[0]] = Promise.resolve(x[1]);
+      });
+    });
+  };
+  M.lettered = function (p) {
+    return p < 3 || !!fonts[p];
+  };
+  /* The first time a word is laid out its letters are measured, and a page of them at once would hold a slow phone still for a
+     third of a second. So they are measured beforehand, a few at a time, whenever `free` says there is a moment. */
+  var warm = {},
+    slate = null;
+  M.warm = function (p, u, free) {
+    var key = p + '/' + u.toFixed(3);
+    if (p < 3 || warm[key]) return Promise.resolve();
+    slate = slate || document.createElement('canvas').getContext('2d');
+    var words = [];
+    M.parse(p).forEach(function (l) {
+      (l.items || []).forEach(function (w) {
+        words.push([w.c, l.z ? (l.z * 65) / 1000 : 65]);
+      });
+    });
+    return new Promise(function (done) {
+      (function some() {
+        var f = free();
+        if (f === null) return done();
+        if (f) {
+          var till = performance.now() + 4;
+          do {
+            var w = words.shift();
+            slate.font = w[1] * u + 'px QP' + p;
+            slate.measureText(w[0]);
+          } while (words.length && performance.now() < till);
+          if (!words.length) {
+            warm[key] = 1;
+            return done();
+          }
+        }
+        setTimeout(some, f ? 6 : 40);
+      })();
+    });
+  };
   function one(p) {
     if (fonts[p]) return fonts[p];
     var f = new FontFace('QP' + p, 'url(' + M.src(p) + ')');

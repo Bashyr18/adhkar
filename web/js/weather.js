@@ -51,7 +51,8 @@
     if (!w) return 1;
     var t = W.storm.hold !== null ? W.storm.hold : ms / 1000,
       from = (w.from == null ? 90 : w.from) + 13 * Math.sin(t * 0.083) + 8 * Math.sin(t * 0.21 + 2);
-    return Math.sin((from * Math.PI) / 180);
+    /* the sky, the rain and the trees all go the one way the clouds always go, whatever is outside: only how hard differs */
+    return Math.max(0.3, Math.abs(Math.sin((from * Math.PI) / 180)));
   };
   function here0() {
     return round(S.loc.lat) + ',' + round(S.loc.lng);
@@ -386,7 +387,7 @@
     if (demo) end();
     if (to === 'real') W.refresh(true);
     if (A.skyWeather) A.skyWeather(false);
-    var was = el && el.isConnected ? el : document.querySelector('.sk-mode');
+    var was = el && A.live(el) ? el : document.querySelector('.sk-mode');
     if (was) {
       was.outerHTML = W.button();
       was = document.querySelector('.sk-mode');

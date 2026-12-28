@@ -568,7 +568,7 @@
     raf = 0;
     var g = G;
     if (!g) return;
-    if (!g.view || !g.view.isConnected) {
+    if (!g.view || !A.live(g.view)) {
       /* the page was drawn again: what the ground held is kept for the next one */
       G = { view: null, show: g.show };
       drop(g);

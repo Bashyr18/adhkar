@@ -324,6 +324,18 @@
       if (appEl) screens.observe(appEl, { childList: true });
     }
   }
+  A.afterPage = after;
+  /* what a computer has added to the page or moved in it, put back before the page is brought up to date */
+  A.beforePage = function (v) {
+    var chips = v.querySelector(':scope > .trk-chips');
+    if (chips && chips._home) {
+      chips._home[0].insertBefore(chips, chips._home[1]);
+      chips.classList.remove('dk-span');
+    }
+    v.querySelectorAll('.dk-week, .dk-trk-kbd, .dk-ans').forEach(function (n) {
+      n.remove();
+    });
+  };
   /* a wide window, filled: the tab pages lay their cards out in two balanced columns */
   var COLS = {
     today: 1,
@@ -699,6 +711,7 @@
           o.remove();
         });
         chips.classList.add('dk-span');
+        chips._home = [chips.parentNode, chips.nextSibling];
         head.insertAdjacentElement('afterend', chips);
       }
       var trk = v.querySelector('.trk'),

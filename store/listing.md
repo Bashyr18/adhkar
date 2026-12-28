@@ -14,10 +14,11 @@ Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
 • Rain, frost and dust as they are outside
 • Ramaḍān lanterns, a calmer Notebook, and layouts for foldables
 
-## Next: what's new in v14.21.0 (after 14.20.0 is approved; 500 chars max)
+## Next: what's new in v14.21.1 (after 14.20.0 is approved; 500 chars max)
 • The whole Qurʾān, 604 pages, with a khatm shared out over your prayers
 • Memorise, revise on time, and choose passages for each rakʿah
 • Tarāwīḥ for the imam, behind the imam and at home
+• 36 recitations, followed verse by verse
 • Two new widgets: your page, and tonight's passages
 • Cards to share on ʿĪd, Friday and the great days
 • Every dhikr rests on the Qurʾān or a sound narration
@@ -75,7 +76,7 @@ LEARN THE PRAYER
 • Illustrated guides to wuḍūʾ and ghusl, and a short quiz that includes sujūd as-sahw
 
 FRIDAY AND RAMAḌĀN
-• On Friday: its sunnahs, the hour when duʿāʾ is answered, and Sūrat al-Kahf in Madinah Muṣḥaf script with fifteen selectable reciters
+• On Friday: its sunnahs, the hour when duʿāʾ is answered, and Sūrat al-Kahf in Madinah Muṣḥaf script with 36 selectable recitations
 • In Ramaḍān: suḥūr and ifṭār countdowns, your fast, tarāwīḥ and juzʾ in one tap each, the last ten nights and zakāt al-fiṭr
 • After it: the six of Shawwāl, and your make-up fasts with a weekly reminder
 
@@ -193,7 +194,7 @@ Open source (GPL-3.0).
   - The private notebook (daily journal, personal waṣiyyah notes and personal habits) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a separate password (at least 6 characters; passwords cannot be recovered).
 - **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted regular backup (excluding the private notebook) directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral 10-character pairing code (PBKDF2-SHA256 key & auth derivation + AES-256-GCM with mutual desktop proof). No internet server or cloud relay is involved.
 - **Network use:** Only when requested by the user:
-  - Recitation audio downloads over HTTPS from `hisnmuslim.com` and `everyayah.com`.
+  - Recitation audio downloads over HTTPS from `hisnmuslim.com`, `everyayah.com` and `cdn.mp3quran.net`.
   - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in list of 34,000 cities stays 100% offline).
   - Real weather on Today (off by default): the place rounded to one decimal (about 11 km) goes to `api.open-meteo.com` and `air-quality-api.open-meteo.com` over HTTPS for the present weather and dust. No identifier is sent. **Data safety form:** declare Approximate location, shared/collected for app functionality, optional, processed ephemerally.
   - From 14.20.2 a Play Store build asks nobody about updates: Google Play updates it. In 14.20.0 it asks GitHub once a day for the latest version number, sending nothing about the user, and opens its page on Google Play. It never downloads or installs an update itself.

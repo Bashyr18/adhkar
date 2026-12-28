@@ -393,6 +393,7 @@
     groves = [],
     raf = 0,
     last = 0,
+    opened = false,
     quietTill = 0,
     settled = performance.now() + 2600,
     less = matchMedia('(prefers-reduced-motion: reduce)'),
@@ -1000,6 +1001,11 @@
       g.late = true;
       return;
     }
+    /* and when the scene is first drawn, each frame makes as many as it has time for */
+    if (!p.im && g.made++ && performance.now() - g.began > 5) {
+      g.late = true;
+      return;
+    }
     p.size = size;
     var s = p.src,
       c = p.im || (p.im = document.createElement('canvas')),
@@ -1278,6 +1284,55 @@
     g.beltKey = g.key ? key : '';
     g.late = true;
   }
+  /* A palm is a stem with a head of fronds that turns on it. Every other tree is one body: a single curve from the root
+     to the topmost leaf, and the trunk, the boughs and the crown are all laid along it, so a push at any height moves
+     the whole of it. The stir of the leaves is a little more of the same curve, gathered towards the top. */
+  function whole(g, x, p, m) {
+    var s = p.src,
+      d = g.dpr,
+      im = p.im,
+      tall = Math.max(1, -Math.min(s[4][1], s[6][1]) * g.h * 0.01),
+      lean = Math.tan(p.a * RAD * 0.86),
+      stir = Math.tan(p.ca * RAD * 0.16) * m,
+      at = function (y) {
+        if (y >= 0) return 0;
+        var u = -y / tall;
+        return tall * (stir * u * u * u - lean * (0.42 * u + 0.58 * u * u));
+      },
+      lay = function (box, cut) {
+        var w = (box[2] * g.w) / 100,
+          h = (box[3] * g.h) / 100,
+          left = (box[0] * g.w) / 100,
+          top = (box[1] * g.h) / 100,
+          rows = Math.round(h * d),
+          n = A.clamp(Math.ceil(Math.abs(at(top) - at(top + h)) / 0.9), 1, 8);
+        for (var i = 0; i < n; i++) {
+          var a = Math.round((rows * i) / n),
+            z = Math.round((rows * (i + 1)) / n),
+            y0 = top + a / d,
+            y1 = top + z / d,
+            more = i < n - 1 ? 1 : 0,
+            k = (at(y1) - at(y0)) / (y1 - y0);
+          x.save();
+          x.transform(m, 0, k, 1, at(y0) - k * y0, 0);
+          x.drawImage(im, cut * d, a, w * d, z - a + more, left, y0, w, (z - a + more) / d);
+          x.restore();
+        }
+      };
+    lay(s[4], 0);
+    lay(s[6], p.cut);
+    if (s.crop && (!p.own || p.grown > 0.75)) {
+      var b = s.hung[0],
+        bw = (b[2] * g.w) / 100,
+        bh = (b[3] * g.h) / 100,
+        by = (b[1] * g.h) / 100,
+        slope = (at(by + 1) - at(by - 1)) / 2;
+      x.transform(m, 0, slope, 1, at(by) - slope * by, 0);
+      x.translate(((b[0] + b[2] / 2) * g.w) / 100, by);
+      x.rotate(m * (p.fa - p.ca) * s.crop.of.swing * RAD);
+      x.drawImage(im, p.cut2 * d, 0, bw * d, bh * d, -bw / 2, 0, bw, bh);
+    }
+  }
   function tree(g, x, p) {
     bake(g, p);
     var s = p.src,
@@ -1310,8 +1365,13 @@
     x.globalAlpha = full;
     /* it bends as its kind does: the trunk in short lengths, each leaning a little more than the one below */
     var H = p.habit,
-      tall = Math.max(1, (-t[1] * g.h) / 100),
-      m = s[2] ? -1 : 1,
+      m = s[2] ? -1 : 1;
+    if (H.leaf !== 'blade') {
+      whole(g, x, p, m);
+      x.restore();
+      return;
+    }
+    var tall = Math.max(1, (-t[1] * g.h) / 100),
       off = function (y) {
         return y >= 0 ? 0 : -lean * tall * Math.pow(-y / tall, H.bend);
       },
@@ -1784,6 +1844,8 @@
     /* the sheet in one frame, then three trees to a frame, then the far line */
     g.late = !!was && was !== g.key;
     g.quota = g.late ? 0 : 3;
+    g.made = 0;
+    g.began = performance.now();
     [g.back, g.front].forEach(function (c, i) {
       if (!c) return;
       var x = c._x || (c._x = c.getContext('2d'));
@@ -1867,10 +1929,20 @@
       last = 0;
       return;
     }
+    /* the app opens first: its trees are drawn straight after the page has been seen */
+    if (!opened) {
+      opened = true;
+      return later(0);
+    }
     /* the page is let move first: while it scrolls the trees wait for it, and go on from where they were */
     if (ms < quietTill) {
       last = 0;
       return later(quietTill - ms);
+    }
+    /* a faster screen gains nothing here past ninety pictures a second */
+    if (last && ms - last < 10) {
+      raf = requestAnimationFrame(frame);
+      return;
     }
     var storm = A.wx.storm,
       gale = storm.now(),
@@ -1880,6 +1952,7 @@
       on = false,
       fading = false,
       airy = false,
+      falling = false,
       late = false,
       alone = storm.awake && root.classList.contains('rest'),
       tossed = false,
@@ -1887,11 +1960,12 @@
     last = ms;
     gap = Math.min(storm.awake ? 0.28 : 0.06, gap);
     groves.forEach(function (g) {
-      if (!g.view.isConnected || g.away) return;
+      if (!A.live(g.view) || g.away) return;
       if (!g.sized && !measure(g)) return;
       g.ms = ms;
       g.gale = g.windy ? gale : null;
-      if (g.stir > 0 || (!g.gale && g.bits.some(inFlight))) lively = true;
+      if (g.hand > 0) lively = true;
+      else if (g.stir > 0 || (!g.gale && g.bits.some(inFlight))) airy = falling = true;
       if (g.sized) tree0(g);
       rise(g, calm ? null : gap);
       if (!calm) {
@@ -1900,6 +1974,7 @@
         drop(g, gap);
         if (g.perch) fly(g, gap);
         g.stir = Math.max(0, g.stir - gap);
+        g.hand = Math.max(0, g.hand - gap);
         /* now and then, when it blows, one leaf lets go by itself; never at rest, or each would keep the page drawing for the next */
         if (!rest && !g.snow && g.trees.length && (g.next -= gap) < 0) {
           g.next = rnd(9, 24) / ((g.petals ? 5 : 1) + g.wind * 2 + (g.year ? Math.max(0, g.year.leaf) * 3 : 0));
@@ -1925,13 +2000,13 @@
       if (g.perch && g.seen > 0 && g.way > -0.02 && g.way < 1.08) airy = true;
     });
     if (late) raf = requestAnimationFrame(frame);
-    else if (on && !calm && (!rest || lively || fading)) {
+    else if (on && !calm && (!rest || lively || falling || fading)) {
       /* the app is let finish opening before the wind gets up */
-      if (!lively && ms < settled) {
+      if (!lively && !airy && ms < settled) {
         last = 0;
         return later(settled - ms);
       }
-      /* thirty pictures a second carry the birds and twenty a light wind, and between them the page does nothing at all;
+      /* thirty pictures a second carry the birds, a falling leaf and a passing gust, and twenty a light wind, and between them the page does nothing at all;
          what you have touched has every one the screen can show */
       if (lively) raf = requestAnimationFrame(frame);
       /* left to itself, a storm goes on for a while: the trees do with half as many, and with few between the gusts */
@@ -2026,6 +2101,7 @@
           far: [],
           trees: [],
           stir: 0,
+          hand: 0,
           next: rnd(5, 14),
           seen: 0,
           way: rnd(0.1, 0.5),
@@ -2205,7 +2281,7 @@
             b.fy = Math.min(40, dy * k) - 46;
             b.scare = 0.001 + d / 420;
           });
-          g.stir = 4;
+          g.stir = g.hand = 4;
           this.wake();
           return 'bird';
         }
@@ -2225,7 +2301,7 @@
         hit = true;
       });
       if (hit) {
-        g.stir = 4;
+        g.stir = g.hand = 4;
         this.wake();
         return 'lamp';
       }
@@ -2258,7 +2334,7 @@
       b.heat = Math.min(5, (b.heat || 0) + 1);
       var n = b.heat < 1.8 ? (Math.random() < 0.4 ? 1 : 0) : Math.round(b.heat);
       if (n) ripeFall(g, b, n);
-      g.stir = 4;
+      g.stir = g.hand = 4;
       this.wake();
       return b.own ? 'own' : 'palm';
     },

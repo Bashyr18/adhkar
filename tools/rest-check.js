@@ -40,7 +40,7 @@ module.exports = async (page) => {
         await page.eval(`JSON.stringify({ rest: document.documentElement.classList.contains('rest'), f: window.__frames,
           a: document.getAnimations().filter(function (a) {
             var t = a.effect && a.effect.target;
-            return a.playState === 'running' && t && t.getClientRects().length && a.effect.getComputedTiming().endTime === Infinity;
+            return a.playState === 'running' && a.playbackRate && t && t.getClientRects().length && a.effect.getComputedTiming().endTime === Infinity;
           }).map(function (a) { return a.animationName + ' ' + (a.effect.target.className.baseVal || a.effect.target.className); }) })`)
       );
       const n = Object.values(got.f).reduce((a, b) => a + b, 0),

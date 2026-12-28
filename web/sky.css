@@ -13,6 +13,10 @@
      second copy of the whole page. */
   z-index: 1;
   container-type: inline-size;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
   box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.85);
   /* deep overhead, paler as you look down through more and more air */
   background: linear-gradient(
@@ -860,10 +864,8 @@
   position: relative;
   height: clamp(168px, 49cqi, 214px);
   margin: 0 -16px;
-  touch-action: pan-y;
-  cursor: grab;
 }
-.sky.looking .sk-hand {
+.sky.looking {
   cursor: grabbing;
 }
 /* the six times, one row; the one we are in sits in glass, and each can be pressed to see its sky */
@@ -1457,11 +1459,6 @@
   width: 170%;
   opacity: 0;
   animation: wxGust var(--gd, 9s) linear var(--gw, 0s) both;
-}
-/* and from the other side, turned about the middle of the frame */
-.leftward .wx-gust {
-  scale: -1 1;
-  transform-origin: 29.4% 50%;
 }
 .wx-gust.now {
   animation: wxPuff 3.4s cubic-bezier(0.3, 0.1, 0.5, 1) both;

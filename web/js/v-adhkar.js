@@ -1017,6 +1017,8 @@
     if (!c) return;
     prayer = c.perPrayer ? (A.PRAYERS.indexOf(prayer) >= 0 ? prayer : 'fajr') : null;
     var dir = 0;
+    /* these are said, not said over the Qurʾān: it waits where it is */
+    if (A.quran.sounding && A.quran.sounding()) A.kahfMedia('pause');
     /* a reader left open past midnight starts afresh, so counts land on the new day */
     if (R && R.cid === cid && R.prayer === prayer && R.date === A.sessionDay(cid)) {
       if (S.prefs.wake) A.N.keepAwake(true);

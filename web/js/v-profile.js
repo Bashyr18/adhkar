@@ -1192,6 +1192,32 @@
                 A.sw(S.prefs.nudge.auto !== false, 'nudge-auto')
               )
             ].concat(
+              window.ADHKAR_DESKTOP || !S.prefs.haptics || !(A.N.has || navigator.vibrate)
+                ? []
+                : row(
+                    'Vibration',
+                    '',
+                    '<div class="seg sm">' +
+                      [
+                        ['off', 'Off'],
+                        ['light', A.ar() ? 'خفيف' : 'Gentle'],
+                        ['medium', 'Medium'],
+                        ['strong', 'Strong']
+                      ]
+                        .map(function (o) {
+                          return (
+                            '<button type="button" data-a="nudge-touch" data-v="' +
+                            o[0] +
+                            '" aria-pressed="' +
+                            ((S.prefs.nudge.touch || 'light') === o[0]) +
+                            '">' +
+                            A.T(o[1]) +
+                            '</button>'
+                          );
+                        })
+                        .join('') +
+                      '</div>'
+                  ),
               window.ADHKAR_DESKTOP
                 ? [
                     row(
@@ -1711,7 +1737,7 @@
                       [
                         ['app', 'App'],
                         ['auto', 'Phone'],
-                        ['light', 'Light'],
+                        ['light', 'Gentle'],
                         ['dark', 'Dark']
                       ]
                         .map(function (x) {
@@ -2965,6 +2991,12 @@
     S.prefs.nudge.every = +el.dataset.v;
     A.save();
     A.N.haptic('tick');
+    A.rerender();
+  };
+  A.acts['nudge-touch'] = function (el) {
+    S.prefs.nudge.touch = el.dataset.v;
+    A.save();
+    A.nudgeTouch(1);
     A.rerender();
   };
   A.acts['nudge-over'] = function () {

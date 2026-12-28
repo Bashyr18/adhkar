@@ -216,14 +216,14 @@
     } catch (e) {
       return;
     }
-    var bar = document.querySelector('[data-au-tag="' + r.tag + '"]');
-    if (bar) {
+    /* a tag may stand in several places: the pages before and after the one in view wait for the same download */
+    [].forEach.call(document.querySelectorAll('[data-au-tag="' + r.tag + '"]'), function (bar) {
       var p = bar.querySelector('.au-dl i');
       if (p) p.style.width = (r.total ? (r.done / r.total) * 100 : 0) + '%';
       var t = bar.querySelector('.au-dl-t');
       if (t && r.state === 'progress')
         t.textContent = A.T('Downloading') + ' ' + A.fmtN(r.done) + ' / ' + A.fmtN(r.total);
-    }
+    });
     var all = document.querySelector('[data-au-all]');
     if (all && r.tag === 'all') {
       var pi = all.querySelector('i');
@@ -237,6 +237,7 @@
     missingCache = null;
     var cb = jobs[r.tag];
     delete jobs[r.tag];
+    if (/^quran-au/.test(r.tag)) return cb && cb(r.state === 'done');
     if (r.state === 'error') A.toast('Could not download. Check your connection and try again.', 'info');
     if (r.state === 'partial')
       A.toast(A.fmtN(r.done) + ' of ' + A.fmtN(r.total) + ' downloaded. Try again for the rest.', 'info');
@@ -505,6 +506,7 @@
   };
   function playIt() {
     if (A.recite) A.recite.interrupt();
+    if (A.quran.hush) A.quran.hush();
     endTurn(); /* a pause still counting from before must never advance over this recitation */
     A.pace.pause();
     hold(true);
@@ -646,6 +648,7 @@
     }
   }
   window.__native.onAudioState = function (st) {
+    if (A.quran.sounding && A.quran.sounding()) return A.kahfMedia('sync-' + st);
     if (st === 'paused') {
       armPauseStop(true);
       if (G.on && !P.playing && !P.turnEnd && (activeBar() || {}).dataset && activeBar().dataset.state === 'paused')
@@ -898,6 +901,7 @@
   };
   /* lock-screen, Bluetooth headphone, car steering-wheel & smartwatch media controls */
   window.__native.onMediaCmd = function (cmd) {
+    if (A.quran.sounding && A.quran.sounding()) return A.kahfMedia(cmd);
     /* the phone's own controls during a pause between recitations: hold it, or carry on */
     if (G.on && (P.turnEnd || !P.playing) && /^(play|pause|toggle)$/.test(cmd)) {
       var mb = activeBar(),

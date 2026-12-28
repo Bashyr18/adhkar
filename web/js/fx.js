@@ -275,7 +275,7 @@
       else ribbon(c, w, h, ink, light, phase, tilt, pulse, count);
     }
     function refresh() {
-      if (stopped || !host.isConnected) return;
+      if (stopped || !A.live(host)) return;
       var d = Math.min(Math.max(1.5, devicePixelRatio || 1), small ? 1.5 : 2.5);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
@@ -295,7 +295,7 @@
     }
     function tick(now) {
       frame = 0;
-      if (stopped || document.hidden || !host.isConnected || quiet()) return;
+      if (stopped || document.hidden || !A.live(host) || quiet()) return;
       var dt = Math.min(0.06, (now - last) / 1000);
       if (dt >= (dust && !small ? 0.03 : 0.05)) {
         last = now;

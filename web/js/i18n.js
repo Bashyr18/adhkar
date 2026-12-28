@@ -2488,7 +2488,7 @@
     if (!A.ar()) return;
     var app = document.getElementById('app'),
       nav = document.getElementById('nav');
-    A.localize(app);
+    A.localize(app.querySelector(':scope > .view') || app);
     A.localize(nav);
     /* the page and the nav are done; anything else this render added (the reader, a sheet) still goes through the observer */
     if (mo)
@@ -2780,6 +2780,8 @@
     'Begins softly and rises': 'يبدأ منخفضًا ويرتفع تدريجيًا',
     Soft: 'منخفض',
     Medium: 'متوسط',
+    Strong: 'قوي',
+    Vibration: 'الاهتزاز',
     Full: 'كامل',
     'Also when my phone is on silent': 'التشغيل حتى في الوضع الصامت',
     'Waits while you are on a call, praying or listening.': 'ينتظر إن كنت في مكالمة أو صلاة أو استماع.',

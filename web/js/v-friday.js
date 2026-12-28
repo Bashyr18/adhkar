@@ -781,8 +781,9 @@
     if (r.kahf) A.toast(A.T('May Allah grant you light between the two Fridays'), 'heart');
     A.rerender();
   };
-  /* the reciters: every one is a folder of everyayah.com, verse by verse (the same folders the Android, iOS and Windows
-     shells allow). al-ʿAfāsī keeps his files' old names, so what was downloaded before still plays offline. */
+  /* the reciters: a folder of everyayah.com, verse by verse, or, with no folder, whole sūrahs from mp3quran.net and where
+     each verse begins in them (quran-cuts.js, written by tools/build_cuts.py). The Android, iOS and Windows shells allow
+     the same places and no other. All are Ḥafṣ from ʿĀṣim, as the page is; the last four are taught or in tajwīd. al-ʿAfāsī keeps his files' old names, so what was downloaded before still plays offline. */
   var RECITERS = [
     ['afs', 'Alafasy_128kbps', 'Mishary al-ʿAfāsī', 'مشاري العفاسي'],
     ['hus', 'Husary_128kbps', 'Maḥmūd Khalīl al-Ḥuṣarī', 'محمود خليل الحصري'],
@@ -798,7 +799,28 @@
     ['qtm', 'Nasser_Alqatami_128kbps', 'Nāṣir al-Qaṭāmī', 'ناصر القطامي'],
     ['ayb', 'Muhammad_Ayyoub_128kbps', 'Muḥammad Ayyūb', 'محمد أيوب'],
     ['bsf', 'Abdullah_Basfar_192kbps', 'ʿAbdullāh Baṣfar', 'عبد الله بصفر'],
-    ['jbr', 'Muhammad_Jibreel_128kbps', 'Muḥammad Jibrīl', 'محمد جبريل']
+    ['jbr', 'Muhammad_Jibreel_128kbps', 'Muḥammad Jibrīl', 'محمد جبريل'],
+    ['sfi', '', 'ʿAbd ar-Rashīd Ṣūfī', 'عبد الرشيد صوفي'],
+    ['gmd', 'Ghamadi_40kbps', 'Saʿd al-Ghāmidī', 'سعد الغامدي'],
+    ['krd', '', 'Raʿd al-Kurdī', 'رعد محمد الكردي'],
+    ['bll', '', 'Bandar Balīlah', 'بندر بليلة'],
+    ['jll', '', 'Khālid al-Jalīl', 'خالد الجليل'],
+    ['ay2', '', 'Muḥammad Ayyūb · 2', 'محمد أيوب · ٢'],
+    ['abk', '', 'Idrīs Abkar', 'إدريس أبكر'],
+    ['rif', 'Hani_Rifai_192kbps', 'Hānī ar-Rifāʿī', 'هاني الرفاعي'],
+    ['jbh', 'Ali_Jaber_64kbps', 'ʿAlī Jābir', 'علي جابر'],
+    ['jhn', 'Abdullaah_3awwaad_Al-Juhaynee_128kbps', 'ʿAbdullāh al-Juhanī', 'عبد الله الجهني'],
+    ['bdr', 'Salah_Al_Budair_128kbps', 'Ṣalāḥ al-Budair', 'صلاح البدير'],
+    ['qsm', 'Muhsin_Al_Qasim_192kbps', 'ʿAbd al-Muḥsin al-Qāsim', 'عبد المحسن القاسم'],
+    ['bkh', 'Salaah_AbdulRahman_Bukhatir_128kbps', 'Ṣalāḥ Bū Khāṭir', 'صلاح بو خاطر'],
+    ['frs', 'Fares_Abbad_64kbps', 'Fāris ʿAbbād', 'فارس عباد'],
+    ['lhd', '', 'Muḥammad al-Luḥaidān', 'محمد اللحيدان'],
+    ['bna', '', 'Maḥmūd ʿAlī al-Bannā', 'محمود علي البنا'],
+    ['tbl', 'Mohammad_al_Tablaway_128kbps', 'Muḥammad aṭ-Ṭablāwī', 'محمد الطبلاوي'],
+    ['hmu', 'Husary_Muallim_128kbps', 'al-Ḥuṣarī · teaching', 'الحصري · المعلّم', 1],
+    ['hmj', 'Husary_128kbps_Mujawwad', 'al-Ḥuṣarī', 'الحصري', 1],
+    ['mmj', 'Minshawy_Mujawwad_192kbps', 'al-Minshāwī', 'المنشاوي', 1],
+    ['amj', 'Abdul_Basit_Mujawwad_128kbps', 'ʿAbd al-Bāsiṭ', 'عبد الباسط', 1]
   ];
   A.kahfReciters = RECITERS;
 

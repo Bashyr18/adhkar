@@ -36,8 +36,14 @@
     var f = Q.p[p];
     return f[1] > 1 ? [f[0], f[1] - 1] : [f[0] - 1, Q.s[f[0] - 2][3]];
   };
+  /* the sūrah a page is known by, everywhere: the first that opens on it, or the one that runs through it */
+  var OPENS = null;
   K.suraOf = function (p) {
-    return Q.p[p - 1][0];
+    if (!OPENS) {
+      OPENS = {};
+      for (var i = Q.s.length; i > 0; i--) OPENS[Q.s[i - 1][5]] = i;
+    }
+    return OPENS[p] || Q.p[p - 1][0];
   };
   var SURA_END = null;
   K.suraEnd = function (s) {
@@ -463,7 +469,7 @@
      widgets go on by themselves from there, with the app closed. */
   K.shelf = function () {
     var kh = K.khatm(),
-      at = kh.on ? kh.next : D().at.p || 1,
+      at = kh.on ? K.khatmAt() : K.place() || 1,
       up = [],
       lead = {},
       nights = {};
@@ -532,12 +538,7 @@
     }
     if (want === 'khatm' && (!kh.on || kh.done)) return null;
     if (!want && !kh.on && !D().at.p && !n.strong && !n.review && !(K.tarawih() && D().tw.way)) return null;
-    var w =
-      want === 'khatm'
-        ? { id: 'khatm', p: kh.next, t: L('Continue your khatm', 'تابع ختمتك') }
-        : K.ways().find(function (x) {
-            return x.id !== 'resume' && x.id !== 'start';
-          }) || K.next();
+    var w = want === 'khatm' ? { id: 'khatm', p: K.khatmAt(), t: L('Continue your khatm', 'تابع ختمتك') } : K.next();
     /* a khatm whose share is read asks for nothing more today */
     if (w.id === 'khatm' && !kh.togo && !kh.late) return null;
     return {
@@ -743,17 +744,21 @@
       f = A.jumuah ? A.jumuah() : { on: false },
       k = K.khatm(),
       due = K.due(),
-      at = D().at,
+      at = { p: K.place(), t: D().at.t },
+      fresh = at.p && Date.now() - at.t < 12 * 36e5,
       out = [];
+    function near(a, b) {
+      return at.p >= a && at.p <= b ? at.p : a;
+    }
     if (f.on && !(f.rec && f.rec.kahf))
       out.push({
         id: 'kahf',
         t: L('Al-Kahf for Friday', 'الكهف ليوم الجمعة'),
-        p: at.p >= 293 && at.p <= 304 ? at.p : 293,
+        p: near(293, 304),
         a: 18
       });
     if (n.t && n.t.isha && n.now >= n.t.isha && !K.readToday(562))
-      out.push({ id: 'mulk', t: L('Al-Mulk before sleep', 'الملك قبل النوم'), p: 562, a: 67 });
+      out.push({ id: 'mulk', t: L('Al-Mulk before sleep', 'الملك قبل النوم'), p: near(562, 564), a: 67 });
     var tw = K.tarawih(),
       hour = n.t && n.t.maghrib && n.now >= n.t.maghrib;
     /* one who leads prepares through the day; one who follows is shown it as the prayer comes near */
@@ -771,17 +776,29 @@
       out.splice(out.length && (out[0].id === 'kahf' || (leads && mine && !mine.done)) ? 1 : 0, 0, {
         id: 'khatm',
         t: L('Continue your khatm', 'تابع ختمتك'),
-        p: k.next
+        p: K.khatmAt()
       });
     if (due.length)
       out.push({ id: 'review', t: L('Review what you know', 'راجع محفوظك'), p: due[0].from, to: due[0].to });
-    if (
-      at.p &&
-      !out.some(function (x) {
-        return x.p === at.p;
-      })
-    )
-      out.push({ id: 'resume', t: L('Last opened', 'آخر ما فتحت'), p: at.p });
+    /* the page last open: before everything else for the half day after, and always within reach */
+    function has(p) {
+      for (var i = 0; i < out.length; i++) if (out[i].p === p) return i;
+      return -1;
+    }
+    if (at.p) {
+      var i = has(at.p),
+        it = i < 0 ? { id: 'resume', t: L('Where you stopped', 'حيث توقفت'), p: at.p } : out.splice(i, 1)[0];
+      if (fresh || i === 0) out.unshift(it);
+      else if (i > 0) out.splice(i, 0, it);
+      else out.push(it);
+    }
+    /* and a place left for another */
+    D().trail.some(function (x) {
+      var p = onward(x.p);
+      if (!p || has(p) >= 0 || Date.now() - x.t > 45 * 864e5) return false;
+      out.push({ id: 'resume', t: L('Where you stopped', 'حيث توقفت'), p: p });
+      return true;
+    });
     if (!out.length) out.push({ id: 'start', t: L('Begin', 'ابدأ'), p: 1 });
     return out;
   };
@@ -902,9 +919,47 @@
                 : L('done today', 'تم اليوم'))
     };
   };
-  K.at = function (p) {
-    D().at = { p: p, t: Date.now() };
+  K.at = function (p, from) {
+    var d = D(),
+      was = d.at,
+      now = Date.now();
+    function near(x) {
+      return Math.abs(x.p - p) <= 2;
+    }
+    /* A leap from a page that was being read: that place is kept. One only looked at on the way is not. */
+    if (was.p && !near(was) && now - came > 15000) d.trail.unshift({ p: was.p, t: was.t });
+    if (!was.p || !near(was)) came = now;
+    d.trail = d.trail
+      .filter(function (x, i) {
+        return (
+          !near(x) &&
+          !d.trail.slice(0, i).some(function (y) {
+            return Math.abs(x.p - y.p) <= 2;
+          })
+        );
+      })
+      .slice(0, 3);
+    d.at = { p: p, t: now, f: from && from < p ? from : p };
     A.save();
+  };
+  /* when the reader came to where they are now; before the app was opened, long ago */
+  var came = 0;
+  /* Where the reading goes on: the page last open, or the next one when that page has been marked as read. */
+  function onward(p) {
+    var kh = D().khatm,
+      n = p;
+    while (n <= PAGES && (kh.on ? kh.read[n] : K.readToday(n))) n++;
+    return n <= PAGES ? n : 0;
+  }
+  K.place = function () {
+    return D().at.p ? onward(D().at.p) : 0;
+  };
+  /* the khatm goes on from the page last open when that is a little ahead of its next page: the pages between were read,
+     and only wait to be marked */
+  K.khatmAt = function () {
+    var n = K.nextPage(),
+      p = K.place();
+    return p > n && p - n <= 60 ? p : n;
   };
   /* ---------- saved verses ---------- */
   K.saved = function (s, a) {

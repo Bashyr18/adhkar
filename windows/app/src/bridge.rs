@@ -125,14 +125,15 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         }
         "audioUsage" => Some(json!(store::audio_usage())),
         "audioDownload" => {
-            static BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+            /* one at a time, in the order asked; what was cancelled stays cancelled, whatever is asked for next */
+            static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
             let l: Vec<Value> = serde_json::from_str(&s(0)).unwrap_or_default();
             let tag = s(1);
-            if BUSY.swap(true, std::sync::atomic::Ordering::SeqCst) {
-                return None;
-            }
-            store::CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
+            let mine = store::ASKED.load(std::sync::atomic::Ordering::SeqCst);
             std::thread::spawn(move || {
+                let _turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
+                store::CANCEL.store(false, std::sync::atomic::Ordering::SeqCst);
+                if mine != store::ASKED.load(std::sync::atomic::Ordering::SeqCst) { store::CANCEL.store(true, std::sync::atomic::Ordering::SeqCst); }
                 let total = l.len();
                 let (mut done, mut failed, mut state) = (0usize, 0usize, "done");
                 for it in &l {
@@ -144,12 +145,11 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
                     report(&tag, "progress", done + failed, total);
                 }
                 if state == "done" && failed > 0 { state = if done > 0 { "partial" } else { "error" }; }
-                BUSY.store(false, std::sync::atomic::Ordering::SeqCst);
                 report(&tag, state, done, total);
             });
             None
         }
-        "audioCancel" => { store::CANCEL.store(true, std::sync::atomic::Ordering::SeqCst); None }
+        "audioCancel" => { store::ASKED.fetch_add(1, std::sync::atomic::Ordering::SeqCst); store::CANCEL.store(true, std::sync::atomic::Ordering::SeqCst); None }
         "audioDeleteAll" => { post("window.Desk&&Desk.stopAudio&&Desk.stopAudio();window.DeskMediaClear&&DeskMediaClear()".into()); store::audio_delete_all(); None }
 
         /* updates from the release page, when you ask (update.rs) */

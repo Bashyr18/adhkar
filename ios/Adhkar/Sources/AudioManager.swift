@@ -21,7 +21,32 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
         "https://everyayah.com/data/Nasser_Alqatami_128kbps/",
         "https://everyayah.com/data/Muhammad_Ayyoub_128kbps/",
         "https://everyayah.com/data/Abdullah_Basfar_192kbps/",
-        "https://everyayah.com/data/Muhammad_Jibreel_128kbps/"
+        "https://everyayah.com/data/Muhammad_Jibreel_128kbps/",
+        "https://everyayah.com/data/Ghamadi_40kbps/",
+        "https://everyayah.com/data/Hani_Rifai_192kbps/",
+        "https://everyayah.com/data/Ali_Jaber_64kbps/",
+        "https://everyayah.com/data/Abdullaah_3awwaad_Al-Juhaynee_128kbps/",
+        "https://everyayah.com/data/Salah_Al_Budair_128kbps/",
+        "https://everyayah.com/data/Muhsin_Al_Qasim_192kbps/",
+        "https://everyayah.com/data/Salaah_AbdulRahman_Bukhatir_128kbps/",
+        "https://everyayah.com/data/Fares_Abbad_64kbps/",
+        "https://everyayah.com/data/Mohammad_al_Tablaway_128kbps/",
+        "https://everyayah.com/data/Husary_Muallim_128kbps/",
+        "https://everyayah.com/data/Husary_128kbps_Mujawwad/",
+        "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/",
+        "https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/"
+    ]
+
+    /// Reciters kept as whole sūrahs: only the verses asked for are fetched, as a part of the file ("…/002.mp3#from-to/size").
+    static let wholeHosts = [
+        "https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/",
+        "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/",
+        "https://cdn.mp3quran.net/audio/raad-kurdi/r1/",
+        "https://cdn.mp3quran.net/audio/bandar-baleela/r1/",
+        "https://cdn.mp3quran.net/audio/khalid-jalil/r1/",
+        "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
+        "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/",
+        "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/"
     ]
     static let maxBytes: Int64 = 12 * 1024 * 1024
 
@@ -134,6 +159,15 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
         return false
     }
 
+    /// The address, the part of it, and the length the whole must still have.
+    static func filePart(_ u: String) -> (url: String, range: String, size: String)? {
+        guard let host = wholeHosts.first(where: { u.hasPrefix($0) }) else { return nil }
+        let tail = String(u.dropFirst(host.count))
+        guard tail.range(of: "^[0-9]{3}\\.mp3#[0-9]{1,9}-[0-9]{1,9}/[0-9]{1,9}$", options: .regularExpression) != nil else { return nil }
+        let s = tail.split(separator: "#").map(String.init), p = s[1].split(separator: "/").map(String.init)
+        return (host + s[0], p[0], p[1])
+    }
+
     static func allowedAssetPath(_ path: String) -> Bool {
         guard path.hasPrefix("audio/") && path.hasSuffix(".mp3") else { return false }
         let stem = path.dropFirst(6).dropLast(4)
@@ -229,7 +263,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
                             ok = self.copyBundledAsset(relPath: rel, to: dst)
                         }
                     } else {
-                        guard Self.safeName(n), Self.allowedURL(u) else { break }
+                        guard Self.safeName(n), Self.allowedURL(u) || Self.filePart(u) != nil else { break }
                         if FileManager.default.fileExists(atPath: dst.path) {
                             ok = true
                         } else {
@@ -268,18 +302,23 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
     }
 
     private func fetchRemote(urlStr: String, to dst: URL) -> Bool {
-        guard let url = URL(string: urlStr) else { return false }
+        let part = Self.filePart(urlStr)
+        guard let url = URL(string: part?.url ?? urlStr) else { return false }
+        var request = URLRequest(url: url)
+        if let p = part { request.setValue("bytes=" + p.range, forHTTPHeaderField: "Range") }
         let sem = DispatchSemaphore(value: 0)
         var success = false
         let tmp = dst.appendingPathExtension("part")
 
-        let task = session.dataTask(with: url) { [weak self] data, response, error in
+        let task = session.dataTask(with: request) { [weak self] data, response, error in
             defer { sem.signal() }
             guard let self = self, !self.isCancelled(), error == nil,
-                  let http = response as? HTTPURLResponse, http.statusCode == 200,
+                  let http = response as? HTTPURLResponse, http.statusCode == (part == nil ? 200 : 206),
                   let data = data, Int64(data.count) <= Self.maxBytes else {
                 return
             }
+            // Taken only when the recording is still the length its places were measured in.
+            if let p = part, http.value(forHTTPHeaderField: "Content-Range") != "bytes \(p.range)/\(p.size)" { return }
             if let ct = http.value(forHTTPHeaderField: "Content-Type")?.lowercased(),
                !ct.hasPrefix("audio/") && !ct.hasPrefix("application/octet-stream") {
                 return
@@ -355,6 +394,21 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
             self.rate = Float(max(0.5, min(1.5, speed)))
             self.qi = 0
             self.startCurrent()
+        }
+    }
+
+    /// More to follow what is playing, without a pause between; when it has already ended the page is told so by onAudioEnd, and asks again.
+    func more(namesJSON: String) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self, self.player != nil else { return }
+            let names = (namesJSON.data(using: .utf8).flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [String]) ?? []
+            for cue in names {
+                let (n, cut) = Self.part(cue)
+                let u = self.store.audioDir.appendingPathComponent(n)
+                guard Self.safeName(n), FileManager.default.fileExists(atPath: u.path) else { return }
+                self.queue.append(u)
+                self.cuts.append(cut)
+            }
         }
     }
 

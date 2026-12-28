@@ -612,6 +612,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void audioPlay(String names, double rate) { ui.post(() -> audio().play(names, (float) rate)); }
         @JavascriptInterface public void audioPause() { ui.post(() -> audio().pause()); }
         @JavascriptInterface public void audioResume() { ui.post(() -> audio().resume()); }
+        @JavascriptInterface public void audioMore(String json) { ui.post(() -> audio().more(json)); }
         @JavascriptInterface public void audioRate(double r) { ui.post(() -> audio().setRate((float) r)); }
         @JavascriptInterface public void audioStop() { ui.post(() -> audio().stop()); }
         @JavascriptInterface public void audioSession(boolean on) {

@@ -93,8 +93,14 @@
   function dot(lv) {
     return lv.level ? '<i class="q-dot l' + lv.level + (lv.part < 1 ? ' half' : '') + '"></i>' : '';
   }
+  /* From the home, the sūrah and the juzʾ one is in open where one is in them. Over the page itself, where one is there
+     already, they open at their beginning. */
+  function place(from, to) {
+    var p = F.over ? 0 : K.place();
+    return p > from && p <= to ? p : 0;
+  }
   function here() {
-    return K.suraOf(U.at() || D().at.p || 1);
+    return K.suraOf(U.at() || K.place() || 1);
   }
   function onPage(p) {
     return L('Page ', 'صفحة ') + N(p);
@@ -103,9 +109,10 @@
     var x = K.sura(s),
       end = K.suraEnd(s),
       f = readIn(x.p, end),
-      cur = curSura != null ? s === curSura : !!(D().at.p && s === here());
+      cur = curSura != null ? s === curSura : !!(D().at.p && s === here()),
+      mine = cur ? place(x.p, end) : 0;
     return row({
-      p: x.p,
+      p: mine || x.p,
       s: s,
       cur: cur,
       lead: seal(N(s), f >= 1 ? 'full' : ''),
@@ -127,9 +134,10 @@
         curJuz != null
           ? j === curJuz
           : (function () {
-              var now = U.at() || D().at.p;
+              var now = U.at() || K.place();
               return !!(now && K.juzOf(now) === j);
             })(),
+      mine = cur ? place(x.p, x.end) : 0,
       ar = '<span class="qx-ar" aria-hidden="true">' + glyph(0xe200 + j) + '</span>',
       h = '';
     for (var i = 0; i < 8; i++) {
@@ -158,7 +166,7 @@
     return (
       '<div class="qx-j">' +
       row({
-        p: x.p,
+        p: mine || x.p,
         cur: cur,
         lead: seal(N(j), f >= 1 ? 'full' : ''),
         t: (A.ar() ? ar + '<span class="sr">الجزء ' + N(j) + '</span>' : 'Juzʾ ' + j) + dot(K.levelOf(x.p, x.end)),
@@ -235,7 +243,7 @@
       var curS = D().at.p ? here() : 0;
       for (i = 1; i <= 114; i++) h += suraRow(i, curS);
     } else if (F.tab === 'juz') {
-      var now = U.at() || D().at.p,
+      var now = U.at() || K.place(),
         curJ = now ? K.juzOf(now) : 0;
       for (i = 1; i <= 30; i++) h += juzRow(i, curJ);
     } else if (F.tab === 'map') h = mapHTML('read') + mapHTML('known');
@@ -478,6 +486,7 @@
   /* the same index over the page */
   A.acts['q-find'] = function () {
     if (F.tab === 'map') F.tab = 'sura';
+    F.over = true;
     var sh = A.sheet(L('Go to', 'انتقل إلى'), '<div class="qx">' + indexHTML() + '</div>', { cls: 'q-go' });
     bindIndex(sh.el);
     var c = $('.qx-l .cur', sh.el);
@@ -490,12 +499,7 @@
     return '#/q/' + w.p + (w.id === 'review' ? '/test/' + w.to : '');
   }
   function hero(n) {
-    var s = K.suraOf(n.p),
-      opens = Q.s.findIndex(function (x) {
-        return x[5] === n.p;
-      });
-    if (opens >= 0) s = opens + 1;
-    if (n.a) s = n.a;
+    var s = n.a || K.suraOf(n.p);
     var letters = glyph(s === 1 ? 0xe001 : 0xe100 + s);
     return (
       '<section class="card qh-now"><div class="qh-hd"><b>' +
@@ -688,6 +692,7 @@
     if (a[0] === 'lead') return lead();
     if (a[0] === 'tarawih') return tarawih();
     if (a[0] === 'juz' || a[0] === 'saved' || a[0] === 'map') F.tab = a[0];
+    F.over = false;
     var st = K.streak(),
       ways = K.ways(),
       off = A.N.has ? U.lacking(1, 604) : [];
@@ -719,6 +724,9 @@
       tab: 2,
       mount: function (el) {
         bindIndex(el);
+        A.ink($('.ink', el));
+      },
+      back: function (el) {
         A.ink($('.ink', el));
       },
       unmount: A.inkRest

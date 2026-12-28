@@ -456,7 +456,7 @@
       /* one picture drawn unseen, so that the first one seen costs nothing */
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          if (!now.isConnected || now.classList.contains('was')) return;
+          if (!A.live(now) || now.classList.contains('was')) return;
           now.style.opacity = '';
           if (quick) return gone(old);
           now.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.3,0,.3,1)' });
@@ -476,7 +476,7 @@
     });
   };
   function gone(el) {
-    if (!el.isConnected) return;
+    if (!A.live(el)) return;
     el.querySelectorAll('canvas').forEach(function (c) {
       c.width = c.height = 0;
     });
@@ -585,7 +585,17 @@
     /* a bright moon drowns the faint stars */
     var moon = A.moonNow(n.now);
     q('.stars').style.opacity = (dark * (1 - 0.3 * moon.lit * A.clamp(moon.alt / 20, 0, 1))).toFixed(3);
-    if (dark && S.loc) stars(q('.stars'), n.now);
+    /* a new picture is shown before its stars are worked out: measuring it here would lay the whole page out twice */
+    var over = q('.stars');
+    if (dark && S.loc) {
+      if (over._key) stars(over, n.now);
+      else
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            if (S.loc && A.live(over)) stars(over, A.now().now);
+          }, 0);
+        });
+    }
     view.classList.toggle('night', dark > 0.5);
 
     var light = stoneLight(seenBy, deck);
@@ -677,19 +687,20 @@
     box.style.visibility = +box.style.opacity > 0.01 ? '' : 'hidden';
     path(q('[data-sky-path]'), q('[data-sky-marks]'), n, day, tall, f);
   }
-  /* A strong wind carries the cloud over faster, and all of it goes the way the wind goes. The clouds move by themselves;
-     only their pace is set, when it changes. */
+  /* A strong wind carries the cloud over faster, always the same way: turning the weather on or off never sends it back.
+     The clouds move by themselves; only their pace is set, when it changes. */
   function drift(view, pace) {
     pace = Math.round(pace * 4) / 4;
-    if ((view._pace || 1) === pace) return;
+    /* while its page waited behind another the clouds were stopped, and they start again at their own pace */
+    var kept = view._cloud ? view._cloud.playState !== 'idle' : pace === 1;
+    if ((view._pace || 1) === pace && kept) return;
     view._pace = pace;
+    view._cloud = null;
     view.querySelectorAll('.cl i, .sk-veil i').forEach(function (i) {
       (i.getAnimations ? i.getAnimations() : []).forEach(function (a) {
         if (a.animationName !== 'skDrift' && a.animationName !== 'skBlow') return;
-        /* Backwards it would run out at its beginning: it is first set many rounds on, at the same place in its round. */
-        if (pace < 0 && a.playbackRate > 0 && a.currentTime !== null)
-          a.currentTime = +a.currentTime + 4000 * a.effect.getTiming().duration;
         a.updatePlaybackRate(pace);
+        view._cloud = a;
       });
     });
   }
@@ -705,8 +716,6 @@
     view.classList.toggle('wx', !!w);
     view.classList.toggle('dusty', !!(w && w.kind === 'dust'));
     view.classList.toggle('wet', !!(w && (w.kind === 'rain' || w.kind === 'snow')));
-    var left = !!w && Math.sin((w.from * Math.PI) / 180) < 0;
-    view.classList.toggle('leftward', left);
     if (w) {
       A.wx.build(view, w);
       coat(view, lit);
@@ -717,7 +726,7 @@
       });
     }
     A.wx.air(view, wx, lit);
-    drift(view, (w && A.wx.storm.strength(w) > 0 ? 1 + w.wind / 24 : 1) * (left ? -1 : 1));
+    drift(view, w && A.wx.storm.strength(w) > 0 ? 1 + w.wind / 24 : 1);
     var bar = $('[data-sky-try]', view.parentNode);
     if (bar) {
       var on = w && w.demo ? w.demo : '';
@@ -1012,7 +1021,7 @@
         seen = new IntersectionObserver(function (e) {
           var visible = e[e.length - 1].isIntersecting;
           sky.classList.toggle('away', !visible);
-          if (visible && !document.hidden && sky.isConnected) {
+          if (visible && !document.hidden && A.live(sky)) {
             A.skyTick(el, A.now());
             if (A.wx.back) A.wx.back();
           }
@@ -1114,7 +1123,7 @@
       span = quick ? 1 : Math.min(1500, 620 + Math.abs(to - from) / 42000),
       me = look;
     (function step(ts) {
-      if (look !== me || !me.sky.isConnected) return;
+      if (look !== me || !A.live(me.sky)) return;
       if (ts && !t0) t0 = ts;
       var k = quick ? 1 : A.clamp((ts - t0 || 0) / span, 0, 1),
         e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -1152,7 +1161,7 @@
     if (!look) return;
     var me = look;
     clearTimeout(me.back);
-    if (!me.sky.isConnected) return A.skyNow();
+    if (!A.live(me.sky)) return A.skyNow();
     unlook(me);
     glide(Date.now(), function () {
       if (look === me) look = null;
@@ -1179,12 +1188,13 @@
     var pad = $('[data-sky-hand]', sky),
       from = null;
     if (!pad) return;
-    pad.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      sky._dragged = false;
+    /* taken hold of anywhere in the picture, the sun as well; its buttons and links keep their own press */
+    sky.addEventListener('pointerdown', function (e) {
+      from = null;
+      if (e.button || e.target.closest('button,a')) return;
       from = { x: e.clientX, ms: 0, on: false, id: e.pointerId };
     });
-    pad.addEventListener('pointermove', function (e) {
+    sky.addEventListener('pointermove', function (e) {
       if (!from || e.pointerId !== from.id) return;
       var dx = e.clientX - from.x;
       if (!from.on) {
@@ -1195,7 +1205,7 @@
         from.ms = look.ms;
         from.x = e.clientX;
         try {
-          pad.setPointerCapture(e.pointerId);
+          sky.setPointerCapture(e.pointerId);
         } catch (x) {}
         return;
       }
@@ -1213,7 +1223,6 @@
     });
     /* What is in the sky answers a touch: the sun flares, the flock takes fright and gathers again, the moon opens, and
        after dark a star falls where you touched. */
-    // The high arc on tablets extends above the drag pad. Keep links and prayer buttons independent.
     /* held a moment, the scene offers the other masjids */
     var hold = 0,
       at = null,
@@ -1221,18 +1230,22 @@
         clearTimeout(hold);
         at = null;
       };
+    /* a mouse that takes hold of the picture slowly is not asking for the list */
     sky.addEventListener('pointerdown', function (e) {
       sky._dragged = false;
       letGo();
       if (e.button || e.target.closest('button,a')) return;
       at = [e.clientX, e.clientY];
-      hold = setTimeout(function () {
-        if (!at || sky._dragged || !sky.isConnected) return;
-        sky._dragged = true;
-        from = at = null;
-        A.N.haptic('tick');
-        A.land.sheet();
-      }, 480);
+      hold = setTimeout(
+        function () {
+          if (!at || sky._dragged || !A.live(sky)) return;
+          sky._dragged = true;
+          from = at = null;
+          A.N.haptic('tick');
+          A.land.sheet();
+        },
+        e.pointerType === 'mouse' ? 1100 : 480
+      );
     });
     sky.addEventListener(
       'pointermove',
@@ -1282,7 +1295,7 @@
       }
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) {
-      pad.addEventListener(k, function () {
+      sky.addEventListener(k, function () {
         if (from && from.on && look) later();
         from = null;
       });

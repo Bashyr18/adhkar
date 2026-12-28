@@ -203,7 +203,7 @@
     }
   }
   function frame() {
-    if (!run || !run.el.isConnected) {
+    if (!run || !A.live(run.el)) {
       P.stop();
       return;
     }
@@ -484,7 +484,7 @@
       card.classList.remove('go');
     }
     function one() {
-      if (!card.isConnected || document.hidden) return;
+      if (!A.live(card) || document.hidden) return;
       if (n >= 5) return rest();
       n++;
       num.textContent = A.fmtN(n);
@@ -764,7 +764,7 @@
       taps = 0,
       paused = false;
     function show(i) {
-      if (!el.isConnected) return;
+      if (!A.live(el)) return;
       step = i;
       var st = STEPS[i];
       el.dataset.ct = i;

@@ -1,5 +1,5 @@
 """The app as one HTML file, for testers in a browser: the release bundle with its fonts, images and icon embedded.
-Recitations stream from hisnmuslim.com and everyayah.com (the app downloads them instead); phone-only features
+Recitations stream from hisnmuslim.com, everyayah.com and mp3quran.net (the app downloads them instead); phone-only features
 (reminders, widgets, silencing, the floating dhikr) are simply absent in a browser.
 Usage: python tools/standalone.py <bundle dir> <out.html>"""
 import base64, hashlib, os, re, sys, json
@@ -31,7 +31,7 @@ assets['icon.svg'] = icon
 boot_code = 'window.ADHKAR_WEB_AUDIO=true;window.ADHKAR_CHUNKS=null;window.ASSETS=' + json.dumps(assets) + ';'
 app_code = '\n' + js.replace('</script', '<\\/script') + '\n'
 csp = ("default-src 'none'; script-src %s %s; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; "
-       "media-src https://www.hisnmuslim.com https://everyayah.com; connect-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'") % (sha256_csp(boot_code), sha256_csp(app_code))
+       "media-src https://www.hisnmuslim.com https://everyayah.com https://cdn.mp3quran.net; connect-src data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'") % (sha256_csp(boot_code), sha256_csp(app_code))
 html = re.sub(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">', '<meta http-equiv="Content-Security-Policy" content="%s">' % csp, html)
 html = re.sub(r'<link rel="preload"[^>]*>\n?', '', html)
 html = html.replace('<link rel="icon" href="icon.svg" type="image/svg+xml">', '<link rel="icon" href="%s" type="image/svg+xml">' % icon)

@@ -132,9 +132,12 @@ final class Overlay {
 
         JSONObject prefs = Store.config(app).optJSONObject("nudge");
         boolean motion = (prefs == null || prefs.optBoolean("motion", true)) && ValueAnimator.areAnimatorsEnabled();
-        boolean haptics = prefs == null || prefs.optBoolean("haptics", true);
-        /* counting faster than 1× comes with a firmer touch */
-        final boolean firm = prefs != null && prefs.optBoolean("firm");
+        boolean haptics = prefs == null || prefs.optBoolean("haptics", true) && !"off".equals(prefs.optString("touch"));
+        /* as firm as was asked: a tick on each count and a click on the eleventh, or one or two steps up from that */
+        final String touch = prefs == null ? "light" : prefs.optString("touch", "light");
+        final int each = "strong".equals(touch) ? HapticFeedbackConstants.LONG_PRESS
+                : "medium".equals(touch) ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.CLOCK_TICK;
+        final int bead = "light".equals(touch) ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.LONG_PRESS;
         final Dress dress = dress(app, prefs, System.currentTimeMillis());
         /* it never counts before you do: it asks, and the first tap begins (or counts one, in tap-only mode) */
         final boolean auto = phrase.optBoolean("auto", true);
@@ -311,7 +314,7 @@ final class Overlay {
             Store.bumpNudge(app, say.id);
             /* a firmer touch closes each eleven, as the larger bead does in the hand */
             if (haptics) words.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM
-                    : firm ? HapticFeedbackConstants.LONG_PRESS : n % 11 == 0 ? HapticFeedbackConstants.CONTEXT_CLICK : HapticFeedbackConstants.CLOCK_TICK);
+                    : n % 11 == 0 ? bead : each);
             glyph.setVisibility(View.GONE);
             line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, say.normal);
             line.setText(full && L.ar ? "حُسبت" : say.sub);
