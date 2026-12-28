@@ -4995,6 +4995,49 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
 
 setTimeout(function () {
   ok(global.__arEnv.w.__arCheck(), 'the reader is translated in Arabic mode');
+  {
+    const env = boot('2026-12-28T12:00:00Z', { prefs: { lang: 'en' } });
+    const A = env.w.A;
+    A.toast('Tap the page for the controls. Hold a verse to open it.', 'quran');
+    ok(env.w.document.querySelector('#toast').classList.contains('on'), 'toast shown before language switch');
+    A.S.prefs.lang = 'ar';
+    A.applyLang();
+    ok(
+      !env.w.document.querySelector('#toast').classList.contains('on'),
+      'switching to Arabic clears stale English toast'
+    );
+    for (const phrase of [
+      'Tap the page for the controls. Hold a verse to open it.',
+      'Remove downloaded recitations?',
+      'Remove a city to add another.',
+      'Translation unavailable',
+      'Travel guide',
+      'Fajr made up. May Allah accept it.',
+      'Had you prayed Fajr?'
+    ]) {
+      const tr = A.T(phrase);
+      ok(tr !== phrase && !/[A-Za-z]{3,}/.test(tr), 'Arabic translation present for: ' + phrase + ' => ' + tr);
+    }
+    env.w.close();
+  }
+  /* Every view inside a lazy bundle chunk must be mapped in ui.js ROUTE_CHUNK */
+  {
+    const bundleSrc = fs.readFileSync(path.join(ROOT, 'tools', 'bundle.py'), 'utf8');
+    const uiSrc = fs.readFileSync(path.join(ROOT, 'web', 'js', 'ui.js'), 'utf8');
+    const rcMatch = /var ROUTE_CHUNK = \{([^}]+)\}/.exec(uiSrc);
+    ok(!!rcMatch, 'ROUTE_CHUNK present in ui.js');
+    const rc = {};
+    for (const m of rcMatch[1].matchAll(/(\w+)\s*:\s*'([^']+)'/g)) rc[m[1]] = m[2];
+    for (const cm of bundleSrc.matchAll(/'([a-z-]+)'\s*:\s*\[([^\]]+)\]/g)) {
+      const cname = cm[1];
+      for (const fm of cm[2].matchAll(/'js\/([^']+)'/g)) {
+        const src = fs.readFileSync(path.join(ROOT, 'web', 'js', fm[1]), 'utf8');
+        for (const vm of src.matchAll(/A\.V\.(\w+)\s*=/g)) {
+          ok(rc[vm[1]] === cname, 'lazy view ' + vm[1] + ' (' + fm[1] + ') mapped to chunk ' + cname);
+        }
+      }
+    }
+  }
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 }, 50);

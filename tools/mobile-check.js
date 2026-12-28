@@ -61,6 +61,12 @@ module.exports = async function (p) {
       }
       await frame();
       let key = w + ' ' + (route || 'today');
+      if (route === 'print') {
+        assert.ok(
+          await ev("!!document.querySelector('.pr-prev') && !document.querySelector('.sky')"),
+          key + ' print view loaded (not fallback Today)'
+        );
+      }
       if (!route) await ev('document.fonts.ready.then(()=>true)');
       const first = await ev("document.querySelector('.view > .top')?.nextElementSibling?.offsetTop");
       await scroll(100000);

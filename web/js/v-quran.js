@@ -253,6 +253,8 @@
             ),
             'quran'
           );
+        var th = $('#toast');
+        if (th) th.dataset.hint = 'qr';
       }, 900);
     }
   }
@@ -262,6 +264,11 @@
     clearTimeout(R.hint);
     clearTimeout(R.ahead);
     clearTimeout(R.press);
+    var th = $('#toast');
+    if (th && th.dataset.hint === 'qr') {
+      th.classList.remove('on');
+      delete th.dataset.hint;
+    }
     if (R.raf) cancelAnimationFrame(R.raf);
     R.bounds?.disconnect();
     removeEventListener('resize', R.fit);
@@ -695,6 +702,11 @@
     track.addEventListener('pointerdown', function (e) {
       if (e.button > 0 || !R || R.track !== track) return;
       clearTimeout(R.press);
+      var th = $('#toast');
+      if (th && th.dataset.hint === 'qr') {
+        th.classList.remove('on');
+        delete th.dataset.hint;
+      }
       var w = e.target.closest('[data-a][data-s]');
       R.destination = null;
       R.held = true;

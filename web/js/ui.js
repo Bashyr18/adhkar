@@ -1585,6 +1585,7 @@
     notebook: 'notebook',
     insights: 'insights',
     modesty: 'guide',
+    print: 'print',
     desk: 'desk'
   };
   /* Tiny core-safe helpers lifted from lazy chunks so Today/Profile/Search work before chunks load. */

@@ -400,8 +400,13 @@
       e.preventDefault();
       if (matchMedia('(pointer:fine)').matches) suraSheet(+r.dataset.sura);
     });
+    if (F.tab === 'sura') A.hint('sura', 'Hold a sūrah for listening and memory options.', 'quran');
   }
   function suraSheet(s) {
+    if (S.hints && !S.hints.sura) {
+      S.hints.sura = 1;
+      A.saveLocal();
+    }
     var x = K.sura(s),
       end = K.suraEnd(s),
       lv = K.levelOf(x.p, end, 's' + s).level,

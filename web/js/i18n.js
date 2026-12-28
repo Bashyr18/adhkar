@@ -2335,6 +2335,34 @@
       function (m) {
         return 'ما شاء الله. المراجعة القادمة ' + T(m[1]);
       }
+    ],
+    [
+      /^(.+) made up\. May Allah accept it\.$/,
+      function (m) {
+        return T(m[1]) + ' قُضيت، تقبّل الله منك.';
+      }
+    ],
+    [
+      /^Had you prayed (.+)\?$/,
+      function (m) {
+        return 'هل كنتِ قد صلّيتِ ' + T(m[1]) + '؟';
+      }
+    ],
+    [
+      /^Only ([\d٠-٩]+) days since your last period\. Ask a scholar whether this is a period or istiḥāḍah\.$/,
+      function (m) {
+        return 'مرّت ' + digits(m[1]) + ' أيام فقط منذ دورتك السابقة. اسألي أهل العلم إن كان حيضًا أم استحاضة.';
+      }
+    ],
+    [
+      /^Its time had begun before your (bleeding|period)\. If you had not prayed it, it is made up when you are pure\.$/,
+      function (m) {
+        return (
+          'دخل وقتها قبل بداية ' +
+          (m[1] === 'bleeding' ? 'النفاس' : 'الدورة') +
+          '. إن لم تكوني قد صلّيتها فتُقضى بعد الطهر.'
+        );
+      }
     ]
   ];
   function T(s) {
@@ -2448,6 +2476,11 @@
       ar = A.ar();
     r.setAttribute('lang', ar ? 'ar' : 'en');
     r.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    var t = document.getElementById('toast');
+    if (t) {
+      t.classList.remove('on');
+      delete t.dataset.hint;
+    }
   };
   /* everything that appears on the page is localized as it appears: views, the reader, sheets, live countdowns */
   var pending = [],
@@ -2880,7 +2913,41 @@
       'صيام العاشر (مع التاسع) يكفّر السنة التي قبله (مسلم ١١٦٢).',
     'The first ten of Dhū al-Ḥijjah': 'عشر ذي الحجة الأولى',
     'No days are dearer to Allah for good deeds. Increase in takbīr, taḥmīd and tahlīl.':
-      'العمل الصالح فيها أحب إلى الله منه في غيرها. أكثر من التكبير والتحميد والتهليل.'
+      'العمل الصالح فيها أحب إلى الله منه في غيرها. أكثر من التكبير والتحميد والتهليل.',
+    'Tap the page for the controls. Hold a verse to open it.': 'اضغط الصفحة للأدوات، واضغط مطوّلًا على آية لفتحها.',
+    'Hold a sūrah for listening and memory options.': 'اضغط مطوّلًا على أي سورة لخيارات الاستماع والحفظ.',
+    'Remove downloaded recitations?': 'حذف التلاوات المنزّلة؟',
+    'They can be downloaded again at any time.': 'يمكن تنزيلها مجددًا في أي وقت.',
+    'Remove a city to add another.': 'احذف مدينة لإضافة أخرى.',
+    'Current location': 'الموقع الحالي',
+    'Remove city': 'حذف المدينة',
+    'No matching cities': 'لا توجد مدن مطابقة',
+    'Reset today’s progress?': 'إعادة ضبط تقدّم اليوم؟',
+    'Fajr Sunnah': 'سنّة الفجر',
+    'Prayer recorded': 'سُجّلت الصلاة',
+    'Delete this duʿāʾ?': 'حذف هذا الدعاء؟',
+    'It will be removed from your journal.': 'سيُحذف من دفترك.',
+    'Translation unavailable': 'الترجمة غير متاحة',
+    'Try loading the translation again?': 'هل تريد إعادة محاولة تحميل الترجمة؟',
+    Retry: 'إعادة المحاولة',
+    'Tap to undo': 'اضغط للتراجع',
+    'Travel mode ends at Fajr.': 'ينتهي وضع السفر عند الفجر.',
+    'Travel guide': 'دليل السفر',
+    Coordinates: 'الإحداثيات',
+    'Clear the record?': 'مسح السجل؟',
+    'Owed and made-up counts return to zero.': 'تعود أعداد الفوائت والقضاء إلى الصفر.',
+    'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.':
+      'أكّد أنك جمعت بين الظهر والعصر. هذا الخيار للظهر فقط ولا يشمل الجمعة.',
+    'Save khatm': 'حفظ الختمة',
+    'Save this khatm and start a new reading record?': 'حفظ هذه الختمة وبدء سجل قراءة جديد؟',
+    'Fast logged. May Allah accept it.': 'سُجّل الصيام، تقبّل الله منك.',
+    'Calendar updated': 'حُدّث التقويم',
+    'Make-up fast removed for today': 'أُلغي قضاء اليوم',
+    'Make-up fast logged. May Allah accept it.': 'سُجّل يوم القضاء، تقبّل الله منك.',
+    'Tarāwīḥ is prayed on the nights of Ramaḍān': 'تُصلّى التراويح في ليالي رمضان',
+    'Fasting record': 'سجل الصيام',
+    'Share card': 'مشاركة البطاقة',
+    'The duʿāʾ for breaking the fast': 'دعاء الإفطار'
   });
   A.applyLang();
 })();

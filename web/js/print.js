@@ -321,7 +321,7 @@
       ['sunnah', 'Sunnah', 'sun']
     ];
     var h =
-      A.back('Back', '#/profile') +
+      A.back(T('Settings'), '#/settings') +
       '<header class="top"><div class="tt"><div class="eyebrow">' +
       esc(
         P.what === 'family' || P.what === 'sunnah'
