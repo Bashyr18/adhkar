@@ -752,9 +752,11 @@ public class MainActivity extends Activity implements SensorEventListener {
                 try {
                     File tmp = new File(getFilesDir(), "state.json.tmp"), dst = new File(getFilesDir(), "state.json");
                     try (FileOutputStream fo = new FileOutputStream(tmp)) { fo.write(json.getBytes(StandardCharsets.UTF_8)); fo.getFD().sync(); }
-                    if (!tmp.renameTo(dst)) { dst.delete(); tmp.renameTo(dst); }
+                    if (!tmp.renameTo(dst)) return;
                     /* the state on disk now holds the counts it took from the floating island: the batch may go */
-                    if (dst.exists()) Store.ackNudge(MainActivity.this, json);
+                    Store.ackNudge(MainActivity.this, json);
+                    if (Store.ackEvents(MainActivity.this, json) && visible)
+                        js("window.A&&A.drainWidgets&&A.drainWidgets()");
                 } catch (Exception ignored) { }
             });
         }

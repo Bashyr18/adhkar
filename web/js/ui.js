@@ -921,11 +921,13 @@
         A.syncBack();
         from.setAttribute('aria-expanded', 'false');
         pane.remove();
-        p.classList.add('out');
-        setTimeout(function () {
-          p.remove();
-        }, 160);
-        if (from.isConnected) from.focus({ preventScroll: true });
+        if (silent) p.remove();
+        else {
+          p.inert = true;
+          p.classList.add('out');
+          setTimeout(() => p.remove(), 110);
+          if (from.isConnected) from.focus({ preventScroll: true });
+        }
       }
     };
     p.addEventListener('keydown', function (e) {
@@ -954,7 +956,13 @@
     A.syncBack();
     if (mount) mount(p, o);
     A.syncSegs(p);
-    p.focus({ preventScroll: true });
+    // Keyboard users enter the menu immediately. Touch can wait until layout.
+    if (from.matches(':focus-visible')) p.focus({ preventScroll: true });
+    else
+      requestAnimationFrame(() => {
+        if (!o.closed && sheetStack[sheetStack.length - 1] === o && !p.contains(document.activeElement))
+          p.focus({ preventScroll: true });
+      });
     return o;
   };
   /* Today's corner: the person, the reminders, the settings and the light of the app, all under one button */
@@ -1020,7 +1028,10 @@
         '"><i></i></button></div>',
       A.T('Menu'),
       function (p) {
-        if (A.readyNotebook) A.readyNotebook();
+        if (A.readyNotebook)
+          idle(() => {
+            if (p.isConnected && !p.classList.contains('out')) A.readyNotebook();
+          });
         p.addEventListener('click', function (e) {
           var m = e.target.closest('[data-mode]');
           if (!m) return;
@@ -1590,6 +1601,7 @@
   };
   A.eraseNotebook = function () {
     try {
+      localStorage.removeItem('adhkar.private.draft.v1');
       localStorage.removeItem('adhkar.private.v1');
       localStorage.removeItem('adhkar.private.bio.v1');
       localStorage.removeItem('adhkar.private.nobio');
@@ -1679,7 +1691,7 @@
     var view = cur.view;
     if (!view || view.parentNode !== app || cur.lang !== A.ar() || cur.phone !== A.phoneLayout()) return false;
     if (A.beforePage) A.beforePage(view);
-    var was = written(cur.html, name),
+    var was = cur.template || written(cur.html, name),
       now = written(v.html, name),
       line = cur.line,
       n = was.childNodes.length;
@@ -1705,6 +1717,7 @@
     }
     var sum = now.querySelector(':scope > .cap-summary');
     if (sum) sum = sum.cloneNode(true);
+    v.template = now.cloneNode(true);
     A.mend.parts(view, was, now);
     if (sum) {
       var shown = view.querySelector(':scope > .cap-summary');
@@ -1766,7 +1779,16 @@
   }
   A.readySoon = readySoon;
   function ready() {
-    if (!built || document.hidden || !A.phoneLayout() || !S.profile.onboarded || app.className === 'bare') return;
+    if (
+      navigator.connection?.saveData ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+      !built ||
+      document.hidden ||
+      !A.phoneLayout() ||
+      !S.profile.onboarded ||
+      app.className === 'bare'
+    )
+      return;
     if (
       performance.now() - touchedAt < QUIET ||
       sheetStack.length ||
@@ -1792,7 +1814,14 @@
       return;
     }
     idle(function () {
-      if (performance.now() - touchedAt < QUIET || document.hidden) return readySoon();
+      if (
+        performance.now() - touchedAt < QUIET ||
+        document.hidden ||
+        A.quran?.sounding?.() ||
+        sheetStack.length ||
+        A.readerOpen()
+      )
+        return readySoon();
       var key = name + '/',
         node = document.createElement('div'),
         v;
@@ -1808,30 +1837,12 @@
       A.nameSwitches(node);
       if (A.ar()) A.localize(node);
       dressHeader(name, node);
-      var it = { node: node, v: v, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow(), fresh: true },
-        parts = [].slice.call(node.childNodes);
-      parts.forEach(function (n) {
-        node.removeChild(n);
-      });
+      // The page is already built off-screen. Attach once and let the browser
+      // defer layout instead of forcing a layout after every hidden card.
       app.appendChild(node);
       A.parked++;
-      /* a part of the page at a time, so that a finger put down meanwhile never waits for the whole of it */
-      (function piece() {
-        if (node.parentNode !== app || it.rev !== A.rev || lastKey === key) {
-          node.remove();
-          A.parked--;
-          return readySoon();
-        }
-        for (var t = performance.now(); parts.length && performance.now() - t < 5;) {
-          node.appendChild(parts.shift());
-          /* asked for its size, a page that is not shown is laid out all the same, and stays so */
-          if (node.lastElementChild) node.lastElementChild.getBoundingClientRect();
-        }
-        if (parts.length) return idle(piece);
-        doze(node);
-        kept[key] = it;
-        readySoon(350);
-      })();
+      kept[key] = { node, v, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow(), fresh: true };
+      readySoon(350);
     });
   }
   var paintId = 0;
@@ -1866,7 +1877,7 @@
     var fn = Object.prototype.hasOwnProperty.call(A.V, r.name) ? A.V[r.name] : A.V.today,
       key = r.name + '/' + r.a.join('/');
     var same = lastKey === key,
-      y = window.scrollY;
+      y = same ? window.scrollY : 0;
     if (!opts.keep) A.wake();
     /* keep the tab being left so switching back is instant */
     if (!same && A.skyNow) A.skyNow();
@@ -2338,10 +2349,23 @@
       A.go(h);
     }
   };
+  A.drainWidgets = function () {
+    const te = A.N.trackerEvents();
+    if (te.length && A.trkWidget) {
+      A.trkWidget(te);
+      A.N.trackerSaved(te);
+    }
+    if (A.N.widgetEvents() + A.N.shelfEvents() + te.length) A.rerender();
+  };
   window.__native.onResume = function () {
+    if (A.quran?.invalidatePages) A.quran.invalidatePages();
     if (A.readerResume) A.readerResume();
+    if (A.resumeCompass) A.resumeCompass();
     var te = A.N.trackerEvents();
-    if (te.length && A.trkWidget) A.trkWidget(te);
+    if (te.length && A.trkWidget) {
+      A.trkWidget(te);
+      A.N.trackerSaved(te);
+    }
     A.N.widgetEvents();
     A.N.shelfEvents();
     if (A.autoLocate) A.autoLocate();
@@ -2572,26 +2596,8 @@
       },
       { passive: true }
     );
-    /* instant press feedback on finger-down; switch tabs on click so accidental touches can slide off */
-    var restoreNavPill = function () {
-      var curA = nav.querySelector('a[aria-current="page"]');
-      if (!curA) return;
-      var idx = Array.prototype.indexOf.call(nav.querySelectorAll('a[data-tab]'), curA);
-      if (idx >= 0) nav.style.setProperty('--i', idx);
-    };
-    nav.addEventListener(
-      'pointerdown',
-      function (e) {
-        var a = e.target.closest('a[data-tab]');
-        if (!a) return;
-        var i = Array.prototype.indexOf.call(nav.querySelectorAll('a[data-tab]'), a);
-        nav.style.setProperty('--i', i);
-        $('.pill', nav).style.opacity = 1;
-      },
-      { passive: true }
-    );
-    nav.addEventListener('pointercancel', restoreNavPill, { passive: true });
-    nav.addEventListener('pointerleave', restoreNavPill, { passive: true });
+    // Only paint() commits selection. A cancelled press, a lost pointer or a
+    // pending lazy route must leave the pill on the page still on screen.
     nav.addEventListener('click', function (e) {
       var a = e.target.closest('a[data-tab]');
       if (!a) return;
@@ -2723,7 +2729,7 @@
     document.addEventListener('visibilitychange', function () {
       document.documentElement.classList.toggle('idle', document.hidden);
       if (document.hidden) {
-        A.save(true);
+        A.flushState();
         A.markHidden();
       } else if (!A.N.has && !sheetStack.length) A.resume();
       if (!document.hidden) {
@@ -2767,7 +2773,10 @@
     A.N.widgetEvents();
     A.N.shelfEvents();
     var wt = A.N.trackerEvents();
-    if (wt.length && A.trkWidget) A.trkWidget(wt);
+    if (wt.length && A.trkWidget) {
+      A.trkWidget(wt);
+      A.N.trackerSaved(wt);
+    }
     /* closed in the middle of reading and opened again soon after: the page is still open */
     var qn = S.quran;
     if (/^(#\/?)?$/.test(location.hash) && qn.open && qn.at.p && Date.now() - qn.at.t < 18e5) A.moved('#/q/' + qn.at.p);

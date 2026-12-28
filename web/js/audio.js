@@ -205,8 +205,16 @@
       cb && cb(true);
       return;
     }
-    jobs[tag] = cb || null;
-    A.N.call('audioDownload', JSON.stringify(list), tag);
+    const json = JSON.stringify(list),
+      active = jobs[tag];
+    if (active) {
+      if (active.json === json) {
+        if (cb) active.listeners.push(cb);
+      } else active.next.push(() => AU.download(list, tag, cb));
+      return;
+    }
+    jobs[tag] = { json, listeners: cb ? [cb] : [], next: [] };
+    A.N.call('audioDownload', json, tag);
   };
   window.__native = window.__native || {};
   window.__native.onAudio = function (json) {
@@ -235,8 +243,11 @@
     }
     if (r.state === 'progress') return;
     missingCache = null;
-    var cb = jobs[r.tag];
+    const job = jobs[r.tag];
     delete jobs[r.tag];
+    if (!job) return;
+    const cb = job.listeners.length ? (ok) => job.listeners.forEach((fn) => fn(ok)) : null;
+    if (job.next.length) Promise.resolve().then(() => job.next.forEach((run) => run()));
     if (/^quran-au/.test(r.tag)) return cb && cb(r.state === 'done');
     if (r.state === 'error') A.toast('Could not download. Check your connection and try again.', 'info');
     if (r.state === 'partial')

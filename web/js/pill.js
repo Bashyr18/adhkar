@@ -455,6 +455,7 @@
           }),
           today: mask(ar ? 'اليوم' : 'today', ui, 44, 13, 10),
           count: mask(ar ? 'عُدّ' : 'count', ui, 44, 13, 10),
+          confirm: mask(ar ? 'تأكيد' : 'Confirm', ui, 44, 13, 10),
           of33: mask(ar ? 'من ٣٣' : 'of 33', ui, 44, 13, 10),
           digits: atlas(!!ar, '#fff', 14)
         };

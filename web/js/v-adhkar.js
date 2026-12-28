@@ -2112,7 +2112,7 @@
       '</b><span>Minutes</span></div><div><b class="num">' +
       st.cur +
       '</b><span>Streak</span></div></div>' +
-      (fresh.length
+      (fresh.length && S.prefs.progressNotices
         ? '<div class="card flat row" style="text-align:left;max-width:340px">' +
           A.medal(fresh[0], true, 46) +
           '<div><div class="eyebrow" style="color:var(--gold2)">New achievement</div><div style="font-weight:800">' +

@@ -613,6 +613,7 @@
             s: (isAr ? 'صفحة ' : 'Page ') + A.fmtN(p) + ' · ' + (isAr ? 'الجزء ' : 'Juzʾ ') + A.fmtN(K.juzOf(p)),
             icon: 'quran',
             href: '#/q/' + p,
+            lookup: '#/q/' + p + '/lookup/' + s + '/' + a,
             f: [field(w + ' quran ' + Q.s[s - 1][0], 10)]
           },
           100
@@ -1069,6 +1070,11 @@
           (window.HADITH[d.key].g ? ' · ' + esc(window.HADITH[d.key].g) : '') +
           '</a></div>'
       );
+      return;
+    }
+    if (d.lookup) {
+      if (e) e.preventDefault();
+      A.go(d.lookup);
       return;
     }
     if (d.act) {

@@ -14,6 +14,7 @@ PRELOAD = ['fonts/Quicksand-400-700-latin.woff2', 'fonts/Amiri-400-arabic.woff2'
 # Dev mode (web/index.html) and jsdom smoke tests still load everything eagerly.
 CHUNKS = {
     'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js', 'js/ink.js', 'js/v-quran-home.js'],
+    'quran-text': ['js/quran-text.js'],
     'quran-en': ['js/quran-en.js'],
     'quran-cuts': ['js/quran-cuts.js'],
     'learn': ['js/v-learn.js', 'js/v-purity.js', 'js/quiz.js'],

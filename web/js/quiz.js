@@ -720,7 +720,9 @@
         (sel === 0 ? 'ok' : 'no') +
         '"><b>' +
         esc(sel === 0 ? A.T('Correct') : A.T('Not quite')) +
-        '</b><p>' +
+        '</b><p class="small faint">' +
+        esc(A.ar() ? 'شرح الدليل' : 'Guide explanation') +
+        '</p><p>' +
         esc(L(q[4])) +
         '</p>' +
         (q[5] && window.HADITH[q[5]]
@@ -731,7 +733,13 @@
             ic('link', 'xs') +
             esc(A.refLabel(q[5])) +
             '</a></div>'
-          : '') +
+          : '<p class="small faint">' +
+            esc(
+              A.ar()
+                ? 'لا يوجد مرجع حديث مباشر مرفق بهذا الشرح.'
+                : 'No direct hadith reference is attached to this explanation.'
+            ) +
+            '</p>') +
         '</div>';
       h +=
         '<button type="button" class="btn pri wide" data-a="qz-next">' +

@@ -63,19 +63,26 @@
   };
   A.debounce = function (fn, ms) {
     var t;
-    return function (immediate) {
+    function invoke() {
+      t = null;
+      return fn();
+    }
+    function run(immediate) {
       clearTimeout(t);
-      if (immediate === true) return fn();
-      t = setTimeout(fn, ms);
+      if (immediate === true) return invoke();
+      t = setTimeout(invoke, ms);
+    }
+    run.flush = function () {
+      if (t != null) run(true);
     };
+    return run;
   };
 
   /* ================= icons (24px line set) ================= */
   var IC = {
     home: 'M3.5 11.2 12 4.5l8.5 6.7M5.6 9.6V19.5h12.8V9.6M10 19.5v-5.2h4v5.2',
     book: 'M12 6.6C10 5.1 7.4 4.6 4 4.6v13.2c3.4 0 6 .5 8 2 2-1.5 4.6-2 8-2V4.6c-3.4 0-6 .5-8 2zM12 6.6v13.2',
-    beads:
-      'M8.51 13.83a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM6.26 11.4a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM5.5 8.18a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM6.43 5a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM8.8 2.69a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM12 1.85a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM15.2 2.69a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM17.57 5a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM18.5 8.18a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM17.74 11.4a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM15.49 13.83a.75 .75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zM12 15.8v2.4M12 18.2l-1.7 3.4M12 18.2l1.7 3.4',
+    beads: 'M12 3a9 9 0 1 0 9 9M12 7v5l3 2M16 3.9l2 1.3M20 7l.7 1.5',
     mosque:
       'M2.4 20.5h19.2M4.2 20.5v-8.3h10.8v8.3M4.2 12.2c0-3.7 2.8-5 5.4-7.6 2.6 2.6 5.4 3.9 5.4 7.6M9.6 4.6V2.7M7.8 20.5v-2.4a1.8 1.8 0 0 1 3.6 0v2.4M18.1 20.5V8.4l1.3-2.7 1.3 2.7v12.1M17.4 11.4h4',
     user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20.5c1-3.7 4-5.5 7.5-5.5s6.5 1.8 7.5 5.5',
@@ -352,6 +359,7 @@
       v: 10,
       /* when this state was last written; the native mirror is preferred at start when it is newer */
       savedAt: 0,
+      receipts: { wEvents: '', shelfEvents: '', tEvents: '' },
       profile: { name: '', hue: 'gold', since: todayISO(), onboarded: false, gender: '' },
       loc: null,
       cities: [],
@@ -377,6 +385,7 @@
         h24: false,
         haptics: true,
         motion: true,
+        progressNotices: false,
         /* the masjid on Today: 'auto' is that of the country, or one of js/land.js */
         masjid: 'auto',
         weather: false,
@@ -528,6 +537,14 @@
         days: {},
         khatm: { on: false, start: '', end: '', from: 1, by: 'prayer', read: {}, past: [] },
         hifz: {},
+        verses: {},
+        pageStamp: {},
+        removedMarks: {},
+        closedPlans: {},
+        planId: '',
+        atDone: 0,
+        fridayPages: {},
+        juzCredit: {},
         marks: [],
         led: {},
         lead: { len: 'usual', plan: {} },
@@ -775,9 +792,29 @@
       }
       q.marks = cleanMarks;
       q.at.p = page(q.at.p) ? +q.at.p : 0;
+      if (!q.at.p || !Number.isInteger(q.atDone) || q.atDone < 0 || q.atDone > 605) q.atDone = 0;
       q.at.t = num(q.at.t) && q.at.t >= 0 ? q.at.t : 0;
       q.at.f = page(q.at.f) && +q.at.f <= q.at.p ? +q.at.f : q.at.p;
       q.open = q.open ? 1 : 0;
+      for (const key of Object.keys(q.verses)) {
+        const [s, a] = key.split(':').map(Number),
+          h = q.verses[key];
+        if (
+          key !== s + ':' + a ||
+          !(s >= 1 && s <= 114 && a >= 1 && a <= maxAyah(s) && Number.isInteger(s) && Number.isInteger(a)) ||
+          !Array.isArray(h) ||
+          ![0, 1, 2, 3].includes(h[0]) ||
+          !date(h[1]) ||
+          !Number.isInteger(h[2]) ||
+          h[2] < 1 ||
+          h[2] > 60 ||
+          !num(h[3])
+        )
+          delete q.verses[key];
+      }
+      for (const field of ['removedMarks', 'closedPlans', 'pageStamp', 'fridayPages'])
+        for (const key of Object.keys(q[field])) if (!num(q[field][key])) delete q[field][key];
+      for (const p of Object.keys(q.juzCredit)) if (!page(p) || !date(q.juzCredit[p])) delete q.juzCredit[p];
       if (!Array.isArray(q.pill) || q.pill.length !== 4) q.pill = [0, 0, 0, 0];
       q.pill = q.pill.map(function (v) {
         return num(v) && Math.abs(v) <= 1 ? v : 0;
@@ -1073,7 +1110,8 @@
     return !(A.ar ? A.ar() : S.prefs.lang === 'ar') && S.prefs.en !== false;
   };
   var storageWarned = false;
-  var saveTimer;
+  var saveTimer,
+    notifyPending = false;
   var saveNow = function (flush) {
     clearTimeout(saveTimer);
     S.savedAt = Math.max(Date.now(), (S.savedAt || 0) + 1);
@@ -1088,7 +1126,10 @@
         A.toast('Storage is full or blocked; export a backup to keep your record safe.', 'info');
       }
     }
-    A.N.sync(!!flush);
+    if (notifyPending) A.N.sync(!!flush);
+    else if (flush && A.N.sync.flush) A.N.sync.flush();
+    notifyPending = false;
+    if (flush) A.N.readingShelf?.flush?.();
     mirrorSoon(json, !!flush);
   };
   var mirrorJson = null,
@@ -1108,9 +1149,19 @@
     }
     mirrorT = setTimeout(mirrorPush, 1500);
   }
-  /* A.rev counts every change to the saved state; a screen kept alive is reused only if it was built at this count */
+  /* A.rev tracks changes consumed by cached views. */
   A.rev = 0;
+  /* Local visual preferences and audio checkpoints have no scheduler consumers.
+    A local write must never cancel a pending domain change. */
+  A.flushState = function () {
+    saveNow(true);
+  };
+  A.saveLocal = function () {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 300);
+  };
   A.save = function (now) {
+    notifyPending = true;
     A.rev++;
     if (now) saveNow(true);
     else {
@@ -1119,6 +1170,7 @@
     }
   };
   A.reset = function () {
+    notifyPending = true;
     A.rev++;
     var d = defaults();
     Object.keys(S).forEach(function (k) {
@@ -1131,6 +1183,7 @@
   /* settings as they came: appearance, reminders, the on-screen dhikr and the desktop pill. Your counts, logs,
      profile, location and prayer calculation are kept; so is the language you chose */
   A.resetSettings = function () {
+    notifyPending = true;
     A.rev++;
     var d = defaults(),
       lang = S.prefs && S.prefs.lang;
@@ -1174,6 +1227,7 @@
   function mergeQuran(a, b) {
     if (!b) return;
     if (((b.at && b.at.t) || 0) > (a.at.t || 0)) {
+      a.atDone = b.atDone;
       a.at = Object.assign({}, b.at);
       a.trail = Array.isArray(b.trail) ? b.trail.slice() : [];
     }
@@ -1192,9 +1246,19 @@
     });
     var ka = a.khatm,
       kb = b.khatm || {};
-    if (kb.on && (!ka.on || kb.start > ka.start))
+    for (const field of ['closedPlans', 'removedMarks', 'fridayPages'])
+      for (const key of Object.keys(b[field] || {})) a[field][key] = Math.max(a[field][key] || 0, b[field][key]);
+    if (ka.on && a.closedPlans[a.planId || ka.start]) {
+      ka.on = false;
+      ka.read = {};
+    }
+    const incoming = kb.on && !a.closedPlans[b.planId || kb.start];
+    if (incoming && (!ka.on || kb.start > ka.start || (kb.start === ka.start && (b.planId || '') > (a.planId || '')))) {
+      a.planId = b.planId || '';
+      a.juzCredit = Object.assign({}, b.juzCredit);
+
       a.khatm = Object.assign({}, kb, { read: Object.assign({}, kb.read || {}), past: ka.past });
-    else if (kb.on && ka.on && kb.start === ka.start)
+    } else if (incoming && ka.on && kb.start === ka.start && (a.planId || '') === (b.planId || ''))
       Object.keys(kb.read || {}).forEach(function (p) {
         if (!ka.read[p]) ka.read[p] = kb.read[p];
       });
@@ -1214,8 +1278,17 @@
     past.sort(function (x, y) {
       return x.end < y.end ? -1 : x.end > y.end ? 1 : 0;
     });
+    for (const p of Object.keys(b.pageStamp || {}))
+      if (b.pageStamp[p] > (a.pageStamp[p] || 0)) {
+        a.pageStamp[p] = b.pageStamp[p];
+        if (b.hifz[p]) a.hifz[p] = b.hifz[p].slice();
+        else delete a.hifz[p];
+      }
+    for (const k of Object.keys(b.verses || {}))
+      if (!a.verses[k] || b.verses[k][3] > a.verses[k][3]) a.verses[k] = b.verses[k].slice();
     Object.keys(b.hifz || {}).forEach(function (p) {
-      if (!a.hifz[p] || b.hifz[p][1] > a.hifz[p][1]) a.hifz[p] = b.hifz[p].slice();
+      if ((b.pageStamp[p] || 0) >= (a.pageStamp[p] || 0) && (!a.hifz[p] || b.hifz[p][1] > a.hifz[p][1]))
+        a.hifz[p] = b.hifz[p].slice();
     });
     Object.keys(b.led || {}).forEach(function (s) {
       if (!a.led[s] || b.led[s] > a.led[s]) a.led[s] = b.led[s];
@@ -1261,6 +1334,7 @@
       )
         a.marks.push({ s: m.s, a: m.a, t: m.t || 0 });
     });
+    a.marks = a.marks.filter((m) => !a.removedMarks[m.s + ':' + m.a] || m.t > a.removedMarks[m.s + ':' + m.a]);
     a.marks.sort(function (x, y) {
       return (y.t || 0) - (x.t || 0);
     });
@@ -3199,6 +3273,24 @@
       return undefined;
     }
   }
+  // Legacy bridges return arrays. Newer bridges replay a batch until its
+  // receipt and the resulting state have been saved together.
+  function receive(key, packet) {
+    if (Array.isArray(packet)) return packet;
+    if (!packet || typeof packet.id !== 'string' || !packet.id || !Array.isArray(packet.items)) return [];
+    if (S.receipts[key] === packet.id) {
+      A.flushState();
+      return [];
+    }
+    const items = packet.items;
+    items.receipt = packet.id;
+    return items;
+  }
+  function receipt(key, events) {
+    if (!events.receipt) return false;
+    S.receipts[key] = events.receipt;
+    return true;
+  }
   A.N = {
     has: !!B,
     call: call,
@@ -3440,6 +3532,15 @@
     }, 400),
     /* the words of the sessions and the days of the calendar, kept beside the widgets so that they read, count and plan
        with the app closed. Each is handed over only when it has changed. */
+    // A page turn only changes the reading widget. Leave prayer scheduling,
+    // locations, calendar and the watch snapshot alone.
+    readingShelf: A.debounce(function () {
+      if (!B || typeof B.shelf !== 'function' || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || !A.quran) return;
+      const json = JSON.stringify(A.quran.shelf());
+      if (shelved.quran === json) return;
+      shelved.quran = json;
+      call('shelf', 'quran', json);
+    }, 650),
     shelf: A.debounce(function () {
       if (!B || typeof B.shelf !== 'function' || window.ADHKAR_DESKTOP || window.ADHKAR_IOS) return;
       var put = function (name, o) {
@@ -3512,7 +3613,7 @@
       } catch (e) {
         ev = [];
       }
-      if (!Array.isArray(ev)) return 0;
+      ev = receive('shelfEvents', ev);
       var changed = 0;
       ev.forEach(function (x) {
         if (!x || !/^\d{4}-\d\d-\d\d$/.test(x.d || '')) return;
@@ -3530,7 +3631,8 @@
           /* a page read from the widget, or from the muṣḥaf in the hand and marked there */
           if (!A.quran || !(x.p >= 1 && x.p <= 604) || x.d > A.today()) return;
           A.quran.log(x.p, x.p, 'read', x.d);
-          A.quran.at(Math.min(604, x.p + 1));
+          if (!S.quran.at.p || (Number.isFinite(x.at) && x.at > S.quran.at.t))
+            A.quran.at(Math.min(604, x.p + 1), null, x.at);
           changed++;
         } else if (x.k === 'qs' || x.k === 'ql') {
           /* the passages of a prayer, chosen on the widget (qs) or recited in it (ql) */
@@ -3559,7 +3661,7 @@
           changed++;
         }
       });
-      if (changed) A.save(true);
+      if (receipt('shelfEvents', ev) || changed) A.save(true);
       return changed;
     },
     /* prayers logged from the home-screen widget */
@@ -3572,6 +3674,7 @@
       } catch (e) {
         return 0;
       }
+      ev = receive('wEvents', ev);
       var changed = 0;
       ev.forEach(function (x) {
         if (!x || !x.d || !x.p || A.PRAYERS.indexOf(x.p) < 0) return;
@@ -3586,7 +3689,7 @@
           changed++;
         }
       });
-      if (changed) A.save(true);
+      if (receipt('wEvents', ev) || changed) A.save(true);
       return changed;
     },
     /* taps, resets and finished rounds from the tracker widget */
@@ -3598,7 +3701,10 @@
       } catch (e) {
         ev = [];
       }
-      return Array.isArray(ev) ? ev : [];
+      return receive('tEvents', ev);
+    },
+    trackerSaved: function (ev) {
+      if (receipt('tEvents', ev)) A.save(true);
     },
     pinWidget: function (kind) {
       return call('pinWidget', kind) === true;

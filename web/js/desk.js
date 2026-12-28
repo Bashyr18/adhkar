@@ -1104,9 +1104,9 @@
             t: d.t,
             s: d.s || '',
             run: function () {
-              if (d.k === 'hadith' || d.k === 'quran') A.sheet(d.t, A.said(d.key, '', true));
+              if (d.key && (d.k === 'hadith' || d.k === 'quran')) A.sheet(d.t, A.said(d.key, '', true));
               else if (d.act && A.acts[d.act]) A.acts[d.act]();
-              else if (d.href) A.go(d.href);
+              else if (d.href) A.go(d.lookup || d.href);
             }
           };
         });

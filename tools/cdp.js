@@ -141,7 +141,7 @@ const getJson = (u) =>
       /* a cold profile loads slowly: wait until the app is really there */
       for (let i = 0; i < 60; i++) {
         const r = await send('Runtime.evaluate', { expression: '!!(window.A && A.S)', returnByValue: true });
-        if (r && r.result && r.result.value) break;
+        if (r?.result?.result?.value) break;
         await wait(250);
       }
     },

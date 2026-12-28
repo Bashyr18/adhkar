@@ -125,6 +125,12 @@ module.exports = async function (p) {
   await right('twice each', kahf(45, 46));
   await act('q-listen');
   assert.equal(await ev('T.on'), false, 'paused');
+  const starts = await ev('T.plays');
+  await ev(
+    "A.acts['q-voice']();Array.from(document.querySelectorAll('[data-a=q-rep]')).find(x=>x.dataset.v==='2').click();A.closeSheets();true"
+  );
+  assert.equal(await ev('T.plays'), starts, 'changing repeat while paused must not restart the player');
+  assert.equal(await ev('T.on'), false);
   const still = await ev('T.heard.length');
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(await ev('T.heard.length'), still);

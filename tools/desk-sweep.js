@@ -54,6 +54,7 @@ module.exports = async (page) => {
     out = process.argv[3],
     list = process.env.ROUTES ? process.env.ROUTES.split(',') : ROUTES,
     langs = (process.env.LANGS || 'en,ar').split(','),
+    theme = process.env.SWEEP_THEME === 'light' ? 'light' : 'dark',
     /* SIZES="1333,1600" (the desktop's two) or any "WxH" list, e.g. the phone build on a foldable:
        CDP_ORIGIN=file:///…/web/index.html SIZES="344x882,673x841" */
     sizes = (process.env.SIZES || '1333,1600').split(','),
@@ -64,7 +65,7 @@ module.exports = async (page) => {
       x.indexOf('x') > 0 ? x.split('x').map(Number) : x === '1333' ? [1333, 790] : [1600, 1000]
     )) {
       await page.send('Page.addScriptToEvaluateOnNewDocument', {
-        source: `try{localStorage.setItem('adhkar.v10', JSON.stringify({v:10,profile:{name:'Test',onboarded:true,since:'2026-10-01'},loc:{lat:6.52,lng:3.38,name:'Lagos',city:'Lagos',country:'Nigeria',src:'city',tz:1},prefs:{theme:'dark',lang:${ar ? "'ar'" : 'null'}},hints:{counting:1,tracker:1,reader:1,today:1,'pace-tap':1,fingers:1}}))}catch(e){}`
+        source: `try{localStorage.setItem('adhkar.v10', JSON.stringify({v:10,profile:{name:'Test',onboarded:true,since:'2026-10-01'},loc:{lat:6.52,lng:3.38,name:'Lagos',city:'Lagos',country:'Nigeria',src:'city',tz:1},prefs:{theme:'${theme}',lang:${ar ? "'ar'" : 'null'}},hints:{counting:1,tracker:1,reader:1,today:1,'pace-tap':1,fingers:1}}))}catch(e){}`
       });
       await page.size(w, h, 1);
       await page.send('Page.navigate', { url: process.env.CDP_ORIGIN });
@@ -105,6 +106,6 @@ module.exports = async (page) => {
   console.log(
     bad.length
       ? bad.join('\n')
-      : 'clean: ' + list.length + ' screens x ' + langs.length + ' languages x ' + sizes.length + ' sizes'
+      : 'clean: ' + list.length + ' screens x ' + langs.length + ' languages x ' + sizes.length + ' sizes in ' + theme
   );
 };

@@ -24,7 +24,12 @@ assets = {}
 for root, _, files in os.walk(os.path.join(SRC, 'img')):
     for f in files:
         full = os.path.join(root, f); rel = os.path.relpath(full, SRC).replace(os.sep, '/')
-        assets[rel] = 'data:image/%s;base64,%s' % (f.rsplit('.', 1)[1], b64(rel))
+        kind = 'svg+xml' if f.endswith('.svg') else f.rsplit('.', 1)[1]
+        assets[rel] = 'data:image/%s;base64,%s' % (kind, b64(rel))
+for f in sorted(os.listdir(os.path.join(SRC, 'quran'))):
+    if re.fullmatch(r'p[0-9]+[.]woff2', f):
+        rel = 'quran/' + f
+        assets[rel] = 'data:font/woff2;base64,' + b64(rel)
 icon = 'data:image/svg+xml;base64,' + b64('icon.svg')
 assets['icon.svg'] = icon
 

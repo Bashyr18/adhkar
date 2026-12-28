@@ -119,7 +119,7 @@
       t:
         (A.ar()
           ? name(s) + '<span class="sr">' + esc(x.ar) + '</span>'
-          : '<span class="no-tr">' + esc(x.en) + '</span>') + dot(K.levelOf(x.p, end)),
+          : '<span class="no-tr">' + esc(x.en) + '</span>') + dot(K.levelOf(x.p, end, 's' + s)),
       sub:
         (x.makki ? L('Makkan', 'مكية') : L('Madinan', 'مدنية')) +
         ' · ' +
@@ -169,7 +169,9 @@
         p: mine || x.p,
         cur: cur,
         lead: seal(N(j), f >= 1 ? 'full' : ''),
-        t: (A.ar() ? ar + '<span class="sr">الجزء ' + N(j) + '</span>' : 'Juzʾ ' + j) + dot(K.levelOf(x.p, x.end)),
+        t:
+          (A.ar() ? ar + '<span class="sr">الجزء ' + N(j) + '</span>' : 'Juzʾ ' + j) +
+          dot(K.levelOf(x.p, x.end, 'j' + j)),
         sub: esc(ref(x.s, x.a)),
         end: A.ar() ? '' : ar,
         f: f
@@ -186,7 +188,7 @@
       paths = { a: '', b: '', c: '', o: '', n: '' };
     for (var j = 1; j <= 30; j++) {
       var x = K.juz(j),
-        from = j > 1 && K.juz(j - 1).end >= x.p ? x.p + 1 : x.p;
+        from = x.p;
       if (j === 1) from = 1;
       for (var p = from, r = 0; p <= x.end; p++, r++) {
         var k =
@@ -402,7 +404,7 @@
   function suraSheet(s) {
     var x = K.sura(s),
       end = K.suraEnd(s),
-      lv = K.levelOf(x.p, end).level,
+      lv = K.levelOf(x.p, end, 's' + s).level,
       k = function (act, icon, t, on) {
         return (
           '<button type="button" class="q-k' +
@@ -453,15 +455,21 @@
   };
   A.acts['q-s-test'] = function (el) {
     var s = +el.dataset.s;
-    open(K.sura(s).p, '/test/' + K.suraEnd(s));
+    open(K.sura(s).p, '/test/' + K.suraEnd(s) + '/' + s);
   };
   A.acts['q-s-level'] = function (el) {
     var s = +el.dataset.s;
     A.closeSheets();
-    U.askLevel(K.name(s), K.sura(s).p, K.suraEnd(s), function () {
-      if (U.at()) return;
-      A.rerender();
-    });
+    U.askLevel(
+      K.name(s),
+      K.sura(s).p,
+      K.suraEnd(s),
+      function () {
+        if (U.at()) return;
+        A.rerender();
+      },
+      's' + s
+    );
   };
   A.acts['q-tab'] = function (el) {
     F.tab = el.dataset.v;
@@ -1050,13 +1058,15 @@
      A level is taken up like a brush and laid on as many juzʾ or sūrahs as are known, one tap each. */
   var knownBy = 'juz',
     brush = 3;
-  function cellAt(from, to, t, label) {
-    var l = K.levelOf(from, to);
+  function cellAt(from, to, t, label, scope) {
+    var l = K.levelOf(from, to, scope);
     return (
       '<button type="button" class="q-c l' +
       l.level +
       (l.part < 1 && l.level ? ' part' : '') +
-      '" data-a="q-paint" data-f="' +
+      '" data-a="q-paint" data-scope="' +
+      scope +
+      '" data-f="' +
       from +
       '" data-t="' +
       to +
@@ -1078,7 +1088,7 @@
         /* a page two juzʾ share is counted with the first */
         var x = K.juz(j),
           from = j > 1 && K.juz(j - 1).end >= x.p ? x.p + 1 : x.p;
-        h += cellAt(from, x.end, '<b class="num">' + N(j) + '</b>', L('Juzʾ ', 'الجزء ') + N(j));
+        h += cellAt(from, x.end, '<b class="num">' + N(j) + '</b>', L('Juzʾ ', 'الجزء ') + N(j), 'j' + j);
       }
     else
       for (var s = 1; s <= 114; s++)
@@ -1086,7 +1096,8 @@
           K.sura(s).p,
           K.suraEnd(s),
           '<small class="num">' + N(s) + '</small><b class="no-tr">' + esc(K.name(s)) + '</b>',
-          K.name(s)
+          K.name(s),
+          's' + s
         );
     return h;
   }
@@ -1217,8 +1228,8 @@
   A.acts['q-paint'] = function (el) {
     var f = +el.dataset.f,
       t = +el.dataset.t,
-      l = K.levelOf(f, t);
-    K.setLevel(f, t, l.level === brush && l.part === 1 ? 0 : brush);
+      l = K.levelOf(f, t, el.dataset.scope);
+    K.setLevel(f, t, l.level === brush && l.part === 1 ? 0 : brush, el.dataset.scope);
     A.N.haptic('tick');
     $('.q-grid').innerHTML = grid();
     $('.q-know').innerHTML = knownSum();
@@ -1244,7 +1255,7 @@
       had.length &&
       had.every(function (id) {
         var x = K.passage(id);
-        return K.levelOf(x.p, x.to).part === 1 && K.levelOf(x.p, x.to).level > 1;
+        return K.passageKnown(x);
       })
     )
       return had;
@@ -2095,7 +2106,7 @@
     } else {
       var g = K.twPages(t);
       K.twReach(t.k, t.to, v);
-      if (way === 'lead') K.log(g.a.p, g.b.p, 'prayed');
+      if (way === 'lead') K.logPassages([[g.a, g.b]]);
     }
     A.save();
     A.N.haptic('success');

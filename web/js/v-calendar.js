@@ -466,8 +466,8 @@
           if (fasted) {
             var fr = A.checkBadges();
             A.toast(
-              fr.length ? 'Achievement: ' + fr[0].name : 'May Allah accept your fast',
-              fr.length ? 'trophy' : 'heart'
+              fr.length && S.prefs.progressNotices ? A.T(fr[0].name) : 'May Allah accept your fast',
+              fr.length && S.prefs.progressNotices ? 'check' : 'heart'
             );
           }
         });

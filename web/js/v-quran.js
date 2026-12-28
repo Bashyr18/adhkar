@@ -36,84 +36,10 @@
   /* ================= the pages on this device =================
      Al-Fātiḥah, al-Kahf and the last juzʾ come with the app; the rest is fetched once, a juzʾ or the whole, from
      Quran.com, and each page is checked against the sum the app carries before it is ever shown. */
-  var FROM = 'https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p';
-  var here = null;
-  function file(p) {
-    return 'qp' + p + '.woff2';
-  }
-  function look() {
-    here = {};
-    if (!A.N.has) return;
-    var names = [];
-    for (var p = 1; p <= K.pages; p++) if (!M.has(p)) names.push(file(p));
-    try {
-      JSON.parse(A.N.call('audioHave', JSON.stringify(names)) || '[]').forEach(function (n) {
-        here[+n.slice(2, -6)] = 1;
-      });
-    } catch (e) {}
-  }
-  K.has = function (p) {
-    if (M.has(p)) return true;
-    if (!here) look();
-    return !!here[p];
-  };
+  var weight = K.weight,
+    lacking = K.lacking;
   M.src = function (p) {
-    return M.has(p) ? 'quran/p' + p + '.woff2' : 'rec/' + file(p);
-  };
-  function lacking(a, b) {
-    var out = [];
-    for (var p = a; p <= b; p++) if (!K.has(p)) out.push(p);
-    return out;
-  }
-  function downloaded() {
-    if (!A.N.has) return [];
-    look();
-    var out = [];
-    for (var p = 1; p <= K.pages; p++) if (!M.has(p) && here[p]) out.push(p);
-    return out;
-  }
-  K.downloaded = downloaded;
-  K.downloadedSize = function () {
-    var list = downloaded();
-    return list.length ? weight(list) : '';
-  };
-  K.dropPages = function (cb) {
-    var list = downloaded();
-    if (!list.length) {
-      here = null;
-      if (cb) cb(true);
-      return;
-    }
-    A.audio.download(
-      list.map(function (p) {
-        return { n: file(p), u: 'drop:' };
-      }),
-      'quran-drop',
-      function (ok) {
-        here = null;
-        if (cb) cb(ok);
-      }
-    );
-  };
-  function weight(list) {
-    var b = list.reduce(function (s, p) {
-      return s + Q.z[p - 1];
-    }, 0);
-    return N(b > 1e7 ? Math.round(b / 1048576) : +(b / 1048576).toFixed(1)) + L(' MB', ' ميغابايت');
-  }
-  K.get = function (a, b, cb) {
-    var list = lacking(a, b);
-    if (!list.length) return cb(true);
-    A.audio.download(
-      list.map(function (p) {
-        return { n: file(p), u: FROM + p + '.woff2', h: Q.h.substr((p - 1) * 16, 16) };
-      }),
-      'quran',
-      function (ok) {
-        here = null;
-        cb(ok);
-      }
-    );
+    return M.has(p) ? A.asset('quran/p' + p + '.woff2') : 'rec/qp' + p + '.woff2';
   };
   /* ================= the reader ================= */
   var R = null /* the open reader: { p, from, el, spread, … } */,
@@ -128,7 +54,7 @@
     /* the room there is, beside the rail where there is one */
     var q = $('.qr'),
       w = (q && q.clientWidth) || innerWidth;
-    return w >= 840 && w > innerHeight * 1.05;
+    return !(q && q.classList.contains('studying')) && w >= 840 && w > innerHeight * 1.05;
   }
   function slideOf(p) {
     return R.spread ? Math.floor((p - 1) / 2) : p - 1;
@@ -179,7 +105,18 @@
       bare: true,
       tab: 2,
       mount: function (el) {
-        openReader(el, p, test);
+        let lookup =
+          a[1] === 'lookup' &&
+          Q.s[+a[2] - 1] &&
+          +a[3] > 0 &&
+          +a[3] <= Q.s[+a[2] - 1][3] &&
+          K.pageOf(+a[2], +a[3]) === p;
+        openReader(el, p, test, lookup || a[1] === 'listening' || a[1] === 'reference');
+        if (test && Number.isInteger(+a[3]) && +a[3] >= 1 && +a[3] <= 114 && K.sura(+a[3]).p === p) R.testSura = +a[3];
+        if (lookup) {
+          A.moved('#/q/' + p + '/reference');
+          verse(+a[2], +a[3]);
+        }
       },
       unmount: closeReader,
       back: function () {
@@ -197,21 +134,48 @@
     R.el.dataset.night = night();
     return night() < 2 ? 'light' : 'dark';
   };
-  function openReader(el, p, test) {
+  function openReader(el, p, test, lookup) {
+    // The previous sitting's undo may still be offered on the index.
+    // It must not float over a different page or survive a language change.
+    const previous = $('#toast [data-a="q-undo"]');
+    if (previous) {
+      $('#toast').classList.remove('on');
+      previous.remove();
+      undoT = null;
+      kahfT = '';
+    }
     var was = D().at;
-    R = { p: p, from: p, el: $('.qr', el), spread: spreadNow(), test: test, shown: {}, bars: true };
+    R = {
+      p: p,
+      temporary: !!lookup,
+      from: p,
+      el: $('.qr', el),
+      spread: spreadNow(),
+      test: test,
+      shown: {},
+      bars: true
+    };
     /* the same sitting goes on, and is marked as read from where it began */
-    if (!test && was.p === p && was.f < p && p - was.f <= 60 && A.keyAt(was.t) === A.today()) R.from = was.f;
-    if (!test) D().open = 1;
+    if (!test && !lookup && !D().atDone && was.p === p && was.f < p && p - was.f <= 60 && A.keyAt(was.t) === A.today())
+      R.from = was.f;
+    if (!test && !lookup) {
+      D().open = 1;
+      A.saveLocal();
+    }
     if (P.on || P.paused) R.mark = [P.s, P.a];
     var track = $('#qrTrack', el);
     R.track = track;
     A.bars();
     build();
+    const owner = R;
+    data('quran-text', 'QURAN_TEXT', () => {
+      if (R === owner) describePage();
+    });
     if (S.prefs.wake) A.N.keepAwake(true);
     track.addEventListener('scroll', onScroll, { passive: true });
     R.fit = function () {
       if (!R) return;
+      if (R.panel && R.el.clientWidth < 840) closeSide(false);
       if (R.spread !== spreadNow()) {
         R.spread = spreadNow();
         build();
@@ -220,6 +184,15 @@
         jump(R.p);
       }
     };
+    // The rail can settle after first paint or be toggled without resizing
+    // the window. Recalculate from the space the open book actually has.
+    if (window.ResizeObserver) {
+      R.bounds = new ResizeObserver(() => {
+        if (R !== owner || !track.isConnected || !track.clientWidth) return;
+        if (R.width !== track.clientWidth || R.height !== track.clientHeight) R.fit();
+      });
+      R.bounds.observe(track);
+    }
     addEventListener('resize', R.fit);
     presses(track);
     var sl = $('#qrSl', el);
@@ -227,11 +200,28 @@
       label(+sl.value);
     });
     sl.addEventListener('change', function () {
-      go(+sl.value);
+      go(+sl.value, 'jump');
     });
     R.keys = function (e) {
-      if (!R || $('.sheet:not(.out)') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+      if (
+        !R ||
+        $('.sheet:not(.out),.dk-pal') ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.target.isContentEditable ||
+        /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) ||
+        (e.key === ' ' && e.target.closest && e.target.closest('button,a,[role=button]'))
+      )
+        return;
       var step = R.spread ? 2 : 1;
+      if (e.key === 'Escape' && R.panel) {
+        closeSide(true);
+        return;
+      }
+      if (e.target.closest?.('.qr-side')) return;
       if (e.key === 'ArrowLeft' || e.key === 'PageDown') go(R.p + step);
       else if (e.key === 'ArrowRight' || e.key === 'PageUp') go(R.p - step);
       else if (e.key === ' ') A.acts['q-listen']();
@@ -273,12 +263,13 @@
     clearTimeout(R.ahead);
     clearTimeout(R.press);
     if (R.raf) cancelAnimationFrame(R.raf);
+    R.bounds?.disconnect();
     removeEventListener('resize', R.fit);
     removeEventListener('keydown', R.keys);
     A.N.keepAwake(false);
     R = null;
     D().open = 0;
-    A.save();
+    A.flushState();
     A.bars();
     /* the voice goes on, and its bar comes to the page one goes to */
     paintAu();
@@ -297,9 +288,11 @@
   /* one unit of the page: the width or the height decides, whichever is met first */
   function size() {
     var w = R.track.clientWidth,
-      h = R.track.clientHeight,
+      h = Math.max(1, R.track.clientHeight - (R.el.classList.contains('hearing') ? 50 : 0)),
       one = R.spread ? w / 2 - 14 : w,
       wide = R.spread ? 1170 : 975;
+    R.width = w;
+    R.height = R.track.clientHeight;
     R.u = Math.min(one / wide, h / 1710);
     R.track.style.setProperty('--u', R.u + 'px');
     R.track.style.setProperty('--uo', Math.min(one / 975, h / 1896) + 'px');
@@ -310,16 +303,25 @@
     R.track.scrollLeft = -i * (w != null ? w : R.track.clientWidth);
     fill(i);
   }
-  function go(p) {
+  function go(p, reason) {
     p = A.clamp(p, 1, K.pages);
     var far = Math.abs(slideOf(p) - slideOf(R.p));
-    if (!far) return;
+    if (!far && p === R.p) return;
+    if (!R.test && reason === 'audio') {
+      R.temporary = true;
+      D().open = 0;
+      R.from = p;
+    }
     /* a leap begins a new sitting: the pages leapt over were not read */
-    if (far > 3 && !R.test) R.from = p;
+    if ((reason === 'jump' || far > 1 || p < R.p) && !R.test) R.from = p;
     fill(slideOf(p));
-    if (far > 1 || !S.prefs.motion) jump(p);
-    else R.track.scrollTo({ left: -slideOf(p) * R.track.clientWidth, behavior: 'smooth' });
-    turned(p);
+    R.destination = null;
+    if (far !== 1 || !S.prefs.motion || reason === 'audio') jump(p);
+    else {
+      R.destination = { slide: slideOf(p), until: performance.now() + 850 };
+      R.track.scrollTo({ left: -slideOf(p) * R.track.clientWidth, behavior: 'smooth' });
+    }
+    turned(p, false, reason);
   }
   K.go = function (p) {
     if (R) go(p);
@@ -333,8 +335,10 @@
       R.raf = 0;
       R.moved = Date.now();
       var width = R.track.clientWidth;
-      if (!width) return;
+      if (!width || (R.bounds && R.width > 0 && width !== R.width)) return;
       var i = A.clamp(Math.round(-R.track.scrollLeft / width), 0, R.track.children.length - 1);
+      if (R.destination && i !== R.destination.slide && performance.now() < R.destination.until) return;
+      R.destination = null;
       if (i !== slideOf(R.p)) turned(pagesOf(i)[0]);
     });
   }
@@ -346,12 +350,12 @@
     R.ahead = setTimeout(ahead, 120);
   }
   function ahead() {
-    if (!R || R.busy) return;
+    if (!R || R.busy || document.hidden) return;
     if (!still()) return (R.ahead = setTimeout(ahead, 60));
     var now = R,
       i = slideOf(R.p),
       d = R.way || 1,
-      next = [i + d, i + 2 * d, i - d, i + 3 * d].filter(function (j) {
+      next = (M.tight || P.on ? [i + d, i - d] : [i + d, i + 2 * d, i - d, i + 3 * d]).filter(function (j) {
         return R.track.children[j] && !R.shown[j];
       })[0];
     function then(what) {
@@ -387,12 +391,12 @@
       );
     }
     Object.keys(R.shown).forEach(function (k) {
-      if (Math.abs(k - i) > 3) {
+      if (Math.abs(k - i) > (M.tight ? 1 : 3)) {
         R.track.children[k].textContent = '';
         delete R.shown[k];
       }
     });
-    withMeaning(function () {});
+    M.trim(R.p);
   }
   /* no finger on the page, and none has just turned it */
   function still() {
@@ -417,6 +421,7 @@
         if (!g || R !== now) return;
         lay(g, html, j, function () {
           paintMarks(s);
+          describePage(s);
           /* the recitation may have come to this page before it was drawn */
           if (R.mark && $('[data-s="' + R.mark[0] + '"][data-a="' + R.mark[1] + '"]', s)) mark(R.mark[0], R.mark[1]);
         });
@@ -426,7 +431,10 @@
           if (R === now && s.isConnected) place(M.html(p));
         },
         function () {
-          if (R === now && s.isConnected) place(missing(p));
+          if (R === now && s.isConnected) {
+            K.damage(p);
+            place(missing(p));
+          }
         }
       );
     });
@@ -453,8 +461,9 @@
   /* the letters of the pages to come, and of a few behind */
   function gather(p, d) {
     var list = [],
-      a = d < 0 ? p - 12 : p - 3;
-    for (var i = Math.max(1, a); i <= Math.min(K.pages, a + 15); i++) if (K.has(i)) list.push(i);
+      span = M.tight || P.on ? 5 : 11,
+      a = d < 0 ? p - span + 2 : p - 2;
+    for (var i = Math.max(1, a); i <= Math.min(K.pages, a + span); i++) if (K.has(i)) list.push(i);
     return M.gather(list);
   }
   function missing(p) {
@@ -491,10 +500,11 @@
   A.acts['q-get'] = function (el) {
     var j = +el.dataset.j,
       x = j ? K.juz(j) : { p: 1, end: K.pages };
-    $$('.qr-miss button').forEach(function (b) {
+    $$('[data-a="q-get"]').forEach(function (b) {
       b.disabled = true;
     });
     K.get(x.p, x.end, function (ok) {
+      $$('[data-a="q-get"]').forEach((b) => (b.disabled = false));
       if (!ok) A.toast(L('Some pages did not arrive. Try again.', 'لم تصل بعض الصفحات. حاول مرة أخرى.'), 'info');
       if (R) {
         R.shown = {};
@@ -516,24 +526,36 @@
       N(K.hizbOf(p)) +
       (K.ui.rakOf && K.ui.rakOf(p) ? ' · ' + K.ui.rakOf(p) : '');
   }
-  function turned(p, first) {
+  function turned(p, first, reason) {
+    if (!first && !R.test && reason !== 'audio') {
+      if (R.temporary || p < R.p || slideOf(p) - slideOf(R.p) > 1) R.from = p;
+      R.temporary = false;
+      D().open = 1;
+    }
     if (p !== R.p) R.way = p < R.p ? -1 : 1;
     R.p = p;
     if (!first) fill(slideOf(p));
     label(p);
+    describePage();
     $('#qrSl').value = p;
     /* a page tested from memory is not where one is reading */
-    if (!R.test && (!first || D().at.p !== p || Date.now() - D().at.t > 6e5)) K.at(p, R.from);
-    if (!R.test) A.moved('#/q/' + p);
-    if (p >= 293 && p <= 304) S.jumuah.kahf.page = p - 293;
+    if (
+      !R.test &&
+      !R.temporary &&
+      (!first || D().at.p !== p || (!R.initialised && (D().atDone || Date.now() - D().at.t > 6e5)))
+    )
+      K.at(p, R.from);
+    R.initialised = true;
+    if (R.panel && R.panel.dataset.page !== String(p)) A.acts['q-mean']();
+    if (!R.test && !R.temporary) A.moved('#/q/' + p);
+    if (!R.test && !R.temporary && p >= 293 && p <= 304) S.jumuah.kahf.page = p - 293;
     paintDone();
   }
-  /* what "mark as read" would record: on from the khatm's own place when the page is near it, or else this sitting */
+  /* Only the contiguous sitting can be proposed for reading credit. */
   function sitting() {
     var last = R.spread ? Math.min(K.pages, pagesOf(slideOf(R.p))[1]) : R.p,
-      k = K.khatm(),
       a = Math.min(R.from, R.p);
-    if (k.on && k.next <= last && last - k.next < 60 && k.next >= 1) a = Math.min(k.next, last);
+
     return [a, last];
   }
   function recorded(x) {
@@ -553,26 +575,81 @@
       b.innerHTML = ic('check', 's') + '<span>' + L('How was it?', 'كيف كان؟') + '</span>';
       return;
     }
-    var done = recorded(sitting());
+    var x = sitting(),
+      done = recorded(x),
+      label = N(x[0]) + (x[1] !== x[0] ? '–' + N(x[1]) : '');
+    b.setAttribute('aria-label', (done ? L('Read', 'قُرئت') : L('Mark as read', 'علّمها مقروءة')) + ' ' + range(...x));
     b.classList.toggle('pri', !done);
     b.innerHTML =
-      ic('check', 's') + '<span>' + (done ? L('Read', 'قُرئت') : L('Mark as read', 'علّمها مقروءة')) + '</span>';
+      ic('check', 's') +
+      '<span>' +
+      (done ? L('Read', 'قُرئت') : L('Mark read', 'قرأت')) +
+      '<bdi dir="ltr">' +
+      label +
+      '</bdi></span>';
   }
   var undoT = null,
     kahfT = '';
-  A.acts['q-done'] = function () {
+  A.acts['q-done'] = function (el) {
     if (R.test) return grade();
     var x = sitting(),
       f = A.jumuah ? A.jumuah() : { on: false };
     if (recorded(x)) return;
+    const plan = D().khatm;
+    const finishing =
+      plan.on &&
+      K.khatm().read +
+        Array.from({ length: x[1] - x[0] + 1 }, (_, i) => x[0] + i).filter((p) => !plan.read[p]).length ===
+        K.pages;
+    if (finishing || (el && (x[0] !== x[1] || R.temporary))) {
+      const field = (n, value) =>
+        '<label>' +
+        n +
+        ' <input type="number" inputmode="numeric" min="1" max="604" required value="' +
+        value +
+        '"></label>';
+      const sheet = A.sheet(
+        L('Pages you read', 'الصفحات التي قرأتها'),
+        '<form class="qr-range">' +
+          field(L('From', 'من'), x[0]) +
+          field(L('To', 'إلى'), x[1]) +
+          '<button type="submit" class="btn pri">' +
+          (finishing ? L('Confirm final pages', 'تأكيد الصفحات الأخيرة') : L('Mark as read', 'علّمها مقروءة')) +
+          '</button></form>'
+      );
+      const form = $('form', sheet.el),
+        reader = R;
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        if (reader !== R || sheet.closed) return;
+        const [a, b] = Array.from(form.querySelectorAll('input'), (i) => +i.value);
+        if (a > b || a < 1 || b > 604 || !Number.isInteger(a) || !Number.isInteger(b)) {
+          A.toast(L('Check the page range', 'تحقّق من نطاق الصفحات'), 'info');
+          return;
+        }
+        sheet.close();
+        recordRange([a, b], A.jumuah ? A.jumuah() : { on: false });
+      };
+      return;
+    }
+    recordRange(x, f);
+  };
+  function recordRange(x, f) {
+    if (recorded(x)) return;
     undoT = R.undo = { had: K.log(x[0], x[1], 'read'), from: R.from };
-    R.from = Math.min(K.pages, x[1] + 1);
+    if (!R.temporary && x[0] <= R.p && x[1] >= R.p) {
+      D().atDone = x[1] + 1;
+      D().at.t = Math.max(Date.now(), D().at.t + 1);
+      undoT.had.at = D().at.t;
+      R.from = Math.min(K.pages, x[1] + 1);
+    }
+    A.save(true);
     A.N.haptic('success');
     var k = K.khatm(),
       kahf = f.on && !f.rec.kahf && x[1] >= 304 && x[0] <= 304 && all(293, 304);
     if (kahf) {
       S.jumuah.days[f.key] = S.jumuah.days[f.key] || {};
-      S.jumuah.days[f.key].kahf = Date.now();
+      undoT.fridayStamp = S.jumuah.days[f.key].kahf = Date.now();
       S.jumuah.kahf.page = 0;
       A.save();
       if (A.fx) A.fx.done();
@@ -589,16 +666,19 @@
       'check',
       '<button type="button" class="btn sec sm" data-a="q-undo">' + L('Undo', 'تراجع') + '</button>'
     );
-  };
+  }
   function all(a, b) {
-    /* the night of Jumuʿah belongs to its day: what was read on Thursday evening counts with Friday's */
-    var y = D().days[A.shift(A.today(), -1)] || [];
-    for (var p = a; p <= b; p++) if (!K.readToday(p) && !(Array.isArray(y) && y.indexOf(p) >= 0)) return false;
+    const f = A.jumuah();
+    for (let p = a; p <= b; p++) {
+      const t = D().fridayPages[p];
+      if (!t || A.jumuah(t).key !== f.key) return false;
+    }
     return true;
   }
   A.acts['q-undo'] = function () {
     if (!undoT) return;
-    if (kahfT && S.jumuah.days[kahfT]) delete S.jumuah.days[kahfT].kahf;
+    if (undoT.had.plan !== D().planId || D().closedPlans[undoT.had.plan]) return;
+    if (kahfT && S.jumuah.days[kahfT]?.kahf === undoT.fridayStamp) delete S.jumuah.days[kahfT].kahf;
     kahfT = '';
     K.undo(undoT.had);
     if (R && R.undo === undoT) R.from = undoT.from;
@@ -616,6 +696,7 @@
       if (e.button > 0 || !R || R.track !== track) return;
       clearTimeout(R.press);
       var w = e.target.closest('[data-a][data-s]');
+      R.destination = null;
       R.held = true;
       t = { x: e.clientX, y: e.clientY, at: Date.now(), long: false };
       if (w)
@@ -674,6 +755,10 @@
     K.back = A.handleBack;
     A.handleBack = function () {
       if (R && !$('.sheet:not(.out)')) {
+        if (R.panel) {
+          closeSide(true);
+          return true;
+        }
         A.acts['q-close']();
         return true;
       }
@@ -685,7 +770,7 @@
   };
   A.acts['q-night'] = function () {
     D().night = ['on', 'deep', 'off'][night()];
-    A.save();
+    A.saveLocal();
     A.bars();
     A.N.haptic('tick');
   };
@@ -699,6 +784,37 @@
         x.style.setProperty('--gap', x.style.marginInlineEnd || '0px');
         x.classList.add('on');
       });
+  }
+  // Suppress private-use glyph codes. The labelled verse end is the single
+  // focus stop for its source text, including the illustrated opening pages.
+  function describePage(root) {
+    if (!R) return;
+    const text = window.QURAN_TEXT;
+    for (const page of $$('.q-pg', root || R.track)) {
+      const active = slideOf(+page.dataset.p) === slideOf(R.p);
+      page.inert = !active;
+      if (!active || !text) continue;
+      for (const seal of $$('.q-e', page)) {
+        const key = seal.dataset.s + ':' + seal.dataset.a;
+        if (R.hidden) {
+          seal.removeAttribute('aria-describedby');
+          continue;
+        }
+        if (!text[key] || seal.hasAttribute('aria-describedby')) continue;
+        const id = 'qr-source-' + key.replace(':', '-');
+        let description = seal.querySelector('.sr');
+        if (!description) {
+          description = document.createElement('span');
+          description.id = id;
+          description.lang = 'ar';
+          description.dir = 'rtl';
+          description.className = 'sr';
+          description.textContent = text[key];
+          seal.appendChild(description);
+        }
+        seal.setAttribute('aria-describedby', id);
+      }
+    }
   }
   function paintMarks(s) {
     D().marks.forEach(function (m) {
@@ -715,15 +831,35 @@
         if (w.s === s && w.a === a && w.t === 'w') h += '<span>' + w.c + '</span> ';
       });
     });
-    return '<p class="q-vs" dir="rtl" lang="ar" style="font-family:QP' + p + '">' + h + '</p>';
+    const source = window.QURAN_TEXT?.[s + ':' + a];
+    return (
+      '<p class="q-vs" dir="rtl" lang="ar" style="font-family:QP' +
+      p +
+      '">' +
+      (source ? '<span class="sr">' + esc(source) + '</span>' : '') +
+      '<span aria-hidden="true">' +
+      h +
+      '</span></p>'
+    );
   }
   function meaning(s, a) {
     var t = window.QURAN_EN && window.QURAN_EN[s - 1];
     return t ? t[a - 1] : '';
   }
+  let meaningRequest = 0;
   function withMeaning(cb) {
     if (A.ar()) return cb();
-    data('quran-en', 'QURAN_EN', cb);
+    const owner = R,
+      p = R && R.p,
+      request = ++meaningRequest;
+    data('quran-en', 'QURAN_EN', function () {
+      if (owner !== R || !R || R.p !== p || request !== meaningRequest) return;
+      if (!window.QURAN_EN)
+        return A.confirm('Translation unavailable', 'Try loading the translation again?', 'Retry', () => {
+          if (R === owner && R.p === p) withMeaning(cb);
+        });
+      cb();
+    });
   }
   /* a file of facts, fetched the first time it is wanted */
   function data(file, name, cb) {
@@ -744,13 +880,15 @@
     mark(s, a);
     withMeaning(function () {
       var p = K.pageOf(s, a),
-        lv = K.level(p);
+        lv = K.levelOf(p, p, 'v' + s + ':' + a).level;
       A.sheet(
         ref(s, a),
         verseHTML(s, a) +
           (A.ar() || !meaning(s, a)
             ? ''
-            : '<p class="q-en">' + esc(meaning(s, a)) + '</p><p class="faint small">The Clear Quran</p>') +
+            : '<p class="q-en">' +
+              esc(meaning(s, a)) +
+              '</p><p class="faint small">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
           '<div class="q-acts">' +
           key('q-from', 'play', L('Listen', 'استماع'), s, a) +
           key('q-save', 'bookmark', K.saved(s, a) ? L('Saved', 'محفوظة') : L('Save', 'حفظ'), s, a, K.saved(s, a)) +
@@ -797,7 +935,7 @@
     var s = +el.dataset.s,
       a = +el.dataset.n,
       t =
-        (meaning(s, a) ? '“' + meaning(s, a) + '”\n' : '') +
+        (meaning(s, a) ? '“' + meaning(s, a) + '”\nTranslation · The Clear Quran, Dr. Mustafa Khattab\n' : '') +
         K.sura(s).en +
         ' ' +
         s +
@@ -811,6 +949,18 @@
     else if (navigator.share) navigator.share({ text: t }).catch(function () {});
   };
   /* the meaning of the whole page, verse by verse */
+  function closeSide(fit) {
+    if (!R || !R.panel) return;
+    R.panel.remove();
+    R.panel = null;
+    R.el.classList.remove('studying');
+    if (fit) {
+      R.fit();
+      bars(true);
+      $('.qr-keys [data-a="q-mean"]').focus({ preventScroll: true });
+    }
+  }
+  A.acts['q-side-close'] = () => closeSide(true);
   A.acts['q-mean'] = function () {
     withMeaning(function () {
       var p = R.p,
@@ -833,10 +983,38 @@
           a = 1;
         }
       }
+      if (R.el.clientWidth >= 840) {
+        const fresh = !R.panel;
+        if (fresh) {
+          R.panel = document.createElement('aside');
+          R.panel.className = 'qr-side';
+          R.el.appendChild(R.panel);
+          R.el.classList.add('studying');
+        }
+        R.panel.dataset.page = p;
+        const title = L('Page ', 'صفحة ') + N(p);
+        R.panel.setAttribute('aria-label', title);
+        R.panel.innerHTML =
+          '<header><b>' +
+          title +
+          '</b><button class="ib" data-a="q-side-close" aria-label="' +
+          L('Close', 'إغلاق') +
+          '">' +
+          ic('close', 's') +
+          '</button></header>' +
+          (A.ar() ? '' : '<p class="small" lang="en">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
+          h;
+        R.panel.scrollTop = 0;
+        if (fresh) {
+          R.fit();
+          $('button', R.panel).focus({ preventScroll: true });
+        }
+        return;
+      }
       var sh = A.sheet(
         range(p, p),
         h +
-          (A.ar() ? '' : '<p class="faint small">The Clear Quran, Dr. Mustafa Khattab</p>') +
+          (A.ar() ? '' : '<p class="faint small">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
           (p < K.pages
             ? '<button type="button" class="btn sec wide" data-a="q-mean-next">' +
               L('Next page', 'الصفحة التالية') +
@@ -855,6 +1033,7 @@
   function hide(on) {
     R.hidden = on;
     R.el.classList.toggle('hid', on);
+    describePage();
     $$('.qr .see').forEach(function (x) {
       x.classList.remove('see');
     });
@@ -892,7 +1071,7 @@
     );
   }
   A.acts['q-grade'] = function (el) {
-    K.reviewed(+el.dataset.f, +el.dataset.t, !!el.dataset.ok);
+    K.reviewed(+el.dataset.f, +el.dataset.t, !!el.dataset.ok, R && R.testSura);
     A.N.haptic('success');
     A.closeSheets();
     A.go('#/quran/known', true);
@@ -918,7 +1097,7 @@
   }
   /* where the voice was, for it to go on from */
   function remember() {
-    if (P.s && P.a) D().heard = { s: P.s, a: P.a, t: Date.now() };
+    if (P.confirmed) D().heard = P.confirmed;
   }
   function rec() {
     var id = S.jumuah.kahf.rec;
@@ -1030,6 +1209,7 @@
       P.web.pause();
       P.web = null;
     } else if (P.run && A.N.has) A.N.call('audioStop');
+    P.replan = false;
     P.on = P.paused = P.loading = P.run = P.busy = P.dead = P.deep = false;
   }
   function play(p, s, a, bare) {
@@ -1045,13 +1225,14 @@
     a = a || f[1];
     P.on = P.loading = true;
     awake(true);
+    P.confirmed = null;
     P.list = [];
     P.i = P.sent = P.tries = 0;
     P.got = {};
     P.first = s;
     P.u = null;
     P.p = p;
-    if (R && slideOf(R.p) !== slideOf(p)) go(p);
+    if (R && slideOf(R.p) !== slideOf(p)) go(p, 'audio');
     at({ p: p }, { s: s, a: a });
     function begin() {
       if (gen !== P.gen) return;
@@ -1136,17 +1317,21 @@
     P.t0 = Date.now();
     at(e, e.us[0]);
     if (A.N.audioMeta) A.N.audioMeta(K.name(e.us[0].s), recName());
-    if (A.N.has) A.N.call('audioPlay', JSON.stringify(names), S.jumuah.kahf.rate || 1);
-    else webPlay(P.i);
+    if (A.N.has) {
+      P.session = (P.session || 0) + 1;
+      const request = window.AndroidBridge && !window.ADHKAR_IOS ? { session: P.session, files: names } : names;
+      A.N.call('audioPlay', JSON.stringify(request), S.jumuah.kahf.rate || 1);
+    } else webPlay(P.i);
   }
   /* in a browser the recordings are heard from where they are */
   function webPlay(i) {
+    var generation = P.gen;
     var e = P.list[i],
       x = (P.web = new Audio(e.u.split('#')[0] + (e.w ? '#t=' + e.w[0] / 1000 : ''))),
       over = false;
     x.playbackRate = S.jumuah.kahf.rate || 1;
     function next() {
-      if (over) return;
+      if (over || P.gen !== generation || x !== P.web) return;
       over = true;
       x.pause();
       if (i + 1 < P.list.length) webPlay(i + 1);
@@ -1154,12 +1339,15 @@
     }
     x.onended = next;
     x.ontimeupdate = function () {
+      if (P.gen !== generation || x !== P.web) return;
       var t = x.currentTime * 1000;
       if (e.w && t >= e.w[1]) return next();
       heard(i, t - (e.w ? e.w[0] : 0));
     };
-    x.onerror = failed;
-    x.play().catch(failed);
+    x.onerror = () => {
+      if (P.gen === generation && x === P.web && !P.paused) failed();
+    };
+    x.play().catch(x.onerror);
   }
   /* where the player says it is */
   function heard(i, ms) {
@@ -1168,6 +1356,10 @@
     var u = e.us[0];
     for (var j = 1; j < e.us.length && e.us[j].t <= ms + 60; j++) u = e.us[j];
     P.i = i;
+    if (u.a && (!P.confirmed || P.confirmed.s !== u.s || P.confirmed.a !== u.a)) {
+      D().heard = P.confirmed = { s: u.s, a: u.a, t: Date.now() };
+      A.saveLocal();
+    }
     if (u !== P.u) at(e, u);
   }
   function at(e, u) {
@@ -1177,11 +1369,11 @@
     P.s = u.s;
     P.a = u.a;
     P.p = e.p;
-    if (u.a) D().heard = { s: u.s, a: u.a, t: Date.now() };
+
     if (e.p !== was) {
       /* the page turns with the reciter for whoever is reading along, and leaves alone whoever has gone elsewhere */
-      if (R && slideOf(R.p) === slideOf(was)) go(e.p);
-      else A.save();
+      if (R && slideOf(R.p) === slideOf(was)) go(e.p, 'audio');
+      else A.saveLocal();
       more();
     }
     /* the time asked for is over: it rests between two verses */
@@ -1206,6 +1398,7 @@
       return more();
     }
     P.on = false;
+    P.confirmed = null;
     D().heard = { s: 0, a: 0, t: 0 };
     P.till = P.mins = 0;
     A.save();
@@ -1215,15 +1408,31 @@
   }
   var pos0 = window.__native.onAudioPos,
     end0 = window.__native.onAudioEnd;
-  window.__native.onAudioPos = function (qi, n, ms) {
+  const previousError = window.__native.onAudioError;
+  window.__native.onAudioError = function (message, session) {
+    if (session != null && (session ? session !== P.session || !P.run : P.run)) return;
+    if (previousError) return previousError.apply(this, arguments);
+  };
+  window.__native.onAudioPos = function (qi, n, ms, duration, playing, session) {
+    if (session && (!P.run || session !== P.session)) return;
     if (P.on || P.paused) {
       /* the first moments may still be telling of what was playing before */
-      if (P.on && P.run && n <= P.sent - P.q0 && Date.now() - P.t0 > 60) heard(P.q0 + qi, ms);
+      if (
+        P.on &&
+        P.run &&
+        playing !== false &&
+        qi >= 0 &&
+        qi < n &&
+        n <= P.sent - P.q0 &&
+        ((session === P.session && session) || (session == null && Date.now() - P.t0 > 60))
+      )
+        heard(P.q0 + qi, ms);
       return;
     }
     if (pos0) return pos0.apply(this, arguments);
   };
-  window.__native.onAudioEnd = function () {
+  window.__native.onAudioEnd = function (session) {
+    if (session != null && (session ? session !== P.session || !P.run : P.run)) return;
     if (P.on) return P.run && heardAll();
     if (end0) return end0.apply(this, arguments);
   };
@@ -1242,6 +1451,10 @@
       }
     } else if (cmd === 'play' || cmd === 'sync-playing' || cmd === 'toggle') {
       if (P.paused) {
+        if (P.replan) {
+          play(P.p, P.s, P.a || 1, P.a > 0);
+          return true;
+        }
         P.paused = false;
         P.on = true;
         awake(true);
@@ -1282,10 +1495,24 @@
       s++;
       a = 1;
     }
+    if (P.paused) {
+      P.p = K.pageOf(s, a);
+      P.s = s;
+      P.a = a;
+      P.replan = true;
+      mark(s, a);
+      paintAu();
+      return;
+    }
     play(K.pageOf(s, a), s, a, true);
   }
   function again() {
-    if (P.on || P.paused) play(P.p, P.s, P.a || 1, P.a > 0);
+    if (P.paused) {
+      P.replan = true;
+      paintAu();
+      return;
+    }
+    if (P.on) play(P.p, P.s, P.a || 1, P.a > 0);
   }
   A.acts['q-listen'] = function () {
     if (P.on || P.paused) return A.kahfMedia('toggle');
@@ -1310,13 +1537,14 @@
   };
   A.acts['q-stop'] = function () {
     halt();
+    A.flushState();
     mark();
     paintAu();
   };
   /* the verse being recited: to its page, or with it on the screen the controls */
   A.acts['q-bars'] = function () {
-    if (!R) return A.go('#/q/' + P.p);
-    if (P.p && slideOf(P.p) !== slideOf(R.p)) return go(P.p);
+    if (!R) return A.go('#/q/' + P.p + '/listening');
+    if (P.p && slideOf(P.p) !== slideOf(R.p)) return go(P.p, 'audio');
     bars(true);
   };
   /* ---------- the player ----------
@@ -1364,11 +1592,13 @@
   function aside(on) {
     if (on === !!out) return;
     if (!on) {
+      document.body.classList.remove('has-qp');
       out.remove();
       out = null;
       return;
     }
     out = document.createElement('div');
+    document.body.classList.add('has-qp');
     out.className = 'qp-pill qp-out';
     out.setAttribute('role', 'group');
     out.setAttribute('aria-label', L('Recitation', 'التلاوة'));
@@ -1402,6 +1632,24 @@
     };
     x.place();
     x.setAttribute('data-noswipe', '');
+    let hold;
+    x.addEventListener('keydown', (e) => {
+      if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+        e.preventDefault();
+        A.acts['q-voice']();
+      }
+      if (e.key === 'Home' && e.altKey) {
+        e.preventDefault();
+        D().pill[i] = D().pill[i + 1] = 0;
+        x.place();
+        A.saveLocal();
+      }
+    });
+    x.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      clearTimeout(hold);
+      if (!$('.sheet.q-rs:not(.out)')) A.acts['q-voice']();
+    });
     /* the browser would carry off a picture of the button, or some words, instead */
     function mine(e) {
       e.preventDefault();
@@ -1409,6 +1657,13 @@
     x.addEventListener('pointerdown', function (e) {
       if (e.button > 0) return;
       d = { x: e.clientX, y: e.clientY, from: x.place(), id: e.pointerId };
+      clearTimeout(hold);
+      hold = setTimeout(() => {
+        if (!d || d.at || !x.isConnected) return;
+        drop();
+        dropped = Date.now();
+        A.acts['q-voice']();
+      }, 520);
       /* a quick hand is off the pill before it has moved */
       addEventListener('dragstart', mine, true);
       addEventListener('pointermove', drag);
@@ -1427,6 +1682,7 @@
       d.at = put(d.from[0] + l, d.from[1] + t);
     }
     function drop() {
+      clearTimeout(hold);
       removeEventListener('dragstart', mine, true);
       removeEventListener('pointermove', drag);
       removeEventListener('pointerup', drop);
@@ -1438,7 +1694,7 @@
         D().pill[i + 1] = d.at[1] / innerHeight;
         dropped = Date.now();
         A.N.haptic('tick');
-        A.save();
+        A.saveLocal();
       }
       d = null;
     }
@@ -1471,7 +1727,9 @@
         au.innerHTML = who('q-voice', L('Recitation', 'التلاوة')) + ctl(true);
         dock.innerHTML = PILL;
       }
+      const changed = q.classList.contains('hearing') !== !!on;
       q.classList.toggle('hearing', on);
+      if (changed) size();
       au.hidden = dock.hidden = !on;
       if (key) key.hidden = on;
       if (on && !dock.place) floats(dock, 0);
@@ -1492,6 +1750,12 @@
       if (b) b.style.setProperty('--f', share);
       if (n && n.textContent !== recName()) n.textContent = recName();
       if (t && t.textContent !== say) t.textContent = say;
+      const anchor = $('.qp-at', x);
+      if (anchor) {
+        anchor.title = L('Hold for recitation settings', 'اضغط مطوّلًا لإعدادات التلاوة');
+        anchor.setAttribute('aria-label', say + ' · ' + anchor.title);
+        anchor.setAttribute('aria-keyshortcuts', 'Shift+F10');
+      }
     });
   }
   /* how much of the page has been recited */
@@ -1676,15 +1940,15 @@
     A.toast(L('Khatm complete. May Allah accept it from you.', 'تمت الختمة. تقبّل الله منك.'), 'quran');
     A.go('#/quran', true);
   }
-  function askLevel(title, from, to, done) {
+  function askLevel(title, from, to, done, scope) {
     A.options(
       title,
       [3, 2, 1, 0].map(function (l) {
         return { v: String(l), t: L(LEVEL[l][0], LEVEL[l][1]) };
       }),
-      String(K.levelOf(from, to).level),
+      String(K.levelOf(from, to, scope).level),
       function (v) {
-        K.setLevel(from, to, +v);
+        K.setLevel(from, to, +v, scope);
         A.N.haptic('tick');
         done();
       }
@@ -1693,7 +1957,9 @@
   A.acts['q-page-level'] = function (el) {
     var p = K.pageOf(+el.dataset.s, +el.dataset.n);
     A.closeSheets();
-    askLevel(range(p, p), p, p, function () {});
+    const s = +el.dataset.s,
+      a = +el.dataset.n;
+    askLevel(ref(s, a), p, p, function () {}, 'v' + s + ':' + a);
   };
   /* a sūrah heard from its beginning, from wherever it was asked for */
   function hear(s) {
@@ -1701,12 +1967,12 @@
     A.closeSheets();
     if (R) {
       R.from = p;
-      go(p);
+      go(p, 'audio');
       play(p, s, 1);
       return bars(true);
     }
     R0 = [p, s];
-    A.go('#/q/' + p);
+    A.go('#/q/' + p + '/listening');
   }
   /* what the home and the index (v-quran-home.js) take from here */
   K.ui = {

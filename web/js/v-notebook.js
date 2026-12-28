@@ -13,7 +13,8 @@
     DOW_EN = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
     DOW_AR = ['أح', 'اث', 'ثل', 'أر', 'خم', 'جم', 'سب'];
   // Unfinished writing outlives a lock, and the app being closed: always encrypted, here and on the device.
-  var draft;
+  var draft,
+    draftGeneration = 0;
   function txt(en, ar) {
     return A.ar() ? ar : en;
   }
@@ -278,10 +279,7 @@
     localStorage.removeItem(biometricNo);
     if (window.__native && window.__native.lockNotebook) window.__native.lockNotebook();
     /* a draft still being sealed must not land after it */
-    if (draft)
-      draft.data.then(function () {
-        localStorage.removeItem(draftSlot);
-      });
+    draftGeneration++;
     localStorage.removeItem(draftSlot);
     draft = null;
     forgetBiometrics();
@@ -341,9 +339,11 @@
       return note && note.value && (!was || note.value !== was.text) ? note.value : '';
     }
     function sealDraft(text) {
-      var over = mark(snapshot);
+      var generation = ++draftGeneration,
+        over = mark(snapshot);
       return seal('ADKDRAFT1', { index: current, kind: kind, text: text }, session.key, session.salt)
         .then(function (data) {
+          if (generation !== draftGeneration) return null;
           localStorage.setItem(draftSlot, over + '|' + data);
           return data;
         })
@@ -357,7 +357,10 @@
       keepTimer = setTimeout(function () {
         var text = unfinished();
         if (text) sealDraft(text);
-        else if (session) localStorage.removeItem(draftSlot);
+        else if (session) {
+          draftGeneration++;
+          localStorage.removeItem(draftSlot);
+        }
       }, 800);
     }
     function touch() {

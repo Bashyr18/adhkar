@@ -207,7 +207,7 @@ final class Audio {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (mp == null) return;
-            try { sink.send("__native.onAudioPos&&__native.onAudioPos(" + qi + "," + queue.size() + "," + Math.max(0, mp.getCurrentPosition() - from()) + "," + Math.max(1, to() - from()) + "," + mp.isPlaying() + ")"); } catch (Exception ignored) { }
+            try { sink.send("__native.onAudioPos&&__native.onAudioPos(" + qi + "," + queue.size() + "," + Math.max(0, mp.getCurrentPosition() - from()) + "," + Math.max(1, to() - from()) + "," + mp.isPlaying() + "," + sessionTag + ")"); } catch (Exception ignored) { }
             ui.postDelayed(this, 200);
         }
     };
@@ -258,6 +258,7 @@ final class Audio {
     long usage() { long s = 0; File[] f = dir().listFiles(); if (f != null) for (File x : f) s += x.length(); return s; }
 
     void deleteAll() {
+        cancel();
         ui.post(() -> {
             stop();
             net.execute(() -> {
@@ -272,12 +273,17 @@ final class Audio {
     /** [{n: name, u: url}] downloaded one by one; progress goes to __native.onAudio */
     void download(final String json, final String tag) {
         final int mine = asked;
-        net.execute(() -> {
+        class Transfer implements Runnable {
+            int done, failed, total, index;
+            JSONArray a;
+            public void run() {
             /* every file is tried (twice, on a flaky connection); one failure never stops the rest */
-            int done = 0, total = 0, failed = 0; String state = "done";
+            String state = "done";
             try {
-                JSONArray a = new JSONArray(json); total = a.length();
-                for (int i = 0; i < a.length(); i++) {
+                if (a == null) { a = new JSONArray(json); total = a.length(); }
+                // Yield between files so a requested verse need not wait for a whole book.
+                for (; index < a.length();) {
+                    int i = index++;
                     if (mine != asked) { state = "cancelled"; break; }
                     JSONObject o = a.getJSONObject(i); String n = o.optString("n"), u = o.optString("u");
                     if (!safeName(n) && !page(n)) { failed++; report(tag, "progress", done + failed, total); continue; }
@@ -286,7 +292,8 @@ final class Audio {
                     for (int attempt = 0; attempt < 2 && !ok && mine == asked; attempt++) {
                         try {
                             if (u.startsWith("asset:") && safeName(n) && u.substring(6).matches("audio/[a-z0-9-]{1,40}\\.mp3")) { if (!f.isFile()) copyAsset(u.substring(6), f); ok = true; }
-                            else if (page(n)) { if (u.equals("drop:")) f.delete(); else if (!f.isFile()) fetchPage(n, u, o.optString("h"), f, mine); ok = true; }
+                            else if (page(n)) { if (u.equals("drop:")) ok = !f.exists() || f.delete();
+                                else { if (!f.isFile() || o.optBoolean("repair")) fetchPage(n, u, o.optString("h"), f, mine); ok = f.isFile(); } }
                             else if (part(u)) { if (!f.isFile()) fetch(u, f, "audio/", MAX_BYTES, null, mine); ok = true; }
                             else if (!allowed(u)) break;
                             else { if (!f.isFile()) fetch(u, f, "audio/", MAX_BYTES, null, mine); ok = true; }
@@ -294,11 +301,14 @@ final class Audio {
                     }
                     if (ok) done++; else failed++;
                     report(tag, "progress", done + failed, total);
+                    if (index < total) { net.execute(this); return; }
                 }
             } catch (Exception e) { state = "error"; }
             if (state.equals("done") && failed > 0) state = done > 0 ? "partial" : "error";
             report(tag, state, done, total);
-        });
+            }
+        }
+        net.execute(new Transfer());
     }
 
     /* recordings bundled with the app (web/audio) are copied out once and then play like downloads */
@@ -342,7 +352,16 @@ final class Audio {
     }
 
     /** plays the named local files in order at the given speed */
+    private int sessionTag;
     void play(String names, float speed) {
+        sessionTag = 0;
+        if (names.startsWith("{")) {
+            try {
+                JSONObject req = new JSONObject(names);
+                sessionTag = req.getInt("session");
+                names = req.getJSONArray("files").toString();
+            } catch (Exception invalid) { return; }
+        }
         if (Recital.on() && !Recital.leads(this)) Recital.end(false); /* you chose something yourself: it gives way */
         stop();
         queue = new ArrayList<>(); cuts = new ArrayList<>();
@@ -415,8 +434,9 @@ final class Audio {
             mp.setDataSource(queue.get(qi).getPath());
             mp.setOnCompletionListener(this::done);
             mp.setOnErrorListener((p, what, extra) -> {
+                if (p != mp) return true;
                 stop();
-                sink.send("__native.onAudioError&&__native.onAudioError('Playback failed')");
+                sink.send("__native.onAudioError&&__native.onAudioError('Playback failed'," + sessionTag + ")");
                 return true;
             });
             if (!requestFocusAndRx()) {
@@ -427,7 +447,7 @@ final class Audio {
                     return;
                 }
                 stop();
-                sink.send("__native.onAudioError&&__native.onAudioError('Audio focus denied')");
+                sink.send("__native.onAudioError&&__native.onAudioError('Audio focus denied'," + sessionTag + ")");
                 return;
             }
             mp.prepare();
@@ -439,18 +459,19 @@ final class Audio {
             if (qi < cuts.size() && cuts.get(qi)[1] > 0) ui.post(ender);
             updateSession(true);
             ui.removeCallbacks(tick); ui.post(tick);
-        } catch (Exception e) { stop(); sink.send("__native.onAudioError&&__native.onAudioError('Playback failed')"); }
+        } catch (Exception e) { stop(); sink.send("__native.onAudioError&&__native.onAudioError('Playback failed'," + sessionTag + ")"); }
     }
 
     /** one recording is over: the next, or the end */
     private void done(MediaPlayer p) {
+        if (p != mp) return;
         ui.removeCallbacks(ender);
         p.release(); mp = null;
         if (++qi < queue.size()) start();
         else {
             ui.removeCallbacks(tick);
             if (!inSession) clearSession();
-            sink.send("__native.onAudioEnd&&__native.onAudioEnd()");
+            sink.send("__native.onAudioEnd&&__native.onAudioEnd(" + sessionTag + ")");
         }
     }
 

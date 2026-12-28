@@ -24,6 +24,15 @@ public final class PairLink extends Transport {
                 String tap="tap/"+phrase.optString("day")+"/"+phrase.optString("id");
                 if(Store.trackerEvents(c).length()==0)sp.edit().putInt("ack/"+tap,sp.getInt("latest/"+tap,0)).apply();
                 out.put("ack",sp.getInt("ack/"+tap,0));
+                JSONObject byWatch = new JSONObject();
+                for (String key : sp.getAll().keySet()) {
+                    if (!key.startsWith("watch/") || !key.endsWith("/"+tap)) continue;
+                    String id = key.substring(6, key.length()-tap.length()-1);
+                    if (Store.trackerEvents(c).length()==0)
+                        sp.edit().putInt("ack/"+id+"/"+tap,sp.getInt(key,0)).apply();
+                    byWatch.put(id,sp.getInt("ack/"+id+"/"+tap,0));
+                }
+                out.put("watchAcks", byWatch);
                 for(String which:new String[]{"today","yesterday"}) {
                     JSONObject day=cfg.getJSONObject(which);
                     String key=day.getString("key");
@@ -48,7 +57,7 @@ public final class PairLink extends Transport {
             SharedPreferences.Editor cleanup=sp.edit().putBoolean("linked",enabled);
             for(String k:sp.getAll().keySet()){
                 int i=k.indexOf("tap/");
-                if(i>=0 && (k.startsWith("ack/")||k.startsWith("seen/")||k.startsWith("latest/")) &&
+                if(i>=0 && (k.startsWith("watch/")||k.startsWith("ack/")||k.startsWith("seen/")||k.startsWith("latest/")) &&
                         (!enabled || k.length()<i+14 || k.substring(i+4,i+14).compareTo(cutoff)<0))cleanup.remove(k);
                 if(k.matches("(stamp/)?p_\\d{4}-\\d{2}-\\d{2}_.*") &&
                         (!enabled || k.substring(k.indexOf("p_")+2,k.indexOf("p_")+12).compareTo(cutoff)<0))cleanup.remove(k);
@@ -92,7 +101,10 @@ public final class PairLink extends Transport {
                     int old=sp.getInt(id,0), now=data.getInt(k);
                     if(now>old) {
                         Store.trackerEvent(this,"tap",k.substring(15),now-old,k.substring(4,14));
-                        sp.edit().putInt(id,now).putInt("latest/"+k,now).apply();
+                        SharedPreferences.Editor update=sp.edit().putInt(id,now).putInt("latest/"+k,now);
+                        String install=data.optString("watchId");
+                        if(install.matches("[0-9a-f-]{36}"))update.putInt("watch/"+install+"/"+k,now);
+                        update.apply();
                         changed=true;
                     }
                 } else if(cfg.optBoolean("trackPrayers",true) && k.matches("p_\\d{4}-\\d{2}-\\d{2}_(fajr|dhuhr|asr|maghrib|isha)")) {

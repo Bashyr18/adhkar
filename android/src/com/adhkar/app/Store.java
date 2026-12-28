@@ -226,14 +226,41 @@ final class Store {
     static org.json.JSONArray trackerEvents(Context c) {
         try { return new org.json.JSONArray(prefs(c).getString("tEvents", "[]")); } catch (Exception e) { return new org.json.JSONArray(); }
     }
+    // A single held batch per channel survives process death. New arrivals go
+    // into the live queue and are drained after the state mirror acknowledges it.
+    static synchronized String hold(SharedPreferences sp, String key, String rows, SharedPreferences.Editor edit) {
+        String held = sp.getString(key + ".held", "");
+        if (!held.isEmpty()) return held;
+        if ("[]".equals(rows)) return rows;
+        try {
+            String batch = new JSONObject().put("id", java.util.UUID.randomUUID().toString())
+                    .put("items", new org.json.JSONArray(rows)).toString();
+            edit.putString(key, "[]").putString(key + ".held", batch).commit();
+            return batch;
+        } catch (Exception invalid) { return "[]"; }
+    }
+    static synchronized boolean ackEvents(Context c, String json) {
+        SharedPreferences sp = prefs(c);
+        boolean again = false;
+        try {
+            JSONObject receipts = new JSONObject(json).optJSONObject("receipts");
+            if (receipts == null) return false;
+            for (String key : new String[]{"wEvents", "shelfEvents", "tEvents"}) {
+                String held = sp.getString(key + ".held", "");
+                if (held.isEmpty() || !new JSONObject(held).getString("id").equals(receipts.optString(key))) continue;
+                sp.edit().remove(key + ".held").commit();
+                again |= !"[]".equals(sp.getString(key, "[]"));
+            }
+        } catch (Exception ignored) { }
+        return again;
+    }
     static synchronized String takeTracker(Context c, String curId) {
         SharedPreferences sp = prefs(c); String ev = sp.getString("tEvents", "[]");
         int legacy = sp.getInt("wTally", 0);   /* taps from the previous widget, which counted one phrase */
         if (legacy > 0 && curId != null) {
             try { org.json.JSONArray a = new org.json.JSONArray(ev); a.put(new JSONObject().put("k", "tap").put("id", curId).put("n", legacy).put("d", todayKey(null))); ev = a.toString(); } catch (Exception ignored) { }
         }
-        sp.edit().putString("tEvents", "[]").remove("wTally").remove("wCount").remove("tArm").apply();
-        return ev;
+        return hold(sp, "tEvents", ev, sp.edit().remove("wTally").remove("wCount").remove("tArm"));
     }
     /* ---- prayers logged from the widget: shown immediately, handed to the app as events ---- */
     static synchronized boolean togglePrayed(Context c, String day, String p, boolean current) {
@@ -264,17 +291,16 @@ final class Store {
     }
     static synchronized String takeEvents(Context c) {
         SharedPreferences sp = prefs(c); String ev = sp.getString("wEvents", "[]");
-        sp.edit().putString("wEvents", "[]").putString("wPrayed", "{}").apply();
-        return ev;
+        return hold(sp, "wEvents", ev, sp.edit().putString("wPrayed", "{}"));
     }
     /* dhikr counted from the floating reminder, per phrase, the minute and the day it was counted on where the person
        was ("id|ms|day"), so the app files each count under its own day even after a journey; kept until the app takes them */
-    static synchronized void bumpNudge(Context c, String id) {
+    static synchronized void bumpNudge(Context c, String id, int amount) {
         try {
             String day; try { day = todayKey(opts(config(c))); } catch (Exception e) { day = todayKey(null); }
             String k = id + "|" + (System.currentTimeMillis() / 60000L * 60000L) + "|" + day;
             JSONObject o = new JSONObject(prefs(c).getString("nTally", "{}"));
-            o.put(k, o.optInt(k, 0) + 1);
+            o.put(k, o.optInt(k, 0) + amount);
             prefs(c).edit().putString("nTally", o.toString()).apply();
         } catch (Exception ignored) { }
     }

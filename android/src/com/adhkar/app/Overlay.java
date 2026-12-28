@@ -311,14 +311,28 @@ final class Overlay {
             if (shown != pill || pill.closing || count[0] >= SET) return;
             int n = ++count[0];
             boolean full = n >= SET;
-            Store.bumpNudge(app, say.id);
-            /* a firmer touch closes each eleven, as the larger bead does in the hand */
+            if (!auto) Store.bumpNudge(app, say.id, 1);
+
             if (haptics) words.performHapticFeedback(full && Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM
                     : n % 11 == 0 ? bead : each);
             glyph.setVisibility(View.GONE);
             line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, say.normal);
             line.setText(full && L.ar ? "حُسبت" : say.sub);
             line.setTextColor(dress.t2);
+            if (full && auto) {
+                pacing[0] = 3;
+                h.removeCallbacks(beat[0]);
+                h.removeCallbacks(gone);
+                badge.setVisibility(View.GONE);
+                String confirm = L.t("Confirm ", "تأكيد ") + num(n);
+                line.setText(confirm);
+                words.setContentDescription(say.arabic + " · " + confirm);
+                ring.setContentDescription(confirm);
+                line.announceForAccessibility(confirm);
+                ring.count(n, num(n), false);
+                h.postDelayed(gone, 60000);
+                return;
+            }
             ring.count(n, num(n), motion);
             pill.beads = n;
             pill.invalidate();
@@ -381,6 +395,14 @@ final class Overlay {
             describe.run();
         };
         ring.setOnClickListener(v -> {
+            if (shown == pill && !pill.closing && pacing[0] == 3) {
+                pacing[0] = 0;
+                Store.bumpNudge(app, say.id, count[0]);
+                line.setText(L.t("Counted", "حُسبت"));
+                h.removeCallbacks(gone);
+                h.postDelayed(gone, 700);
+                return;
+            }
             if (shown != pill || pill.closing || count[0] >= SET) return;
             if (pacing[0] == 0 && !auto) { countOne.run(); return; }
             if (haptics && pacing[0] == 0) v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
@@ -388,6 +410,7 @@ final class Overlay {
             if (pacing[0] == 1) line.announceForAccessibility(L.t("Counting 33 at your pace", "يُعدّ ٣٣ على مهلك"));
         });
         words.setOnClickListener(v -> {
+            if (pacing[0] == 3) { ring.performClick(); return; }
             if (shown != pill || pill.closing || count[0] >= SET) return;
             if (auto || pacing[0] != 0) ring.performClick(); else countOne.run();
         });
@@ -856,8 +879,7 @@ final class Overlay {
         }
     }
 
-    /** The ring to the Tracker is a misbaḥa: thirty-three beads, a larger one closing each eleven. Each count lights one, the
-     *  number rolls on in its middle, and when the string is whole a tick is drawn there. */
+    /** Continuous progress for the current round. */
     private static final class Ring extends android.widget.FrameLayout {
         private final android.graphics.Paint bead = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),
                 ink = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),
@@ -921,13 +943,14 @@ final class Overlay {
         @Override protected void onDraw(android.graphics.Canvas cv) {
             super.onDraw(cv);
             float u = getResources().getDisplayMetrics().density, r = 16.6f * u, cx = getWidth() / 2f, cy = getHeight() / 2f;
-            for (int i = 1; i <= SET; i++) {
-                double a = i * 2 * Math.PI / SET;
-                float x = cx + (L.ar ? -1 : 1) * r * (float) Math.sin(a), y = cy - r * (float) Math.cos(a);
-                float lit = i < n ? 1 : i == n ? roll : 0;
-                bead.setColor(alpha(accent, .26f + .74f * lit));
-                cv.drawCircle(x, y, (i % 11 == 0 ? 1.5f : .92f) * u * (1 + (i == n ? .6f * (1 - roll) * lit : 0)), bead);
-            }
+            bead.setStyle(android.graphics.Paint.Style.STROKE);
+            bead.setStrokeWidth(2 * u);
+            bead.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            bead.setColor(alpha(accent, .26f));
+            cv.drawCircle(cx, cy, r, bead);
+            bead.setColor(accent);
+            if (n > 0) cv.drawArc(cx-r, cy-r, cx+r, cy+r, -90f,
+                    (L.ar ? -360f : 360f) * (n - 1 + roll) / SET, false, bead);
             if (now.isEmpty()) return;
             float base = cy - (ink.descent() + ink.ascent()) / 2f, move = 9 * u, clear = 1 - Math.min(1, done * 2.6f);
             if (roll < 1 && !was.isEmpty()) {

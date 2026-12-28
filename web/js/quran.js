@@ -11,6 +11,100 @@
     return S.quran;
   }
   var K = (A.quran = { pages: PAGES });
+  var FROM = 'https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p';
+  const bundled = new Set(Q.k);
+  var here = null;
+  const broken = new Set();
+  K.damage = function (p) {
+    if (!bundled.has(p)) {
+      broken.add(p);
+      if (here) delete here[p];
+    }
+  };
+  K.invalidatePages = function () {
+    here = null;
+  };
+  function file(p) {
+    return 'qp' + p + '.woff2';
+  }
+  function look() {
+    here = {};
+    if (!A.N.has) return;
+    var names = [];
+    for (var p = 1; p <= K.pages; p++) if (!bundled.has(p)) names.push(file(p));
+    try {
+      JSON.parse(A.N.call('audioHave', JSON.stringify(names)) || '[]').forEach(function (n) {
+        here[+n.slice(2, -6)] = 1;
+      });
+    } catch (e) {}
+  }
+  K.has = function (p) {
+    if (bundled.has(p)) return true;
+    if (!here) look();
+    return !!here[p] && !broken.has(p);
+  };
+  function lacking(a, b) {
+    var out = [];
+    for (var p = a; p <= b; p++) if (!K.has(p)) out.push(p);
+    return out;
+  }
+  function downloaded() {
+    if (!A.N.has) return [];
+    if (!here) look();
+    var out = [];
+    for (var p = 1; p <= K.pages; p++) if (!bundled.has(p) && here[p]) out.push(p);
+    return out;
+  }
+  K.downloaded = downloaded;
+  K.downloadedSize = function () {
+    var list = downloaded();
+    return list.length ? weight(list) : '';
+  };
+  K.dropPages = function (cb) {
+    here = null;
+    var list = downloaded();
+    if (!list.length) {
+      here = null;
+      if (cb) cb(true);
+      return;
+    }
+    A.audio.download(
+      list.map(function (p) {
+        return { n: file(p), u: 'drop:' };
+      }),
+      'quran-drop',
+      function (ok) {
+        here = null;
+        if (A.mushafPage) A.mushafPage.forget(list);
+        if (cb) cb(ok && downloaded().length === 0);
+      }
+    );
+  };
+  function weight(list) {
+    const N = A.fmtN,
+      L = (en, ar) => (A.ar() ? ar : en);
+    var b = list.reduce(function (s, p) {
+      return s + Q.z[p - 1];
+    }, 0);
+    return N(b > 1e7 ? Math.round(b / 1048576) : +(b / 1048576).toFixed(1)) + L(' MB', ' ميغابايت');
+  }
+  K.get = function (a, b, cb) {
+    var list = lacking(a, b);
+    if (!list.length) return cb(true);
+    A.audio.download(
+      list.map(function (p) {
+        return { n: file(p), u: FROM + p + '.woff2', repair: broken.has(p), h: Q.h.substr((p - 1) * 16, 16) };
+      }),
+      'quran',
+      function (ok) {
+        here = null;
+        if (ok) list.forEach((p) => broken.delete(p));
+        cb(ok);
+      }
+    );
+  };
+  K.lacking = lacking;
+  K.weight = weight;
   /* ---------- places ---------- */
   K.sura = function (s) {
     var x = Q.s[s - 1];
@@ -91,29 +185,70 @@
   K.log = function (from, to, how, day) {
     var k = day || A.today(),
       d = D(),
-      had = JSON.stringify([d.days[k] || null, d.khatm, d.hifz, k, juzs()]);
+      had = {
+        k,
+        plan: d.planId,
+        at: d.at.t,
+        next: d.atDone,
+        added: [],
+        planPages: [],
+        friday: [],
+        credit: [],
+        joined: []
+      };
     from = A.clamp(Math.round(from), 1, PAGES);
     to = A.clamp(Math.round(to), from, PAGES);
-    var list = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []);
-    for (var p = from; p <= to; p++) {
-      if (list.indexOf(p) < 0) list.push(p);
-      if (d.khatm.on && k >= d.khatm.start && !d.khatm.read[p]) d.khatm.read[p] = k;
-      if (how !== 'read' && d.hifz[p]) practise(p, true);
+    const list = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []),
+      seen = new Set(list),
+      z = juzs(),
+      before = new Set(Object.keys(z));
+    for (let p = from; p <= to; p++) {
+      if (!seen.has(p)) {
+        list.push(p);
+        had.added.push(p);
+      }
+      if (d.juzCredit[p]) {
+        had.credit.push([p, d.juzCredit[p]]);
+        delete d.juzCredit[p];
+      }
+      if (p >= 293 && p <= 304 && how === 'read' && !day) {
+        const stamp = Date.now();
+        had.friday.push([p, d.fridayPages[p], stamp]);
+        d.fridayPages[p] = stamp;
+      }
+      if (d.khatm.on && k >= d.khatm.start && !d.khatm.read[p]) {
+        d.khatm.read[p] = k;
+        had.planPages.push(p);
+      }
+      if (how !== 'read') practise(p, true);
     }
     prune(d);
     joinRamadan();
+    for (const key of Object.keys(z)) if (!before.has(key)) had.joined.push([key, z[key]]);
     A.save();
     return had;
   };
-  K.undo = function (had) {
-    var o = JSON.parse(had),
-      k = o[3];
-    if (o[0]) D().days[k] = o[0];
-    else delete D().days[k];
-    D().khatm = o[1];
-    D().hifz = o[2];
-    S.ramadan.khatm.juz = o[4];
-    A.save();
+  // Only remove additions from this action. Never replace the plan, another
+  // day's reading, or memorisation edits made after the toast appeared.
+  K.undo = function (o) {
+    const d = D();
+    if (!o || o.plan !== d.planId || d.closedPlans[o.plan]) return;
+    if (o.at === d.at.t) d.atDone = o.next;
+    const added = new Set(o.added),
+      pages = d.days[o.k];
+    if (Array.isArray(pages)) {
+      d.days[o.k] = pages.filter((p) => !added.has(p));
+      if (!d.days[o.k].length) delete d.days[o.k];
+    }
+    for (const p of o.planPages) if (d.khatm.read[p] === o.k) delete d.khatm.read[p];
+    for (const [p, day] of o.credit) if (!d.juzCredit[p]) d.juzCredit[p] = day;
+    for (const [p, old, t] of o.friday)
+      if (d.fridayPages[p] === t) {
+        if (old) d.fridayPages[p] = old;
+        else delete d.fridayPages[p];
+      }
+    for (const [j, t] of o.joined) if (juzs()[j] === t && K.juzDone(+j) < 1) delete juzs()[j];
+    A.save(true);
   };
   function prune(d) {
     var keys = Object.keys(d.days);
@@ -192,6 +327,8 @@
   K.begin = function (days, from, by, start) {
     var d = D(),
       k = start || A.today();
+    d.planId = Date.now() + '-' + Math.random().toString(36).slice(2);
+    d.juzCredit = {};
     d.khatm.on = true;
     d.khatm.start = k;
     d.khatm.end = A.shift(k, Math.max(1, Math.round(days)) - 1);
@@ -220,6 +357,7 @@
     var kh = D().khatm;
     if (!kh.on) return;
     kh.past.push({ start: kh.start, end: A.today() });
+    D().closedPlans[D().planId || kh.start] = Date.now();
     kh.on = false;
     kh.read = {};
     /* finished in Ramaḍān, it is Ramaḍān's khatm too */
@@ -230,6 +368,7 @@
     A.save(true);
   };
   K.stop = function () {
+    D().closedPlans[D().planId || D().khatm.start] = Date.now();
     D().khatm.on = false;
     D().khatm.read = {};
     A.save(true);
@@ -272,11 +411,25 @@
     var kh = D().khatm,
       x = K.juz(j),
       k = day || A.today();
-    if (!day) juzLog(x, on, k);
-    if (!kh.on) return;
-    for (var p = x.p; p <= x.end; p++)
-      if (on) kh.read[p] = kh.read[p] || k;
-      else delete kh.read[p];
+    // The two boundary pages are complete only when both parts are confirmed.
+    const credit = D().juzCredit;
+    for (let p = x.p; p <= x.end; p++) {
+      const whole =
+        on &&
+        (p !== x.p || j === 1 || K.juz(j - 1).end !== p || juzs()[j - 1]) &&
+        (p !== x.end || j === 30 || K.juz(j + 1).p !== p || juzs()[j + 1]);
+      if (whole) {
+        if (!credit[p] && !kh.read[p] && !K.readToday(p) && !day) {
+          credit[p] = k;
+          juzLog({ p: p, end: p }, true, k);
+        }
+        if (kh.on) kh.read[p] = kh.read[p] || k;
+      } else if (credit[p]) {
+        if (kh.read[p] === credit[p]) delete kh.read[p];
+        juzLog({ p: p, end: p }, false, credit[p]);
+        delete credit[p];
+      }
+    }
   };
   K.juzDone = function (j) {
     var kh = D().khatm,
@@ -389,13 +542,19 @@
   function ringPlan() {
     var d = D(),
       due = '';
-    if (d.rem.hifz)
-      Object.keys(d.hifz).forEach(function (p) {
-        var x = d.hifz[p];
-        if (x[0] < 2) return;
-        var k = A.shift(x[1], x[0] === 2 ? 1 : x[2]);
-        if (!due || k < due) due = k;
-      });
+    if (d.rem.hifz) {
+      const seen = new Set();
+      const pages = new Set(Object.keys(d.hifz).map(Number));
+      for (const key of Object.keys(d.verses)) pages.add(K.pageOf(...key.split(':').map(Number)));
+      for (const p of pages)
+        eachVerse(p, null, (key) => {
+          const x = entry(p, key);
+          if (!x || x[0] < 2 || seen.has(x)) return;
+          seen.add(x);
+          const k = A.shift(x[1], x[0] === 2 ? 1 : x[2]);
+          if (!due || k < due) due = k;
+        });
+    }
     return { kh: d.rem.khatm && K.khatm(), due: due };
   }
   K.ring = function (k, t, plan) {
@@ -486,7 +645,10 @@
           skip = [];
         lead[x] = [0, 1, 2]
           .map(function (n) {
-            var set = !n && had && had.length ? had : K.suggest(2, D().lead.len, skip, candidates);
+            var set =
+              !n && had && had.length && had.every((id) => K.isPassage(id) && K.passageKnown(K.passage(id)))
+                ? had
+                : K.suggest(2, D().lead.len, skip, candidates);
             skip = skip.concat(set);
             return set.map(function (id) {
               var v = K.passage(id);
@@ -518,6 +680,7 @@
      One quiet line, only for those who read here, and only what they chose: the next thing to open, the khatm, or what
      is due for revision. */
   K.line = function () {
+    if (D().home === 'off') return null;
     var want = D().home,
       kh = K.khatm(),
       due = K.due(),
@@ -526,7 +689,7 @@
         return A.ar() ? ar : en;
       },
       N = A.fmtN;
-    if (want === 'off') return null;
+
     if (want === 'hifz') {
       if (!due.length) return null;
       return {
@@ -537,7 +700,7 @@
       };
     }
     if (want === 'khatm' && (!kh.on || kh.done)) return null;
-    if (!want && !kh.on && !D().at.p && !n.strong && !n.review && !(K.tarawih() && D().tw.way)) return null;
+    if (!want && !kh.on && !D().at.p && !n.all && !(K.tarawih() && D().tw.way)) return null;
     var w = want === 'khatm' ? { id: 'khatm', p: K.khatmAt(), t: L('Continue your khatm', 'تابع ختمتك') } : K.next();
     /* a khatm whose share is read asks for nothing more today */
     if (w.id === 'khatm' && !kh.togo && !kh.late) return null;
@@ -560,19 +723,94 @@
   };
   /* ---------- memorised ----------
      hifz: { page: [level, day last practised, days until the next] }; level 1 learning, 2 to review, 3 strong */
+  // A scope is a page range, sN, jN or vS:A. Only partial pages need
+  // verse records. A later full page edit supersedes older exceptions.
+  function eachVerse(p, scope, visit) {
+    const first = Q.p[p - 1],
+      last = K.last(p),
+      kind = scope && scope[0],
+      id = scope && +scope.slice(1);
+    for (let s = first[0]; s <= last[0]; s++) {
+      if (kind === 's' && s !== id) continue;
+      let lo = s === first[0] ? first[1] : 1,
+        hi = s === last[0] ? last[1] : Q.s[s - 1][3];
+      if (kind === 'j') {
+        const a = Q.j[id - 1],
+          b = Q.j[id];
+        if (s < a[0] || (b && s > b[0])) continue;
+        if (s === a[0]) lo = Math.max(lo, a[1]);
+        if (b && s === b[0]) hi = Math.min(hi, b[1] - 1);
+      }
+      for (let n = lo; n <= hi; n++) {
+        const key = s + ':' + n;
+        if (kind !== 'v' || scope === 'v' + key) visit(key);
+      }
+    }
+  }
+  function entry(p, key) {
+    const d = D(),
+      v = d.verses[key];
+    return v && v[3] > (d.pageStamp[p] || 0) ? v : d.hifz[p];
+  }
   K.level = function (p) {
-    return D().hifz[p] ? D().hifz[p][0] : 0;
+    const l = K.levelOf(p, p);
+    return l.part === 1 ? l.level : 0;
   };
-  K.setLevel = function (from, to, level) {
-    var h = D().hifz,
-      t = A.today();
-    for (var p = from; p <= to; p++)
-      if (!level) delete h[p];
-      else h[p] = [level, h[p] ? h[p][1] : t, level === 3 ? 14 : level === 2 ? 1 : 1];
+  K.setLevel = function (from, to, level, scope) {
+    const d = D(),
+      t = A.today(),
+      stamp = Date.now();
+    for (let p = from; p <= to; p++) {
+      const part = [];
+      let all = 0;
+      eachVerse(p, scope, (k) => part.push(k));
+      eachVerse(p, null, () => all++);
+      if (!part.length) continue;
+      if (part.length === all) {
+        let at = Math.max(stamp, (d.pageStamp[p] || 0) + 1);
+        for (const k of part)
+          if (d.verses[k]) {
+            at = Math.max(at, d.verses[k][3] + 1);
+            delete d.verses[k];
+          }
+        d.pageStamp[p] = at;
+        if (!level) delete d.hifz[p];
+        else d.hifz[p] = [level, t, level === 3 ? 14 : 1];
+      } else
+        for (const k of part)
+          d.verses[k] = [
+            level,
+            t,
+            level === 3 ? 14 : 1,
+            Math.max(stamp, (d.pageStamp[p] || 0) + 1, (d.verses[k]?.[3] || 0) + 1)
+          ];
+    }
+    d.lead.plan = {};
     A.save();
   };
   function practise(p, well) {
-    var x = D().hifz[p];
+    const d = D();
+    eachVerse(p, null, (k) => {
+      const v = d.verses[k];
+      if (v && v[0] && entry(p, k) === v) {
+        advance(v, well);
+        v[3] = Math.max(Date.now(), v[3] + 1);
+      }
+    });
+    var x = d.hifz[p];
+    if (x) {
+      advance(x, well);
+      if (d.pageStamp[p]) {
+        const stamp = Math.max(Date.now(), d.pageStamp[p] + 1);
+        eachVerse(p, null, (k) => {
+          const v = d.verses[k];
+          if (v && entry(p, k) === v) v[3] = Math.max(v[3], stamp + 1);
+        });
+        d.pageStamp[p] = stamp;
+      }
+    }
+  }
+  function advance(x, well) {
     if (!x) return;
     x[1] = A.today();
     if (well) {
@@ -583,12 +821,28 @@
       if (x[0] === 3) x[0] = 2;
     }
   }
-  K.reviewed = function (from, to, well) {
-    for (var p = from; p <= to; p++) practise(p, well);
-    var k = A.today(),
-      d = D().days,
-      day = Array.isArray(d[k]) ? d[k] : (d[k] = []);
-    for (p = from; p <= to; p++) if (day.indexOf(p) < 0) day.push(p);
+  K.reviewed = function (from, to, well, sura) {
+    const d = D(),
+      key = A.today();
+    for (let p = from; p <= to; p++) {
+      const first = Q.p[p - 1][0],
+        last = K.last(p)[0];
+      if (sura && (first !== sura || last !== sura)) {
+        eachVerse(p, 's' + sura, (k) => {
+          const current = entry(p, k);
+          if (!current || !current[0]) return;
+          const v = current.slice();
+          advance(v, well);
+          v[3] = Math.max(Date.now(), (d.pageStamp[p] || 0) + 1, (current[3] || 0) + 1);
+          d.verses[k] = v;
+        });
+        continue;
+      }
+      practise(p, well);
+      delete d.juzCredit[p];
+      const pages = Array.isArray(d.days[key]) ? d.days[key] : (d.days[key] = []);
+      if (!pages.includes(p)) pages.push(p);
+    }
     A.save();
   };
   /* what should be gone over today: runs of neighbouring pages, the longest waiting first, five pages at most in one */
@@ -596,10 +850,19 @@
     var h = D().hifz,
       t = A.today(),
       runs = [],
+      partial = Object.keys(D().verses).length > 0,
       run = null;
     for (var p = 1; p <= PAGES; p++) {
-      var x = h[p],
-        late = x && x[0] > 1 ? A.daysBetween(x[1], t) - x[2] : -1;
+      var x = h[p];
+      if (partial) {
+        x = null;
+        eachVerse(p, null, (k) => {
+          const y = entry(p, k);
+          if (y && y[0] > 1 && (!x || A.shift(y[1], y[0] === 2 ? 1 : y[2]) < A.shift(x[1], x[0] === 2 ? 1 : x[2])))
+            x = y;
+        });
+      }
+      var late = x && x[0] > 1 ? A.daysBetween(x[1], t) - x[2] : -1;
       if (late >= 0 || (x && x[0] === 2 && A.daysBetween(x[1], t) > 0)) {
         if (run && run.to === p - 1 && run.to - run.from < 4 && Q.p[p - 1][1] !== 1) {
           run.to = p;
@@ -614,33 +877,34 @@
   K.known = function () {
     var h = D().hifz,
       o = { strong: 0, review: 0, learning: 0, all: 0 };
-    Object.keys(h).forEach(function (p) {
-      o[h[p][0] === 3 ? 'strong' : h[p][0] === 2 ? 'review' : 'learning']++;
+    const pages = new Set(Object.keys(h).map(Number));
+    for (const key of Object.keys(D().verses)) pages.add(K.pageOf(...key.split(':').map(Number)));
+    pages.forEach(function (p) {
+      const summary = K.levelOf(p, p);
+      if (!summary.level) return;
+      const level = summary.part === 1 ? summary.level : 1;
+      o[level === 3 ? 'strong' : level === 2 ? 'review' : 'learning']++;
       o.all++;
     });
     return o;
   };
   /* a juzʾ or a sūrah as a whole: the weakest of its pages speaks for it; part of it known is half a colour */
-  K.levelOf = function (from, to) {
-    var h = D().hifz,
-      hasAny = false;
-    for (var k in h) {
-      hasAny = true;
-      break;
-    }
-    if (!hasAny) return { level: 0, part: 0 };
-    var low = 4,
-      some = 0,
-      n = to - from + 1;
-    for (var p = from; p <= to; p++) {
-      var l = h[p] ? h[p][0] : 0;
-      if (l) {
-        some++;
-        if (l < low) low = l;
-      }
-    }
-    return { level: some ? low : 0, part: some / n };
+  K.levelOf = function (from, to, scope) {
+    let total = 0,
+      known = 0,
+      low = 4;
+    for (let p = from; p <= to; p++)
+      eachVerse(p, scope, (key) => {
+        total++;
+        const x = entry(p, key);
+        if (x && x[0]) {
+          known++;
+          low = Math.min(x[0], low);
+        }
+      });
+    return { level: known ? low : 0, part: total ? known / total : 0 };
   };
+
   /* ---------- a passage for each rakʿah ----------
      From the pages marked strong or to review, never from what is still being learnt: whole sūrahs, and of the long ones
      the quarters of a ḥizb that are known from end to end. A passage is a sūrah's number, or 'r' and a quarter's. Of those
@@ -672,20 +936,21 @@
       lines: n ? (n[2] - r[2]) * 15 + n[3] - r[3] : 30
     };
   };
-  function isKnown(from, to) {
-    var due = false;
-    for (var p = from; p <= to; p++) {
-      var l = K.level(p);
-      if (l < 2) return 0;
-      if (l === 2) due = true;
+  K.passageKnown = function (x) {
+    for (let a = x.a; a <= x.e; a++) {
+      const p = K.pageOf(x.s, a),
+        key = x.s + ':' + a,
+        v = entry(p, key);
+      if (!v || v[0] < 2 || (!D().pageStamp[p] && !D().verses[key] && Q.p[p - 1][0] !== K.last(p)[0])) return 0;
     }
-    return due ? 1 : 2;
-  }
+    for (let a = x.a; a <= x.e; a++) if (entry(K.pageOf(x.s, a), x.s + ':' + a)[0] === 2) return 1;
+    return 2;
+  };
   K.canLead = function () {
     var out = [];
     function add(id) {
       var x = K.passage(id),
-        k = isKnown(x.p, x.to);
+        k = K.passageKnown(x);
       if (k) out.push({ id: id, s: x.s, p: x.p, a: x.a, lines: x.lines, due: k === 1, last: D().led[id] || '' });
     }
     for (var s = 2; s <= 114; s++) add(s);
@@ -719,13 +984,30 @@
         return x.id;
       });
   };
+  // Leading part of a shared page does not imply reciting its neighbours.
+  K.logPassages = function (ranges, day) {
+    const pages = new Set();
+    for (const [first, last] of ranges) for (let p = first.p; p <= last.p; p++) pages.add(p);
+    for (const p of pages) {
+      let whole = true;
+      eachVerse(p, null, (key) => {
+        const [s, a] = key.split(':').map(Number);
+        if (!ranges.some(([f, l]) => (s > f.s || (s === f.s && a >= f.a)) && (s < l.s || (s === l.s && a <= l.a))))
+          whole = false;
+      });
+      if (whole) K.log(p, p, 'prayed', day);
+    }
+  };
   K.led = function (list, day) {
     var t = day || A.today();
-    list.forEach(function (id) {
-      var x = K.passage(id);
-      D().led[id] = t;
-      K.log(x.p, x.to, 'prayed', t);
-    });
+    K.logPassages(
+      list.map((id) => {
+        const x = K.passage(id);
+        D().led[id] = t;
+        return [x, { p: x.to, s: x.s, a: x.e }];
+      }),
+      t
+    );
     A.save();
   };
   /* a passage's name, as it may come back from outside the page */
@@ -745,7 +1027,6 @@
       k = K.khatm(),
       due = K.due(),
       at = { p: K.place(), t: D().at.t },
-      fresh = at.p && Date.now() - at.t < 12 * 36e5,
       out = [];
     function near(a, b) {
       return at.p >= a && at.p <= b ? at.p : a;
@@ -782,15 +1063,14 @@
       out.push({ id: 'review', t: L('Review what you know', 'راجع محفوظك'), p: due[0].from, to: due[0].to });
     /* the page last open: before everything else for the half day after, and always within reach */
     function has(p) {
-      for (var i = 0; i < out.length; i++) if (out[i].p === p) return i;
+      for (var i = 0; i < out.length; i++)
+        if (out[i].p === p && out[i].id !== 'review' && out[i].id !== 'tarawih') return i;
       return -1;
     }
     if (at.p) {
       var i = has(at.p),
         it = i < 0 ? { id: 'resume', t: L('Where you stopped', 'حيث توقفت'), p: at.p } : out.splice(i, 1)[0];
-      if (fresh || i === 0) out.unshift(it);
-      else if (i > 0) out.splice(i, 0, it);
-      else out.push(it);
+      out.unshift(it);
     }
     /* and a place left for another */
     D().trail.some(function (x) {
@@ -919,10 +1199,10 @@
                 : L('done today', 'تم اليوم'))
     };
   };
-  K.at = function (p, from) {
+  K.at = function (p, from, when) {
     var d = D(),
       was = d.at,
-      now = Date.now();
+      now = when || Date.now();
     function near(x) {
       return Math.abs(x.p - p) <= 2;
     }
@@ -939,8 +1219,11 @@
         );
       })
       .slice(0, 3);
+    d.atDone = 0;
     d.at = { p: p, t: now, f: from && from < p ? from : p };
-    A.save();
+    A.rev++;
+    A.saveLocal();
+    A.N.readingShelf();
   };
   /* when the reader came to where they are now; before the app was opened, long ago */
   var came = 0;
@@ -952,7 +1235,7 @@
     return n <= PAGES ? n : 0;
   }
   K.place = function () {
-    return D().at.p ? onward(D().at.p) : 0;
+    return D().atDone ? (D().atDone <= PAGES ? D().atDone : 0) : D().at.p;
   };
   /* the khatm goes on from the page last open when that is a little ahead of its next page: the pages between were read,
      and only wait to be marked */
@@ -973,6 +1256,8 @@
     d.marks = d.marks.filter(function (m) {
       return !(m.s === s && m.a === a);
     });
+    if (!on) d.removedMarks[s + ':' + a] = Date.now();
+    else delete d.removedMarks[s + ':' + a];
     if (on) d.marks.unshift({ s: s, a: a, t: Date.now() });
     d.marks = d.marks.slice(0, 200);
     A.save();

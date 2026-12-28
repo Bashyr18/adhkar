@@ -130,10 +130,23 @@ module.exports = async function (page) {
   assert.equal(await ev('A.S.tasbih.total||0'), total, 'no credits while paused or shaking');
   await tap('.dn-go');
   await page.wait(940);
-  assert.equal(await ev('A.S.tasbih.total'), total + 1, 'resumes with one timer');
+  assert.equal(await ev("document.querySelector('.dn-island.in .dn-n i').textContent"), '1', 'resumes with one timer');
+  assert.equal(await ev('A.S.tasbih.total||0'), total, 'a beat is guidance only');
   await tap('.dn-go');
   await page.wait(1100);
-  assert.equal(await ev('A.S.tasbih.total'), total + 1, 'ring pause');
+  assert.equal(await ev('A.S.tasbih.total||0'), total, 'ring pause');
+  await ev('A.hideNudge();A.pace.rep=()=>28;A.nudgeNow();true');
+  await page.wait(600);
+  await tap('.dn-main');
+  const until = Date.now() + 5000;
+  while (!(await ev("!!document.querySelector('.dnudge.in.review')")) && Date.now() < until) await page.wait(60);
+  assert.equal(await ev('A.S.tasbih.total||0'), total, 'completion awaits confirmation');
+  await tap('.dn-main');
+  await page.wait(350);
+  await ev("const review=document.querySelector('.dn-review');review.elements[0].value=19;review.requestSubmit();true");
+  assert.equal(await ev('A.S.tasbih.total'), total + 19, 'only the corrected count is credited');
+  await page.wait(350);
+
   await ev("A.hideNudge();A.S.prefs.nudge.auto=false;A.S.prefs.theme='dark';A.applyTheme();A.nudgeNow();true");
   await page.wait(650);
   await ev("for(let i=0;i<5;i++)document.querySelector('.dnudge.in .dn-main').click();true");
@@ -160,7 +173,7 @@ module.exports = async function (page) {
     'corner cutout'
   );
   await ev("for(let i=0;i<31;i++)document.querySelector('.dnudge.in .dn-main').click();true");
-  assert.equal(await ev('A.S.tasbih.total'), total + 34);
+  assert.equal(await ev('A.S.tasbih.total'), total + 19 + 33);
   // Manual completion holds for 1.4s, then the island settles for another 780ms.
   const closeBy = Date.now() + 3500;
   while ((await ev("!!document.querySelector('.dnudge')")) && Date.now() < closeBy) await page.wait(80);

@@ -95,8 +95,8 @@
         .forEach(function (x) {
           delete tr.pd[x];
         });
-    if (today && p && sn && sn.goal && before < sn.goal && d[id] >= sn.goal) {
-      A.toast(label(p) + ': a hundred today. Mā shāʾ Allāh', 'trophy');
+    if (S.prefs.progressNotices && today && p && sn && sn.goal && before < sn.goal && d[id] >= sn.goal) {
+      A.toast(label(p) + ' · ' + A.fmtN(d[id]), 'check');
       A.N.haptic('success');
     }
   }

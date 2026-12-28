@@ -558,7 +558,7 @@
       mount: function () {
         var f = A.checkBadges();
         if (f.length) {
-          A.toast('Achievement unlocked: ' + f[0].name, 'trophy');
+          if (S.prefs.progressNotices) A.toast(A.T(f[0].name), 'check');
           setTimeout(A.rerender, 50);
         }
       }
@@ -687,8 +687,8 @@
           });
         }
         if (f.length) {
-          pf.medal = f[0].id;
-          A.toast('Achievement unlocked: ' + f[0].name, 'trophy');
+          if (S.prefs.progressNotices) pf.medal = f[0].id;
+          if (S.prefs.progressNotices) A.toast(A.T(f[0].name), 'check');
           setTimeout(A.rerender, 50);
         }
       }
@@ -826,7 +826,7 @@
   /* how the dhikr arrives over your work on a computer (windows/app/src/nudge.rs) */
   var NUDGE_STYLES = [
     ['nur', 'Nūr', 'A comet of light circles the edge'],
-    ['misbaha', 'Misbaḥa', 'Thirty-three beads light around it, like a tasbīḥ'],
+    ['misbaha', 'Progress line', 'A continuous line shows your progress'],
     ['nafas', 'Nafas', 'The light breathes, the words come into focus'],
     ['qalam', 'Qalam', 'A pen of light writes the dhikr'],
     ['ufuq', 'Ufuq', 'A horizon in the colour of the hour'],
@@ -1156,12 +1156,12 @@
         window.ADHKAR_DESKTOP
           ? row(
               'A short dhikr now and then',
-              'It counts 33 at your pace; a click pauses it, or counts one at a time',
+              'Optional pace guide · confirm before saving',
               A.sw(S.prefs.nudge.on, 'nudge-on')
             )
           : row(
               'A short dhikr now and then',
-              'At the top of the screen, counting 33 at your pace',
+              'Optional pace guide at the top of the screen',
               A.sw(S.prefs.nudge.on, 'nudge-on')
             )
       ].concat(
@@ -1188,7 +1188,7 @@
               ),
               row(
                 'Count for me',
-                'Your first tap begins 33 at your pace; tap again to pause. Off, each tap counts one',
+                'Guide a personal set of 33. Tap to pause and confirm at the end to save. When off, each tap counts one.',
                 A.sw(S.prefs.nudge.auto !== false, 'nudge-auto')
               )
             ].concat(
@@ -1314,6 +1314,11 @@
             ic('right', 's') +
             '</button>',
           row('Motion', 'Animations and transitions', swPref('motion')),
+          row(
+            L('Progress notices', 'تنبيهات التقدّم'),
+            L('Show private milestones as you go', 'اعرض إنجازاتك الشخصية أثناء الاستخدام'),
+            swPref('progressNotices')
+          ),
           A.wx.can()
             ? row('Real weather', 'Rain, snow, dust and cloud as they are outside.', swPref('weather')) + A.wx.tryRow()
             : '',
@@ -2237,8 +2242,9 @@
       'Remove',
       function () {
         if (A.quran && A.quran.dropPages)
-          A.quran.dropPages(function () {
-            A.toast('Downloaded pages removed', 'check');
+          A.quran.dropPages(function (ok) {
+            if (ok) A.toast('Downloaded pages removed', 'check');
+            else A.toast(A.ar() ? 'تعذّر حذف بعض الصفحات' : 'Some pages could not be removed', 'info');
             A.rerender();
           });
       },

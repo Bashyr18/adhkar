@@ -103,7 +103,7 @@
       '</div>'
     );
   }
-  function needLoc(title, tab) {
+  function needLoc(title) {
     return {
       html:
         '<header class="top"><div class="tt"><h1>' +
@@ -113,15 +113,15 @@
         '</div><h3>Where are you?</h3><p>Prayer times and qibla need your location.</p><a class="btn pri" href="#/location">' +
         ic('locate', 's') +
         'Set location</a></div>' +
-        (tab === 3 && title === 'Ṣalāh' ? prayerFlow() : ''),
+        (title === 'Ṣalāh' ? prayerFlow() : ''),
       title: title,
-      tab: tab
+      tab: 4
     };
   }
 
   /* ================= ṣalāh ================= */
   A.V.salah = function (a) {
-    if (!S.loc) return needLoc('Ṣalāh', 3);
+    if (!S.loc) return needLoc('Ṣalāh');
     var today = A.today(),
       key = a[0] && /^\d{4}-\d{2}-\d{2}$/.test(a[0]) ? a[0] : today,
       t = A.pday(key),
@@ -679,7 +679,7 @@
     );
   }
   A.V.qibla = function () {
-    if (!S.loc) return needLoc('Qibla', 3);
+    if (!S.loc) return needLoc('Qibla');
     var q = P.qibla(S.loc.lat, S.loc.lng),
       km = P.distanceKm(S.loc.lat, S.loc.lng),
       sun = P.sunAzAlt(Date.now(), S.loc.lat, S.loc.lng);
@@ -746,10 +746,23 @@
         Q.hasSample = false;
         Q.label = null;
         Q.lastSunAt = Date.now();
-        startCompass();
+        A.resumeCompass = () => {
+          if (Q.mode === 'compass') {
+            stopCompass();
+            Q.target = Q.shown = null;
+            Q.aligned = Q.hasSample = false;
+            Q.acc = null;
+            paintMode();
+            startCompass();
+          }
+        };
+        if (Q.mode === 'compass') startCompass();
         paintMode();
       },
-      unmount: stopCompass,
+      unmount: function () {
+        A.resumeCompass = null;
+        stopCompass();
+      },
       /* the sun moves while the page is open: refresh by elapsed time so sunset updates both the card and hub */
       tick: function () {
         if (!S.loc || Date.now() - (Q.lastSunAt || 0) < 30000) return;
@@ -947,7 +960,10 @@
     }
   }
   A.acts['q-mode'] = function (el) {
+    stopCompass();
+    Q.hasSample = false;
     Q.mode = el.dataset.v;
+    if (Q.mode === 'compass') startCompass();
     A.N.haptic('tick');
     /* the sun's bearing is not a heading: compass mode starts from true north until the sensor speaks */
     Q.target = null;
@@ -963,7 +979,7 @@
 
   /* ================= month ================= */
   A.V.month = function (a) {
-    if (!S.loc) return needLoc('Timetable', 3);
+    if (!S.loc) return needLoc('Timetable');
     var today = A.today(),
       ym = a[0] && /^\d{4}-\d{2}$/.test(a[0]) ? a[0] : today.slice(0, 7),
       y = +ym.slice(0, 4),
@@ -1041,7 +1057,7 @@
 
   /* ================= night (qiyām) ================= */
   A.V.night = function () {
-    if (!S.loc) return needLoc('The Night', 3);
+    if (!S.loc) return needLoc('The Night');
     var n = A.now(),
       nk = n.nightKey,
       t = A.pday(nk),
@@ -1293,7 +1309,7 @@
     A.save();
     A.N.haptic('success');
     var f = A.checkBadges();
-    if (f.length) A.toast('Achievement: ' + f[0].name, 'trophy');
+    if (f.length && S.prefs.progressNotices) A.toast(A.T(f[0].name), 'check');
     A.rerender();
   };
   A.acts.alarm = function (el) {
@@ -1381,7 +1397,7 @@
   }
   function prayerLog(a, witr) {
     var title = witr ? 'Witr' : 'Fajr Sunnah';
-    if (!S.loc) return needLoc(title, 3);
+    if (!S.loc) return needLoc(title);
     var current = witr ? A.now().nightKey : A.today(),
       k = logDay(a, current),
       route = witr ? 'witr' : 'fajr-sunnah',
@@ -1465,7 +1481,7 @@
 
   /* ================= ḍuḥā ================= */
   A.V.duha = function (a) {
-    if (!S.loc) return needLoc('Ḍuḥā', 3);
+    if (!S.loc) return needLoc('Ḍuḥā');
     var k = logDay(a, A.today()),
       t = A.pday(k),
       now = Date.now(),
@@ -1601,7 +1617,7 @@
     A.save();
     A.N.haptic('success');
     var f = A.checkBadges();
-    if (f.length) A.toast('Achievement: ' + f[0].name, 'trophy');
+    if (f.length && S.prefs.progressNotices) A.toast(A.T(f[0].name), 'check');
     A.rerender();
   };
   A.acts.offset = function (el) {
@@ -2161,7 +2177,7 @@
     return {
       html: h,
       title: 'Location',
-      tab: S.profile.onboarded ? 3 : -1,
+      tab: S.profile.onboarded ? 4 : -1,
       bare: !S.profile.onboarded,
       mount: function (el) {
         var q = $('#cq', el);

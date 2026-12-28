@@ -29,6 +29,26 @@ function check(cond, msg) {
   passed++;
 }
 
+/* Check the accessible Arabic against the original text_uthmani records.
+   Keep a visible review queue for explanations without a direct reference. */
+require('../web/js/quran-text.js');
+const pages = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/mushaf/pages.json'), 'utf8'));
+const source = Object.values(pages).flat();
+check(source.length === 6236 && Object.keys(global.QURAN_TEXT).length === source.length, 'Accessible verse count');
+for (const v of source) check(global.QURAN_TEXT[v.k] === v.t, 'Accessible Arabic source ' + v.k);
+const quizFile = fs.readFileSync(path.join(__dirname, '../web/js/quiz.js'), 'utf8');
+const questions = require('node:vm').runInNewContext(
+  quizFile.slice(quizFile.indexOf('var Q ='), quizFile.indexOf('var BY =')) + 'Q'
+);
+check(questions.length > 0, 'Quiz table available');
+const review = [];
+for (const q of questions) {
+  if (q[5]) check(!!HADITH[q[5]], 'Quiz hadith ' + q[0]);
+  else review.push(q[0]);
+}
+console.log(
+  'Quiz explanations for direct source review (' + review.length + ' of ' + questions.length + '): ' + review.join(', ')
+);
 /* ---------- 1. Complete Religious Content Register ---------- */
 const itemIds = Object.keys(DATA.items);
 check(itemIds.length >= 90, 'Expected >= 90 religious content entries');

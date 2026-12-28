@@ -2503,3 +2503,124 @@ html.has-rail #app > .view:has(.qh) {
     transition: none !important;
   }
 }
+
+/* Leave the page number and final line clear of the compact player. */
+.qr.hearing .qr-pg {
+  padding-bottom: 50px;
+}
+.qr-done bdi {
+  display: block;
+  font-size: 0.86em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.qr-keys .qr-done {
+  min-height: 44px;
+  line-height: 1.15;
+}
+.qr-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.qr-range input {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  margin-block-start: 6px;
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--s2);
+  color: var(--t1);
+  font: inherit;
+}
+.qr-range button {
+  grid-column: 1/-1;
+}
+.qr-side {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--panel-size);
+  background: var(--bar);
+  color: var(--bar-ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 24px 32px;
+  border-inline-start: 1px solid var(--bar-line);
+}
+.qr-side header {
+  display: flex;
+  position: sticky;
+  top: 0;
+  background: var(--bar);
+  z-index: 1;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px;
+}
+.qr-side .q-en,
+.qr-side .q-vs,
+.qr-side .ib {
+  color: var(--bar-ink);
+}
+.qr.studying {
+  --panel-size: clamp(340px, 40%, 540px);
+}
+.qr.studying .qr-track {
+  right: var(--panel-size);
+}
+[dir='rtl'] .qr.studying .qr-track {
+  right: 0;
+  left: var(--panel-size);
+}
+.qr.studying :is(.qr-top, .qr-foot) {
+  inset-inline-end: calc(var(--panel-size) + 10px);
+}
+.qr.studying .qr-dock {
+  left: calc((100% - var(--panel-size)) / 2);
+}
+[dir='rtl'] .qr.studying .qr-dock {
+  left: calc((100% + var(--panel-size)) / 2);
+}
+.qr :focus-visible,
+.qp-pill :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 360px) {
+  .qr-keys > .qr-done.btn {
+    padding-inline: 7px;
+    margin-inline-start: 4px;
+  }
+  .qr-keys > .qr-done .ic {
+    display: none;
+  }
+  .qr-keys > button:not(.btn) {
+    min-width: 0;
+    padding-inline: 1px;
+  }
+}
+
+/* Leave the floating controls reachable while an action or error is announced. */
+body.has-qp .toast:not(.hi) {
+  bottom: calc(var(--sab) + var(--nav-h) + 76px);
+}
+html.has-rail body.has-qp .toast:not(.hi) {
+  bottom: calc(var(--sab) + 76px);
+}
+
+.qr-side .ib {
+  background: transparent;
+  border: 1px solid var(--bar-line);
+}
+.qr-side .ib:focus-visible {
+  outline: 2px solid var(--bar-ink);
+}
+.qr-side .q-m small {
+  color: var(--bar-2);
+}
+.qr.hid .q-e .sr {
+  display: none;
+}

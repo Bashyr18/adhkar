@@ -247,9 +247,11 @@
       var gap = w.g ? ' style="margin-inline-end:' + px((w.g * 0.065).toFixed(2)) + '"' : '',
         at = ' data-s="' + w.s + '" data-a="' + w.a + '"';
       if (w.t === 'e') h += seal(at + gap, w.a);
-      else if (w.t === 'star') h += '<span class="q-star"' + at + gap + '>' + w.c + '<i class="q-rub"></i></span>';
-      else if (w.t === 'bow') h += '<span class="q-bow"' + at + gap + '>' + w.c + '<i class="q-arch"></i></span>';
-      else h += '<span class="q-w' + (w.cut ? ' cut' : '') + '"' + at + gap + '>' + w.c + '</span>';
+      else if (w.t === 'star')
+        h += '<span aria-hidden="true" class="q-star"' + at + gap + '>' + w.c + '<i class="q-rub"></i></span>';
+      else if (w.t === 'bow')
+        h += '<span aria-hidden="true" class="q-bow"' + at + gap + '>' + w.c + '<i class="q-arch"></i></span>';
+      else h += '<span aria-hidden="true" class="q-w' + (w.cut ? ' cut' : '') + '"' + at + gap + '>' + w.c + '</span>';
     });
     return (
       '<div class="q-l' +
@@ -324,9 +326,11 @@
     return (
       '<div class="q-pg q-open" data-p="' +
       p +
-      '"><img class="q-ill" src="img/quran-open.webp" alt="" decoding="async" /><img class="q-ink" src="img/quran-' +
-      p +
-      '.svg" alt="" decoding="async" />' +
+      '"><img class="q-ill" src="' +
+      A.asset('img/quran-open.webp') +
+      '" alt="" decoding="async" /><img class="q-ink" src="' +
+      A.asset('img/quran-' + p + '.svg') +
+      '" alt="" decoding="async" />' +
       Q.a[p]
         .map(function (x) {
           if (!x[0]) return '';
@@ -348,7 +352,17 @@
     );
   }
   function seal(at, a) {
-    return '<button type="button" class="q-e"' + at + '><i class="q-seal"></i><b>' + num(a) + '</b></button>';
+    const sura = +(/data-s="(\d+)"/.exec(at) || [])[1];
+    const label = A.quran.name(sura) + (A.ar() ? '، الآية ' : ' verse ') + A.fmtN(a);
+    return (
+      '<button type="button" class="q-e" aria-label="' +
+      A.esc(label) +
+      '"' +
+      at +
+      '><i class="q-seal"></i><b>' +
+      num(a) +
+      '</b></button>'
+    );
   }
   M.html = function (p) {
     ornaments();
@@ -369,6 +383,32 @@
   };
   /* ---------- the fonts ---------- */
   var fonts = {};
+  const loaded = new Map();
+  M.tight = !!(
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.connection && navigator.connection.saveData)
+  );
+  M.trim = function (p) {
+    const limit = M.tight ? 12 : 24;
+    if (loaded.size <= limit) return;
+    for (const [n, f] of loaded) {
+      if (loaded.size <= limit) break;
+      if (Math.abs(n - p) <= 3 || document.querySelector('.q-pg[data-p="' + n + '"],.q-vs[style*="QP' + n + '"]'))
+        continue;
+      document.fonts.delete(f);
+      loaded.delete(n);
+      delete fonts[n];
+      for (const k in warm) if (k.startsWith(n + '/')) delete warm[k];
+    }
+  };
+  M.forget = function (list) {
+    for (const p of list) {
+      if (loaded.has(p)) document.fonts.delete(loaded.get(p));
+      loaded.delete(p);
+      delete fonts[p];
+    }
+    warm = {};
+  };
   M.has = function (p) {
     if (!BUNDLED) {
       BUNDLED = {};
@@ -379,14 +419,14 @@
     return !!BUNDLED[p];
   };
   M.src = function (p) {
-    return 'quran/p' + p + '.woff2';
+    return A.asset('quran/p' + p + '.woff2');
   };
   M.font = function (p) {
     return p < 3 ? picture('img/quran-' + p + '.svg') : one(p);
   };
   function picture(src) {
     var i = new Image();
-    i.src = src;
+    i.src = A.asset(src);
     return i.decode ? i.decode() : Promise.resolve();
   }
   /* the font itself, for a verse of any page shown away from it */
@@ -419,6 +459,7 @@
         if (!x || fonts[x[0]]) return;
         document.fonts.add(x[1]);
         fonts[x[0]] = Promise.resolve(x[1]);
+        loaded.set(x[0], x[1]);
       });
     });
   };
@@ -451,6 +492,7 @@
             slate.measureText(w[0]);
           } while (words.length && performance.now() < till);
           if (!words.length) {
+            if (Object.keys(warm).length >= 64) delete warm[Object.keys(warm)[0]];
             warm[key] = 1;
             return done();
           }
@@ -460,13 +502,27 @@
     });
   };
   function one(p) {
-    if (fonts[p]) return fonts[p];
+    if (fonts[p]) {
+      const f = loaded.get(p);
+      if (f) {
+        loaded.delete(p);
+        loaded.set(p, f);
+      }
+      return fonts[p];
+    }
     var f = new FontFace('QP' + p, 'url(' + M.src(p) + ')');
     document.fonts.add(f);
-    return (fonts[p] = f.load().catch(function (e) {
-      delete fonts[p];
-      document.fonts.delete(f);
-      throw e;
-    }));
+    return (fonts[p] = f
+      .load()
+      .then((face) => {
+        loaded.set(p, face);
+        M.trim(p);
+        return face;
+      })
+      .catch(function (e) {
+        delete fonts[p];
+        document.fonts.delete(f);
+        throw e;
+      }));
   }
 })();

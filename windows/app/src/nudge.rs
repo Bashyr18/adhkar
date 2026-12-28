@@ -1,7 +1,7 @@
 //! The dhikr over your work: when the on-screen dhikr is due while Adhkār is out of sight, the pill steps aside and
 //! this window grows out of its place, lit in one of five ways, shows the dhikr, and settles back into the pill.
 //!   Nūr      a comet of light circles the edge, then rests as a soft edge
-//!   Misbaḥa  thirty-three beads light one by one around it, like a tasbīḥ in the hand
+//!   Progress  a continuous stroke follows the edge
 //!   Nafas    a light breathes behind it, and the words come into focus
 //!   Qalam    a point of light writes the Arabic from right to left, then draws the edge
 //!   Ufuq     a horizon rises inside it, in the colour of the hour
@@ -88,13 +88,13 @@ struct Art {
     dark: bool, ar: bool,
     bg: Rgb, bg2: Rgb, t1: Rgb, t2: Rgb, accent: Rgb, accent2: Rgb,
     phrases: Vec<PhraseArt>,
-    today: (Pic, f64, f64), count: (Pic, f64, f64), of33: Option<(Pic, f64, f64)>,
+    today: (Pic, f64, f64), count: (Pic, f64, f64), confirm: Option<(Pic, f64, f64)>, of33: Option<(Pic, f64, f64)>,
     digits: (Pic, f64, f64), cell: f64, colon: f64,
 }
 fn pic3(v: &Value) -> Option<(Pic, f64, f64)> { Some((pill::decode(v["img"].as_str()?)?, v["w"].as_f64()?, v["h"].as_f64()?)) }
 
 /* the shapes of one dhikr at this scale */
-struct Words { ar: Mask, tr: Option<Mask>, en: Option<Mask>, ar_soft: Option<Mask>, tr_soft: Option<Mask>, today: Mask, count: Mask, of33: Option<Mask>, digits: Mask, cell: f64, colon: f64 }
+struct Words { ar: Mask, tr: Option<Mask>, en: Option<Mask>, ar_soft: Option<Mask>, tr_soft: Option<Mask>, today: Mask, count: Mask, confirm: Option<Mask>, of33: Option<Mask>, digits: Mask, cell: f64, colon: f64 }
 impl Words {
     fn wide(&self, k: f64) -> f64 {
         let line = self.tr.as_ref().map(|t| t.w).unwrap_or(0) as f64 + self.en.as_ref().map(|e| e.w as f64 + 2.0 * k).unwrap_or(0.0);
@@ -115,7 +115,7 @@ struct Show {
     t0: Instant, last: Instant, t: f64, held: f64, closing: Option<f64>, counted: Option<f64>,
     hover: bool, on_x: bool, on_ring: bool, tracking: bool,
     today: u64,
-    /* "pace me": a round of thirty-three at the dhikr's own pace, counted on the fingers while the beads keep time */
+    /* "pace me": a round of thirty-three at the dhikr's own pace, counted on the fingers with a continuous progress line */
     rep: f64, pace: Option<Pace>,
     /* the first click begins that round (the default), and later ones pause it and carry on; off, a click counts one */
     auto: bool,
@@ -307,7 +307,7 @@ fn perim(px: f64, py: f64, x: f64, y: f64, w: f64, hh: f64, r: f64) -> f64 {
         else { 2.0 * ls + 3.0 * arc + 2.0 * lv + ang(cx0, cy0, std::f64::consts::PI) };
     (u / total).rem_euclid(1.0)
 }
-/* the point at a fraction of the edge, from the top centre, clockwise (the beads) */
+/* the point at a fraction of the edge, from the top centre, clockwise */
 pub(crate) fn along(f: f64, x: f64, y: f64, w: f64, hh: f64, r: f64) -> (f64, f64) {
     use std::f64::consts::FRAC_PI_2;
     let (ls, lv, arc) = (w - 2.0 * r, hh - 2.0 * r, FRAC_PI_2 * r);
@@ -581,42 +581,16 @@ fn paint(st: &mut St) -> Option<Img> {
             cv.img_slice(face, cx - dw / 2.0, cy - dh / 2.0, dw, dh, my + s.from.1 * 0.2, op);
         }
 
-        /* the beads */
-        if s.style == Style::Misbaha && !s.still {
-            let step = bead_step(g);
-            let (bx, by, bw, bh, br) = (x0 - 4.0 * k, y0 - 4.0 * k, sw + 8.0 * k, sh + 8.0 * k, sr + 4.0 * k);
-            let all_end = 650.0 + 33.0 * step + 2600.0;
-            for i in 0..33 {
-                let on = 650.0 + i as f64 * step;
-                let mut op = if t < on { 0.0 } else if t < on + bead_on(g) { 0.95 * ramp(t, on, 150.0) } else { 0.14 + 0.81 * (1.0 - ramp(t, on + bead_on(g), 500.0)) };
-                if t > all_end { op *= 1.0 - ramp(t, all_end, 1200.0); }
-                if let Some(b) = bloom { op = op.max(0.95 * (1.0 - b)); }
-                if s.pace.is_some() { continue; }
-                if op <= 0.003 { continue; }
-                let (bx_, by_) = along(if art.ar { -(i as f64) } else { i as f64 } / 33.0, bx, by, bw, bh, br);
-                let r = (if i % 11 == 0 { 2.7 } else { 1.8 }) * k;
-                let lit = op > 0.5;
-                cv.dot(bx_, by_, r, l, op as f32 * lit_fade, if lit { 3.5 * k } else { 0.0 }, 0.55 * op as f32 * lit_fade);
-            }
-        }
-
-        /* "pace me": thirty-three beads keep time around the edge; the next one fills as its turn comes */
-        if let Some(p) = s.pace {
-            let (bx, by, bw, bh, br) = (x0 - 4.0 * k, y0 - 4.0 * k, sw + 8.0 * k, sh + 8.0 * k, sr + 4.0 * k);
-            let el = p.elapsed(t);
-            let within = if p.finished.is_some() { 1.0 } else { (el % s.rep) / s.rep };
-            let dim = if p.paused { 0.45 } else { 1.0 };
-            let appear = ramp(t, p.from.min(t), 350.0).max(if p.before > 0.0 { 1.0 } else { 0.0 });
-            for i in 0..ROUND {
-                let (bx_, by_) = along(if art.ar { -(i as f64) } else { i as f64 } / ROUND as f64, bx, by, bw, bh, br);
-                let big = i % 11 == 0;
-                /* the bead just counted swells a little, and settles */
-                let swell = if i + 1 == p.done && !s.still { (clamp01((t - s.ticked) / 320.0) * std::f64::consts::PI).sin() * 0.55 } else { 0.0 };
-                let r = (if big { 2.6 } else { 1.8 }) * k * (1.0 + swell);
-                let (op, halo) = if i < p.done { (0.95, 0.5) } else if i == p.done && p.finished.is_none() { (0.22 + 0.7 * smooth(0.0, 1.0, within), 0.45 * within) } else { (0.16, 0.0) };
-                let bl = bloom.map(|b| 0.95 * (1.0 - b)).unwrap_or(0.0);
-                let op = op.max(bl) * dim * appear;
-                cv.dot(bx_, by_, r, le, op as f32 * lit_fade, if halo > 0.0 || bl > 0.0 { 3.6 * k } else { 0.0 }, (halo.max(bl * 0.6) * dim * appear) as f32 * lit_fade);
+        // A continuous stroke follows the edge. Timing is a guide until confirmed.
+        if s.style == Style::Misbaha || s.pace.is_some() {
+            let (bx, by, bw, bh, br) = (x0 - 4.0*k, y0 - 4.0*k, sw + 8.0*k, sh + 8.0*k, sr + 4.0*k);
+            let progress = s.pace.map(|p| p.done as f64 / ROUND as f64)
+                .unwrap_or(if s.still { 0.0 } else { ramp(t, 650.0, 33.0*bead_step(g)) });
+            let steps = (2.0*(bw+bh)).ceil() as usize;
+            for i in 0..steps {
+                let f = i as f64 / steps as f64;
+                let (x,y) = along(if art.ar { -f } else { f }, bx, by, bw, bh, br);
+                cv.dot(x,y,1.05*k,le,if f < progress { 0.85*lit_fade } else { 0.09*lit_fade },0.0,0.0);
             }
         }
 
@@ -731,7 +705,7 @@ fn paint(st: &mut St) -> Option<Img> {
             let shown = s.pace.map(|p| p.done as u64).unwrap_or(s.today);
             let digits_of = |n: u64| -> Vec<usize> { n.to_string().bytes().map(|b| (b - b'0') as usize).collect() };
             /* what a click will do, shown in the ring: begin, pause, carry on; and ✓ when the round is whole */
-            let whole = s.pace.is_some_and(|p| p.finished.is_some());
+            let whole = s.counted.is_some() && s.pace.is_some_and(|p| p.finished.is_some());
             let paused = s.pace.is_some_and(|p| p.paused && p.finished.is_none());
             let hold = s.hover && !s.on_x && !paused && s.pace.is_some_and(|p| p.finished.is_none());
             let sign = invite || whole || paused || hold;
@@ -800,7 +774,7 @@ fn paint(st: &mut St) -> Option<Img> {
                     nx += cell;
                 }
             }
-            let lab = if s.pace.is_some() { wd.of33.as_ref().unwrap_or(&wd.today) } else if s.hover && !counted { &wd.count } else { &wd.today };
+            let lab = if s.pace.is_some_and(|p|p.finished.is_some()) && !counted { wd.confirm.as_ref().unwrap_or(&wd.count) } else if s.pace.is_some() { wd.of33.as_ref().unwrap_or(&wd.today) } else if s.hover && !counted { &wd.count } else { &wd.today };
             let lcol = if counted { Rgb(0.07, 0.05, 0.01) } else if s.hover || s.pace.is_some() { le } else { art.t2 };
             if !invite { cv.mask(lab, rcx - lab.w as f64 / 2.0, rcy + 3.0 * k, lcol, ring_op * if counted { 0.75 } else { 1.0 }, None); }
 
@@ -841,13 +815,13 @@ fn frame(st: &mut St) -> bool {
     if let Some(p) = s.pace.as_mut() {
         if p.finished.is_none() {
             let n = ((p.elapsed(s.t) / s.rep) as u32).min(ROUND);
-            if n > p.done { s.today += (n - p.done) as u64; p.done = n; s.ticked = s.t; ticked = true; }
-            if n >= ROUND { p.finished = Some(s.t); s.counted = Some(s.t); }
+            if n > p.done { p.done = n; s.ticked = s.t; ticked = true; }
+            if n >= ROUND { p.finished = Some(s.t); s.held = 0.0; }
         }
     }
     /* each count stirs the grains from its ring; the last one, all of them */
     if ticked {
-        let whole = s.pace.is_some_and(|p| p.finished.is_some());
+        let whole = s.counted.is_some() && s.pace.is_some_and(|p| p.finished.is_some());
         let ow = s.wide(st.k) / k;
         let c = if s.anchor == "corner" { (st.w as f64 / k - M - ow / 2.0, st.hh as f64 / k - M - OH / 2.0) } else if s.anchor == "top" { (st.w as f64 / k / 2.0, M + OH / 2.0) } else { (st.w as f64 / k / 2.0, st.hh as f64 / k / 2.0) };
         let x = c.0 + if st.art.as_ref().is_some_and(|a| a.ar) { -1.0 } else { 1.0 } * (ow / 2.0 - PAD_E - RING / 2.0);
@@ -894,7 +868,7 @@ fn frame(st: &mut St) -> bool {
 }
 fn finish(st: &mut St) {
     if let Some(s) = st.show.take() {
-        let n = s.pace.map(|p| p.done).unwrap_or(0) + if s.pace.is_none() && s.counted.is_some() { 1 } else { 0 };
+        let n = if s.counted.is_some() { s.pace.map(|p| p.done).unwrap_or(1) } else { 0 };
         if n > 0 { let id = s.id.clone(); ac::later(move || if let Some(a) = crate::app() { a.nudge_counted(&id, n); }); }
     }
     unsafe { let _ = KillTimer(Some(st.hwnd), FRAME); let _ = ShowWindow(st.hwnd, SW_HIDE); }
@@ -949,7 +923,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                     let k = st.k;
                     let Some(s) = st.show.as_mut() else { return };
                     if s.closing.is_some() { return; }
-                    /* × lets it go; a round already begun keeps what was counted */
+                    /* × lets it go; an unconfirmed round is discarded */
                     if on_x { s.closing = Some(s.t); return; }
                     if !inside { return; }
                     s.burst = Some((s.t, x as f64 / k, y as f64 / k, 1.0));
@@ -958,6 +932,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                         Some(p) if p.finished.is_none() => {
                             if p.paused { p.paused = false; p.from = s.t; } else { p.before = p.elapsed(s.t); p.paused = true; }
                         }
+                        Some(p) if s.counted.is_none() => { s.counted = Some(s.t); s.today += p.done as u64; }
                         Some(_) => {}
                         None if s.counted.is_some() => {}
                         /* the first click begins a round at your pace; in click-only mode it counts one */
@@ -1020,7 +995,7 @@ fn words(art: &Art, p: &PhraseArt, k: f64, soft: bool) -> Option<Words> {
         ar_soft: if soft { Some(blurred(&ar, (4.0 * k) as i32)) } else { None },
         tr_soft: if soft { tr.as_ref().map(|t| blurred(t, (3.0 * k) as i32)) } else { None },
         ar, tr, en: p.en.as_ref().and_then(m),
-        today: m(&art.today)?, count: m(&art.count)?, of33: art.of33.as_ref().and_then(m), digits: m(&art.digits)?,
+        today: m(&art.today)?, count: m(&art.count)?, confirm: art.confirm.as_ref().and_then(m), of33: art.of33.as_ref().and_then(m), digits: m(&art.digits)?,
         cell: art.cell, colon: art.colon,
     })
 }
@@ -1074,7 +1049,7 @@ pub fn set_art(json: &str) {
         t1: col("t1", if dark { Rgb(0.96, 0.94, 0.906) } else { Rgb(0.11, 0.1, 0.08) }),
         t2: col("t2", Rgb(0.67, 0.65, 0.62)),
         accent: col("accent", Rgb(0.85, 0.7, 0.44)), accent2: col("accent2", Rgb(0.945, 0.835, 0.62)),
-        phrases, today, count, of33: pic3(&o["of33"]), digits: (dg, dw, dh), cell, colon,
+        phrases, today, count, confirm: pic3(&o["confirm"]), of33: pic3(&o["of33"]), digits: (dg, dw, dh), cell, colon,
     };
     if window().is_none() { return; }
     with(|st| st.art = Some(art));
@@ -1085,7 +1060,7 @@ pub fn dismiss() {
     let Some(hwnd) = window() else { return };
     let gone = with(|st| st.show.take()).flatten();
     if let Some(s) = gone {
-        let n = s.pace.map(|p| p.done).unwrap_or(0) + if s.pace.is_none() && s.counted.is_some() { 1 } else { 0 };
+        let n = if s.counted.is_some() { s.pace.map(|p| p.done).unwrap_or(1) } else { 0 };
         if n > 0 { let id = s.id.clone(); ac::later(move || if let Some(a) = crate::app() { a.nudge_counted(&id, n); }); }
     }
     unsafe { let _ = KillTimer(Some(hwnd), FRAME); let _ = ShowWindow(hwnd, SW_HIDE); }

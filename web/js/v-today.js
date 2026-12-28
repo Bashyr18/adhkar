@@ -927,6 +927,8 @@
     /* in Ramaḍān the day's narration comes after what there is to do now */
     if (rm.on && A.ramadanDailyCard) h += A.ramadanDailyCard(false);
     h += breakCard();
+    const recentReading = S.quran.at.p && Date.now() - S.quran.at.t < 12 * 36e5;
+    if (recentReading) h += quranLine();
     var ll = S.learn && S.learn.last;
     if (ll && ll.i > 0 && Date.now() - ll.at < 12 * 3600000)
       h +=
@@ -943,7 +945,7 @@
         '</a>';
     if (!rm.on && A.ramadanCard)
       h += A.rmRows([A.ramadanCard(), eid ? '' : A.sightingRow(), eid ? '' : A.gapsRow(), A.qadaRow(), A.sixRow()]);
-    h += quranLine() + dash(k, n, st);
+    h += (recentReading ? '' : quranLine()) + dash(k, n, st);
     var pair = tilePair(n);
     h += quick(n, pair);
     h += A.answeredCard ? A.answeredCard() : '';

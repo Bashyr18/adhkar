@@ -33,7 +33,9 @@ public final class PairLink extends Transport {
         pending=()->{
             try {
                 if(!sp.getBoolean("paired",false))return;
-                JSONObject data=new JSONObject();
+                String install=sp.getString("watchId","");
+                if(install.isEmpty()){install=java.util.UUID.randomUUID().toString();sp.edit().putString("watchId",install).apply();}
+                JSONObject data=new JSONObject().put("watchId",install);
                 String cutoff=java.time.LocalDate.now().minusDays(7).toString();
                 for(String k:sp.getAll().keySet()) {
                     if((k.startsWith("tap/") && k.length()>14 && k.substring(4,14).compareTo(cutoff)<0) ||
@@ -97,7 +99,9 @@ public final class PairLink extends Transport {
             .putInt("phoneTarget",t.optInt("target",33));
         if(!sp.getBoolean("localPhrase",false) && !t.optString("id").isEmpty()){
             String key="tap/"+t.optString("day")+"/"+t.optString("id");
-            int pending=Math.max(0,sp.getInt(key,0)-data.optInt("ack"));
+            JSONObject byWatch=data.optJSONObject("watchAcks");
+            int ack=byWatch==null?data.optInt("ack"):byWatch.optInt(sp.getString("watchId",""));
+            int pending=Math.max(0,sp.getInt(key,0)-ack);
             e.putInt("count",t.optInt("live")+pending);
         }
         e.putLong("phoneRevision",System.currentTimeMillis()).apply();

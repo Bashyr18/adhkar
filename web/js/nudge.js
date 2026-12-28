@@ -21,22 +21,6 @@
   ];
   /* a set of tasbīḥ, as after the prayer */
   var SET = 33;
-  /* the island's ring is a misbaḥa: thirty-three beads, a larger one closing each eleven */
-  function beads() {
-    var s = '';
-    for (var i = 0; i < SET; i++) {
-      var a = ((i + 1) / SET) * Math.PI * 2;
-      s +=
-        '<circle cx="' +
-        (20 + 17.4 * Math.sin(a)).toFixed(2) +
-        '" cy="' +
-        (20 - 17.4 * Math.cos(a)).toFixed(2) +
-        '" r="' +
-        ((i + 1) % 11 ? 0.95 : 1.55) +
-        '"/>';
-    }
-    return s;
-  }
   var el = null,
     hideT = 0,
     islandOffT = 0,
@@ -216,8 +200,8 @@
       esc(auto ? (A.ar() ? 'عُدّ ٣٣ على مهلك' : 'Count 33 at your pace') : island ? ask : A.T('Open the Tracker')) +
       '">' +
       (island
-        ? '<svg class="dn-beads" viewBox="0 0 40 40" aria-hidden="true">' +
-          beads() +
+        ? '<svg class="dn-progress" viewBox="0 0 40 40" aria-hidden="true">' +
+          '<circle cx="20" cy="20" r="17.4"/><circle class="dn-fill" cx="20" cy="20" r="17.4" pathLength="1"/>' +
           '<path class="dn-ok" d="M14.4 20.6l3.9 3.9 7.6-8.6" pathLength="1"/></svg>' +
           ic('tracker', 's') +
           '<b class="dn-n" aria-hidden="true"><i></i></b><span class="dn-state" aria-hidden="true"></span>'
@@ -255,7 +239,7 @@
     var go = mine.querySelector('.dn-go'),
       num = mine.querySelector('.dn-n'),
       digits = num && num.firstChild,
-      ring = mine.querySelectorAll('.dn-beads circle'),
+      ring = mine.querySelector('.dn-fill'),
       action = mine.querySelector('.dn-action');
     /* the first tap begins a round at the dhikr's own pace, as on the computer: one each turn, another tap pauses it
        and the next carries on. In tap-only mode each tap counts one. Holding the ring opens the Tracker */
@@ -376,7 +360,40 @@
       if (mine.light && mine.light.pause) mine.light.pause(pacing === 2);
       describe();
     }
+    function confirmRound(adjust) {
+      if (el !== mine || swiped || pacing !== 3) return;
+      pacing = 0;
+      dismiss(true);
+      if (!adjust) {
+        A.trkAddPhrase(p.id, n);
+        A.flushState();
+        return;
+      }
+      const review = A.sheet(
+        A.ar() ? 'العدد الذي أتممته' : 'How many did you complete?',
+        '<form class="dn-review"><label>' +
+          esc(p.ar) +
+          '<input class="input" type="number" inputmode="numeric" required min="1" max="' +
+          n +
+          '" value="' +
+          n +
+          '"></label><button class="btn pri" type="submit">' +
+          (A.ar() ? 'حفظ' : 'Save') +
+          '</button></form>'
+      );
+      const form = review.el.querySelector('form');
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const count = form.elements[0].valueAsNumber;
+        if (!review.closed && Number.isInteger(count) && count >= 1 && count <= n) {
+          review.close();
+          A.trkAddPhrase(p.id, count);
+          A.flushState();
+        }
+      };
+    }
     main.addEventListener('click', function () {
+      if (pacing === 3) return confirmRound(true);
       if (n >= SET || el !== mine || swiped) return;
       if (pacing || auto) return toggle();
       step();
@@ -386,18 +403,41 @@
       begin();
       n++;
       var full = n >= SET;
-      A.trkAddPhrase(p.id, 1);
-      /* a firmer touch closes each eleven, as the larger bead does in the hand */
+      if (!pacing) A.trkAddPhrase(p.id, 1);
+
       A.nudgeTouch(full ? 33 : n);
       if (A.fx && A.fx.click) A.fx.click();
       mine.classList.add('counting');
-      mine.classList.toggle('done', full);
+      mine.classList.toggle('done', full && !pacing);
       if (mine.light) mine.light.beat(n);
-      if (ring[n - 1]) ring[n - 1].classList.add('on');
+      if (ring) ring.style.strokeDashoffset = String(1 - n / SET);
       roll(n);
-      action.textContent = full ? A.T('Counted') + ' · ' + A.fmtN(n) : A.fmtN(n) + ' / ' + A.fmtN(SET);
+      action.textContent = full && !pacing ? A.T('Counted') + ' · ' + A.fmtN(n) : A.fmtN(n) + ' / ' + A.fmtN(SET);
       if (pacing && !full) describe();
       else if (!island) go.setAttribute('aria-label', A.T('Open the Tracker') + ' · ' + A.fmtN(n));
+      if (full && pacing) {
+        pacing = 3;
+        clearTimeout(beatT);
+        clearTimeout(hideT);
+        const label = A.ar() ? 'تأكيد ' + A.fmtN(n) : 'Confirm ' + A.fmtN(n);
+        action.textContent = label;
+        main.setAttribute('aria-label', label);
+        go.setAttribute('aria-label', label);
+        const line = main.querySelector('.dn-tr');
+        const adjust = A.ar() ? 'تعديل العدد' : 'Adjust count';
+        main.setAttribute('aria-label', adjust);
+        if (line) line.textContent = adjust;
+        else {
+          const sub = document.createElement('span');
+          sub.className = 'dn-tr';
+          sub.textContent = adjust;
+          main.appendChild(sub);
+        }
+        mine.classList.add('review');
+        mine.classList.remove('pacing', 'paused');
+        hideT = setTimeout(() => dismiss(true), 60000);
+        return;
+      }
       if (full) {
         /* in Arabic the line beneath is what a tap does, and now it does nothing more */
         var line = island && A.ar() && main.querySelector('.dn-tr');
@@ -427,6 +467,7 @@
       A.go('#/tracker');
     }
     go.addEventListener('click', function () {
+      if (pacing === 3) return confirmRound();
       if (!island) return tracker();
       if (el !== mine || swiped || n >= SET) return;
       if (!pacing && !auto) return step();

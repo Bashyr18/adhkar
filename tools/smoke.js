@@ -3205,6 +3205,22 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     ok(wA.prayerExcused(day, 'fajr'), 'previous-day Fajr before break end is excused');
     ok(!(wA.S.prayed[day] || {}).fajr, 'widgetEvents() refuses to credit an excused previous-day prayer');
     ok(!!(wA.S.prayed[day] || {}).maghrib, 'widgetEvents() credits a previous-day prayer after the break ended');
+    const phrase = wA.trkPhrase().id;
+    const packet = JSON.stringify({ id: 'device-batch', items: [{ k: 'tap', id: phrase, n: 7, d: wA.today() }] });
+    wEnv.w.AndroidBridge.takeTrackerEvents = () => packet;
+    const prior = wA.S.tasbih.total || 0;
+    wA.drainWidgets();
+    wA.drainWidgets();
+    ok(wA.S.tasbih.total === prior + 7, 'a held tracker batch is applied only once before native acknowledgement');
+    wA.quran.at(151);
+    wEnv.w.AndroidBridge.takeShelfEvents = () =>
+      JSON.stringify({ id: 'older-page', items: [{ k: 'qp', p: 9, d: wA.today(), at: 1 }] });
+    wA.N.shelfEvents();
+    wA.N.shelfEvents();
+    ok(
+      wA.quran.place() === 151 && wA.quran.readToday(9),
+      'an older widget event adds the reading but cannot move the reader'
+    );
     wEnv.w.close();
   }
 
@@ -4543,6 +4559,22 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   A.reset();
   A.S.profile.onboarded = true;
   A.S.loc = settled.loc;
+  K.setLevel(604, 604, 3, 's112');
+  ok(
+    K.passageKnown(K.passage(112)) === 2 && !K.passageKnown(K.passage(113)) && !K.passageKnown(K.passage(114)),
+    'one shared-page surah does not certify its neighbours'
+  );
+  ok(K.level(604) === 0 && K.levelOf(604, 604, 's112').part === 1, 'partial page stays partial');
+  K.setLevel(604, 604, 0, 'v112:2');
+  ok(
+    !K.passageKnown(K.passage(112)) && K.levelOf(604, 604, 's112').part < 1,
+    'one excluded verse disqualifies the whole passage'
+  );
+  K.setLevel(604, 604, 3, 's114');
+  const partialRecord = A.exportJSON();
+  A.reset();
+  A.importJSON(partialRecord);
+  ok(K.passageKnown(K.passage(114)) && !K.passageKnown(K.passage(112)), 'verse exceptions survive restore');
   K.setLevel(604, 604, 1); /* learning: excluded */
   ok(K.canLead().length === 0, 'pages still being learnt are never offered for prayer');
   K.setLevel(602, 604, 3); /* strong: short sūrahs 106..114 */
@@ -4613,6 +4645,31 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       shares.reduce((s, x) => s + x.n, 0) === kh0.share,
     'khatm start computes daily share split evenly across the five prayers'
   );
+  const beforeJuz = K.log(1, 1, 'read');
+  K.juzRead(1, true);
+  K.log(2, 2, 'read');
+  K.juzRead(1, false);
+  ok(
+    K.readToday(1) && K.readToday(2) && !K.readToday(3) && K.khatm().read === 2,
+    'unticking a juz preserves previous and subsequent manual reading'
+  );
+  K.undo(beforeJuz);
+  ok(K.readToday(2) && !K.readToday(1), 'undo preserves a newer independent reading');
+  A.S.quran.days[today] = [];
+  A.S.quran.khatm.read = {};
+  const shared = Array.from({ length: 29 }, (_, i) => i + 1).find((j) => K.juz(j).end === K.juz(j + 1).p);
+  const boundary = K.juz(shared).end;
+  const z = A.S.ramadan.khatm.juz;
+  z[shared] = Date.now();
+  K.juzRead(shared, true);
+  ok(!K.readToday(boundary), 'one side of a split juz does not credit a full page');
+  z[shared + 1] = Date.now();
+  K.juzRead(shared + 1, true);
+  ok(K.readToday(boundary), 'the second segment completes the page');
+  delete z[shared];
+  delete z[shared + 1];
+  K.juzRead(shared, false);
+  K.juzRead(shared + 1, false);
   const had1 = K.log(1, 5, 'read');
   ok(
     K.khatm().read === 5 && K.khatm().next === 6 && K.juzDone(1) > 0 && K.juzDone(1) < 1,
@@ -4626,7 +4683,15 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   ok(!K.khatm().on && K.khatm().past === 1 && A.S.quran.khatm.past.length === 1, 'khatm finish archives completion');
   K.begin(15, 1, 'day');
   K.log(1, 3, 'read');
+  const activeSnapshot = A.exportJSON();
   K.stop();
+  A.mergeSync(activeSnapshot);
+  ok(!K.khatm().on, 'merging an old snapshot cannot reopen a stopped plan');
+  K.save(2, 255);
+  const withBookmark = A.exportJSON();
+  K.save(2, 255);
+  A.mergeSync(withBookmark);
+  ok(!K.saved(2, 255), 'deleted bookmark stays deleted on repeat merge');
   ok(!K.khatm().on && K.on(today) >= 3, 'khatm stop ends plan while keeping daily reading record');
 
   /* 5. Backup then restore round trip carries every Qurʾān record */
@@ -4635,7 +4700,9 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   K.at(14);
   K.save(2, 255);
   K.setLevel(604, 604, 3);
+  const prior604 = K.readToday(604);
   K.led([112], today);
+  ok(K.readToday(604) === prior604, 'a short surah cannot credit its neighbours');
   A.S.quran.lead.len = 'long';
   A.S.quran.lead.plan['maghrib:long'] = [112, 114];
   A.S.quran.tw = { way: 'lead', rak: 20, part: 1, end: 27, to: { [yest]: 16 } };

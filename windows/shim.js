@@ -247,15 +247,15 @@
     stopEl();
     if (Q.i >= Q.list.length) {
       setMsState('none');
-      if (nat().onAudioEnd) nat().onAudioEnd();
+      if (nat().onAudioEnd) nat().onAudioEnd(Q.session || 0);
       return;
     }
     var gen = Q.gen,
       fail = function () {
         if (gen !== Q.gen) return;
         stopEl();
-        if (nat().onAudioError) nat().onAudioError('Playback failed');
-        else if (nat().onAudioEnd) nat().onAudioEnd();
+        if (nat().onAudioError) nat().onAudioError('Playback failed', Q.session || 0);
+        else if (nat().onAudioEnd) nat().onAudioEnd(Q.session || 0);
       };
     var cut = part(Q.list[Q.i]);
     Q.wait = true;
@@ -267,6 +267,7 @@
       a.cut = cut;
       if (cut.from) a.currentTime = cut.from;
       a.onended = function () {
+        if (a !== Q.el || gen !== Q.gen) return;
         Q.i++;
         next();
       };
@@ -294,13 +295,16 @@
         Q.list.length,
         Math.max(0, a.currentTime - from) * 1000,
         ((a.cut.to || a.duration) - from) * 1000,
-        !a.paused
+        !a.paused,
+        Q.session || 0
       );
     }, 50);
   }
   B.audioPlay = function (json, rate) {
     try {
-      Q.list = JSON.parse(json || '[]');
+      const request = JSON.parse(json || '[]');
+      Q.list = Array.isArray(request) ? request : request.files;
+      Q.session = request.session || 0;
     } catch (e) {
       Q.list = [];
     }

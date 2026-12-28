@@ -55,6 +55,7 @@ final class Shelf {
     static synchronized void event(Context c, JSONObject e) {
         SharedPreferences sp = Store.prefs(c);
         try {
+            e.put("at", System.currentTimeMillis());
             JSONArray ev = new JSONArray(sp.getString("shelfEvents", "[]"));
             JSONObject last = ev.length() > 0 ? ev.optJSONObject(ev.length() - 1) : null;
             if (last != null && "cnt".equals(e.optString("k")) && "cnt".equals(last.optString("k")) && e.optString("id").equals(last.optString("id"))
@@ -72,8 +73,7 @@ final class Shelf {
     static synchronized String take(Context c) {
         SharedPreferences sp = Store.prefs(c);
         String ev = sp.getString("shelfEvents", "[]");
-        if (!"[]".equals(ev)) sp.edit().putString("shelfEvents", "[]").commit();
-        return ev;
+        return Store.hold(sp, "shelfEvents", ev, sp.edit());
     }
 
     /* ---- the sessions ---- */
