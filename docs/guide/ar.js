@@ -8,6 +8,8 @@
     text: {
       'Adhkār by Bashir Badmus': 'أذكار، من بشير بادموس',
       Adhkār: 'أذكار',
+      Donate: 'تبرّع',
+      'Donate to the iOS fund': 'تبرّع لصندوق نسخة iOS',
       'Day or night': 'نهار أو ليل',
       'Get Adhkār': 'حمّل التطبيق',
       'By Bashir Badmus': 'من بشير بادموس',
@@ -62,10 +64,10 @@
       'The film': 'الفيلم',
       'Play the film': 'شغّل الفيلم',
       'Inside Adhkār': 'داخل التطبيق',
-      'The Qurʾān, daily adhkār, prayer times, duʿāʾ, Jumuʿah and Ramaḍān in one private app. Free, no ads, no account.':
-        'القرآن الكريم وأذكار اليوم ومواقيت الصلاة والدعاء والجمعة ورمضان في تطبيق واحد يحفظ خصوصيتك. مجاني، بلا إعلانات ولا حساب.',
-      'The Madinah muṣḥaf page by page, every sūrah, juzʾ and ḥizb at hand, the page you stopped at waiting for you, light that dims in two steps, and 36 recitations to follow verse by verse.':
-        'مصحف المدينة صفحةً صفحة، وكل سورة وجزء وحزب بين يديك، والصفحة التي توقفت عندها بانتظارك، وإضاءة تخفت على درجتين، و٣٦ تلاوة تتابعها آية آية.',
+      'Keep up with daily adhkār, check prayer times offline and pick up the Qurʾān where you left off. Free and private, with no ads or account.':
+        'حافظ على أذكارك اليومية، واعرف مواقيت الصلاة بلا إنترنت، وتابع قراءة القرآن من حيث توقفت. مجانًا وبخصوصية، بلا إعلانات أو حساب.',
+      'Read the Madinah muṣḥaf, listen along as each verse lights up, or hide the text to test your memory. Your place is saved between readings.':
+        'اقرأ مصحف المدينة، وتابع التلاوة مع تظليل كل آية، أو أخفِ النص لتختبر حفظك. يحفظ التطبيق موضعك لتعود إليه.',
       'Set a goal to finish the Qurʾān, test the pages you know, prepare for tarāwīḥ, and pick passages for each rakʿah.':
         'ضع خطة لختم القرآن، واختبر محفوظك، واستعد للتراويح، واختر مقاطع لكل ركعة.',
       'Begin the morning or evening adhkār in one tap, and log each prayer from the same page.':

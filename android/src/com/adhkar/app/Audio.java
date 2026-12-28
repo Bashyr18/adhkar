@@ -204,10 +204,21 @@ final class Audio {
     };
     private int qi;
     private float rate = 1f;
+    interface Meter { void sample(File file, int position, float progress, float rate); }
+    Meter meter;
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (mp == null) return;
-            try { sink.send("__native.onAudioPos&&__native.onAudioPos(" + qi + "," + queue.size() + "," + Math.max(0, mp.getCurrentPosition() - from()) + "," + Math.max(1, to() - from()) + "," + mp.isPlaying() + "," + sessionTag + ")"); } catch (Exception ignored) { }
+            try {
+                int position = mp.getCurrentPosition();
+                int start = from(), span = Math.max(1, to() - start);
+                boolean active = mp.isPlaying();
+                sink.send("__native.onAudioPos&&__native.onAudioPos(" + qi + "," + queue.size() + "," + Math.max(0, position - start) + "," + span + "," + active + "," + sessionTag + ")");
+                if (active && meter != null && qi < queue.size()) {
+                    float progress = Math.max(0f, Math.min(1f, (position - start) / (float) span));
+                    meter.sample(queue.get(qi), position, progress, rate);
+                }
+            } catch (Exception ignored) { }
             ui.postDelayed(this, 200);
         }
     };

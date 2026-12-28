@@ -6,7 +6,7 @@
     <title>Adhkār by Bashir Badmus</title>
     <meta
       name="description"
-      content="The whole Qurʾān in Madinah muṣḥaf pages, daily adhkār, offline prayer times, duʿāʾ, Jumuʿah and Ramaḍān in one free, private app. Designed and built by Bashir Badmus."
+      content="Adhkār brings together daily remembrance, offline prayer times, Qurʾān reading, recitation and memorisation. Free, private and ad-free, in English and Arabic."
     />
     <meta name="author" content="Bashir Badmus" />
     <meta name="color-scheme" content="dark light" />
@@ -2158,6 +2158,27 @@
         font-weight: 700;
         font-size: 15px;
       }
+      .gift-label {
+        display: grid;
+        text-align: start;
+        line-height: 1.24;
+      }
+      .gift-label small {
+        color: var(--t2);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .ring {
+        gap: 7px;
+        padding-inline: 8px 12px;
+        background: color-mix(in srgb, var(--gold) 10%, transparent);
+      }
+      .ring:hover,
+      .ring:focus-visible {
+        background: color-mix(in srgb, var(--gold) 19%, transparent);
+      }
       .ring svg {
         width: 32px;
         height: 32px;
@@ -2853,6 +2874,13 @@
           padding: 40px 0 36px;
         }
         .dock {
+          inset-inline-start: auto;
+          inset-inline-end: 22px;
+          width: fit-content;
+          margin-bottom: 22px;
+          padding: 4px;
+        }
+        .dock .btn {
           display: none;
         }
       }
@@ -3249,8 +3277,8 @@
             <div class="by"><a href="#maker" data-t>By Bashir Badmus</a><span id="count"></span></div>
             <h1 data-t>Remembrance for every moment</h1>
             <p class="lead" data-t>
-              The Qurʾān, daily adhkār, prayer times, duʿāʾ, Jumuʿah and Ramaḍān in one private app. Free, no ads, no
-              account.
+              Keep up with daily adhkār, check prayer times offline and pick up the Qurʾān where you left off. Free and
+              private, with no ads or account.
             </p>
             <div class="row" id="first">
               <a class="btn gold" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t
@@ -3414,8 +3442,8 @@
                   <div class="say">
                     <h3><a href="#quran" data-t>The whole Qurʾān, 604 pages</a></h3>
                     <p data-t>
-                      The Madinah muṣḥaf page by page, every sūrah, juzʾ and ḥizb at hand, the page you stopped at
-                      waiting for you, light that dims in two steps, and 36 recitations to follow verse by verse.
+                      Read the Madinah muṣḥaf, listen along as each verse lights up, or hide the text to test your
+                      memory. Your place is saved between readings.
                     </p>
                   </div>
                   <div class="duo">
@@ -3905,8 +3933,13 @@
       </div>
     </footer>
     <div class="dock off" id="dock">
-      <a class="ring" href="#mac" aria-label="The iOS fund"
+      <a class="ring" href="#mac" aria-label="Donate to the iOS fund"
         ><svg viewBox="0 0 36 36" aria-hidden="true">
+          <path
+            d="M18 25 11.6 19C6 13.4 14.4 8.5 18 14c3.6-5.5 12-.6 6.4 5Z"
+            fill="var(--gold)"
+            transform="rotate(90 18 18)"
+          />
           <circle cx="18" cy="18" r="15" stroke="var(--s3)" />
           <circle
             class="ring-now"
@@ -3917,7 +3950,8 @@
             stroke="var(--gold)"
             stroke-dasharray="0 100"
           /></svg
-        ><span id="d-pct"></span
+        ><span class="gift-label"
+          ><span data-t>Donate</span><small><bdi>iOS</bdi> · <bdi id="d-pct"></bdi></small></span
       ></a>
       <a class="btn gold" id="d-get" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t
         >Get Adhkār</a
@@ -3980,8 +4014,8 @@
         /iPhone|iPad|iPod/.test(navigator.userAgent) ||
         (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)
       ) {
-        $('d-get').textContent = 'Help bring it to iOS';
-        $('d-get').href = '#mac';
+        $('d-get').style.display = 'none';
+        $('dock').style.width = 'fit-content';
       }
 
       /* ---------- language ----------

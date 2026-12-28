@@ -1128,7 +1128,7 @@
         A.back(L('Qurʾān', 'القرآن'), '#/quran') +
         '<header class="top"><div class="tt"><h1>' +
         L('Memorised', 'الحفظ') +
-        '</h1></div></header><section class="card q-know">' +
+        '</h1></div></header><section class="card q-know" aria-live="polite" aria-atomic="true">' +
         knownSum() +
         '</section>' +
         (due.length || D().rem.hifz
@@ -1185,7 +1185,12 @@
             );
           })
           .join('') +
-        '</div></div><div class="q-brush" role="group" aria-label="' +
+        '</div></div><p class="q-guide">' +
+        L(
+          'Choose a level, then tap to mark. Tap again to clear.',
+          'اختر المستوى ثم اضغط للتحديد. اضغط مجددًا للإلغاء.'
+        ) +
+        '</p><div class="q-brush" role="group" aria-label="' +
         L('Choose, then tap what you know', 'اختر ثم اضغط ما تحفظه') +
         '">' +
         [3, 2, 1]
@@ -1231,10 +1236,12 @@
       l = K.levelOf(f, t, el.dataset.scope);
     K.setLevel(f, t, l.level === brush && l.part === 1 ? 0 : brush, el.dataset.scope);
     A.N.haptic('tick');
-    $('.q-grid').innerHTML = grid();
+    // Within either grid the verse scopes are disjoint, even on shared pages.
+    const next = K.levelOf(f, t, el.dataset.scope);
+    el.className = 'q-c l' + next.level + (next.level && next.part < 1 ? ' part' : '');
+    el.style.setProperty('--p', next.part);
+    el.setAttribute('aria-label', el.dataset.n + ', ' + L(...LEVEL[next.level]));
     $('.q-know').innerHTML = knownSum();
-    var again = $('.q-grid [data-n="' + el.dataset.n.replace(/"/g, '') + '"]');
-    if (again) again.focus({ preventScroll: true });
   };
 
   /* ================= passages for prayer ================= */
@@ -1279,14 +1286,7 @@
         L('For prayer', 'للصلاة') +
         '</h1></div></header>' +
         (!can.length
-          ? '<div class="card col q-empty"><p>' +
-            L(
-              'Mark the sūrahs you know, and a passage is chosen for each rakʿah.',
-              'حدّد السور التي تحفظها، ليُختار لكل ركعة مقطع.'
-            ) +
-            '</p><a class="btn pri" href="#/quran/known">' +
-            L('Mark what I know', 'حدّد ما أحفظه') +
-            '</a></div>'
+          ? needKnown()
           : '<div class="seg">' +
             ['fajr', 'maghrib', 'isha']
               .map(function (p) {
@@ -1849,7 +1849,9 @@
   }
   function needKnown() {
     return (
-      '<div class="card col q-empty"><p>' +
+      '<div class="card col q-empty"><span class="q-emblem" aria-hidden="true">' +
+      ic('star') +
+      '</span><p>' +
       L(
         'Mark the sūrahs you know, and a passage is chosen for each rakʿah.',
         'حدّد السور التي تحفظها، ليُختار لكل ركعة مقطع.'

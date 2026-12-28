@@ -12,7 +12,8 @@
   }
   var K = (A.quran = { pages: PAGES });
   var FROM = 'https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p';
-  const bundled = new Set(Q.k);
+  // Both opening pages use local SVG artwork. Page 2 needs no downloaded font.
+  const bundled = new Set([...Q.k, 2]);
   var here = null;
   const broken = new Set();
   K.damage = function (p) {

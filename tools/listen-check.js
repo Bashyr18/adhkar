@@ -158,6 +158,33 @@ module.exports = async function (p) {
   await right('next');
   await act('q-stop');
 
+  /* infinite verse loop: repeats the same verse without advancing until stepped or changed */
+  await ev(
+    "T.clean();A.S.jumuah.kahf.rec='afs';A.S.jumuah.kahf.rep=-1;A.S.jumuah.kahf.loopRep=0;A.acts['q-from']({dataset:{s:18,n:45}});true"
+  );
+  await wait('T.i >= 4', 12000);
+  assert.deepEqual(await ev('T.heard'), ['18:45'], 'infinite loop keeps reciting the same verse');
+  assert.ok(await ev("document.querySelector('.qr-au small').textContent.includes('∞')"), 'loop badge shown');
+  await act('q-step', { d: 1 });
+  await wait("T.heard.includes('18:46') && T.i >= 3", 12000);
+  assert.deepEqual(
+    await ev('T.heard'),
+    ['18:45', '18:46'],
+    'stepping in infinite loop moves to and loops the next verse'
+  );
+  /* multi-verse infinite loop: choose 3 verses and loop them infinitely */
+  await ev(
+    "T.clean();A.S.jumuah.kahf.rep=1;A.S.jumuah.kahf.loopN=3;A.S.jumuah.kahf.loopRep=-1;A.acts['q-from']({dataset:{s:18,n:45}});true"
+  );
+  await wait('T.i >= 6', 14000);
+  assert.deepEqual(
+    await ev('T.heard.slice(0, 6)'),
+    ['18:45', '18:46', '18:47', '18:45', '18:46', '18:47'],
+    'multi-verse infinite loop repeats the chosen 3 verses in order'
+  );
+  await ev('A.S.jumuah.kahf.rep=1;A.S.jumuah.kahf.loopRep=0;A.S.jumuah.kahf.loopN=1;true');
+  await act('q-stop');
+
   /* to the end of the sūrah and no further; and no connection at all */
   await ev(
     "T.clean();A.S.jumuah.kahf.rep=1;A.S.quran.till='sura';A.S.jumuah.kahf.rec='hus';A.quran.go(604);A.acts['q-from']({dataset:{s:113,n:1}});true"
@@ -251,6 +278,22 @@ module.exports = async function (p) {
   assert.equal(await ev('A.quran.sounding()&&T.q.length>0'), true, 'paused, not lost');
   await ev('Date.now=T.now;true');
   await act('q-stop');
+  for (const page of [1, 2]) {
+    await ev("A.go('#/quran');true");
+    await wait("!document.querySelector('.qr-track')");
+    await ev(`T.clean(); A.S.jumuah.kahf.rec='afs'; A.go('#/q/${page}');true`);
+    await wait(`!!document.querySelector('.q-open[data-p="${page}"] .q-box')`);
+    await ev(`A.acts['q-from']({dataset:{s:${page},n:1}});true`);
+    await wait(`!!document.querySelector('.q-open[data-p="${page}"] .q-box.on')`);
+    assert.ok(
+      await ev(`Array.from(document.querySelectorAll('.q-open[data-p="${page}"] .q-box.on')).some(el=>{
+      const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+      return style.position==='absolute'&&style.backgroundColor!=='rgba(0, 0, 0, 0)'&&box.width>0&&box.height>0;
+    })`),
+      'opening page highlight ' + page
+    );
+    await act('q-stop');
+  }
   assert.equal(await ev('WRONG.join()'), '', 'nothing went wrong on the way');
   console.log('Recitation: the verse lit is the verse heard, through late, failed and missing recordings');
 };

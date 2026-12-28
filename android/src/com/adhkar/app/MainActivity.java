@@ -641,11 +641,12 @@ public class MainActivity extends Activity implements SensorEventListener {
             return Scheduler.post(MainActivity.this, new Scheduler.Ev(id.charAt(0) + "-test", now, Scheduler.CH_ADHKAR, t,
                     L.t("This is how it will sound.", "هكذا سيكون صوته."), "#/settings/recite", null, null, false));
         }
-        @JavascriptInterface public void mediaFloat(boolean on, boolean playing, String accent, boolean arabic) {
+        @JavascriptInterface public void mediaFloat(boolean on, boolean playing, String accent, boolean arabic, String verse) {
             ui.post(() -> {
                 if(isDestroyed() || isFinishing()) return;
                 if(floating==null) { if(!on)return; floating=new FloatingPlayer(MainActivity.this); floating.outside(outside); }
-                floating.state(on, playing, accent, arabic);
+                floating.state(on, playing, accent, arabic, verse);
+                audio().meter = on && playing ? floating::sample : null;
             });
         }
         @JavascriptInterface public void audioMeta(String title, String sub) { ui.post(() -> audio().setMeta(title, sub)); }

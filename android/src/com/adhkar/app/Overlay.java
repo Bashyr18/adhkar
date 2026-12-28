@@ -106,7 +106,7 @@ final class Overlay {
     }
 
     /** Visual window context for TYPE_APPLICATION_OVERLAY on API 30+, avoiding ApplicationContext window-metrics violations. */
-    private static Context overlayContext(Context app) {
+    static Context overlayContext(Context app) {
         if (Build.VERSION.SDK_INT < 30) return app;
         DisplayManager displays = app.getSystemService(DisplayManager.class);
         Display display = displays == null ? null : displays.getDisplay(Display.DEFAULT_DISPLAY);

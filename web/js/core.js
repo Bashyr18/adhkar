@@ -491,7 +491,7 @@
         days: {},
         khutbah: 0,
         overlay: true,
-        kahf: { page: 0, verse: 1, rec: '', rate: 1, rep: 1, hint: 0, last: 0 }
+        kahf: { page: 0, verse: 1, rec: '', rate: 1, rep: 1, loopN: 1, loopRep: 0, hint: 0, last: 0 }
       },
       excused: {
         on: false,

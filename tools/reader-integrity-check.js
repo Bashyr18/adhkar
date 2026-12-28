@@ -26,7 +26,9 @@ module.exports = async (p) => {
     const slide=t.children[Math.round(-t.scrollLeft/t.clientWidth)];
     const pages=Array.from(slide.querySelectorAll('.q-pg:not(.q-wait):not(.q-open)'));
     const expected=975*parseFloat(getComputedStyle(t).getPropertyValue('--u'));
-    return b.scrollWidth<=b.clientWidth+1&&pages.length>0&&pages.every(el=>Math.abs(el.getBoundingClientRect().width-expected)<1);
+    const span=b.querySelector('span');
+    const oneLine=!span||span.getBoundingClientRect().height<=24;
+    return oneLine&&b.scrollWidth<=b.clientWidth+1&&pages.length>0&&pages.every(el=>Math.abs(el.getBoundingClientRect().width-expected)<1);
   })()`),
       'Page glyphs fit their measured paper and the action label fits its button'
     );

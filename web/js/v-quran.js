@@ -584,7 +584,7 @@
       ic('check', 's') +
       '<span>' +
       (done ? L('Read', 'قُرئت') : L('Mark read', 'قرأت')) +
-      '<bdi dir="ltr">' +
+      ' <bdi dir="ltr">' +
       label +
       '</bdi></span>';
   }
@@ -1178,8 +1178,79 @@
     for (var s = f[0]; s <= e[0]; s++) out.push([s, s === f[0] ? f[1] : 1, s === e[0] ? e[1] : Q.s[s - 1][3]]);
     return out;
   }
+  function loopRep() {
+    var k = S.jumuah.kahf;
+    return k.loopRep === -1 || k.loopRep > 1 ? k.loopRep : 0;
+  }
+  function loopCount() {
+    return A.clamp(+S.jumuah.kahf.loopN || 1, 1, 20);
+  }
+  function looping() {
+    return S.jumuah.kahf.rep === -1 || loopRep() !== 0;
+  }
+  function infiniteLoop() {
+    return S.jumuah.kahf.rep === -1 || loopRep() === -1;
+  }
+  function verseSpan(s, a, count) {
+    var out = [],
+      ss = s,
+      aa = a;
+    for (var i = 0; i < count && ss <= 114; i++) {
+      out.push({ s: ss, a: aa, p: K.pageOf(ss, aa) });
+      aa++;
+      if (aa > Q.s[ss - 1][3]) {
+        ss++;
+        aa = 1;
+      }
+    }
+    return out;
+  }
+  function loopCycle(l) {
+    if (!l || !l.verses.length) return [];
+    var out = [],
+      times = Math.max(1, l.perVerse || 1);
+    l.verses.forEach(function (v) {
+      var sp = spans(v.p).filter(function (x) {
+        return x[0] === v.s && v.a >= x[1] && v.a <= x[2];
+      })[0] || [v.s, v.a, v.a];
+      var one = pieces(v.p, v.s, sp[1], sp[2], v.a, 2)[0];
+      if (!one) return;
+      for (var i = 0; i < times; i++) out.push(Object.assign({}, one, { us: [{ s: v.s, a: v.a, t: 0 }] }));
+    });
+    return out;
+  }
+  function loopBatch() {
+    var l = P.loop;
+    if (!l) return [];
+    var cyc = loopCycle(l);
+    if (!cyc.length) return [];
+    var reps =
+      l.rem === -1 ? Math.max(2, Math.ceil(8 / cyc.length)) : Math.min(l.rem, Math.max(1, Math.ceil(8 / cyc.length)));
+    if (l.rem > 0) l.rem -= reps;
+    var batch = [];
+    for (var i = 0; i < reps; i++) batch = batch.concat(i === 0 ? cyc : loopCycle(l));
+    return batch;
+  }
   function plan(p, s, a, bare) {
     P.planned = p;
+    if (looping()) {
+      var f0 = Q.p[p - 1],
+        ss = s || f0[0],
+        aa = a || f0[1],
+        singleInf = S.jumuah.kahf.rep === -1,
+        cnt = singleInf ? 1 : loopCount(),
+        per = singleInf ? 1 : Math.max(1, S.jumuah.kahf.rep || 1),
+        rem = singleInf ? -1 : loopRep();
+      if (aa === 1 && ss !== 1 && ss !== 9 && !bare && !P.list.length) {
+        var b0 = pieces(p, 1, 1, 1, 1, 1)[0];
+        b0.us = [{ s: ss, a: 0, t: 0 }];
+        P.list.push(b0);
+      }
+      P.loop = { verses: verseSpan(ss, aa, cnt), perVerse: per, rem: rem };
+      P.list = P.list.concat(loopBatch());
+      return;
+    }
+    P.loop = null;
     spans(p).forEach(function (x) {
       if (s && x[0] < s) return;
       if (D().till === 'sura' && x[0] !== P.first) return;
@@ -1194,6 +1265,7 @@
     });
   }
   function further() {
+    if (looping()) return false;
     var till = D().till,
       n = P.planned;
     return n < K.pages && till !== 'page' && (till !== 'sura' || Q.p[n][0] === P.first);
@@ -1211,6 +1283,7 @@
       P.web = null;
     } else if (P.run && A.N.has) A.N.call('audioStop');
     P.replan = false;
+    P.loop = null;
     P.on = P.paused = P.loading = P.run = P.busy = P.dead = P.deep = false;
   }
   function play(p, s, a, bare) {
@@ -1263,7 +1336,16 @@
     if (P.busy || !P.on || P.deep) return;
     P.deep = true;
     feed();
-    if (P.run && P.planned <= P.p && further()) {
+    if (
+      P.run &&
+      looping() &&
+      P.loop &&
+      (P.loop.rem === -1 || P.loop.rem > 0) &&
+      P.list.length - P.i <= Math.max(4, P.loop.verses.length * P.loop.perVerse)
+    ) {
+      P.list = P.list.concat(loopBatch());
+      feed();
+    } else if (P.run && P.planned <= P.p && further()) {
       plan(P.planned + 1);
       feed();
     }
@@ -1357,6 +1439,13 @@
     var u = e.us[0];
     for (var j = 1; j < e.us.length && e.us[j].t <= ms + 60; j++) u = e.us[j];
     P.i = i;
+    if (
+      looping() &&
+      P.loop &&
+      (P.loop.rem === -1 || P.loop.rem > 0) &&
+      P.list.length - i <= Math.max(4, P.loop.verses.length * P.loop.perVerse)
+    )
+      more();
     if (u.a && (!P.confirmed || P.confirmed.s !== u.s || P.confirmed.a !== u.a)) {
       D().heard = P.confirmed = { s: u.s, a: u.a, t: Date.now() };
       A.saveLocal();
@@ -1391,7 +1480,9 @@
     P.run = false;
     P.web = null;
     P.sent = P.i + 1;
-    if (P.sent >= P.list.length && further()) plan(P.planned + 1);
+    if (P.sent >= P.list.length && looping() && P.loop && (P.loop.rem === -1 || P.loop.rem > 0))
+      P.list = P.list.concat(loopBatch());
+    else if (P.sent >= P.list.length && further()) plan(P.planned + 1);
     if (P.sent < P.list.length) {
       if (P.dead) return failed();
       P.loading = true;
@@ -1720,7 +1811,8 @@
   K.floatState = function () {
     if (!canFloat()) return;
     const on = S.prefs.floatRecitation === true && P.awake && !!(P.on || P.paused);
-    const state = [!!on, !!on && !!P.on, A.softAccent(), !!A.ar()];
+    const verse = on && P.s && P.a ? N(P.s) + ':' + N(P.a) + (infiniteLoop() ? ' ∞' : '') : '';
+    const state = [!!on, !!on && !!P.on, A.softAccent(), !!A.ar(), verse];
     const sig = state.join();
     if (sig !== lastFloat) {
       if (on || lastFloat.startsWith('true,')) A.N.call('mediaFloat', ...state);
@@ -1732,9 +1824,12 @@
     if (!canFloat()) return false;
     const allowed = !!window.ADHKAR_DESKTOP || !!A.N.call('overlayOk');
     const group = document.querySelector('.q-rs:not(.out) [data-a="q-float"]')?.parentNode;
-    if (group)
+    if (group) {
+      const option = group.querySelector('[data-v="1"]');
+      if (option) option.textContent = allowed ? L('On', 'تشغيل') : L('Allow access', 'السماح بالظهور');
       for (const b of group.children)
         b.setAttribute('aria-pressed', +b.dataset.v === Number(allowed && S.prefs.floatRecitation === true));
+    }
     return allowed;
   };
   A.acts['q-float'] = function (el) {
@@ -1747,6 +1842,7 @@
   };
   function paintAu() {
     K.floatState();
+    paintVoiceMeta();
     var q = R && R.el,
       on = P.on || P.paused;
     if (A.recite) A.recite.reading();
@@ -1766,7 +1862,14 @@
       if (key) key.hidden = on;
       if (on && !dock.place) floats(dock, 0);
     }
-    var say = P.loading ? L('Downloading', 'جارٍ التنزيل') : P.s ? (P.a ? ref(P.s, P.a) : K.name(P.s)) : '',
+    var loopTag = infiniteLoop()
+        ? loopRep() === -1 && loopCount() > 1
+          ? ' · ' + N(loopCount()) + ' ' + L('v', 'آ') + ' ∞'
+          : ' · ∞'
+        : loopRep() > 1
+          ? ' · ' + N(loopCount()) + '×' + N(loopRep())
+          : '',
+      say = P.loading ? L('Downloading', 'جارٍ التنزيل') : P.s ? (P.a ? ref(P.s, P.a) : K.name(P.s)) + loopTag : '',
       share = on ? through() : 0;
     $$('.qr-au, .qp-pill, .q-rs .qp').forEach(function (x) {
       x.classList.toggle('live', P.on && !P.loading);
@@ -1802,9 +1905,62 @@
     });
     return +(gone / all).toFixed(3);
   }
+  function loopPreview() {
+    var k = S.jumuah.kahf,
+      r = loopRep(),
+      cnt = loopCount(),
+      baseP = P.p || (R ? R.p : K.place() || 1),
+      f = Q.p[baseP - 1],
+      ss = P.s || f[0],
+      aa = P.a || f[1];
+    if (k.rep === -1) return N(ss) + ':' + N(aa) + ' · ∞';
+    if (!r) return L('Off', 'إيقاف');
+    var vs = verseSpan(ss, aa, cnt),
+      first = vs[0],
+      last = vs[vs.length - 1],
+      spanTxt =
+        first.s === last.s
+          ? first.a === last.a
+            ? N(first.s) + ':' + N(first.a)
+            : N(first.s) + ':' + N(first.a) + '–' + N(last.a)
+          : N(first.s) + ':' + N(first.a) + '–' + N(last.s) + ':' + N(last.a);
+    return spanTxt + ' · ' + (r === -1 ? '∞' : N(r) + '×');
+  }
+  function paintVoiceMeta() {
+    var sh = $('.sheet.q-rs:not(.out)');
+    if (!sh) return;
+    var k = S.jumuah.kahf,
+      cnt = loopCount(),
+      r = loopRep(),
+      rateBadge = $('.q-badge-rate', sh),
+      loopBadge = $('.q-badge-loop', sh),
+      sleepBadge = $('.q-badge-sleep', sh),
+      num = $('.q-cnt-val', sh),
+      minus = $('[data-a="q-loop-n"][data-d="-1"]', sh),
+      plus = $('[data-a="q-loop-n"][data-d="1"]', sh);
+    if (rateBadge) rateBadge.textContent = N(k.rate || 1) + '×';
+    if (loopBadge) {
+      loopBadge.textContent = loopPreview();
+      loopBadge.classList.toggle('on', looping());
+    }
+    if (sleepBadge) {
+      var left = P.till ? Math.max(1, Math.ceil((P.till - Date.now()) / 6e4)) : P.mins || 0;
+      sleepBadge.textContent = left ? L(left + ' min', N(left) + ' د') : L('Off', 'إيقاف');
+      sleepBadge.classList.toggle('on', !!left);
+    }
+    if (num) num.textContent = N(cnt) + ' ' + (cnt === 1 ? L('verse', 'آية') : L('verses', 'آيات'));
+    if (minus) minus.disabled = cnt <= 1;
+    if (plus) plus.disabled = cnt >= 20;
+    $$('[data-a="q-rep"]', sh).forEach(function (b) {
+      b.setAttribute('aria-pressed', +b.dataset.v === (k.rep || 1));
+    });
+    $$('[data-a="q-loop-rep"]', sh).forEach(function (b) {
+      b.setAttribute('aria-pressed', +b.dataset.v === r);
+    });
+  }
   function seg(act, list, cur) {
     return (
-      '<div class="seg sm">' +
+      '<div class="seg sm q-pills">' +
       list
         .map(function (x) {
           return (
@@ -1823,8 +1979,18 @@
       '</div>'
     );
   }
-  function set(t, inner, wide) {
-    return '<div class="q-o' + (wide ? ' wide' : '') + '"><small>' + t + '</small>' + inner + '</div>';
+  function set(t, inner, wide, badge) {
+    return (
+      '<div class="q-o' +
+      (wide ? ' wide' : '') +
+      '"><div class="q-oh"><small>' +
+      t +
+      '</small>' +
+      (badge || '') +
+      '</div>' +
+      inner +
+      '</div>'
+    );
   }
   function reciters() {
     var cur = rec()[0];
@@ -1853,12 +2019,14 @@
     }
     return some(false) + '<h4>' + L('Taught, and mujawwad', 'المعلّم والمجوّد') + '</h4>' + some(true);
   }
-  /* how it is recited: by whom, how quickly, how often each verse, and how far */
+  /* how it is recited: by whom, how quickly, how often each verse, passage loop, and how far */
   A.acts['q-voice'] = function () {
-    var k = S.jumuah.kahf;
+    var k = S.jumuah.kahf,
+      cnt = loopCount(),
+      r = loopRep();
     A.sheet(
       L('Recitation', 'التلاوة'),
-      '<div class="qp">' +
+      '<div class="qp q-rs-head">' +
         who('q-reciter', L('Reciter', 'القارئ')) +
         ctl() +
         '</div><div class="q-os">' +
@@ -1871,17 +2039,58 @@
             }),
             k.rate || 1
           ),
-          true
+          true,
+          '<span class="q-badge q-badge-rate"></span>'
         ) +
         set(
-          L('Each verse', 'كل آية'),
-          seg(
-            'q-rep',
-            [1, 2, 3].map(function (v) {
-              return [v, N(v) + '×'];
-            }),
-            k.rep || 1
-          )
+          L('Verse loop', 'تكرار الآيات'),
+          '<div class="q-loop-box">' +
+            '<div class="q-subrow"><span>' +
+            L('Each verse', 'كل آية') +
+            '</span>' +
+            seg(
+              'q-rep',
+              [
+                [1, N(1) + '×'],
+                [2, N(2) + '×'],
+                [3, N(3) + '×'],
+                [5, N(5) + '×'],
+                [-1, '<span aria-hidden="true">∞</span><span class="sr">' + L('Loop', 'تكرار مستمر') + '</span>']
+              ],
+              k.rep || 1
+            ) +
+            '</div>' +
+            '<div class="q-subrow q-passage-row"><div class="q-step-wrap"><span>' +
+            L('Verses', 'الآيات') +
+            '</span><div class="q-step" role="group" aria-label="' +
+            L('Number of verses to loop', 'عدد الآيات للتكرار') +
+            '"><button type="button" data-a="q-loop-n" data-d="-1" aria-label="' +
+            L('Fewer verses', 'آيات أقل') +
+            '">−</button><b class="q-cnt-val">' +
+            N(cnt) +
+            ' ' +
+            (cnt === 1 ? L('verse', 'آية') : L('verses', 'آيات')) +
+            '</b><button type="button" data-a="q-loop-n" data-d="1" aria-label="' +
+            L('More verses', 'آيات أكثر') +
+            '">+</button></div></div>' +
+            seg(
+              'q-loop-rep',
+              [
+                [0, L('Off', 'إيقاف')],
+                [2, N(2) + '×'],
+                [3, N(3) + '×'],
+                [
+                  -1,
+                  '<span aria-hidden="true">∞</span><span class="sr">' +
+                    L('Infinite loop', 'تكرار لا نهائي') +
+                    '</span>'
+                ]
+              ],
+              r
+            ) +
+            '</div></div>',
+          true,
+          '<span class="q-badge q-badge-loop"></span>'
         ) +
         set(
           L('As far as', 'إلى'),
@@ -1893,18 +2102,20 @@
               ['on', L('On', 'متواصل')]
             ],
             D().till
-          )
+          ),
+          true
         ) +
         set(
-          L('Stop after', 'توقّف بعد'),
+          L('Sleep timer', 'مؤقّت النوم'),
           seg(
             'q-sleep',
             [0, 15, 30, 60].map(function (v) {
-              return [v, v ? L(v + ' min', N(v) + ' د') : L('Off', 'بلا')];
+              return [v, v ? L(v + 'm', N(v) + ' د') : L('Off', 'بلا')];
             }),
             P.mins || 0
           ),
-          true
+          true,
+          '<span class="q-badge q-badge-sleep"></span>'
         ) +
         (canFloat()
           ? set(
@@ -1925,6 +2136,7 @@
     );
     K.floatChoice();
     paintAu();
+    paintVoiceMeta();
     var n = $('.q-rs .qp b');
     if (n) n.textContent = recName();
     var t = $('.q-rs .qp small');
@@ -1940,6 +2152,7 @@
   A.acts['q-rate'] = function (el) {
     var r = (S.jumuah.kahf.rate = +el.dataset.v);
     chosen(el);
+    paintVoiceMeta();
     if (P.web) P.web.playbackRate = r;
     else if (P.run && A.N.has) A.N.call('audioRate', r);
   };
@@ -1947,15 +2160,41 @@
     P.mins = +el.dataset.v;
     P.till = P.mins ? Date.now() + P.mins * 6e4 : 0;
     chosen(el);
+    paintVoiceMeta();
   };
   A.acts['q-rep'] = function (el) {
-    S.jumuah.kahf.rep = +el.dataset.v;
+    var v = +el.dataset.v;
+    S.jumuah.kahf.rep = v;
+    if (v === -1) S.jumuah.kahf.loopRep = 0;
     chosen(el);
+    paintVoiceMeta();
+    again();
+  };
+  A.acts['q-loop-rep'] = function (el) {
+    var v = +el.dataset.v;
+    S.jumuah.kahf.loopRep = v;
+    if (v !== 0 && S.jumuah.kahf.rep === -1) S.jumuah.kahf.rep = 1;
+    chosen(el);
+    paintVoiceMeta();
+    again();
+  };
+  A.acts['q-loop-n'] = function (el) {
+    var d = +el.dataset.d || 0,
+      next = A.clamp(loopCount() + d, 1, 20);
+    S.jumuah.kahf.loopN = next;
+    if (loopRep() === 0) {
+      S.jumuah.kahf.loopRep = -1;
+      if (S.jumuah.kahf.rep === -1) S.jumuah.kahf.rep = 1;
+    }
+    A.N.haptic('tick');
+    A.save();
+    paintVoiceMeta();
     again();
   };
   A.acts['q-till'] = function (el) {
     D().till = el.dataset.v;
     chosen(el);
+    paintVoiceMeta();
     again();
   };
   A.acts['q-reciter'] = function () {

@@ -39,4 +39,43 @@ return {styles,note}})()`);
       await p.eval('A.handleBack();true');
     }
   }
+
+  for (const [w, lang, theme] of [
+    [320, 'en', 'light'],
+    [390, 'ar', 'dark'],
+    [1320, 'en', 'dark'],
+    [760, 'ar', 'light']
+  ]) {
+    await p.size(w, 820, 1);
+    await p.eval(
+      `A.S.prefs.lang='${lang}';A.S.prefs.theme='${theme}';A.S.prefs.accent='rose';A.applyLang();A.applyTheme();A.dress();A.go('#/q/434');true`
+    );
+    await p.wait(900);
+    assert.ok(
+      await p.eval(`(()=>{
+      const b=document.querySelector('.qr-keys [data-a="q-hide"]');
+      b.classList.add('on');
+      const ink=getComputedStyle(b.querySelector('.ic')).backgroundColor;
+      const track=getComputedStyle(document.querySelector('.qr-sl')).backgroundImage;
+      return track.includes(ink)&&ink!=='rgb(213, 166, 72)';
+    })()`),
+      'reader accent ' + w
+    );
+    await p.shot('reader' + w);
+    await p.eval("A.go('#/quran/known');true");
+    await p.wait(650);
+    await p.eval("document.querySelector('[data-a=q-by][data-v=sura]').click();true");
+    await p.wait(300);
+    assert.ok(
+      await p.eval(`(()=>{
+      const tile=document.querySelector('.q-c'), other=tile.nextElementSibling;
+      tile.click();
+      const marked=tile.isConnected&&tile.classList.contains('l3')&&other.isConnected;
+      tile.click();
+      return marked&&tile.classList.contains('l0')&&document.querySelectorAll('.q-c').length===114&&document.documentElement.scrollWidth<=innerWidth;
+    })()`),
+      'mark and undo ' + w
+    );
+    await p.shot('known' + w);
+  }
 };

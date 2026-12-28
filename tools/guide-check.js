@@ -185,7 +185,7 @@ module.exports = async (page) => {
   await page.send('Page.navigate', { url: process.env.CDP_ORIGIN + '?lang=ar' });
   await page.wait(1200);
   assert.match(
-    await page.eval("document.getElementById('d-get').textContent+document.getElementById('d-get').hash"),
+    await page.eval("document.querySelector('.dock .ring').textContent+document.querySelector('.dock .ring').hash"),
     /[\u0621-\u064a].*#mac$/,
     'the iPhone button'
   );
