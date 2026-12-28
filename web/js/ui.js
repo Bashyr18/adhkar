@@ -54,8 +54,8 @@
      tab pressed has only to be shown: nothing is built, styled or measured again. A page is good for as long as nothing
      it shows has been saved since, on the same day and between the same two prayers. The others are made ready one at a
      time while the phone is left alone (`ready`). A wide window keeps the page aside instead: its columns are laid when
-     it is put back. The Tracker is always rebuilt: its counter has to stop and start cleanly. */
-  var KEEP = { 'today/': 1, 'adhkar/': 1, 'salah/': 1, 'profile/': 1, 'quran/': 1 },
+     it is put back. Only an untouched Tracker may be reused. Its guide always stops on exit. */
+  var KEEP = { 'tracker/': 1, 'today/': 1, 'adhkar/': 1, 'salah/': 1, 'profile/': 1, 'quran/': 1 },
     kept = {},
     built = null,
     KEEP_MS = 600000;
@@ -1126,6 +1126,11 @@
       size = (S.prefs.calm ? Math.max(28, S.prefs.ar) : S.prefs.ar) + 'px';
     set('data-theme', light ? 'light' : 'dark');
     set('data-accent', S.prefs.accent || 'gold');
+    const soft = A.softAccent();
+    if (r.style.getPropertyValue('--soft-accent') !== soft) {
+      r.style.setProperty('--soft-accent', soft);
+      A.quran?.floatState?.();
+    }
     set('data-calm', S.prefs.calm ? '1' : null);
     /* Ramaḍān dresses the whole app for the month, then quietly steps back */
     set('data-season', A.isRamadan && A.isRamadan(A.today()) ? 'ramadan' : null);
@@ -1754,7 +1759,7 @@
   }
   /* Making the other tabs ready: one page, whole and laid out, in a moment when nothing is touched, scrolled, recited or
      counted; then the next. After a save, only those it has made old. */
-  var NEXT = ['today', 'adhkar', 'quran', 'salah', 'profile'],
+  var NEXT = ['today', 'adhkar', 'quran', 'tracker', 'salah', 'profile'],
     touchedAt = 0,
     readyT = 0,
     tried = {},
@@ -1881,7 +1886,15 @@
     if (!opts.keep) A.wake();
     /* keep the tab being left so switching back is instant */
     if (!same && A.skyNow) A.skyNow();
-    if (!same && lastKey && KEEP[lastKey]) {
+    if (
+      !same &&
+      lastKey &&
+      KEEP[lastKey] &&
+      (lastKey !== 'tracker/' ||
+        (cur?.view &&
+          !cur.view.querySelector('.pace.running,.pace.paused,.pace.ask,.pace.done') &&
+          built?.rev === A.rev))
+    ) {
       var leaving = app.querySelector('.view');
       if (leaving && built && built.key === lastKey && cur && cur.key === lastKey)
         kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day, phase: built.phase };
@@ -2029,6 +2042,7 @@
     lastKey = key;
     readySoon();
     if (reuse && !hit.fresh) {
+      if (v.reactivate) v.reactivate();
       /* bring the clock on a kept page up to the second */
       if (v.tick || v.back) {
         try {
@@ -2140,6 +2154,17 @@
     }
     return false;
   }
+  // The native hash event still reaches audio, desktop and weather listeners.
+  // Commit the view in the same task as the click, once the URL has changed.
+  function switchTab(href) {
+    if ((location.hash || '#/') === href) return;
+    A.go(href);
+    if (location.hash !== href) return;
+    track();
+    shownHash = href;
+    document.body.classList.remove('reading-down');
+    A.render();
+  }
   function swipeTabs() {
     var s = null,
       EDGE = 28;
@@ -2196,8 +2221,7 @@
         j = o.i + step;
       if (j < 0 || j >= MAIN.length) return;
       A.N.haptic('tick');
-      A.tabSwitch = true;
-      A.go(TABS[j][3]);
+      switchTab(TABS[j][3]);
     };
     app.addEventListener('touchend', end, { passive: true });
     app.addEventListener(
@@ -2358,6 +2382,7 @@
     if (A.N.widgetEvents() + A.N.shelfEvents() + te.length) A.rerender();
   };
   window.__native.onResume = function () {
+    if (S.prefs.floatRecitation) A.quran?.floatChoice?.();
     if (A.quran?.invalidatePages) A.quran.invalidatePages();
     if (A.readerResume) A.readerResume();
     if (A.resumeCompass) A.resumeCompass();
@@ -2604,8 +2629,7 @@
       e.preventDefault();
       var href = a.getAttribute('href');
       if ((location.hash || '#/') !== href) {
-        A.tabSwitch = true;
-        A.go(href);
+        switchTab(href);
       } else if (window.scrollY > 0) {
         window.scrollTo({ top: 0, behavior: S.prefs.motion ? 'smooth' : 'auto' });
       }
@@ -2679,7 +2703,8 @@
     });
     document.addEventListener('scroll', unpress, { passive: true, capture: true });
     track();
-    window.addEventListener('hashchange', function () {
+    window.addEventListener('hashchange', function (e) {
+      if (e.newURL && (e.newURL !== location.href || shownHash === (location.hash || '#/'))) return;
       track();
       /* a card that opens a collection grows into that collection's header, and shrinks back into its card on the way
          back; only for taps inside the app, never allowed to stall. Every other page simply arrives. */
@@ -2687,15 +2712,9 @@
         from = shownHash;
       shownHash = to;
       var reader = /^#\/r\//.test(to) || /^#\/r\//.test(stack[stack.length - 2] || ''); /* the reader moves itself */
-      var tab = A.tabSwitch;
-      A.tabSwitch = false;
+
       var hero =
-        document.startViewTransition &&
-        S.prefs.motion &&
-        !document.hidden &&
-        !reader &&
-        !tab &&
-        Date.now() - lastTap < 900
+        document.startViewTransition && S.prefs.motion && !document.hidden && !reader && Date.now() - lastTap < 900
           ? heroPair(from, to)
           : null;
       if (hero) {

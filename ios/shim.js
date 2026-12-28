@@ -119,6 +119,7 @@
     'audioRate',
     'audioStop',
     'audioMeta',
+    'mediaFloat',
     'lanSync',
     'liveActivity',
     'overlayOk',

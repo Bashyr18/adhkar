@@ -655,8 +655,8 @@
   align-items: center;
   justify-content: center;
   gap: 2.5px;
-  color: #b98f3c;
-  background: color-mix(in srgb, #b98f3c 15%, transparent);
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
 }
 .qp-eq i {
   width: 3px;
@@ -712,10 +712,10 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #2b1f08;
+  color: var(--on-gold);
   background:
-    radial-gradient(closest-side, #d5a648 calc(100% - 5px), transparent calc(100% - 4.5px)),
-    conic-gradient(#d5a648 calc(var(--f, 0) * 1turn), color-mix(in srgb, #b98f3c 28%, transparent) 0);
+    radial-gradient(closest-side, var(--gold) calc(100% - 5px), transparent calc(100% - 4.5px)),
+    conic-gradient(var(--gold) calc(var(--f, 0) * 1turn), color-mix(in srgb, var(--gold) 28%, transparent) 0);
 }
 .qp-play .ic {
   width: 18px;

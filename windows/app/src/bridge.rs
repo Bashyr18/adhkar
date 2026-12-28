@@ -82,6 +82,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     match name {
         /* ---------- the same as the phone ---------- */
         "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
+        "mediaFloat" => { let (on,playing,color,ar) = (b(0),b(1),s(2),b(3)); ac::later(move || crate::player::update(on,playing,color,ar)); None }
         "audioSession" => { let on = b(0); SAID.fetch_add(1, Ordering::Relaxed); ac::later(move || recite(hwnd, on)); None }
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }

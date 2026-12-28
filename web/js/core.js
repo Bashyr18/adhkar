@@ -373,6 +373,7 @@
       offsets: { ds: 20, de: 15 },
       prefs: {
         accent: 'gold',
+        floatRecitation: false,
         autoLoc: true,
         imsak: 0,
         theme: 'auto',
@@ -3265,6 +3266,9 @@
       })
     ),
     shelved = {};
+  A.softAccent = () =>
+    ({ gold: '#f1d59e', emerald: '#9ee6c6', sapphire: '#b5c9fa', rose: '#f6c1d1', pearl: '#ece8df' })[S.prefs.accent] ||
+    '#f1d59e';
   function call(fn) {
     if (!B || typeof B[fn] !== 'function') return undefined;
     try {
@@ -3437,10 +3441,7 @@
           })(),
           theme: S.prefs.theme,
           wTheme: S.prefs.wTheme,
-          accent:
-            { gold: '#f1d59e', emerald: '#9ee6c6', sapphire: '#b5c9fa', rose: '#f6c1d1', pearl: '#ece8df' }[
-              S.prefs.accent
-            ] || '#f1d59e',
+          accent: A.softAccent(),
           tasbih: tp && A.trkSync ? A.trkSync() : null,
           prog: prog,
           /* what has been said today of each session, for the widget that reads them */

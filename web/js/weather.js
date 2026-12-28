@@ -164,8 +164,10 @@
       '<section class="card col rain-card"><div class="row"><span class="badge b-s h-teal">' +
       A.icon('rain', 's') +
       '</span><div class="grow"><b>' +
-      A.T('It is raining') +
-      '</b><div class="faint small">' +
+      A.T('Rain reported') +
+      '</b><span class="rain-note">' +
+      A.T('Local conditions may vary.') +
+      '</span><div class="faint small">' +
       A.T('What the Prophet ﷺ said when he saw the rain') +
       '</div></div></div><p class="ar no-tr" lang="ar" dir="rtl">' +
       A.esc(d.ar) +

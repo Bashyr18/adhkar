@@ -11817,3 +11817,30 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   color: var(--s1);
   font: 700 11px/16px var(--f-ui);
 }
+
+/* Use a pale accent over the sky, including in the light interface. */
+:root[data-accent]:not([data-accent='gold']) {
+  --sky-accent: var(--soft-accent);
+}
+:is(.me-btn, .drop) .avatar stop:first-child {
+  stop-color: var(--soft-accent);
+}
+:is(.me-btn, .drop) .avatar stop:last-child {
+  stop-color: var(--gold);
+}
+:is(.me-btn, .drop) .avatar span {
+  color: #16191d;
+  text-shadow: 0 1px 3px #ffffff70;
+}
+.me-btn > i {
+  color: var(--gold2);
+  border-color: var(--gold-line);
+}
+.rain-note {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  margin-inline-start: 7px;
+  color: var(--t2);
+}

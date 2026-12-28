@@ -57,9 +57,13 @@ module.exports = async function (p) {
       }
       tell();
     }, 20);
+    window.AndroidBridge={mediaFloat(){}};
+    T.remote=[];
     var call = A.N.call.bind(A.N);
     A.N.has = true;
     A.N.call = function (name, x, y) {
+      if(name==='mediaFloat'){T.remote.push(Array.from(arguments).slice(1));return;}
+      if(name==='overlayOk')return true;
       if (name === 'audioHave') return JSON.stringify(JSON.parse(x).filter(function (n) { return T.have[n]; }));
       if (name === 'audioDownload') {
         var l = JSON.parse(x), ok = 0;
@@ -72,7 +76,7 @@ module.exports = async function (p) {
         });
         return;
       }
-      if (name === 'audioPlay') { T.q = JSON.parse(x).filter(function (n) { return T.have[n.split('@')[0]]; }); T.i = T.ms = 0; T.on = true; T.from = T.clock; T.plays = (T.plays || 0) + 1; return; }
+      if (name === 'audioPlay') { const request=JSON.parse(x); T.q = (request.files||request).filter(function (n) { return T.have[n.split('@')[0]]; }); T.i = T.ms = 0; T.on = true; T.from = T.clock; T.plays = (T.plays || 0) + 1; return; }
       if (name === 'audioMore') { if (T.q.length) T.q = T.q.concat(JSON.parse(x)); return; }
       if (name === 'audioPause') { T.on = false; return; }
       if (name === 'audioResume') { T.on = T.q.length > 0; return; }
@@ -100,6 +104,19 @@ module.exports = async function (p) {
   await ev(`A.S.jumuah.kahf.rec='afs';A.S.jumuah.kahf.rep=1;T.fail['q018007.mp3']=1;A.go('#/q/293');true`);
   await wait('!!document.querySelector(\'.q-pg:not(.q-wait)[data-p="293"]\')');
   await ev("A.S.quran.till='on';A.acts['q-from']({dataset:{s:18,n:1}});true");
+  assert.equal(await ev('T.remote.length'), 0, 'floating outside is opt-in');
+  await ev("A.S.prefs.accent='emerald';A.dress();A.acts['q-float']({dataset:{v:'1'}});true");
+  assert.ok(
+    await ev(
+      "getComputedStyle(document.querySelector('.qp-play')).backgroundImage.includes('79, 191, 150') || getComputedStyle(document.querySelector('.qp-play')).backgroundImage.includes('24, 122, 86')"
+    ),
+    'player follows emerald accent'
+  );
+  assert.deepEqual(await ev('T.remote.at(-1).slice(0,3)'), [true, true, '#9ee6c6']);
+  await ev("A.kahfMedia('pause');true");
+  assert.deepEqual(await ev('T.remote.at(-1).slice(0,2)'), [true, false]);
+  await ev("A.kahfMedia('play');A.acts['q-float']({dataset:{v:'0'}});true");
+  assert.equal(await ev('T.remote.at(-1)[0]'), false);
   await run('18:18');
   await right('verse by verse', ['1:1', ...kahf(1, 18)]);
   assert.ok((await ev('T.at()')) >= 294, 'the page turns with the reciter');

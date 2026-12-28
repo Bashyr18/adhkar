@@ -190,6 +190,7 @@ final class BridgeHandler {
         case "audioStop":
             audio.stop()
             return nil
+        case "mediaFloat": return nil // No arbitrary overlay windows on iOS
         case "audioMeta":
             audio.setMeta(title: str(0), sub: str(1))
             return nil

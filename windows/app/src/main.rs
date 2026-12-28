@@ -13,6 +13,7 @@ mod locate;
 mod net;
 mod nudge;
 mod pill;
+mod player;
 mod store;
 mod sync;
 mod update;
@@ -449,6 +450,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                 return LRESULT(0);
             }
             WM_ACTIVATE => {
+                ac::later(player::refresh);
                 if (wp.0 & 0xffff) != 0 { if let Some(a) = app() { a.post("window.__native&&__native.onResume&&__native.onResume()"); } }
             }
             WM_TIMER if wp.0 == TIMER_REMIND => { if let Some(a) = app() { a.remind(); } return LRESULT(0); }
@@ -494,6 +496,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                         a.keep_bounds();
                         a.post("window.__native&&__native.lockNotebook&&__native.lockNotebook()");
                         let _ = ShowWindow(hwnd, SW_HIDE);
+                        ac::later(player::refresh);
                         if !store::flag("trayTold") { store::set("trayTold", json!(true)); a.balloon("Adhkār is still here", "It stays in the tray for your reminders. Right-click the icon to quit."); }
                         return LRESULT(0);
                     }

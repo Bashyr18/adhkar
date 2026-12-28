@@ -1335,7 +1335,14 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   const t1 = doc.querySelector('#app .view');
   go('#/salah');
   go('#/tracker');
-  ok(doc.querySelector('#app .view') !== t1, 'the Tracker is always rebuilt');
+  ok(doc.querySelector('#app .view') === t1, 'an idle Tracker is reused');
+  for (const state of ['running', 'paused', 'ask']) {
+    const active = doc.querySelector('#app .view');
+    active.querySelector('.trk-pace .pace').classList.add(state);
+    go('#/salah');
+    go('#/tracker');
+    ok(doc.querySelector('#app .view') !== active, 'never reuse a ' + state + ' Tracker');
+  }
   go('#/salah');
   go('#/qibla');
   go('#/salah');

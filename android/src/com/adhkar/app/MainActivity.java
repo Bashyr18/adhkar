@@ -396,10 +396,12 @@ public class MainActivity extends Activity implements SensorEventListener {
             web.onPause(); web.pauseTimers();
         }
     };
-    @Override protected void onStop() { super.onStop(); ui.removeCallbacks(rest); ui.postDelayed(rest, 3000); }
-    @Override protected void onStart() { super.onStart(); ui.removeCallbacks(rest); if (web != null) { web.resumeTimers(); web.onResume(); } }
+    private FloatingPlayer floating;
+    private boolean outside;
+    @Override protected void onStop() { super.onStop(); outside=true; if(floating!=null) floating.outside(true); ui.removeCallbacks(rest); ui.postDelayed(rest, 3000); }
+    @Override protected void onStart() { super.onStart(); outside=false; if(floating!=null) floating.outside(false); ui.removeCallbacks(rest); if (web != null) { web.resumeTimers(); web.onResume(); } }
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); if (web != null) web.saveState(out); }
-    @Override protected void onDestroy() { Recital.detach(this); stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { ui.removeCallbacks(rest); web.resumeTimers(); web.destroy(); web = null; } super.onDestroy(); }
+    @Override protected void onDestroy() { if(floating!=null) floating.outside(false); Recital.detach(this); stopCompass(); if (audio != null) { audio.session(false); audio.stop(); } if (web != null) { ui.removeCallbacks(rest); web.resumeTimers(); web.destroy(); web = null; } super.onDestroy(); }
 
     /* back: Android 12 and older call onBackPressed; Android 13 and later go through Back (predictive back) */
     private final Back back = new Back(this, new Back.Host() {
@@ -638,6 +640,13 @@ public class MainActivity extends Activity implements SensorEventListener {
             String t = "morning".equals(id) ? L.t("Morning adhkār", "أذكار الصباح") : "evening".equals(id) ? L.t("Evening adhkār", "أذكار المساء") : L.t("Before you sleep", "قبل النوم");
             return Scheduler.post(MainActivity.this, new Scheduler.Ev(id.charAt(0) + "-test", now, Scheduler.CH_ADHKAR, t,
                     L.t("This is how it will sound.", "هكذا سيكون صوته."), "#/settings/recite", null, null, false));
+        }
+        @JavascriptInterface public void mediaFloat(boolean on, boolean playing, String accent, boolean arabic) {
+            ui.post(() -> {
+                if(isDestroyed() || isFinishing()) return;
+                if(floating==null) { if(!on)return; floating=new FloatingPlayer(MainActivity.this); floating.outside(outside); }
+                floating.state(on, playing, accent, arabic);
+            });
         }
         @JavascriptInterface public void audioMeta(String title, String sub) { ui.post(() -> audio().setMeta(title, sub)); }
         @JavascriptInterface public void liveActivity(String json) { /* iOS Dynamic Island no-op on Android */ }

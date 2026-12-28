@@ -1087,6 +1087,7 @@
     clearTimeout(P.rest);
     if (P.awake === on) return;
     P.awake = on;
+    if (!on) K.floatState();
     if (A.N.has && !A.audio.guided()) A.N.call('audioSession', on);
   }
   function rest() {
@@ -1714,7 +1715,38 @@
       if (x.place) x.place();
     });
   });
+  const canFloat = () => !window.ADHKAR_IOS && typeof window.AndroidBridge?.mediaFloat === 'function';
+  let lastFloat = '';
+  K.floatState = function () {
+    if (!canFloat()) return;
+    const on = S.prefs.floatRecitation === true && P.awake && !!(P.on || P.paused);
+    const state = [!!on, !!on && !!P.on, A.softAccent(), !!A.ar()];
+    const sig = state.join();
+    if (sig !== lastFloat) {
+      if (on || lastFloat.startsWith('true,')) A.N.call('mediaFloat', ...state);
+      lastFloat = sig;
+    }
+  };
+  // Permission is queried on explicit changes, sheet open and app return only.
+  K.floatChoice = function () {
+    if (!canFloat()) return false;
+    const allowed = !!window.ADHKAR_DESKTOP || !!A.N.call('overlayOk');
+    const group = document.querySelector('.q-rs:not(.out) [data-a="q-float"]')?.parentNode;
+    if (group)
+      for (const b of group.children)
+        b.setAttribute('aria-pressed', +b.dataset.v === Number(allowed && S.prefs.floatRecitation === true));
+    return allowed;
+  };
+  A.acts['q-float'] = function (el) {
+    const enabled = el.dataset.v === '1';
+    S.prefs.floatRecitation = enabled;
+    A.flushState();
+    K.floatState();
+    const allowed = K.floatChoice();
+    if (enabled && !allowed) A.N.call('openOverlay');
+  };
   function paintAu() {
+    K.floatState();
     var q = R && R.el,
       on = P.on || P.paused;
     if (A.recite) A.recite.reading();
@@ -1874,9 +1906,24 @@
           ),
           true
         ) +
+        (canFloat()
+          ? set(
+              L('Float over other apps', 'إظهار المشغّل فوق التطبيقات'),
+              seg(
+                'q-float',
+                [
+                  [0, L('Off', 'إيقاف')],
+                  [1, L('On', 'تشغيل')]
+                ],
+                Number(S.prefs.floatRecitation === true)
+              ),
+              true
+            )
+          : '') +
         '</div><div class="q-rs-all" hidden></div>',
       { cls: 'q-rs' }
     );
+    K.floatChoice();
     paintAu();
     var n = $('.q-rs .qp b');
     if (n) n.textContent = recName();

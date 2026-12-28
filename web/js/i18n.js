@@ -2586,6 +2586,8 @@
     Rises: 'الطلوع',
     Sets: 'الغروب',
     lit: 'مضيء',
+    'Rain reported': 'تشير التوقعات إلى هطول أمطار',
+    'Local conditions may vary.': 'قد يختلف الطقس محليًّا.',
     'It is raining': 'المطر ينزل الآن',
     'What the Prophet ﷺ said when he saw the rain': 'ما كان يقوله النبي ﷺ إذا رأى المطر',
     Fog: 'ضباب',

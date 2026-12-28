@@ -406,6 +406,9 @@
       html: h,
       title: 'Tracker',
       tab: 3,
+      reactivate: function () {
+        if (S.prefs.wake) A.N.keepAwake(true);
+      },
       mount: function (el) {
         paint(el);
         var pb = $('.trk-pace .pace', el);
