@@ -835,15 +835,32 @@
     });
   }
   /* ---------- a verse ---------- */
+  function verseText(s, a) {
+    return (window.QURAN_TEXT && window.QURAN_TEXT[s + ':' + a]) || '';
+  }
+  function hasPageFont(p) {
+    if (p <= 2) return false;
+    try {
+      return !!(document.fonts && document.fonts.check('16px QP' + p));
+    } catch (e) {
+      return false;
+    }
+  }
   function verseHTML(s, a) {
     var p = K.pageOf(s, a),
-      h = '';
+      source = verseText(s, a);
+    if (!hasPageFont(p) && source) {
+      return '<p class="q-vs q-vs-uni" dir="rtl" lang="ar">' + esc(source) + '</p>';
+    }
+    var h = '';
     M.parse(p).forEach(function (x) {
       (x.items || []).forEach(function (w) {
         if (w.s === s && w.a === a && w.t === 'w') h += '<span>' + w.c + '</span> ';
       });
     });
-    const source = window.QURAN_TEXT?.[s + ':' + a];
+    if (!h && source) {
+      return '<p class="q-vs q-vs-uni" dir="rtl" lang="ar">' + esc(source) + '</p>';
+    }
     return (
       '<p class="q-vs" dir="rtl" lang="ar" style="font-family:QP' +
       p +
@@ -890,29 +907,31 @@
   }
   function verse(s, a) {
     mark(s, a);
-    withMeaning(function () {
-      var p = K.pageOf(s, a),
-        lv = K.levelOf(p, p, 'v' + s + ':' + a).level;
-      A.sheet(
-        ref(s, a),
-        verseHTML(s, a) +
-          (A.ar() || !meaning(s, a)
-            ? ''
-            : '<p class="q-en">' +
-              esc(meaning(s, a)) +
-              '</p><p class="faint small">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
-          '<div class="q-acts">' +
-          key('q-from', 'play', L('Listen', 'استماع'), s, a) +
-          key('q-save', 'bookmark', K.saved(s, a) ? L('Saved', 'محفوظة') : L('Save', 'حفظ'), s, a, K.saved(s, a)) +
-          key('q-page-level', 'star', lv ? L(LEVEL[lv][0], LEVEL[lv][1]) : L('Memorise', 'للحفظ'), s, a, lv) +
-          key('q-share', 'share', L('Share', 'مشاركة'), s, a) +
-          '</div>',
-        {
-          onClose: function () {
-            if (R && !P.on) mark();
+    data('quran-text', 'QURAN_TEXT', function () {
+      withMeaning(function () {
+        var p = K.pageOf(s, a),
+          lv = K.levelOf(p, p, 'v' + s + ':' + a).level;
+        A.sheet(
+          ref(s, a),
+          verseHTML(s, a) +
+            (A.ar() || !meaning(s, a)
+              ? ''
+              : '<p class="q-en">' +
+                esc(meaning(s, a)) +
+                '</p><p class="faint small">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
+            '<div class="q-acts">' +
+            key('q-from', 'play', L('Listen', 'استماع'), s, a) +
+            key('q-save', 'bookmark', K.saved(s, a) ? L('Saved', 'محفوظة') : L('Save', 'حفظ'), s, a, K.saved(s, a)) +
+            key('q-page-level', 'star', lv ? L(LEVEL[lv][0], LEVEL[lv][1]) : L('Memorise', 'للحفظ'), s, a, lv) +
+            key('q-share', 'share', L('Share', 'مشاركة'), s, a) +
+            '</div>',
+          {
+            onClose: function () {
+              if (R && !P.on) mark();
+            }
           }
-        }
-      );
+        );
+      });
     });
   }
   function key(act, icon, t, s, a, on) {
@@ -945,10 +964,30 @@
   };
   A.acts['q-share'] = function (el) {
     var s = +el.dataset.s,
-      a = +el.dataset.n,
-      t =
-        (meaning(s, a) ? '“' + meaning(s, a) + '”\nTranslation · The Clear Quran, Dr. Mustafa Khattab\n' : '') +
-        K.sura(s).en +
+      a = +el.dataset.n;
+    data('quran-text', 'QURAN_TEXT', function () {
+      var ar = verseText(s, a),
+        en = meaning(s, a) || '',
+        surah = K.sura(s);
+      if (ar && A.openShare) {
+        var enRef = surah.en + ' ' + s + ':' + a + (en ? ' · The Clear Quran' : ''),
+          arRef = 'سورة ' + surah.ar + ' · ' + N(s) + ':' + N(a);
+        A.openShare(
+          {
+            title: ref(s, a),
+            ar: ar,
+            en: en,
+            refs: [{ l: A.ar() ? arRef : enRef }],
+            quran: true
+          },
+          { title: L('The Noble Qurʾān', 'القرآن الكريم'), hue: 'gold' }
+        );
+        return;
+      }
+      var t =
+        (ar ? ar + '\n\n' : '') +
+        (en ? '“' + en + '”\nTranslation · The Clear Quran, Dr. Mustafa Khattab\n' : '') +
+        surah.en +
         ' ' +
         s +
         ':' +
@@ -957,8 +996,9 @@
         s +
         '/' +
         a;
-    if (A.N.has) A.N.call('shareText', t);
-    else if (navigator.share) navigator.share({ text: t }).catch(function () {});
+      if (A.N.has) A.N.call('shareText', t);
+      else if (navigator.share) navigator.share({ text: t }).catch(function () {});
+    });
   };
   /* the meaning of the whole page, verse by verse */
   function closeSide(fit) {
@@ -974,66 +1014,68 @@
   }
   A.acts['q-side-close'] = () => closeSide(true);
   A.acts['q-mean'] = function () {
-    withMeaning(function () {
-      var p = R.p,
-        f = Q.p[p - 1],
-        e = K.last(p),
-        s = f[0],
-        a = f[1],
-        h = '';
-      while (s < e[0] || (s === e[0] && a <= e[1])) {
-        h +=
-          '<article class="q-m">' +
-          verseHTML(s, a) +
-          '<p class="q-en">' +
-          (A.ar() ? '' : esc(meaning(s, a))) +
-          '</p><small>' +
-          esc(ref(s, a)) +
-          '</small></article>';
-        if (++a > Q.s[s - 1][3]) {
-          s++;
-          a = 1;
+    data('quran-text', 'QURAN_TEXT', function () {
+      withMeaning(function () {
+        var p = R.p,
+          f = Q.p[p - 1],
+          e = K.last(p),
+          s = f[0],
+          a = f[1],
+          h = '';
+        while (s < e[0] || (s === e[0] && a <= e[1])) {
+          h +=
+            '<article class="q-m">' +
+            verseHTML(s, a) +
+            '<p class="q-en">' +
+            (A.ar() ? '' : esc(meaning(s, a))) +
+            '</p><small>' +
+            esc(ref(s, a)) +
+            '</small></article>';
+          if (++a > Q.s[s - 1][3]) {
+            s++;
+            a = 1;
+          }
         }
-      }
-      if (R.el.clientWidth >= 840) {
-        const fresh = !R.panel;
-        if (fresh) {
-          R.panel = document.createElement('aside');
-          R.panel.className = 'qr-side';
-          R.el.appendChild(R.panel);
-          R.el.classList.add('studying');
+        if (R.el.clientWidth >= 840) {
+          const fresh = !R.panel;
+          if (fresh) {
+            R.panel = document.createElement('aside');
+            R.panel.className = 'qr-side';
+            R.el.appendChild(R.panel);
+            R.el.classList.add('studying');
+          }
+          R.panel.dataset.page = p;
+          const title = L('Page ', 'صفحة ') + N(p);
+          R.panel.setAttribute('aria-label', title);
+          R.panel.innerHTML =
+            '<header><b>' +
+            title +
+            '</b><button class="ib" data-a="q-side-close" aria-label="' +
+            L('Close', 'إغلاق') +
+            '">' +
+            ic('close', 's') +
+            '</button></header>' +
+            (A.ar() ? '' : '<p class="small" lang="en">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
+            h;
+          R.panel.scrollTop = 0;
+          if (fresh) {
+            R.fit();
+            $('button', R.panel).focus({ preventScroll: true });
+          }
+          return;
         }
-        R.panel.dataset.page = p;
-        const title = L('Page ', 'صفحة ') + N(p);
-        R.panel.setAttribute('aria-label', title);
-        R.panel.innerHTML =
-          '<header><b>' +
-          title +
-          '</b><button class="ib" data-a="q-side-close" aria-label="' +
-          L('Close', 'إغلاق') +
-          '">' +
-          ic('close', 's') +
-          '</button></header>' +
-          (A.ar() ? '' : '<p class="small" lang="en">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
-          h;
-        R.panel.scrollTop = 0;
-        if (fresh) {
-          R.fit();
-          $('button', R.panel).focus({ preventScroll: true });
-        }
-        return;
-      }
-      var sh = A.sheet(
-        range(p, p),
-        h +
-          (A.ar() ? '' : '<p class="faint small">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
-          (p < K.pages
-            ? '<button type="button" class="btn sec wide" data-a="q-mean-next">' +
-              L('Next page', 'الصفحة التالية') +
-              '</button>'
-            : '')
-      );
-      void sh;
+        var sh = A.sheet(
+          range(p, p),
+          h +
+            (A.ar() ? '' : '<p class="faint small">Translation · The Clear Quran, Dr. Mustafa Khattab</p>') +
+            (p < K.pages
+              ? '<button type="button" class="btn sec wide" data-a="q-mean-next">' +
+                L('Next page', 'الصفحة التالية') +
+                '</button>'
+              : '')
+        );
+        void sh;
+      });
     });
   };
   A.acts['q-mean-next'] = function () {
@@ -1821,11 +1863,18 @@
   const canFloat = () => !window.ADHKAR_IOS && typeof window.AndroidBridge?.mediaFloat === 'function';
   const floatWanted = () => (S.prefs.floatRecitationSet ? S.prefs.floatRecitation === true : true);
   let lastFloat = '';
+  K.openPlaying = function () {
+    if (P.p) {
+      if (R && R.go) R.go(P.p);
+      else A.go('#/q/' + P.p);
+    } else A.go('#/quran');
+  };
   K.floatState = function () {
     if (!canFloat()) return;
     const on = floatWanted() && P.awake && !!(P.on || P.paused);
     const verse = on && P.s && P.a ? N(P.s) + ':' + N(P.a) + (infiniteLoop() ? ' ∞' : '') : '';
-    const state = [!!on, !!on && !!P.on, A.softAccent(), !!A.ar(), verse];
+    const page = on && P.p ? P.p : 0;
+    const state = [!!on, !!on && !!P.on, A.softAccent(), !!A.ar(), verse, page];
     const sig = state.join();
     if (sig !== lastFloat) {
       if (on || lastFloat.startsWith('true,')) A.N.call('mediaFloat', ...state);
@@ -1837,25 +1886,19 @@
     if (!canFloat()) return false;
     const allowed = !!window.ADHKAR_DESKTOP || !!A.N.call('overlayOk');
     const wanted = floatWanted();
-    const group = document.querySelector('.q-rs:not(.out) [data-a="q-float"]')?.parentNode;
-    if (group) {
-      const option = group.querySelector('[data-v="1"]');
-      if (option) option.textContent = allowed ? L('On', 'تشغيل') : L('Allow access', 'السماح بالظهور');
-      for (const b of group.children) b.setAttribute('aria-pressed', +b.dataset.v === Number(allowed && wanted));
-    }
-    const badge = document.querySelector('.q-rs:not(.out) .q-badge-float');
-    if (badge) {
-      badge.textContent = allowed
-        ? wanted
-          ? L('On', 'مفعّل')
-          : L('Off', 'إيقاف')
-        : L('Permission needed', 'يلزم الإذن');
-      badge.classList.toggle('on', allowed && wanted);
+    const active = allowed && wanted;
+    const sw = document.querySelector('.q-rs:not(.out) [data-a="q-float"]');
+    if (sw) sw.setAttribute('aria-checked', String(active));
+    const sub = document.querySelector('.q-rs:not(.out) .q-float-sub');
+    if (sub) {
+      sub.textContent = allowed ? L('Over other apps', 'فوق التطبيقات') : L('Tap to allow', 'اضغط للسماح');
+      sub.classList.toggle('is-need', !allowed);
     }
     return allowed;
   };
   A.acts['q-float'] = function (el) {
-    const enabled = el.dataset.v === '1';
+    const allowedBefore = !!window.ADHKAR_DESKTOP || !!A.N.call('overlayOk');
+    const enabled = el && el.dataset && el.dataset.v != null ? el.dataset.v === '1' : !(floatWanted() && allowedBefore);
     S.prefs.floatRecitation = enabled;
     S.prefs.floatRecitationSet = true;
     A.flushState();
@@ -2065,21 +2108,6 @@
           true,
           '<span class="q-badge q-badge-rate"></span>'
         ) +
-        (canFloat()
-          ? set(
-              L('Float over other apps', 'إظهار المشغّل فوق التطبيقات'),
-              seg(
-                'q-float',
-                [
-                  [0, L('Off', 'إيقاف')],
-                  [1, L('On', 'تشغيل')]
-                ],
-                Number(floatWanted())
-              ),
-              true,
-              '<span class="q-badge q-badge-float"></span>'
-            )
-          : '') +
         set(
           L('Verse loop', 'تكرار الآيات'),
           '<div class="q-loop-box">' +
@@ -2130,19 +2158,41 @@
           true,
           '<span class="q-badge q-badge-loop"></span>'
         ) +
-        set(
-          L('As far as', 'إلى'),
-          seg(
-            'q-till',
-            [
-              ['page', L('Page', 'الصفحة')],
-              ['sura', L('Sūrah', 'السورة')],
-              ['on', L('On', 'متواصل')]
-            ],
-            D().till
-          ),
-          true
-        ) +
+        (canFloat()
+          ? '<div class="q-pair">' +
+            set(
+              L('Stop after', 'التوقف بعد'),
+              seg(
+                'q-till',
+                [
+                  ['page', L('Page', 'الصفحة')],
+                  ['sura', L('Sūrah', 'السورة')],
+                  ['on', L('Keep on', 'متواصل')]
+                ],
+                D().till
+              ),
+              false
+            ) +
+            '<div class="q-o q-float-card"><div class="q-float-top"><b>' +
+            L('Float outside', 'مشغّل عائم') +
+            '</b>' +
+            A.sw(floatWanted(), 'q-float') +
+            '</div><small class="q-float-sub">' +
+            L('Over other apps', 'فوق التطبيقات') +
+            '</small></div></div>'
+          : set(
+              L('Stop after', 'التوقف بعد'),
+              seg(
+                'q-till',
+                [
+                  ['page', L('Page', 'الصفحة')],
+                  ['sura', L('Sūrah', 'السورة')],
+                  ['on', L('Keep on', 'متواصل')]
+                ],
+                D().till
+              ),
+              true
+            )) +
         set(
           L('Sleep timer', 'مؤقّت النوم'),
           seg(

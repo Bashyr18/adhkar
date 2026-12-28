@@ -3121,6 +3121,17 @@ button.card:active,
 .toast.hi {
   bottom: calc(var(--sab) + 150px);
 }
+/* Keep toasts clear of Today's floating reminder pill even when no player is open. */
+body:has(.ans-float:not([hidden])) .toast:not(.hi) {
+  bottom: calc(var(--sab) + var(--nav-h) + 84px);
+}
+html.has-rail body:has(.ans-float:not([hidden])) .toast:not(.hi) {
+  bottom: 84px;
+}
+body.reciting .ans-float {
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* empty & error */
 .empty {

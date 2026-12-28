@@ -31,8 +31,8 @@ final class FloatingPlayer {
     private final WindowManager.LayoutParams lp;
     private LinearLayout bar;
     private boolean outside, enabled, playing, expanded, ar, dismissed;
-    private int tint = 0xfff1d59e, x = -1, y = -1;
-    private View toggle, detail;
+    private int tint = 0xfff1d59e, x = -1, y = -1, page;
+    private View toggle, detail, openBtn;
     private final RecitationWave wave = new RecitationWave();
     private final float[] target = new float[EXPANDED_BARS];
     private final float[] bars = new float[EXPANDED_BARS];
@@ -139,8 +139,9 @@ final class FloatingPlayer {
         refresh();
     }
 
-    void state(boolean on, boolean active, String accent, boolean arabic, String at) {
+    void state(boolean on, boolean active, String accent, boolean arabic, String at, int pageNum) {
         verse = at == null ? "" : at;
+        page = Math.max(0, pageNum);
         int color;
         try { color = Color.parseColor(accent); } catch (Exception ignored) { color = 0xfff1d59e; }
         if (color != tint || ar != arabic) remove();
@@ -155,12 +156,25 @@ final class FloatingPlayer {
             expanded = false;
             lastFile = null;
             progress = 0f;
+            page = 0;
             stopPulse();
         } else if (!active) {
             stopPulse();
             relax();
         }
         refresh();
+    }
+
+    private void openPage() {
+        String route = page > 0 ? "#/q/" + page : "#/quran";
+        try {
+            android.content.Context app = owner.getApplicationContext();
+            app.startActivity(Scheduler.routeIntent(app, route));
+        } catch (RuntimeException unavailable) {
+            android.util.Log.w("FloatingPlayer", "Cannot bring Adhkar to foreground", unavailable);
+        }
+        owner.js("window.A&&A.quran&&A.quran.openPlaying?A.quran.openPlaying():window.A&&A.go&&A.go("
+            + org.json.JSONObject.quote(route) + ")");
     }
 
     private String tr(String en, String arabic) { return ar ? arabic : en; }
@@ -217,7 +231,7 @@ final class FloatingPlayer {
                 float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
                 c.translate(w / 2f, h / 2f);
                 c.scale(d, d);
-                if (isPressed() && !glyph.equals("play") && !glyph.equals("detail") && !glyph.equals("header")) {
+                if (isPressed() && !glyph.equals("play") && !glyph.equals("detail") && !glyph.equals("wave") && !glyph.equals("open")) {
                     ink.setStyle(Paint.Style.FILL);
                     ink.setColor(0x1effffff);
                     c.drawCircle(0, 0, 17, ink);
@@ -250,21 +264,39 @@ final class FloatingPlayer {
                     ink.setColor(0x78f6f3ec);
                     c.drawLine(cx - 3f, -1.2f, cx, 1.8f, ink);
                     c.drawLine(cx, 1.8f, cx + 3f, -1.2f, ink);
-                } else if (glyph.equals("header")) {
-                    // Expanded top strip: wider 15-bar live wave + crisp verse label.
-                    c.save();
-                    c.translate(ar ? 28f : -28f, 0f);
+                } else if (glyph.equals("wave")) {
+                    // Expanded top strip: sculpted 15-bar live acoustic wave.
                     drawWave(c, ink, EXPANDED_BARS, 4.1f, 9.5f, 2.15f);
-                    c.restore();
+                } else if (glyph.equals("open")) {
+                    // Subtle accent-tinted jump-back pill: verse reference + crisp open-page micro-arrow.
+                    float pw = 35f, ph = 12.2f;
+                    arc.set(-pw, -ph, pw, ph);
+                    ink.setStyle(Paint.Style.FILL);
+                    ink.setColor(alpha(tint, isPressed() ? 58 : 28));
+                    c.drawRoundRect(arc, ph, ph, ink);
+                    ink.setStyle(Paint.Style.STROKE);
+                    ink.setStrokeWidth(0.95f);
+                    ink.setColor(alpha(tint, isPressed() ? 150 : 88));
+                    c.drawRoundRect(arc, ph, ph, ink);
 
-                    String text = verse.isEmpty() ? "···" : verse;
+                    String text = verse.isEmpty() ? (page > 0 ? "p." + page : "···") : verse;
+                    ink.setStyle(Paint.Style.FILL);
                     ink.setColor(0xfff6f3ec);
                     ink.setTextAlign(Paint.Align.CENTER);
                     ink.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-                    ink.setTextSize(12.5f);
+                    ink.setTextSize(11.6f);
                     float tw = ink.measureText(text);
-                    if (tw > 58f) ink.setTextSize(12.5f * 58f / tw);
-                    c.drawText(text, ar ? -48f : 48f, -(ink.ascent() + ink.descent()) / 2f, ink);
+                    if (tw > 46f) ink.setTextSize(11.6f * 46f / tw);
+                    c.drawText(text, ar ? 7.5f : -7.5f, -(ink.ascent() + ink.descent()) / 2f, ink);
+
+                    // Diagonal open-page micro-arrow (↗ in LTR, ↖ in RTL)
+                    float ax = ar ? -23.5f : 23.5f, dir = ar ? -1f : 1f;
+                    ink.setStyle(Paint.Style.STROKE);
+                    ink.setStrokeWidth(1.55f);
+                    ink.setColor(mix(tint, 0xfffaf7f0, 0.38f));
+                    c.drawLine(ax - dir * 3.1f, 3.1f, ax + dir * 3.1f, -3.1f, ink);
+                    c.drawLine(ax - dir * 0.6f, -3.1f, ax + dir * 3.1f, -3.1f, ink);
+                    c.drawLine(ax + dir * 3.1f, -3.1f, ax + dir * 3.1f, 0.6f, ink);
                 } else if (glyph.equals("play")) {
                     // Track ring + live sweeping progress arc + luminous accent disc.
                     float ringR = 17.2f;
@@ -400,9 +432,10 @@ final class FloatingPlayer {
                     topRow.setOrientation(LinearLayout.HORIZONTAL);
                     topRow.setGravity(Gravity.CENTER_VERTICAL);
                     topRow.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
-                    detail = makeButton(topRow, "header", "", 166, 38, resize);
-                    makeButton(topRow, "collapse", tr("Collapse", "طي"), 34, 38, resize);
-                    makeButton(topRow, "close", tr("Hide player", "إخفاء المشغّل"), 34, 38, () -> { dismissed = true; remove(); });
+                    detail = makeButton(topRow, "wave", "", 102, 38, resize);
+                    openBtn = makeButton(topRow, "open", "", 76, 38, this::openPage);
+                    makeButton(topRow, "collapse", tr("Collapse", "طي"), 32, 38, resize);
+                    makeButton(topRow, "close", tr("Hide player", "إخفاء المشغّل"), 32, 38, () -> { dismissed = true; remove(); });
                     bar.addView(topRow, new LinearLayout.LayoutParams(-2, -2));
 
                     View divider = new View(context);
@@ -450,6 +483,12 @@ final class FloatingPlayer {
             detail.setContentDescription(verse + (expanded ? tr(" · Collapse or drag", " · طي أو سحب") : tr(" · Expand or drag", " · توسيع أو سحب")));
             detail.invalidate();
         }
+        if (openBtn != null) {
+            openBtn.setContentDescription(page > 0
+                ? tr("Open page " + page + " in Adhkār", "فتح صفحة " + page + " في أذكار")
+                : tr("Open in Adhkār", "فتح في أذكار"));
+            openBtn.invalidate();
+        }
         if (toggle != null) {
             toggle.invalidate();
             toggle.setContentDescription(playing ? tr("Pause", "إيقاف مؤقت") : tr("Play", "تشغيل"));
@@ -460,7 +499,7 @@ final class FloatingPlayer {
 
     private void position() {
         android.util.DisplayMetrics screen = owner.getResources().getDisplayMetrics();
-        int estW = dp(expanded ? 248 : 178);
+        int estW = dp(expanded ? 256 : 178);
         int estH = dp(expanded ? 98 : 50);
         int padX = dp(8), minY = dp(32), maxY = Math.max(minY, screen.heightPixels - estH - dp(40));
         int maxX = Math.max(padX, screen.widthPixels - estW - padX);
@@ -511,6 +550,7 @@ final class FloatingPlayer {
             bar = null;
             toggle = null;
             detail = null;
+            openBtn = null;
             wave.clear();
             Arrays.fill(target, 0f);
             Arrays.fill(bars, 0f);

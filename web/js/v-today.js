@@ -284,6 +284,38 @@
       '</a></div></div>'
     );
   }
+  /* Subtle first-open reminder to write a waṣiyyah; can be turned off in one tap or from Settings. */
+  function wasiyyahCard() {
+    if (!S.profile.onboarded || S.prefs.wasiyyahReminder === false || (S.hints && S.hints.wasiyyahSeen)) return '';
+    return (
+      '<div class="card col wasiyyah-card h-gold"><div class="row"><span class="badge b-s">' +
+      ic('notebook', 's') +
+      '</span><div class="grow"><div style="font-weight:700">' +
+      A.T('Prepare your Waṣiyyah') +
+      '</div><div class="faint small">' +
+      A.T('Record debts, trusts and a password-sealed copy for family.') +
+      '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="wasiyyah-off">' +
+      A.T('Turn off') +
+      '</button><button type="button" class="btn pri sm" data-a="wasiyyah-open">' +
+      A.T('Prepare') +
+      '</button></div></div>'
+    );
+  }
+  A.acts['wasiyyah-open'] = function () {
+    if (S.hints) S.hints.wasiyyahSeen = 1;
+    A.save();
+    A.N.haptic('tick');
+    A.go('#/print/wasiyyah');
+  };
+  A.acts['wasiyyah-off'] = function (el) {
+    S.prefs.wasiyyahReminder = false;
+    if (S.hints) S.hints.wasiyyahSeen = 1;
+    A.save();
+    A.N.haptic('tick');
+    var card = el && el.closest && el.closest('.wasiyyah-card');
+    if (card) card.remove();
+    A.toast(A.T('Waṣiyyah reminder turned off. Re-enable anytime in Settings.'), 'notebook');
+  };
   function cycleNudge() {
     if (S.profile.gender !== 'f' || S.excused.on) return '';
     var c = A.cycle();
@@ -955,6 +987,7 @@
     h += A.answeredCard ? A.answeredCard() : '';
     h += overCard() || A.wx.askCard(st.days);
     h += backupCard(tot);
+    h += wasiyyahCard();
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();

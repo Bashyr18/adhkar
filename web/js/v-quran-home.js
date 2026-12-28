@@ -725,7 +725,7 @@
           ? '<button type="button" class="card row press q-off" data-a="q-get" data-j="0" data-au-tag="quran">' +
             ic('download', 's') +
             '<span class="grow"><b class="t">' +
-            L('Keep the whole Qurʾān here', 'احفظ المصحف كاملًا على جهازك') +
+            L('Save full Qurʾān offline', 'حفظ المصحف كاملًا دون إنترنت') +
             '</b><span class="au-dl"><i></i></span></span><small class="s au-dl-t">' +
             U.weight(off) +
             '</small></button>'
@@ -799,7 +799,7 @@
         '</div></div>' +
         '<div class="card pad0 tw-sets">' +
         setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.khatm), 'khatm') +
-        setRow('q-home', 'home', L('On Today', 'في «اليوم»'), onToday()) +
+        setRow('q-home', 'home', L('Show on Today', 'إظهار في «اليوم»'), onToday()) +
         '</div>' +
         '<button type="button" class="btn pri wide" data-a="q-gs">' +
         (k.on ? L('Save', 'حفظ') : L('Begin', 'ابدأ')) +

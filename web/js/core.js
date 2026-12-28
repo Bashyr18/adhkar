@@ -375,6 +375,7 @@
         accent: 'gold',
         floatRecitation: true,
         floatRecitationSet: false,
+        wasiyyahReminder: true,
         autoLoc: true,
         imsak: 0,
         theme: 'auto',

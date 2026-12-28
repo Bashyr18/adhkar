@@ -2947,7 +2947,18 @@
     'Tarāwīḥ is prayed on the nights of Ramaḍān': 'تُصلّى التراويح في ليالي رمضان',
     'Fasting record': 'سجل الصيام',
     'Share card': 'مشاركة البطاقة',
-    'The duʿāʾ for breaking the fast': 'دعاء الإفطار'
+    'The duʿāʾ for breaking the fast': 'دعاء الإفطار',
+    'Booklets, timetables, year planner & waṣiyyah': 'كتيّبات، جداول المواقيت، مخطط السنة والوصية',
+    'Waṣiyyah reminder': 'تذكير الوصية',
+    'Subtle prompt to prepare your written will': 'تذكير هادئ بإعداد وصيتك المكتوبة',
+    'Prepare your Waṣiyyah': 'أعدّ وصيتك',
+    'Record debts, trusts and a password-sealed copy for family.': 'دوّن الحقوق والأمانات ونسخة مشفّرة بكلمة مرور لأهلك.',
+    Prepare: 'إعداد',
+    'Turn off': 'إيقاف',
+    'Waṣiyyah reminder turned off. Re-enable anytime in Settings.':
+      'أُوقف تذكير الوصية. يمكنك تفعيله من الإعدادات في أي وقت.',
+    'Silence duration': 'مدة الصمت',
+    'Friday silence': 'صمت يوم الجمعة'
   });
   A.applyLang();
 })();

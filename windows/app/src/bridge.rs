@@ -82,7 +82,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     match name {
         /* ---------- the same as the phone ---------- */
         "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
-        "mediaFloat" => { let (on,playing,color,ar,verse) = (b(0),b(1),s(2),b(3),s(4)); ac::later(move || crate::player::update(on,playing,color,ar,verse)); None }
+        "mediaFloat" => { let (on,playing,color,ar,verse,page) = (b(0),b(1),s(2),b(3),s(4),n(5) as i32); ac::later(move || crate::player::update(on,playing,color,ar,verse,page)); None }
         "audioSession" => { let on = b(0); SAID.fetch_add(1, Ordering::Relaxed); ac::later(move || recite(hwnd, on)); None }
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }
@@ -191,7 +191,13 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
             let (nm, text) = (s(0), s(1));
             ac::later(move || {
                 let name = if nm.is_empty() { "Adhkar-backup.json".to_string() } else { nm };
-                let ok = dialogs::save(hwnd, &name, &[("Adhkār backup", "*.json")], &dialogs::documents()).map(|p| std::fs::write(p, text.as_bytes()).is_ok()).unwrap_or(false);
+                let is_html = name.to_ascii_lowercase().ends_with(".html");
+                let filters: &[(&str, &str)] = if is_html {
+                    &[("Sealed Waṣiyyah (HTML)", "*.html")]
+                } else {
+                    &[("Adhkār backup", "*.json")]
+                };
+                let ok = dialogs::save(hwnd, &name, filters, &dialogs::documents()).map(|p| std::fs::write(p, text.as_bytes()).is_ok()).unwrap_or(false);
                 post(format!("__native.onExported&&__native.onExported({})", ok));
             });
             None

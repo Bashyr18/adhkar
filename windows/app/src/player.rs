@@ -18,6 +18,7 @@ struct Remote {
     hidden: bool,
     accent: u32,
     verse: String,
+    page: i32,
     dragging: bool,
     moved: bool,
     down: POINT,
@@ -25,17 +26,19 @@ struct Remote {
 }
 thread_local! { static STATE: RefCell<Remote> = RefCell::new(Remote::default()); }
 
-pub fn update(on: bool, playing: bool, color: String, ar: bool, verse: String) {
+pub fn update(on: bool, playing: bool, color: String, ar: bool, verse: String, page: i32) {
     STATE.with(|cell| {
         let mut s = cell.borrow_mut();
         s.on = on;
         s.playing = playing;
         s.ar = ar;
         s.verse = verse;
+        s.page = page.max(0);
         s.accent = u32::from_str_radix(color.trim_start_matches('#'), 16).unwrap_or(0xf1d59e);
         if !on {
             s.open = false;
             s.hidden = false;
+            s.page = 0;
         }
     });
     refresh();
@@ -99,7 +102,7 @@ pub fn refresh() {
         }
         let dpi = ac::dpi_of(hwnd);
         let h_px = (46.0 * dpi) as i32;
-        let w_px = ((if open { 264.0 } else { 174.0 }) * dpi) as i32;
+        let w_px = ((if open { 304.0 } else { 174.0 }) * dpi) as i32;
         let mut r = RECT::default();
         let _ = GetWindowRect(hwnd, &mut r);
         let mut mi = MONITORINFO {
@@ -243,12 +246,12 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
             }
             WM_LBUTTONUP => {
                 let _ = ReleaseCapture();
-                let (was_moved, on, open, ar) = STATE.with(|c| {
+                let (was_moved, on, open, ar, page) = STATE.with(|c| {
                     let mut s = c.borrow_mut();
                     let m = s.moved;
                     s.dragging = false;
                     s.moved = false;
-                    (m, s.on, s.open, s.ar)
+                    (m, s.on, s.open, s.ar, s.page)
                 });
                 if was_moved {
                     ac::later(refresh);
@@ -268,7 +271,7 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                         None
                     }
                 } else {
-                    let slot = (x * 6) / w_px;
+                    let slot = (x * 7) / w_px;
                     match slot {
                         0 => {
                             STATE.with(|c| c.borrow_mut().open = false);
@@ -279,6 +282,17 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                         2 => Some("toggle"),
                         3 => Some("next"),
                         4 => Some("stop"),
+                        5 => {
+                            if let Some(a) = crate::app() {
+                                a.bring();
+                                if page > 0 {
+                                    a.route(&format!("q/{page}"));
+                                } else {
+                                    a.route("quran");
+                                }
+                            }
+                            None
+                        }
                         _ => {
                             STATE.with(|c| c.borrow_mut().hidden = true);
                             refresh();
@@ -364,8 +378,8 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                     SelectObject(dc, of);
                     let _ = DeleteObject(font.into());
                 } else {
-                    // Expanded controls: collapse, prev, play/pause disc, next, stop, close
-                    let step = w_px / 6;
+                    // Expanded controls: collapse, prev, play/pause disc, next, stop, open page, close
+                    let step = w_px / 7;
                     let slot_cx = |i: i32| lx(i * step + step / 2);
                     let sym_pen = CreatePen(PS_SOLID, (1.8 * dpi).max(1.5) as i32, COLORREF(ac::rgb(0xe8e4dc)));
                     let op = SelectObject(dc, sym_pen.into());
@@ -377,12 +391,12 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                     let _ = LineTo(dc, c0, cy - d / 2);
                     let _ = LineTo(dc, c0 + d, cy + d / 2);
 
-                    // 5: close X
-                    let c5 = slot_cx(5);
-                    let _ = MoveToEx(dc, c5 - d, cy - d, None);
-                    let _ = LineTo(dc, c5 + d, cy + d);
-                    let _ = MoveToEx(dc, c5 - d, cy + d, None);
-                    let _ = LineTo(dc, c5 + d, cy - d);
+                    // 6: close X
+                    let c6 = slot_cx(6);
+                    let _ = MoveToEx(dc, c6 - d, cy - d, None);
+                    let _ = LineTo(dc, c6 + d, cy + d);
+                    let _ = MoveToEx(dc, c6 - d, cy + d, None);
+                    let _ = LineTo(dc, c6 + d, cy - d);
                     SelectObject(dc, op);
                     let _ = DeleteObject(sym_pen.into());
 
@@ -416,6 +430,29 @@ extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
                     let rc = RECT { left: c4 - s_ic, top: cy - s_ic, right: c4 + s_ic, bottom: cy + s_ic };
                     FillRect(dc, &rc, sb);
                     let _ = DeleteObject(sb.into());
+
+                    // 5: subtle open-page pill with diagonal arrow (↗ / ↖)
+                    let c5 = slot_cx(5);
+                    let pr = (13.0 * dpi) as i32;
+                    let pill_pen = CreatePen(PS_SOLID, (1.2 * dpi).max(1.0) as i32, COLORREF(ac::rgb(s.accent)));
+                    let op_p = SelectObject(dc, pill_pen.into());
+                    let ob_p = SelectObject(dc, GetStockObject(NULL_BRUSH));
+                    let _ = RoundRect(dc, c5 - pr, cy - pr, c5 + pr, cy + pr, pr * 2, pr * 2);
+                    SelectObject(dc, ob_p);
+                    SelectObject(dc, op_p);
+                    let _ = DeleteObject(pill_pen.into());
+
+                    let arw_pen = CreatePen(PS_SOLID, (1.8 * dpi).max(1.5) as i32, COLORREF(ac::rgb(s.accent)));
+                    let op_a = SelectObject(dc, arw_pen.into());
+                    let ad = (4.2 * dpi) as i32;
+                    let fdir = if s.ar { -1 } else { 1 };
+                    let _ = MoveToEx(dc, c5 - fdir * ad, cy + ad, None);
+                    let _ = LineTo(dc, c5 + fdir * ad, cy - ad);
+                    let _ = MoveToEx(dc, c5, cy - ad, None);
+                    let _ = LineTo(dc, c5 + fdir * ad, cy - ad);
+                    let _ = LineTo(dc, c5 + fdir * ad, cy);
+                    SelectObject(dc, op_a);
+                    let _ = DeleteObject(arw_pen.into());
                 }
                 let _ = EndPaint(hwnd, &ps);
                 return LRESULT(0);

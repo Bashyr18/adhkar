@@ -420,7 +420,7 @@
                 : 'Home-screen widgets, shortcuts, haptics'
         ],
         ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
-        ['print', 'print', 'dawn', 'Print and PDF', 'Adhkār booklets and the prayer timetable'],
+        ['print', 'print', 'dawn', 'Print and PDF', 'Booklets, timetables, year planner & waṣiyyah'],
         ['modesty', 'garment', 'rose', 'Dress & ʿawrah', 'From the Qurʾān and Sunnah'],
         ['about', 'info', 'indigo', 'About, sources & contact', 'References, privacy, feedback']
       ]
@@ -1512,10 +1512,17 @@
       ];
     },
     notifications: function () {
+      var wasRow = row(
+        'Waṣiyyah reminder',
+        'Subtle prompt to prepare your written will',
+        A.sw(S.prefs.wasiyyahReminder !== false, 'wasiyyah-rem-on')
+      );
       if (!A.N.has)
         return [
           'Reminders',
-          '<p class="card muted">Scheduled reminders are available in the installed apps.</p>' + nudgeSettings()
+          '<p class="card muted">Scheduled reminders are available in the installed apps.</p>' +
+            group('Today', [wasRow]) +
+            nudgeSettings()
         ];
       var N = S.notif,
         en = N.enabled,
@@ -1537,7 +1544,7 @@
             '</button>'
         );
       if (en && A.phoneMissing().length) warn += group('Ready on this phone', A.phoneRows());
-      if (!en) return ['Reminders', group('', rows) + nudgeSettings()];
+      if (!en) return ['Reminders', group('', rows) + group('Today', [wasRow]) + nudgeSettings()];
       var pr = A.PRAYERS.map(function (k) {
         return row(P.NAMES[k], '', A.sw(N.prayers[k], 'notif-prayer', ' data-k="' + k + '"'));
       });
@@ -1646,9 +1653,9 @@
                                 ic('right', 's') +
                                 '</button>'
                               : '',
-                            row('For', 'Minutes from the iqāmah', A.stepper(S.silence.min, 'silence-min')),
+                            row('Silence duration', 'Minutes from the iqāmah', A.stepper(S.silence.min, 'silence-min')),
                             row(
-                              'On Friday at Dhuhr',
+                              'Friday silence',
                               'Jumuʿah: khuṭbah and prayer',
                               A.stepper(S.silence.jumuah, 'silence-jum')
                             )
@@ -1679,7 +1686,8 @@
               'Key days, and each day of Ramaḍān',
               A.sw(A.cardsOn(), 'notif-on', ' data-k="cards"')
             ),
-            row('Greetings', 'ʿĪd, Ramaḍān, ʿArafah and Jumuʿah', A.sw(S.prefs.greet !== false, 'greet-on'))
+            row('Greetings', 'ʿĪd, Ramaḍān, ʿArafah and Jumuʿah', A.sw(S.prefs.greet !== false, 'greet-on')),
+            wasRow
           ])
       ];
     },
@@ -2076,6 +2084,14 @@
     S.prefs.greet = S.prefs.greet === false;
     A.save();
     el.setAttribute('aria-checked', S.prefs.greet);
+    A.N.haptic('tick');
+  };
+  A.acts['wasiyyah-rem-on'] = function (el) {
+    var on = S.prefs.wasiyyahReminder === false;
+    S.prefs.wasiyyahReminder = on;
+    if (on && S.hints) delete S.hints.wasiyyahSeen;
+    A.save();
+    el.setAttribute('aria-checked', on);
     A.N.haptic('tick');
   };
   A.acts['notif-smart'] = function (el) {

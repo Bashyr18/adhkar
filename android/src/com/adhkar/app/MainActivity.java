@@ -642,10 +642,13 @@ public class MainActivity extends Activity implements SensorEventListener {
                     L.t("This is how it will sound.", "هكذا سيكون صوته."), "#/settings/recite", null, null, false));
         }
         @JavascriptInterface public void mediaFloat(boolean on, boolean playing, String accent, boolean arabic, String verse) {
+            mediaFloat(on, playing, accent, arabic, verse, 0);
+        }
+        @JavascriptInterface public void mediaFloat(boolean on, boolean playing, String accent, boolean arabic, String verse, int page) {
             ui.post(() -> {
                 if(isDestroyed() || isFinishing()) return;
                 if(floating==null) { if(!on)return; floating=new FloatingPlayer(MainActivity.this); floating.outside(outside); }
-                floating.state(on, playing, accent, arabic, verse);
+                floating.state(on, playing, accent, arabic, verse, page);
                 audio().meter = on && playing ? floating::sample : null;
             });
         }
@@ -993,7 +996,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
         @JavascriptInterface public void exportFile(String name, String text) {
             pendingExport = text;
-            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE, name);
+            String mime = name != null && name.toLowerCase(Locale.US).endsWith(".html") ? "text/html" : "application/json";
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name);
             ui.post(() -> { try { startActivityForResult(i, REQ_EXPORT); } catch (Exception e) { toast(L.t("No file manager available", "لا يوجد مدير ملفات")); } });
         }
         /** the weekly copy, in Download/Adhkar: it outlives the app, and the last four are kept. Its own files only. */

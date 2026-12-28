@@ -5038,6 +5038,80 @@ setTimeout(function () {
       }
     }
   }
+  /* Upgraded printables: 1-year wall planner, masjid timetable, masjid after-salah, wasiyyah & reminder */
+  {
+    const env = boot('2026-12-28T12:00:00Z', {
+      profile: { onboarded: true, name: 'Test User' },
+      loc: { lat: 51.5074, lng: -0.1278, name: 'London', city: 'London', tz: 'Europe/London' },
+      iqama: { on: true, mode: 'offset', masjid: 'Al-Noor Masjid', fajr: 20, dhuhr: 15, asr: 15, maghrib: 5, isha: 15 }
+    });
+    const A = env.w.A;
+    /* Subtle first-open Waṣiyyah reminder on Today + Turn off + Settings toggle */
+    visit(env, '#/');
+    const wCard = env.w.document.querySelector('.wasiyyah-card');
+    ok(!!wCard, 'first-open Waṣiyyah reminder shows on Today after onboarding');
+    A.acts['wasiyyah-off'](wCard.querySelector('[data-a="wasiyyah-off"]'));
+    ok(
+      A.S.prefs.wasiyyahReminder === false && !env.w.document.querySelector('.wasiyyah-card'),
+      'turning off Waṣiyyah reminder persists pref and removes card'
+    );
+    visit(env, '#/settings/notifications');
+    const wSw = env.w.document.querySelector('[data-a="wasiyyah-rem-on"]');
+    ok(!!wSw && wSw.getAttribute('aria-checked') === 'false', 'Settings shows Waṣiyyah reminder switch off');
+    A.acts['wasiyyah-rem-on'](wSw);
+    ok(
+      A.S.prefs.wasiyyahReminder === true && !A.S.hints.wasiyyahSeen,
+      're-enabling Waṣiyyah reminder in Settings resets hint so it can appear again'
+    );
+
+    /* 1-Year Wall Planner */
+    const yHtml = A.print.sheets('year', 0, { yearOff: 0 });
+    const yBox = env.w.document.createElement('div');
+    yBox.innerHTML = yHtml;
+    ok(yBox.querySelectorAll('.pp-page.pp-year').length === 1, '1-year wall planner is a single A4 page');
+    ok(yBox.querySelectorAll('.yp-mon').length === 12, '1-year wall planner contains all 12 months');
+    ok(yBox.querySelectorAll('.yp-d').length === 365, '2026 wall planner contains all 365 days');
+    ok(!yHtml.includes('Test User'), '1-year wall planner contains no personal data');
+
+    /* Masjid-Grade Timetable */
+    const tHtml = A.print.sheets('times', 0);
+    const tBox = env.w.document.createElement('div');
+    tBox.innerHTML = tHtml;
+    ok(tBox.querySelectorAll('.pp-page.pp-tt').length === 1, 'monthly timetable emits 1 A4 page');
+    ok(tHtml.includes('Al-Noor Masjid') && tHtml.includes('tt-iq'), 'timetable includes masjid name and iqāmah bar');
+
+    /* Masjid Adhkār After Ṣalāh (all 13 verified verbatim items) */
+    const sHtml = A.print.sheets('salah');
+    const sBox = env.w.document.createElement('div');
+    sBox.innerHTML = sHtml;
+    ok(sBox.querySelectorAll('.ms-num').length === 13, 'masjid after-ṣalāh sheet renders all 13 verified items');
+    ok(
+      !!sBox.querySelector('.ms-trio-grid') && !!sBox.querySelector('.ms-only'),
+      'tasbīḥ trio and Fajr-only badge present'
+    );
+    ok(sHtml.includes('Al-Noor Masjid'), 'masjid after-ṣalāh header shows configured masjid name');
+
+    /* Morning booklet shows ×10 or ×100 for Lā ilāha illallāhu waḥdah with both sources */
+    const mHtml = A.print.sheets('morning');
+    ok(
+      mHtml.includes('×10 or ×100') && mHtml.includes('3293') && mHtml.includes('2691'),
+      'morning printable shows ×10 or ×100 with both 10x and 100x references'
+    );
+
+    /* Waṣiyyah 2-page printable & sub-route */
+    visit(env, '#/print/wasiyyah');
+    ok(
+      env.w.document.querySelector('[data-a="pr-what"][data-w="wasiyyah"][aria-pressed="true"]') !== null,
+      '#/print/wasiyyah selects Waṣiyyah directly'
+    );
+    const wHtml = A.print.sheets('wasiyyah');
+    const wBox = env.w.document.createElement('div');
+    wBox.innerHTML = wHtml;
+    ok(wBox.querySelectorAll('.pp-page.pp-was').length === 2, 'Waṣiyyah printable emits 2 A4 pages');
+    ok(!!wBox.querySelector('.was-handoff'), 'Waṣiyyah page 2 includes family sealed-copy hand-off slip');
+
+    env.w.close();
+  }
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 }, 50);

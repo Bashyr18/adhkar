@@ -627,7 +627,7 @@
       eS,
       eL;
     g.direction = 'rtl';
-    for (aS = isAr ? 104 : 98; aS >= 28; aS -= 2) {
+    for (aS = isAr ? 104 : 98; aS >= 20; aS -= 2) {
       g.font = '400 ' + aS + 'px ' + af;
       aL = wrap(g, ar, tw);
       if (aL.length * aS * 1.8 <= area * (en ? 0.58 : 0.9)) break;

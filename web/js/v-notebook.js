@@ -589,6 +589,13 @@
     function face(type) {
       return '<img src="' + picture(type) + '" data-pic="' + type + '" alt="" decoding="async" draggable="false">';
     }
+    function sectionEyebrow(type) {
+      return type === 'will'
+        ? txt('Islamic will', 'حقوق وأمانات')
+        : type === 'habits'
+          ? txt('Daily deeds', 'أعمال يومية')
+          : txt('Journal', 'يوميات');
+    }
     function destination(type) {
       return (
         '<button type="button" class="nb-dest nb-pic nb-pic-' +
@@ -597,8 +604,10 @@
         type +
         '">' +
         face(type) +
-        '<span class="nb-copy">' +
-        (type === 'habits' ? week() : '') +
+        '<span class="nb-dest-go" aria-hidden="true">' +
+        A.icon('right', 'xs') +
+        '</span><span class="nb-copy">' +
+        (type === 'habits' ? week() : '<span class="nb-dest-ey">' + A.esc(sectionEyebrow(type)) + '</span>') +
         '<b>' +
         sectionName(type) +
         '</b>' +
@@ -892,24 +901,32 @@
                 return (
                   '<button type="button" data-nb="starter" data-template="' +
                   i +
-                  '">' +
+                  '"><span class="nb-tpl-ic">' +
                   A.icon(['table', 'lock', 'book'][i], 's') +
-                  '<span>' +
+                  '</span><span>' +
                   p[0] +
                   '</span></button>'
                 );
               })
               .join('') +
-            '</div>'
+            '</div><a class="card nb-print-bar press" href="#/print/wasiyyah"><span class="nb-tpl-ic">' +
+            A.icon('print', 's') +
+            '</span><span class="grow"><b>' +
+            txt('Print or seal a copy for family', 'طباعة أو تشفير نسخة للأهل') +
+            '</b><small>' +
+            txt('A4 printable & password-protected offline file', 'ورقة A4 وملف مشفّر بكلمة مرور دون إنترنت') +
+            '</small></span>' +
+            A.icon('right', 's') +
+            '</a>'
           : '<button type="button" class="card nb-ask" data-nb="starter" data-template="' +
             ask +
             '"><span class="grow"><small>' +
             txt('A question for today', 'سؤال اليوم') +
             '</small><b>' +
             list[ask][1] +
-            '</b></span>' +
+            '</b></span><span class="nb-ask-ic" aria-hidden="true">' +
             A.icon('edit', 's') +
-            '</button>') +
+            '</span></button>') +
         (rows.length
           ? (rows.length > 5 ? finder() : '') + '<div class="nb-list">' + byMonth(rows) + '</div>'
           : will
@@ -970,7 +987,9 @@
           ];
     }
     function overview() {
-      var habits = session.value.habits;
+      var habits = session.value.habits,
+        today = A.today(),
+        doneN = habits.length ? marks(habits, today) : 0;
       return (
         '<div class="nb-actions">' +
         /* the waṣiyyah first: it is what the notebook is for */
@@ -979,16 +998,32 @@
         (habits.length
           ? '<section class="card nb-today" aria-label="' +
             txt('Today’s habits', 'عادات اليوم') +
-            '"><h2 class="eyebrow">' +
+            '"><div class="nb-today-head"><h2 class="eyebrow">' +
             txt('Today’s habits', 'عادات اليوم') +
-            '</h2>' +
+            '</h2><span class="nb-today-pill' +
+            (doneN === habits.length ? ' is-all' : '') +
+            '">' +
+            A.fmtN(doneN) +
+            ' / ' +
+            A.fmtN(habits.length) +
+            '</span></div>' +
             habits.map(habitRow).join('') +
             '</section>'
           : '') +
         '<div class="nb-foot">' +
         biometricSettings() +
-        btn('backup', A.icon('download', 's') + txt('Encrypted backup', 'نسخة مشفّرة'), 'ghost') +
-        '</div>'
+        '<div class="nb-foot-row">' +
+        '<a class="btn ghost nb-foot-btn" href="#/print/wasiyyah">' +
+        A.icon('print', 's') +
+        '<span>' +
+        txt('Print & seal Waṣiyyah', 'طباعة وتشفير الوصية') +
+        '</span></a>' +
+        btn('backup', A.icon('download', 's') + txt('Encrypted backup', 'نسخة مشفّرة'), 'ghost nb-foot-btn') +
+        '</div><p class="nb-vault-note">' +
+        A.icon('lock', 'xs') +
+        '<span>' +
+        txt('Encrypted on this device only', 'مشفّر على هذا الجهاز فقط') +
+        '</span></p></div>'
       );
     }
     /* Opens the overview or a section. From one section to the next only the page below the tabs changes, so the tabs
@@ -1022,7 +1057,11 @@
           '<div class="spread nb-bar">' +
             (section
               ? btn('overview', A.icon('left', 's') + txt('Notebook', 'دفتري'), 'ghost sm')
-              : '<span class="eyebrow">' + A.esc(A.fmtDate(A.today(), 'short')) + '</span>') +
+              : '<div class="nb-bar-date"><span class="eyebrow">' +
+                A.esc(A.fmtDate(A.today(), 'short')) +
+                '</span><small>' +
+                A.esc(A.hijriText(A.today())) +
+                '</small></div>') +
             lock +
             '</div><div class="nb-shell" data-in="' +
             (section || 'home') +
@@ -1095,6 +1134,18 @@
       note.style.height = 'auto';
       note.style.height = note.scrollHeight + 'px';
     }
+    function wordStatus(text) {
+      var trimmed = (text || '').trim(),
+        words = trimmed ? trimmed.split(/\s+/).length : 0;
+      if (!words) return '';
+      return A.fmtN(words) + (words === 1 ? txt(' word', ' كلمة') : txt(' words', ' كلمات'));
+    }
+    function updateMeta() {
+      var el = get('nbMeta'),
+        note = get('note');
+      if (!el || !note) return;
+      el.textContent = wordStatus(note.value);
+    }
     function edit(index, type) {
       current = index;
       kind = type;
@@ -1110,13 +1161,18 @@
           '<span class="nb-bar-end">' +
           lock +
           btn('save', txt('Save', 'حفظ'), 'pri sm') +
-          '</span></div><div class="nb-editor nb-sheet nb-rise"><div class="nb-sheet-top"><div class="grow"><b>' +
+          '</span></div><div class="nb-editor nb-sheet nb-rise"><div class="nb-sheet-top"><div class="grow">' +
+          '<span class="nb-kind-pill">' +
+          A.icon(will ? 'mail' : 'book', 'xs') +
+          '<span>' +
+          A.esc(label(kind)) +
+          '</span></span><b>' +
           A.esc(A.fmtDate(x ? x.day : A.today())) +
           '</b><small>' +
           A.esc(A.hijriText(x ? x.day : A.today())) +
           '</small></div>' +
           (x
-            ? '<button type="button" class="nb-icon-btn" data-nb="share" aria-label="' +
+            ? '<div class="nb-sheet-acts"><button type="button" class="nb-icon-btn" data-nb="share" aria-label="' +
               txt('Share this saved entry', 'مشاركة هذه التدوينة المحفوظة') +
               '">' +
               A.icon('share', 's') +
@@ -1124,35 +1180,38 @@
               txt('Delete entry', 'حذف التدوينة') +
               '">' +
               A.icon('trash', 's') +
-              '</button>'
+              '</button></div>'
             : '') +
           '</div>' +
           (kind === 'note'
             ? ''
-            : '<p class="nb-question" id="nbQuestion" aria-live="polite">' +
+            : '<div class="nb-prompt-strip"><p class="nb-question" id="nbQuestion" aria-live="polite">' +
               (will
                 ? txt('What should my family know?', 'ماذا أريد أن تعرف أسرتي؟')
                 : txt('What did I send ahead today?', 'ماذا قدّمت اليوم؟')) +
-              '</p>') +
-          area('note', '<span class="sr">' + label(kind) + '</span>', x ? x.text : '') +
-          (kind === 'note'
-            ? ''
-            : '<div class="nb-prompts">' +
+              '</p><div class="nb-prompts">' +
               prompts(kind)
                 .map(function (p, i) {
                   return btn('prompt', p[0], 'sec sm', ' data-prompt="' + i + '" aria-pressed="false"');
                 })
                 .join('') +
-              '</div>' +
-              small(
-                will
-                  ? txt('Personal notes only · Bukhārī 2738', 'ملاحظات شخصية فقط · البخاري ٢٧٣٨')
-                  : txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨')
-              )) +
-          '</div>'
+              '</div></div>') +
+          area('note', '<span class="sr">' + label(kind) + '</span>', x ? x.text : '') +
+          '<div class="nb-sheet-foot">' +
+          (kind === 'note'
+            ? '<span></span>'
+            : '<span class="nb-sheet-ref">' +
+              (will
+                ? txt('Personal notes only · Bukhārī 2738', 'ملاحظات شخصية فقط · البخاري ٢٧٣٨')
+                : txt('Al-Ḥashr 59:18', 'الحشر ٥٩:١٨')) +
+              '</span>') +
+          '<span class="nb-sheet-meta" id="nbMeta" aria-live="polite">' +
+          A.esc(wordStatus(x ? x.text : '')) +
+          '</span></div></div>'
       );
       if (x) get('note').value = x.text;
       fit(get('note'));
+      updateMeta();
       if (!x && matchMedia('(pointer: fine)').matches) get('note').focus({ preventScroll: true });
     }
     function output(data, personal) {
@@ -1624,6 +1683,7 @@
           touch();
           if (e.target.id === 'note') {
             fit(e.target);
+            updateMeta();
             keepDraft();
           } else if (e.target.id === 'nbFind') look();
         };

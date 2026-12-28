@@ -1915,10 +1915,14 @@
 
   /* ================= the pages a computer adds ================= */
   var month = 0,
+    yearOff = 0,
     printWhat = 'morning';
   A.V.desk = function (a) {
     var which = a[0] || 'pc';
-    if (which === 'print') return printPage();
+    if (which === 'print') {
+      if (a[1]) printWhat = a[1];
+      return printPage();
+    }
     return pcPage();
   };
   function head(title, sub) {
@@ -2305,8 +2309,11 @@
     };
   }
 
+  function printOpt() {
+    return { yearOff: yearOff };
+  }
   function sheetsFor(what) {
-    return A.print.sheets(what, month);
+    return A.print.sheets(what, month, printOpt());
   }
   function printPage() {
     var count = function (id) {
@@ -2317,16 +2324,30 @@
       }
     };
     var nM = count('morning'),
-      nE = count('evening');
+      nE = count('evening'),
+      nS = count('salah', 'fajr') || 13,
+      nowY = A.parts(Date.now()).y;
     var opts = [
       ['morning', L('Morning adhkār', 'أذكار الصباح'), 'sunrise', A.fmtN(nM) + L(' adhkār', ' ذكرًا')],
       ['evening', L('Evening adhkār', 'أذكار المساء'), 'moon', A.fmtN(nE) + L(' adhkār', ' ذكرًا')],
       ['both', L('Morning and evening', 'الصباح والمساء'), 'book', L('One booklet', 'كتيّب واحد')],
-      ['times', L('Prayer timetable', 'جدول مواقيت الصلاة'), 'mosque', L('Every day of the month', 'كل أيام الشهر')],
+      [
+        'salah',
+        L('Masjid after ṣalāh', 'أذكار المسجد بعد الصلاة'),
+        'mosque',
+        A.fmtN(nS) + L(' authentic adhkār', ' ذكرًا ثابتًا')
+      ],
+      ['times', L('Prayer timetable', 'جدول مواقيت الصلاة'), 'clock', L('Every day of the month', 'كل أيام الشهر')],
+      [
+        'year',
+        L('1-year wall planner', 'مخطط السنة للحائط'),
+        'table',
+        L('All 12 months on one A4 page', '١٢ شهرًا في صفحة A4 واحدة')
+      ],
       [
         'family',
         L('Weekly family chart', 'جدول الأسرة الأسبوعي'),
-        'table',
+        'star',
         L('7-day prayer & adhkār sheet', 'ورقة الصلوات والأذكار لسبعة أيام')
       ],
       [
@@ -2334,44 +2355,84 @@
         L('Weekly Sunnah chart', 'جدول السنن الأسبوعي'),
         'sun',
         L('Sunnah before Fajr, Ḍuḥā and Witr', 'سنّة الفجر القبلية والضحى والوتر')
+      ],
+      [
+        'wasiyyah',
+        L('Waṣiyyah (Islamic will)', 'الوصية الشرعية'),
+        'notebook',
+        L('2-page printable & password-sealed copy', 'ورقتان للطباعة ونسخة مشفّرة للأهل')
       ]
     ];
     var incl =
-      printWhat === 'family'
+      printWhat === 'year'
         ? [
-            L('Five daily prayers + Morning, Evening and Sleep boxes', 'خانات الصلوات الخمس والصباح والمساء والنوم'),
-            L('Friday checklist and a family goal', 'قائمة أعمال الجمعة وهدف للأسرة'),
-            L('Ready to print for children or the household', 'جاهز للطباعة للأطفال أو للبيت')
+            L('All 365/366 days in a 3×4 grid on one A4 sheet', 'كل أيام السنة في شبكة ٣×٤ على صفحة A4 واحدة'),
+            L('Fridays and Ramaḍān subtly highlighted', 'تمييز هادئ لأيام الجمعة وشهر رمضان'),
+            L('Blank by design. Print and post at home', 'فارغ لتطبعه وتعلّقه في البيت')
           ]
-        : printWhat === 'sunnah'
+        : printWhat === 'salah'
           ? [
-              L('Three boxes for each day of the week', 'ثلاث خانات لكل يوم من الأسبوع'),
-              L('Room for daily notes and a plan for next week', 'مساحة للملاحظات اليومية وخطة الأسبوع المقبل'),
-              L('Blank, with no personal data', 'ورقة فارغة بلا بيانات شخصية')
+              L('All 13 verified adhkār after obligatory ṣalāh', 'جميع الأذكار الثلاثة عشر الثابتة بعد الفريضة'),
+              L('Repeat counts, Fajr-only badge and authentic references', 'عدد المرات وشارة الفجر والمصادر الموثّقة'),
+              L('Framed masjid-grade layout ready to print', 'تصميم مؤطّر جاهز للطباعة في المسجد والبيت')
             ]
-          : printWhat === 'times'
+          : printWhat === 'wasiyyah'
             ? [
                 L(
-                  'Fajr, sunrise, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ for each day',
-                  'الفجر والشروق والظهر والعصر والمغرب والعشاء لكل يوم'
+                  'Custodian, Janāzah wishes, debts, trusts and 1/3 bequest',
+                  'الوصي، الجنازة، الديون، الأمانات ووصية الثلث'
                 ),
-                L('Hijri and calendar dates side by side', 'التاريخ الهجري والميلادي معًا'),
-                L('Your place and calculation method', 'مدينتك وطريقة الحساب')
+                L('Two-witness signature block & family hand-off slip', 'خانات الشهود وبطاقة التسليم للأسرة'),
+                L(
+                  'Optional offline AES-256-GCM encrypted file for family',
+                  'ملف اختياري مشفّر بتقنية AES-256-GCM دون إنترنت'
+                )
               ]
-            : A.ar()
-              ? ['النص العربي كما في التطبيق', 'عدد المرات والمصادر كلها']
-              : [
-                  'The Arabic, set as in the app',
-                  'Transliteration and translation',
-                  'How many times, and every source'
-                ];
+            : printWhat === 'family'
+              ? [
+                  L(
+                    'Five daily prayers + Morning, Evening and Sleep boxes',
+                    'خانات الصلوات الخمس والصباح والمساء والنوم'
+                  ),
+                  L('Friday checklist and a family goal', 'قائمة أعمال الجمعة وهدف للأسرة'),
+                  L('Ready to print for children or the household', 'جاهز للطباعة للأطفال أو للبيت')
+                ]
+              : printWhat === 'sunnah'
+                ? [
+                    L('Three boxes for each day of the week', 'ثلاث خانات لكل يوم من الأسبوع'),
+                    L('Room for daily notes and a plan for next week', 'مساحة للملاحظات اليومية وخطة الأسبوع المقبل'),
+                    L('Blank, with no personal data', 'ورقة فارغة بلا بيانات شخصية')
+                  ]
+                : printWhat === 'times'
+                  ? [
+                      L(
+                        'Fajr, sunrise, Dhuhr, ʿAṣr, Maghrib and ʿIshāʾ for each day',
+                        'الفجر والشروق والظهر والعصر والمغرب والعشاء لكل يوم'
+                      ),
+                      L('Masjid name, calculation method & Hijri span', 'اسم المسجد وطريقة الحساب والتاريخ الهجري'),
+                      L('Distinct Friday rows and optional iqāmah note', 'تمييز يوم الجمعة وملخص الإقامة اختياريًا')
+                    ]
+                  : A.ar()
+                    ? ['النص العربي كما في التطبيق', 'عدد المرات والمصادر كلها']
+                    : [
+                        'The Arabic, set as in the app',
+                        'Transliteration and translation',
+                        'How many times, and every source'
+                      ];
     var html =
       '<div class="view dk-page dk-print">' +
       head(
         L('Print and PDF', 'الطباعة وPDF'),
         printWhat === 'family' || printWhat === 'sunnah'
           ? L('A blank weekly chart to fill in by hand.', 'جدول أسبوعي فارغ لتعبئته بخط اليد.')
-          : L('On A4, white to the edge, with every source.', 'على ورق A4 أبيض حتى الحافة، مع المصادر.')
+          : printWhat === 'year'
+            ? L('One full year on a single A4 page to tick off daily.', 'عام كامل في صفحة A4 واحدة لوضع علامة يوميًا.')
+            : printWhat === 'wasiyyah'
+              ? L(
+                  'Print blank, or prepare a password-sealed copy for family.',
+                  'اطبعها فارغة أو أعدّ نسخة مشفّرة بكلمة مرور لأهلك.'
+                )
+              : L('On A4, white to the edge, with every source.', 'على ورق A4 أبيض حتى الحافة، مع المصادر.')
       ) +
       '<div class="dk-pp"><aside class="card dk-card dk-pp-side"><h3>' +
       esc(L('What to print', 'ماذا تطبع')) +
@@ -2414,6 +2475,37 @@
             })
             .join('') +
           '</div>'
+        : '') +
+      (printWhat === 'year'
+        ? '<h3>' +
+          esc(L('Year', 'السنة')) +
+          '</h3><div class="dk-zoom">' +
+          [0, 1]
+            .map(function (yo) {
+              var yr = String(nowY + yo);
+              if (A.ar())
+                yr = yr.replace(/\d/g, function (d) {
+                  return '٠١٢٣٤٥٦٧٨٩'[+d];
+                });
+              return (
+                '<button class="dk-z' +
+                (yearOff === yo ? ' on' : '') +
+                '" data-yearoff="' +
+                yo +
+                '">' +
+                yr +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
+      (printWhat === 'wasiyyah'
+        ? '<a class="btn ghost" href="#/print/wasiyyah" style="margin-top:8px">' +
+          A.icon('lock', 's') +
+          '<span>' +
+          esc(L('Fill & seal encrypted copy', 'تعبئة وتشفير نسخة للأهل')) +
+          '</span></a>'
         : '') +
       '<h3>' +
       esc(L('On the paper', 'على الورق')) +
@@ -2478,7 +2570,7 @@
         if (el._dkPrint) return;
         el._dkPrint = true;
         el.addEventListener('click', function (e) {
-          if (A.route().raw !== 'desk/print') return;
+          if (A.route().raw !== 'desk/print' && !A.route().raw.startsWith('desk/print/')) return;
           var w = e.target.closest('[data-what]');
           if (w) {
             printWhat = w.dataset.what;
@@ -2497,6 +2589,12 @@
             A.rerender();
             return;
           }
+          var yo = e.target.closest('[data-yearoff]');
+          if (yo) {
+            yearOff = +yo.dataset.yearoff || 0;
+            A.rerender();
+            return;
+          }
           var p = e.target.closest('[data-print]');
           if (p) doPrint(p.dataset.print === 'pdf');
         });
@@ -2505,7 +2603,7 @@
   }
   /* the paper goes to Windows' own print dialog (it always closes back to the app), or straight to a PDF */
   function doPrint(pdf) {
-    A.print.go(printWhat, month, pdf);
+    A.print.go(printWhat, month, pdf, printOpt());
   }
   Desk.onPdf = function (path) {
     document.documentElement.classList.remove('printing');
