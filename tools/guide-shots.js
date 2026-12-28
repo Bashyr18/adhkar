@@ -335,7 +335,7 @@ const GROUPS = {
     theme: 'dark',
     play: [1280, 800, 1.5],
     dir: 'tab',
-    shots: { answered: '#/answered', salah: '#/salah' }
+    shots: { quran: '#/q/603', answered: '#/answered', salah: '#/salah' }
   },
   'play-tab-ar': { theme: 'dark', ar: true, play: [1280, 800, 1.5], dir: 'tab', suffix: '-ar', shots: { today: '#/' } },
   'play-tab-ramadan': {
@@ -347,7 +347,7 @@ const GROUPS = {
     suffix: '-ramadan',
     shots: { month: '#/ramadan' }
   },
-  'play-fold': { theme: 'dark', play: [860, 820, 2], dir: 'fold', shots: { today: '#/' } },
+  'play-fold': { theme: 'dark', play: [860, 820, 2], dir: 'fold', shots: { today: '#/', quran: '#/q/604|.q-pg' } },
   'play-fold-light': {
     theme: 'light',
     play: [860, 820, 2],

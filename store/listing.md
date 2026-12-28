@@ -1,93 +1,77 @@
-# Google Play Listing: Adhkar (v14.20.0 · build 79)
+# Google Play Listing: Adhkar (v14.21.5 · build 87)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
 
-## Short description (80 chars max — 76 chars)
-Morning and evening dhikr, daily duas, prayer times, Qibla and live widgets.
+## Short description (80 chars max — 78 chars)
+Qurʾān, morning and evening dhikr, prayer times, Qibla, Wear OS & live widgets
 
-## What's new in v14.20.0 (500 chars max)
-• 15 masjids on Today, each with its own trees, ground and seasons. Yours follows your country, or choose one
-• Watch: new faces, the moon and Hijri month, prayer and tasbīḥ Tiles, watch-face complications, 34,000 cities, and lists that fit round screens
-• Four widgets that work by themselves: mark a prayer, turn the dhikr, count, tick a fast
-• Wuḍūʾ and ghusl count each wash with you
-• Rain, frost and dust as they are outside
-• Ramaḍān lanterns, a calmer Notebook, and layouts for foldables
-
-## Next: what's new in v14.21.1 (after 14.20.0 is approved; 500 chars max)
-• The whole Qurʾān, 604 pages, with a khatm shared out over your prayers
-• Memorise, revise on time, and choose passages for each rakʿah
-• Tarāwīḥ for the imam, behind the imam and at home
-• 36 recitations, followed verse by verse
-• Two new widgets: your page, and tonight's passages
-• Cards to share on ʿĪd, Friday and the great days
-• Every dhikr rests on the Qurʾān or a sound narration
-• Counting speed: 1×, 1.5× or 2×; the tahlīl 10 or 100 times
-• A weekly backup in your Downloads
+## What's new in v14.21.5 (500 chars max)
+• Full 604-page Qurʾān in Madinah Muṣḥaf script with khatm plan, memorisation, spaced revision, rakʿah passages and Tarāwīḥ mode
+• 36 recitations with verse highlighting, infinite verse looping, external floating player and Post/Status verse cards
+• Two new widgets: Qurʾān page and Tonight's passages
+• Print & PDF: 1-Year Wall Planner, Masjid Adhkār After Ṣalāh, Masjid Timetable and AES-256-GCM sealed Waṣiyyah
+• Faster tabs, ʿĪd & Friday cards, counting speed and full accent matching
 
 ## Full description (4000 chars max)
-Adhkar brings daily remembrance and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or find the next prayer at a glance.
+Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or check the next prayer at a glance.
+
+THE HOLY QURʾĀN
+• All 604 pages in Madinah Muṣḥaf script, with a khatm plan paced across your daily prayers
+• Memorise, revise on time, pick passages for each rakʿah, and follow Tarāwīḥ for the imam, behind the imam or at home
+• 36 selectable recitations with verse-by-verse highlighting, infinite verse-range looping and speed controls
+• Optional floating recitation player over other apps with one-tap return to your page
+• Share any verse as a clean Post (4:5) or Status (9:16) image card
 
 FLOATING REMINDER
 • A small reminder appears by your camera, inside the app or over other apps
-• It counts a set of 33 with you at a steady pace, or you can count by tapping
+• Counts a set of 33 with you at 1×, 1.5× or 2× pace, or tap to count
 • Tap to pause, swipe up to close
 
 WIDGETS
-• Prayer: the next prayer with a live countdown and the day's times. Tap one to mark it
+• Prayer: next prayer countdown and today's times — tap to mark prayed
 • Adhkār: read, turn and count the adhkār of the hour
-• Tasbīḥ: count from the home screen
-• Calendar: the Hijri month, the white days and your fasts
+• Tasbīḥ: count right from the home screen
+• Calendar: Hijri month, white days and fasts
+• Qurʾān page and Tonight's passages widgets
 • Light, dark or matched to the app, in every size, plus a Quick Settings tile
 
 DAILY ADHKĀR
 • Morning, evening, after prayer, before sleep, on waking, at night, at the adhān, in worry and distress, and through the day
-• Arabic from Ḥiṣn al-Muslim and the Qurʾān in Madinah Muṣḥaf style, with transliteration, translation (sunnah.com and The Clear Quran) and the grade of each hadith
-• Morning adhkār open from Fajr until Dhuhr and evening adhkār from ʿAṣr
-• Hands-free: recites each dhikr in sequence so you can follow along, even with the screen off
-• At their time: an ordinary reminder, a short voice, or the adhkār reciting by themselves
-• Share any of them as a 4K picture
-• A memorisation mode that hides the words a few at a time
+• Every dhikr rests on the Qurʾān or a sound narration from Ḥiṣn al-Muslim, with transliteration, translation (sunnah.com and The Clear Quran) and hadith grade
+• Hands-free mode recites each dhikr in sequence even with the screen off; memorisation mode hides words gradually
+• Share any dhikr, ʿĪd, Friday or great-day greeting as a 4K card
 
 TIMES TO MAKE DUʿĀʾ
-• A 24-hour dial of the times named in authentic hadith, worked out for your city: between the adhān and the iqāmah, the last third of the night, the last hour of Friday and more
-• A private duʿāʾ journal, with an optional reminder as each time begins
+• A 24-hour dial of the times named in authentic hadith for your city: between adhān and iqāmah, last third of the night, last hour of Friday and more, with a private duʿāʾ journal
 
 PRIVATE NOTEBOOK
-• Waṣiyyah, Habit tracker and Reflections, encrypted on this device. Optional biometric unlock on supported Android devices.
-• Kept out of standard backups and Wi-Fi sync, with its own encrypted backup and encrypted sharing of single notes
+• Waṣiyyah, Habit tracker and Reflections, encrypted on this device with optional biometric unlock on supported Android devices
+• Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-note encrypted handoff
 • Passwords use at least 6 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
 
 PRAYER TIMES AND QIBLA
-• Accurate prayer times for more than 34,000 cities, without the internet, with 18 calculation methods
-• The sun and moon where they are, above one of 15 masjids, with your real weather if you turn it on
-• Your masjid's iqāmah times, an optional takbīr from Masjid an-Nabawī, and your phone silenced during prayer if you wish
-• A Qibla compass that vibrates when you face it, and a Sun mode for phones without a compass
-• Explicit Travel mode for today with shortening and joining guidance, confirmed pair logging and a private record of prayers to make up
+• Accurate offline prayer times for 34,000+ cities across 18 calculation methods
+• Live sun and moon above 15 masjids, with optional local weather, masjid iqāmah times, optional Masjid an-Nabawī takbīr and auto-silence during prayer
+• Tactile Qibla compass and Sun mode; Travel mode with shortening/joining guidance and make-up log
 
 WEAR OS
 • Next prayer, today's times, tasbīḥ, Qibla and the moon on your wrist
 • Tiles for the next prayer and your tasbīḥ
 • Watch face complications: next prayer, time remaining, sunrise, Hijri date, ifṭār and tasbīḥ
-• More than 34,000 cities with search, the watch's location, or follow your phone
+• 34,000+ cities with search, watch location or follow your phone
 
 LEARN THE PRAYER
-• Every prayer from Fajr to Witr, step by step, with its pillars, obligations and sunnahs and the evidence for each
-• Illustrated guides to wuḍūʾ and ghusl, and a short quiz that includes sujūd as-sahw
+• Every prayer from Fajr to Witr step by step with pillars, obligations, sunnahs and evidence, plus illustrated wuḍūʾ, ghusl and a short quiz
 
-FRIDAY AND RAMAḌĀN
-• On Friday: its sunnahs, the hour when duʿāʾ is answered, and Sūrat al-Kahf in Madinah Muṣḥaf script with 36 selectable recitations
-• In Ramaḍān: suḥūr and ifṭār countdowns, your fast, tarāwīḥ and juzʾ in one tap each, the last ten nights and zakāt al-fiṭr
-• After it: the six of Shawwāl, and your make-up fasts with a weekly reminder
+FRIDAY, RAMAḌĀN AND FOR SISTERS
+• Friday sunnahs, the hour of duʿāʾ and Sūrat al-Kahf; Ramaḍān suḥūr/ifṭār countdowns, fasts, tarāwīḥ, juzʾ, last ten nights, Shawwāl and make-up fasts
+• Sisters' break mode pauses prayer reminders without breaking your streak and tracks fasts to make up privately on-device
 
-FOR SISTERS
-• A break mode that pauses prayer reminders without breaking your streak and keeps track of fasts to make up, all on your device
-
-ON EVERY SCREEN, PRIVATELY
-• Phones, tablets, foldables and Wear OS watches
-• Light, dark and automatic themes, five accent colours, a full Arabic interface, larger text and a calmer mode
-• Printable booklets and timetables
-• Encrypted sync of regular backups with Adhkār for Windows over your own Wi-Fi, without cloud storage
+PRINTABLES & EVERY SCREEN
+• Phones, tablets, foldables and Wear OS watches; light, dark and auto themes, 5 accents and full Arabic UI
+• Printable 1-Year Wall Planner, Masjid Adhkār After Ṣalāh, Masjid Ṣalāh Timetable, Morning/Evening booklets and AES-256-GCM password-sealed Waṣiyyah
+• Encrypted LAN Wi-Fi sync with Adhkār for Windows and weekly local backups
 
 Open source (GPL-3.0).
 
@@ -99,81 +83,76 @@ Open source (GPL-3.0).
 ### App name (30 chars max — 20 chars)
 أذكار: الصلاة والذكر
 
-### Short description (80 chars max — 70 chars)
-أذكار صحيحة، مواقيت الصلاة، القبلة، ودجت، وتذكير بالذكر فوق التطبيقات.
+### Short description (80 chars max — 76 chars)
+القرآن الكريم، أذكار صحيحة، مواقيت الصلاة، القبلة، ساعة Wear OS وودجت مباشرة.
 
 
-### What's new in v14.20.0 (500 chars max)
-• ١٥ مسجدًا في صفحة اليوم، لكلٍّ أشجاره وأرضه وفصوله، بحسب بلدك أو باختيارك
-• الساعة: واجهات جديدة، والقمر والشهر الهجري، وبطاقتا الصلاة والتسبيح، وإضافات لواجهة الساعة، و٣٤ ألف مدينة، وقوائم تلائم الشاشات الدائرية
-• أربع ودجات تعمل من الشاشة الرئيسية: سجّل صلاة، وقلّب الذكر، وعُدّ، وسجّل صيامك
-• الوضوء والغسل يعدّان الغسلات معك
-• المطر والصقيع والغبار كما هي في الخارج
-• فوانيس رمضان، ودفتر أهدأ، وتصميم للأجهزة القابلة للطي
+### What's new in v14.21.5 (500 chars max)
+• المصحف الكامل ٦٠٤ صفحات برسم المدينة مع خطة ختم، حفظ ومراجعة، مقاطع الركعات ووضع التراويح
+• ٣٦ تلاوة مع تظليل الآيات، تكرار نطاق الآيات بلا توقف، مشغّل عائم فوق التطبيقات ومشاركة الآية كبطاقة
+• ودجتان جديدتان: صفحة المصحف ومقاطع الليلة
+• الطباعة وPDF: مخطط السنة للحائط، أذكار بعد الصلاة وجدول المواقيت للمسجد، ووصية مطبوعة ومشفّرة بـ AES-256-GCM
+• تنقّل أسرع، بطاقات العيد والجمعة، سرعة العدّ وتناسق الألوان
 
 ### Full description (4000 chars max)
-أذكار تطبيق هادئ يجمع أذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
+أذكار تطبيق هادئ يجمع القرآن الكريم وأذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
+
+القرآن الكريم
+• المصحف كاملًا (٦٠٤ صفحات) برسم مصحف المدينة، مع خطة ختم موزّعة على صلواتك اليومية
+• وضع الحفظ والمراجعة في وقتها، واختيار مقاطع لكل ركعة، ووضع التراويح للإمام والمأموم والمنفرد
+• ٣٦ تلاوة مختارة مع تظليل الآية المتلوة، وتكرار نطاق الآيات بلا توقف، والتحكم في سرعة التلاوة
+• مشغّل تلاوة عائم اختياري فوق التطبيقات الأخرى مع عودة مباشرة إلى صفحتك
+• مشاركة أي آية كبطاقة حالة أو منشور أنيقة
 
 التذكير العائم
 • تذكير صغير يظهر بجوار الكاميرا، داخل التطبيق أو فوق التطبيقات الأخرى
-• يعدّ معك ثلاثًا وثلاثين بإيقاع هادئ، أو تعدّ أنت باللمس
+• يعدّ معك ثلاثًا وثلاثين بسرعة 1× أو 1.5× أو 2×، أو تعدّ أنت باللمس
 • المس للإيقاف المؤقت، واسحب للأعلى للإغلاق
 
 الودجت
-• الصلاة: الصلاة التالية بعدّ تنازلي مباشر ومواقيت اليوم. المس صلاةً لتسجيلها
+• الصلاة: الصلاة التالية بعدّ تنازلي مباشر ومواقيت اليوم، والمس صلاةً لتسجيلها
 • الأذكار: اقرأ أذكار الوقت وقلّبها وعُدّها
 • التسبيح: عُدّ من الشاشة الرئيسية
 • التقويم: الشهر الهجري والأيام البيض وصيامك
+• ودجت صفحة المصحف وودجت مقاطع الليلة
 • فاتح أو داكن أو مثل التطبيق، بكل المقاسات، مع زر في الإعدادات السريعة
 
 أذكار موثوقة
 • أذكار الصباح والمساء، وبعد الصلاة، وعند النوم والاستيقاظ، وفي الليل، وعند الأذان، وعند الهمّ والكرب، وأذكار اليوم والليلة
-• النص من حصن المسلم، والآيات برسم مصحف المدينة، مع النطق بالحروف اللاتينية والترجمة الإنجليزية ودرجة كل حديث
-• أذكار الصباح من الفجر إلى الظهر، وأذكار المساء من العصر
-• بدون لمس: تُتلى الأذكار بالتتابع لتردّد معها (أو مع توقّف بعد كل ذكر لتردّده)، والشاشة مطفأة
-• عند وقتها: إشعار، أو صوت قصير، أو تبدأ الأذكار وحدها
-• مشاركة الذكر صورةً بدقة 4K
-• وضع للحفظ يُخفي الكلمات شيئًا فشيئًا
+• كل ذكر مستند إلى القرآن أو حديث صحيح من حصن المسلم، مع النطق والترجمة ودرجة الحديث
+• وضع بدون لمس يتلو الأذكار بالتتابع والشاشة مطفأة، ووضع حفظ يُخفي الكلمات تدريجيًّا
+• مشاركة الأذكار وبطاقات العيد والجمعة بدقة 4K
 
 أوقات إجابة الدعاء
-• قرص لأربع وعشرين ساعة يبيّن الأوقات الواردة في الأحاديث الصحيحة، محسوبة لمدينتك: بين الأذان والإقامة، وثلث الليل الآخر، وآخر ساعة من يوم الجمعة، وغيرها
-• دفتر أدعية خاص على جهازك، مع تذكير اختياري عند دخول كل وقت
+• قرص لأربع وعشرين ساعة يبيّن أوقات الإجابة الواردة في الأحاديث الصحيحة لمدينتك، مع دفتر أدعية خاص وتذكير اختياري
 
 دفتري الخاص
-• الوصيّة ومتتبّع العادات والتأمّلات، مشفّرة على هذا الجهاز فقط وخارج النسخ العادية والمزامنة، مع فتح اختياري بالبصمة على أجهزة أندرويد المدعومة
-• نسخة احتياطية مشفّرة مستقلة ومشاركة مشفّرة لتدوينة واحدة بكلمة مرور مختلفة (وتبقى العادات خاصة على جهازك)
-• كلمات المرور من ٦ أحرف على الأقل (يُستحسن ١٢ فأكثر للنسخ الاحتياطية) ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
+• الوصيّة ومتتبّع العادات والتأمّلات، مشفّرة على هذا الجهاز فقط مع فتح اختياري بالبصمة على أجهزة أندرويد المدعومة
+• خارج النسخ العادية والمزامنة، مع نسخة احتياطية مشفّرة مستقلة ومشاركة مشفّرة لتدوينة واحدة
+• كلمات المرور من ٦ أحرف على الأقل ولا يمكن استعادتها؛ وملاحظات الوصية شخصية وليست وثيقة قانونية
 
 مواقيت الصلاة والقبلة
 • مواقيت دقيقة لأكثر من ٣٤ ألف مدينة دون إنترنت، بثماني عشرة طريقة حساب
-• الشمس والقمر في موضعهما فوق مسجد من خمسة عشر مسجدًا، وطقسك الحقيقي إن شغّلته
-• أوقات الإقامة في مسجدك، وتكبير اختياري من المسجد النبوي، وإسكات الهاتف أثناء الصلاة إن شئت
-• بوصلة قبلة تهتز حين تتجه إليها، ووضع الشمس للهواتف التي لا بوصلة فيها
-• وضع سفر صريح لليوم مع إرشادات القصر والجمع وتسجيل الجمع بعد التأكيد، وسجل خاص لقضاء الصلوات
+• الشمس والقمر فوق خمسة عشر مسجدًا، وطقسك المحلي اختياريًّا، وأوقات الإقامة، وتكبير اختياري من المسجد النبوي، وإسكات الهاتف أثناء الصلاة
+• بوصلة قبلة تهتز عند الاتجاه، ووضع الشمس، ووضع سفر صريح مع إرشادات القصر والجمع وسجل القضاء
 
 على ساعتك (Wear OS)
-• عدّ تنازلي للصلاة القادمة، وأوقات اليوم، وعدّاد للتسبيح، وبوصلة للقبلة، والقمر على معصمك
+• عدّ تنازلي للصلاة القادمة، وأوقات اليوم، وعدّاد التسبيح، وبوصلة القبلة، والقمر على معصمك
 • بطاقتان (Tiles) للصلاة القادمة والتسبيح بسحبة من واجهة الساعة
 • ست إضافات لواجهة الساعة (Complications): الصلاة القادمة، والوقت المتبقي، والشروق، والتاريخ الهجري، والإفطار، والتسبيح
 • أكثر من ٣٤ ألف مدينة مع البحث، أو موقع الساعة، أو اتبع هاتفك
 
 تعلّم الصلاة
-• كل صلاة من الفجر إلى الوتر خطوة بخطوة، بأركانها وواجباتها وسننها ودليل كلٍّ منها
-• دليل مصوّر للوضوء والغسل، واختبار قصير يشمل سجود السهو
+• كل صلاة من الفجر إلى الوتر خطوة بخطوة بالأركان والواجبات والسنن والدليل، مع دليل مصوّر للوضوء والغسل واختبار قصير
 
-الجمعة ورمضان
-• في يوم الجمعة: سننه، وساعة الإجابة، وسورة الكهف برسم مصحف المدينة مع خمسة عشر قارئًا للاختيار بينهم
-• في رمضان: عدّ تنازلي للسحور والإفطار، وتسجيل الصيام والتراويح والجزء بلمسة، والعشر الأواخر وزكاة الفطر
-• وبعده: الست من شوال، وقضاء ما عليك مع تذكير أسبوعي
+الجمعة ورمضان وللأخوات
+• سنن الجمعة وساعة الإجابة وسورة الكهف؛ وفي رمضان السحور والإفطار والصيام والتراويح والجزء والعشر الأواخر والست من شوال وقضاء الصيام
+• وضع العذر الشرعي للأخوات يوقف تذكير الصلاة دون انقطاع السلسلة ويحفظ القضاء بخصوصية على جهازك
 
-للأخوات
-• وضع للعذر الشرعي يوقف تذكير الصلاة دون أن تنقطع سلسلتك، ويحفظ أيام القضاء، وكل ذلك على جهازك
-
-على كل الشاشات، بخصوصية تامة
-• الهواتف والأجهزة اللوحية والقابلة للطي وساعات Wear OS
-• مظهر فاتح وداكن وتلقائي، وخمسة ألوان، وواجهة عربية كاملة، وخط أكبر ووضع أهدأ
-• كتيّبات وجداول قابلة للطباعة
-• مزامنة مشفّرة للنسخ العادية مع أذكار لويندوز عبر شبكة الواي فاي في بيتك، دون تخزين سحابي
+المطبوعات وكل الشاشات
+• الهواتف والأجهزة اللوحية والقابلة للطي وساعات Wear OS؛ مظهر فاتح وداكن وتلقائي، وخمسة ألوان، وواجهة عربية كاملة
+• مطبوعات PDF: مخطط السنة للحائط، أذكار بعد الصلاة للمسجد، جدول مواقيت الصلاة، كتيّبات الأذكار، ووصية مطبوعة ومشفّرة بـ AES-256-GCM للأهل
+• مزامنة مشفّرة عبر شبكة الواي فاي المحلية مع أذكار لويندوز ونسخة أسبوعية محلية
 
 مفتوح المصدر (GPL-3.0).
 
@@ -210,15 +189,15 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.20.0 · build 79)
-- **App Bundle:** `dist/v14.20.0/play/phone-release.aab` (versionName `14.20.0`, versionCode `79`, Play package `com.b3labs.adhkar`)
-- **Wear OS App Bundle:** `dist/v14.20.0/play/watch-release.aab` (versionName `14.20.0`, versionCode `100079`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.21.5 · build 87)
+- **App Bundle:** `dist/v14.21.5/play/phone-release.aab` (versionName `14.21.5`, versionCode `87`, Play package `com.b3labs.adhkar`)
+- **Wear OS App Bundle:** `dist/v14.21.5/play/watch-release.aab` (versionName `14.21.5`, versionCode `100087`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
-- **Phone screenshots (8 × 2160×3840):** `dist/play-assets/phone/01-today.png` … `08-arabic-watch.png`
-- **Tablet screenshots, 7-inch and 10-inch (6 × 3840×2160, 16:9):** `dist/play-assets/tablet/01-tablet-today.png` … `06-tablet-ramadan.png`, from the Android tablet layout
-- **Foldable screenshots (5):** `dist/play-assets/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880), closed 10:16 (2400×3840), plus one more 1:1 and 4:3
-- **Wear OS screenshots (8 × 480×480, 1:1 RGB PNG, frameless, captured from the watch app):** `dist/play-assets/wear/01-wear-prayer.png` … `08-wear-moon.png`
-- **Rebuild them:** `GS_4K=1 node tools/guide-shots.js play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
+- **Phone screenshots (8 × 2160×3840):** `dist/play-assets/v14215/phone/01-today-14215.png` … `08-arabic-watch-14215.png`
+- **Tablet screenshots, 7-inch and 10-inch (7 × 3840×2160, 16:9):** `dist/play-assets/v14215/tablet/01-tablet-today-14215.png` … `07-tablet-ramadan-14215.png`, from the Android tablet layout
+- **Foldable screenshots (6):** `dist/play-assets/v14215/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880) including Madinah Muṣḥaf Qurʾān, closed 10:16 (2400×3840), plus Learn & Arabic
+- **Wear OS screenshots (8 × 480×480, 1:1 RGB PNG, frameless, captured from the watch app):** `dist/play-assets/v14215/wear/01-wear-prayer-14215.png` … `08-wear-moon-14215.png`
+- **Rebuild them:** `GS_4K=1 node tools/guide-shots.js dark light ar handsfree-light island friday-light ramadan-light play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
 - **Promo video:** https://www.youtube.com/watch?v=QtHrTg3Nt_A (Sunnah Tidings), from `dist/Adhkar-film-wide.mp4`
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4

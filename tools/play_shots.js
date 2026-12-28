@@ -41,7 +41,21 @@ const CARDS = [
     img2: '../docs/guide/shots/light/today.webp'
   },
   {
-    file: path.join(OUT_PHONE, '02-adhkar-reader.png'),
+    file: path.join(OUT_PHONE, '02-quran.png'),
+    kind: 'phone',
+    layout: 'dual',
+    seed: 252,
+    aura1: 'rgba(241,213,158,.24)',
+    aura2: 'rgba(110,165,220,.22)',
+    kicker: 'THE HOLY QURʾĀN',
+    headline: 'The whole Qurʾān,<br><em>page by page</em>',
+    sub: 'All 604 pages in Madinah Muṣḥaf script, with khatm, memorisation, 36 recitations and a floating player',
+    pills: ['604-page Muṣḥaf', '36 recitations', 'Memorise &amp; revise'],
+    img: '../docs/guide/shots/dark/qpage.webp',
+    img2: '../docs/guide/shots/light/quran.webp'
+  },
+  {
+    file: path.join(OUT_PHONE, '03-adhkar-reader.png'),
     kind: 'phone',
     day: true,
     layout: 'dual',
@@ -54,7 +68,7 @@ const CARDS = [
     img2: '../docs/guide/shots/light/collection.webp'
   },
   {
-    file: path.join(OUT_PHONE, '03-reminder-widgets.png'),
+    file: path.join(OUT_PHONE, '04-reminder-widgets.png'),
     kind: 'phone',
     layout: 'widgets',
     seed: 202,
@@ -63,12 +77,12 @@ const CARDS = [
     kicker: 'REMINDERS &amp; WIDGETS',
     headline: 'A gentle reminder<br><em>wherever you are</em>',
     sub: 'A small dhikr that counts with you, and widgets you can use without opening the app',
-    pills: ['Mark a prayer', 'Count', 'Tick a fast'],
+    pills: ['Mark a prayer', 'Qurʾān page', 'Count'],
     img: '../docs/guide/shots/extra/island.webp',
     img2: '../docs/guide/shots/extra/widgets.webp'
   },
   {
-    file: path.join(OUT_PHONE, '04-salah-qibla.png'),
+    file: path.join(OUT_PHONE, '05-salah-qibla.png'),
     kind: 'phone',
     layout: 'dual',
     seed: 505,
@@ -82,7 +96,7 @@ const CARDS = [
     img2: '../docs/guide/shots/dark/qibla.webp'
   },
   {
-    file: path.join(OUT_PHONE, '05-dua-notebook.png'),
+    file: path.join(OUT_PHONE, '06-dua-notebook.png'),
     kind: 'phone',
     layout: 'dual',
     seed: 404,
@@ -91,23 +105,9 @@ const CARDS = [
     kicker: 'DUʿĀʾ &amp; NOTEBOOK',
     headline: 'Know when to ask,<br><em>and keep it private</em>',
     sub: 'The times duʿāʾ is answered, and a locked notebook for your waṣiyyah, habits and reflections',
-    pills: ['Fingerprint unlock', 'Stays on your phone'],
+    pills: ['Fingerprint unlock', 'Sealed Waṣiyyah', 'On device'],
     img: '../docs/guide/shots/dark/answered.webp',
     img2: '../docs/guide/shots/dark/notebook.webp'
-  },
-  {
-    file: path.join(OUT_PHONE, '06-learn-prayer.png'),
-    kind: 'phone',
-    layout: 'dual',
-    seed: 606,
-    aura1: 'rgba(241,213,158,.20)',
-    aura2: 'rgba(110,165,220,.20)',
-    kicker: 'LEARN THE PRAYER',
-    headline: 'Prayer, wuḍūʾ and ghusl<br><em>step by step</em>',
-    sub: 'Each pillar, obligation and sunnah explained with its evidence, from Fajr to Witr',
-    pills: ['Illustrated wuḍūʾ and ghusl', 'Short quiz', 'For sisters too'],
-    img: '../docs/guide/shots/dark/learn-fajr.webp',
-    img2: '../docs/guide/shots/dark/wudu.webp'
   },
   {
     file: path.join(OUT_PHONE, '07-friday-ramadan.png'),
@@ -117,8 +117,8 @@ const CARDS = [
     seed: 707,
     kicker: 'FRIDAY &amp; RAMAḌĀN',
     headline: 'Made for Friday<br><em>and Ramaḍān</em>',
-    sub: 'Al-Kahf in Madinah Muṣḥaf script with recitation; suḥūr, ifṭār, tarāwīḥ and a khatm plan',
-    pills: ['Mishary al-ʿAfāsī', '30-juzʾ khatm', 'The last ten nights'],
+    sub: 'Al-Kahf in Madinah Muṣḥaf script with 36 recitations; suḥūr, ifṭār, tarāwīḥ and a khatm plan',
+    pills: ['Sūrat al-Kahf', '30-juzʾ khatm', 'Tarāwīḥ mode'],
     img: '../docs/guide/shots/friday/today-light.webp',
     img2: '../docs/guide/shots/ramadan/today-light.webp'
   },
@@ -135,7 +135,7 @@ const CARDS = [
     pills: ['العربية', 'No ads, no account', 'Open source'],
     wear: '../docs/guide/shots/watch/wear-trio.webp',
     img: '../docs/guide/shots/ar/today.webp',
-    img2: '../docs/guide/shots/ar/answered.webp'
+    img2: '../docs/guide/shots/ar/quran.webp'
   },
 
   /* tablet, 16:9: the Android tablet layout */
@@ -151,7 +151,18 @@ const CARDS = [
     img: '../build/play-raw/tab/today-light.png'
   },
   {
-    file: path.join(OUT_TABLET, '02-tablet-reader.png'),
+    file: path.join(OUT_TABLET, '02-tablet-quran.png'),
+    kind: 'tablet',
+    layout: 'tablet',
+    seed: 907,
+    aura1: 'rgba(241,213,158,.24)',
+    kicker: 'THE HOLY QURʾĀN',
+    headline: 'Two pages open, <em>like the Muṣḥaf</em>',
+    sub: 'All 604 pages in Madinah script, with verse highlighting and 36 recitations',
+    img: '../build/play-raw/tab/quran.png'
+  },
+  {
+    file: path.join(OUT_TABLET, '03-tablet-reader.png'),
     kind: 'tablet',
     day: true,
     layout: 'tablet',
@@ -162,7 +173,7 @@ const CARDS = [
     img: '../build/play-raw/tab/reader-light.png'
   },
   {
-    file: path.join(OUT_TABLET, '03-tablet-dua.png'),
+    file: path.join(OUT_TABLET, '04-tablet-dua.png'),
     kind: 'tablet',
     layout: 'tablet',
     seed: 903,
@@ -173,7 +184,7 @@ const CARDS = [
     img: '../build/play-raw/tab/answered.png'
   },
   {
-    file: path.join(OUT_TABLET, '04-tablet-salah.png'),
+    file: path.join(OUT_TABLET, '05-tablet-salah.png'),
     kind: 'tablet',
     layout: 'tablet',
     seed: 904,
@@ -184,7 +195,7 @@ const CARDS = [
     img: '../build/play-raw/tab/salah.png'
   },
   {
-    file: path.join(OUT_TABLET, '05-tablet-arabic.png'),
+    file: path.join(OUT_TABLET, '06-tablet-arabic.png'),
     kind: 'tablet',
     layout: 'tablet',
     seed: 905,
@@ -194,7 +205,7 @@ const CARDS = [
     img: '../build/play-raw/tab/today-ar.png'
   },
   {
-    file: path.join(OUT_TABLET, '06-tablet-ramadan.png'),
+    file: path.join(OUT_TABLET, '07-tablet-ramadan.png'),
     kind: 'tablet',
     layout: 'tablet',
     seed: 906,
@@ -205,7 +216,7 @@ const CARDS = [
     img: '../build/play-raw/tab/month-ramadan.png'
   },
 
-  /* foldable: opened 1:1, opened 4:3, closed 10:16, then two more */
+  /* foldable: opened 1:1, opened 4:3, closed 10:16, then three more */
   {
     file: path.join(OUT_FOLD, '01-fold-open-square.png'),
     kind: 'fsq',
@@ -217,7 +228,18 @@ const CARDS = [
     img: '../build/play-raw/fold/today.png'
   },
   {
-    file: path.join(OUT_FOLD, '02-fold-open-dua.png'),
+    file: path.join(OUT_FOLD, '02-fold-quran.png'),
+    kind: 'f43',
+    layout: 'fold',
+    seed: 956,
+    aura1: 'rgba(241,213,158,.24)',
+    kicker: 'FOLDABLES · QURʾĀN',
+    headline: 'Open for <em>clear reading</em>',
+    sub: 'All 604 pages in Madinah Muṣḥaf script across the full inner screen',
+    img: '../build/play-raw/fold/quran.png'
+  },
+  {
+    file: path.join(OUT_FOLD, '03-fold-open-dua.png'),
     kind: 'f43',
     day: true,
     layout: 'fold',
@@ -228,7 +250,7 @@ const CARDS = [
     img: '../build/play-raw/fold/answered-light.png'
   },
   {
-    file: path.join(OUT_FOLD, '03-fold-closed.png'),
+    file: path.join(OUT_FOLD, '04-fold-closed.png'),
     kind: 'fout',
     layout: 'single-tall',
     seed: 953,
@@ -240,7 +262,7 @@ const CARDS = [
     img: '../docs/guide/shots/extra/island.webp'
   },
   {
-    file: path.join(OUT_FOLD, '04-fold-learn.png'),
+    file: path.join(OUT_FOLD, '05-fold-learn.png'),
     kind: 'fsq',
     day: true,
     layout: 'fold',
@@ -251,7 +273,7 @@ const CARDS = [
     img: '../build/play-raw/fold/learn-light.png'
   },
   {
-    file: path.join(OUT_FOLD, '05-fold-arabic.png'),
+    file: path.join(OUT_FOLD, '06-fold-arabic.png'),
     kind: 'f43',
     layout: 'fold',
     seed: 955,
