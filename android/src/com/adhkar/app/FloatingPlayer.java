@@ -71,6 +71,10 @@ final class FloatingPlayer {
             PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.LEFT;
         lp.setTitle("Adhkar media controls");
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            lp.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            lp.setFitInsetsIgnoringVisibility(true);
+        }
     }
 
     private float density() { return owner.getResources().getDisplayMetrics().density; }
@@ -140,6 +144,7 @@ final class FloatingPlayer {
         int color;
         try { color = Color.parseColor(accent); } catch (Exception ignored) { color = 0xfff1d59e; }
         if (color != tint || ar != arabic) remove();
+        if (on && !enabled) failed = false;
         tint = color;
         ar = arabic;
         enabled = on;
@@ -377,9 +382,12 @@ final class FloatingPlayer {
         if (bar == null) {
             if (failed) return;
             try {
-                android.content.Context context = Overlay.overlayContext(owner.getApplicationContext());
-                if (context == null) throw new IllegalStateException("No overlay display");
+                android.content.Context app = owner.getApplicationContext();
+                android.content.Context context = Overlay.overlayContext(app);
+                if (context == null) context = app;
                 wm = context.getSystemService(WindowManager.class);
+                if (wm == null) wm = app.getSystemService(WindowManager.class);
+                if (wm == null) throw new IllegalStateException("No WindowManager");
                 int radius = expanded ? 22 : 24;
                 bar = makeShell(context, radius);
                 bar.setLayoutDirection(ar ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
@@ -420,7 +428,15 @@ final class FloatingPlayer {
                     detail = makeButton(bar, "detail", "", 122, 44, resize);
                 }
                 position();
-                wm.addView(bar, lp);
+                try {
+                    wm.addView(bar, lp);
+                } catch (RuntimeException first) {
+                    // Fallback to ApplicationContext WindowManager for OEM window-context quirks.
+                    WindowManager fallback = app.getSystemService(WindowManager.class);
+                    if (fallback == null || fallback == wm) throw first;
+                    wm = fallback;
+                    wm.addView(bar, lp);
+                }
             } catch (RuntimeException unavailable) {
                 android.util.Log.w("FloatingPlayer", "Cannot display playback controls", unavailable);
                 failed = true;

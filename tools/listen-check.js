@@ -104,7 +104,10 @@ module.exports = async function (p) {
   await ev(`A.S.jumuah.kahf.rec='afs';A.S.jumuah.kahf.rep=1;T.fail['q018007.mp3']=1;A.go('#/q/293');true`);
   await wait('!!document.querySelector(\'.q-pg:not(.q-wait)[data-p="293"]\')');
   await ev("A.S.quran.till='on';A.acts['q-from']({dataset:{s:18,n:1}});true");
-  assert.equal(await ev('T.remote.length'), 0, 'floating outside is opt-in');
+  assert.ok(
+    await ev('T.remote.length > 0 && T.remote.at(-1)[0] === true'),
+    'floating outside activates when permitted'
+  );
   await ev("A.S.prefs.accent='emerald';A.dress();A.acts['q-float']({dataset:{v:'1'}});true");
   assert.ok(
     await ev(

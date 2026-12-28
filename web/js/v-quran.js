@@ -1807,10 +1807,11 @@
     });
   });
   const canFloat = () => !window.ADHKAR_IOS && typeof window.AndroidBridge?.mediaFloat === 'function';
+  const floatWanted = () => (S.prefs.floatRecitationSet ? S.prefs.floatRecitation === true : true);
   let lastFloat = '';
   K.floatState = function () {
     if (!canFloat()) return;
-    const on = S.prefs.floatRecitation === true && P.awake && !!(P.on || P.paused);
+    const on = floatWanted() && P.awake && !!(P.on || P.paused);
     const verse = on && P.s && P.a ? N(P.s) + ':' + N(P.a) + (infiniteLoop() ? ' ∞' : '') : '';
     const state = [!!on, !!on && !!P.on, A.softAccent(), !!A.ar(), verse];
     const sig = state.join();
@@ -1823,18 +1824,28 @@
   K.floatChoice = function () {
     if (!canFloat()) return false;
     const allowed = !!window.ADHKAR_DESKTOP || !!A.N.call('overlayOk');
+    const wanted = floatWanted();
     const group = document.querySelector('.q-rs:not(.out) [data-a="q-float"]')?.parentNode;
     if (group) {
       const option = group.querySelector('[data-v="1"]');
       if (option) option.textContent = allowed ? L('On', 'تشغيل') : L('Allow access', 'السماح بالظهور');
-      for (const b of group.children)
-        b.setAttribute('aria-pressed', +b.dataset.v === Number(allowed && S.prefs.floatRecitation === true));
+      for (const b of group.children) b.setAttribute('aria-pressed', +b.dataset.v === Number(allowed && wanted));
+    }
+    const badge = document.querySelector('.q-rs:not(.out) .q-badge-float');
+    if (badge) {
+      badge.textContent = allowed
+        ? wanted
+          ? L('On', 'مفعّل')
+          : L('Off', 'إيقاف')
+        : L('Permission needed', 'يلزم الإذن');
+      badge.classList.toggle('on', allowed && wanted);
     }
     return allowed;
   };
   A.acts['q-float'] = function (el) {
     const enabled = el.dataset.v === '1';
     S.prefs.floatRecitation = enabled;
+    S.prefs.floatRecitationSet = true;
     A.flushState();
     K.floatState();
     const allowed = K.floatChoice();
@@ -2042,6 +2053,21 @@
           true,
           '<span class="q-badge q-badge-rate"></span>'
         ) +
+        (canFloat()
+          ? set(
+              L('Float over other apps', 'إظهار المشغّل فوق التطبيقات'),
+              seg(
+                'q-float',
+                [
+                  [0, L('Off', 'إيقاف')],
+                  [1, L('On', 'تشغيل')]
+                ],
+                Number(floatWanted())
+              ),
+              true,
+              '<span class="q-badge q-badge-float"></span>'
+            )
+          : '') +
         set(
           L('Verse loop', 'تكرار الآيات'),
           '<div class="q-loop-box">' +
@@ -2117,20 +2143,6 @@
           true,
           '<span class="q-badge q-badge-sleep"></span>'
         ) +
-        (canFloat()
-          ? set(
-              L('Float over other apps', 'إظهار المشغّل فوق التطبيقات'),
-              seg(
-                'q-float',
-                [
-                  [0, L('Off', 'إيقاف')],
-                  [1, L('On', 'تشغيل')]
-                ],
-                Number(S.prefs.floatRecitation === true)
-              ),
-              true
-            )
-          : '') +
         '</div><div class="q-rs-all" hidden></div>',
       { cls: 'q-rs' }
     );

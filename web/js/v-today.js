@@ -866,6 +866,10 @@
       (A.upd ? A.upd.chip() : '') +
       '</span><a class="ib ghost" href="#/search" aria-label="Search">' +
       ic('search', 's') +
+      '</a><a class="ib ghost" href="#/settings" aria-label="' +
+      A.T('Settings') +
+      '">' +
+      ic('gear', 's') +
       '</a>' +
       A.meButton() +
       '</div></header>';

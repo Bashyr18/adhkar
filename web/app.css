@@ -377,8 +377,14 @@ svg {
 }
 .top .acts {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
   flex: none;
+}
+@media (max-width: 360px) {
+  .top .acts {
+    gap: 2px;
+  }
 }
 .back {
   align-self: flex-start;
@@ -2857,19 +2863,69 @@ button.card:active,
   }
 }
 .sheet .grab {
-  width: 40px;
-  height: 5px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 72px;
+  min-height: 22px;
+  margin: 6px auto 0;
+  padding: 4px 0 2px;
+  border-radius: 99px;
+  flex: none;
+  color: var(--t3);
+  transition: color 0.18s;
+}
+.sheet .grab-bar {
+  width: 38px;
+  height: 4px;
   border-radius: 9px;
   background: var(--line2);
-  margin: 10px auto 4px;
-  flex: none;
+  transition:
+    background-color 0.2s,
+    width 0.2s;
+}
+.sheet.can-tall .grab:active .grab-bar {
+  width: 46px;
+  background: var(--gold);
+}
+.sheet .grab-cue {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-inline-start: 1.7px solid currentColor;
+  border-top: 1.7px solid currentColor;
+  transform: translateY(1px) rotate(45deg);
+  opacity: 0.72;
+  transition:
+    transform 0.26s var(--e-out),
+    opacity 0.2s,
+    color 0.2s;
+}
+.sheet.can-tall .grab-cue {
+  display: block;
+}
+.sheet.can-tall:not(.tall) .grab-cue {
+  color: var(--gold-ink);
+  opacity: 0.85;
+}
+.sheet.tall .grab-cue {
+  transform: translateY(-2px) rotate(225deg);
+  opacity: 0.62;
 }
 .sheet .sh-h {
-  padding: 8px 20px 10px;
+  padding: 6px 20px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.18s;
+}
+.sheet.scrolled .sh-h {
+  border-bottom-color: var(--line);
 }
 .sheet .sh-h h3 {
   font: 400 clamp(20px, 6.4vw, 24px)/1.15 var(--f-serif);
@@ -2883,10 +2939,26 @@ button.card:active,
   gap: 12px;
   overscroll-behavior: contain;
 }
-/* more below: the foot of the panel thins out until the end is reached */
+/* more below: soft fade and a quiet downward chevron at the foot until the end is reached */
 .sheet.more .sh-b {
   -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
   mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+}
+.sheet .sh-more-cue {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sab) + 6px);
+  width: 8px;
+  height: 8px;
+  border-right: 1.7px solid var(--gold-ink);
+  border-bottom: 1.7px solid var(--gold-ink);
+  transform: translateX(-50%) rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.sheet.more .sh-more-cue {
+  opacity: 0.7;
 }
 .sheet .sh-h h3 {
   flex: 1;

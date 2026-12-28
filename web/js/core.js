@@ -373,7 +373,8 @@
       offsets: { ds: 20, de: 15 },
       prefs: {
         accent: 'gold',
-        floatRecitation: false,
+        floatRecitation: true,
+        floatRecitationSet: false,
         autoLoc: true,
         imsak: 0,
         theme: 'auto',

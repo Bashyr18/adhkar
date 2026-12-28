@@ -215,6 +215,8 @@
     Back: 'رجوع',
     Profile: 'الملف',
     Close: 'إغلاق',
+    Expand: 'توسيع',
+    Collapse: 'طي',
     Save: 'حفظ',
     Edit: 'تعديل',
     Share: 'مشاركة',

@@ -1103,7 +1103,9 @@
   }
   function knownSum() {
     var n = K.known(),
-      sure = n.strong + n.review;
+      sure = n.strong + n.review,
+      pct = Math.round((sure / 604) * 1000) / 10,
+      pctTxt = N(pct >= 10 || pct === 0 ? Math.round(pct) : pct) + '%';
     return (
       '<div class="row"><b class="num qh-big">' +
       N(sure) +
@@ -1112,13 +1114,31 @@
       '</b><small>' +
       L('of 604', 'من ' + N(604)) +
       (n.learning ? ' · ' + L(n.learning + ' being learnt', 'وتحفظ الآن ' + N(n.learning)) : '') +
-      '</small></span></div><div class="q-stack"><i class="l3" style="width:' +
-      n.strong / 6.04 +
-      '%"></i><i class="l2" style="width:' +
-      n.review / 6.04 +
-      '%"></i><i class="l1" style="width:' +
-      n.learning / 6.04 +
-      '%"></i></div>'
+      '</small></span><span class="q-pct num">' +
+      pctTxt +
+      '</span></div><div class="q-stack" role="img" aria-label="' +
+      L(
+        n.strong + ' strong, ' + n.review + ' review, ' + n.learning + ' learning',
+        N(n.strong) + ' متقن، ' + N(n.review) + ' للمراجعة، ' + N(n.learning) + ' قيد الحفظ'
+      ) +
+      '">' +
+      (n.strong ? '<i class="l3" style="width:' + n.strong / 6.04 + '%"></i>' : '') +
+      (n.review ? '<i class="l2" style="width:' + n.review / 6.04 + '%"></i>' : '') +
+      (n.learning ? '<i class="l1" style="width:' + n.learning / 6.04 + '%"></i>' : '') +
+      '</div><div class="q-legend">' +
+      '<span><i class="q-dot l3"></i>' +
+      L(LEVEL[3][0], LEVEL[3][1]) +
+      ' <b class="num">' +
+      N(n.strong) +
+      '</b></span><span><i class="q-dot l2"></i>' +
+      L(LEVEL[2][0], LEVEL[2][1]) +
+      ' <b class="num">' +
+      N(n.review) +
+      '</b></span><span><i class="q-dot l1"></i>' +
+      L(LEVEL[1][0], LEVEL[1][1]) +
+      ' <b class="num">' +
+      N(n.learning) +
+      '</b></span></div>'
     );
   }
   function known() {

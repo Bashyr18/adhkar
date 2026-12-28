@@ -687,7 +687,9 @@
     sh.setAttribute('aria-labelledby', tid);
     sh.setAttribute('tabindex', '-1');
     sh.innerHTML =
-      '<div class="grab"></div><div class="sh-h"><h3 id="' +
+      '<button type="button" class="grab" aria-label="' +
+      A.T('Expand') +
+      '" aria-expanded="false"><span class="grab-bar" aria-hidden="true"></span><span class="grab-cue" aria-hidden="true"></span></button><div class="sh-h"><h3 id="' +
       tid +
       '">' +
       esc(title) +
@@ -697,7 +699,7 @@
       ic('close', 's') +
       '</button></div><div class="sh-b">' +
       body +
-      '</div>';
+      '</div><div class="sh-more-cue" aria-hidden="true"></div>';
     document.body.appendChild(scrim);
     document.body.appendChild(sh);
     var onKey = function (e) {
@@ -766,7 +768,14 @@
     var edgeRaf = 0;
     function edge() {
       edgeRaf = 0;
-      sh.classList.toggle('more', body.scrollHeight - body.clientHeight - body.scrollTop > 10);
+      var tall = sh.classList.contains('tall'),
+        hasMore = body.scrollHeight - body.clientHeight - body.scrollTop > 10,
+        canExpand = room() || tall;
+      sh.classList.toggle('more', hasMore);
+      sh.classList.toggle('can-tall', canExpand);
+      sh.classList.toggle('scrolled', body.scrollTop > 4);
+      grab.setAttribute('aria-expanded', tall ? 'true' : 'false');
+      grab.setAttribute('aria-label', tall ? A.T('Collapse') : A.T('Expand'));
     }
     function onSheetScroll() {
       if (!edgeRaf) edgeRaf = requestAnimationFrame(edge);
@@ -797,7 +806,16 @@
       dy = y - y0;
       if (!locked) {
         var dx = Math.abs(x - x0);
-        if (dy < -6 || dx > Math.abs(dy)) {
+        if (dx > Math.abs(dy)) {
+          y0 = null;
+          return;
+        }
+        if (dy < -12) {
+          if (!sh.classList.contains('tall') && room()) {
+            sh.classList.add('tall');
+            A.N.haptic('tick');
+            setTimeout(edge, 280);
+          }
           y0 = null;
           return;
         }
@@ -2382,7 +2400,8 @@
     if (A.N.widgetEvents() + A.N.shelfEvents() + te.length) A.rerender();
   };
   window.__native.onResume = function () {
-    if (S.prefs.floatRecitation) A.quran?.floatChoice?.();
+    A.quran?.floatChoice?.();
+    A.quran?.floatState?.();
     if (A.quran?.invalidatePages) A.quran.invalidatePages();
     if (A.readerResume) A.readerResume();
     if (A.resumeCompass) A.resumeCompass();
