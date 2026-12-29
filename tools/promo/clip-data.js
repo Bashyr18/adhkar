@@ -57,9 +57,18 @@ function sample(now, g) {
     ...extra,
     v: 10,
     profile: { name: 'Bashir', hue: 'gold', since: iso(new Date(now - 40 * 864e5)), onboarded: true, gender: 'm' },
-    loc: { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', src: 'city', tz: 1 },
+    loc: g.loc || { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', src: 'city', tz: 1 },
     prefs: { theme: g.theme, lang: g.ar ? 'ar' : null, count: g.tap ? 'tap' : 'fingers' },
-    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, lastBackupAt: now },
+    hints: {
+      counting: 1,
+      tracker: 1,
+      reader: 1,
+      today: 1,
+      'pace-tap': 1,
+      fingers: 1,
+      wasiyyahSeen: 1,
+      lastBackupAt: now
+    },
     saved: ['morning|kursi', 'morning|ikhlas', 'sleep|z-quls'],
     done,
     prayed,
@@ -77,7 +86,6 @@ function sample(now, g) {
   };
 }
 
-
 const PASS = 'sakinah9';
 /* seeds an encrypted notebook the way the app writes one, unlocks it and opens a tab */
 async function notebook(page, adv, tab, now) {
@@ -88,6 +96,11 @@ async function notebook(page, adv, tab, now) {
       { id: 'h3', name: 'Two rakʿahs of Ḍuḥā', daysBack: [6, 4, 3, 1] }
     ],
     entries: [
+      {
+        kind: 'will',
+        daysBack: 4,
+        text: 'Keep our family ties strong, settle any remaining obligations promptly, and carry on the quiet daily remembrance we began together.'
+      },
       { kind: 'day', daysBack: 0, text: 'Grateful for a quiet morning after Fajr and unhurried time with the Qurʾān.' },
       { kind: 'day', daysBack: 2, text: 'Visited family today. Keep Friday afternoons clear for this.' }
     ]
@@ -102,14 +115,18 @@ async function notebook(page, adv, tab, now) {
     var pack=function(d){var u=new Uint8Array(d),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
     localStorage.setItem('adhkar.private.v1',['ADK1',pack(salt),pack(iv),pack(buf)].join('.'));location.hash='#/notebook';return 1})()`);
   await adv(900);
-  await page.eval(`(function(){var p=document.getElementById('pass');if(p)p.value='${PASS}';var b=document.querySelector('[data-nb="unlock"]');if(b)b.click();return 1})()`);
+  await page.eval(
+    `(function(){var p=document.getElementById('pass');if(p)p.value='${PASS}';var b=document.querySelector('[data-nb="unlock"]');if(b)b.click();return 1})()`
+  );
   for (let i = 0; i < 80; i++) {
     await adv(50);
     if (await page.eval("!!document.querySelector('[data-nb=section]')")) break;
     await page.wait(60);
   }
   if (tab) {
-    await page.eval(`(function(){var e=document.querySelector('[data-nb=section][data-kind=${tab}]');if(e)e.click();return 1})()`);
+    await page.eval(
+      `(function(){var e=document.querySelector('[data-nb=section][data-kind=${tab}]');if(e)e.click();return 1})()`
+    );
     await adv(900);
   }
 }
