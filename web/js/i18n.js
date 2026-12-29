@@ -1583,6 +1583,9 @@
     [/^Bukhārī (\d+)$/, 'البخاري '],
     [/^Muslim (\d+)[a-z]?$/, 'مسلم '],
     [/^Abū Dāwūd (\d+)$/, 'أبو داود '],
+    [/^Sunan Abī Dāwūd (\d+)$/, 'سنن أبي داود '],
+    [/^Sunan Ibn Mājah (\d+)$/, 'سنن ابن ماجه '],
+    [/^Sunan an-Nasāʾī (\d+)$/, 'سنن النسائي '],
     [/^Tirmidhī (\d+)$/, 'الترمذي '],
     [/^Jāmiʿ at-Tirmidhī (\d+)$/, 'جامع الترمذي '],
     [/^at-Tirmidhī (\d+)$/, 'الترمذي '],
@@ -2959,7 +2962,69 @@
     'Waṣiyyah reminder turned off. Re-enable anytime in Settings.':
       'أُوقف تذكير الوصية. يمكنك تفعيله من الإعدادات في أي وقت.',
     'Silence duration': 'مدة الصمت',
-    'Friday silence': 'صمت يوم الجمعة'
+    'Friday silence': 'صمت يوم الجمعة',
+    'Reminder of the day': 'تذكير اليوم',
+    'Next reminder': 'التذكير التالي',
+    Family: 'الأهل والرحم',
+    'The three Quls': 'المعوّذات الثلاث',
+    'Three Quls after ṣalāh, 1 or 3 times': 'المعوّذات بعد الصلاة، مرة أو ثلاثًا',
+    'Subḥānallāhi wa bi-ḥamdih (by the number of His creation)': 'سبحان الله وبحمده عدد خلقه',
+    'After Fajr · 3×': 'بعد الفجر · ٣×',
+    'Seeking forgiveness a hundred times': 'الاستغفار مئة مرة',
+    'The Prophet ﷺ told Juwayriyah these four phrases said three times after Fajr outweigh a whole morning of remembrance.':
+      'أخبر النبي ﷺ جويرية أن هذه الكلمات الأربع ثلاث مرات بعد الفجر تزن ذكر صباح كامل.',
+    'The Messenger of Allah ﷺ said: “By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day” (al-Bukhārī 6307), and in Ṣaḥīḥ Muslim 2702: “a hundred times a day.”':
+      'قال رسول الله ﷺ: «والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة» (البخاري ٦٣٠٧)، وفي صحيح مسلم ٢٧٠٢: «مائة مرة في اليوم».',
+    'Said at the end of every obligatory prayer, before the salām (or immediately after it; scholars hold both understandings of “dubura kulli ṣalāh”).':
+      'يُقال في آخر كل صلاة مكتوبة قبل السلام، أو عقبه مباشرة؛ ولأهل العلم القولان في معنى «دبر كل صلاة».',
+    'Once after every obligatory prayer (Sunan Abī Dāwūd 1523, Ṣaḥīḥ). Three times in the morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan).':
+      'مرة بعد كل صلاة مكتوبة (سنن أبي داود ١٥٢٣، صحيح). وثلاث مرات في الصباح والمساء (بعد الفجر والمغرب) في سنن أبي داود ٥٠٨٢ وجامع الترمذي ٣٥٧٥ (حسن).',
+    'Set to 3×: reciting the three sūrahs three times morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan); once after every obligatory prayer is in Sunan Abī Dāwūd 1523 (Ṣaḥīḥ).':
+      'مضبوط على ٣×: قراءة السور الثلاث ثلاث مرات صباحًا ومساءً (بعد الفجر والمغرب) وردت في سنن أبي داود ٥٠٨٢ وجامع الترمذي ٣٥٧٥ (حسن)، ومرة بعد كل صلاة مكتوبة في سنن أبي داود ١٥٢٣ (صحيح).',
+    'Remembrance of Allah, better than gold and jihād': 'ذكر الله، خير من الذهب والجهاد',
+    'Better than spending gold and silver, and better than meeting your enemy in battle.':
+      'خير من إنفاق الذهب والفضة، وخير من لقاء العدو في القتال.',
+    'Tirmidhī 3377 · Ṣaḥīḥ': 'الترمذي ٣٣٧٧ · صحيح',
+    'Four phrases three times after Fajr': 'أربع كلمات ثلاث مرات بعد الفجر',
+    'Subḥānallāhi wa bi-ḥamdihī ʿadada khalqih… outweighs a whole morning of remembrance.':
+      'سبحان الله وبحمده عدد خلقه… تزن ذكر الصباح كله.',
+    'Muslim 2726': 'مسلم ٢٧٢٦',
+    'Serve your parents, your jihād is in them': 'برّ والديك، ففيهما فجاهد',
+    'A man asked permission for jihād. The Prophet ﷺ asked: “Are your parents alive?” He said yes. He said: “Then strive in their service.”':
+      'استأذن رجل النبي ﷺ في الجهاد، فقال: «أحيّ والداك؟» قال: نعم. قال: «ففيهما فجاهد».',
+    'Bukhārī 3004': 'البخاري ٣٠٠٤',
+    'Honour your mother, then your father': 'أحق الناس بحسن الصحبة: أمك ثم أبوك',
+    '“Who is most deserving of my good companionship?” He ﷺ said “Your mother” three times, then “Your father.”':
+      '«من أحق الناس بحسن صحابتي؟» قال ﷺ: «أمك» ثلاثًا، ثم قال: «ثم أبوك».',
+    'Bukhārī 5971': 'البخاري ٥٩٧١',
+    'Keep ties of kinship': 'صلة الرحم',
+    'Whoever loves to have his provision expanded and his lifespan extended, let him uphold the ties of kinship.':
+      'من أحب أن يُبسط له في رزقه ويُنسأ له في أثره فليصل رحمه.',
+    'Bukhārī 5986': 'البخاري ٥٩٨٦',
+    'Give, forgive, and be humble for Allah': 'الصدقة والعفو والتواضع لله',
+    'Charity never decreases wealth, forgiveness only increases honour, and humility for Allah only raises one’s rank.':
+      'ما نقصت صدقة من مال، وما زاد الله عبدًا بعفو إلا عزًّا، وما تواضع أحد لله إلا رفعه الله.',
+    'Muslim 2588': 'مسلم ٢٥٨٨',
+    'Sunan Abī Dāwūd 1523': 'سنن أبي داود ١٥٢٣',
+    'Sunan Abī Dāwūd 5082': 'سنن أبي داود ٥٠٨٢',
+    'Jāmiʿ at-Tirmidhī 3575': 'جامع الترمذي ٣٥٧٥',
+    'Jāmiʿ at-Tirmidhī 3377': 'جامع الترمذي ٣٣٧٧',
+    'Ṣaḥīḥ al-Bukhārī 3004': 'صحيح البخاري ٣٠٠٤',
+    'Ṣaḥīḥ al-Bukhārī 5971': 'صحيح البخاري ٥٩٧١',
+    'Ṣaḥīḥ al-Bukhārī 5986': 'صحيح البخاري ٥٩٨٦',
+    'Ṣaḥīḥ Muslim 2588': 'صحيح مسلم ٢٥٨٨',
+    'Ṣaḥīḥ Muslim 2726': 'صحيح مسلم ٢٧٢٦',
+    'Ṣaḥīḥ al-Bukhārī 6307': 'صحيح البخاري ٦٣٠٧',
+    'Ṣaḥīḥ Muslim 2702': 'صحيح مسلم ٢٧٠٢',
+    'Sisters’ fiqh': 'فقه المرأة',
+    'Ṣalāh, Ṣiyām, purity & Ramaḍān worship': 'الصلاة والصيام والطهارة وعبادة رمضان',
+    'Worship for sisters in Ramaḍān': 'عبادة المرأة في رمضان',
+    Ṣaḥīḥ: 'صحيح',
+    Ḥasan: 'حسن',
+    'Ṣaḥīḥ (al-Albānī)': 'صحيح (الألباني)',
+    'Ḥasan (al-Albānī)': 'حسن (الألباني)',
+    'Ḥasan Ṣaḥīḥ (al-Albānī)': 'حسن صحيح (الألباني)',
+    'Ṣaḥīḥ li-ghayrih (al-Albānī)': 'صحيح لغيره (الألباني)'
   });
   A.applyLang();
 })();

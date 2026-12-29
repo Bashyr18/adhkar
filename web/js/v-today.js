@@ -390,7 +390,11 @@
       'Reminders paused</span><span class="brk-chip">' +
       ic('spark', 'xs') +
       (c.learned ? A.T('Usually') + ' ' + A.plural(c.len, 'day') : 'Learning your cycle') +
-      '</span></div><div class="grid2"><a class="btn sec sm" href="#/answered">Times of duʿāʾ</a><button type="button" class="btn pri sm" data-a="break-off">End break</button></div></div>'
+      '</span></div><div class="grid2"><a class="btn sec sm" href="' +
+      (A.isRamadan && A.isRamadan(A.today()) ? '#/women/ramadan' : '#/women/purity') +
+      '">' +
+      (A.ar() ? 'فقه المرأة والعبادة' : 'Fiqh &amp; worship') +
+      '</a><button type="button" class="btn pri sm" data-a="break-off">End break</button></div></div>'
     );
   }
   function stat(href, icon, text) {
@@ -988,7 +992,27 @@
     h += overCard() || A.wx.askCard(st.days);
     h += backupCard(tot);
     h += wasiyyahCard();
+    if (S.profile.gender === 'f')
+      h +=
+        '<a class="occ slim press h-rose" href="' +
+        (rm.on ? '#/women/ramadan' : '#/women') +
+        '"><div class="badge b-s">' +
+        ic('book', 's') +
+        '</div><div class="grow no-tr"><div class="t">' +
+        (A.ar() ? 'فقه المرأة' : 'Sisters’ fiqh') +
+        '</div><div class="d">' +
+        (rm.on
+          ? A.ar()
+            ? 'أعمال العبادة في رمضان · الصيام · الطهارة'
+            : 'Ramaḍān worship · Ṣiyām · Purity &amp; Ṣalāh'
+          : A.ar()
+            ? 'الصلاة · الصيام · الطهارة · عبادة رمضان'
+            : 'Ṣalāh · Ṣiyām · Purity · Ramaḍān worship') +
+        '</div></div><span class="faint">' +
+        ic('right', 's') +
+        '</span></a>';
     h += '<div class="sec"><h2>Remembrance</h2><a href="#/adhkar">Library</a></div>' + journey(k, n);
+    if (A.deedReminderCard) h += A.deedReminderCard(k);
     A.hint('today', 'Tap a prayer once you have prayed it', 'mosque');
     h += cycleNudge();
     /* said already by the tile above */

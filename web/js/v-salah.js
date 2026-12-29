@@ -338,6 +338,19 @@
           '</div><div class="grow"><div class="t">Not praying today?</div><div class="s">Start a break. Your streak stays safe.</div></div>' +
           ic('right', 's') +
           '</button>';
+    if (S.profile.gender === 'f')
+      h +=
+        '<a class="card coll press h-rose" href="#/women/salah"><div class="badge">' +
+        ic('book') +
+        '</div><div class="grow no-tr"><div class="t">' +
+        (A.ar() ? 'فقه المرأة' : 'Sisters’ fiqh') +
+        '</div><div class="s">' +
+        (A.ar()
+          ? 'أحكام الصلاة والصيام والطهارة وعبادة رمضان'
+          : 'Ṣalāh, Ṣiyām, purity (ḥayḍ, nifās, ghusl) &amp; Ramaḍān worship') +
+        '</div></div>' +
+        ic('right', 's') +
+        '</a>';
     if (A.N.has && !S.notif.enabled)
       h +=
         '<button type="button" class="card coll press h-gold" data-a="go-notif"><div class="badge">' +

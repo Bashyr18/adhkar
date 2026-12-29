@@ -150,6 +150,29 @@ SPEC = {
     'muslim:1961#5': (('إِنَّ أَوَّلَ مَا نَبْدَأُ بِهِ', 'أَصَابَ سُنَّتَنَا'), ('The first (act) with which', 'our Sunnah (practice).')),
     'muslim:1141': ('q1', ('The days of Tashriq', None)),
     'muslim:1134#2': ('q1', ('If I live till the next (year)', 'on the 9th')),
+    # After-Ṣalāh 3 Quls (1× after every prayer vs. 3× morning & evening) and After-Ṣalāh duʿāʾ
+    'abudawud:1523': (('أَمَرَنِي رَسُولُ اللَّهِ', 'كُلِّ صَلاَةٍ'), ('The Messenger of Allah (ﷺ) commanded me', None)),
+    'abudawud:5082': (('قُلْ هُوَ اللَّهُ أَحَدٌ', 'مِنْ كُلِّ شَىْءٍ'), ('Say: "Say, He is Allah, One,"', None)),
+    'tirmidhi:3575': (('هوَ اللَّهُ أَحَدٌ', 'مِنْ كُلِّ شَيْءٍ'), ('Say: “Say: He is Allah, the One”', 'against everything.')),
+    'abudawud:1522': (('أُوصِيكَ يَا مُعَاذُ', 'وَحُسْنِ عِبَادَتِكَ'), ('Never leave to recite this supplication', 'worshipping You well.')),
+    # High-reward small deeds & Reminder of the Day (dhikr > jihād, parents, kinship, charity & humility, morning tasbīḥ)
+    'tirmidhi:3377': (('أَلاَ أُنَبِّئُكُمْ بِخَيْرِ أَعْمَالِكُمْ', 'ذِكْرُ اللَّهِ تَعَالَى'), ('Should I not inform you of the best of your deed', 'Most High].')),
+    'bukhari:3004': (('جَاءَ رَجُلٌ إِلَى النَّبِيِّ', 'فَفِيهِمَا فَجَاهِدْ'), ('A man came to the Prophet (ﷺ) asking', None)),
+    'bukhari:5971': (('جَاءَ رَجُلٌ إِلَى رَسُولِ اللَّهِ', 'ثُمَّ أَبُوكَ'), ("A man came to Allah's Messenger (ﷺ)", None)),
+    'bukhari:5986': (('مَنْ أَحَبَّ أَنْ يُبْسَطَ', 'فَلْيَصِلْ رَحِمَهُ'), ('Whoever loves that he be granted more wealth', None)),
+    'muslim:2588': (('مَا نَقَصَتْ صَدَقَةٌ', 'رَفَعَهُ اللَّهُ'), ('Charity does not decrease wealth', None)),
+    'muslim:2726': (('لَقَدْ قُلْتُ بَعْدَكِ', 'وَمِدَادَ كَلِمَاتِهِ'), ('I recited four words three times', None)),
+    # Sisters' fiqh (js/v-guide.js): ṣalāh, ṣiyām, purity (ḥayḍ, nifās, istiḥāḍah, ghusl) and Ramaḍān worship
+    'abudawud:1067': (('الْجُمُعَةُ حَقٌّ وَاجِبٌ', 'أَوْ مَرِيضٌ'), ('The Friday prayer in congregation is a necessary duty', 'sick person.')),
+    'bukhari:228': (('إِنَّمَا ذَلِكِ عِرْقٌ', 'ذَلِكَ الْوَقْتُ'), ('No, because it is from a blood vessel', None)),
+    'bukhari:305': (('فَإِنَّ ذَلِكَ شَىْءٌ كَتَبَهُ اللَّهُ', 'حَتَّى تَطْهُرِي'), ('This is the thing which Allah has ordained', None)),
+    'bukhari:1950': (('كَانَ يَكُونُ عَلَىَّ الصَّوْمُ', 'إِلاَّ فِي شَعْبَانَ'), ('Sometimes I missed some days of Ramadan', "month of Sha'ban.")),
+    'bukhari:5195': (('لاَ يَحِلُّ لِلْمَرْأَةِ أَنْ تَصُومَ', 'إِلاَّ بِإِذْنِهِ'), ('It is not lawful for a lady to fast', 'when he is at home')),
+    'abudawud:2408': (('إِنَّ اللَّهَ تَعَالَى وَضَعَ شَطْرَ الصَّلاَةِ', 'أَوِ الْحُبْلَى'), ('Allah has remitted half the prayer', 'woman who is pregnant')),
+    'abudawud:307': (('كُنَّا لاَ نَعُدُّ الْكُدْرَةَ', 'بَعْدَ الطُّهْرِ شَيْئًا'), ('We would not take into consideration brown and yellow', None)),
+    'tirmidhi:807': (('مَنْ فَطَّرَ صَائِمًا', 'الصَّائِمِ شَيْئًا'), ('Whoever provides the food for a fasting person', None)),
+    'muslim:330': (('إِنِّي امْرَأَةٌ أَشُدُّ ضَفْرَ رَأْسِي', 'فَتَطْهُرِينَ'), ('I am a woman who has closely plaited hair', None)),
+    'muslim:332': (('تَأْخُذُ فِرْصَةً مِنْ مِسْكٍ', 'أَثَرَ الدَّمِ'), ('A woman asked the Messenger of Allah', 'trace of blood.')),
 }
 # typing errors in the source English, corrected (the sunnah.com page reads as fixed here)
 FIX = {'muslim:1162#2': [('whereupon be said', 'whereupon he said')],

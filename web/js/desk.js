@@ -87,7 +87,10 @@
     kbd: '<rect x="2.8" y="6" width="18.4" height="12" rx="2"/><path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M7.5 14.5h9"/>',
     fold: '<path d="M15 6l-6 6 6 6"/>',
     moon: '<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>',
+    moonFill: '<path d="M19.2 14.8A7.4 7.4 0 0 1 9.8 5.4a7.6 7.6 0 1 0 9.4 9.4z" fill="currentColor" stroke="none"/>',
     sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>',
+    sunPill:
+      '<circle cx="12" cy="12" r="3.4" stroke-width="2"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M5.8 18.2l1.5-1.5M16.7 7.3l1.5-1.5" stroke-width="2"/>',
     journal:
       '<path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h5.5M9.5 11.5h5.5"/>',
     restore: '<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6"/><path d="M4 4v4.6h4.6M12 8v4l3 2"/>',
@@ -137,7 +140,8 @@
         'qada',
         'calendar',
         'ramadan',
-        'location'
+        'location',
+        'women'
       ]
     ],
     ['journal', 'Duʿāʾ', 'الدعاء', 'journal', '#/journal', ['journal', 'answered', 'deeds', 'modesty']],
@@ -241,9 +245,9 @@
       '" title="' +
       esc(L('Day or night', 'نهار أو ليل')) +
       ' · Ctrl Shift L"><i class="rl-sw-thumb" aria-hidden="true"></i><span class="rl-sw-sun" aria-hidden="true">' +
-      ic('sun', 15) +
+      ic('sunPill', 14) +
       '</span><span class="rl-sw-moon" aria-hidden="true">' +
-      ic('moon', 14) +
+      ic('moonFill', 13) +
       '</span></button></div>';
     paintNext();
   }

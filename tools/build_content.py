@@ -133,6 +133,7 @@ inprayer('p-tashahhud', 52, 'At-Taḥiyyāt', 'Tashahhud', refs=[sunnah('Ṣaḥ
 inprayer('p-refuge', 55, 'Refuge from four things', 'Before the salām', refs=[sunnah('Ṣaḥīḥ Muslim 588', 'muslim:588')])
 inprayer('p-zalamtu', 57, 'I have greatly wronged myself', 'Before the salām', refs=[sunnah('Ṣaḥīḥ al-Bukhārī 834', 'bukhari:834')])
 inprayer('p-ainni', 59, 'Help me to remember You', 'Before the salām', refs=[sunnah('Sunan Abī Dāwūd 1522', 'abudawud:1522')])
+ITEMS['p-ainni']['note'] = 'Said at the end of every obligatory prayer, before the salām (or immediately after it; scholars hold both understandings of “dubura kulli ṣalāh”).'
 
 # ---------- Worry and distress (Ḥiṣn 120–125, 139, 193): whole entries, so they take the sunnah.com wording ----------
 inprayer('h-servant', 120, 'I am Your servant', 'Worry and grief', refs=[sunnah('Musnad Aḥmad 3712', 'ahmad:3712')])
@@ -330,6 +331,20 @@ add('r-qadr', title='Laylat al-Qadr', ar=QADR_AR, count=1,
     note='Taught for the night of Qadr. Seek it in the odd nights of the last ten. The word karīm, found in some printed copies, is not established in the authentic narrations.',
     refs=[sunnah('Jāmiʿ at-Tirmidhī 3513', 'tirmidhi:3513')], tag='The last ten nights')
 
+# ---------- Authentic daily adhkār added from Ḥiṣn al-Muslim / Ṣaḥīḥayn audit ----------
+add('morning:adad', title='Subḥānallāhi wa bi-ḥamdih (by the number of His creation)',
+    ar=between(94, 'سُبْحَانَ', 'كَلِمَاتِهِ'), count=3,
+    tr='Subḥānallāhi wa bi-ḥamdihī ʿadada khalqihī wa riḍā nafsihī wa zinata ʿarshihī wa midāda kalimātih.',
+    en='Hallowed be Allah and praise is due to Him according to the number of His creation, according to the pleasure of His Self, according to the weight of His Throne, and according to the ink used in recording His words.',
+    note='The Prophet ﷺ told Juwayriyah these four phrases said three times after Fajr outweigh a whole morning of remembrance.',
+    refs=[sunnah('Ṣaḥīḥ Muslim 2726', 'muslim:2726'), hisn(94)], tag='After Fajr · 3×')
+add('istighfar100', title='Seeking forgiveness a hundred times',
+    ar=between(96, 'أَسْتَغْفِرُ', 'إِلَيْهِ'), count=100,
+    tr='Astaghfirullāha wa atūbu ilayh.',
+    en='I seek the forgiveness of Allah and turn to Him in repentance.',
+    note='The Messenger of Allah ﷺ said: “By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day” (al-Bukhārī 6307), and in Ṣaḥīḥ Muslim 2702: “a hundred times a day.”',
+    refs=[sunnah('Ṣaḥīḥ al-Bukhārī 6307', 'bukhari:6307'), sunnah('Ṣaḥīḥ Muslim 2702', 'muslim:2702'), hisn(96)], tag='100 in a day')
+
 # ---------- tasbīḥ presets (Arabic taken from records above) ----------
 def first_clause(uid, upto):
     a = ITEMS[uid]['ar']; m = loose_find(a, upto); assert m, (uid, upto)
@@ -357,6 +372,8 @@ def session(mode):
     for p in SEQ:
         if p == 'v:*':
             out.append(S(mode + ':' + ('beneficial' if mode == 'morning' else 'perfectwords')))
+            if mode == 'morning':
+                out.append(S('morning:adad'))
         elif p.startswith('v:'):
             out.append(S(mode + ':' + p[2:]))
         else:
@@ -388,7 +405,7 @@ COLLECTIONS = [
     {'id': 'hardship', 'title': 'Worry & Distress', 'ar': 'الهم والكرب', 'sub': 'Grief · distress · difficulty · anger', 'hue': 'rose', 'icon': 'heart', 'track': False,
      'items': [S('h-servant'), S('h-hamm'), S('h-karb'), S('h-rahmah'), S('h-yunus'), S('h-rabbi'), S('h-sahl'), S('h-anger')]},
     {'id': 'quick', 'title': 'Short Dhikr', 'ar': 'أذكار مطلقة', 'sub': 'Light on the tongue, any time', 'hue': 'rose', 'icon': 'spark', 'track': False,
-     'items': [S('twoheavy'), S('hawqala'), S('daily100')]},
+     'items': [S('twoheavy'), S('hawqala'), S('daily100'), S('istighfar100')]},
 ]
 
 for c in COLLECTIONS:
@@ -516,6 +533,7 @@ def _spoken(t):
     u = re.sub(r'\([^()]*\)', '', t).strip()
     return u if len(u) > 10 else t.replace('(', '').replace(')', '')
 AUDIO_MISS = []; AUDIO_LOG = []
+_AUSZ = json.load(open(os.path.join(SRC, 'audio-sizes.json'), encoding='utf-8'))
 _CUT = json.load(open(os.path.join(SRC, 'audio-cuts.json'), encoding='utf-8')); CUTS = _CUT['cuts']
 for uid, it in ITEMS.items():
     if it.get('qs'):
@@ -525,6 +543,7 @@ for uid, it in ITEMS.items():
     if hid is None: hid = HISN_OF.get(uid)   # the same dhikr in Ḥiṣn al-Muslim, for items referenced elsewhere
     if hid is None: continue
     if hid not in H: AUDIO_MISS.append(hid); continue
+    if ('h%d.mp3' % hid) not in _AUSZ: continue
     a_, b_ = _bare(it['ar']), _bare(_spoken(H[hid]))
     _r = difflib.SequenceMatcher(None, a_, b_).ratio() if a_ and b_ else 0
     AUDIO_LOG.append((uid, hid, round(_r, 3), round(len(a_) / max(1, len(b_)), 2)))
@@ -619,7 +638,7 @@ for uid, it in ITEMS.items():
 # What is said when it rains (Ḥiṣn 172, al-Bukhārī 1032): shown on Today while real rain is over the place
 _R = json.load(open(os.path.join(SRC, 'hadith', 'eng-bukhari-1032.json'), encoding='utf-8'))['hadiths'][0]['text']
 RAIN = {'ar': clean(H[172]), 'tr': 'Allāhumma ṣayyiban nāfiʿā', 'en': _R[_R.index('O Allah!'):].strip(' "') + '.', 'refs': [sunnah('Ṣaḥīḥ al-Bukhārī 1032', 'bukhari:1032')]}
-meta = {'ausz': json.load(open(os.path.join(SRC, 'audio-sizes.json'), encoding='utf-8'))}
+meta = {'ausz': _AUSZ}
 data = {'items': ITEMS, 'collections': COLLECTIONS, 'tasbih': TASBIH, 'welcome': WELCOME, 'basmala': BASMALA, 'rain': RAIN, 'meta': meta}
 js = '/* Generated by tools/build_content.py — do not edit by hand. */\nwindow.DATA=' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(OUT, 'w', encoding='utf-8').write(js)

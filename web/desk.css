@@ -288,20 +288,22 @@ html.rail-mini .rl-fold {
   background: var(--s2);
   color: var(--t1);
 }
-/* Sleek pill day/night toggle in the rail footer matching our accent & surface system */
+/* Sleek pill day/night toggle in the rail footer — exact 0px dead-center thumb & vibrant sunlit/moonlit discs */
 .rl-theme-sw {
   position: relative;
   flex: none;
   display: inline-grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 24px 24px;
+  justify-content: space-between;
   align-items: center;
-  width: 68px;
-  height: 34px;
+  box-sizing: border-box;
+  width: 62px;
+  height: 32px;
   padding: 3px;
   border-radius: 99px;
-  border: 1px solid var(--line2);
-  background: color-mix(in srgb, var(--s2) 85%, var(--bg));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+  border: 1px solid rgba(18, 22, 28, 0.11);
+  background: #fffdf8;
+  box-shadow: inset 0 1px 1.5px rgba(18, 22, 28, 0.04);
   cursor: pointer;
   direction: ltr;
   transition:
@@ -309,8 +311,16 @@ html.rail-mini .rl-fold {
     border-color 0.22s var(--out),
     box-shadow 0.22s var(--out);
 }
+.rl-theme-sw.is-dark {
+  border-color: rgba(255, 255, 255, 0.11);
+  background: color-mix(in srgb, var(--s2) 66%, var(--bg));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+}
 .rl-theme-sw:hover {
-  border-color: color-mix(in srgb, var(--gold2) 48%, var(--line2));
+  border-color: color-mix(in srgb, var(--gold2) 48%, rgba(18, 22, 28, 0.16));
+}
+.rl-theme-sw.is-dark:hover {
+  border-color: color-mix(in srgb, var(--gold2) 44%, rgba(255, 255, 255, 0.16));
 }
 .rl-theme-sw:focus-visible {
   outline: 2px solid var(--gold2);
@@ -320,12 +330,12 @@ html.rail-mini .rl-fold {
   position: absolute;
   top: 3px;
   left: 3px;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--gold2) 72%, #fff), var(--gold));
+  background: linear-gradient(155deg, #fbe184 0%, #f1b646 58%, #e49b28 100%);
   box-shadow:
-    0 2px 8px color-mix(in srgb, var(--gold) 45%, transparent),
+    0 2px 9px rgba(235, 168, 48, 0.48),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
   transition:
     transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
@@ -333,11 +343,11 @@ html.rail-mini .rl-fold {
     box-shadow 0.24s var(--out);
 }
 .rl-theme-sw.is-dark .rl-sw-thumb {
-  transform: translateX(34px);
-  background: linear-gradient(145deg, #eef2ff, color-mix(in srgb, var(--gold2) 32%, #cfd6ec));
+  transform: translateX(30px);
+  background: linear-gradient(155deg, #f3f5fc 0%, #dfe4f4 58%, #c9d1e9 100%);
   box-shadow:
-    0 2px 10px rgba(15, 20, 40, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    0 2px 10px rgba(8, 12, 24, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 .rl-sw-sun,
 .rl-sw-moon {
@@ -345,28 +355,34 @@ html.rail-mini .rl-fold {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 100%;
-  height: 100%;
+  width: 24px;
+  height: 24px;
+  line-height: 0;
   transition:
     color 0.2s var(--out),
     opacity 0.2s var(--out);
 }
+.rl-sw-sun svg,
+.rl-sw-moon svg {
+  display: block;
+}
 .rl-sw-sun {
-  color: #3a2605;
-}
-.rl-sw-moon {
-  color: var(--t3);
-  opacity: 0.72;
-}
-.rl-theme-sw.is-dark .rl-sw-sun {
-  color: var(--t3);
-  opacity: 0.65;
-}
-.rl-theme-sw.is-dark .rl-sw-moon {
-  color: #1c2238;
+  color: #623a05;
   opacity: 1;
 }
-/* Compact rail keeps the toggle clean and centered */
+.rl-sw-moon {
+  color: #8f9aa4;
+  opacity: 0.92;
+}
+.rl-theme-sw.is-dark .rl-sw-sun {
+  color: #6e7b8a;
+  opacity: 0.85;
+}
+.rl-theme-sw.is-dark .rl-sw-moon {
+  color: #212742;
+  opacity: 1;
+}
+/* Compact rail keeps the toggle clean and dead-centered */
 html.rail-mini .rl-tool {
   justify-content: center;
   padding: 0;
@@ -374,6 +390,7 @@ html.rail-mini .rl-tool {
   flex: none;
 }
 html.rail-mini .rl-theme-sw {
+  grid-template-columns: 22px 22px;
   width: 52px;
   height: 28px;
   padding: 2px;
@@ -387,10 +404,18 @@ html.rail-mini .rl-sw-thumb {
 html.rail-mini .rl-theme-sw.is-dark .rl-sw-thumb {
   transform: translateX(24px);
 }
-html.rail-mini .rl-sw-sun svg,
+html.rail-mini .rl-sw-sun,
+html.rail-mini .rl-sw-moon {
+  width: 22px;
+  height: 22px;
+}
+html.rail-mini .rl-sw-sun svg {
+  width: 12.5px;
+  height: 12.5px;
+}
 html.rail-mini .rl-sw-moon svg {
-  width: 13px;
-  height: 13px;
+  width: 11.5px;
+  height: 11.5px;
 }
 /* a narrow rail: icons only, their names on hover */
 html.rail-mini .rl-word,
@@ -450,6 +475,7 @@ html.rail-mini .rl-foot {
     flex: none;
   }
   html.is-desk .rl-theme-sw {
+    grid-template-columns: 22px 22px;
     width: 52px;
     height: 28px;
     padding: 2px;
@@ -463,10 +489,18 @@ html.rail-mini .rl-foot {
   html.is-desk .rl-theme-sw.is-dark .rl-sw-thumb {
     transform: translateX(24px);
   }
-  html.is-desk .rl-sw-sun svg,
+  html.is-desk .rl-sw-sun,
+  html.is-desk .rl-sw-moon {
+    width: 22px;
+    height: 22px;
+  }
+  html.is-desk .rl-sw-sun svg {
+    width: 12.5px;
+    height: 12.5px;
+  }
   html.is-desk .rl-sw-moon svg {
-    width: 13px;
-    height: 13px;
+    width: 11.5px;
+    height: 11.5px;
   }
 }
 

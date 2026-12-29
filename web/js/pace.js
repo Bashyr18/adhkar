@@ -595,6 +595,19 @@
       ]) +
       '</div></div>';
     h +=
+      '<div class="set"><div class="grow"><div class="t">' +
+      (A.ar() ? 'المعوّذات الثلاث' : 'The three Quls') +
+      '</div><div class="s">' +
+      (A.ar()
+        ? 'بعد الصلاة · مرة لكل صلاة، أو ثلاثًا للفجر والمغرب'
+        : 'After ṣalāh · 1× every prayer, or 3× (Fajr & Maghrib)') +
+      '</div></div><div class="ctl">' +
+      seg('quls-pick', S.prefs.salahQuls === 3 ? 3 : 1, [
+        [1, A.fmtN(1) + '×'],
+        [3, A.fmtN(3) + '×']
+      ]) +
+      '</div></div>';
+    h +=
       '<button type="button" class="set press" data-a="count-tour"><div class="grow"><div class="t">How counting works</div><div class="s">A short practice, under a minute</div></div>' +
       ic('right', 's') +
       '</button>';
@@ -607,6 +620,16 @@
     A.$$('[data-a="tahlil-pick"]').forEach(function (b) {
       b.setAttribute('aria-pressed', b === el);
     });
+  };
+  A.acts['quls-pick'] = function (el) {
+    var v = +el.dataset.v === 3 ? 3 : 1;
+    S.prefs.salahQuls = v;
+    A.save(true);
+    A.N.haptic('tick');
+    A.$$('[data-a="quls-pick"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', +b.dataset.v === v);
+    });
+    if (A.route && A.route().name === 'c' && A.route().args && A.route().args[0] === 'salah') A.render();
   };
   A.acts['pace-pick'] = function (el) {
     S.prefs.pace = el.dataset.v;

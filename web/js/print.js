@@ -395,7 +395,20 @@
         continue;
       }
 
-      var refs = (it.refs || [])
+      var isQul = it.uid === 'ikhlas' || it.uid === 'falaq' || it.uid === 'nas';
+      var rawRefs = isQul
+        ? (it.refs || [])
+            .filter(function (r) {
+              return /quran\.com/.test(r.u || '');
+            })
+            .concat([
+              { l: 'Sunan Abī Dāwūd 1523' },
+              { l: 'Sunan Abī Dāwūd 5082' },
+              { l: 'Jāmiʿ at-Tirmidhī 3575' },
+              { l: 'Ḥiṣn al-Muslim 70' }
+            ])
+        : it.refs || [];
+      var refs = rawRefs
         .map(function (r) {
           return T(r.l);
         })
@@ -408,7 +421,18 @@
           })
           .join(ar ? ' و' : ' & ');
         onlyTag = '<span class="ms-only">' + esc(L('After ', 'بعد ') + pList) + '</span>';
+      } else if (isQul) {
+        onlyTag = '<span class="ms-only">' + esc(L('3× Fajr & Maghrib', '٣× الفجر والمغرب')) + '</span>';
       }
+      var repLabel = isQul ? L('×1 or ×3', '×١ أو ×٣') : '×' + A.fmtN(it.target || 1);
+      var noteTxt = isQul
+        ? L(
+            'Once after every obligatory prayer (Abū Dāwūd 1523, Ṣaḥīḥ); three times after Fajr and Maghrib (Abū Dāwūd 5082, at-Tirmidhī 3575, Ḥasan).',
+            'مرة بعد كل صلاة مكتوبة (أبو داود ١٥٢٣، صحيح)، وثلاث مرات بعد الفجر والمغرب (أبو داود ٥٠٨٢، الترمذي ٣٥٧٥، حسن).'
+          )
+        : it.note && !ar
+          ? it.note
+          : '';
       blocks.push(
         '<article class="ms-card"><div class="ms-head"><span class="ms-num">' +
           A.fmtN(i + 1) +
@@ -416,14 +440,14 @@
           esc(T(it.title)) +
           '</b>' +
           onlyTag +
-          '<span class="ms-rep">×' +
-          A.fmtN(it.target || 1) +
+          '<span class="ms-rep">' +
+          esc(repLabel) +
           '</span></div><p class="ms-ar" lang="ar" dir="rtl">' +
           esc(it.ar) +
           '</p>' +
           (showTr && it.tr ? '<p class="ms-tr">' + esc(it.tr) + '</p>' : '') +
           (showEn && it.en ? '<p class="ms-en">' + esc(it.en) + '</p>' : '') +
-          (it.note && !ar ? '<p class="ms-note">' + esc(it.note) + '</p>' : '') +
+          (noteTxt ? '<p class="ms-note">' + esc(noteTxt) + '</p>' : '') +
           (refs ? '<p class="ms-ref">' + esc(refs) + '</p>' : '') +
           '</article>'
       );

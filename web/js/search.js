@@ -301,6 +301,20 @@
     ['My duʿāʾs', '#/journal', 'edit', 'Ṣalāh', 'journal dua requests answered'],
     ['Make-up prayers', '#/qada', 'reset', 'Ṣalāh', 'qada missed prayers'],
     ['Dress & ʿawrah', '#/modesty', 'user', 'From the Qurʾān and Sunnah', 'hijab jilbab clothing awrah cover'],
+    [
+      'Sisters’ fiqh',
+      '#/women',
+      'book',
+      'From the Qurʾān and Sunnah',
+      'women sisters ladies fiqh salah siyam fasting hayd nifas istihadah ghusl ramadan pregnancy nursing فقه المرأة الحيض النفاس الاستحاضة الصيام الصلاة رمضان'
+    ],
+    [
+      'Worship for sisters in Ramaḍān',
+      '#/women/ramadan',
+      'moonstar',
+      'Sisters’ fiqh',
+      'ramadan ladies sisters women break period laylat al-qadr iftar worship رمضان المرأة العذر ليلة القدر'
+    ],
     ['Duʿāʾ times', '#/answered', 'hands', 'Today', 'when dua is answered accepted'],
     ['Small deeds', '#/deeds', 'heart', 'Today', 'good deeds charity smile'],
     ['Tracker', '#/tracker', 'tracker', 'Tasbīḥ', 'tasbih counter dhikr count beads'],
@@ -370,6 +384,13 @@
       'text',
       'Settings',
       'la ilaha illallah wahdahu tahlil hundred 100 10 morning evening default'
+    ],
+    [
+      'Three Quls after ṣalāh, 1 or 3 times',
+      '#/settings/reading',
+      'text',
+      'Settings',
+      'three quls ikhlas falaq nas muawwidhat salah 1x 3x fajr maghrib المعوذات الإخلاص الفلق الناس'
     ],
     ['Counting speed', '#/settings/reading', 'fingers', 'Settings', 'speed fast 1.5x 2x pace count faster timing'],
     ['How counting works', '#/counting', 'fingers', 'Adhkār', 'fingers pace count right hand']

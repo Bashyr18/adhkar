@@ -1500,6 +1500,22 @@
   /* ---------- small deeds, big rewards ---------- */
   var DEEDS = [
     {
+      id: 'dhikr_jihad',
+      g: 'Remembrance',
+      t: 'Remembrance of Allah, better than gold and jihād',
+      r: 'Better than spending gold and silver, and better than meeting your enemy in battle.',
+      refs: [sn('Tirmidhī 3377 · Ṣaḥīḥ', 'tirmidhi:3377')],
+      go: '#/tracker'
+    },
+    {
+      id: 'morning_adad',
+      g: 'Remembrance',
+      t: 'Four phrases three times after Fajr',
+      r: 'Subḥānallāhi wa bi-ḥamdihī ʿadada khalqih… outweighs a whole morning of remembrance.',
+      refs: [sn('Muslim 2726', 'muslim:2726')],
+      go: '#/c/morning'
+    },
+    {
       id: 'subhan100',
       g: 'Remembrance',
       t: 'Subḥānallāhi wa biḥamdih, 100 times',
@@ -1601,6 +1617,34 @@
       go: '#/calendar'
     },
     {
+      id: 'parents_jihad',
+      g: 'Family',
+      t: 'Serve your parents, your jihād is in them',
+      r: 'A man asked permission for jihād. The Prophet ﷺ asked: “Are your parents alive?” He said yes. He said: “Then strive in their service.”',
+      refs: [sn('Bukhārī 3004', 'bukhari:3004')]
+    },
+    {
+      id: 'parents_mother',
+      g: 'Family',
+      t: 'Honour your mother, then your father',
+      r: '“Who is most deserving of my good companionship?” He ﷺ said “Your mother” three times, then “Your father.”',
+      refs: [sn('Bukhārī 5971', 'bukhari:5971')]
+    },
+    {
+      id: 'kinship',
+      g: 'Family',
+      t: 'Keep ties of kinship',
+      r: 'Whoever loves to have his provision expanded and his lifespan extended, let him uphold the ties of kinship.',
+      refs: [sn('Bukhārī 5986', 'bukhari:5986')]
+    },
+    {
+      id: 'charity_forgive',
+      g: 'Character',
+      t: 'Give, forgive, and be humble for Allah',
+      r: 'Charity never decreases wealth, forgiveness only increases honour, and humility for Allah only raises one’s rank.',
+      refs: [sn('Muslim 2588', 'muslim:2588')]
+    },
+    {
       id: 'smile',
       g: 'Character',
       t: 'Smile at your brother or sister',
@@ -1666,6 +1710,7 @@
       '</div>' +
       (streak > 1 ? '<div class="muted small">' + streak + ' days in a row</div>' : '') +
       '</div></div>';
+    if (A.deedReminderCard) h += A.deedReminderCard(A.today(), true);
     DEEDS.forEach(function (x) {
       if (x.g !== last) {
         groups.push('<div class="sec"><h2>' + esc(x.g) + '</h2></div><div class="card pad0"><div class="list">');
@@ -1720,6 +1765,13 @@
           '" style="min-height:26px;padding:3px 10px;font-size:11px;color:var(--gold2)">Do it now' +
           ic('right', 'xs') +
           '</a>'
+        : '') +
+      (window.HADITH && window.HADITH[keyOf(x)]
+        ? '<button type="button" class="deed-sh" data-a="day-card" data-id="deed-' +
+          x.id +
+          '" aria-label="Share card">' +
+          ic('share', 'xs') +
+          '<span>Share</span></button>'
         : '') +
       '</div></div></div>'
     );

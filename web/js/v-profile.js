@@ -80,6 +80,7 @@
       ],
       [
         ['#/explore', 'widget', 'Everything in the app'],
+        ['#/women', 'book', 'Sisters’ fiqh'],
         ['#/modesty', 'garment', 'Dress & ʿawrah'],
         ['#/settings/about', 'info', 'About, sources & contact']
       ]
@@ -421,6 +422,7 @@
         ],
         ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
         ['print', 'print', 'dawn', 'Print and PDF', 'Booklets, timetables, year planner & waṣiyyah'],
+        ['women', 'book', 'rose', 'Sisters’ fiqh', 'Ṣalāh, Ṣiyām, purity & Ramaḍān worship'],
         ['modesty', 'garment', 'rose', 'Dress & ʿawrah', 'From the Qurʾān and Sunnah'],
         ['about', 'info', 'indigo', 'About, sources & contact', 'References, privacy, feedback']
       ]
@@ -429,7 +431,7 @@
             '<a class="set h-' +
             r[2] +
             '" href="' +
-            (r[0] === 'modesty' || r[0] === 'print' ? '#/' + r[0] : '#/settings/' + r[0]) +
+            (r[0] === 'modesty' || r[0] === 'women' || r[0] === 'print' ? '#/' + r[0] : '#/settings/' + r[0]) +
             '"><span class="badge">' +
             ic(r[1], 's') +
             '</span><div class="grow"><div class="t">' +

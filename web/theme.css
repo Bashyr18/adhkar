@@ -11970,3 +11970,226 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   margin-inline-start: 7px;
   color: var(--t2);
 }
+
+/* Inline 1× / 3× selector for the three Quls inside After Ṣalāh */
+.quls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin: 10px 0 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--s1);
+}
+.quls-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.quls-lbl b {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--t1);
+}
+.quls-lbl span {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--t3);
+}
+.quls-bar .seg.sm {
+  flex: none;
+  margin: 0;
+}
+
+/* Shareable Reminder of the Day card (verified high-reward small deeds) */
+.rem-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px 14px;
+  border-color: color-mix(in srgb, var(--h, var(--gold)) 22%, var(--line));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--h, var(--gold)) 6%, var(--s1)), var(--s1) 62%);
+}
+.rem-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rem-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.rem-cat {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--h, var(--gold)) 14%, transparent);
+  color: var(--h, var(--gold2));
+}
+.rem-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: var(--s2);
+  color: var(--t2);
+  font: 600 11.5px/1 var(--f-ui);
+  cursor: pointer;
+  flex: none;
+  transition:
+    border-color 0.2s,
+    color 0.2s;
+}
+.rem-next:hover {
+  border-color: color-mix(in srgb, var(--h, var(--gold)) 42%, var(--line2));
+  color: var(--t1);
+}
+.rem-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--t1);
+}
+.rem-ar {
+  margin: 0;
+  font: 400 clamp(18px, 4.6vw, 22px) / 1.9 var(--f-ar);
+  color: var(--t1);
+  text-align: right;
+  direction: rtl;
+}
+.rem-en {
+  margin: 0;
+  font: 500 13.5px/1.6 var(--f-ui);
+  color: var(--t2);
+}
+.rem-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.rem-ref {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--t3);
+  text-decoration: none;
+}
+.rem-ref:hover {
+  color: var(--h, var(--gold2));
+}
+.rem-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+.rem-share,
+.rem-all {
+  min-height: 34px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  gap: 5px;
+}
+.deed-sh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: var(--s2);
+  color: var(--t2);
+  font: 600 11px/1 var(--f-ui);
+  cursor: pointer;
+}
+.deed-sh:hover {
+  color: var(--gold2);
+  border-color: var(--gold-line);
+}
+@media (max-width: 360px) {
+  .quls-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .quls-bar .seg.sm {
+    align-self: flex-end;
+  }
+}
+
+/* Sisters' Fiqh (#/women) wrapped two-line tabs & action links (zero horizontal scroll at 320px) */
+.w-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.w-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: var(--s1);
+  color: var(--t2);
+  font: 600 13px/1.2 var(--f-ui);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--out),
+    border-color 0.2s var(--out),
+    color 0.2s var(--out);
+}
+.w-tab:hover {
+  color: var(--t1);
+  border-color: color-mix(in srgb, var(--rose) 42%, var(--line2));
+}
+.w-tab.on {
+  background: color-mix(in srgb, var(--rose) 15%, var(--s1));
+  border-color: color-mix(in srgb, var(--rose) 48%, transparent);
+  color: var(--rose);
+}
+.w-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.w-acts .btn {
+  flex: 1 1 140px;
+  min-height: 40px;
+  gap: 6px;
+}
+.w-note-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--s1);
+  color: var(--t3);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.w-note-box svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--t3);
+}

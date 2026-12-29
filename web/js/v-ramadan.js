@@ -1514,6 +1514,20 @@
         '</div>';
     if (info.on) {
       h += heroHtml(true) + A.ramadanNow() + A.rmRows([A.sightingRow(), A.gapsRow(true)]);
+      if (S.profile.gender === 'f')
+        h +=
+          '<a class="occ slim press h-rose" href="#/women/ramadan"><div class="badge b-s">' +
+          ic('heart', 's') +
+          '</div><div class="grow no-tr"><div class="t">' +
+          tx('Worship for sisters in Ramaḍān', 'عبادة المرأة في رمضان') +
+          '</div><div class="d">' +
+          tx(
+            'Break days, Laylat al-Qadr, feeding those who fast & qaḍāʾ',
+            'أيام العذر وليلة القدر وإفطار الصائمين والقضاء'
+          ) +
+          '</div></div><span class="faint">' +
+          ic('right', 's') +
+          '</span></a>';
       if (eve) h += eidCard() + fitrCard();
       if (ten) h += nightsCard(info) + fitrCard();
       h += taraweehCard(info) + khatmCard(info) + fastsCard(info, k);

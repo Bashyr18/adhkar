@@ -422,6 +422,8 @@
         autoCopy: false,
         /* the tahlīl of the morning and the evening: 10 times, or the 100 of the day */
         tahlil: 10,
+        /* the three Quls after ṣalāh: 1× after every obligatory prayer (Abū Dāwūd 1523), or 3× (Abū Dāwūd 5082 / Tirmidhī 3575) */
+        salahQuls: 1,
         trackPrayers: true,
         sound: false,
         count: 'fingers',
@@ -2176,9 +2178,35 @@
       .map(function (e, i) {
         var it = D.items[e.u],
           target = e.n != null ? e.n : it.count,
-          full = e.u === 'tahlil' && c.track && S.prefs.tahlil === 100 && D.items.daily100;
+          full = e.u === 'tahlil' && c.track && S.prefs.tahlil === 100 && D.items.daily100,
+          isSalahQul = cid === 'salah' && (e.u === 'ikhlas' || e.u === 'falaq' || e.u === 'nas'),
+          qul3 = isSalahQul && S.prefs.salahQuls === 3;
         /* the hundred of the day, said here by those who choose it: its number and its reference come together */
         if (full) target = full.count;
+        if (qul3) target = 3;
+        var refs = full ? full.refs : it.refs,
+          note = it.note;
+        if (isSalahQul) {
+          var baseQ = (it.refs || []).filter(function (r) {
+            return /quran\.com/.test(r.u || '');
+          });
+          refs = baseQ.concat(
+            qul3
+              ? [
+                  { l: 'Sunan Abī Dāwūd 1523', u: 'https://sunnah.com/abudawud:1523' },
+                  { l: 'Sunan Abī Dāwūd 5082', u: 'https://sunnah.com/abudawud:5082' },
+                  { l: 'Jāmiʿ at-Tirmidhī 3575', u: 'https://sunnah.com/tirmidhi:3575' },
+                  { l: 'Ḥiṣn al-Muslim 70', u: 'https://sunnah.com/hisn:70' }
+                ]
+              : [
+                  { l: 'Sunan Abī Dāwūd 1523', u: 'https://sunnah.com/abudawud:1523' },
+                  { l: 'Ḥiṣn al-Muslim 70', u: 'https://sunnah.com/hisn:70' }
+                ]
+          );
+          note = qul3
+            ? 'Set to 3×: reciting the three sūrahs three times morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan); once after every obligatory prayer is in Sunan Abī Dāwūd 1523 (Ṣaḥīḥ).'
+            : 'Once after every obligatory prayer (Sunan Abī Dāwūd 1523, Ṣaḥīḥ). Three times in the morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan).';
+        }
         return {
           uid: e.u,
           id: e.u.split(':').pop(),
@@ -2191,8 +2219,8 @@
           ar: it.ar,
           tr: it.tr,
           en: it.en,
-          note: it.note,
-          refs: full ? full.refs : it.refs,
+          note: note,
+          refs: refs,
           tag: it.tag,
           long: !!it.long,
           kind: it.kind === 'flag' ? 'flag' : target ? 'fixed' : 'open',

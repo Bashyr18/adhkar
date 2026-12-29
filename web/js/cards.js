@@ -101,8 +101,92 @@
     return d === 12 ? 'three' : '';
   };
   /* everything the sheet, the reminder and the picture need, from one place */
+  var DEED_HUE = {
+    Remembrance: 'goldh',
+    Qurʾān: 'jade',
+    Prayer: 'jade',
+    Fasting: 'teal',
+    Family: 'rose',
+    Character: 'sand'
+  };
+  var DEED_POOL = [
+    'dhikr_jihad',
+    'parents_jihad',
+    'jamaah',
+    'parents_mother',
+    'kinship',
+    'charity_forgive',
+    'morning_adad',
+    'twowords',
+    'tahlil100',
+    'wudu',
+    'rawatib',
+    'duha',
+    'salawat',
+    'ikhlas',
+    'smile',
+    'path',
+    'subhan100',
+    'small'
+  ];
+  var remShift = 0;
+  function deedById(did) {
+    var list = A.DEEDS || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === did) return list[i];
+    return null;
+  }
+  function deedHadithKey(d) {
+    var u = d && d.refs && d.refs[0] && d.refs[0].u;
+    var m = u && /sunnah\.com\/([^?]+)/.exec(u);
+    return m ? m[1] : '';
+  }
+  function pickDailyDeed(key) {
+    var list = DEED_POOL.filter(function (id) {
+      var d = deedById(id),
+        hk = deedHadithKey(d);
+      return !!(d && hk && window.HADITH && window.HADITH[hk]);
+    });
+    if (!list.length) return null;
+    var p = String(key || A.today())
+      .split('-')
+      .map(Number);
+    var seed = (p[0] || 2026) * 372 + (p[1] || 1) * 31 + (p[2] || 1) + remShift;
+    return deedById(list[((seed % list.length) + list.length) % list.length]);
+  }
+  function fmtDeedRef(dd, dH) {
+    var refL = dd && dd.refs && dd.refs[0] ? dd.refs[0].l : '',
+      trRef = A.T(refL),
+      hasG = /Ṣaḥīḥ|Ḥasan|صحيح|حسن/.test(trRef),
+      trG = !hasG && dH && dH.g ? A.T(dH.g) : '';
+    return trG ? trRef + ' · ' + trG : trRef;
+  }
   A.cardFor = function (id, day) {
     if (/^g-/.test(id || '')) return A.greetCard(id.slice(2));
+    if (/^deed-/.test(id || '')) {
+      var dd = deedById(id.slice(5)),
+        dk = deedHadithKey(dd),
+        dH = dk && window.HADITH && window.HADITH[dk];
+      if (!dd || !dH) return null;
+      var dTitle = A.T(dd.t),
+        dRef = fmtDeedRef(dd, dH),
+        dHue = DEED_HUE[dd.g] || 'goldh',
+        dSelf = {
+          id: id,
+          title: dTitle,
+          head: L('Reminder of the day', 'تذكير اليوم'),
+          arabic: dH.ar,
+          text: function () {
+            return A.withAppLink([dTitle, dH.ar, A.ar() ? '' : '“' + dH.en + '”', dRef].filter(Boolean).join('\n\n'));
+          },
+          draw: function (fmt, k) {
+            return A.shareCard({ ar: dH.ar, en: dH.en, refs: [{ l: dRef }], day: day }, dTitle, dHue, fmt, k);
+          },
+          open: function () {
+            A.openCardSheet(dSelf);
+          }
+        };
+      return dSelf;
+    }
     var rm = /^rm-(\d+)$/.exec(id || '');
     if (rm) {
       var i = +rm[1],
@@ -150,6 +234,73 @@
   };
   A.acts['day-card'] = function (el) {
     A.openDayCard(el.dataset.id);
+  };
+  A.acts['rem-next'] = function (el) {
+    remShift++;
+    A.N.haptic('tick');
+    var box = el && el.closest && el.closest('.rem-card');
+    if (box) {
+      var fresh = A.deedReminderCard(A.today(), box.classList.contains('in-deeds'));
+      if (fresh) {
+        var tmp = document.createElement('div');
+        tmp.innerHTML = fresh;
+        var nextEl = tmp.firstElementChild;
+        if (nextEl) {
+          box.replaceWith(nextEl);
+          if (A.localize) A.localize(nextEl);
+          return;
+        }
+      }
+    }
+    A.rerender();
+  };
+  /* Calm, shareable daily reminder centered on verified high-reward small deeds */
+  A.deedReminderCard = function (key, inDeeds) {
+    var dd = pickDailyDeed(key);
+    if (!dd) return '';
+    var dk = deedHadithKey(dd),
+      dH = window.HADITH && window.HADITH[dk];
+    if (!dH) return '';
+    var hue = DEED_HUE[dd.g] || 'goldh',
+      fullRef = fmtDeedRef(dd, dH),
+      enTxt = dH.en || dd.r || '';
+    return (
+      '<article class="card rem-card' +
+      (inDeeds ? ' in-deeds' : '') +
+      ' h-' +
+      hue +
+      '"><div class="rem-head"><div class="rem-meta"><span class="eyebrow" style="color:var(--h)">' +
+      esc(A.T('Reminder of the day')) +
+      '</span><span class="rem-cat">' +
+      esc(A.T(dd.g)) +
+      '</span></div><button type="button" class="rem-next" data-a="rem-next" aria-label="' +
+      esc(A.T('Next reminder')) +
+      '">' +
+      ic('swap', 'xs') +
+      '<span>' +
+      esc(A.T('Next')) +
+      '</span></button></div><div class="rem-title no-tr">' +
+      esc(A.T(dd.t)) +
+      '</div><p class="rem-ar" lang="ar" dir="rtl">' +
+      esc(dH.ar) +
+      '</p>' +
+      (A.ar() ? '' : '<p class="rem-en">“' + esc(enTxt) + '”</p>') +
+      '<div class="rem-foot"><a class="rem-ref no-tr" href="' +
+      esc((dd.refs && dd.refs[0] && dd.refs[0].u) || '#/deeds') +
+      '" data-a="ext">' +
+      esc(fullRef) +
+      '</a><div class="rem-acts"><button type="button" class="btn sec sm rem-share" data-a="day-card" data-id="deed-' +
+      dd.id +
+      '">' +
+      ic('share', 'xs') +
+      '<span>' +
+      esc(A.T('Share')) +
+      '</span></button>' +
+      (inDeeds
+        ? ''
+        : '<a class="btn ghost sm rem-all" href="#/deeds">' + esc(A.T('Small deeds')) + ic('right', 'xs') + '</a>') +
+      '</div></div></article>'
+    );
   };
   /* on Today: the day's name, its card's title, and the card one press away */
   A.dayCardRow = function (key) {

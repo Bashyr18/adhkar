@@ -1648,6 +1648,7 @@
     notebook: 'notebook',
     insights: 'insights',
     modesty: 'guide',
+    women: 'guide',
     print: 'print',
     desk: 'desk'
   };

@@ -872,7 +872,7 @@ for (let i = 0; i < 6; i++) {
   for (const h of ['#/', '#/adhkar', '#/c/morning', '#/r/morning/0', '#/saved', '#/tracker', '#/insights', '#/learn'])
     visit(env, h);
   ok(!env.errors.length, 'a removed dhikr in an older record breaks no page ' + env.errors.join(' | '));
-  ok(env.w.A.items('morning').length === 15, 'the morning adhkār are fifteen');
+  ok(env.w.A.items('morning').length === 16, 'the morning adhkār are sixteen (including Ṣaḥīḥ Muslim 2726)');
   {
     const A = env.w.A,
       find = (c) => A.items(c).filter((x) => x.id === 'tahlil')[0],
@@ -885,6 +885,68 @@ for (let i = 0; i < 6; i++) {
       'and the hundred of the day, with its own reference, by choice'
     );
     A.S.prefs.tahlil = was;
+
+    /* After-Ṣalāh 3 Quls: 1× (Abū Dāwūd 1523) and 3× (Abū Dāwūd 5082 / Tirmidhī 3575) */
+    const findQ = () => A.items('salah', 'fajr').filter((x) => x.id === 'ikhlas' || x.id === 'falaq' || x.id === 'nas'),
+      wasQ = A.S.prefs.salahQuls;
+    A.S.prefs.salahQuls = 1;
+    ok(
+      findQ().length === 3 && findQ().every((x) => x.target === 1 && x.refs.some((r) => /abudawud:1523/.test(r.u))),
+      'after-ṣalāh three Quls default to 1× with Abū Dāwūd 1523'
+    );
+    A.S.prefs.salahQuls = 3;
+    ok(
+      findQ().every(
+        (x) =>
+          x.target === 3 &&
+          x.refs.some((r) => /abudawud:1523/.test(r.u)) &&
+          x.refs.some((r) => /abudawud:5082/.test(r.u)) &&
+          x.refs.some((r) => /tirmidhi:3575/.test(r.u))
+      ),
+      'after-ṣalāh three Quls switch to 3× with separate morning/evening narrations'
+    );
+    A.S.prefs.salahQuls = wasQ;
+    const msHtml = A.print.sheets('salah');
+    ok(
+      msHtml.includes('×1 or ×3') && msHtml.includes('1523') && msHtml.includes('5082') && msHtml.includes('3575'),
+      'masjid after-ṣalāh printable shows ×1 or ×3 with both verified narrations'
+    );
+
+    /* Shareable Reminder of the Day for verified high-reward small deeds */
+    const todayHtml = visit(env, '#/');
+    ok(
+      todayHtml.includes('rem-card') && todayHtml.includes('Reminder of the day'),
+      'Today renders Reminder of the day card'
+    );
+    [
+      'deed-dhikr_jihad',
+      'deed-parents_jihad',
+      'deed-parents_mother',
+      'deed-kinship',
+      'deed-charity_forgive',
+      'deed-jamaah'
+    ].forEach((cid) => {
+      const card = A.cardFor(cid, '2026-12-29');
+      ok(card && card.arabic && card.text().length > 30, 'shareable deed card builds verbatim text: ' + cid);
+    });
+    const deedsHtml = visit(env, '#/deeds');
+    ok(
+      deedsHtml.includes('rem-card') && deedsHtml.includes('deed-sh'),
+      'Small deeds page renders reminder card and per-deed share buttons'
+    );
+
+    /* Sisters' Fiqh (#/women): all 5 sections + female prominence on Today & Ṣalāh */
+    const wasGen = A.S.profile.gender;
+    A.S.profile.gender = 'm';
+    ok(!visit(env, '#/').includes('#/women'), 'Today stays uncluttered for brothers');
+    A.S.profile.gender = 'f';
+    ok(visit(env, '#/').includes('#/women'), 'Today shows Sisters’ fiqh prominently for female profiles');
+    ok(visit(env, '#/salah').includes('#/women/salah'), 'Ṣalāh shows Sisters’ fiqh prominently for female profiles');
+    ['salah', 'siyam', 'purity', 'ramadan', 'dress'].forEach((sec) => {
+      const wh = visit(env, '#/women/' + sec);
+      ok(wh.includes('w-tabs') && wh.includes('w-note-box'), 'Sisters’ fiqh renders section: ' + sec);
+    });
+    A.S.profile.gender = wasGen;
   }
   {
     /* the weekly copy: only when asked for, once a week, and what it writes is a backup that reads back */
