@@ -259,13 +259,19 @@
       var bridge = window.AndroidBridge;
       if (bridge && bridge.notebookBio && bridge.notebookBioType) {
         var type = bridge.notebookBioType();
-        if (type === 'face' || type === 'touch' || type === 'strong') return type;
+        if (type === 'face' || type === 'touch' || type === 'strong' || type === 'hello') return type;
       }
     } catch (e) {}
     return '';
   }
   function biometricName(type) {
-    return type === 'face' ? 'Face ID' : type === 'touch' ? 'Touch ID' : txt('biometrics', 'البصمة');
+    return type === 'face'
+      ? 'Face ID'
+      : type === 'touch'
+        ? 'Touch ID'
+        : type === 'hello'
+          ? 'Windows Hello'
+          : txt('biometrics', 'البصمة');
   }
   function forgetBiometrics() {
     try {

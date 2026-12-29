@@ -30,6 +30,10 @@
     audioSession: 1,
     audioMeta: 1,
     mediaFloat: 1,
+    mediaWave: 1,
+    notebookBio: 1,
+    deskGeocode: 1,
+    openLocationSettings: 1,
     lanSync: 1,
     syncStop: 1,
     haptic: 1,
@@ -128,6 +132,8 @@
     'audioSession',
     'audioMeta',
     'mediaFloat',
+    'notebookBioType',
+    'notebookBio',
     'lanSync',
     'liveActivity',
     'startCompass',
@@ -158,6 +164,9 @@
     'deskNudgeNow',
     'deskNext',
     'deskPill',
+    'mediaWave',
+    'deskGeocode',
+    'openLocationSettings',
     'openFolder',
     'backup',
     'install',
@@ -171,11 +180,6 @@
   ];
   var B = {},
     D = {};
-  // No mobile biometric provider here. The notebook remains password-only.
-  B.notebookBioType = function () {
-    return '';
-  };
-  B.notebookBio = function () {};
   // There are no home-screen widgets to keep the sessions for.
   B.shelf = function () {};
   B.takeShelfEvents = function () {
@@ -221,16 +225,66 @@
     }
     blobs = {};
   };
-  var Q = { list: [], i: 0, el: null, rate: 1, t: 0, gen: 0, held: false };
+  var Q = { list: [], i: 0, el: null, rate: 1, t: 0, gen: 0, held: false, ctx: null, ana: null, src: null, buf: null };
   function setMsState(st) {
     try {
       if (navigator.mediaSession) navigator.mediaSession.playbackState = st;
+    } catch (e) {}
+  }
+  function attachWave(a) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!Q.ctx) {
+        Q.ctx = new AC();
+        Q.ana = Q.ctx.createAnalyser();
+        Q.ana.fftSize = 64;
+        Q.ana.smoothingTimeConstant = 0.62;
+        Q.ana.connect(Q.ctx.destination);
+        Q.buf = new Uint8Array(Q.ana.frequencyBinCount);
+      }
+      if (Q.src) {
+        try {
+          Q.src.disconnect();
+        } catch (e) {}
+        Q.src = null;
+      }
+      Q.src = Q.ctx.createMediaElementSource(a);
+      Q.src.connect(Q.ana);
+      if (Q.ctx.state === 'suspended') Q.ctx.resume().catch(function () {});
+    } catch (e) {}
+  }
+  function pauseWave() {
+    try {
+      if (Q.ctx && Q.ctx.state === 'running') Q.ctx.suspend().catch(function () {});
+    } catch (e) {}
+  }
+  function sampleWave() {
+    if (!Q.ana || !Q.buf || !Q.el || Q.el.paused || Q.held) return;
+    if (!document.hidden && document.hasFocus()) return;
+    try {
+      if (Q.ctx && Q.ctx.state === 'suspended') Q.ctx.resume().catch(function () {});
+      Q.ana.getByteFrequencyData(Q.buf);
+      var out = [];
+      for (var i = 0; i < 9; i++) {
+        var b0 = 1 + i * 2,
+          v = ((Q.buf[b0] || 0) + (Q.buf[b0 + 1] || 0)) / 510;
+        out.push(+Math.min(1, v * 1.45).toFixed(3));
+      }
+      D.mediaWave(out);
     } catch (e) {}
   }
   function stopEl() {
     Q.gen++;
     Q.wait = false;
     clearInterval(Q.t);
+    if (Q.src) {
+      try {
+        Q.src.disconnect();
+      } catch (e) {}
+      Q.src = null;
+    }
+    pauseWave();
     if (Q.el) {
       Q.el.onended = Q.el.onerror = null;
       try {
@@ -267,6 +321,7 @@
       var a = (Q.el = new Audio(url));
       a.playbackRate = Q.rate;
       a.cut = cut;
+      attachWave(a);
       if (cut.from) a.currentTime = cut.from;
       a.onended = function () {
         if (a !== Q.el || gen !== Q.gen) return;
@@ -290,6 +345,7 @@
       var a = Q.el;
       if (!a || !a.duration) return;
       if (a.cut.to && a.currentTime >= a.cut.to) return a.onended();
+      if (said % 2 === 0) sampleWave();
       if (said++ % 4 || !nat().onAudioPos) return;
       var from = a.cut.from;
       nat().onAudioPos(
@@ -312,7 +368,7 @@
     }
     Q.i = 0;
     Q.held = false;
-    Q.rate = Math.max(0.5, Math.min(1.5, +rate || 1));
+    Q.rate = Math.max(0.5, Math.min(2, +rate || 1));
     if (Q.list.length) next();
   };
   /* more to follow what is playing, without a pause between */
@@ -328,11 +384,13 @@
     clearInterval(Q.t);
     Q.t = 0;
     if (Q.el) Q.el.pause();
+    pauseWave();
     setMsState('paused');
   };
   B.audioResume = function () {
     Q.held = false;
     if (Q.el) {
+      if (Q.ctx && Q.ctx.state === 'suspended') Q.ctx.resume().catch(function () {});
       Q.el.play().then(
         function () {
           setMsState('playing');

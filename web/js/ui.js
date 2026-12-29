@@ -111,6 +111,12 @@
       (wide < 600 || (navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600 && wide < 1000))
     );
   };
+  A.deskMode = function () {
+    return !!(window.ADHKAR_DESKTOP || /[?&]desk(=|&|$)/.test(location.search));
+  };
+  A.capHeader = function () {
+    return A.phoneLayout() || A.deskMode();
+  };
   A.V = {}; /* views: name → function(params) → { html, title, tab, bare, mount(el), tick(el) } */
   A.acts = {}; /* delegated actions: data-a="name" */
 
@@ -1500,14 +1506,24 @@
   var mast = null;
   function dressHeader(name, view) {
     var top = view.querySelector(':scope > .top'),
-      cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead');
+      cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead'),
+      desk = A.deskMode(),
+      topBtn =
+        '<button class="ib ghost cap-extra cap-top-btn" data-a="page-top" aria-label="' +
+        (A.ar() ? 'العودة إلى أعلى الصفحة' : 'Back to top') +
+        '" title="' +
+        (A.ar() ? 'العودة إلى أعلى الصفحة' : 'Back to top') +
+        '">' +
+        ic('up', 's') +
+        '</button>';
     if (!top && !cover && name !== 'search') return;
     view.dataset.cap = name;
     if (cover && !view.querySelector('.cap-summary')) {
       var profile = name === 'profile',
         link = view.querySelector('a[href^="#/r/"]'),
-        title = cover.querySelector('h1'),
-        summary =
+        title = cover.querySelector('h1');
+      if (title) {
+        var summary =
           '<div class="cap-summary">' +
           (profile ? A.avatar(32) : '') +
           '<b dir="auto" class="cap-name' +
@@ -1515,44 +1531,53 @@
           '">' +
           esc(title.textContent) +
           '</b>';
-      if (profile)
-        summary +=
-          '<a class="ib ghost" href="#/settings" aria-label="' + A.T('Settings') + '">' + ic('gear', 's') + '</a>';
-      else if (link)
-        summary +=
-          '<a class="ib" href="' +
-          esc(link.getAttribute('href')) +
-          '" aria-label="' +
-          esc(link.textContent.trim()) +
-          '">' +
-          ic('book', 's') +
-          '</a>';
-      cover.insertAdjacentHTML('beforebegin', summary + '</div>');
+        if (desk) summary += topBtn;
+        if (profile)
+          summary +=
+            '<a class="ib ghost" href="#/settings" aria-label="' +
+            A.T('Settings') +
+            '" title="' +
+            A.T('Settings') +
+            '">' +
+            ic('gear', 's') +
+            '</a>';
+        else if (link)
+          summary +=
+            '<a class="ib" href="' +
+            esc(link.getAttribute('href')) +
+            '" aria-label="' +
+            esc(link.textContent.trim()) +
+            '" title="' +
+            esc(link.textContent.trim()) +
+            '">' +
+            ic('book', 's') +
+            '</a>';
+        cover.insertAdjacentHTML('beforebegin', summary + '</div>');
+      }
     }
     if (top && !top.querySelector('.cap-extra')) {
       var extra =
         name === 'adhkar' ? ['search', 'Search', 'search'] : name === 'salah' ? ['qibla', 'Qibla', 'qibla'] : null;
       var actions = top.querySelector('.acts');
-      if (extra && actions)
+      if (extra && actions) {
         actions.insertAdjacentHTML(
           'afterbegin',
           '<a class="ib ghost cap-extra" href="#/' +
             extra[0] +
             '" aria-label="' +
             extra[1] +
+            '" title="' +
+            A.T(extra[1]) +
             '">' +
             ic(extra[2], 's') +
             '</a>'
         );
-      else if (!actions || name === 'tracker')
-        (actions || top).insertAdjacentHTML(
-          'beforeend',
-          '<button class="ib ghost cap-extra" data-a="page-top" aria-label="' +
-            (A.ar() ? 'العودة إلى أعلى الصفحة' : 'Back to top') +
-            '">' +
-            ic('up', 's') +
-            '</button>'
-        );
+        if (desk) actions.insertAdjacentHTML('afterbegin', topBtn);
+      } else if (desk && actions) {
+        actions.insertAdjacentHTML('afterbegin', topBtn);
+      } else if (!actions || name === 'tracker') {
+        (actions || top).insertAdjacentHTML('beforeend', topBtn);
+      }
     }
   }
   function mobileHeader(name, view, y) {
@@ -1560,13 +1585,32 @@
     dressHeader(name, view);
     var top = view.querySelector(':scope > .top'),
       cover = view.querySelector(':scope > .yo-h, :scope > .phead, :scope > .chead'),
-      back = view.querySelector(':scope > .back');
+      back = view.querySelector(':scope > .back'),
+      desk = A.deskMode();
     if (!top && !cover && name !== 'search') return;
     mast = {
       view: view,
       top: top,
       folded: false,
-      at: name === 'profile' ? 76 : cover ? (back ? 152 : 196) : back ? 18 : 14
+      at: desk
+        ? name === 'profile'
+          ? 108
+          : cover
+            ? back
+              ? 176
+              : 216
+            : back
+              ? 44
+              : 34
+        : name === 'profile'
+          ? 76
+          : cover
+            ? back
+              ? 152
+              : 196
+            : back
+              ? 18
+              : 14
     };
     view.classList.remove('compact', 'unfolding');
     foldHeader(y);
@@ -1727,7 +1771,7 @@
     var d = document.createElement('div');
     d.innerHTML = html;
     A.nameSwitches(d);
-    if (A.phoneLayout()) dressHeader(name, d);
+    if (A.capHeader()) dressHeader(name, d);
     if (A.ar()) A.localize(d);
     return d;
   }
@@ -1939,7 +1983,7 @@
         kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day, phase: built.phase };
     }
     var hit = !same && !opts.keep && KEEP[key] && kept[key],
-      reuse = hit && hit.node.hasAttribute('data-cap') === A.phoneLayout() && good(hit);
+      reuse = hit && hit.node.hasAttribute('data-cap') === A.capHeader() && good(hit);
     if (reuse) delete kept[key];
     else drop(key);
     var v;
@@ -1967,8 +2011,9 @@
     }
     /* every page that is not a main tab gets a way back to wherever you came from */
     var main =
-      ['today', 'adhkar', 'quran', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 &&
-      !r.a.length;
+      (['today', 'adhkar', 'quran', 'tracker', 'tasbih', 'salah', 'profile', 'welcome'].indexOf(r.name) >= 0 &&
+        !r.a.length) ||
+      (r.name === 'desk' && (r.a[0] === 'print' || r.a[0] === 'pc'));
     if (!reuse && !main && !v.bare && v.html.indexOf('data-a="back"') < 0) v.html = A.back('Back', '#/') + v.html;
     titles[location.hash || '#/'] = v.title;
     /* A device rotation can rebuild Today under the open reminder sheet. */
@@ -2058,7 +2103,7 @@
     /* keep scroll only when re-painting the same view; every new page starts cleanly at the top */
     var back = same ? y : 0;
     mast = null;
-    if (!v.bare && A.phoneLayout()) mobileHeader(r.name, app.querySelector('.view'), back);
+    if (!v.bare && A.capHeader()) mobileHeader(r.name, app.querySelector('.view'), back);
     /* said on <html> itself: asking with :has() restyled the whole page at every change inside it */
     var capped = app.querySelector('.view[data-cap]');
     if (capped) document.documentElement.setAttribute('data-capped', capped.dataset.cap);

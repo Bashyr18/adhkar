@@ -432,12 +432,15 @@ final class Overlay {
                 pill.onResize.run();
                 if (motion && lp.width > had) morph.grow(was - lp.x, lp.x + lp.width - was - had, ring, close, words);
                 Store.prefs(app).edit().putInt("nudgeTurn", other.optInt("turn") + 1).putLong("nudgeLast", System.currentTimeMillis()).apply();
-                words.setTranslationX(motion ? -dir * dp(ctx, 34) : 0);
-                words.animate().translationX(0).alpha(1f).setDuration(motion ? 240 : 0)
-                        .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0.9f, 0.3f, 1f)).start();
+                words.animate().cancel();
+                words.setTranslationX(motion ? -dir * dp(ctx, 26) : 0);
+                words.setAlpha(motion ? 0f : 1f);
+                words.animate().translationX(0).alpha(1f).setDuration(motion ? 165 : 0)
+                        .setInterpolator(new android.view.animation.PathInterpolator(0.18f, 0.92f, 0.28f, 1f)).start();
                 h.postDelayed(gone, 14000);
             };
-            if (motion) words.animate().translationX(dir * dp(ctx, 62)).alpha(0f).setDuration(120).withEndAction(swap).start();
+            if (motion) words.animate().translationX(dir * dp(ctx, 56)).alpha(0f).setDuration(55)
+                    .setInterpolator(new android.view.animation.AccelerateInterpolator(1.3f)).withEndAction(swap).start();
             else swap.run();
         };
     }

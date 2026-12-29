@@ -97,6 +97,44 @@ fn with_air(sky: &str, air: Option<&str>) -> String {
     if sky.starts_with('{') && air.starts_with('{') && air.ends_with('}') { format!("{{\"air\":{air},{}", &sky[1..]) } else { sky.to_string() }
 }
 
+fn pct_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() * 2);
+    for b in s.bytes() {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{:02X}", b));
+        }
+    }
+    out
+}
+
+/* Place lookup when a user types a town, suburb or village that isn't in the offline city list:
+   Open-Meteo's free geocoding endpoint only, no API key, no tracking, strictly host-checked. */
+pub fn geocode(query: String, ar: bool, seq: u64) {
+    let q = query.trim().to_string();
+    if q.chars().count() < 2 {
+        return;
+    }
+    std::thread::spawn(move || {
+        let lang = if ar { "ar" } else { "en" };
+        let url = format!(
+            "https://geocoding-api.open-meteo.com/v1/search?name={}&count=8&language={}&format=json",
+            pct_encode(&q),
+            lang
+        );
+        let got = open(&url, &|u| u.starts_with("https://") && host_of(u) == "geocoding-api.open-meteo.com")
+            .and_then(|r| text(r, 65536))
+            .unwrap_or_else(|_| "{}".into());
+        let j = js(&got);
+        ac::post(move || {
+            if let Some(a) = app() {
+                a.post(&format!("window.__native.onGeocode&&__native.onGeocode({seq},{j})"));
+            }
+        });
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::host_of;

@@ -1918,15 +1918,18 @@
   A.locateMe = function (cb) {
     var finish = function (r) {
       if (!r || r.error) {
+        var why = r && r.error;
         A.toast(
-          r && r.error === 'denied'
-            ? 'Location permission was denied'
-            : r && r.error === 'off'
+          why === 'denied'
+            ? window.ADHKAR_DESKTOP
+              ? 'Location is turned off in Windows. Search your city below or enable it in Settings.'
+              : 'Location permission was denied'
+            : why === 'off'
               ? 'Turn on location services and try again'
               : 'Could not get your location',
           'pin'
         );
-        cb && cb(false);
+        cb && cb(false, why);
         return;
       }
       var nb = nearest(r.lat, r.lng);
@@ -2144,6 +2147,81 @@
     }
     return h;
   };
+  var geoSeq = 0,
+    geoTimer = 0,
+    geoResults = [];
+  function renderGeo(list) {
+    if (!list || !list.length) return '';
+    return (
+      '<div class="lhead">' +
+      esc(A.ar() ? 'نتائج البحث العالمية' : 'Online matches') +
+      '</div>' +
+      list
+        .map(function (g, i) {
+          var sub = [g.admin1, g.country].filter(Boolean).join(' · ');
+          return (
+            '<button type="button" class="li" data-a="pick-geo" data-gi="' +
+            i +
+            '"><span class="badge b-s h-gold">' +
+            ic('pin', 's') +
+            '</span><div class="grow"><div class="t">' +
+            esc(g.name) +
+            '</div><div class="s">' +
+            esc(sub || g.lat.toFixed(3) + ', ' + g.lng.toFixed(3)) +
+            '</div></div></button>'
+          );
+        })
+        .join('')
+    );
+  }
+  if (window.__native) {
+    window.__native.onGeocode = function (seq, json) {
+      if (seq !== geoSeq) return;
+      var cl = document.getElementById('cl'),
+        q = document.getElementById('cq');
+      if (!cl || !q || q.value.trim().length < 2) return;
+      var parsed;
+      try {
+        parsed = typeof json === 'string' ? JSON.parse(json) : json;
+      } catch (e) {
+        parsed = null;
+      }
+      var raw = (parsed && parsed.results) || [];
+      geoResults = raw
+        .filter(function (x) {
+          return x && x.name && isFinite(x.latitude) && isFinite(x.longitude);
+        })
+        .map(function (x) {
+          return {
+            name: String(x.name),
+            admin1: String(x.admin1 || ''),
+            country: String(x.country || ''),
+            cc: String(x.country_code || ''),
+            lat: +Number(x.latitude).toFixed(5),
+            lng: +Number(x.longitude).toFixed(5),
+            tz: String(x.timezone || '')
+          };
+        });
+      var existing = cl.querySelector('.geo-wrap');
+      if (existing) existing.remove();
+      if (!geoResults.length) return;
+      var empty = cl.querySelector('.empty');
+      if (empty) empty.remove();
+      cl.insertAdjacentHTML('beforeend', '<div class="geo-wrap">' + renderGeo(geoResults) + '</div>');
+    };
+  }
+  function queueGeocode(val) {
+    clearTimeout(geoTimer);
+    geoResults = [];
+    var term = (val || '').trim();
+    if (term.length < 2 || !(window.DeskBridge && window.DeskBridge.deskGeocode)) return;
+    var mySeq = ++geoSeq;
+    geoTimer = setTimeout(function () {
+      try {
+        window.DeskBridge.deskGeocode(term, A.ar(), mySeq);
+      } catch (e) {}
+    }, 320);
+  }
   A.V.location = function () {
     var h =
       (S.profile.onboarded ? A.back('Back') : '') +
@@ -2165,13 +2243,19 @@
       (S.profile.onboarded ? A.compareLink() : '') +
       '<button type="button" class="btn pri wide" data-a="locate">' +
       ic('locate', 's') +
-      'Use my current location</button><button type="button" class="btn ghost" data-a="coords">Enter coordinates</button>';
+      'Use my current location</button><div id="locHelp" hidden></div><button type="button" class="btn ghost" data-a="coords">Enter coordinates</button>';
     h +=
       '<label class="search">' +
       ic('search', 's') +
-      '<input id="cq" type="search" placeholder="Search ' +
-      A.cityTotal.toLocaleString('en') +
-      ' cities or countries" autocomplete="off" aria-label="Search cities"></label><div class="card pad0" style="overflow:visible"><div class="list" id="cl">' +
+      '<input id="cq" type="search" placeholder="' +
+      esc(
+        window.ADHKAR_DESKTOP
+          ? A.ar()
+            ? 'اكتب اسم مدينتك أو بلدتك أو منطقتك'
+            : 'Type your city, town, or location'
+          : 'Search ' + A.cityTotal.toLocaleString('en') + ' cities or countries'
+      ) +
+      '" autocomplete="off" aria-label="Search cities"></label><div class="card pad0" style="overflow:visible"><div class="list" id="cl">' +
       A.cityList('') +
       '</div></div>';
     return {
@@ -2182,12 +2266,16 @@
       mount: function (el) {
         var q = $('#cq', el);
         A.loadCities(q, function () {
-          if (q.value) $('#cl', el).innerHTML = A.cityList(q.value);
+          if (q.value) {
+            $('#cl', el).innerHTML = A.cityList(q.value);
+            queueGeocode(q.value);
+          }
         });
         q.addEventListener(
           'input',
           A.cityInput(q, function () {
             $('#cl', el).innerHTML = A.cityList(q.value);
+            queueGeocode(q.value);
           })
         );
       }
@@ -2196,15 +2284,57 @@
   A.acts.locate = function (el) {
     el.innerHTML = '<span class="spin"></span>Locating…';
     el.disabled = true;
-    A.locateMe(function (ok) {
+    A.locateMe(function (ok, why) {
       if (ok) {
         if (A.route().name === 'location') A.goBack('#/salah');
         else A.rerender();
       } else {
         el.disabled = false;
         el.innerHTML = ic('locate', 's') + 'Try again';
+        if (window.ADHKAR_DESKTOP && (why === 'denied' || why === 'off')) {
+          var help = document.getElementById('locHelp');
+          if (help) {
+            help.hidden = false;
+            help.className = 'card row';
+            help.innerHTML =
+              '<div class="grow"><div style="font-weight:700">' +
+              esc(A.ar() ? 'خدمة الموقع متوقفة في ويندوز' : 'Windows location access is off') +
+              '</div><div class="faint small">' +
+              esc(
+                A.ar()
+                  ? 'فعّلها من إعدادات ويندوز، أو اكتب مدينتك أو منطقتك مباشرة في مربع البحث أدناه.'
+                  : 'Turn it on in Windows Settings, or simply type your city or town in the search box below.'
+              ) +
+              '</div></div><button type="button" class="btn ghost sm" data-a="win-loc-settings">' +
+              esc(A.ar() ? 'إعدادات الموقع' : 'Open settings') +
+              '</button>';
+          }
+          var q = document.getElementById('cq');
+          if (q)
+            try {
+              q.focus();
+            } catch (e) {}
+        }
       }
     });
+  };
+  A.acts['win-loc-settings'] = function () {
+    if (window.DeskBridge && window.DeskBridge.openLocationSettings) window.DeskBridge.openLocationSettings();
+  };
+  A.acts['pick-geo'] = function (el) {
+    var g = geoResults[+el.dataset.gi];
+    if (!g) return;
+    A.setLocation({
+      name: g.name,
+      country: g.country,
+      cc: g.cc,
+      lat: g.lat,
+      lng: g.lng,
+      tz: g.tz || '',
+      src: 'city'
+    });
+    A.N.haptic('success');
+    A.goBack('#/salah');
   };
   A.acts['pick-city'] = function (el) {
     var c = A.cityByIndex(+el.dataset.i);

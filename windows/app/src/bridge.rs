@@ -83,6 +83,20 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         /* ---------- the same as the phone ---------- */
         "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
         "mediaFloat" => { let (on,playing,color,ar,verse,page) = (b(0),b(1),s(2),b(3),s(4),n(5) as i32); ac::later(move || crate::player::update(on,playing,color,ar,verse,page)); None }
+        "mediaWave" => {
+            if let Some(arr) = args.first().and_then(|v| v.as_array()) {
+                let mut lv = [0.0f32; 9];
+                for (i, item) in arr.iter().take(9).enumerate() {
+                    lv[i] = item.as_f64().unwrap_or(0.0) as f32;
+                }
+                ac::later(move || crate::player::set_wave(lv));
+            }
+            None
+        }
+        "notebookBioType" => Some(json!(crate::bio::bio_type())),
+        "notebookBio" => { crate::bio::handle(s(0), s(1), s(2), s(3), b(4)); None }
+        "deskGeocode" => { net::geocode(s(0), b(1), n(2) as u64); None }
+        "openLocationSettings" => { ac::shell_open("ms-settings:privacy-location"); None }
         "audioSession" => { let on = b(0); SAID.fetch_add(1, Ordering::Relaxed); ac::later(move || recite(hwnd, on)); None }
         "ready" => { ac::later(|| if let Some(a) = app() { a.on_ready() }); None }
         "saveState" => { store::save_state(s(0), n(1) as u64); None }

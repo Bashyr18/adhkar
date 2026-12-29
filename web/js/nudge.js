@@ -300,7 +300,6 @@
       if (!next) return;
       A.N.haptic('tick');
       clearTimeout(hideT);
-      undrag();
       mine.style.setProperty('--dir', String(dir));
       mine.classList.add('out');
       var quick = !motionOn();
@@ -308,6 +307,7 @@
         function () {
           swapT = 0;
           if (el !== mine) return;
+          undrag();
           p = next;
           it = p;
           rep = A.pace ? A.pace.rep(it) : 2000;
@@ -329,11 +329,11 @@
           mine.classList.remove('from');
           setTimeout(function () {
             mine.classList.remove('fit');
-          }, 380);
+          }, 260);
           release();
           shown();
         },
-        quick ? 0 : 150
+        quick ? 0 : 55
       );
     }
     /* the first tap: the prompt gives its place back to the words */

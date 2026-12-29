@@ -222,23 +222,29 @@
       (A.upd ? A.upd.chip() : '') +
       '</div>' +
       '<div class="rl-next" id="rl-next"></div>' +
-      '<div class="rl-foot"><button class="rl-tool" data-desk="theme" title="' +
-      esc(L('Day or night', 'نهار أو ليل')) +
-      ' · Ctrl Shift L">' +
-      ic(dark ? 'sun' : 'moon', 19) +
-      '<span>' +
-      esc(dark ? L('Day', 'نهار') : L('Night', 'ليل')) +
-      '</span></button>' +
+      '<div class="rl-foot">' +
       (tab
         ? ''
-        : '<button class="rl-tool" data-desk="keys" title="' +
+        : '<button class="rl-tool rl-keys" data-desk="keys" title="' +
           esc(L('Keyboard shortcuts', 'اختصارات لوحة المفاتيح')) +
           ' · F1">' +
-          ic('kbd', 19) +
+          ic('kbd', 18) +
           '<span>' +
-          esc(L('Keys', 'المفاتيح')) +
+          esc(L('Shortcuts', 'الاختصارات')) +
           '</span></button>') +
-      '</div>';
+      '<button type="button" class="rl-theme-sw' +
+      (dark ? ' is-dark' : '') +
+      '" role="switch" aria-checked="' +
+      dark +
+      '" data-desk="theme" aria-label="' +
+      esc(L('Day or night', 'نهار أو ليل')) +
+      '" title="' +
+      esc(L('Day or night', 'نهار أو ليل')) +
+      ' · Ctrl Shift L"><i class="rl-sw-thumb" aria-hidden="true"></i><span class="rl-sw-sun" aria-hidden="true">' +
+      ic('sun', 15) +
+      '</span><span class="rl-sw-moon" aria-hidden="true">' +
+      ic('moon', 14) +
+      '</span></button></div>';
     paintNext();
   }
   function placeRail() {
@@ -257,6 +263,21 @@
     if (show) drawRail();
   }
   rail.addEventListener('click', function (e) {
+    var link = e.target.closest('a.rl-i.on');
+    if (link && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      var href = link.getAttribute('href');
+      if (href && (location.hash || '#/') === href && window.scrollY > 0) {
+        e.preventDefault();
+        window.scrollTo({
+          top: 0,
+          behavior:
+            S.prefs.motion && !S.prefs.calm && !matchMedia('(prefers-reduced-motion: reduce)').matches
+              ? 'smooth'
+              : 'auto'
+        });
+        return;
+      }
+    }
     var b = e.target.closest('[data-desk]');
     if (!b) return;
     var k = b.dataset.desk;
@@ -281,6 +302,7 @@
   var TITLES = {
     today: 'Today',
     adhkar: 'Adhkār',
+    quran: 'Qurʾān',
     tracker: 'Tracker',
     salah: 'Ṣalāh',
     profile: 'You',
@@ -419,7 +441,7 @@
     }
   };
   var across = function (e) {
-    return e.matches('header.top, .back, .dk-day, .dk-span');
+    return e.matches('header.top, .back, .dk-day, .dk-span, .cap-summary');
   };
   /* of several places the right column could start, the one that leaves the two columns closest in height */
   function balance(flat, cands) {
@@ -687,9 +709,13 @@
   }
   function wide() {
     var v = $('#app > .view'),
+      r = A.route(),
       name = pageKey();
     if (!v) return;
     v.classList.toggle('dk-wide', !!COLS[name]);
+    v.classList.toggle('dk-page', r.name === 'desk');
+    v.classList.toggle('dk-pcpage', r.raw === 'desk/pc');
+    v.classList.toggle('dk-print', r.raw === 'desk/print' || (r.raw && r.raw.indexOf('desk/print/') === 0));
     /* the quiz on a computer: a centred stage, the answers two by two, and the keys to answer with */
     v.classList.toggle('dk-quiz', name === 'learn/quiz');
     /* a collection: its scene across the top, the remembrances in two columns beneath */
@@ -875,6 +901,8 @@
     if (!tab && ctrl && k === '0') {
       e.preventDefault();
       B.deskZoom(1);
+      syncZoomUi(1);
+      A.toast(L('Size', 'الحجم') + ' ' + A.fmtN(100) + '%');
       return;
     }
     if (ctrl && e.shiftKey && (k === 'l' || k === 'L')) {
@@ -897,10 +925,22 @@
       B.quit();
       return;
     }
-    if (ctrl && /^[1-6]$/.test(k)) {
+    if (ctrl && /^[1-7]$/.test(k)) {
       e.preventDefault();
       A.go(NAV[+k - 1][4]);
       return;
+    }
+    if (!tab && e.altKey && !ctrl && !e.shiftKey && !typing(e)) {
+      if (k === 'ArrowLeft') {
+        e.preventDefault();
+        A.goBack('#/');
+        return;
+      }
+      if (k === 'ArrowRight') {
+        e.preventDefault();
+        history.forward();
+        return;
+      }
     }
     if (typing(e) || ctrl || e.altKey) return;
     /* Space is the counting circle: a tap moves on, holding pauses, exactly as a finger on the phone */
@@ -938,6 +978,16 @@
       }
     }
   });
+  document.addEventListener('mouseup', function (e) {
+    if (tab) return;
+    if (e.button === 3) {
+      e.preventDefault();
+      A.goBack('#/');
+    } else if (e.button === 4) {
+      e.preventDefault();
+      history.forward();
+    }
+  });
   document.addEventListener('keyup', function (e) {
     if (e.key !== ' ' || !spaceDown) return;
     var c = spaceDown;
@@ -947,10 +997,16 @@
     c.click();
     setTimeout(sessionPane, 250);
   });
+  function syncZoomUi(z) {
+    $$('#app [data-zoom]').forEach(function (x) {
+      x.classList.toggle('on', Math.abs(+x.dataset.zoom - z) < 0.02);
+    });
+  }
   function zoom(d) {
     var z = info().zoom || 1;
     z = Math.max(0.7, Math.min(2, Math.round((z + d) * 10) / 10));
     B.deskZoom(z);
+    syncZoomUi(z);
     A.toast(L('Size', 'الحجم') + ' ' + A.fmtN(Math.round(z * 100)) + '%');
   }
   Desk.keys = function () {
@@ -964,10 +1020,11 @@
         '</h4>' +
         row(kbd('Ctrl') + kbd('K'), 'Search or jump to anything', 'ابحث أو انتقل إلى أي شيء') +
         row(
-          kbd('Ctrl') + kbd('1') + '…' + kbd('6'),
-          'Today, Adhkār, Tracker, Ṣalāh, Duʿāʾ, You',
-          'اليوم، الأذكار، العدّاد، الصلاة، الدعاء، أنت'
+          kbd('Ctrl') + kbd('1') + '…' + kbd('7'),
+          'Today, Adhkār, Qurʾān, Tracker, Ṣalāh, Duʿāʾ, You',
+          'اليوم، الأذكار، القرآن، العدّاد، الصلاة، الدعاء، أنت'
         ) +
+        row(kbd('Alt') + kbd('←') + ' ' + kbd('→'), 'Back and forward', 'رجوع وتقدّم') +
         row(kbd('Esc'), 'Close, or go back', 'أغلق أو ارجع') +
         row(kbd('Ctrl') + kbd('P'), 'Print and PDF', 'الطباعة وPDF') +
         row(
@@ -978,6 +1035,15 @@
         row(kbd('Ctrl') + kbd('Shift') + kbd('L'), 'Day or night', 'نهار أو ليل') +
         row(kbd('F11'), 'Full screen', 'ملء الشاشة') +
         row(kbd('Ctrl') + kbd(','), 'This computer', 'هذا الحاسوب') +
+        '<h4>' +
+        esc(L('In the Qurʾān', 'في القرآن')) +
+        '</h4>' +
+        row(kbd('←') + ' ' + kbd('→'), 'Turn the page', 'قلب الصفحة') +
+        row(kbd('Space'), 'Play or pause recitation', 'تشغيل أو إيقاف التلاوة') +
+        row(kbd('G'), 'Go to sūrah or juzʾ', 'انتقل إلى سورة أو جزء') +
+        row(kbd('M'), 'Show or hide meaning', 'إظهار أو إخفاء المعنى') +
+        row(kbd('H'), 'Hide verses to test memory', 'إخفاء الآيات لاختبار الحفظ') +
+        row(kbd('F'), 'Hide or show reading bars', 'إخفاء أو إظهار أشرطة القراءة') +
         '<h4>' +
         esc(L('Counting', 'العدّ')) +
         '</h4>' +
@@ -2098,7 +2164,6 @@
       chip('print', L('Recitations stored', 'التلاوات المحفوظة'), mb(I.audio)) +
       '</div>';
     var html =
-      '<div class="view dk-page dk-pcpage">' +
       head(L('This computer', 'هذا الحاسوب'), L('Adhkār ', 'أذكار ') + (I.version || '')) +
       strip +
       '<div class="dk-grid">' +
@@ -2250,7 +2315,7 @@
       esc(L('Open the data folder', 'افتح مجلد البيانات')) +
       '</span></button></div></section>' +
       recitations() +
-      '</div></div>';
+      '</div>';
     return {
       title: L('This computer', 'هذا الحاسوب'),
       html: html,
@@ -2420,7 +2485,6 @@
                         'How many times, and every source'
                       ];
     var html =
-      '<div class="view dk-page dk-print">' +
       head(
         L('Print and PDF', 'الطباعة وPDF'),
         printWhat === 'family' || printWhat === 'sunnah'
@@ -2542,7 +2606,7 @@
       esc(L('Whole page', 'الصفحة كاملة')) +
       '</button></div></div><div class="dk-preview" id="dk-preview"><div class="dk-paper-wrap">' +
       sheetsFor(printWhat) +
-      '</div></div></div></div></div>';
+      '</div></div></div></div>';
     return {
       title: L('Print and PDF', 'الطباعة وPDF'),
       html: html,
@@ -2553,11 +2617,11 @@
             wrap = box && $('.dk-paper-wrap', box);
           if (!wrap || !box.clientWidth) return;
           /* the width of the room, or a whole A4 page (1123 px tall at full size) in the height there is */
-          var zw = (box.clientWidth - 60) / 794,
-            zp = (box.clientHeight - 60) / 1123,
-            sc = Math.min(1.1, Desk._ppFit === 'page' ? Math.min(zw, zp) : zw);
-          wrap.style.transformOrigin = 'top center';
-          wrap.style.transform = 'scale(' + sc.toFixed(3) + ')';
+          var zw = (box.clientWidth - 52) / 794,
+            zp = (box.clientHeight - 52) / 1123,
+            sc = Math.max(0.35, Math.min(1.1, Desk._ppFit === 'page' ? Math.min(zw, zp) : zw));
+          wrap.style.transform = '';
+          wrap.style.zoom = sc.toFixed(3);
         });
         fit();
         requestAnimationFrame(fit);

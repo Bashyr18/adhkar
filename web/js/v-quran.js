@@ -220,6 +220,10 @@
       if (e.key === 'ArrowLeft' || e.key === 'PageDown') go(R.p + step);
       else if (e.key === 'ArrowRight' || e.key === 'PageUp') go(R.p - step);
       else if (e.key === ' ') A.acts['q-listen']();
+      else if (e.key === 'f' || e.key === 'F') bars(R.el.classList.contains('imm'));
+      else if (e.key === 'g' || e.key === 'G') A.acts['q-find']();
+      else if (e.key === 'm' || e.key === 'M') A.acts['q-mean']();
+      else if (e.key === 'h' || e.key === 'H') A.acts['q-hide']();
       else if (e.key === 'Home') go(1);
       else if (e.key === 'End') go(K.pages);
       else return;
@@ -1751,7 +1755,7 @@
     );
   }
   var EQ = '<span class="qp-eq" aria-hidden="true"><i></i><i></i><i></i></span>';
-  function who(act, label) {
+  function who(act, label, cue) {
     return (
       '<button type="button" class="qp-who" data-a="' +
       act +
@@ -1759,7 +1763,9 @@
       label +
       '">' +
       EQ +
-      '<span><b class="no-tr"></b><small></small></span></button>'
+      '<span><span class="qp-name-row"><b class="no-tr"></b>' +
+      (cue ? '<em class="qp-chg">' + cue + '</em>' : '') +
+      '</span><small></small></span></button>'
     );
   }
   /* ---------- the pill ----------
@@ -2252,7 +2258,7 @@
     A.sheet(
       L('Recitation', 'التلاوة'),
       '<div class="qp q-rs-head">' +
-        who('q-reciter', L('Reciter', 'القارئ')) +
+        who('q-reciter', L('Change reciter', 'تغيير القارئ'), L('Change', 'تغيير')) +
         ctl() +
         '</div><div class="q-os">' +
         set(

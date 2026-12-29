@@ -7,8 +7,10 @@
 //! kept them, in %LOCALAPPDATA%\Adhkar.
 #![windows_subsystem = "windows"]
 
+mod bio;
 mod bridge;
 mod dialogs;
+mod jumplist;
 mod locate;
 mod net;
 mod nudge;
@@ -46,6 +48,7 @@ const NIGHT: u32 = 0x07080d;
 const DAY: u32 = 0xf5f1e9;
 const WM_TRAY: u32 = WM_APP + 2;
 const ID_OPEN: usize = 1; const ID_MORNING: usize = 2; const ID_EVENING: usize = 3; const ID_PILL: usize = 4; const ID_QUIT: usize = 5;
+const ID_QURAN: usize = 6; const ID_TRACKER: usize = 7; const ID_MEDIA: usize = 8;
 const TIMER_REMIND: usize = 7;
 
 /* ---------- the one window, and what it knows ---------- */
@@ -99,6 +102,7 @@ impl App {
         if !self.ready.replace(true) {
             update::tidy();
             bridge::settle(self.hwnd);
+            jumplist::update(self.ar.get());
         }
         let files: Vec<PathBuf> = self.pending_files.borrow_mut().drain(..).collect();
         for f in files { web::open_file(self, &f); }
@@ -125,6 +129,7 @@ impl App {
         ac::caption(self.hwnd, dark, if dark { NIGHT } else { DAY }, if dark { 0xf0e9dc } else { 0x282116 });
         if let Some(w) = self.web.borrow().as_ref() { ac::set_background(&w.controller, if dark { NIGHT } else { DAY }); }
         if let Some(p) = self.pill.borrow().as_ref() { p.render(); }
+        ac::later(player::refresh);
     }
     pub fn full_screen(&self, on: bool) {
         if on == self.full.get() { return; }
@@ -191,10 +196,22 @@ impl App {
             let ar = self.ar.get();
             let add = |id: usize, on: bool, en: &str, a: &str| { let _ = AppendMenuW(m, if on { MF_STRING | MF_CHECKED } else { MF_STRING }, id, &h(if ar { a } else { en })); };
             add(ID_OPEN, false, "Open Adhkār", "افتح أذكار");
+            let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
             add(ID_MORNING, false, "Morning adhkār", "أذكار الصباح");
             add(ID_EVENING, false, "Evening adhkār", "أذكار المساء");
-            add(ID_PILL, self.pill_on(), "The pill", "الكبسولة");
+            add(ID_QURAN, false, "Qurʾān", "القرآن الكريم");
+            add(ID_TRACKER, false, "Tracker", "العدّاد");
+            let (media_on, media_playing) = player::active_state();
+            if media_on {
+                let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
+                if media_playing {
+                    add(ID_MEDIA, false, "Pause recitation", "إيقاف التلاوة مؤقتًا");
+                } else {
+                    add(ID_MEDIA, false, "Resume recitation", "استئناف التلاوة");
+                }
+            }
             let _ = AppendMenuW(m, MF_SEPARATOR, 0, PCWSTR::null());
+            add(ID_PILL, self.pill_on(), "The pill", "الكبسولة");
             add(ID_QUIT, false, "Quit Adhkār", "أغلق أذكار");
             let mut p = POINT::default();
             let _ = GetCursorPos(&mut p);
@@ -208,6 +225,9 @@ impl App {
             ID_OPEN => self.bring(),
             ID_MORNING => { self.bring(); self.route("c/morning"); }
             ID_EVENING => { self.bring(); self.route("c/evening"); }
+            ID_QURAN => { self.bring(); self.route("quran"); }
+            ID_TRACKER => { self.bring(); self.route("tracker"); }
+            ID_MEDIA => self.post("window.A&&A.quran&&A.quran.sounding()&&A.kahfMedia('toggle')"),
             ID_PILL => { let on = !self.pill_on(); self.show_pill(on); self.post("window.Desk&&Desk.refresh&&Desk.refresh()"); }
             ID_QUIT => self.quit(),
             _ => {}
@@ -356,7 +376,10 @@ impl App {
         if self.tray_shown.get() { unsafe { let _ = Shell_NotifyIconW(NIM_MODIFY, &self.nid()); } }
     }
     pub fn set_pill(&self, json: &str) {
-        self.ar.set(json.contains("\"lang\":\"ar\""));
+        let next_ar = json.contains("\"lang\":\"ar\"");
+        if self.ar.replace(next_ar) != next_ar && self.ready.get() {
+            jumplist::update(next_ar);
+        }
         *self.pill_json.borrow_mut() = json.to_string();
         if let Some(p) = self.pill.borrow().as_ref() { p.set_info(json); }
     }
@@ -420,6 +443,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                         /* minimised, the window has no size: a page of no size counts as hidden, whatever it was told */
                         if !(bridge::reciting() && wp.0 == SIZE_MINIMIZED as usize) { let _ = w.controller.SetBounds(ac::client_rect(hwnd)); }
                     }
+                    ac::later(player::refresh);
                 }
                 return LRESULT(0);
             }
@@ -430,6 +454,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                         a.post("window.__native&&__native.lockNotebook&&__native.lockNotebook()");
                     }
                     if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.SetIsVisible(bridge::reciting() || (wp.0 != 0 && !IsIconic(hwnd).as_bool())); }
+                    ac::later(player::refresh);
                 }
             }
             WM_MOVE | WM_MOVING => { if let Some(a) = app() { if let Some(w) = a.web.borrow().as_ref() { let _ = w.controller.NotifyParentWindowPositionChanged(); } } }
@@ -452,6 +477,22 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
             WM_ACTIVATE => {
                 ac::later(player::refresh);
                 if (wp.0 & 0xffff) != 0 { if let Some(a) = app() { a.post("window.__native&&__native.onResume&&__native.onResume()"); } }
+            }
+            WM_ACTIVATEAPP => {
+                ac::later(player::refresh);
+            }
+            WM_APPCOMMAND => {
+                const APPCOMMAND_BROWSER_BACKWARD: u32 = 1;
+                const APPCOMMAND_BROWSER_FORWARD: u32 = 2;
+                let cmd = ((lp.0 >> 16) & 0x0fff) as u32;
+                if cmd == APPCOMMAND_BROWSER_BACKWARD {
+                    if let Some(a) = app() { a.post("window.A&&A.goBack&&A.goBack('#/')"); }
+                    return LRESULT(1);
+                }
+                if cmd == APPCOMMAND_BROWSER_FORWARD {
+                    if let Some(a) = app() { a.post("history.forward()"); }
+                    return LRESULT(1);
+                }
             }
             WM_TIMER if wp.0 == TIMER_REMIND => { if let Some(a) = app() { a.remind(); } return LRESULT(0); }
             WM_TRAY => {
@@ -502,6 +543,7 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRES
                     }
                     a.keep_bounds();
                     nudge::dismiss();
+                    player::close();
                     if let Some(p) = a.pill.borrow_mut().take() { p.close(); }
                     a.tray(false);
                     if let Some(w) = a.web.borrow_mut().take() { let _ = w.controller.Close(); }

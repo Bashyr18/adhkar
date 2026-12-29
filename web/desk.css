@@ -258,7 +258,9 @@ html.rail-mini .rl-fold {
 }
 .rl-foot {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
@@ -266,9 +268,10 @@ html.rail-mini .rl-fold {
   flex: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
-  height: 40px;
+  height: 38px;
+  padding-inline: 10px;
   border: 0;
   border-radius: 11px;
   background: none;
@@ -284,6 +287,110 @@ html.rail-mini .rl-fold {
 .rl-tool:hover {
   background: var(--s2);
   color: var(--t1);
+}
+/* Sleek pill day/night toggle in the rail footer matching our accent & surface system */
+.rl-theme-sw {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 68px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 99px;
+  border: 1px solid var(--line2);
+  background: color-mix(in srgb, var(--s2) 85%, var(--bg));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  direction: ltr;
+  transition:
+    background-color 0.22s var(--out),
+    border-color 0.22s var(--out),
+    box-shadow 0.22s var(--out);
+}
+.rl-theme-sw:hover {
+  border-color: color-mix(in srgb, var(--gold2) 48%, var(--line2));
+}
+.rl-theme-sw:focus-visible {
+  outline: 2px solid var(--gold2);
+  outline-offset: 2px;
+}
+.rl-sw-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--gold2) 72%, #fff), var(--gold));
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--gold) 45%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s var(--out),
+    box-shadow 0.24s var(--out);
+}
+.rl-theme-sw.is-dark .rl-sw-thumb {
+  transform: translateX(34px);
+  background: linear-gradient(145deg, #eef2ff, color-mix(in srgb, var(--gold2) 32%, #cfd6ec));
+  box-shadow:
+    0 2px 10px rgba(15, 20, 40, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.rl-sw-sun,
+.rl-sw-moon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  transition:
+    color 0.2s var(--out),
+    opacity 0.2s var(--out);
+}
+.rl-sw-sun {
+  color: #3a2605;
+}
+.rl-sw-moon {
+  color: var(--t3);
+  opacity: 0.72;
+}
+.rl-theme-sw.is-dark .rl-sw-sun {
+  color: var(--t3);
+  opacity: 0.65;
+}
+.rl-theme-sw.is-dark .rl-sw-moon {
+  color: #1c2238;
+  opacity: 1;
+}
+/* Compact rail keeps the toggle clean and centered */
+html.rail-mini .rl-tool {
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+  flex: none;
+}
+html.rail-mini .rl-theme-sw {
+  width: 52px;
+  height: 28px;
+  padding: 2px;
+}
+html.rail-mini .rl-sw-thumb {
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+}
+html.rail-mini .rl-theme-sw.is-dark .rl-sw-thumb {
+  transform: translateX(24px);
+}
+html.rail-mini .rl-sw-sun svg,
+html.rail-mini .rl-sw-moon svg {
+  width: 13px;
+  height: 13px;
 }
 /* a narrow rail: icons only, their names on hover */
 html.rail-mini .rl-word,
@@ -334,6 +441,32 @@ html.rail-mini .rl-foot {
   }
   html.is-desk .rl-foot {
     flex-direction: column;
+    gap: 8px;
+  }
+  html.is-desk .rl-tool {
+    justify-content: center;
+    padding: 0;
+    width: 44px;
+    flex: none;
+  }
+  html.is-desk .rl-theme-sw {
+    width: 52px;
+    height: 28px;
+    padding: 2px;
+  }
+  html.is-desk .rl-sw-thumb {
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+  }
+  html.is-desk .rl-theme-sw.is-dark .rl-sw-thumb {
+    transform: translateX(24px);
+  }
+  html.is-desk .rl-sw-sun svg,
+  html.is-desk .rl-sw-moon svg {
+    width: 13px;
+    height: 13px;
   }
 }
 
@@ -1426,9 +1559,8 @@ html.has-rail #app > .view.dk-page {
 }
 .dk-paper-wrap {
   width: 210mm;
-  zoom: 0.62;
   margin: 0 auto;
-  overflow: hidden;
+  overflow: visible;
 }
 .dk-paper-wrap .pp-flow,
 .dk-paper-wrap .pp-page {
@@ -2475,4 +2607,220 @@ html.fold-h .toast.hi {
 html.fold-v .ob {
   width: min(calc(var(--fs) - 40px), 440px);
   margin-inline: max(16px, calc((var(--fs) - 440px) / 2)) auto !important;
+}
+
+/* ---------- Windows / Desktop morphing sticky header ---------- */
+@media screen {
+  html.has-rail[data-capped] {
+    scroll-padding-top: calc(var(--sat, 0px) + 74px);
+    scroll-padding-bottom: 32px;
+  }
+  html.has-rail .view[data-cap] {
+    --cap-h: 54px;
+    --cap-y: 0px;
+  }
+  html.has-rail .view.dk-two[data-cap] > :is(.top, .cap-summary, .sr-bar) {
+    grid-column: 1 / -1;
+  }
+  html.has-rail .view[data-cap] > .back {
+    top: calc(var(--sat, 0px) + 12px);
+    min-height: 44px;
+    height: 44px;
+    margin: 0;
+    flex: none;
+    gap: 5px;
+    padding-inline: 7px 14px;
+    transition:
+      background-color 0.2s var(--out),
+      border-color 0.2s var(--out),
+      box-shadow 0.2s var(--out),
+      color 0.2s var(--out);
+  }
+  html.has-rail .view.dk-two[data-cap] > .back {
+    margin-bottom: 14px;
+  }
+  html.has-rail .view[data-cap]:is(.compact, [data-cap='search']) > .back {
+    top: calc(var(--cap-y) + (var(--cap-h) - 40px) / 2);
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 12px;
+    justify-content: center;
+    background: color-mix(in srgb, var(--s2) 72%, transparent);
+    border-color: var(--line);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 26;
+  }
+  html.has-rail .view[data-cap]:is(.compact, [data-cap='search']) > .back:hover {
+    background: color-mix(in srgb, var(--gold) 14%, var(--s2));
+    border-color: color-mix(in srgb, var(--gold2) 38%, transparent);
+  }
+  html.has-rail .view[data-cap].compact > .back ~ :is(.top, .cap-summary) {
+    padding-inline-start: 52px;
+  }
+  html.has-rail .view[data-cap='search'] .sr-field {
+    margin-inline-start: 50px;
+  }
+  /* Reserve the exact resting footprint on wide & two-column views so folding causes zero vertical jump */
+  html.has-rail .view.dk-wide[data-cap].compact > .top {
+    margin-bottom: calc(var(--cap-rest) - var(--cap-h) + 22px);
+  }
+  html.has-rail .view.dk-two[data-cap].compact > .back + .top {
+    margin-top: -58px;
+    margin-bottom: calc(var(--cap-rest) + 58px - var(--cap-h) + 22px);
+  }
+  html.has-rail .view.dk-page[data-cap].compact > .top {
+    margin-bottom: calc(var(--cap-rest) - var(--cap-h));
+  }
+  html.has-rail .view[data-cap].compact > .top .dk-sub {
+    display: none;
+  }
+  html.has-rail .view[data-cap].compact > .top h1,
+  html.has-rail .view[data-cap] .cap-name {
+    font: 750 17.5px/1.4 var(--f-ui);
+    letter-spacing: -0.01em;
+  }
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary) .acts {
+    gap: 4px;
+  }
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary) .ib {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    color: var(--t2);
+    transition:
+      background-color 0.16s var(--out),
+      color 0.16s var(--out),
+      transform 0.16s var(--out);
+  }
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary) .ib:hover {
+    background: color-mix(in srgb, var(--t1) 8%, transparent);
+    color: var(--t1);
+  }
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary) .ib:active {
+    transform: scale(0.94);
+  }
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary) .cap-top-btn:hover,
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary) .cap-extra:hover {
+    background: color-mix(in srgb, var(--page, var(--gold2)) 14%, transparent);
+    color: var(--page, var(--gold2));
+  }
+  html.has-rail .view[data-cap='today'].compact .acts .avatar {
+    transform: scale(0.84);
+  }
+  html.has-rail .view[data-cap='today'].compact .me-btn {
+    width: 40px;
+    height: 40px;
+  }
+  html.has-rail .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
+    inset: 0 -16px 0;
+    border-radius: 0 0 18px 18px;
+    border: 1px solid color-mix(in srgb, var(--line2) 88%, transparent);
+    border-top: 0;
+    background:
+      linear-gradient(110deg, color-mix(in srgb, var(--page, var(--gold)) 10%, transparent), transparent 56%),
+      color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow:
+      0 14px 36px -20px rgba(0, 0, 0, 0.62),
+      inset 0 -1px 0 color-mix(in srgb, var(--gold2) 14%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  html.has-rail[data-theme='light'] .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
+    background:
+      linear-gradient(110deg, color-mix(in srgb, var(--page, var(--gold)) 8%, transparent), transparent 56%),
+      color-mix(in srgb, var(--bg) 86%, transparent);
+    box-shadow:
+      0 12px 28px -18px rgba(40, 33, 22, 0.16),
+      inset 0 -1px 0 color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+  /* Windows 11 half-screen Snap Layouts (640px–900px): tighten dock gutter cleanly */
+  @media (max-width: 900px) {
+    html.has-rail .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
+      inset: 0 -12px 0;
+      border-radius: 0 0 14px 14px;
+    }
+  }
+  html.has-rail .view[data-cap='search'].compact > .sr-bar::before {
+    inset: 0 -16px 0;
+  }
+  /* Coordinate sticky elements beneath the morphed desktop header */
+  html.has-rail .view[data-cap] .trk-chips {
+    top: calc(var(--sat, 0px) + var(--cap-h, 54px) + 6px);
+  }
+  html.has-rail .view[data-cap].compact .trk-chips {
+    box-shadow:
+      0 -8px 0 var(--bg),
+      0 14px 28px -18px rgba(0, 0, 0, 0.45);
+  }
+  html.has-rail[data-theme='light'] .view[data-cap].compact .trk-chips {
+    box-shadow:
+      0 -8px 0 var(--bg),
+      0 12px 24px -18px rgba(40, 33, 22, 0.14);
+  }
+  @media (min-height: 820px) {
+    html.has-rail .view.dk-trk[data-cap] .dk-ca {
+      top: calc(var(--sat, 0px) + var(--cap-h, 54px) + var(--trk-bar, 82px));
+    }
+  }
+  html.has-rail .view[data-cap='month'] .mt thead th,
+  html.has-rail .view[data-cap='location'] .lhead {
+    top: calc(var(--cap-h, 54px) + 4px);
+  }
+}
+
+/* ---------- Windows desktop-unique scrollbar & pointer polish ---------- */
+html.is-desk:not(.is-tab),
+html.is-desk:not(.is-tab) * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--t3) 34%, transparent) transparent;
+}
+html.is-desk:not(.is-tab) ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+html.is-desk:not(.is-tab) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.is-desk:not(.is-tab) ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--t3) 28%, transparent);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html.is-desk:not(.is-tab) ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--gold2) 55%, var(--t3));
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html.is-desk:not(.is-tab) ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@media (hover: hover) {
+  html.is-desk:not(.is-tab) .rl-i {
+    transition:
+      background-color 0.16s var(--out),
+      color 0.16s var(--out),
+      transform 0.16s var(--out);
+  }
+  html.is-desk:not(.is-tab) .rl-i:active {
+    transform: scale(0.98);
+  }
+  html.is-desk:not(.is-tab) .dk-pk,
+  html.is-desk:not(.is-tab) .dk-z {
+    transition:
+      background-color 0.16s var(--out),
+      border-color 0.16s var(--out),
+      color 0.16s var(--out),
+      transform 0.14s var(--out);
+  }
+  html.is-desk:not(.is-tab) .dk-pk:hover:not(.on),
+  html.is-desk:not(.is-tab) .dk-z:hover:not(.on) {
+    border-color: color-mix(in srgb, var(--gold2) 38%, transparent);
+    background: color-mix(in srgb, var(--gold2) 6%, var(--s2));
+  }
 }

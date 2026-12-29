@@ -202,18 +202,18 @@ final class FloatingPlayer {
         for (int i = 0; i < count; i++) {
             float normPos = mid == 0 ? 0f : (2f * i / mid) - 1f;
             // Sculpted cosine taper so edge bars breathe gently and the core feels acoustic.
-            float envelope = 0.42f + 0.58f * (float) Math.cos(normPos * Math.PI * 0.46);
+            float envelope = 0.44f + 0.56f * (float) Math.cos(normPos * Math.PI * 0.46);
             float amp = playing ? bars[i] : 0f;
-            float h = 1.45f + amp * maxHalf * envelope;
+            float h = 1.25f + amp * maxHalf * envelope;
             float bx = (i - mid / 2f) * pitch;
             if (ar) bx = -bx;
-            if (amp > 0.35f) {
-                ink.setColor(alpha(tint, Math.round(34 + amp * 46)));
-                ink.setStrokeWidth(barW + 2.4f);
+            if (amp > 0.42f) {
+                ink.setColor(alpha(tint, Math.round(22 + amp * 30)));
+                ink.setStrokeWidth(barW + 1.35f);
                 c.drawLine(bx, -h, bx, h, ink);
             }
-            int col = mix(tint, 0xfffaf7f0, amp * 0.48f);
-            int a = playing ? Math.round(135 + amp * 120) : 115;
+            int col = mix(tint, 0xfffaf7f0, amp * 0.42f);
+            int a = playing ? Math.round(145 + amp * 108) : 112;
             ink.setColor(alpha(col, a));
             ink.setStrokeWidth(barW);
             c.drawLine(bx, -h, bx, h, ink);
@@ -223,7 +223,7 @@ final class FloatingPlayer {
 
     private View makeButton(ViewGroup parent, String glyph, String label, int wDp, int hDp, Runnable action) {
         View v = new View(parent.getContext()) {
-            private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG | Paint.DITHER_FLAG);
             private final Path tri = new Path();
             private final RectF arc = new RectF();
             @Override protected void onDraw(Canvas c) {
@@ -244,39 +244,39 @@ final class FloatingPlayer {
                     // Compact mode: sculpted 11-bar acoustic wave + tabular verse ref + subtle expand cue.
                     c.save();
                     c.translate(ar ? 30f : -30f, 0f);
-                    drawWave(c, ink, COMPACT_BARS, 3.85f, 9.8f, 2.15f);
+                    drawWave(c, ink, COMPACT_BARS, 3.7f, 9.2f, 1.55f);
                     c.restore();
 
                     String text = verse.isEmpty() ? "···" : verse;
                     ink.setColor(0xfff6f3ec);
                     ink.setTextAlign(Paint.Align.CENTER);
                     ink.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-                    ink.setTextSize(12.2f);
+                    ink.setTextSize(12.0f);
                     float tw = ink.measureText(text);
-                    if (tw > 46f) ink.setTextSize(12.2f * 46f / tw);
+                    if (tw > 46f) ink.setTextSize(12.0f * 46f / tw);
                     float tx = ar ? -24f : 24f;
                     c.drawText(text, tx, -(ink.ascent() + ink.descent()) / 2f, ink);
 
                     // Subtle expand chevron tucked near the outer edge.
                     float cx = ar ? -52f : 52f;
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(1.5f);
+                    ink.setStrokeWidth(1.35f);
                     ink.setColor(0x78f6f3ec);
-                    c.drawLine(cx - 3f, -1.2f, cx, 1.8f, ink);
-                    c.drawLine(cx, 1.8f, cx + 3f, -1.2f, ink);
+                    c.drawLine(cx - 2.8f, -1.1f, cx, 1.7f, ink);
+                    c.drawLine(cx, 1.7f, cx + 2.8f, -1.1f, ink);
                 } else if (glyph.equals("wave")) {
                     // Expanded top strip: sculpted 15-bar live acoustic wave.
-                    drawWave(c, ink, EXPANDED_BARS, 4.1f, 9.5f, 2.15f);
+                    drawWave(c, ink, EXPANDED_BARS, 3.95f, 9.0f, 1.55f);
                 } else if (glyph.equals("open")) {
                     // Subtle accent-tinted jump-back pill: verse reference + crisp open-page micro-arrow.
-                    float pw = 35f, ph = 12.2f;
+                    float pw = 35f, ph = 12.0f;
                     arc.set(-pw, -ph, pw, ph);
                     ink.setStyle(Paint.Style.FILL);
-                    ink.setColor(alpha(tint, isPressed() ? 58 : 28));
+                    ink.setColor(alpha(tint, isPressed() ? 52 : 24));
                     c.drawRoundRect(arc, ph, ph, ink);
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(0.95f);
-                    ink.setColor(alpha(tint, isPressed() ? 150 : 88));
+                    ink.setStrokeWidth(0.75f);
+                    ink.setColor(alpha(tint, isPressed() ? 130 : 68));
                     c.drawRoundRect(arc, ph, ph, ink);
 
                     String text = verse.isEmpty() ? (page > 0 ? "p." + page : "···") : verse;
@@ -284,40 +284,40 @@ final class FloatingPlayer {
                     ink.setColor(0xfff6f3ec);
                     ink.setTextAlign(Paint.Align.CENTER);
                     ink.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
-                    ink.setTextSize(11.6f);
+                    ink.setTextSize(11.4f);
                     float tw = ink.measureText(text);
-                    if (tw > 46f) ink.setTextSize(11.6f * 46f / tw);
+                    if (tw > 46f) ink.setTextSize(11.4f * 46f / tw);
                     c.drawText(text, ar ? 7.5f : -7.5f, -(ink.ascent() + ink.descent()) / 2f, ink);
 
                     // Diagonal open-page micro-arrow (↗ in LTR, ↖ in RTL)
                     float ax = ar ? -23.5f : 23.5f, dir = ar ? -1f : 1f;
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(1.55f);
-                    ink.setColor(mix(tint, 0xfffaf7f0, 0.38f));
-                    c.drawLine(ax - dir * 3.1f, 3.1f, ax + dir * 3.1f, -3.1f, ink);
-                    c.drawLine(ax - dir * 0.6f, -3.1f, ax + dir * 3.1f, -3.1f, ink);
-                    c.drawLine(ax + dir * 3.1f, -3.1f, ax + dir * 3.1f, 0.6f, ink);
+                    ink.setStrokeWidth(1.35f);
+                    ink.setColor(mix(tint, 0xfffaf7f0, 0.35f));
+                    c.drawLine(ax - dir * 3.0f, 3.0f, ax + dir * 3.0f, -3.0f, ink);
+                    c.drawLine(ax - dir * 0.6f, -3.0f, ax + dir * 3.0f, -3.0f, ink);
+                    c.drawLine(ax + dir * 3.0f, -3.0f, ax + dir * 3.0f, 0.6f, ink);
                 } else if (glyph.equals("play")) {
                     // Track ring + live sweeping progress arc + luminous accent disc.
-                    float ringR = 17.2f;
+                    float ringR = 16.8f;
                     arc.set(-ringR, -ringR, ringR, ringR);
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(2.0f);
-                    ink.setColor(alpha(tint, 56));
+                    ink.setStrokeWidth(1.45f);
+                    ink.setColor(alpha(tint, 48));
                     c.drawCircle(0, 0, ringR, ink);
                     if (progress > 0.01f) {
                         ink.setColor(tint);
                         c.drawArc(arc, -90f, 360f * progress, false, ink);
                     }
                     ink.setStyle(Paint.Style.FILL);
-                    ink.setShader(new LinearGradient(0, -14f, 0, 14f,
-                        mix(tint, 0xffffffff, isPressed() ? 0.28f : 0.16f), tint, Shader.TileMode.CLAMP));
-                    c.drawCircle(0, 0, 14.2f, ink);
+                    ink.setShader(new LinearGradient(0, -13.8f, 0, 13.8f,
+                        mix(tint, 0xffffffff, isPressed() ? 0.26f : 0.14f), tint, Shader.TileMode.CLAMP));
+                    c.drawCircle(0, 0, 13.8f, ink);
                     ink.setShader(null);
-                    ink.setColor(0xff111520);
+                    ink.setColor(0xff10131c);
                     if (playing) {
-                        c.drawRoundRect(-4.4f, -5.4f, -1.2f, 5.4f, 1.3f, 1.3f, ink);
-                        c.drawRoundRect(1.2f, -5.4f, 4.4f, 5.4f, 1.3f, 1.3f, ink);
+                        c.drawRoundRect(-4.1f, -5.0f, -1.3f, 5.0f, 1.2f, 1.2f, ink);
+                        c.drawRoundRect(1.3f, -5.0f, 4.1f, 5.0f, 1.2f, 1.2f, ink);
                     } else {
                         tri.rewind();
                         tri.moveTo(-3.6f, -5.8f);
@@ -328,31 +328,31 @@ final class FloatingPlayer {
                     }
                 } else if (glyph.equals("close")) {
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(1.75f);
+                    ink.setStrokeWidth(1.45f);
                     ink.setColor(0xb8f6f3ec);
-                    c.drawLine(-4.2f, -4.2f, 4.2f, 4.2f, ink);
-                    c.drawLine(-4.2f, 4.2f, 4.2f, -4.2f, ink);
+                    c.drawLine(-4.0f, -4.0f, 4.0f, 4.0f, ink);
+                    c.drawLine(-4.0f, 4.0f, 4.0f, -4.0f, ink);
                 } else if (glyph.equals("collapse")) {
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(1.75f);
+                    ink.setStrokeWidth(1.45f);
                     ink.setColor(0xb8f6f3ec);
-                    c.drawLine(-4.5f, 1.6f, 0f, -2.8f, ink);
-                    c.drawLine(0f, -2.8f, 4.5f, 1.6f, ink);
+                    c.drawLine(-4.3f, 1.5f, 0f, -2.6f, ink);
+                    c.drawLine(0f, -2.6f, 4.3f, 1.5f, ink);
                 } else if (glyph.equals("stop")) {
                     ink.setColor(alpha(tint, 215));
-                    c.drawRoundRect(-5.2f, -5.2f, 5.2f, 5.2f, 1.8f, 1.8f, ink);
+                    c.drawRoundRect(-4.8f, -4.8f, 4.8f, 4.8f, 1.7f, 1.7f, ink);
                 } else {
                     // Prev / Next transport controls
                     ink.setColor(0xebf6f3ec);
                     if (glyph.equals("prev") != ar) c.scale(-1f, 1f);
                     ink.setStyle(Paint.Style.STROKE);
-                    ink.setStrokeWidth(1.9f);
-                    c.drawLine(5.4f, -5.2f, 5.4f, 5.2f, ink);
+                    ink.setStrokeWidth(1.55f);
+                    c.drawLine(5.1f, -4.8f, 5.1f, 4.8f, ink);
                     ink.setStyle(Paint.Style.FILL);
                     tri.rewind();
-                    tri.moveTo(-5.2f, -5.6f);
-                    tri.lineTo(3.6f, 0f);
-                    tri.lineTo(-5.2f, 5.6f);
+                    tri.moveTo(-4.8f, -5.2f);
+                    tri.lineTo(3.4f, 0f);
+                    tri.lineTo(-4.8f, 5.2f);
                     tri.close();
                     c.drawPath(tri, ink);
                 }
@@ -369,29 +369,26 @@ final class FloatingPlayer {
 
     private LinearLayout makeShell(android.content.Context context, int radiusDp) {
         LinearLayout shell = new LinearLayout(context) {
-            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
             private final RectF box = new RectF();
             @Override protected void dispatchDraw(Canvas c) {
                 float w = getWidth(), h = getHeight(), d = getResources().getDisplayMetrics().density;
                 float r = radiusDp * d;
-                box.set(0.75f * d, 0.75f * d, w - 0.75f * d, h - 0.75f * d);
-                // Obsidian glass body
+                float inset = 0.5f * d;
+                box.set(inset, inset, w - inset, h - inset);
+                // True app-matched warm obsidian glass surface
                 paint.setStyle(Paint.Style.FILL);
                 paint.setAlpha(255);
-                paint.setShader(new LinearGradient(0, 0, 0, h, 0xf61c2231, 0xfa10141f, Shader.TileMode.CLAMP));
+                paint.setShader(new LinearGradient(0, 0, 0, h, 0xf5171a24, 0xfa0d0f16, Shader.TileMode.CLAMP));
                 c.drawRoundRect(box, r, r, paint);
                 paint.setShader(null);
-                // Subtle top specular sheen
+                // Single crisp hairline rim (no double-stroke bevel)
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setAlpha(255);
-                paint.setStrokeWidth(1f * d);
-                paint.setShader(new LinearGradient(0, 0, 0, h, 0x30ffffff, alpha(tint, 48), Shader.TileMode.CLAMP));
+                paint.setStrokeWidth(0.85f * d);
+                paint.setShader(new LinearGradient(0, 0, 0, h, 0x26ffffff, alpha(tint, 44), Shader.TileMode.CLAMP));
                 c.drawRoundRect(box, r, r, paint);
                 paint.setShader(null);
-                // Hairline accent tint glow along outer edge
-                paint.setColor(alpha(tint, 56));
-                paint.setStrokeWidth(1.1f * d);
-                c.drawRoundRect(box, r, r, paint);
                 super.dispatchDraw(c);
             }
         };

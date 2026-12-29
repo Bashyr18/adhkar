@@ -711,6 +711,30 @@
   display: grid;
   gap: 1px;
 }
+.qp-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.qp-chg {
+  flex: none;
+  font: 650 10.5px/1 var(--f-ui);
+  font-style: normal;
+  letter-spacing: 0.01em;
+  color: var(--gold2);
+  padding: 3px 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--gold2) 13%, transparent);
+  opacity: 0.88;
+  transition:
+    opacity 0.16s,
+    background-color 0.16s;
+}
+.qp-who:hover .qp-chg {
+  opacity: 1;
+  background: color-mix(in srgb, var(--gold2) 20%, transparent);
+}
 .qp-who :is(b, small) {
   white-space: nowrap;
   overflow: hidden;
