@@ -223,7 +223,8 @@
     print:
       'M7 8.6V3.4h10v5.2M7 17.2H5.2a1.8 1.8 0 0 1-1.8-1.8v-5a1.8 1.8 0 0 1 1.8-1.8h13.6a1.8 1.8 0 0 1 1.8 1.8v5a1.8 1.8 0 0 1-1.8 1.8H17M7 13.6h10v7H7zM17.2 11.2h.01',
     notebook:
-      'M6.4 3.2h10.8a1.6 1.6 0 0 1 1.6 1.6v14.4a1.6 1.6 0 0 1-1.6 1.6H6.4zM6.4 3.2v17.6M4.4 7h3.8M4.4 12h3.8M4.4 17h3.8M12.4 3.2v6.4l1.7-1.4 1.7 1.4V3.2'
+      'M6.4 3.2h10.8a1.6 1.6 0 0 1 1.6 1.6v14.4a1.6 1.6 0 0 1-1.6 1.6H6.4zM6.4 3.2v17.6M4.4 7h3.8M4.4 12h3.8M4.4 17h3.8M12.4 3.2v6.4l1.7-1.4 1.7 1.4V3.2',
+    speed: 'M4.4 17.2a8.8 8.8 0 1 1 15.2 0M12 14.2l4.2-4.2M12 14.2a1.2 1.2 0 1 0 0 .01'
   };
   /* duotone layer: a soft tinted fill beneath the line drawing */
   var FILL = {
@@ -293,7 +294,8 @@
       'M9.2 2.8 4.8 5.2 6 10.8l2-.6-1.2 11h10.4L16 10.2l2 .6 1.2-5.6-4.4-2.4c-.5 1-1.5 1.6-2.8 1.6s-2.3-.6-2.8-1.6z',
     archive: 'M3.8 4.4h16.4v4.4H3.8z',
     print: 'M7 13.6h10v7H7z',
-    notebook: 'M6.4 3.2h10.8a1.6 1.6 0 0 1 1.6 1.6v14.4a1.6 1.6 0 0 1-1.6 1.6H6.4z'
+    notebook: 'M6.4 3.2h10.8a1.6 1.6 0 0 1 1.6 1.6v14.4a1.6 1.6 0 0 1-1.6 1.6H6.4z',
+    speed: 'M5.2 17.2a8 8 0 1 1 13.6 0z'
   };
   /* the same icons filled, for the tab that is open and the large shortcuts; what is cut out of them is evenodd */
   var SOLID = {
@@ -414,6 +416,8 @@
         hijriPrev: 0,
         /* the speed of every count in the app: 1, 1.5 or 2 (pace.js) */
         speed: 1,
+        /* adhkār / hands-free recitation audio speed */
+        auRate: 1,
         /* a copy of everything in Downloads once a week (Android) */
         autoCopy: false,
         /* the tahlīl of the morning and the evening: 10 times, or the 100 of the day */

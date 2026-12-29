@@ -284,7 +284,7 @@
       '</a></div></div>'
     );
   }
-  /* Subtle first-open reminder to write a waṣiyyah; can be turned off in one tap or from Settings. */
+  /* Subtle first-open reminder to record a waṣiyyah; can be turned off in one tap or from Settings. */
   function wasiyyahCard() {
     if (!S.profile.onboarded || S.prefs.wasiyyahReminder === false || (S.hints && S.hints.wasiyyahSeen)) return '';
     return (
@@ -293,11 +293,11 @@
       '</span><div class="grow"><div style="font-weight:700">' +
       A.T('Prepare your Waṣiyyah') +
       '</div><div class="faint small">' +
-      A.T('Record debts, trusts and a password-sealed copy for family.') +
+      A.T('Record debts, trusts and wishes privately.') +
       '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="wasiyyah-off">' +
       A.T('Turn off') +
       '</button><button type="button" class="btn pri sm" data-a="wasiyyah-open">' +
-      A.T('Prepare') +
+      A.T('Record') +
       '</button></div></div>'
     );
   }
@@ -305,7 +305,7 @@
     if (S.hints) S.hints.wasiyyahSeen = 1;
     A.save();
     A.N.haptic('tick');
-    A.go('#/print/wasiyyah');
+    A.go('#/notebook/will');
   };
   A.acts['wasiyyah-off'] = function (el) {
     S.prefs.wasiyyahReminder = false;

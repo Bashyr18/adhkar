@@ -2058,32 +2058,158 @@
       '</div>'
     );
   }
+  function normRec(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f\u064b-\u065f\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/ى/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/[ʿʾ'`’‘·\-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function recSortKey(r, ar) {
+    var k = normRec(ar ? r[3] : r[2]);
+    return ar ? k.replace(/^ال/, '') : k.replace(/^(al|ash|as|ad|ar|at)\s+/, '');
+  }
+  function recTag(r) {
+    if (!r[4]) return '';
+    return r[0] === 'hmu' ? L('Teaching', 'معلّم') : L('Mujawwad', 'مجوّد');
+  }
+  function sortedReciters() {
+    var ar = A.ar();
+    return A.kahfReciters.slice().sort(function (a, b) {
+      var ka = recSortKey(a, ar),
+        kb = recSortKey(b, ar);
+      if (ka < kb) return -1;
+      if (ka > kb) return 1;
+      return (a[4] ? 1 : 0) - (b[4] ? 1 : 0);
+    });
+  }
   function reciters() {
-    var cur = rec()[0];
-    function some(kind) {
-      return (
-        '<div class="q-rl">' +
-        A.kahfReciters
-          .filter(function (r) {
-            return !!r[4] === kind;
-          })
-          .map(function (r) {
-            return (
-              '<button type="button" class="no-tr" data-a="q-pick" data-v="' +
-              r[0] +
-              '" aria-pressed="' +
-              (r[0] === cur) +
-              '">' +
-              /* a name goes to the next line whole, never after its "al-" */
-              esc(A.ar() ? r[3] : r[2]).replace(/-/g, '-\u2060') +
-              '</button>'
+    var cur = rec()[0],
+      ar = A.ar(),
+      list = sortedReciters(),
+      ck = '<span class="q-rp-ck" aria-hidden="true">' + ic('check', 'xs') + '</span>';
+    return (
+      '<div class="q-rp-top">' +
+      '<button type="button" class="q-rp-back" data-a="q-reciter-back" aria-label="' +
+      L('Back', 'رجوع') +
+      '">' +
+      ic('left', 's') +
+      '</button>' +
+      '<div class="q-rp-search">' +
+      ic('search', 'xs') +
+      '<input type="search" class="q-rp-in" placeholder="' +
+      L('Search reciters…', 'ابحث عن قارئ…') +
+      '" aria-label="' +
+      L('Search reciters', 'البحث عن قارئ') +
+      '" autocomplete="off" autocorrect="off" spellcheck="false">' +
+      '<button type="button" class="q-rp-clr" data-a="q-rc-clr" aria-label="' +
+      L('Clear', 'مسح') +
+      '" hidden>' +
+      ic('close', 'xs') +
+      '</button></div></div>' +
+      '<div class="q-rp-bar">' +
+      '<div class="q-rp-tabs" role="tablist" aria-label="' +
+      L('Recitation style', 'أسلوب التلاوة') +
+      '">' +
+      '<button type="button" role="tab" data-a="q-rf" data-f="all" aria-selected="true">' +
+      L('All', 'الكل') +
+      '</button>' +
+      '<button type="button" role="tab" data-a="q-rf" data-f="0" aria-selected="false">' +
+      L('Murattal', 'مرتّل') +
+      '</button>' +
+      '<button type="button" role="tab" data-a="q-rf" data-f="1" aria-selected="false">' +
+      L('Mujawwad', 'المجوّد') +
+      '</button></div>' +
+      '<span class="q-rp-cnt" aria-live="polite">' +
+      N(list.length) +
+      '</span></div>' +
+      '<div class="q-rp-box" data-noswipe><div class="q-rp-list" data-noswipe>' +
+      list
+        .map(function (r) {
+          var tag = recTag(r),
+            slug = (r[1] || '')
+              .replace(/(_?\d+kbps|ketaballah\.net)/gi, ' ')
+              .replace(/([a-z])([A-Z])/g, '$1 $2')
+              .replace(/_/g, ' '),
+            q = normRec(
+              r[2] +
+                ' ' +
+                r[3] +
+                ' ' +
+                slug +
+                ' ' +
+                (r[0] === 'hmu' ? 'teaching muallim معلم' : r[4] ? 'mujawwad tajwid مجود' : 'murattal مرتل')
             );
-          })
-          .join('') +
-        '</div>'
-      );
+          return (
+            '<button type="button" class="q-rp-row no-tr" data-a="q-pick" data-v="' +
+            r[0] +
+            '" data-k="' +
+            (r[4] ? '1' : '0') +
+            '" data-q="' +
+            esc(q) +
+            '" aria-pressed="' +
+            (r[0] === cur) +
+            '"><span class="q-rp-name">' +
+            esc(ar ? r[3] : r[2]).replace(/-/g, '-\u2060') +
+            '</span><span class="q-rp-meta">' +
+            (tag ? '<span class="q-rp-tag">' + tag + '</span>' : '') +
+            ck +
+            '</span></button>'
+          );
+        })
+        .join('') +
+      '</div><div class="q-rp-empty" hidden>' +
+      L('No matching reciter', 'لا يوجد قارئ مطابق') +
+      '</div></div>'
+    );
+  }
+  function filterReciters(all) {
+    if (!all) return;
+    var inp = $('.q-rp-in', all),
+      clr = $('.q-rp-clr', all),
+      tab = $('.q-rp-tabs [aria-selected="true"]', all),
+      fk = tab ? tab.dataset.f : 'all',
+      q = normRec(inp ? inp.value : ''),
+      rows = $$('.q-rp-row', all),
+      shown = 0;
+    if (clr) clr.hidden = !(inp && inp.value);
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i],
+        ok = (fk === 'all' || r.dataset.k === fk) && (!q || r.dataset.q.indexOf(q) >= 0);
+      r.hidden = !ok;
+      if (ok) shown++;
     }
-    return some(false) + '<h4>' + L('Taught, and mujawwad', 'المعلّم والمجوّد') + '</h4>' + some(true);
+    var cnt = $('.q-rp-cnt', all),
+      empty = $('.q-rp-empty', all);
+    if (cnt) cnt.textContent = N(shown);
+    if (empty) empty.hidden = shown > 0;
+    syncRecEdges(all);
+  }
+  function syncRecEdges(all) {
+    var box = $('.q-rp-box', all),
+      list = $('.q-rp-list', all);
+    if (!box || !list) return;
+    box.classList.toggle('at-top', list.scrollTop <= 2);
+    box.classList.toggle('at-end', list.scrollHeight - list.clientHeight - list.scrollTop <= 2);
+  }
+  function closeReciterPicker(sh) {
+    sh = sh || $('.sheet.q-rs:not(.out)');
+    if (!sh || !sh.classList.contains('is-picking')) return false;
+    var all = $('.q-rs-all', sh),
+      head = $('.q-rs-head', sh),
+      os = $('.q-os', sh),
+      whoBtn = $('.qp-who', sh);
+    sh.classList.remove('is-picking');
+    if (all) all.hidden = true;
+    if (head) head.hidden = false;
+    if (os) os.hidden = false;
+    if (whoBtn) whoBtn.setAttribute('aria-expanded', 'false');
+    return true;
   }
   /* how it is recited: by whom, how quickly, how often each verse, passage loop, and how far */
   A.acts['q-voice'] = function () {
@@ -2097,7 +2223,7 @@
         ctl() +
         '</div><div class="q-os">' +
         set(
-          L('Speed', 'السرعة'),
+          '<span class="q-oh-t">' + ic('speed', 'xs') + L('Speed', 'السرعة') + '</span>',
           seg(
             'q-rate',
             [0.75, 1, 1.25, 1.5].map(function (v) {
@@ -2205,8 +2331,13 @@
           true,
           '<span class="q-badge q-badge-sleep"></span>'
         ) +
-        '</div><div class="q-rs-all" hidden></div>',
-      { cls: 'q-rs' }
+        '</div><div class="q-rs-all" data-noswipe hidden></div>',
+      {
+        cls: 'q-rs',
+        onEscape: function () {
+          return closeReciterPicker() ? false : true;
+        }
+      }
     );
     K.floatChoice();
     paintAu();
@@ -2215,6 +2346,8 @@
     if (n) n.textContent = recName();
     var t = $('.q-rs .qp small');
     if (t && !t.textContent) t.textContent = L('Reciter', 'القارئ');
+    var wb = $('.q-rs .qp-who');
+    if (wb) wb.setAttribute('aria-expanded', 'false');
   };
   function chosen(el) {
     Array.prototype.forEach.call(el.parentNode.children, function (b) {
@@ -2272,25 +2405,111 @@
     again();
   };
   A.acts['q-reciter'] = function () {
-    var all = $('.sheet.q-rs:not(.out) .q-rs-all');
+    var sh = $('.sheet.q-rs:not(.out)'),
+      all = sh && $('.q-rs-all', sh);
     if (!all) return;
-    if (!all.firstChild) all.innerHTML = reciters();
-    all.hidden = !all.hidden;
-    $('.qp-who', all.parentNode).setAttribute('aria-expanded', !all.hidden);
-    $('.q-os', all.parentNode).hidden = !all.hidden;
-    if (all.hidden) return;
-    var cur = $('[aria-pressed="true"]', all);
-    if (cur) all.scrollTop = cur.offsetTop - all.offsetTop - all.clientHeight / 2;
+    if (sh.classList.contains('is-picking')) {
+      closeReciterPicker(sh);
+      return;
+    }
+    if (!all.firstChild) {
+      all.innerHTML = reciters();
+      var inp = $('.q-rp-in', all),
+        list = $('.q-rp-list', all);
+      if (inp) {
+        inp.addEventListener('input', function () {
+          filterReciters(all);
+        });
+        inp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            var first = $('.q-rp-row:not([hidden])', all);
+            if (first) {
+              e.preventDefault();
+              first.click();
+            }
+          }
+        });
+      }
+      if (list) {
+        var raf = 0;
+        list.addEventListener(
+          'scroll',
+          function () {
+            if (!raf)
+              raf = requestAnimationFrame(function () {
+                raf = 0;
+                syncRecEdges(all);
+              });
+          },
+          { passive: true }
+        );
+      }
+    }
+    sh.classList.add('is-picking');
+    all.hidden = false;
+    var rInp = $('.q-rp-in', all),
+      allTab = $('.q-rp-tabs [data-f="all"]', all);
+    if (rInp && rInp.value) rInp.value = '';
+    if (allTab && allTab.getAttribute('aria-selected') !== 'true') {
+      $$('.q-rp-tabs [role="tab"]', all).forEach(function (b) {
+        b.setAttribute('aria-selected', b === allTab ? 'true' : 'false');
+      });
+    }
+    filterReciters(all);
+    var head = $('.q-rs-head', sh),
+      os = $('.q-os', sh),
+      whoBtn = $('.qp-who', sh);
+    if (head) head.hidden = true;
+    if (os) os.hidden = true;
+    if (whoBtn) whoBtn.setAttribute('aria-expanded', 'true');
+    var listEl = $('.q-rp-list', all),
+      cur = $('[aria-pressed="true"]:not([hidden])', all);
+    if (listEl && cur) listEl.scrollTop = Math.max(0, cur.offsetTop - listEl.clientHeight / 2 + cur.offsetHeight / 2);
+    syncRecEdges(all);
+    if (!A.phoneLayout()) {
+      var sIn = $('.q-rp-in', all);
+      if (sIn)
+        try {
+          sIn.focus({ preventScroll: true });
+        } catch (e) {}
+    }
   };
-  A.acts['q-pick'] = function (el) {
-    S.jumuah.kahf.rec = el.dataset.v;
-    $$('.q-rs-all button').forEach(function (b) {
-      b.setAttribute('aria-pressed', b === el);
+  A.acts['q-reciter-back'] = function () {
+    A.N.haptic('tick');
+    closeReciterPicker();
+  };
+  A.acts['q-rf'] = function (el) {
+    var all = el.closest('.q-rs-all');
+    if (!all) return;
+    $$('.q-rp-tabs [role="tab"]', all).forEach(function (b) {
+      b.setAttribute('aria-selected', b === el ? 'true' : 'false');
     });
     A.N.haptic('tick');
-    A.save();
-    $('.q-rs .qp b').textContent = recName();
-    again();
+    filterReciters(all);
+  };
+  A.acts['q-rc-clr'] = function (el) {
+    var all = el.closest('.q-rs-all'),
+      inp = all && $('.q-rp-in', all);
+    if (!inp) return;
+    inp.value = '';
+    filterReciters(all);
+    inp.focus();
+  };
+  A.acts['q-pick'] = function (el) {
+    var sh = el.closest('.sheet.q-rs'),
+      changed = S.jumuah.kahf.rec !== el.dataset.v;
+    S.jumuah.kahf.rec = el.dataset.v;
+    $$('.q-rp-row', sh || document).forEach(function (b) {
+      b.setAttribute('aria-pressed', b === el ? 'true' : 'false');
+    });
+    A.N.haptic('tick');
+    if (changed) {
+      A.save();
+      var nm = $('.q-rs .qp b');
+      if (nm) nm.textContent = recName();
+      again();
+    }
+    closeReciterPicker(sh);
   };
 
   function khatmDone() {

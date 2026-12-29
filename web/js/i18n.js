@@ -2952,7 +2952,8 @@
     'Waṣiyyah reminder': 'تذكير الوصية',
     'Subtle prompt to prepare your written will': 'تذكير هادئ بإعداد وصيتك المكتوبة',
     'Prepare your Waṣiyyah': 'أعدّ وصيتك',
-    'Record debts, trusts and a password-sealed copy for family.': 'دوّن الحقوق والأمانات ونسخة مشفّرة بكلمة مرور لأهلك.',
+    'Record debts, trusts and wishes privately.': 'دوّن الديون والأمانات والوصية بخصوصية.',
+    Record: 'تدوين',
     Prepare: 'إعداد',
     'Turn off': 'إيقاف',
     'Waṣiyyah reminder turned off. Re-enable anytime in Settings.':

@@ -391,7 +391,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
                 self.cuts.append(cut)
             }
             guard !self.queue.isEmpty else { return }
-            self.rate = Float(max(0.5, min(1.5, speed)))
+            self.rate = Float(max(0.5, min(2.0, speed)))
             self.qi = 0
             self.startCurrent()
         }
@@ -567,7 +567,7 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
     func setRate(_ r: Double) {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.rate = Float(max(0.5, min(1.5, r)))
+            self.rate = Float(max(0.5, min(2.0, r)))
             if let p = self.player {
                 let wasPlaying = p.isPlaying
                 p.rate = self.rate

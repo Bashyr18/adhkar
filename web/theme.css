@@ -3111,6 +3111,8 @@ html.calm :is(.ob > *, .ob-scene .sk-view) {
 
 /* ---------- recitation bar ---------- */
 .au {
+  position: relative;
+  overflow: visible;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -3141,8 +3143,8 @@ html.calm :is(.ob > *, .ob-scene .sk-view) {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: #1b1304;
-  background: linear-gradient(140deg, var(--gold2), #b88a2c);
+  color: var(--on-gold);
+  background: linear-gradient(140deg, var(--gold2), var(--gold));
   box-shadow: 0 10px 22px -12px var(--gold2);
   transition: transform 0.2s var(--spring);
 }
@@ -3205,9 +3207,132 @@ html.calm :is(.ob > *, .ob-scene .sk-view) {
   line-height: 1.25;
 }
 .au .au-rate {
-  min-width: 52px;
+  min-width: 58px;
+  gap: 4px;
   font-variant-numeric: tabular-nums;
   direction: ltr;
+}
+.au .au-rate .au-ri {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  opacity: 0.72;
+}
+.au .au-rate.on .au-ri {
+  opacity: 1;
+}
+.au .au-rate .au-ri .ic {
+  width: 12px;
+  height: 12px;
+}
+/* whisper-thin floating speed pill anchored above the bar (Hands-free & Listen) */
+.au-rpop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  max-width: calc(100vw - 24px);
+  border-radius: 99px;
+  direction: ltr;
+  background: color-mix(in srgb, var(--s1) 92%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line2);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(6px) scale(0.96);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease,
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+[dir='rtl'] .au-rpop {
+  transform-origin: bottom left;
+}
+.au-rpop.below {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform: translateY(-6px) scale(0.96);
+  transform-origin: top right;
+}
+[dir='rtl'] .au-rpop.below {
+  transform-origin: top left;
+}
+.au-rpop.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.au-rpop button {
+  position: relative;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 99px;
+  font: 700 11.8px/1 var(--f-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--t2);
+  background: transparent;
+  transition:
+    background-color 0.12s,
+    color 0.12s,
+    transform 0.1s;
+}
+.au-rpop button::after {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+.au-rpop button:active {
+  transform: scale(0.93);
+}
+.au-rpop button[aria-selected='true'] {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: inset 0 1px 0 #ffffff2a;
+}
+@media (hover: hover) {
+  .au-rpop button:hover:not([aria-selected='true']) {
+    background: var(--s3);
+    color: var(--t1);
+  }
+}
+@media (min-width: 720px) {
+  .au-rpop {
+    padding: 4px;
+    gap: 3px;
+  }
+  .au-rpop button {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  .au-rpop {
+    gap: 1px;
+    padding: 3px;
+  }
+  .au-rpop button {
+    min-height: 32px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .au .au-rate {
+    min-width: 52px;
+    padding-inline: 7px;
+  }
+}
+:root[data-calm='1'] .au-rpop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--s1);
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.35);
 }
 .reader .rd-l > .au {
   margin-block: 2px;
@@ -3219,6 +3344,7 @@ html.calm :is(.ob > *, .ob-scene .sk-view) {
 .au .au-learn .ic {
   flex: none;
 }
+.au-rate.on,
 .au-learn.on {
   background: var(--gold-soft);
   color: var(--gold2);

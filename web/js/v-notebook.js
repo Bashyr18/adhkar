@@ -288,7 +288,7 @@
   function mark(snapshot) {
     return snapshot.slice(-40);
   }
-  A.V.notebook = function () {
+  A.V.notebook = function (args) {
     var root,
       session,
       snapshot,
@@ -301,6 +301,7 @@
       current = -1,
       kind,
       section = '',
+      want = args && (args[0] === 'will' || args[0] === 'day' || args[0] === 'habits') ? args[0] : '',
       addingHabit = false,
       editingHabit = null,
       undo = null,
@@ -501,6 +502,7 @@
           '" alt=""></div><span class="badge h-gold">' +
           (bio ? bioIcon() : A.icon('lock')) +
           '</span>' +
+          (want === 'will' ? '<span class="nb-dest-pill">' + label('will') + '</span>' : '') +
           (first
             ? small(
                 txt(
@@ -1245,7 +1247,19 @@
       snapshot = next;
       if (opts && 'undo' in opts) undo = opts.undo;
       if (opts && opts.mark) marked(opts.mark, opts.focus);
+      else if (opts && opts.enter) enter();
       else home(opts);
+    }
+    function enter() {
+      var target = want;
+      want = '';
+      if (target === 'will') {
+        section = 'will';
+        if (!rowsOf('will').length) return edit(-1, 'will');
+        return home();
+      }
+      if (target === 'day' || target === 'habits') section = target;
+      return home();
     }
     async function act(b, id) {
       var a = b.dataset.nb,
@@ -1293,10 +1307,10 @@
             secret = await derive(pass, salt, true);
             key = await importKey(secret);
           } else key = await derive(pass, salt);
-          if (id === epoch) await save({ entries: [], habits: [] }, key, salt, id);
+          if (id === epoch) await save({ entries: [], habits: [] }, key, salt, id, { enter: !secret });
           if (secret && id === epoch && session) {
             await enrol(secret, id);
-            if (id === epoch && session) home();
+            if (id === epoch && session) enter();
           }
           if (secret) secret.fill(0);
           return;
@@ -1370,7 +1384,7 @@
           return;
         }
         session = { key: result.key, salt: result.salt, value: parsed };
-        return home();
+        return enter();
       }
       if (!session) return close();
       if (a === 'bio-settings') {

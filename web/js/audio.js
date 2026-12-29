@@ -262,7 +262,79 @@
   };
 
   /* ---------- playback ---------- */
-  var P = { it: null, bar: null, rate: 1, learn: false, round: 0, playing: false, wait: 0, timer: 0 };
+  var RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  function savedRate() {
+    var r = S.prefs && +S.prefs.auRate;
+    return RATES.indexOf(r) >= 0 ? r : 1;
+  }
+  var P = { it: null, bar: null, rate: savedRate(), learn: false, round: 0, playing: false, wait: 0, timer: 0 };
+  var rpop = null,
+    rpopBtn = null;
+  function closeRatePop() {
+    if (!rpop) return;
+    var el = rpop,
+      btn = rpopBtn;
+    rpop = null;
+    rpopBtn = null;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    el.classList.remove('open');
+    document.removeEventListener('pointerdown', onRateOut, true);
+    document.removeEventListener('keydown', onRateKey, true);
+    setTimeout(function () {
+      if (el !== rpop && el.parentNode) el.remove();
+    }, 170);
+  }
+  function onRateOut(e) {
+    if (!rpop) return;
+    if (rpop.contains(e.target) || (rpopBtn && rpopBtn.contains(e.target))) return;
+    closeRatePop();
+  }
+  function onRateKey(e) {
+    if (!rpop) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      var b = rpopBtn;
+      closeRatePop();
+      if (b) b.focus();
+      return;
+    }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
+      var opts = Array.prototype.slice.call(rpop.querySelectorAll('[data-a="au-rate-pick"]'));
+      var idx = opts.indexOf(document.activeElement);
+      if (!opts.length) return;
+      e.preventDefault();
+      var next =
+        e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? opts.length - 1
+            : idx < 0
+              ? 0
+              : (idx + (e.key === 'ArrowRight' ? 1 : -1) + opts.length) % opts.length;
+      opts[next].focus();
+    }
+  }
+  function applyRate(r) {
+    if (RATES.indexOf(r) < 0) r = 1;
+    P.rate = r;
+    if (S.prefs) {
+      S.prefs.auRate = P.rate;
+      A.save();
+    }
+    var txt = A.fmtN(P.rate) + '×';
+    Array.prototype.forEach.call(document.querySelectorAll('.au .au-rate'), function (x) {
+      var v = x.querySelector('.au-rv');
+      if (v) v.textContent = txt;
+      else x.textContent = txt;
+      x.classList.toggle('on', P.rate !== 1);
+      x.setAttribute('aria-label', A.T('Playback speed') + ' ' + txt);
+    });
+    if (WEB) {
+      if (W.el) W.el.playbackRate = P.rate;
+    } else A.N.call('audioRate', P.rate);
+  }
+  AU.setRate = applyRate;
   var G = { on: false, onStepDone: null, onNav: null, onStop: null, rep: 0, beat: null, held: 0 };
   function endTurn() {
     clearInterval(P.timer);
@@ -531,6 +603,7 @@
     else A.N.call('audioPlay', JSON.stringify(playlist(P.it).map(cue)), P.rate);
   }
   AU.stop = function () {
+    closeRatePop();
     hold(false);
     endTurn();
     P.playing = false;
@@ -576,10 +649,8 @@
       /* hands-free: a calm pause to say it, then the next time or the next dhikr. Nothing is counted here: the reader
          asks at the end */
       if (along(P.it)) return stepDone();
-      var waitG = Math.max(
-          2800 / A.pace.x(),
-          Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.1)
-        ),
+      var baseG = A.pace ? A.pace.rep(P.it) / Math.max(1, P.rate) : (lastDur * lastQ[1]) / P.rate,
+        waitG = Math.max(1800 / Math.max(1, A.pace.x() * Math.max(1, P.rate)), Math.min(90000, baseG * 1.1)),
         gt0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);
@@ -604,10 +675,8 @@
     }
     if (P.learn && P.round < 2) {
       /* your turn: as long as you take to say it (your pace for this dhikr), counting down; tap to go on sooner */
-      var wait = Math.max(
-          2500 / A.pace.x(),
-          Math.min(90000, (A.pace ? A.pace.rep(P.it) : (lastDur * lastQ[1]) / P.rate) * 1.12)
-        ),
+      var baseL = A.pace ? A.pace.rep(P.it) / Math.max(1, P.rate) : (lastDur * lastQ[1]) / P.rate,
+        wait = Math.max(1800 / Math.max(1, A.pace.x() * Math.max(1, P.rate)), Math.min(90000, baseL * 1.12)),
         t0 = Date.now();
       A.N.haptic('tick');
       setBar('turn', 1);
@@ -763,13 +832,17 @@
       '</span></button><div class="grow"><div class="au-lbl">Listen</div><div class="au-s">' +
       credit +
       ' <span class="au-time" dir="auto" data-au-time></span></div></div>' +
-      '<button type="button" class="chip au-rate" data-a="au-rate" aria-label="' +
+      '<button type="button" class="chip au-rate' +
+      (P.rate !== 1 ? ' on' : '') +
+      '" data-a="au-rate" aria-haspopup="listbox" aria-expanded="false" aria-label="' +
       A.T('Playback speed') +
       ' ' +
       A.fmtN(P.rate) +
-      '×">' +
+      '×"><span class="au-ri" aria-hidden="true">' +
+      ic('speed', 'xs') +
+      '</span><span class="au-rv">' +
       A.fmtN(P.rate) +
-      '×</button><button type="button" class="chip au-learn' +
+      '×</span></button><button type="button" class="chip au-learn' +
       (P.learn ? ' on' : '') +
       '" data-a="au-learn" aria-pressed="' +
       P.learn +
@@ -825,16 +898,55 @@
     P.round = 0;
     playIt();
   };
-  A.acts['au-rate'] = function () {
-    P.rate = P.rate === 1 ? 0.75 : P.rate === 0.75 ? 0.5 : 1;
-    Array.prototype.forEach.call(document.querySelectorAll('.au .au-rate'), function (x) {
-      x.textContent = A.fmtN(P.rate) + '×';
-      x.setAttribute('aria-label', A.T('Playback speed') + ' ' + x.textContent);
+  A.acts['au-rate'] = function (el) {
+    var btn = (el && el.closest && el.closest('.au-rate')) || document.querySelector('.au .au-rate');
+    var bar = (btn && btn.closest && btn.closest('.au')) || activeBar();
+    if (!bar) {
+      applyRate(RATES[(RATES.indexOf(P.rate) + 1) % RATES.length]);
+      A.N.haptic('tick');
+      return;
+    }
+    if (rpop && rpop.parentNode === bar) {
+      closeRatePop();
+      return;
+    }
+    closeRatePop();
+    var pop = document.createElement('div');
+    pop.className = 'au-rpop';
+    pop.setAttribute('role', 'listbox');
+    pop.setAttribute('aria-label', A.T('Playback speed'));
+    pop.innerHTML = RATES.map(function (v) {
+      var on = v === P.rate;
+      return (
+        '<button type="button" role="option" data-a="au-rate-pick" data-v="' +
+        v +
+        '" aria-selected="' +
+        on +
+        '">' +
+        A.fmtN(v) +
+        '×</button>'
+      );
+    }).join('');
+    var rect = bar.getBoundingClientRect();
+    if (rect.top > 0 && rect.top < 64) pop.classList.add('below');
+    bar.appendChild(pop);
+    rpop = pop;
+    rpopBtn = btn;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    requestAnimationFrame(function () {
+      if (rpop === pop) pop.classList.add('open');
     });
-    if (WEB) {
-      if (W.el) W.el.playbackRate = P.rate;
-    } else A.N.call('audioRate', P.rate);
+    document.addEventListener('pointerdown', onRateOut, true);
+    document.addEventListener('keydown', onRateKey, true);
     A.N.haptic('tick');
+  };
+  A.acts['au-rate-pick'] = function (el) {
+    var r = +(el && el.dataset && el.dataset.v);
+    applyRate(r);
+    A.N.haptic('tick');
+    var b = rpopBtn;
+    closeRatePop();
+    if (b && !A.phoneLayout()) b.focus();
   };
   A.acts['au-learn'] = function () {
     P.learn = !P.learn;

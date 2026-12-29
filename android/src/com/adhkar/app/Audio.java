@@ -384,7 +384,7 @@ final class Audio {
             }
         } catch (Exception ignored) { }
         if (queue.isEmpty()) return;
-        rate = Math.max(.5f, Math.min(1.5f, speed));
+        rate = Math.max(.5f, Math.min(2f, speed));
         qi = 0; start();
     }
 
@@ -623,6 +623,6 @@ final class Audio {
     /** paused by you, or the headphones came out: the end of a call does not start it again */
     void pause() { lostFocus = false; ui.removeCallbacks(tick); if (mp != null && mp.isPlaying()) { mp.pause(); updateSession(false); } else if (mp == null && inSession) updateSession(false); }
     void resume() { if (mp == null && inSession) updateSession(true); else if (mp != null && !mp.isPlaying()) { if (inSession && focusReq == null) requestFocusAndRx(); mp.start(); updateSession(true); ui.removeCallbacks(tick); ui.post(tick); } }
-    void setRate(float r) { rate = Math.max(.5f, Math.min(1.5f, r)); try { if (mp != null) { boolean was = mp.isPlaying(); mp.setPlaybackParams(new PlaybackParams().setSpeed(rate)); if (!was) mp.pause(); } } catch (Exception ignored) { } }
+    void setRate(float r) { rate = Math.max(.5f, Math.min(2f, r)); try { if (mp != null) { boolean was = mp.isPlaying(); mp.setPlaybackParams(new PlaybackParams().setSpeed(rate)); if (!was) mp.pause(); } } catch (Exception ignored) { } }
     void stop() { ui.removeCallbacks(tick); ui.removeCallbacks(ender); if (mp != null) { try { mp.stop(); } catch (Exception ignored) { } mp.release(); mp = null; } if (!inSession) clearSession(); }
 }

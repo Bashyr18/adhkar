@@ -67,6 +67,18 @@
   text-align: center;
   font: 400 22px/1.2 var(--f-serif);
 }
+#notebook .nb-dest-pill {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-line);
+  color: var(--gold-ink);
+  font: 700 11.5px/1 var(--f-ui);
+  letter-spacing: 0.03em;
+}
 #notebook .nb-pass[hidden] {
   display: none;
 }

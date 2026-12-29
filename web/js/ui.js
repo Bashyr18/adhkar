@@ -704,6 +704,11 @@
     document.body.appendChild(sh);
     var onKey = function (e) {
       if (e.key === 'Escape') {
+        if (opts.onEscape && opts.onEscape() === false) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         e.preventDefault();
         e.stopPropagation();
         o.close();
@@ -780,10 +785,24 @@
     function onSheetScroll() {
       if (!edgeRaf) edgeRaf = requestAnimationFrame(edge);
     }
+    function nestedScroll(el, stop) {
+      for (; el && el !== stop; el = el.parentElement) {
+        if (el.scrollHeight - el.clientHeight > 2) {
+          var ov = getComputedStyle(el).overflowY;
+          if (ov === 'auto' || ov === 'scroll') return el;
+        }
+      }
+      return null;
+    }
     function start(e, isBody) {
       if (e.touches.length !== 1) return;
       if (isBody) {
-        if (body.scrollTop > 2 || e.target.closest('input, textarea, select, [data-noswipe]')) return;
+        if (
+          body.scrollTop > 2 ||
+          e.target.closest('input, textarea, select, [data-noswipe]') ||
+          nestedScroll(e.target, body)
+        )
+          return;
       }
       y0 = lastY = e.touches[0].clientY;
       x0 = e.touches[0].clientX;

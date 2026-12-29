@@ -343,7 +343,7 @@
     }
   };
   B.audioRate = function (r) {
-    Q.rate = Math.max(0.5, Math.min(1.5, +r || 1));
+    Q.rate = Math.max(0.5, Math.min(2, +r || 1));
     if (Q.el) Q.el.playbackRate = Q.rate;
   };
   B.audioStop = function () {

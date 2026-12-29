@@ -5046,11 +5046,16 @@ setTimeout(function () {
       iqama: { on: true, mode: 'offset', masjid: 'Al-Noor Masjid', fajr: 20, dhuhr: 15, asr: 15, maghrib: 5, isha: 15 }
     });
     const A = env.w.A;
-    /* Subtle first-open Waṣiyyah reminder on Today + Turn off + Settings toggle */
+    /* Subtle first-open Waṣiyyah reminder on Today -> routes to Private Notebook Waṣiyyah + Turn off + Settings toggle */
     visit(env, '#/');
     const wCard = env.w.document.querySelector('.wasiyyah-card');
     ok(!!wCard, 'first-open Waṣiyyah reminder shows on Today after onboarding');
-    A.acts['wasiyyah-off'](wCard.querySelector('[data-a="wasiyyah-off"]'));
+    A.acts['wasiyyah-open']();
+    ok(env.w.location.hash === '#/notebook/will', 'Waṣiyyah prompt routes to Private Notebook Waṣiyyah section');
+    A.S.hints.wasiyyahSeen = 0;
+    visit(env, '#/');
+    const wCard2 = env.w.document.querySelector('.wasiyyah-card');
+    A.acts['wasiyyah-off'](wCard2.querySelector('[data-a="wasiyyah-off"]'));
     ok(
       A.S.prefs.wasiyyahReminder === false && !env.w.document.querySelector('.wasiyyah-card'),
       'turning off Waṣiyyah reminder persists pref and removes card'
@@ -5063,6 +5068,70 @@ setTimeout(function () {
       A.S.prefs.wasiyyahReminder === true && !A.S.hints.wasiyyahSeen,
       're-enabling Waṣiyyah reminder in Settings resets hint so it can appear again'
     );
+
+    /* Hands-free / Adhkār audio floating speed glass pill (fast & slow speeds + persistence) */
+    A.audio.setRate(1);
+    visit(env, '#/r/morning/0');
+    const rateBtn = env.w.document.querySelector('.au .au-rate');
+    if (rateBtn) {
+      A.acts['au-rate'](rateBtn);
+      const rpop = env.w.document.querySelector('.au .au-rpop');
+      const rOpts = rpop ? [...rpop.querySelectorAll('[data-a="au-rate-pick"]')] : [];
+      ok(
+        rOpts.length === 6 && rOpts.map((b) => +b.dataset.v).join(',') === '0.75,1,1.25,1.5,1.75,2',
+        'adhkār / hands-free floating speed pill offers 0.75x through 2x directly'
+      );
+      A.acts['au-rate-pick'](rOpts.find((b) => +b.dataset.v === 1.75));
+      ok(
+        A.S.prefs.auRate === 1.75 && rateBtn.classList.contains('on') && !env.w.document.querySelector('.au-rpop.open'),
+        'picking 1.75x persists speed, highlights chip and closes pill'
+      );
+    }
+    A.audio.setRate(2);
+    ok(A.S.prefs.auRate === 2, 'adhkār / hands-free audio supports up to 2x speed');
+    A.audio.setRate(1);
+
+    /* Searchable alphabetically ordered in-card Reciter Picker */
+    visit(env, '#/quran');
+    A.acts['q-voice']();
+    A.acts['q-reciter']();
+    const picker = env.w.document.querySelector('.sheet.q-rs.is-picking .q-rs-all');
+    const rpRows = picker ? [...picker.querySelectorAll('.q-rp-row')] : [];
+    ok(rpRows.length === A.kahfReciters.length, 'reciter picker renders all 36 reciters');
+    const firstNames = rpRows.slice(0, 3).map((r) => r.querySelector('.q-rp-name').textContent.replace(/\u2060/g, ''));
+    ok(
+      firstNames[0].includes('Abd al-Bāsiṭ') && firstNames[2].includes('Abd al-Muḥsin'),
+      'reciter picker displays reciters in alphabetical order'
+    );
+    const rpIn = picker.querySelector('.q-rp-in');
+    rpIn.value = 'afasy';
+    rpIn.dispatchEvent(new env.w.Event('input', { bubbles: true }));
+    const visAfasy = rpRows.filter((r) => !r.hidden);
+    ok(
+      visAfasy.length === 1 && visAfasy[0].dataset.v === 'afs',
+      'reciter search matches common English spelling (afasy) instantly'
+    );
+    rpIn.value = 'husary';
+    rpIn.dispatchEvent(new env.w.Event('input', { bubbles: true }));
+    const visHus = rpRows.filter((r) => !r.hidden);
+    ok(visHus.length === 3, 'reciter search matches alternate spelling (husary) across Murattal, Teaching & Mujawwad');
+    rpIn.value = 'منشاوي';
+    rpIn.dispatchEvent(new env.w.Event('input', { bubbles: true }));
+    const visMin = rpRows.filter((r) => !r.hidden);
+    ok(
+      visMin.length === 2 && visMin.every((r) => r.dataset.v === 'min' || r.dataset.v === 'mmj'),
+      'reciter search matches Arabic query across Murattal & Mujawwad'
+    );
+    rpIn.value = '';
+    rpIn.dispatchEvent(new env.w.Event('input', { bubbles: true }));
+    A.acts['q-rf'](picker.querySelector('[data-a="q-rf"][data-f="1"]'));
+    ok(rpRows.filter((r) => !r.hidden).length === 4, 'Mujawwad filter narrows to the 4 taught & mujawwad recitations');
+    A.acts['q-pick'](rpRows.find((r) => r.dataset.v === 'hus'));
+    ok(
+      A.S.jumuah.kahf.rec === 'hus' && !env.w.document.querySelector('.sheet.q-rs.is-picking'),
+      'picking a reciter updates selection and returns to Recitation controls'
+    );
+    A.closeSheets();
 
     /* 1-Year Wall Planner */
     const yHtml = A.print.sheets('year', 0, { yearOff: 0 });
