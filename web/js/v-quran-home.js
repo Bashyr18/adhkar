@@ -453,7 +453,7 @@
     var p = K.sura(+el.dataset.s).p;
     A.closeSheets();
     U.from(p);
-    K.go(p);
+    K.go(p, 'jump');
   };
   A.acts['q-s-hear'] = function (el) {
     U.hear(+el.dataset.s);
@@ -494,14 +494,20 @@
     var p = +el.dataset.p;
     A.closeSheets();
     U.from(p);
-    K.go(p);
+    K.go(p, 'jump');
   };
   /* the same index over the page */
-  A.acts['q-find'] = function () {
-    if (F.tab === 'map') F.tab = 'sura';
+  A.acts['q-find'] = function (el) {
+    var want = el && el.dataset && el.dataset.tab;
+    if (want && (want === 'sura' || want === 'juz' || want === 'saved' || want === 'map')) F.tab = want;
+    else if (F.tab === 'map') F.tab = 'sura';
     F.over = true;
     var sh = A.sheet(L('Go to', 'انتقل إلى'), '<div class="qx">' + indexHTML() + '</div>', { cls: 'q-go' });
     bindIndex(sh.el);
+    if (A.nestedScroll) {
+      var listEl = $('.qx-l', sh.el);
+      if (listEl) A.nestedScroll(listEl);
+    }
     var c = $('.qx-l .cur', sh.el);
     if (c && F.tab !== 'saved') c.scrollIntoView({ block: 'center' });
   };

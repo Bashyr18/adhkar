@@ -75,19 +75,21 @@
       html:
         '<div class="qr" data-night="' +
         night() +
+        '" data-p="' +
+        p +
         '"><header class="qr-top"><button type="button" class="ib ghost" data-a="q-close" aria-label="' +
         L('Close', 'إغلاق') +
         '">' +
         ic('close', 's') +
-        '</button><button type="button" class="qr-ttl" data-a="q-find"><b id="qrT"></b><small id="qrS"></small></button>' +
+        '</button><div class="qr-ttl"><button type="button" class="qr-sura" data-a="q-find" data-tab="sura"><b id="qrT"></b><span class="qr-chev" aria-hidden="true">' +
+        ic('down', 'xs') +
+        '</span></button><button type="button" class="qr-meta" data-a="q-find" data-tab="juz" id="qrS"></button></div>' +
         '<button type="button" class="ib ghost" data-a="q-find" aria-label="' +
         L('Go to', 'انتقل إلى') +
         '">' +
         ic('search', 's') +
         '</button></header><div class="qr-track" id="qrTrack" dir="rtl"></div>' +
-        '<div class="qr-dock qp-pill" hidden></div><footer class="qr-foot"><div class="qr-au" hidden></div><input type="range" class="qr-sl" id="qrSl" min="1" max="604" dir="rtl" aria-label="' +
-        L('Page', 'الصفحة') +
-        '" /><div class="qr-keys">' +
+        '<div class="qr-dock qp-pill" hidden></div><footer class="qr-foot"><div class="qr-au" hidden></div><div class="qr-keys">' +
         [
           ['q-listen', 'play', L('Listen', 'استماع')],
           ['q-mean', 'book', L('Meaning', 'المعنى')],
@@ -195,13 +197,6 @@
     }
     addEventListener('resize', R.fit);
     presses(track);
-    var sl = $('#qrSl', el);
-    sl.addEventListener('input', function () {
-      label(+sl.value);
-    });
-    sl.addEventListener('change', function () {
-      go(+sl.value, 'jump');
-    });
     R.keys = function (e) {
       if (
         !R ||
@@ -312,15 +307,16 @@
   }
   function go(p, reason) {
     p = A.clamp(p, 1, K.pages);
-    var far = Math.abs(slideOf(p) - slideOf(R.p));
-    if (!far && p === R.p) return;
+    var origin = R.p,
+      far = Math.abs(slideOf(p) - slideOf(origin));
+    if (!far && p === origin) return;
     if (!R.test && reason === 'audio') {
       R.temporary = true;
       D().open = 0;
       R.from = p;
     }
     /* a leap begins a new sitting: the pages leapt over were not read */
-    if ((reason === 'jump' || far > 1 || p < R.p) && !R.test) R.from = p;
+    if ((reason === 'jump' || far > 1 || p < origin) && !R.test) R.from = p;
     fill(slideOf(p));
     R.destination = null;
     if (far !== 1 || !S.prefs.motion || reason === 'audio') jump(p);
@@ -329,9 +325,27 @@
       R.track.scrollTo({ left: -slideOf(p) * R.track.clientWidth, behavior: 'smooth' });
     }
     turned(p, false, reason);
+    if (reason === 'jump' && !R.test && Math.abs(p - origin) >= 3) {
+      R.prevJump = origin;
+      A.toast(
+        L('Page ', 'صفحة ') + N(p),
+        'quran',
+        '<button type="button" class="btn sec sm" data-a="q-back-page">' +
+          L('Back to p. ', 'عودة إلى ص ') +
+          N(origin) +
+          '</button>'
+      );
+    }
   }
-  K.go = function (p) {
-    if (R) go(p);
+  A.acts['q-back-page'] = function () {
+    if (!R || !R.prevJump) return;
+    var back = R.prevJump;
+    R.prevJump = 0;
+    $('#toast').classList.remove('on');
+    go(back);
+  };
+  K.go = function (p, reason) {
+    if (R) go(p, reason);
     else A.go('#/q/' + p);
   };
   function onScroll() {
@@ -522,16 +536,18 @@
   function label(p) {
     var s = K.suraOf(p);
     $('#qrT').textContent = K.name(s);
-    $('#qrS').textContent =
+    $('#qrS').innerHTML =
+      '<span>' +
       L('Page ', 'صفحة ') +
       N(p) +
-      ' · ' +
+      '</span><i class="dot" aria-hidden="true">·</i><span class="qr-juz">' +
       L('Juzʾ ', 'الجزء ') +
       N(K.juzOf(p)) +
       ' · ' +
       L('Ḥizb ', 'الحزب ') +
       N(K.hizbOf(p)) +
-      (K.ui.rakOf && K.ui.rakOf(p) ? ' · ' + K.ui.rakOf(p) : '');
+      (K.ui.rakOf && K.ui.rakOf(p) ? ' · ' + esc(K.ui.rakOf(p)) : '') +
+      '</span>';
   }
   function turned(p, first, reason) {
     if (!first && !R.test && reason !== 'audio') {
@@ -541,10 +557,10 @@
     }
     if (p !== R.p) R.way = p < R.p ? -1 : 1;
     R.p = p;
+    R.el.dataset.p = String(p);
     if (!first) fill(slideOf(p));
     label(p);
     describePage();
-    $('#qrSl').value = p;
     /* a page tested from memory is not where one is reading */
     if (
       !R.test &&
@@ -740,6 +756,14 @@
       t = null;
       if (e.target.closest('.qr-miss button')) return;
       if (was && (was.long || was.moved)) return e.stopPropagation();
+      var mk = e.target.closest('.q-mark[data-mark]');
+      if (mk && R.bars && !R.hidden) {
+        e.stopPropagation();
+        e.preventDefault();
+        A.N.haptic('tick');
+        if (mk.dataset.mark === 'bow' && mk.dataset.s) return verse(+mk.dataset.s, +mk.dataset.a);
+        return A.acts['q-find']({ dataset: { tab: 'juz' } });
+      }
       var end = e.target.closest('.q-e'),
         w = e.target.closest('[data-s]');
       e.stopPropagation();
@@ -750,6 +774,15 @@
       }
       if (end) return verse(+end.dataset.s, +end.dataset.a);
       bars(!R.bars);
+    });
+    track.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var mk = e.target.closest && e.target.closest('.q-mark[data-mark]');
+      if (!mk || !R || !R.bars || R.hidden) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (mk.dataset.mark === 'bow' && mk.dataset.s) return verse(+mk.dataset.s, +mk.dataset.a);
+      A.acts['q-find']({ dataset: { tab: 'juz' } });
     });
     track.addEventListener('contextmenu', function (e) {
       var w = e.target.closest('[data-s]');

@@ -446,6 +446,43 @@
 .q-mark em {
   font-style: normal;
 }
+.q-mk-cue {
+  display: block;
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+  margin: calc(var(--u) * 6) auto 0;
+  border-inline-end: calc(var(--u) * 2.4) solid var(--gold);
+  border-bottom: calc(var(--u) * 2.4) solid var(--gold);
+  transform: rotate(45deg);
+  opacity: 0;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+  pointer-events: none;
+}
+.qr:not(.imm) .q-mark[data-mark] {
+  cursor: pointer;
+  transition: transform 0.16s ease;
+}
+.qr:not(.imm) .q-mark[data-mark] .q-mk-cue {
+  opacity: 0.48;
+}
+.qr:not(.imm) .q-mark[data-mark]:hover .q-mk-cue,
+.qr:not(.imm) .q-mark[data-mark]:focus-visible .q-mk-cue {
+  opacity: 0.92;
+  transform: rotate(45deg) translate(calc(var(--u) * 1.5), calc(var(--u) * 1.5));
+}
+.qr:not(.imm) .q-mark[data-mark]:active {
+  transform: scale(0.96);
+}
+.qr:not(.imm) .q-mark[data-mark]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.qr.imm .q-mark[data-mark] {
+  pointer-events: none;
+}
 /* hidden, for testing: the verse is there when it is touched */
 .hid .q-w:not(.see) {
   color: transparent;
@@ -477,8 +514,8 @@
 }
 .qr-foot {
   bottom: calc(var(--sab) + 10px);
-  padding: 4px 8px 5px;
-  border-radius: 19px;
+  padding: 4px 8px;
+  border-radius: 24px;
 }
 .qr.imm .qr-top {
   transform: translateY(-130%);
@@ -503,43 +540,78 @@
   flex: 1;
   min-width: 0;
   min-height: 42px;
-  display: grid;
-  align-content: center;
-  gap: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   text-align: center;
   color: inherit;
 }
-.qr-ttl b {
-  font: 700 15px/1.2 var(--f-ui);
+.qr-sura {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 9px 2px 11px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  color: inherit;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.14s ease;
+}
+.qr-sura:hover {
+  background: color-mix(in srgb, var(--gold) 15%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 34%, transparent);
+}
+.qr-sura:active {
+  transform: scale(0.97);
+}
+.qr-sura b {
+  font: 700 14px/1.22 var(--f-ui);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.qr-ttl small {
-  font: 600 11px/1.25 var(--f-ui);
+.qr-chev {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gold);
+  opacity: 0.9;
+  flex: none;
+}
+.qr-chev .ic {
+  width: 12px;
+  height: 12px;
+}
+.qr-meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 8px;
+  border-radius: 99px;
+  font: 600 10.5px/1.22 var(--f-ui);
   color: var(--bar-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.16s ease;
 }
-.qr-sl {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: calc(100% - 12px);
-  height: 34px;
-  margin: 0 6px 1px;
-  background: linear-gradient(90deg, transparent, var(--gold) 30% 70%, transparent) center / 100% 1.5px no-repeat;
+.qr-meta:hover {
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
 }
-.qr-sl::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 44px;
-  height: 34px;
-  background: var(--gold);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23b98f3c' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M8.7 8.7h22.6v22.6H8.7zM20 4l16 16-16 16L4 20z'/%3E%3Cpath d='M20 4c5 4.600 5 8 0 16-5-8-5-11.400 0-16zM20 36c5-4.600 5-8 0-16-5 8-5 11.400 0 16zM4 20c4.600-5 8-5 16 0-8 5-11.400 5-16 0zM36 20c-4.600-5-8-5-16 0 8 5 11.400 5 16 0z' stroke-width='1.300'/%3E%3C/svg%3E")
-    center / 27px no-repeat;
-  transition: transform 0.24s cubic-bezier(0.3, 1.5, 0.5, 1);
+.qr-meta .dot {
+  font-style: normal;
+  opacity: 0.45;
 }
-/* held, the rosette turns an eighth and stands a little larger */
-.qr-sl:active::-webkit-slider-thumb {
-  transform: rotate(45deg) scale(1.16);
+.qr-meta .qr-juz {
+  color: var(--gold);
+  font-weight: 700;
 }
 .qr-keys {
   display: flex;
@@ -549,18 +621,18 @@
 .qr-keys > button:not(.btn) {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: 38px;
   display: grid;
   justify-items: center;
   align-content: center;
-  gap: 2px;
+  gap: 1.5px;
   color: var(--bar-ink);
-  font: 700 10.5px/1.2 var(--f-ui);
+  font: 700 9.5px/1.18 var(--f-ui);
 }
 .qr-keys > button:not(.btn) > .ic {
-  width: 40px;
-  height: 25px;
-  padding: 2.5px 10px;
+  width: 32px;
+  height: 20px;
+  padding: 2.5px 8px;
   border-radius: 99px;
   transition:
     transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -576,10 +648,15 @@
 }
 .qr-done {
   flex: none;
-  min-height: 40px;
-  padding: 0 14px;
-  margin-inline-start: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  margin-inline-start: 6px;
+  font-size: 12px;
   white-space: nowrap;
+}
+.qr-done .ic {
+  width: 14px;
+  height: 14px;
 }
 .qr-done.pri {
   color: var(--on-gold);
@@ -615,8 +692,7 @@
   padding-bottom: 2px;
   border-bottom: 1px solid var(--bar-line);
 }
-:is(.qr-au, .qr-dock, .qr-keys > button)[hidden],
-.qr.hearing .qr-sl {
+:is(.qr-au, .qr-dock, .qr-keys > button)[hidden] {
   display: none;
 }
 .qp-who {

@@ -31,7 +31,7 @@ MEDAL = 60 / SIZE       # the place of a verse's medallion
 SHORT = 14 / SIZE       # a line needing more space than this between words is a short one, and stands in the middle
 NATURAL = -4.6 / SIZE   # the usual space between two words
 LOOSE = -3 / SIZE       # beyond this the room goes to the medallions
-CLEAR = 2.5             # the least height between the ink of two lines
+CLEAR = 2.8             # the least height between the ink of two lines (0.3 px margin for font advance rounding)
 # the word map has a word on the wrong line here; read on the printed page (tools/check_mushaf.py compares them all)
 MOVED = {(443, '36:52', 11): 13, (177, '8:6', 10): 12}
 SIGN = {(454, '38:24'): 12}      # a sajdah's sign that opens the line after its last word
@@ -145,7 +145,7 @@ def set_page(job):
             continue
         x, m = out[l], lambda v: round(v / SIZE * 1000)
         extra = ['%d=%d' % (i, m(d)) for i, (d, side) in enumerate(zip(x.gaps, x.seal))
-                 if abs(d - (x.e if side else x.g)) > 0.03] + ['%d!' % i for i in x.dust]
+                 if m(d) != (m(x.e) if side else m(x.g))] + ['%d!' % i for i in x.dust]
         head = [m(x.g), m(x.e), x.dy, round(x.s * 1000) if x.s != 1 else 0]
         while len(head) > 1 and not head[-1]:
             head.pop()

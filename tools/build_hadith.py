@@ -91,7 +91,13 @@ SPEC = {
     # the Tracker's daily counts
     'muslim:2702': ('q1', ('There is (at times)', None)),
     'muslim:597': ('q1', ('If anyone extols Allah', None)),
-    # sujūd as-sahw
+    # sujūd as-sahw & prayer quiz references
+    'bukhari:1': (('إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ', 'مَا نَوَى'), ('The reward of deeds depends upon the intentions', 'what he has intended.')),
+    'bukhari:135': (('لاَ تُقْبَلُ صَلاَةُ مَنْ أَحْدَثَ', 'حَتَّى يَتَوَضَّأَ'), ('The prayer of a person who does Hadath', 'performs the ablution.')),
+    'bukhari:403': (('بَيْنَا النَّاسُ بِقُبَاءٍ', 'إِلَى الْكَعْبَةِ'), ('While the people were offering the Fajr prayer', None)),
+    'bukhari:744': (('كَانَ رَسُولُ اللَّهِ', None), ("Allah's Messenger (ﷺ) used to keep silent", None)),
+    'abudawud:1036': (('إِذَا قَامَ الإِمَامُ فِي الرَّكْعَتَيْنِ', 'سَجْدَتَىِ السَّهْوِ'), ("When an imam stands up at the end of two rak'ahs", 'prostrations of forgetfulness.')),
+    'ibnmajah:897': (('أَنَّ النَّبِيَّ', None), ('the Prophet (ﷺ) used to say between the two prostrations', None)),
     'bukhari:1224': (('صَلَّى لَنَا رَسُولُ اللَّهِ', 'ثُمَّ سَلَّمَ'), ("Allah's Messenger (ﷺ) once led us", None)),
     'bukhari:1226': (('صَلَّى الظُّهْرَ خَمْسًا', 'بَعْدَ مَا سَلَّمَ'), ("Once Allah's Messenger", None)),
     'bukhari:1229': (('فَصَلَّى رَكْعَتَيْنِ ثُمَّ سَلَّمَ ثُمَّ كَبَّرَ', None), ('So the Prophet (ﷺ) offered two more', None)),

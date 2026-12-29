@@ -1609,15 +1609,16 @@
   };
   /* Tiny core-safe helpers lifted from lazy chunks so Today/Profile/Search work before chunks load. */
   A.refLabel = function (k) {
-    var p = String(k || '').split(':'),
-      L = {
-        abudawud: 'Abū Dāwūd',
-        bukhari: 'Bukhārī',
-        muslim: 'Muslim',
-        tirmidhi: 'Tirmidhī',
-        nasai: 'an-Nasāʾī',
-        ibnmajah: 'Ibn Mājah'
-      };
+    var p = String(k || '').split(':');
+    if (p[0] === 'quran') return (A.ar && A.ar() ? 'القرآن ' : 'Qurʾān ') + p.slice(1).join(':');
+    var L = {
+      abudawud: 'Abū Dāwūd',
+      bukhari: 'Bukhārī',
+      muslim: 'Muslim',
+      tirmidhi: 'Tirmidhī',
+      nasai: 'an-Nasāʾī',
+      ibnmajah: 'Ibn Mājah'
+    };
     return (L[p[0]] || p[0]) + (p[1] ? ' ' + p[1] : '');
   };
   A.chart = A.chart || {};

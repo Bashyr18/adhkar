@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.21.5 · build 87)
+# Google Play Listing: Adhkar (v14.21.7 · build 89)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,12 +6,11 @@ Adhkar
 ## Short description (80 chars max — 78 chars)
 Qurʾān, morning and evening dhikr, prayer times, Qibla, Wear OS & live widgets
 
-## What's new in v14.21.5 (500 chars max)
-• Full 604-page Qurʾān in Madinah Muṣḥaf script with khatm plan, memorisation, spaced revision, rakʿah passages and Tarāwīḥ mode
-• 36 recitations with verse highlighting, infinite verse looping, external floating player and Post/Status verse cards
-• Two new widgets: Qurʾān page and Tonight's passages
-• Print & PDF: 1-Year Wall Planner, Masjid Adhkār After Ṣalāh, Masjid Timetable and AES-256-GCM sealed Waṣiyyah
-• Faster tabs, ʿĪd & Friday cards, counting speed and full accent matching
+## What's new in v14.21.7 (500 chars max)
+• Balanced 604-page Madinah Muṣḥaf medallion spacing across the entire Qurʾān with zero ink overlap
+• Cleaner Qurʾān reader: interactive Sūrah & Juzʾ/Ḥizb top selector, clickable spread margin ornaments, compact bottom bar without accidental scrubber jumps & 1-tap return
+• Faster hands-free & Listen speeds up to 2×, searchable alphabetical reciter picker with scroll lock & direct Waṣiyyah Notebook routing
+• Seven more prayer-quiz primary Qurʾān/hadith references & external floating player
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or check the next prayer at a glance.
@@ -87,12 +86,11 @@ Open source (GPL-3.0).
 القرآن الكريم، أذكار صحيحة، مواقيت الصلاة، القبلة، ساعة Wear OS وودجت مباشرة.
 
 
-### What's new in v14.21.5 (500 chars max)
-• المصحف الكامل ٦٠٤ صفحات برسم المدينة مع خطة ختم، حفظ ومراجعة، مقاطع الركعات ووضع التراويح
-• ٣٦ تلاوة مع تظليل الآيات، تكرار نطاق الآيات بلا توقف، مشغّل عائم فوق التطبيقات ومشاركة الآية كبطاقة
-• ودجتان جديدتان: صفحة المصحف ومقاطع الليلة
-• الطباعة وPDF: مخطط السنة للحائط، أذكار بعد الصلاة وجدول المواقيت للمسجد، ووصية مطبوعة ومشفّرة بـ AES-256-GCM
-• تنقّل أسرع، بطاقات العيد والجمعة، سرعة العدّ وتناسق الألوان
+### What's new in v14.21.7 (500 chars max)
+• تحسين متوازن لتباعد فواصل الآيات في كامل المصحف (٦٠٤ صفحات) دون تداخل حبر أو تغيير مواضع الكلمات
+• قارئ قرآن أنظف: محدّد سورة وجزء/حزب تفاعلي بالأعلى، تفاعل علامات الهامش، شريط سفلي مدمج بلا قفزات عرضية وعودة بضغطة واحدة
+• سرعات استماع و«بدون لمس» حتى 2×، قائمة قرّاء أبجدية قابلة للبحث بلا اهتزاز للبطاقة، وتوجيه الوصية للتدوين المباشر
+• توثيق ٧ أدلّة إضافية من القرآن والسنة في اختبار الصلاة ومشغّل تلاوة عائم فوق التطبيقات
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع القرآن الكريم وأذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.

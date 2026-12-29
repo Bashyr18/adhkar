@@ -51,15 +51,18 @@ return {styles,note}})()`);
       `A.S.prefs.lang='${lang}';A.S.prefs.theme='${theme}';A.S.prefs.accent='rose';A.applyLang();A.applyTheme();A.dress();A.go('#/q/434');true`
     );
     await p.wait(900);
+    const ra = await p.eval(`(()=>{
+      const d=getComputedStyle(document.querySelector('.qr-done'));
+      const juz=getComputedStyle(document.querySelector('.qr-juz')).color;
+      const chev=getComputedStyle(document.querySelector('.qr-chev')).color;
+      return {doneBg: d.backgroundColor, doneImg: d.backgroundImage, juz, chev};
+    })()`);
     assert.ok(
-      await p.eval(`(()=>{
-      const b=document.querySelector('.qr-keys [data-a="q-hide"]');
-      b.classList.add('on');
-      const ink=getComputedStyle(b.querySelector('.ic')).backgroundColor;
-      const track=getComputedStyle(document.querySelector('.qr-sl')).backgroundImage;
-      return track.includes(ink)&&ink!=='rgb(213, 166, 72)';
-    })()`),
-      'reader accent ' + w
+      ra.juz === ra.chev &&
+        (ra.doneBg === ra.juz || ra.doneImg.includes(ra.juz)) &&
+        ra.juz !== 'rgb(213, 166, 72)' &&
+        ra.juz !== 'rgba(0, 0, 0, 0)',
+      'reader accent ' + w + ' ' + JSON.stringify(ra)
     );
     await p.shot('reader' + w);
     await p.eval("A.go('#/quran/known');true");

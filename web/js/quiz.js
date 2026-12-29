@@ -124,7 +124,7 @@
         'Before you stand fully, you return to the tashahhud and complete the prayer.',
         'قبل أن تستتم قائمًا ترجع إلى التشهد وتتم صلاتك.'
       ],
-      null
+      'abudawud:1036'
     ],
     [
       's7',
@@ -341,7 +341,7 @@
         ['Al-Fātiḥah', 'الفاتحة']
       ],
       ['Saying it once is obligatory; more is sunnah.', 'قولها مرة واجب، والزيادة سنة.'],
-      null
+      'ibnmajah:897'
     ],
     [
       'p8',
@@ -424,7 +424,7 @@
         'It is a sunnah: rewarded when said, and the prayer is complete without it.',
         'سنة: يُثاب عليها، والصلاة تامة بدونها.'
       ],
-      null
+      'bukhari:744'
     ],
     [
       'n5',
@@ -456,7 +456,7 @@
         'The intention is the resolve of the heart; it was not spoken by the Prophet ﷺ or his companions.',
         'النية عزم القلب، ولم يتلفظ بها النبي ﷺ ولا أصحابه.'
       ],
-      null
+      'bukhari:1'
     ],
     [
       'c2',
@@ -472,7 +472,7 @@
         'The time is a condition: a prayer before its time is not that prayer.',
         'الوقت شرط، فالصلاة قبل وقتها لا تُجزئ.'
       ],
-      null
+      'quran:4:103'
     ],
     [
       'c3',
@@ -526,7 +526,7 @@
         'The people of Qubāʾ turned towards the Kaʿbah in the middle of their prayer when told of the change.',
         'استدار أهل قباء إلى الكعبة في أثناء صلاتهم لما بلغهم التحويل.'
       ],
-      null
+      'bukhari:403'
     ],
     [
       'c6',
@@ -539,7 +539,7 @@
         ['Repeat only the current rakʿah', 'أعد الركعة الحالية فقط']
       ],
       ['Purity is a condition throughout the prayer.', 'الطهارة شرط في الصلاة كلها.'],
-      null
+      'bukhari:135'
     ]
   ];
   var BY = {};
@@ -727,17 +727,20 @@
         '</p>' +
         (q[5] && window.HADITH[q[5]]
           ? A.saidFold(q[5], '') +
-            '<div class="refs"><a href="https://sunnah.com/' +
-            q[5] +
+            '<div class="refs"><a href="' +
+            (q[5].indexOf('quran:') === 0
+              ? 'https://quran.com/' + q[5].slice(6).replace(':', '/')
+              : 'https://sunnah.com/' + q[5]) +
             '" data-a="ext">' +
             ic('link', 'xs') +
             esc(A.refLabel(q[5])) +
+            (A.grade && A.grade(q[5]) ? ' · ' + esc(A.grade(q[5])) : '') +
             '</a></div>'
           : '<p class="small faint">' +
             esc(
               A.ar()
-                ? 'لا يوجد مرجع حديث مباشر مرفق بهذا الشرح.'
-                : 'No direct hadith reference is attached to this explanation.'
+                ? 'حكم فقهي على المذهب الحنبلي (شرح ابن باز وابن عثيمين في سجود السهو).'
+                : 'Scholarly fiqh ruling following the Ḥanbalī manual of Ibn Bāz and Ibn ʿUthaymīn (Sujūd as-Sahw).'
             ) +
             '</p>') +
         '</div>';

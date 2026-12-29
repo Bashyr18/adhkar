@@ -85,7 +85,7 @@ module.exports = async function (p) {
       if (/^audio/.test(name)) return;
       return call.apply(null, arguments);
     };
-    T.at = function () { return +document.querySelector('#qrSl').value; };
+    T.at = function () { return +document.querySelector('.qr').dataset.p; };
     T.clean = function () { T.heard = []; T.bad = []; T.asked = []; T.plays = 0; };
     return true;
   })()`);

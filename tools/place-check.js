@@ -17,7 +17,7 @@ module.exports = async function (p) {
     }
     assert.fail(c + ' ' + (await ev('JSON.stringify([location.hash,A.S.quran.at,A.S.quran.trail])')));
   };
-  const reader = (n) => wait(`!!document.querySelector('#qrSl') && +document.querySelector('#qrSl').value===${n}`);
+  const reader = (n) => wait(`!!document.querySelector('.qr') && +document.querySelector('.qr').dataset.p===${n}`);
   const home = async () => {
     await ev("A.acts['q-close']();true");
     await wait("location.hash==='#/quran' && !!document.querySelector('#app>.view:not(.parked) .qh-go')");

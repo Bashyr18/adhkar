@@ -151,7 +151,7 @@
       if (i) (RUBS[r[2]] || (RUBS[r[2]] = [])).push([r[3], i]);
     });
     Q.b.forEach(function (b) {
-      (BOWS[b[2]] || (BOWS[b[2]] = [])).push(b[3]);
+      (BOWS[b[2]] || (BOWS[b[2]] = [])).push([b[3], b[0], b[1]]);
     });
   }
   /* every line of a page: { l, y, g, mid, items: [{ t: 'w'|'e'|'star'|'bow', c, s, a }] } or { l, ban } or { l, bis } */
@@ -301,7 +301,11 @@
         q = ['', 'رُبْعُ', 'نِصْفُ', 'ثَلَاثَةُ أَرْبَاعِ'][i % 4],
         j = i % 8 === 0;
       h +=
-        '<div class="q-mark" style="top:' +
+        '<div class="q-mark" role="button" tabindex="0" data-mark="rub" data-rub="' +
+        i +
+        '" aria-label="' +
+        (j ? 'Juzʾ ' + (i / 8 + 1) : 'Ḥizb ' + hz) +
+        '" style="top:' +
         px((LINE1 + (line - 1) * PITCH - 150).toFixed(1)) +
         '">' +
         use('mq-mark', 'q-knots') +
@@ -309,15 +313,19 @@
         (j
           ? '<small>الجُزْء</small><b>' + num(i / 8 + 1) + '</b>'
           : (q ? '<small>' + q + '</small>' : '') + '<em>الحِزْب</em><b>' + num(hz) + '</b>') +
-        '</span></div>';
+        '</span><i class="q-mk-cue" aria-hidden="true"></i></div>';
     });
-    (BOWS[p] || []).forEach(function (line) {
+    (BOWS[p] || []).forEach(function (b) {
       h +=
-        '<div class="q-mark bow" style="top:' +
-        px((LINE1 + (line - 1) * PITCH - 130).toFixed(1)) +
+        '<div class="q-mark bow" role="button" tabindex="0" data-mark="bow" data-s="' +
+        b[1] +
+        '" data-a="' +
+        b[2] +
+        '" aria-label="Sajdah" style="top:' +
+        px((LINE1 + (b[0] - 1) * PITCH - 130).toFixed(1)) +
         '">' +
         use('mq-mark', 'q-knots') +
-        '<span><em>سَجْدَة</em></span></div>';
+        '<span><em>سَجْدَة</em></span><i class="q-mk-cue" aria-hidden="true"></i></div>';
     });
     return h;
   }

@@ -116,6 +116,7 @@ class Line:
                 m = m & ~d
             self.pieces.append(((m, a), w))
         self.seal = [(a == 'E') + (b == 'E') for a, b in zip(kinds, kinds[1:])]
+        self.orn = [(a in '*S') or (b in '*S') for a, b in zip(kinds, kinds[1:])]
         self.space(natural, loose)
 
     def needs(self, s, seal, word):
@@ -123,37 +124,36 @@ class Line:
         ed = [edges(p, w) for p, w in ps]
         a0 = [apart(ed[i], ed[i + 1]) for i in range(len(ed) - 1)]
         # two words may stand in one another's arms, as in print, but not touch; none is pushed past a word's own width
-        return ps, [min(40, (seal if n else word) - a) for n, a in zip(self.seal, a0)]
+        return ps, a0, [min(40, (seal if n else word) - a) for n, a in zip(self.seal, a0)]
 
     def space(self, natural, loose):
         tries = [(1, 5, 2), (1, 4, 1.5), (1, 3.5, 1.2)] + [(round(1 - i / 200, 3), 3.5, 1.2) for i in range(1, 13)]
         for s, seal, wd in tries:
-            ps, need = self.needs(s, seal, wd)
+            ps, a0, need = self.needs(s, seal, wd)
             total = sum(w for _, w in ps)
             if self.mid:
-                self.gaps = [max(n, 0 if side else natural) for n, side in zip(need, self.seal)]
+                self.gaps = [
+                    max(n, min(0., 10. - a) if (side and not orn) else (0. if side else natural))
+                    for n, side, orn, a in zip(need, self.seal, self.orn, a0)
+                ]
                 self.g, self.e = natural, 0
                 break
             room = MEASURE - total
-            fits = lambda g, e: sum(max(n, e if side else g) for n, side in zip(need, self.seal))
-            if fits(-9, 0) > room and s > .94:
+            # share justification across every space alike, and trim excessive built-in glyph sidebearings
+            # beside verse medallions (never crowding ḥizb/sajdah overlays, and always keeping full ink clearance)
+            def gaps_for(c):
+                return [
+                    max(n, min(c, 10. + max(0., c) - a) if (side and not orn) else (max(0., c) if side else c))
+                    for n, side, orn, a in zip(need, self.seal, self.orn, a0)
+                ]
+            if sum(gaps_for(-9.)) > room and s > .94:
                 continue
-            lo_e = 0
-            if any(self.seal) and fits(loose, 0) <= room:
-                # the room goes to the medallions first, and what is more than they need to every space alike
-                a, b = 0., 90.
-                more = lambda c: (loose + max(0, c - 26), c)
-                for _ in range(40):
-                    c = (a + b) / 2
-                    a, b = (c, b) if fits(*more(c)) < room else (a, c)
-                self.g, self.e = more(a)
-            else:
-                a, b = -9., 30.
-                for _ in range(40):
-                    c = (a + b) / 2
-                    a, b = (c, b) if fits(c, 0) < room else (a, c)
-                self.g, self.e = a, 0
-            self.gaps = [max(n, self.e if side else self.g) for n, side in zip(need, self.seal)]
+            a, b = -9., 60.
+            for _ in range(40):
+                c = (a + b) / 2
+                a, b = (c, b) if sum(gaps_for(c)) < room else (a, c)
+            self.g, self.e = a, a
+            self.gaps = gaps_for(a)
             break
         self.s, self.set = s, ps
         self.width = sum(w for _, w in ps) + sum(self.gaps)
