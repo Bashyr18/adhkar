@@ -2160,7 +2160,7 @@
       /* attached with its parts held back, then laid out a few at a time (`layOut`): shown for the first time, it has
          nothing left to measure */
       [].slice.call(node.children).forEach(function (n) {
-        n.classList.add('later');
+        n.classList.add('unlaid');
       });
       app.appendChild(node);
       stands(v, node);
@@ -2179,8 +2179,8 @@
       }
       var t = performance.now(),
         n;
-      while ((n = node.querySelector(':scope > .later')) && performance.now() - t < 8) {
-        n.classList.remove('later');
+      while ((n = node.querySelector(':scope > .unlaid')) && performance.now() - t < 8) {
+        n.classList.remove('unlaid');
         void n.offsetHeight;
       }
       if (n) layOut(node);
@@ -2189,8 +2189,8 @@
   }
   /* a page taken up before all of it was laid out */
   function whole(node) {
-    node.querySelectorAll(':scope > .later').forEach(function (n) {
-      n.classList.remove('later');
+    node.querySelectorAll(':scope > .unlaid').forEach(function (n) {
+      n.classList.remove('unlaid');
     });
   }
   function mended(old, v, name) {
@@ -2262,6 +2262,8 @@
         !reuse &&
         key !== 'tracker/' &&
         hit.node.classList.contains('parked') &&
+        /* one not yet laid out to its end saves nothing: it would be laid out and then written again */
+        !hit.node.querySelector(':scope > .unlaid') &&
         hit.v.view === hit.node &&
         hit.v.lang === A.ar() &&
         hit.v.phone === A.phoneLayout();

@@ -304,7 +304,7 @@ svg {
   pointer-events: none;
 }
 /* its parts not laid out yet: ui.js brings them in a few at a time */
-#app > .view.parked > .later {
+#app > .view.parked > .unlaid {
   display: none !important;
 }
 /* the page arrives as one, whole at its first frame: its cards settle by a few pixels from the same place at the same moment,
