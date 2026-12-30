@@ -343,14 +343,15 @@
       esc(word(x)) +
       '</b><p>' +
       P(x.w) +
-      '</p></div>'
+      '</p>' +
+      (x.m ? '<p class="fa-m">' + P(x.m) + '</p>' : '') +
+      '</div>'
     );
   }
   function answerHtml(x) {
     var n = near(x);
     return (
       verdict(x) +
-      (x.m ? '<p class="fa-m">' + P(x.m) + '</p>' : '') +
       views(x) +
       narrations(x) +
       sources(x) +

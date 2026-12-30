@@ -114,7 +114,7 @@
         '</div>' +
         (f === 'phone'
           ? '<div class="wv-clock" aria-hidden="true"><b>' +
-            A.fmtN(now.getHours()) +
+            A.fmtN(A.S.prefs.h24 ? now.getHours() : now.getHours() % 12 || 12) +
             ':' +
             A.fmtN(('0' + now.getMinutes()).slice(-2)) +
             '</b></div>'

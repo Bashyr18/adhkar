@@ -163,8 +163,8 @@
   ],
   "answer": "not_allowed",
   "why": [
-   "It is not a festival of ours. IslamQA: it is not celebrated, and no greetings are exchanged for it.",
-   "ليست عيدًا لنا، ففي الإسلام سؤال وجواب: لا يُحتفل بها ولا تُتبادل التهاني لأجلها."
+   "It is not a festival of ours, so it is not celebrated, and no greetings are exchanged for it.",
+   "ليست عيدًا لنا، فلا يُحتفل بها ولا تُتبادل التهاني لأجلها."
   ],
   "hadith": [
    "abudawud:4031",
@@ -310,8 +310,8 @@
   ],
   "answer": "not_allowed",
   "why": [
-   "IslamQA counts it among the festivals that are not ours, so it is not marked.",
-   "عدّه الإسلام سؤال وجواب من أعياد غيرنا، فلا يُحتفل به."
+   "It is one of the festivals that are not ours, so it is not marked.",
+   "هو من أعياد غيرنا، فلا يُحتفل به."
   ],
   "also": [
    "Eating what is left over after it is fine, says Ibn Jibrīn.",
@@ -367,8 +367,8 @@
   ],
   "answer": "not_allowed",
   "why": [
-   "Her right is every day. Ibn ʿUthaymīn and IslamQA hold that a yearly day for it has no basis.",
-   "حقها في كل يوم، ويرى ابن عثيمين والإسلام سؤال وجواب أن تخصيص يوم له لا أصل له."
+   "Her right is every day. Ibn ʿUthaymīn held that a yearly day for it has no basis.",
+   "حقها في كل يوم، ويرى ابن عثيمين أن تخصيص يوم له لا أصل له."
   ],
   "hadith": [
    "bukhari:2697",
@@ -420,8 +420,8 @@
   ],
   "answer": "not_allowed",
   "why": [
-   "IslamQA holds that a yearly celebration of it has no basis in the religion.",
-   "يرى الإسلام سؤال وجواب أن الاحتفال السنوي به لا أصل له في الدين."
+   "A yearly celebration of it has no basis in the religion.",
+   "الاحتفال السنوي به لا أصل له في الدين."
   ],
   "also": [
    "A shop’s birthday coupon may be used without celebrating.",
@@ -677,8 +677,8 @@
   ],
   "answer": "not_allowed",
   "why": [
-   "IslamQA holds it the same as the greeting itself when it is said for the festival.",
-   "يراه الإسلام سؤال وجواب كالتهنئة نفسها إذا قيل لأجل العيد."
+   "When it is said for the festival, it is the same as the greeting itself.",
+   "إذا قيل لأجل العيد فهو كالتهنئة نفسها."
   ],
   "hadith": [],
   "sources": [
@@ -767,7 +767,7 @@
   ],
   "answer": "differ",
   "why": [
-   "Taking a gift is not taking part, for some. Others close the door.",
+   "Some scholars say that taking a gift is not taking part in the festival. Others say to leave it.",
    "يرى بعضهم أن قبول الهدية ليس مشاركة، وسد آخرون الباب."
   ],
   "views": [
@@ -778,8 +778,8 @@
      "يقبلها إن كانت مباحة وليست مما ذُبح لذلك اليوم"
     ],
     "who": [
-     "Ibn Taymiyyah, IslamQA",
-     "ابن تيمية، والإسلام سؤال وجواب"
+     "Ibn Taymiyyah",
+     "ابن تيمية"
     ]
    },
    {
@@ -993,7 +993,7 @@
   ],
   "answer": "differ",
   "why": [
-   "Sweets, fruit and bread that a neighbour sends on the day.",
+   "This is about sweets, fruit and bread that a neighbour sends on the day.",
    "ما يرسله الجار من حلوى وفاكهة وخبز في ذلك اليوم."
   ],
   "views": [

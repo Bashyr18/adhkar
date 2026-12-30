@@ -367,7 +367,8 @@ shown.forEach(([f, src]) => {
     ok(
       lights.every((l) => has(at + 'masjid-' + l) && has(at + 'sand-' + l)) &&
         has(at + 'sand-mirror') &&
-        has(at + 'sand-mirrorn'),
+        has(at + 'sand-mirrorn') &&
+        ['night', 'rise', 'noon'].every((l) => has(at + 'masjid-' + l + '-xl')),
       (k || 'classic') + ' has its masjid and ground in every light'
     );
     if (grove)
@@ -384,7 +385,8 @@ shown.forEach(([f, src]) => {
   const size = (d) =>
     fs.readdirSync(d, { withFileTypes: true }).reduce((n, f) => {
       const p = path.join(d, f.name);
-      return n + (f.isDirectory() ? size(p) : fs.statSync(p).size);
+      /* the large ones are for a card that is saved, and are never shown on the page */
+      return n + (f.isDirectory() ? size(p) : /-xl\.webp$/.test(f.name) ? 0 : fs.statSync(p).size);
     }, 0);
   ok(size(dir) < 16e6, 'the pictures of Today stay under 16 MB: ' + (size(dir) / 1e6).toFixed(1));
 }
@@ -404,6 +406,16 @@ shown.forEach(([f, src]) => {
     const it = items.find((x) => x.id === id);
     ok(it && it.q[0] === v[0] && it.q[1] === v[1], id + ' is offered in the answer’s own words');
   }
+}
+/* the site an answer is taken from is cited under it, once; the sentences speak for themselves */
+{
+  const box = { console };
+  box.window = box;
+  box.A = {};
+  require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../web/js/answers.js'), 'utf8'), box);
+  const said = (x) => JSON.stringify([x.w, x.m, x.d, x.e, x.r]);
+  for (const x of box.ANSWERS.items.concat(box.ANSWERS.rules))
+    ok(!/IslamQA|الإسلام سؤال وجواب/.test(said(x)), x.id + ' names its site only among its sources');
 }
 /* every wallpaper is there for a phone, a tablet and a desktop, with the smaller one that is shown in the list */
 {

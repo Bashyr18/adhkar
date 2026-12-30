@@ -144,7 +144,7 @@
    "يجوز عند الحاجة أن يذوقه ثم يلفظه، وصومه صحيح ما لم يبتلع منه شيئًا عمدًا."
   ],
   "also": [
-   "Swallowed on purpose: make up the day.",
+   "If you swallow any on purpose, make up the day.",
    "إن ابتلعه عمدًا قضى اليوم."
   ],
   "hadith": [],
@@ -182,7 +182,7 @@
    "الصوم صحيح ما لم يدخل شيء إلى الحلق، والأفضل تأخير المعجون إلى الليل."
   ],
   "also": [
-   "Swallowed on purpose: make up the day.",
+   "If you swallow any on purpose, make up the day.",
    "إن ابتلعه عمدًا قضى اليوم."
   ],
   "hadith": [],
@@ -351,7 +351,7 @@
   ],
   "answer": "differ",
   "why": [
-   "Saliva never breaks it. They differ over phlegm, so spit it out if you can.",
+   "Saliva never breaks it. Scholars differ over phlegm, so spit it out if you can.",
    "الريق لا يفطر، وإنما اختلفوا في البلغم، فالأحوط أن يلفظه."
   ],
   "views": [
@@ -362,8 +362,8 @@
      "البلغم لا يفطر"
     ],
     "who": [
-     "Abū Ḥanīfah, IslamQA",
-     "أبو حنيفة، والإسلام سؤال وجواب"
+     "Abū Ḥanīfah",
+     "أبو حنيفة"
     ]
    },
    {
@@ -422,11 +422,11 @@
   ],
   "answer": "depends",
   "why": [
-   "Spit it out. If it slips down by itself, the fast stands. Swallowed when you could have spat it out, it breaks.",
+   "Spit it out. If it slips down by itself, the fast stands. If you swallow it when you could have spat it out, the fast breaks.",
    "يلفظه. فإن سبقه إلى حلقه بغير قصد فصومه صحيح، وإن أمكنه لفظه فابتلعه أفطر."
   ],
   "also": [
-   "Swallowed on purpose: make up the day.",
+   "If you swallow any on purpose, make up the day.",
    "إن ابتلعه عمدًا قضى اليوم."
   ],
   "hadith": [],
@@ -809,7 +809,7 @@
   ],
   "answer": "does_not",
   "why": [
-   "In skin, muscle or vein, an injection that does not feed the body does not break the fast.",
+   "An injection that does not feed the body does not break the fast, whether in the skin, a muscle or a vein.",
    "الإبرة التي لا تغذي لا تفطر، في الجلد كانت أو العضل أو الوريد."
   ],
   "also": [
@@ -873,7 +873,7 @@
   ],
   "answer": "breaks",
   "why": [
-   "What stands in for food and drink is like food and drink.",
+   "They take the place of food and drink, so they count as food and drink.",
    "ما يقوم مقام الطعام والشراب فهو في حكمهما."
   ],
   "also": [
@@ -988,7 +988,7 @@
   ],
   "answer": "differ",
   "why": [
-   "Two sound narrations meet here, and the scholars weighed them differently.",
+   "There are two sound narrations on this, and scholars weighed them differently.",
    "في المسألة حديثان ثابتان اختلف العلماء في الجمع بينهما."
   ],
   "also": [
@@ -1147,7 +1147,7 @@
   ],
   "answer": "differ",
   "why": [
-   "A tube is not food. The gel or fluid that goes in with it is what breaks the fast, for many today.",
+   "A tube is not food. Many scholars today say it is the gel or fluid with it that breaks the fast.",
    "المنظار ليس طعامًا، وإنما يفطر عند كثير من المعاصرين بما يصاحبه من دهن أو سوائل."
   ],
   "also": [
@@ -1222,7 +1222,7 @@
   ],
   "answer": "differ",
   "why": [
-   "Does whatever enters the body count, or only what stands in for food and drink?",
+   "Scholars differ on whether anything that enters the body breaks the fast, or only what takes the place of food and drink.",
    "هل العبرة بكل ما دخل الجوف، أو بما يقوم مقام الطعام والشراب؟"
   ],
   "also": [
@@ -1793,7 +1793,7 @@
   ],
   "answer": "does_not",
   "why": [
-   "Most scholars hold the fast is sound. The prayers must not be missed for it.",
+   "Most scholars say the fast is sound. Do not miss the prayers for it.",
    "صومه صحيح عند جمهور العلماء، ولا يجوز أن يضيع الصلوات."
   ],
   "also": [
@@ -1831,11 +1831,11 @@
   ],
   "answer": "depends",
   "why": [
-   "Awake for any part of the day, the fast stands. Unconscious from dawn to sunset, it does not.",
+   "If you are awake for any part of the day, the fast stands. If you are unconscious from dawn to sunset, it does not.",
    "إن أفاق جزءًا من النهار صح صومه، وإن أغمي عليه من الفجر إلى الغروب لم يصح."
   ],
   "also": [
-   "Unconscious the whole day: make it up.",
+   "If you were unconscious the whole day, make it up.",
    "إن استغرق الإغماء النهار كله قضاه."
   ],
   "hadith": [
@@ -1928,7 +1928,7 @@
   ],
   "answer": "differ",
   "why": [
-   "They differ over a firm decision to stop. Most hold that wavering alone does no harm.",
+   "Scholars differ over a firm decision to stop. Most say that wavering alone does no harm.",
    "اختلفوا فيمن عزم على الفطر، وأما مجرد التردد فلا يضر عند الأكثر."
   ],
   "views": [
@@ -1939,8 +1939,8 @@
      "العزم على الفطر يفطر"
     ],
     "who": [
-     "Mālikīs, Ḥanbalīs, IslamQA",
-     "المالكية والحنابلة، والإسلام سؤال وجواب"
+     "Mālikīs, Ḥanbalīs",
+     "المالكية والحنابلة"
     ]
    },
    {
@@ -2001,7 +2001,7 @@
   ],
   "answer": "differ",
   "why": [
-   "An honest mistake about dawn or sunset is no sin. They differ over making up the day.",
+   "An honest mistake about dawn or sunset is no sin. Scholars differ over making up the day.",
    "من أخطأ في الفجر أو الغروب فلا إثم عليه، واختلفوا في القضاء."
   ],
   "also": [
@@ -2138,7 +2138,7 @@
    "إن غربت الشمس وأفطر على الأرض فلا يمسك، وإن كان في الجو انتظر حتى تغرب عنه."
   ],
   "also": [
-   "Broke it while you still saw the sun: make up the day.",
+   "If you broke it while you could still see the sun, make up the day.",
    "إن أفطر وهو يرى الشمس قضى اليوم."
   ],
   "hadith": [
@@ -2191,7 +2191,7 @@
    "يجوزان، مع التحرز من دخول الماء إلى المعدة."
   ],
   "also": [
-   "Swallowed on purpose: make up the day.",
+   "If you swallow any on purpose, make up the day.",
    "إن ابتلعه عمدًا قضى اليوم."
   ],
   "hadith": [],

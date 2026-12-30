@@ -62,7 +62,7 @@
   ],
   "answer": "differ",
   "why": [
-   "Asked by those who hold that camel meat breaks wuḍūʾ: do its other parts too?",
+   "This matters to those who hold that camel meat breaks wuḍūʾ. They differ on its other parts.",
    "سؤال عند من يرى النقض بلحم الإبل: هل يلحق به سائر أجزائها؟"
   ],
   "views": [
@@ -141,7 +141,7 @@
   ],
   "answer": "does_not",
   "why": [
-   "Some scholars require wuḍūʾ after it. Ibn Bāz finds no clear proof for that, and says to make wuḍūʾ is good.",
+   "Some scholars require wuḍūʾ after it. Ibn Bāz finds no clear proof for that, and says that making wuḍūʾ is good.",
    "أوجب بعض العلماء الوضوء منه، ويرى ابن باز أنه ليس عليه أدلة واضحة، وإن توضأ فحسن."
   ],
   "also": [
@@ -295,7 +295,7 @@
    "الوضوء باقٍ، ولا ينتقل شيء مع الجفاف، فإن كان أحدهما رطبًا غسل الموضع."
   ],
   "also": [
-   "Once is enough, says IslamQA. Some scholars wash it seven times, as for the dog.",
+   "Once is enough. Some scholars wash it seven times, as for the dog.",
    "تكفي غسلة تزيل النجاسة، ومن العلماء من قاسه على الكلب فغسله سبعًا."
   ],
   "hadith": [],
@@ -338,7 +338,7 @@
    "الوضوء باقٍ، ويغسل ما أصاب قدمه قبل الصلاة."
   ],
   "also": [
-   "Ḥanafīs and Ibn Taymiyyah: a shoe is clean once nothing is left on it. Others ask for water.",
+   "Ḥanafīs and Ibn Taymiyyah say a shoe is clean once nothing is left on it. Others say to wash it with water.",
    "يطهر النعل عند الحنفية وابن تيمية بزوال النجاسة عنه، وغيرهم يشترط الماء."
   ],
   "hadith": [],
@@ -459,7 +459,7 @@
   ],
   "answer": "differ",
   "why": [
-   "The same question as any bleeding that is not from the private parts.",
+   "This is like any bleeding that is not from the private parts, and scholars differ on it.",
    "حكمها حكم خروج الدم من غير السبيلين."
   ],
   "views": [
@@ -470,8 +470,8 @@
      "لا تنقض الوضوء"
     ],
     "who": [
-     "Mālikīs, Shāfiʿīs, Ibn Taymiyyah, IslamQA",
-     "المالكية والشافعية وابن تيمية، والإسلام سؤال وجواب"
+     "Mālikīs, Shāfiʿīs, Ibn Taymiyyah",
+     "المالكية والشافعية وابن تيمية"
     ]
    },
    {
@@ -524,8 +524,8 @@
    "يسير الدم والقيح لا ينقض الوضوء."
   ],
   "also": [
-   "Some scholars: a large amount does. IslamQA: it does not either.",
-   "قال بعض العلماء: ينقض الكثير، والراجح في الإسلام سؤال وجواب أنه لا ينقض."
+   "Some scholars say a large amount does. The stronger view is that it does not.",
+   "قال بعض العلماء: ينقض الكثير، والراجح أنه لا ينقض."
   ],
   "hadith": [],
   "sources": [
@@ -956,7 +956,7 @@
   ],
   "answer": "depends",
   "why": [
-   "Your wuḍūʾ stands. A boy not yet eating food: sprinkle water on it. A girl, or a child who eats: wash it.",
+   "Your wuḍūʾ stands. For a boy not yet eating food, sprinkle water on it. For a girl, or a child who eats, wash it.",
    "وضوءك باقٍ، وبول الصبي الذي لم يأكل الطعام يُنضح بالماء، وبول الجارية ومن أكل الطعام يُغسل."
   ],
   "also": [
@@ -1119,7 +1119,7 @@
   ],
   "answer": "disliked",
   "why": [
-   "To say Allah’s name aloud where the toilet is, is disliked. Some scholars: say it in your heart.",
+   "It is disliked to say Allah’s name aloud where the toilet is. Some scholars say to say it in your heart.",
    "يكره النطق باسم الله حيث تقضى الحاجة، وقال بعض العلماء: يسمي بقلبه."
   ],
   "hadith": [],
@@ -1215,7 +1215,7 @@
   ],
   "answer": "depends",
   "why": [
-   "Not sure anything came out? Leave it. If something did, the Shāfiʿī view lets you treat it as either.",
+   "If you are not sure anything came out, leave it. If something did, the Shāfiʿī view lets you treat it as either.",
    "إن شك في خروج شيء لم يلتفت إليه، وإن تيقنه فله عند الشافعية أن يجعل له حكم أيهما شاء."
   ],
   "hadith": [],
@@ -1301,11 +1301,11 @@
   ],
   "answer": "does_not",
   "why": [
-   "IslamQA holds that a nosebleed does not break wuḍūʾ, so wipe it and go on.",
-   "الراجح في الإسلام سؤال وجواب أن الرعاف لا ينقض الوضوء، فيمسحه ويتم صلاته."
+   "The stronger view is that a nosebleed does not break wuḍūʾ, so wipe it and go on.",
+   "الراجح أن الرعاف لا ينقض الوضوء، فيمسحه ويتم صلاته."
   ],
   "also": [
-   "Ḥanafīs and Ḥanbalīs: a heavy one breaks wuḍūʾ.",
+   "Ḥanafīs and Ḥanbalīs say a heavy one breaks wuḍūʾ.",
    "عند الحنفية والحنابلة ينقض الكثير منه."
   ],
   "hadith": [],

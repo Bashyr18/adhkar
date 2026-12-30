@@ -12880,25 +12880,32 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   grid-template-columns: minmax(0, 1fr);
   padding-bottom: 6px;
 }
+/* the answer reads as one thing: the word, the reason under it, and what to do */
 .fa-top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  column-gap: 14px;
-  row-gap: 14px;
+  gap: 12px 9px;
+  padding: 16px 18px 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--fa) 9%, var(--s1));
 }
 .fa-seal {
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  color: var(--fa);
-  background: color-mix(in srgb, var(--fa) 13%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fa) 38%, transparent);
+  color: var(--s1);
+  background: var(--fa);
+}
+.fa-seal .ic {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.6;
 }
 .fa-top > b {
-  font: 700 23px/1.25 var(--f-ui);
+  font: 700 15.5px/1.3 var(--f-ui);
   color: var(--fa);
 }
 .fa-top > p {
@@ -12907,17 +12914,24 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
 .fa-top > p,
 .fa-w {
   margin: 0;
-  font: 500 16.5px/1.65 var(--f-ui);
+  font: 500 17.5px/1.55 var(--f-ui);
+  letter-spacing: -0.005em;
   color: var(--t1);
+  text-wrap: pretty;
 }
 .fa-m,
 .fa-r {
   margin: 0;
-  font: 500 14.5px/1.65 var(--f-ui);
+  font: 500 15px/1.6 var(--f-ui);
   color: var(--t2);
+  text-wrap: pretty;
 }
-.fa-a > .fa-m {
-  margin-top: -8px;
+.fa-top > .fa-m {
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--fa) 20%, transparent);
+  font-size: 15px;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--t1) 82%, transparent);
 }
 .fa-r {
   margin-top: 12px;
@@ -12926,6 +12940,17 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   color: var(--t1);
   font-weight: 650;
 }
+[dir='rtl'] .fa-top > p,
+[dir='rtl'] .fa-w {
+  font-size: 18.5px;
+  line-height: 1.75;
+  letter-spacing: 0;
+}
+[dir='rtl'] .fa-top > .fa-m,
+[dir='rtl'] .fa-m {
+  font-size: 16px;
+  line-height: 1.75;
+}
 .fa-mx {
   margin: 0;
   font: 400 27px/1.8 var(--f-ar);
@@ -12933,65 +12958,76 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   text-align: center;
 }
 .fa-x > h4 {
-  margin: 0 0 8px;
+  margin: 0 0 9px;
   font: 700 13px/1.3 var(--f-ui);
   color: var(--t3);
 }
+/* the views in one list, each with who holds it under it */
 .fa-d {
-  display: grid;
-  gap: 8px;
   margin: 0;
-  padding: 0;
+  padding: 0 16px;
   list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 18px;
 }
 .fa-d li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 11px;
-  padding: 12px 13px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--fa) 8%, transparent);
+  padding: 13px 0;
+}
+.fa-d li + li {
+  border-top: 1px solid var(--line);
 }
 .fa-d i {
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 21px;
-  font: 700 14px/1 var(--f-ui);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font: 700 12.5px/1 var(--f-ui);
   color: var(--fa);
+  background: color-mix(in srgb, var(--fa) 15%, transparent);
 }
 .fa-d b {
   display: block;
-  font: 650 15px/1.45 var(--f-ui);
+  font: 650 15.5px/1.42 var(--f-ui);
   color: var(--t1);
+  text-wrap: pretty;
 }
 .fa-d span {
   display: block;
-  margin-top: 2px;
-  font: 500 13.5px/1.5 var(--f-ui);
+  margin-top: 3px;
+  font: 500 14px/1.5 var(--f-ui);
   color: var(--t2);
+  text-wrap: pretty;
 }
 .fa-h + .fa-h {
   margin-top: 8px;
 }
+/* where it is from: a line of small links, not a list to scroll */
 .fa-src {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .fa-s {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding-block: 7px;
-  font: 500 13.5px/1.45 var(--f-ui);
+  gap: 7px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 7px 10px 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font: 500 13.5px/1.4 var(--f-ui);
   color: var(--t2);
   text-decoration: none;
 }
-.fa-s + .fa-s {
-  border-top: 1px solid var(--line);
+[dir='rtl'] .fa-s {
+  padding: 7px 14px 7px 10px;
 }
 .fa-s > span {
-  flex: 1;
   min-width: 0;
 }
 .fa-s b {
