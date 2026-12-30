@@ -303,6 +303,10 @@ svg {
   content-visibility: hidden;
   pointer-events: none;
 }
+/* its parts not laid out yet: ui.js brings them in a few at a time */
+#app > .view.parked > .later {
+  display: none !important;
+}
 /* the page arrives as one, whole at its first frame: its cards settle by a few pixels from the same place at the same moment,
    and its header and way back stand still. Nothing begins unseen: a page coming up out of nothing is a flash. */
 .view.in > :nth-child(-n + 9):not(.top, .back, .cap-summary) {

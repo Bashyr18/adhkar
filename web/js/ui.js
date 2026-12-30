@@ -1052,6 +1052,7 @@
         if (o.closed) return;
         o.closed = true;
         sheetStack.splice(sheetStack.indexOf(o), 1);
+        window.removeEventListener('resize', turned);
         A.syncBack();
         from.setAttribute('aria-expanded', 'false');
         pane.remove();
@@ -1064,6 +1065,11 @@
         }
       }
     };
+    /* it hangs from its button: a fold opened or a phone turned moves the button, or takes it away */
+    function turned() {
+      if (document.documentElement.clientWidth !== W) o.close(true);
+    }
+    window.addEventListener('resize', turned);
     p.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -1985,12 +1991,19 @@
     return d;
   }
   function inPlace(v, name) {
-    var view = cur.view;
-    if (!view || view.parentNode !== app || cur.lang !== A.ar() || cur.phone !== A.phoneLayout()) return false;
+    if (!bringUp(cur, v, name)) return false;
+    if (mast && mast.top !== v.view.querySelector(':scope > .top')) mobileHeader(name, v.view, window.scrollY);
+    return true;
+  }
+  /* `old` is the page as it was written, on the screen or waiting behind it; `v` the same page as it reads now */
+  function bringUp(old, v, name) {
+    var view = old.view;
+    if (!view || !old.line || view.parentNode !== app || old.lang !== A.ar() || old.phone !== A.phoneLayout())
+      return false;
     if (A.beforePage) A.beforePage(view);
-    var was = cur.template || written(cur.html, name),
+    var was = old.template || written(old.html, name),
       now = written(v.html, name),
-      line = cur.line,
+      line = old.line,
       n = was.childNodes.length;
     if (
       line.length !== n ||
@@ -2020,15 +2033,18 @@
       var shown = view.querySelector(':scope > .cap-summary');
       if (shown && !shown.isEqualNode(sum)) shown.replaceWith(sum);
     }
-    if (mast && mast.top !== view.querySelector(':scope > .top')) mobileHeader(name, view, window.scrollY);
+    stands(v, view);
     return true;
+  }
+  function stands(v, view) {
+    v.view = view;
+    v.line = [].slice.call(view.childNodes);
+    v.lang = A.ar();
+    v.phone = A.phoneLayout();
   }
   /* a page's own part of itself: what it listens to, and what it draws */
   function begin(v) {
-    v.view = app.querySelector(':scope > .view:not(.parked)');
-    v.line = [].slice.call(v.view.childNodes);
-    v.lang = A.ar();
-    v.phone = A.phoneLayout();
+    stands(v, app.querySelector(':scope > .view:not(.parked)'));
     if (!v.mount) return;
     try {
       A.given(v.view, function () {
@@ -2127,20 +2143,64 @@
       } catch (e) {
         return;
       }
+      if (v.redirect || key === lastKey) return drop(key);
+      /* a page already waiting, made old by a save: what the save changed is changed on it, and the rest stays laid out */
+      var had = kept[key];
+      if (had && had.node.classList.contains('parked') && key !== 'tracker/' && mended(had.v, v, name)) {
+        kept[key] = { node: had.node, v, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow(), fresh: true };
+        return readySoon(350);
+      }
       drop(key);
-      if (v.redirect || key === lastKey) return;
       node.className = 'view parked';
       node.innerHTML = v.html;
       A.nameSwitches(node);
       if (A.ar()) A.localize(node);
       dressHeader(name, node);
-      // The page is already built off-screen. Attach once and let the browser
-      // defer layout instead of forcing a layout after every hidden card.
+      /* attached with its parts held back, then laid out a few at a time (`layOut`): shown for the first time, it has
+         nothing left to measure */
+      [].slice.call(node.children).forEach(function (n) {
+        n.classList.add('later');
+      });
       app.appendChild(node);
+      stands(v, node);
       A.parked++;
       kept[key] = { node, v, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow(), fresh: true };
-      readySoon(350);
+      layOut(node);
     });
+  }
+  function layOut(node) {
+    idle(function () {
+      if (!node.isConnected || !node.classList.contains('parked')) return;
+      if (performance.now() - touchedAt < QUIET || document.hidden || sheetStack.length || A.readerOpen()) {
+        clearTimeout(readyT);
+        readyT = setTimeout(layOut.bind(null, node), QUIET);
+        return;
+      }
+      var t = performance.now(),
+        n;
+      while ((n = node.querySelector(':scope > .later')) && performance.now() - t < 8) {
+        n.classList.remove('later');
+        void n.offsetHeight;
+      }
+      if (n) layOut(node);
+      else readySoon(350);
+    });
+  }
+  /* a page taken up before all of it was laid out */
+  function whole(node) {
+    node.querySelectorAll(':scope > .later').forEach(function (n) {
+      n.classList.remove('later');
+    });
+  }
+  function mended(old, v, name) {
+    try {
+      return bringUp(old, v, name);
+    } catch (e) {
+      try {
+        console.error(e);
+      } catch (_) {}
+      return false;
+    }
   }
   var paintId = 0;
   function paint(r, opts) {
@@ -2192,7 +2252,18 @@
         kept[lastKey] = { node: leaving, v: cur, rev: built.rev, at: built.at, day: built.day, phase: built.phase };
     }
     var hit = !same && !opts.keep && KEEP[key] && kept[key],
-      reuse = hit && hit.node.hasAttribute('data-cap') === A.capHeader() && good(hit);
+      reuse = hit && hit.node.hasAttribute('data-cap') === A.capHeader() && good(hit),
+      /* waiting, but something was saved since: it is shown again and brought up to date where it stands, before it is
+         seen. Written whole, it was laid out from nothing at the first tab pressed after every tap. */
+      old =
+        !!hit &&
+        !reuse &&
+        key !== 'tracker/' &&
+        hit.node.classList.contains('parked') &&
+        hit.v.view === hit.node &&
+        hit.v.lang === A.ar() &&
+        hit.v.phone === A.phoneLayout();
+    if (old) reuse = true;
     if (reuse) delete kept[key];
     else drop(key);
     var v;
@@ -2271,6 +2342,7 @@
       hit.node.classList.remove('in');
       clear(hit.node);
       if (hit.node.classList.contains('parked')) {
+        whole(hit.node);
         hit.node.classList.remove('parked');
         rouse(hit.node);
         A.parked--;
@@ -2334,6 +2406,7 @@
         if (lastKey === key) resetScroll(0);
       });
     lastKey = key;
+    if (old) return paint(r, { keep: true });
     readySoon();
     if (reuse && !hit.fresh) {
       if (v.reactivate) v.reactivate();

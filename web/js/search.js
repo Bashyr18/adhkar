@@ -118,7 +118,10 @@
     IDXLANG = null,
     IDXRAMA = null;
   function twTitle() {
-    return A.isRamadanNow && A.isRamadanNow() ? 'Tarāwīḥ' : 'Qiyām al-layl';
+    return A.isRamadanNow() ? 'Tarāwīḥ' : 'Qiyām al-layl';
+  }
+  function stale() {
+    return !IDX || IDXLANG !== S.prefs.lang || IDXRAMA !== A.isRamadanNow();
   }
   function field(t, w) {
     return { n: norm(t), w: w };
@@ -252,7 +255,7 @@
       });
     IDX = docs;
     IDXLANG = S.prefs.lang;
-    IDXRAMA = !!(A.isRamadanNow && A.isRamadanNow());
+    IDXRAMA = A.isRamadanNow();
   }
   /* destinations: [title, route, icon, where, more words, action] */
   var PAGES = [
@@ -751,7 +754,7 @@
     });
     var direct = directQuran(raw, q);
     if (!q.phrases.length && !q.terms.length && !direct.length) return { q: q, list: [] };
-    if (!IDX || IDXLANG !== S.prefs.lang || IDXRAMA !== !!(A.isRamadanNow && A.isRamadanNow())) build();
+    if (stale()) build();
     var seenSura = {},
       list = direct.slice();
     list.forEach(function (x) {
@@ -923,22 +926,28 @@
   };
   function mount(el) {
     var q = $('#q', el);
-    var pending = 0;
+    var pending = 0,
+      cost = 0;
     var run = function () {
       pending = 0;
       if (!q.isConnected) return;
+      var t = performance.now();
       ST.q = q.value;
       ST.more = 0;
-      el.classList.toggle('sr-has', !!q.value);
       paint();
+      cost = performance.now() - t;
     };
+    /* the letter is drawn first, always. The answer follows it at once where finding it is quick; where it is slow it
+       waits until the typing rests, so that no letter ever waits for the answer to the one before it. */
     q.addEventListener('input', function () {
-      if (!pending) pending = requestAnimationFrame(run);
+      el.classList.toggle('sr-has', !!q.value);
+      clearTimeout(pending);
+      pending = setTimeout(run, A.clamp(cost * 4, 30, 260));
     });
     q.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && !e.isComposing) {
         if (pending) {
-          cancelAnimationFrame(pending);
+          clearTimeout(pending);
           run();
         }
         var f = $('.sr-row', el);
@@ -948,10 +957,16 @@
         }
       }
     });
+    el.classList.toggle('sr-has', !!q.value);
     run();
-    /* the index is made while nothing else is happening, so the first letter typed is answered at once */
+    /* the index is made while nothing else is happening, so the first letter typed is answered at once; the texts of the
+       Qurʾān are read after it, rather than under the first letters */
     (window.requestIdleCallback || setTimeout)(function () {
-      if (el.isConnected && (!IDX || IDXLANG !== S.prefs.lang)) build();
+      if (!el.isConnected || !q.isConnected) return;
+      if (stale()) build();
+      (window.requestIdleCallback || setTimeout)(function () {
+        if (q.isConnected) A.verses('', function () {});
+      });
     });
     requestAnimationFrame(function () {
       if (!q.isConnected || document.activeElement === q || el.contains(document.activeElement)) return;

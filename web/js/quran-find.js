@@ -196,8 +196,8 @@
     return new Promise(function (ok) {
       (function some() {
         var t = performance.now();
-        while (at < V.length && performance.now() - t < 9) {
-          for (var n = 0; n < 40 && at < V.length; n++, at++) {
+        while (at < V.length && performance.now() - t < 8) {
+          for (var n = 0; n < 8 && at < V.length; n++, at++) {
             var list = split(textOf(V[at])),
               row = [];
             for (var i = 0; i < list.length; i++) {

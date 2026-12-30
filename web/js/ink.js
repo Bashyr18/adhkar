@@ -283,6 +283,9 @@
 
   /* ---------- the hand, and the way the phone is held ---------- */
   function hands(host) {
+    /* once for each place: given again at every return to the page, one stroke pressed the water as often as one had been */
+    if (host._hands) return;
+    host._hands = true;
     var last = null,
       moved = 0;
     function at(e) {
