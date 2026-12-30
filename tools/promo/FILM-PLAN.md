@@ -2,7 +2,7 @@
 
 The plan for the launch film, second writing. Wide 16:9, 92 seconds, one take, long form only. Made to be the last one needed.
 
-**The sentence.** *You fall into one small green square on a phone, live a season inside it, and when you come back out you
+**The sentence.** *You fall into one small gold square on a phone, live a season inside it, and when you come back out you
 see that every square was a day of yours.*
 
 ## What was wrong with the first writing
@@ -51,7 +51,7 @@ Fez and its plain. The dates are true: sown at the end of December, gold in earl
 | s | What the hand does, and what happens | On the glass | Words | Sound | Into the next by |
 |---|---|---|---|---|---|
 | 0 to 2.5 | A phone in the last light of a room. A thumb over 18 weeks of small squares | Insights, the Consistency chart | none | a room; cloth | the thumb rests on one square |
-| 2.5 to 7 | **The fall.** The square opens under the thumb and we go down through it: green becomes a plot, the lines between squares become water channels. We land a hand above wet earth in the dark | chart, 100 times nearer, then gone | none | the room is sucked away; wind; then nothing | a line of light on the furrow |
+| 2.5 to 7 | **The fall.** The square opens under the thumb and we go down through it: gold becomes a plot, the lines between squares become water channels. We land a hand above wet earth in the dark | chart, 100 times nearer, then gone | none | the room is sucked away; wind; then nothing | a line of light on the furrow |
 | 7 to 15 | First light. The count begins: one count, one bird. By 33 the whole flock is up and the sun is behind it | after Fajr; the three Quls; the ring closes | *It begins with a word.* | wings, one to each count, then all of them | the flock crosses the sun |
 | 15 to 22 | The thumb draws along the day. **The sun follows it** across the sky, the masjid's shadow swings over 126 plots, clouds stream | Today: Ẓuhr, ʿAṣr, Maghrib, as they are in Fez that day | *It knows your hour.* | a day in seven seconds, wind rising | it lets go at ʿAṣr, under a cloud |
 | 22 to 30 | Rain comes down the plain, plot by plot, and reaches the glass. The rain card is there. Its duʿāʾ stands whole and still long enough to read. Where the rain has been it is green | the rain card, the duʿāʾ with its source | *Your weather.* | rain from the left, over us, away right | the last drop runs down and clears a page |

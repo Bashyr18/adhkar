@@ -8,6 +8,11 @@ void put(vec3 c){o=vec4(max(c,0.),1.);oA=vec4(0.);oN=vec4(0.);}
 void emit(vec3 d,vec3 a,vec3 n,float open){if(gi>.5){o=vec4(max(d,0.),1.);oA=vec4(a,open);oN=vec4(n,1.);}else put(d+a*amb(n)*open);}
 `;
 const P = {
+  /* lamps on the ground, thousands of them: each lights what is about it (pools), and is itself a point of fire (flames) */
+  pools: [HEAD + `in vec2 a;in vec4 at;/* place, how bright */uniform mat4 VP;uniform vec3 eye;uniform vec4 reach;/* how far it lights, how strong, , */flat out vec4 c;void main(){c=at;gl_Position=vec4(2.,2.,2.,1.);if(at.w<=0.)return;vec4 q=VP*vec4(at.xyz,1.);float r=reach.x;if(q.w<-r)return;float n=max(q.w-r,.15);vec2 s=r*vec2(length(vec3(VP[0][0],VP[1][0],VP[2][0])),length(vec3(VP[0][1],VP[1][1],VP[2][1])))/n;vec2 m=q.w>r?q.xy/q.w:vec2(0.);if(q.w<=r*1.6)s=vec2(3.);gl_Position=vec4(m+a*s,0.,1.);}`,
+    HEAD + `flat in vec4 c;out vec4 o;uniform sampler2D D,A,NM;uniform mat4 IVP;uniform vec2 px;uniform vec4 reach;uniform vec3 fire;void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 a=texelFetch(A,i,0);if(a.a<=0.)discard;float z=texelFetch(D,i,0).r;vec4 h=IVP*vec4(gl_FragCoord.xy*px*2.-1.,z*2.-1.,1.);vec3 p=h.xyz/h.w,d=c.xyz-p;float r2=dot(d,d),k=1.-r2/(reach.x*reach.x);if(k<=0.)discard;vec3 n=normalize(texelFetch(NM,i,0).xyz);float r=sqrt(r2);float nl=max(dot(n,d/r)*.8+.2,0.);o=vec4(a.rgb*mix(.5,1.,a.a)*fire*reach.y*c.w*nl*k*k/(r2+.10),0.);}`],
+  flames: [HEAD + `in vec2 a;in vec4 at;uniform mat4 VP;uniform vec2 px;uniform vec4 reach;/* , , size of the flame, its light */out vec2 q;flat out float f;void main(){q=a;f=0.;gl_Position=vec4(2.,2.,2.,1.);if(at.w<=0.)return;vec4 c=VP*vec4(at.xyz,1.);if(c.w<.3)return;float r=reach.z*length(vec3(VP[0][1],VP[1][1],VP[2][1]))/c.w/px.y*.5,m=max(r,.75);f=at.w*min(1.,(r*r)/(m*m));gl_Position=vec4(c.xy/c.w+a*m*1.6*px*2.,c.z/c.w-1e-5,1.);}`,
+    HEAD + `in vec2 q;flat in float f;out vec4 o;uniform vec4 reach;uniform vec3 fire;void main(){float d=dot(q,q)*2.56;o=vec4(fire*reach.w*f*exp(-d*2.2),0.);}`],
   bake: [FULL, HEAD + NOISE + LAND + `in vec2 uv;out vec4 o;uniform vec4 at;/* centre, size, step */
 void main(){vec2 p=at.xy+(uv-.5)*at.z;float e=at.w;float h=hgt(p);o=vec4(h,(hgt(p-vec2(e,0.))-hgt(p+vec2(e,0.)))/(2.*e),(hgt(p-vec2(0.,e))-hgt(p+vec2(0.,e)))/(2.*e),riverD(p));}`],
   sky: [FULL, HEAD + SKY + `in vec2 uv;out vec4 o;uniform vec3 moonD;uniform float glow;
@@ -88,11 +93,11 @@ void main(){if(clip>.5&&w.y<-.05)discard;vec4 L=lie(w.xz);float t=length(w-eye);
   /* grass seen from afar is the light on its tips */
   float far=smoothstep(12.,60.,t);vec3 c=mix(earth,mix(green*.42,green,far),clamp(v.x*3.,0.,1.)*(1.-soil.w*.6));
   c=mix(c,mix(vec3(.55,.045,.018),vec3(.62,.60,.50),step(.5,g3)),far*clamp(v.y,0.,1.)*.20*smoothstep(.45,.8,g2));
-  if(fieldK>0.){vec4 k=plot(w.xz);if(k.w>.01){float s=k.x;vec3 cr=s<.22?vec3(.050,.095,.022):s<.40?vec3(.265,.200,.078):s<.55?vec3(.120,.078,.048):s<.75?vec3(.058,.082,.026):green;cr*=.85+.3*g1;
-      float per=s<.55&&s>.40?.8:s<.75&&s>.55?1.5:.45;float rw=smoothstep(.2,.8,abs(fract(k.z/per)-.5)*2.);cr=mix(cr,cr*mix(.55,1.18,rw),exp(-t*(per>1.?.004:.012)));
+  if(fieldK>0.){vec4 k=plot(w.xz);if(k.w>.01){float s=k.x;vec3 cr=s<.22?vec3(.050,.095,.022):s<.40?vec3(.265,.200,.078):s<.55?vec3(.120,.078,.048):s<.75?vec3(.058,.082,.026):green;if(pl.x>0.){float l=plLvl(w.xz);cr=l<.5?vec3(.088,.056,.036):l<1.5?mix(vec3(.088,.060,.036),vec3(.060,.082,.024),.45+.4*g2):l<2.5?vec3(.115,.120,.036):l<3.5?vec3(.262,.182,.062):vec3(.400,.300,.120);}cr*=.85+.3*g1;
+      float per=pl.x>0.?.75:s<.55&&s>.40?.8:s<.75&&s>.55?1.5:.45;float rw=smoothstep(.2,.8,abs(fract(k.z/per)-.5)*2.);cr=mix(cr,cr*mix(.55,1.18,rw),exp(-t*(per>1.?.004:.012)));
       vec3 ed=mix(vec3(.030,.048,.018),vec3(.20,.155,.105),step(.7,k.y)*step(k.y,1.15));cr=mix(ed,cr,smoothstep(1.05,1.35,k.y));c=mix(c,cr,k.w*mix(.45,1.,far));}}
   /* scattered trees far off, too many to grow one by one */
-  float wood=smoothstep(180.,320.,t)*smoothstep(.50,.62,fbm(w.xz*.012,3))*smoothstep(.62,.85,n.y);c=mix(c,vec3(.020,.032,.012)*(.6+.8*wv(w.xz*.35)),wood*(1.-soil.w)*.9);
+  float wood=smoothstep(180.,320.,t)*smoothstep(.50,.62,fbm(w.xz*.012,3))*smoothstep(.62,.85,n.y);if(pl.x>0.)wood*=smoothstep(10.,120.,plOut(w.xz));c=mix(c,vec3(.020,.032,.012)*(.6+.8*wv(w.xz*.35)),wood*(1.-soil.w)*.9);
   float rk=smoothstep(.90,.72,n.y+.10*(fbm(w.xz*.03,3)-.5))+smoothstep(180.,360.,w.y)*.75;
   if(t>150.&&rk>.02){/* the grain of the rock: gullies that run down the slope, and beds that cross it */
     vec2 q=vec2(dot(w.xz,normalize(vec2(-L.z,L.y)+1e-4))*.045,w.y*.012);float a=fbm(q*vec2(1.,.4)*1.3,3),b=fbm(vec2(w.y*.035+wv(w.xz*.004)*3.,w.x*.002),3);float fq=.0085;vec2 e2=vec2(9.,0.);vec2 gd=vec2(fbm((w.xz+e2)*fq,4)-fbm((w.xz-e2)*fq,4),fbm((w.xz+e2.yx)*fq,4)-fbm((w.xz-e2.yx)*fq,4))/18.;n=normalize(n-vec3(gd.x,0.,gd.y)*22.*min(rk,1.));c*=.62+.38*a+.38*b;}
@@ -347,9 +352,9 @@ void main(){float i=float(gl_InstanceID);vec3 h=hash3(vec3(i,3.,f2.x*0.+f0.w*7.)
     HEAD + SKY + LIT + FRAME + SHOW + `in vec3 w,n;in vec2 k;uniform vec4 f2;void main(){if(clip>.5&&w.y<-.05)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;vec3 c=mix(vec3(.050,.046,.044),mix(vec3(.62,.60,.56),vec3(.06),smoothstep(.62,.80,k.y)*k.x),f2.z);
   float sh=cloudShade(w);vec3 col=c/PI*sunC*sh*(max(dot(N,sunD),0.)+k.x*.45*max(dot(-N,sunD),0.));put(col+c*amb(N));}`],
   /* a lantern, hung and swinging */
-  lantern: [HEAD + FRAME + `in vec4 a,b;uniform vec4 hang,swing;/* the hook, how large; turn, lean across, lean along */out vec3 w,n,l;out vec2 k;void main(){vec3 p=a.xyz,m=b.xyz;float c=cos(swing.x),s=sin(swing.x);p.xz=mat2(c,s,-s,c)*p.xz;m.xz=mat2(c,s,-s,c)*m.xz;p.y-=4.4;
+  lantern: [HEAD + FRAME + `in vec4 a,b;uniform vec4 hang,swing;/* the hook, how large; turn, lean across, lean along; standing, without its chain */out vec3 w,n,l;out vec2 k;void main(){vec3 p=a.xyz,m=b.xyz;float c=cos(swing.x),s=sin(swing.x);p.xz=mat2(c,s,-s,c)*p.xz;m.xz=mat2(c,s,-s,c)*m.xz;p.y-=4.4;
   c=cos(swing.y);s=sin(swing.y);p.xy=mat2(c,s,-s,c)*p.xy;m.xy=mat2(c,s,-s,c)*m.xy;c=cos(swing.z);s=sin(swing.z);p.yz=mat2(c,s,-s,c)*p.yz;m.yz=mat2(c,s,-s,c)*m.yz;l=a.xyz;w=hang.xyz+p*hang.w;n=m;k=vec2(a.w,b.w);gl_Position=VP*vec4(w,1.);}`,
-    HEAD + NOISE + SKY + LIT + FRAME + SHOW + `in vec3 w,n,l;in vec2 k;uniform float flame;uniform vec3 tone;void main(){vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;vec3 r=reflect(-V,N);vec3 env=skyL(vec3(r.x,abs(r.y)+.02,r.z))*(r.y<0.?.35:1.);
+    HEAD + NOISE + SKY + LIT + FRAME + SHOW + `in vec3 w,n,l;in vec2 k;uniform float flame;uniform vec4 swing;uniform vec3 tone;void main(){if(swing.w>.5&&l.y>1.02)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;vec3 r=reflect(-V,N);vec3 env=skyL(vec3(r.x,abs(r.y)+.02,r.z))*(r.y<0.?.35:1.);
   if(k.y<.5){float g=wv(l.xy*31.+l.z*17.);vec3 F=mix(vec3(.80,.50,.20),vec3(.62,.36,.13),g);vec3 H=normalize(V+sunD);vec3 col=env*F*.9+sunC*F*pow(max(dot(N,H),0.),60.)*.8+F*vec3(1.,.55,.22)*flame*.10*(1.+.6*N.y);put(col);return;}
   /* glass: each pane set in a net of lead, cut in stars, and lit by the flame behind it */
   float part=floor(k.x),u=fract(k.x)-.5;vec2 q=part<1.5?vec2(u*1.6,(l.y+.70)*2.6):part<2.5?vec2(u*2.,(l.y+.14)*2.8):vec2(u*1.8,(l.y-.46)*3.);

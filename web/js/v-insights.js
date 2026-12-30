@@ -211,6 +211,8 @@
         l = s >= 4 ? 4 : s >= 2.5 ? 3 : s >= 1.4 ? 2 : s > 0 ? 1 : 0;
       cells += '<i class="l' + l + '" data-d="' + d + '" role="button" tabindex="0" aria-label="' + d + '"></i>';
     }
+    // a month with one week left in the chart has no room for its name beside the next one
+    if (months[1]) months[0] = '';
     var mrow =
       '<div class="months" style="display:grid;grid-template-columns:repeat(' +
       weeks +

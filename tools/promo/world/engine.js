@@ -445,7 +445,7 @@ function scene(s, what) {
   }
   if (!refl)
     for (const h of s.lanterns || []) {
-      q = use(program('lantern'), { hang: [...h.at, h.size], swing: [...h.swing, 0, 0], flame: h.flame, tone: h.tone || [1, 1, 1] });
+      q = use(program('lantern'), { hang: [...h.at, h.size], swing: [...h.swing, 0, 0].slice(0, 4), flame: h.flame, tone: h.tone || [1, 1, 1] });
       const m = shape('lantern');
       gl.bindVertexArray(vao('lantern', q, [['a', m.a, 4], ['b', m.b, 4]]));
       gl.drawArrays(gl.TRIANGLES, 0, m.n);
@@ -512,6 +512,33 @@ async function globe(at, W, H, N, seed = 0) {
     await wait();
   }
   finish(s, seed);
+}
+/* the chart's 126 squares as a picture the ground reads */
+const plains = {};
+let blankTex;
+const plainTex = (levels) =>
+  (plains[levels] ??= (() => {
+    const d = new Uint8Array(126);
+    /* the chart runs down each week, the picture along each row */
+    for (let i = 0; i < 126; i++) d[(i % 7) * 18 + Math.floor(i / 7)] = +levels[i];
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    const t = tex(18, 7, gl.R8, gl.RED, gl.UNSIGNED_BYTE, d, gl.NEAREST).t;
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    return t;
+  })());
+/* lamps: { id, at: Float32Array of [x, y, z, how bright], reach, strong, size, light } */
+const lampB = {};
+function lampPass(name, l) {
+  const b = (lampB[l.id] ??= { b: buf(l.at), n: l.at.length / 4 }),
+    q = program(name);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.depthMask(false);
+  use(q, { reach: [l.reach ?? 5, l.strong ?? 1, l.size ?? 0.07, l.light ?? 60], fire: l.fire || [1, 0.5, 0.17], D: R.main.d.t, A: R.mA.t, NM: R.mN.t });
+  gl.bindVertexArray(vao(name + l.id, q, [['a', shapes.squareB, 2], ['at', b.b, 4, 1]]));
+  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, b.n);
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
 }
 /* a stroke of lightning, seen square on: first its leader comes down, faint, then the stroke, and the glow about it */
 const strokes = {};
@@ -621,6 +648,10 @@ async function frame(at, W, H, N, seed = 0) {
     U.rainA = [s.curtain || 0, U.wd[0] * U.wd[2], U.wd[1] * U.wd[2], s.curtainAt ?? 0.5];
     U.px = [1 / W, 1 / H];
     U.land = s.land;
+    /* The Field's own plain, where a shot asks for it */
+    U.rvx = s.river || 0;
+    U.pl = s.plain ? s.plain.at : [0, 1, 0, 0];
+    U.PT = s.plain ? plainTex(s.plain.levels) : (blankTex ??= plainTex('0'.repeat(126)));
     U.M0 = s.masjid || [0, 1, 0];
     /* the camera */
     const c = s.cam,
@@ -641,19 +672,20 @@ async function frame(at, W, H, N, seed = 0) {
     /* the land about here */
     const hx = Math.round(c.at[0] / 8) * 8 + f0[0] * 0,
       hz = Math.round((c.at[2] + f0[2] * 120) / 8) * 8,
-      bk = [s.land, U.M0, hx, hz].join();
-    U.hm = [hx, hz, 420, 11000];
+      bk = [s.land, U.M0, U.pl, U.rvx, s.plain?.levels, hx, hz, s.lie || 420].join();
+    U.hm = [hx, hz, s.lie || 420, 11000];
+    U.farC = s.plain ? [0, 0] : [hx, hz];
     if (bk !== baked) {
       gl.disable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
       const q = program('bake');
-      const far = [s.land, U.M0].join();
+      const far = [s.land, U.M0, U.pl, U.rvx, s.plain?.levels].join();
       if (!baked.startsWith(far)) {
         on(R.HF);
         full(use(q, { at: [0, 0, 11000, 3.6] }));
       }
       on(R.HN);
-      full(use(q, { at: [hx, hz, 420, 0.12] }));
+      full(use(q, { at: [hx, hz, s.lie || 420, (0.12 * (s.lie || 420)) / 420] }));
       baked = bk;
     }
     /* what the sun does not reach */
@@ -711,8 +743,10 @@ async function frame(at, W, H, N, seed = 0) {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0);
     gl.viewport(0, 0, W, H);
     full(use(program('gather'), { C: R.main.c.t, D: R.main.d.t, A: R.mA.t, NM: R.mN.t, seedf: seed, turn_: i }));
+    if (s.lamps) lampPass('pools', s.lamps);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, R.main.d.t, 0);
     gl.enable(gl.DEPTH_TEST);
+    if (s.lamps) lampPass('flames', s.lamps);
     if (s.fall) {
       /* rain and snow lie over what is behind them, and are hidden by what stands before them */
       const q = program('fall');

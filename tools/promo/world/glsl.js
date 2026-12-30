@@ -18,7 +18,14 @@ float fbm(vec2 p,int n){float a=.5,s=0.,w=0.;for(int i=0;i<n;i++){s+=a*wv(p);w+=
 /* the valley: a river that winds towards the hills, its banks, the meadow, and the place where the masjid stands */
 const LAND = `
 uniform vec4 land;uniform vec3 M0;/* land: hills, mountains, river's half width, seed */
-float riverX(float z){return -47.+13.*sin(z*.0165+.75+land.w)+5.*sin(z*.041+2.1+land.w*3.);}
+uniform float rvx;/* the river moved aside */
+uniform vec4 pl;uniform sampler2D PT;/* The Field: a plain of 18 weeks by 7 days, a channel between every two. size of a plot, half a channel, middle x z */
+const vec2 PN=vec2(18.,7.);
+vec2 plq(vec2 p){return (p-pl.zw)/pl.x+PN*.5;}
+float plOut(vec2 p){return length(max(abs(p-pl.zw)-PN*.5*pl.x-pl.y*2.,0.));}/* how far outside it */
+float plEdge(vec2 p){vec2 g=abs(fract(plq(p)+.5)-.5)*pl.x;return min(g.x,g.y);}/* how far from the middle of the nearest channel */
+float plLvl(vec2 p){vec2 c=clamp(floor(plq(p)),vec2(0.),PN-1.);return texelFetch(PT,ivec2(c),0).r*255.;}/* the day's own square on the chart, 0 to 4 */
+float riverX(float z){return rvx-47.+13.*sin(z*.0165+.75+land.w)+5.*sin(z*.041+2.1+land.w*3.);}
 float riverD(vec2 p){float s=(riverX(p.y+1.)-riverX(p.y-1.))*.5;return abs(p.x-riverX(p.y))/sqrt(1.+s*s);}
 /* beds of the garden before the door: how far inside one */
 float garden(vec2 p){vec2 m=p-M0.xz-vec2(2.1,24.);m.x=abs(m.x);vec2 q=abs(m-vec2(9.6,0.))-vec2(5.6,7.6);float d=-(length(max(q,0.))+min(max(q.x,q.y),0.));return min(d,abs(m.y)-1.3);}
@@ -34,13 +41,16 @@ float hgt(vec2 p){
     vec2 q=p*.00062+land.w*2.;q+=.30*vec2(wv(q*1.7),wv(q*1.7+9.));float a=1.,s=0.,rd=0.;vec2 dd=vec2(0.);
     for(int i=0;i<8;i++){vec3 n=wvd(q);dd+=n.yz*(i<4?1.:.75);float w_=a/(1.+1.15*dot(dd,dd));s+=w_*n.x;if(i>1&&i<8){float g=1.-abs(2.*wv(q*1.31+5.)-1.);rd+=w_*(g*g-.4)*.42;}q=mat2(1.6,1.2,-1.2,1.6)*q+7.1;dd=mat2(1.6,1.2,-1.2,1.6)*dd*.5;a*=.5;}
     s=s+rd;h+=mt*land.y*(max(s-.42,0.)*1.05+.18*s);}
+  if(pl.x>0.){float o=plOut(p),k=smoothstep(70.,4.,o);if(k>0.){float e=plEdge(p)+.35*(wv(p*.23)-.5)+.12*(wv(p*1.3)-.5);float g=.34+(wv(p*.9)-.5)*.07+(wv(p*2.7)-.5)*.05;
+    /* ploughed along the plot, deepest where nothing was sown */if(o<=0.&&e>pl.y*2.4)g+=.05*cos(p.y*6.2832/.75)*(plLvl(p)<.5?1.:.45);
+    if(o<=.01){g+=.16*smoothstep(pl.y*2.6,pl.y*1.9,e);g=mix(-.75,g,smoothstep(pl.y*.55,pl.y*1.35,e));}h=mix(h,g,k);}}
   h=mix(M0.y-.02,h,smoothstep(0.,13.,pad(p)));
   return h;}
 `;
 /* the baked land, read back: .x height, .yz the slope */
 const BAKED = `
-uniform sampler2D HN,HF;uniform vec4 hm;/* near centre xy, near size, far size */
-vec4 lie(vec2 p){vec2 u=(p-hm.xy)/hm.z;vec4 f=textureLod(HF,(p-hm.xy)/hm.w+.5,0.);float k=smoothstep(.49,.44,max(abs(u.x),abs(u.y)));
+uniform sampler2D HN,HF;uniform vec4 hm;/* near centre xy, near size, far size */uniform vec2 farC;/* and the middle of the far one */
+vec4 lie(vec2 p){vec2 u=(p-hm.xy)/hm.z;vec4 f=textureLod(HF,(p-farC)/hm.w+.5,0.);float k=smoothstep(.49,.44,max(abs(u.x),abs(u.y)));
   return k>0.?mix(f,textureLod(HN,u+.5,0.),k):f;}
 `;
 const SKY = `
@@ -92,7 +102,7 @@ const GROWS = `
 uniform float fieldK;uniform vec4 gr;/* grass height, flowers, reeds, dryness */
 /* the fields: plots laid along the river, each with its own crop, parted by hedge and path. x what is sown, y how near its
    edge, z across its rows, w whether there is a field here at all */
-vec4 plot(vec2 p){float d=riverD(p);vec2 q=mat2(.966,.259,-.259,.966)*p;q+=6.*(vec2(wv(p*.012),wv(p*.012+7.))-.5);float row=floor(q.y/27.);q.x+=17.*hash3(vec3(row,3.,1.)).x;vec2 z=vec2(44.,27.),c=floor(q/z),f=(q/z-c);vec3 h=hash3(vec3(c,21.));
+vec4 plot(vec2 p){if(pl.x>0.){float o=plOut(p);if(o>0.)return vec4(.9,9.,p.y,0.);float l=plLvl(p);return vec4(l<.5?.5:l<1.5?.6:l<2.5?.62:.30,max(plEdge(p)-pl.y*1.6,0.),p.y,1.);}float d=riverD(p);vec2 q=mat2(.966,.259,-.259,.966)*p;q+=6.*(vec2(wv(p*.012),wv(p*.012+7.))-.5);float row=floor(q.y/27.);q.x+=17.*hash3(vec3(row,3.,1.)).x;vec2 z=vec2(44.,27.),c=floor(q/z),f=(q/z-c);vec3 h=hash3(vec3(c,21.));
   if(h.y>.5){f.x=f.x*2.;c.x+=.37*floor(f.x);f.x=fract(f.x);z.x*=.5;h=hash3(vec3(c*3.,22.));}
   float e=min(min(f.x,1.-f.x)*z.x,min(f.y,1.-f.y)*z.y);float on=smoothstep(20.,27.,d)*smoothstep(330.,240.,d)*smoothstep(.34,.44,wv(p*.0062+land.w+2.))*smoothstep(6.,14.,pad(p));
   return vec4(h.x,e,(h.z>.5?q.x:q.y),on*fieldK);}
@@ -103,6 +113,6 @@ vec4 grows(vec2 p,float h){float d=riverD(p),w=land.z*(.8+.45*wv(p*.021+land.w))
   /* tall clumps between close turf, as a meadow is */
   tall*=mix(.42,1.25,smoothstep(.35,.75,fbm(p*.31+13.,2)));float dry=clamp(gr.w+.5*(wv(p*.03+70.)-.5),0.,1.);
   if(fieldK>0.){vec4 k=plot(p);if(k.w>.5){float in_=smoothstep(.7,1.3,k.y);float s=k.x;tall=s<.22?.95:s<.40?1.5:s<.55?.05:s<.75?.62:tall*.8;dry=s<.22?.05:s<.40?.95:s<.75?.12:dry;f*=s>.75?1.2:0.;
-      if(s>.55&&s<.75)tall*=smoothstep(.35,.6,abs(fract(k.z/1.5)-.5)*2.);tall=mix(1.5,tall,in_)*(k.y<.35?1.:1.);if(k.y>.7&&k.y<1.1)tall*=.2;}}
+      if(s>.55&&s<.75)tall*=smoothstep(.35,.6,abs(fract(k.z/(pl.x>0.?.75:1.5))-.5)*2.);if(pl.x>0.){float l=plLvl(p);tall=l<.5?.0:l<1.5?.42*step(.5,hash3(vec3(floor(p*3.),5.)).x):l<2.5?1.05:l<3.5?2.3:2.7;dry=l<1.5?.2:l<2.5?.35:l<3.5?.86:1.;f=0.;}tall=mix(1.5,tall,in_)*(k.y<.35?1.:1.);if(k.y>.7&&k.y<1.1)tall*=.2;}}
   return vec4(gr.x*tall*on,gr.y*f*on,gr.z*re,dry);}
 `;
