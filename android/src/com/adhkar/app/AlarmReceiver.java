@@ -5,7 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Alarm ticks, reboot/time changes, and the "In 15 min" snooze action. */
+/** Alarm ticks, updates and time changes (a restart is BootReceiver's), and the "In 15 min" snooze action. */
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {

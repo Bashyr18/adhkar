@@ -437,7 +437,7 @@ final class Scheduler {
                 }
                 Store.prefs(app).edit().putLong("nudgeAt", System.currentTimeMillis()).apply();
                 final PendingResult result = goAsync();
-                new Thread(() -> { try { run(app); } finally { result.finish(); } }).start();
+                new Thread(() -> { try { refresh(app); } finally { result.finish(); } }).start();
             }
         };
         android.content.IntentFilter f = new android.content.IntentFilter(Intent.ACTION_USER_PRESENT);
@@ -463,8 +463,20 @@ final class Scheduler {
     static void run(Context c) { run(c, false); }
     /** @param alarm rung by the exact alarm itself, the only background moment at which sound may begin */
     static synchronized void run(Context c, boolean alarm) {
+        List<Ev> recite = new ArrayList<>();
+        pass(c, alarm, recite);
+        /* the only place a recital begins by itself; where it may not, its ordinary reminder comes instead */
+        for (Ev e : recite) if (!Recital.start(c, Recital.kind(e.id), e.id)) post(c, e);
+    }
+
+    /** After a restart, or an unlock: whatever is due is shown and everything ahead is armed, and nothing recites. From
+     *  Android 15 a media service may not be started by a restart, so there is no road to one here (tools/boot_check.py). */
+    static synchronized void refresh(Context c) { pass(c, false, null); }
+
+    /** @param recite takes the adhkār that should begin reciting now; null where none may: they are given as notices */
+    private static void pass(Context c, boolean alarm, List<Ev> recite) {
         try {
-            runUnsafe(c, alarm, null);
+            runUnsafe(c, alarm, null, recite);
             if (Store.prefs(c).contains("scheduleRetry")) Store.prefs(c).edit().remove("scheduleRetry").apply();
         } catch (Throwable t) {
             android.util.Log.w("Adhkar", "scheduler", t);
@@ -483,7 +495,7 @@ final class Scheduler {
     }
 
     /* A snooze may dismiss its original notice only once it has joined an armed schedule. */
-    private static boolean runUnsafe(Context c, boolean alarm, String snoozing) {
+    private static boolean runUnsafe(Context c, boolean alarm, String snoozing, List<Ev> recite) {
         boolean accepted = false;
         JSONObject cfg = Store.config(c);   /* read first: it sets the language for the channel names */
         channels(c);
@@ -560,7 +572,7 @@ final class Scheduler {
                     next = Math.min(next, hold);
                     continue;
                 }
-                if (may == ReciteGuard.GO && Recital.start(c, Recital.kind(e.id), e.id)) { fired.add(e.id); continue; }
+                if (may == ReciteGuard.GO && recite != null) { recite.add(e); fired.add(e.id); continue; }
             }
             if (!post(c, e)) continue;
             fired.add(e.id);
@@ -646,7 +658,7 @@ final class Scheduler {
                 sp.edit().remove(slot).remove(slot + "-at").apply();
                 return;
             }
-            if (!runUnsafe(c, false, id)) {
+            if (!runUnsafe(c, false, id, null)) {
                 sp.edit().remove(slot).remove(slot + "-at").apply();
                 return;
             }
