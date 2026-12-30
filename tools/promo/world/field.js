@@ -480,8 +480,8 @@ const wholeAir = line([
   [18.4, Math.log(0.42), 0.46, 1, 0, 0, 0.24, 1.24, 1.26, 0, 0.35, 0.6],
   [21, Math.log(0.46), 0.52, 1.2, 0, 0, 0.26, 1.26, 1.24, 0, 0.4, 0.7],
   [24, Math.log(0.72), 0.86, 2, 0, 0, 0.28, 1.34, 1.0, 0, 0.5, 1.0],
-  [26, Math.log(0.84), 0.92, 2.2, 1, 0.5, 0.3, 1.36, 0.96, 0, 0.5, 1.1],
-  [29, Math.log(0.8), 0.8, 1.8, 0.75, 1, 0.36, 1.32, 1.06, 0, 0.42, 1.0],
+  [26, Math.log(0.84), 0.97, 2.2, 1, 0.5, 0.3, 1.36, 0.96, 0, 0.5, 1.1],
+  [29, Math.log(0.8), 0.86, 1.8, 0.75, 1, 0.36, 1.32, 1.06, 0, 0.42, 1.0],
   [31, Math.log(0.62), 0.5, 1, 0, 0.9, 0.5, 1.28, 1.26, 0, 0.3, 0.8],
   [34, Math.log(0.74), 0.4, 0.9, 0, 0.4, 0.86, 1.26, 1.3, 0, 0.24, 0.8],
   [36.4, Math.log(1.3), 0.36, 0.8, 0, 0.1, 1, 1.24, 1.24, 0, 0.2, 0.7],
@@ -647,7 +647,13 @@ SHOT.film = (t) => {
       mist: [L(t < 30 ? 0.0042 * (1 - 0.8 * clamp((t - 14) / 3)) : dark > 0.2 ? 0.0022 : 0.0014, 0), 3.6, L(haze, 0.05), 1],
       lie: Math.exp(Math.log(300) + clamp(Math.log(y / 40) / Math.log(420 / 40)) * Math.log(3)),
       shadeReach: 330,
-      glim: [mix(20, 57, ease2(66, 70, t)), mix(-70, 0, ease2(66, 70, t)), 170, ease2(62, 64.4, t)],
+      /* a low sun would drag one cloud's shadow over the whole plain in a moment: it is cast from higher up, and parts over us */
+      cast: [L(az, late ? 400 : 40), Math.max(el, 24)],
+      glim:
+        t < 45
+          ? [cam.at[0], cam.at[2], 420, 0.85 * Math.max(ease2(11.4, 13.4, t) * (1 - ease2(16.4, 18.4, t)), ease2(30.2, 32.4, t))]
+          : [mix(20, 57, ease2(66, 70, t)), mix(-70, 0, ease2(66, 70, t)), 170, ease2(62, 64.4, t)],
+      first: t > 60 && t < 68 ? [mix(0.08, 1, clamp((el + 0.8) / 5.5)), 0.85 * (1 - ease2(65, 68, t))] : t > 34 && t < 38 ? [mix(0.05, 1, clamp((el + 0.8) / 3.4)), 0.8 * ease2(34, 36, t)] : null,
       fluff: 1 - clamp((thick - 1.1) * 2),
       wet,
       rain: 0.5 * clamp((t - 25.6) / 1.2) * (rain > 0.02 ? 1 : 0) * clamp(rain * 1.4),

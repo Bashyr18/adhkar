@@ -772,9 +772,10 @@ async function frame(at, W, H, N, seed = 0) {
     }
     U.sunD = lamp;
     U.castD = s.cast ? dir(...s.cast) : lamp;
-    const T =
-        s.sun[1] < -0.8 ? [0.0135, 0.0175, 0.027].map((x) => x * night) : through(U.sunD, U.turb).map((x) => x * 20),
-      cover = s.cloud ? s.cloud[0] : 0,
+    let T = s.sun[1] < -0.8 ? [0.0135, 0.0175, 0.027].map((x) => x * night) : through(U.sunD, U.turb).map((x) => x * 20);
+    /* the first light may come up slowly, and gold before it is red: [how much of it, how gold] */
+    if (s.first && s.sun[1] >= -0.8) T = V.mix(T, [1.55, 0.93, 0.5].map((x) => x * V.dot(T, [0.3, 0.5, 0.2])), s.first[1]).map((x) => x * s.first[0]);
+    const cover = s.cloud ? s.cloud[0] : 0,
       dull = clamp((cover - 0.5) * 2),
       E = V.add(light.up, T, (clamp(lamp[1]) * (1 - dull)) / Math.PI),
       al = s.ground || [0.1, 0.1, 0.055];
