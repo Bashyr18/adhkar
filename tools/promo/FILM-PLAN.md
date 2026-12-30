@@ -140,14 +140,14 @@ picture off you could still tell which is on:
 |---|---|---|
 | the day touched, the squares coming alive | one soft drop; a crop stirring | have |
 | the fall | wind under us, round us, gone | have |
-| the count | a wingbeat to each count, then the flock | have one bird; the flock to be found |
+| the count | a wingbeat to each count, then the flock | have |
 | the day's times | one place from morning birds to evening insects in seven seconds | have |
 | the rain card | rain from the left, over us, away right | have |
-| Qurʾān pages, the share | paper turned; wheat a little fuller at each | paper to be found |
+| Qurʾān pages, the share | paper turned; wheat a little fuller at each | have |
 | the search | insects by the thousand; a breath at each letter, and fewer; then nothing | have |
-| Ramaḍān, tarāwīḥ | many feet on earth | to be found |
-| a question answered; the pause | an oil lamp close by; water dividing | water have, lamp to be found |
-| travel, qibla | a road, then dead still | to be found |
+| Ramaḍān, tarāwīḥ | many feet on earth | have |
+| a question answered; the pause | one drop; water dividing | have |
+| travel, qibla | a road, then dead still | have |
 | a small deed | one dry ear of wheat | have |
 | the rise | all of it falling away and shut behind glass; one bird outside | have |
 
@@ -165,7 +165,7 @@ One flight, `SHOT.film(t)` in `tools/promo/world/field.js`, t from 0 to 92, neve
 | the search, letter by letter | `CDP_ORIGIN=ORIGIN node tools/cdp.js tools/promo/field/typed.js build/field PORT` |
 | the words and the end | `CDP_ORIGIN=- node tools/cdp.js tools/promo/field/words.js build/field PORT` |
 | the sound | `python -I tools/promo/field/sound.py RECORDINGS build/field/film.wav` |
-| the flight | `FPS=30 node tools/promo/world/shoot.js film DIR 1920x1080 SAMPLES film:0:92` |
+| the flight | `FPS=30 node tools/promo/world/shoot.js film DIR 3840x2160 24 film:0:92` |
 | all of it together | `python tools/promo/field/film.py DIR/film build/field build/field/film.wav OUT.mp4` |
 
 One process films as fast as two on this card, and two at once made its driver fail on 30 December: use one.
@@ -178,8 +178,11 @@ What was changed while it was built:
 - No crescent over tarāwīḥ: on the twelfth night the moon is not one.
 - Clouds do not drag their shadows over the plain when the sun is low, and the first and the last light are gold before they are red.
 
-Still wanted, each a real recording: paper turned, feet on earth, a road, a flock. Until then the wheat, the grass, the wind and one
-wing many times stand for them.
+- The laptop shows its reminder whole, with its source: the window is as tall as the shortest card needs.
+- The bank behind the masjid is terraced, the tea is seen through its glass, and a channel is one water near and far.
+
+A soft or a fast picture falls apart into steps when it is made of too few instants. `SHOT.film.more` says how many times the usual
+number each moment takes; at 3840 x 2160 with 24, no step can be seen, and a frame takes about 4.5 seconds.
 
 ## Order of work
 

@@ -46,9 +46,11 @@ one("robin", 1.21, D + 9.7, -21, 0.0, 2.3, lo=1000, pan=0.5, air=0.3)
 for i, c in enumerate(CLOCK["counts"]):
     s = 1 if i % 2 else -1
     again("wings", 0.95, c + 0.05, -19 + 3.0 * R.random() - 0.10 * i, 0.55, 0.95, rate=0.86 + 0.34 * R.random(), lo=260, hi=7500, pan=s * (0.15 + 0.5 * R.random()), air=0.10, fin=0.03, fout=0.45)
-for i in range(46):
-    k = R.random()
-    again("wings", 0.95, 14.25 + 1.9 * k**1.25, -20 - 9 * k, 0.4, 1.5, rate=0.8 + 0.5 * R.random(), lo=240, hi=6500, pan=float(np.clip(-0.5 + 1.2 * k + 0.4 * (R.random() - 0.5), -0.95, 0.95)), air=0.14, fin=0.08, fout=0.8)
+# then a flock goes up at once, over our heads and away to the right, a few wings of it close by
+again("flock", 5.85, 14.55, -11, 5.2, 5.6, rate=0.9, lo=150, hi=8000, pan=[[14.0, -0.35], [16.0, 0.25], [18.4, 0.8]], air=0.16, fin=0.12, fout=2.6)
+for i in range(14):
+    k = (i + R.random()) / 14
+    again("wings", 0.95, 14.3 + 1.8 * k**1.25, -22 - 8 * k, 0.4, 1.5, rate=0.8 + 0.4 * R.random(), lo=240, hi=6500, pan=float(np.clip(-0.5 + 1.2 * k + 0.4 * (R.random() - 0.5), -0.95, 0.95)), air=0.14, fin=0.08, fout=0.8)
 
 # ---- the day in seven seconds: morning birds, the wind of noon, the insects of the afternoon, one passing into the next
 bed("dawn-bryce", 14.4, 18.2, [[14.4, -52], [15.6, -34], [16.6, -35], [18.2, -56]], start=1, lo=1000, fin=0.6, fout=1.0, pan=[[14.4, -0.5], [18.2, 0.1]])
@@ -67,8 +69,8 @@ for t, r, p in ((30.3, 1.0, -0.3), (30.95, 1.12, 0.25), (31.8, 0.92, -0.1)):
 # ---- a page, a page, a page: the wheat a little fuller after each, and the evening coming
 bed("tallgrass", 30.4, 37.6, [[30.4, -52], [31.6, -40], [32.5, -40], [33, -36], [34.6, -36], [35.2, -31], [36.2, -32], [37.6, -50]], start=52, lo=240, fin=0.8, fout=1.1)
 bed("dawn-yell", 31.4, 36.6, [[31.4, -56], [32.8, -39], [35, -40], [36.6, -56]], start=12, lo=1500, fin=0.8, fout=1.0, pan=0.3)
-for t, p, k in ((30.95, -0.2, 11.0), (32.75, 0.35, 5.2), (34.85, 0.35, 9.4)):
-    one("tallgrass", k + 0.16, t, -21, k, 0.42, lo=900, hi=9000, pan=[[t - 0.2, p + 0.3], [t + 0.3, p - 0.4]], air=0.05, fin=0.12, fout=0.24)
+for t, p, name, hit, a, d in ((30.95, -0.2, "page1", 0.72, 0.03, 1.6), (32.75, 0.35, "page2", 0.74, 0.18, 1.9), (34.85, 0.35, "page2", 8.28, 8.0, 1.3)):
+    again(name, hit, t + 0.05, -17, a, d, rate=0.94, lo=140, hi=9000, pan=[[t - 0.4, p + 0.25], [t + 0.5, p - 0.35]], air=0.07, fin=0.04, fout=0.35)
 one("robin", 1.21, 34.0, -25, 0.0, 2.3, lo=1000, pan=-0.5, air=0.4)
 
 # ---- the search. Night insects by the thousand; at each letter a breath, and there are fewer. Then nothing at all
@@ -86,11 +88,13 @@ bed("crickets", S - 1.6, S + 6.4, steps, start=5, fin=0.6, fout=0.5)
 # when we have reached it: the smallest air there is, so that the ear knows it is not deaf. Nothing else while the verse stands there
 bed("wind", S + 8.6, 53.0, [[S + 8.6, -76], [S + 10, -54], [51, -53], [53, -60]], start=52, hi=420, fin=1, fout=1)
 
-# ---- lanterns, and people walking to the masjid: many feet on grass, no voices
-for i in range(74):
-    t = 51.7 + 6.0 * i / 74 + 0.10 * R.random()
+# ---- lanterns, and people walking to the masjid: many feet on an earth path, each step another one of the recording's, no voices
+STEPS = [0.39, 1.03, 1.58, 2.16, 3.18, 3.8, 4.49, 5.22, 6.01, 6.62, 7.32, 8.0, 8.67, 9.5, 10.77, 11.59, 12.85, 13.5, 14.3, 16.95, 18.31, 19.09, 22.52]
+for i in range(84):
+    t = 51.7 + 6.0 * i / 84 + 0.10 * R.random()
     near = min(1, max(0, (t - 51.4) / 1.2)) * min(1, max(0, (58.2 - t) / 1.6))
-    again("grass1", 0.89, t, -33 + 8 * near + 4 * R.random(), 0.78, 0.45, rate=0.74 + 0.34 * R.random(), lo=130, hi=2900, pan=0.15 + 0.6 * (R.random() - 0.35), air=0.22, secs=0.9, dark=1500, fin=0.02, fout=0.24)
+    k = STEPS[(i * 7) % len(STEPS)]
+    again("feet", k, t, -35 + 9 * near + 4 * R.random(), k - 0.12, 0.46, rate=0.72 + 0.28 * R.random(), lo=90, hi=2400, pan=0.15 + 0.6 * (R.random() - 0.35), air=0.22, secs=0.9, dark=1500, fin=0.03, fout=0.2)
 bed("crickets", 51.4, 62.8, [[51.4, -62], [53, -43], [58, -43], [61, -47], [62.8, -64]], start=1, fin=1, fout=1.2, pan=-0.35)
 bed("foreststream", 51.8, 64.6, [[51.8, -60], [53.4, -43], [57.4, -38], [59.6, -36], [62.2, -35], [64.6, -52]], start=140, lo=170, hi=6000, fin=1, fout=1, pan=[[51.8, 0], [59, -0.2], [62.6, -0.1]])
 # the answer; and the day of rest, when the water goes round
@@ -100,6 +104,8 @@ bed("dawn-yell", 61.2, 65.6, [[61.2, -58], [62.8, -38], [64.2, -36], [65.6, -52]
 # ---- the road: air past both ears; then the land turns about us, and stops
 bed("whistle", 63.6, 71.4, [[63.6, -58], [64.7, -29], [65.8, -24], [66.8, -27], [68.4, -26], [70, -33], [71, -58]], start=70, lo=90, hi=6800, fin=0.7, fout=0.5, pan=[[63.6, 0], [66.6, 0.1], [67.6, -0.8], [68.8, 0.75], [70, -0.3], [71, 0]])
 bed("windtrees", 63.8, 70.8, [[63.8, -52], [65, -32], [66.4, -30], [68.4, -33], [70.8, -58]], start=60, lo=70, hi=1500, fin=0.6, fout=0.8, pan=[[63.8, -0.4], [66.6, 0.4], [68.6, -0.5], [70.8, 0]])
+# under the wind, the road itself: tyres, and nothing of an engine
+bed("road", 63.8, 68.4, [[63.8, -56], [64.8, -34], [65.7, -28], [66.6, -31], [67.4, -42], [68.4, -62]], start=14.3, lo=70, hi=1900, fin=0.6, fout=0.7, pan=[[63.8, 0.1], [66.4, -0.1], [68.4, 0.3]])
 for t, p in ((64.75, -0.8), (65.2, 0.75), (65.72, -0.8), (66.15, 0.7), (66.5, -0.75)):
     one("windtrees", 31.3, t, -21, 31.0, 0.6, lo=300, hi=5200, pan=[[t - 0.25, p * 0.2], [t + 0.05, p]], fin=0.22, fout=0.3)
 again("drops2", 4.51, 71.0, -25, 4.45, 0.5, rate=0.9, lo=160, hi=3000, pan=-0.35, air=0.3, fin=0.004, fout=0.3)
@@ -118,7 +124,7 @@ one("thrush", 1.42, U + 10.6, -25, 1.0, 1.7, lo=900, hi=2600, pan=0.6, air=0.9, 
 one("robin", 1.21, 89.4, -31, 0.0, 2.3, lo=900, hi=2600, pan=0.6, air=0.9, secs=0.7, dark=1800)
 
 hits, _ = under(hits, -6.5)
-out, k = under((band(mix, 28) + band(hits, 26)) * db(9), -1.5)
+out, k = under((band(mix, 28) + band(hits, 26)) * db(9), -2.2)
 out[:, -int(1.2 * SR) :] *= np.linspace(1, 0, int(1.2 * SR))
 with wave.open(OUT, "wb") as f:
     f.setnchannels(2)
