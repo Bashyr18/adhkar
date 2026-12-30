@@ -35,5 +35,11 @@ module.exports = {
       await p.adv(1500);
     },
     frame: `A.wx.storm.hold=${FROM - STRUCK + AT}+T/1000;document.documentElement.classList.remove('rest');if(T>2700)window.scrollTo(0,220*__ease(T,2700,4500));`
+  },
+  /* the longer film (field/whole.py) stays with the phone while its rain card is read, and is back at the sky before the way in */
+  raining: {
+    ms: 9400,
+    frame: `A.wx.storm.hold=${FROM - STRUCK + AT}+T/1000;document.documentElement.classList.remove('rest');window.scrollTo(0,220*(__ease(T,2300,3700)-__ease(T,7700,8700)));`
   }
 };
+module.exports.raining = { ...module.exports.stormy, ...module.exports.raining };

@@ -763,8 +763,8 @@ const flock = (t) => [
     rise: 1
   }
 ];
-SHOT.film = (t) => {
-  const cam = wholePath(t),
+SHOT.film = (t, cam = wholePath(t)) => {
+  const
     y = cam.at[1],
     [az, el] = wholeSun(t),
     [lx, cover, thick, rain, wet, grow, con, sat, dark, wind, haze] = wholeAir(t),

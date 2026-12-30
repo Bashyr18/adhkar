@@ -7,12 +7,16 @@
     PORT = Q.has('port'),
     LEAD = 12,
     DUR = 80,
+    /* the longer film (world/whole.js) takes only the glass from here: the storm drawn back into the phone, held there, and
+       then in through the same glass to a plain far away, where the rain has got to. The plain's clock is t - 17.8 */
+    WHOLE = Q.has('whole'),
+    BACK = [44.4, 46.7],
     W = PORT ? 1080 : 1920,
     H = PORT ? 1920 : 1080,
     WORLD = '../../build/film7/' + (Q.get('w') || (PORT ? 'tall' : 'wide')) + '/',
     WF = +(Q.get('wf') || 30),
     CLIPS = '../../build/film6/clips/',
-    STORM = ['../../build/film7/clips/stormy', 300, 35.8];
+    STORM = Q.has('whole') ? ['../../build/film7/clips/raining', 564, 35.8] : ['../../build/film7/clips/stormy', 300, 35.8];
   if (PORT) document.documentElement.className = 'port';
   const $ = (i) => document.getElementById(i),
     el = (cls, parent, html, tag) => {
@@ -81,7 +85,7 @@
   const PARTS = [
     ['java', -LEAD, 12.98, 0],
     ['samarkand', 12.16, 24.54, null],
-    ['istanbul', 23.6, 38.5, null],
+    ['istanbul', 23.6, WHOLE ? 42 : 38.5, null],
     ['cairo', 49.6, 55.54, 0.9],
     ['toronto', 55.0, 56.6, null],
     ['fez', 56.1, 57.52, null],
@@ -104,7 +108,7 @@
     ).padStart(5, '0') +
     '.jpg';
   const [cvA, cvB] = $('world').children;
-  for (const c of [cvA, cvB]) ((c.width = PORT ? 1440 : 2560), (c.height = PORT ? 2560 : 1440));
+  for (const c of [cvA, cvB]) ((c.width = PORT ? 1440 : WHOLE ? 3840 : 2560), (c.height = PORT ? 2560 : WHOLE ? 2160 : 1440));
   const layers = (t) => {
     /* while the app is before us the last of the storm stays behind it, and then a morning for Friday's page */
     const on = PARTS.filter((p) => t >= p[1] && t < p[2] + (p[0] === 'istanbul' ? 9 : 0)).map((p, i, on) => [
@@ -113,6 +117,7 @@
       p[0],
       p[3] === null && i ? at(on[i - 1], t).replace('/' + on[i - 1][0] + '/', '/' + on[i - 1][0] + '-front/') : null
     ]);
+    if (WHOLE) return on.slice(-2);
     if (t > 46.2 && t < 50.6)
       on.splice(t < 48 ? 1 : 0, 0, [at(PARTS[1], 19.6 + (t - 46.2) * 0.12), sine(seg(t, 46.2, 47.3)), 'morning']);
     return on.slice(-2);
@@ -164,7 +169,7 @@
     const k1 = Math.min(sine(seg(t, 36.0, 37.6)), 1 - sine(seg(t, 49.7, 50.7))),
       k2 = Math.min(sine(seg(t, 62.05, 62.95)), 1 - sine(seg(t, 65.95, 66.75))) * 0.78,
       k = Math.max(k1, k2),
-      day = sine(seg(t, 46.2, 47.3));
+      day = WHOLE ? 0 : sine(seg(t, 46.2, 47.3));
     cvA.style.filter =
       k > 0.001 ? `blur(${k * 20}px) brightness(${mix(1, mix(0.5, 0.8, day), k)}) saturate(${mix(1, 0.95, k)})` : '';
     cvA.style.transform = `scale(${1 + 0.06 * k})`;
@@ -174,9 +179,9 @@
         ? `linear-gradient(rgb(6 8 16 / ${a}),rgb(6 8 16 / 0) 46%)`
         : `linear-gradient(90deg,rgb(6 8 16 / ${a}),rgb(6 8 16 / ${a * 0.55}) 34%,rgb(6 8 16 / 0) 66%)`;
     const a = [
-      [36.3, 40.6, 0.55],
-      [40.6, 46.6, 0.42],
-      [46.6, 50.2, 0.62],
+      [36.3, WHOLE ? BACK[0] - 0.4 : 40.6, 0.55],
+      [40.6, 46.6, WHOLE ? 0 : 0.42],
+      [46.6, 50.2, WHOLE ? 0 : 0.62],
       [62.1, 66.15, 0.48]
     ].reduce((s, x) => s + x[2] * Math.min(sine(seg(t, x[0], x[0] + 0.5)), 1 - sine(seg(t, x[1], x[1] + 0.5))), 0);
     const mid = Math.max(sine(seg(t, 72.1, 72.8)) * 0.72, 0);
@@ -222,22 +227,25 @@
   /* the storm fills the frame; we draw back, and it was on Today all along */
   const CARD = { x: 20.4, y: 132, w: 391.2, h: 374.4, cx: 216, cy: 319.2 },
     hi = el('hi', phone.d.querySelector('.face'), null, 'canvas');
-  hi.width = 1600;
-  hi.height = Math.round((1600 * CARD.h) / CARD.w);
+  hi.width = WHOLE ? 3840 : 1600;
+  hi.height = Math.round((hi.width * CARD.h) / CARD.w);
   hi.style.cssText = `left:${CARD.x}px;top:${CARD.y}px;width:${CARD.w}px;height:${CARD.h}px;inset:auto;position:absolute`;
   hi.style.left = CARD.x + 'px';
   hi.style.top = CARD.y + 'px';
   const drawPhone = (t) => {
-    if (!show(phone, t > 35.95 && t < 40.6)) return;
-    const k = io(seg(t, 35.95, 38.1)),
+    if (!show(phone, t > 35.95 && t < (WHOLE ? 60 : 40.6))) return;
+    const into = WHOLE ? io(seg(t, BACK[0], BACK[1])) : 0,
+      k = io(seg(t, 35.95, 38.1)) * (1 - into),
       to = PORT ? [W / 2, 1270, 1.24] : [1345, 560, 1.1],
       s0 = Math.max(W / CARD.w, H / CARD.h) * 1.01,
-      s = s0 * Math.pow(to[2] / s0, k),
-      cx = mix(W / 2, to[0], k),
-      cy = mix(H / 2, to[1] + (CARD.cy - PHH / 2) * to[2], k),
-      turn = sine(seg(t, 36.8, 39.8)),
-      out = i3(seg(t, 39.6, 40.5)),
-      op = 1 - sine(seg(t, 37.3, 38.4));
+      /* near enough for its rain card to be read, the card in the middle of the height */
+      read = WHOLE ? io(seg(t, 38.3, 40.1)) * (1 - io(seg(t, 42.9, 44.5))) : 0,
+      s = s0 * Math.pow(to[2] / s0, k) * (1 + 0.72 * read),
+      cx = mix(mix(W / 2, to[0], k), 1225, read),
+      cy = mix(mix(H / 2, to[1] + (CARD.cy - PHH / 2) * to[2], k), 535 + (CARD.cy - 393) * s, read),
+      turn = sine(seg(t, 36.8, 39.8)) * (1 - into) * (1 - 0.45 * read),
+      out = WHOLE ? 0 : i3(seg(t, 39.6, 40.5)),
+      op = WHOLE && t > 42 ? sine(seg(t, BACK[0] - 0.1, BACK[0] + 1)) : 1 - sine(seg(t, 37.3, 38.4));
     clip(phone.a, STORM[0], (t - STORM[2]) * 60, STORM[1]);
     pose(
       phone,
@@ -253,7 +261,7 @@
     hi.style.opacity = op;
     if (op > 0)
       due.push(
-        load(layers(t)[0][0]).then((im) => {
+        load(WHOLE && t > 42 ? WORLD + 'plain/' + String(Math.round((t + 36.1 + LEAD) * WF)).padStart(5, '0') + '.jpg' : layers(t)[0][0]).then((im) => {
           if (!im) return;
           const c = hi.getContext('2d'),
             u = hi.width / CARD.w,
@@ -646,6 +654,12 @@
     due = [];
     drawWorld(t);
     drawPhone(t);
+    if (WHOLE) {
+      for (const i of ['words', 'hadith', 'end']) $(i).style.display = 'none';
+      for (const d of devs.children) if (d !== phone.d) d.style.display = 'none';
+      await Promise.all(due);
+      return window.MISSING || 0;
+    }
     drawRing(t);
     drawPages(t);
     drawDeskWatch(t);

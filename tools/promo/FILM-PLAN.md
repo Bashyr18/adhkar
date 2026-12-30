@@ -1,9 +1,30 @@
 # The Field
 
-The plan for the launch film, second writing. Wide 16:9, 92 seconds, one take, long form only. Made to be the last one needed.
+The plan for the launch film. Wide 16:9, one take, long form only. Made to be the last one needed.
 
 **The sentence.** *You fall into one small gold square on a phone, live a season inside it, and when you come back out you
 see that every square was a day of yours.*
+
+## Third writing: both films in one, 3 min 26
+
+The last film's flight (JOURNEY.md) and this plain are one film now. *Somewhere it is always time to remember Allah سُبْحَانَهُ وَتَعَالَى.*
+The journey keeps its own order and joins, and its first half its own meeting with the song. T is the film's clock (`world/whole.js`).
+
+| T | What is seen | Sound |
+|---|---|---|
+| 0 to 25 | The phone, the fall, the count and the storks, the day under the thumb; the sun goes on down and the first stars come | the land alone |
+| 25 to 49 | Java: the drop, the river, Fajr | the takbīr, no music over its words |
+| 49 to 60 | Samarkand: sunrise, a year in one turn, the apricot | the song, from its hardest note (recording 39.8) |
+| 60 to 72 | Istanbul: wind, storm, rain on the lens | the song |
+| 72 to 83 | **The storm is on a phone.** Its rain card is read; then in through the same glass, and it is another plain | the song ends on its own phrase (64.7); rain behind glass, then round us |
+| 83 to 117 | Fez: pages, 6,236 lamps, one verse, lanterns, a question, a rest | the land alone; nothing at all at the verse |
+| 117 to 145 | Cairo, Toronto, Timbuktu (travelling), Lahore (the qibla), Zanzibar | the song again, from its own breath (131.5) |
+| 145 to 157 | Trondheim; straight up | its own silence (156.8 to 157.7) is the hush of the snow |
+| 157 to 175 | The earth: 34,000 cities; the line above; the hadith (al-Bukhārī 6464); down to the one light that is Fez | the song |
+| 175 to 206 | Through cloud into morning: gold plots, one ear of wheat, the rise, the table, the name | the song, sung to its true end (218) |
+
+Made by `field/whole.py` (picture), `field/sound-whole.py` (sound), `field/glass-shots.js` (the phone in the storm), `field/names.js`
+(places with the app's own times, the line, the hadith). What follows is the plain's own plan; its rain and its road are not used.
 
 ## What was wrong with the first writing
 
