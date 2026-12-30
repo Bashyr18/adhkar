@@ -74,6 +74,7 @@ const json = (u) =>
       await wait(500);
       if (await run('Promise.race([B,new Promise((r)=>setTimeout(()=>r(-1),50))])') !== -1) break;
     }
+    await run('window.FINE=' + (+process.env.FINE || 0.98));
     console.log(await run('LOG'));
     console.log('ready', (Date.now() - t0) / 1000 + 's', await run('gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL)'));
     /* film: name:from:to at FPS (30), each frame named by its place in the whole film (which opens 12 seconds before 0), those already there left alone */

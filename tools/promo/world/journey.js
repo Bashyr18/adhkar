@@ -626,7 +626,7 @@ async function shoot(name, t, W, H, N, fps, i) {
   const
     at = (k) => f(t + ((k - 0.5) * 0.5) / fps);
   await (f.globe ? globe : frame)(at, W, H, N, i);
-  const pic = cv.toDataURL('image/jpeg', 0.98);
+  const pic = cv.toDataURL('image/jpeg', window.FINE || 0.98);
   window.VEIL = !f.globe && at(1).wave ? veil() : '';
   return pic;
 }

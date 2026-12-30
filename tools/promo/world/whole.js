@@ -43,7 +43,7 @@ const FEZ_ON = 53.9 /* T of the plain's own 0, from the rain to the lantern */,
       time: 10 + T,
       sun: [az, el],
       cast: [az, Math.max(el, 9)],
-      moon: [az + 170, dark > 0.02 ? 24 : -30],
+      moon: [az + 170, dark > 0.02 ? 45 : -30],
       night: dark,
       cloud: [cover, 1300, 2400, 1.1],
       cloudAt: [cloudWay(Math.min(T, 21)) - 620 * Math.max(0, T - 21), 900],
@@ -65,7 +65,6 @@ const paced = (K) => thro(K);
 {
   /* the plain again, for the way out of it */
   SHOT.plain = (T) => SHOT.film(T - FEZ_ON);
-  SHOT.plain.more = (T) => SHOT.film.more(T - FEZ_ON);
   const cairo = SHOT.cairo,
     own = paced([
       [115, 49.4],
@@ -223,6 +222,12 @@ const paced = (K) => thro(K);
   };
   SHOT.wheat.more = (T) => (T - FEZ_HOME < 69.5 ? 2 : SHOT.film.more(T - FEZ_HOME));
 }
+/* where it goes fast, a streak is made of many instants or it falls into dots */
+SHOT.plain.more = (T) => Math.max(T > 117 ? 2 : 1, SHOT.film.more(T - FEZ_ON));
+SHOT.dusk2.more = (T) => (T < 119.4 ? 2 : 1);
+SHOT.north2.more = (T) => (T > 154.4 ? 3 : 1);
+SHOT.world.more = (T) => (T < 161.5 ? 6 : T > 168.8 ? 3 : 1);
+SHOT.home.more = (T) => (T > 170.4 ? 6 : 3);
 /* ---- the joins ---- */
 const ROUTE2 = [
   ['plain', 'dusk2', 116.9, 119.6, [117.0, 119.4, 0.5, 0.6, 1, 1.1]],
