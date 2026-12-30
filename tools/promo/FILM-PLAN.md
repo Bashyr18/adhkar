@@ -108,18 +108,61 @@ not by you.
 - No hadith on sowing is quoted, nothing says what a day is worth. Bare plots stay in the last shot: a season has them.
 - No face. Hands, a sleeve, people far off.
 
+## Camera
+
+One path, and each part of it moves for a reason. No two neighbours move alike.
+
+| Shot | The move | Why |
+|---|---|---|
+| the phone | a slow lean in | we are looking over a shoulder |
+| the fall | leans over, turns a quarter, drops from 300 m to 2 m, levels out over the water | the square is entered, not cut to |
+| first count | almost still, a hand above the earth, rising only with the flock | the first word is small |
+| the sun's day | the camera stands; the light moves | the hour is the subject |
+| rain | backwards, ahead of the rain, until it catches us | we wait for it, then it comes |
+| pages | sideways along the wheat at a walking pace | steady, as a daily share is |
+| the lamps | up from among them to see them all, then forward over the dark to one | many, then one |
+| lanterns | low, at the pace of the people walking | we go with them |
+| question, pause | down to one light, then round one plot as the water goes round it | near things are quiet |
+| the road | low and fast, then the land turns about a still middle | travel, then the qibla |
+| the ear of wheat | none | the stillest shot |
+| the rise | the fall, flown the other way, ending on the very frame the film opened with | it is where we began |
+
+Speed is worked out on the logarithm of the height, so a drop from 300 m feels as even as one from 3 m. The lens is a real one:
+what is nearer or farther than the subject is soft, and the shutter is open for half of each frame.
+
 ## Sound
 
-Built only of what is seen: cloth, wings, rain, paper, wheat, water, feet, a road. The count sets the pulse at the first bird and
-the film keeps it: letters, pages and steps fall on it. Two silences, at 7 s and at 46 s, are the loudest moments. If you want
-a voice, it is one recorded for this film with the reader's written yes, and it goes over the rise.
+Built only of what is seen. The count sets the pulse at the first bird and the film keeps it: letters, pages and steps fall on
+it. Two silences, at 7 s and at 46 s, are the loudest moments. **Every feature has a sound of its own**, so that with the
+picture off you could still tell which is on:
+
+| Feature | Its sound | Recording |
+|---|---|---|
+| the day touched, the squares coming alive | one soft drop; a crop stirring | have |
+| the fall | wind under us, round us, gone | have |
+| the count | a wingbeat to each count, then the flock | have one bird; the flock to be found |
+| the day's times | one place from morning birds to evening insects in seven seconds | have |
+| the rain card | rain from the left, over us, away right | have |
+| Qurʾān pages, the share | paper turned; wheat a little fuller at each | paper to be found |
+| the search | insects by the thousand; a breath at each letter, and fewer; then nothing | have |
+| Ramaḍān, tarāwīḥ | many feet on earth | to be found |
+| a question answered; the pause | an oil lamp close by; water dividing | water have, lamp to be found |
+| travel, qibla | a road, then dead still | to be found |
+| a small deed | one dry ear of wheat | have |
+| the rise | all of it falling away and shut behind glass; one bird outside | have |
+
+The picture stays at 92 seconds. What grows is the sound, not the length. Every recording is public domain or CC0, named in NOTICE.md before it is used.
+If you want a voice, it is one recorded for this film with the reader's written yes, and it goes over the rise.
 
 ## Order of work
+
+Done on 30 December 2026: the plain, the channels, the lamps, the phone and its table inside the renderer, the fall and the rise as
+one path, and a moving test of the fall, the search and the rise with their sound (`tools/promo/field/join.py`).
 
 1. Three stills: **the fall**, **the lamps** (1,925 lit, then one), **the rise**. If the lamps or the rise are not a wow as a
    still, that shot is changed before anything moves.
 2. Joins, small. Then all 92 seconds at 960 × 540 with sound, to you.
 3. Full render, whole-film check, private upload, copyright check, your word, public.
 
-New to build: the plain and its 126 plots with channels, wheat at four ages, 6,236 lamps, a hand and a room, the fall and the
-rise (one path, flown both ways). The hand is the hardest: if it is not believable as a still, the touch is a soft light on the glass.
+Still to build: birds by the count, the sun's day, rain over the plain, wheat by the page, people with lanterns, the road, the watch and
+laptop at the end. The touch is a soft light on the glass, not a hand: a drawn hand would be the one false thing in the picture.

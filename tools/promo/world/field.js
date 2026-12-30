@@ -86,7 +86,7 @@ SHOT.lampsHe = night('he');
 /* the one that is left (ar-Raʿd 13:28), come up to over the dark */
 const LAST = LAMPS[FIELD.find['hearts find comf'][0]];
 SHOT.lampsOne = night('hearts find comf', {
-  lanterns: [{ at: [LAST[0], LAST[1] + 4.4 * 0.16 - 0.1, LAST[2]], size: 0.16, swing: [0.4, 0, 0, 1], flame: 3.4 }],
+  lanterns: [{ at: [LAST[0], LAST[1] + 4.4 * 0.16 - 0.1, LAST[2]], size: 0.16, swing: [0.4, 0, 0, 1], flame: 2.1 }],
   lamps: { ...lampsFor('hearts find comf'), reach: 12, strong: 1.7, size: 0.045, light: 0 },
   cam: { at: [LAST[0] - 4.6, 1.5, LAST[2] + 1.4], to: [LAST[0] + 1.5, 1.32, LAST[2] - 1.1], lens: 27, focus: 4.8, open: 0.012 }
 });
@@ -146,3 +146,160 @@ SHOT.fall = (t) => ({
   con: 1.2,
   cam: { at: [-150, 40, 26], to: [40, 4, -12], lens: 24, roll: 0.03 }
 });
+
+/* ---- the moves ---- */
+/* one line through a list of keys [t, ...values]: it passes through each without stopping, and never overshoots */
+const line = (keys) => (t) => {
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const [a, b] = [keys[i], keys[i + 1]],
+    h = b[0] - a[0],
+    u = clamp((t - a[0]) / h),
+    slope = (k, c) => {
+      if (k <= 0 || k >= keys.length - 1) return 0;
+      const l = (keys[k][c] - keys[k - 1][c]) / (keys[k][0] - keys[k - 1][0]),
+        r = (keys[k + 1][c] - keys[k][c]) / (keys[k + 1][0] - keys[k][0]);
+      return l * r <= 0 ? 0 : (2 * l * r) / (l + r);
+    };
+  return a.slice(1).map((v, c) => {
+    const m0 = slope(i, c + 1) * h,
+      m1 = slope(i + 1, c + 1) * h,
+      w = b[c + 1];
+    return v + u * u * (3 - 2 * u) * (w - v) + u * (1 - u) * (1 - u) * m0 - u * u * (1 - u) * m1;
+  });
+};
+const ease2 = (a, b, t) => {
+  const u = clamp((t - a) / (b - a));
+  return u * u * (3 - 2 * u);
+};
+/* keys of a flight: t, x, how high, z, which way (degrees from the way to Fez, + to the left), how far down it looks, lens, lean */
+const flying = (keys) => {
+  const f = line(keys.map(([t, x, y, ...r]) => [t, x, Math.log(y), ...r]));
+  return (t) => {
+    const [x, ly, z, way, down, lens, roll] = f(t),
+      a = (way * Math.PI) / 180,
+      p = (down * Math.PI) / 180,
+      at = [x, Math.exp(ly), z];
+    return { at, to: [x + Math.cos(a) * Math.cos(p) * 10, at[1] - Math.sin(p) * 10, z - Math.sin(a) * Math.cos(p) * 10], lens, roll };
+  };
+};
+const PHONE = { screen: '/build/field/chart.png', size: [214.05, 480.4, 412, 915], first: [50.5, 418, 18.27, 15.27], metres: 24 / 18.27, at: [11, 3] };
+/* the first seven seconds: the phone, the touch, life going out from it, and down through that day to first light on the water */
+const fallPath = flying([
+  [0, -330, 760, 940, 62, 41, 30, 0],
+  [2.4, -250, 560, 660, 60, 42, 30, 0],
+  [4.1, 10, 300, 130, 40, 68, 28, 0.02],
+  [5.4, 60, 100, 14, 14, 84, 26, 0.05],
+  [6.7, 34, 26, 11, 2, 58, 24, 0.03],
+  [8.2, 44, 5.2, 12, -1, 12, 23, 0.0],
+  [11, 78, 2.1, 12, -3, 1.5, 24, 0]
+]);
+SHOT.down = (t) => {
+  const cam = fallPath(t),
+    y = cam.at[1],
+    glass = clamp((Math.log(y) - Math.log(66)) / (Math.log(122) - Math.log(66))),
+    up = clamp((Math.log(y) - Math.log(40)) / (Math.log(420) - Math.log(40))),
+    L = (a, b) => a + (b - a) * up;
+  return {
+    ...FEZ,
+    ...(glass > 0 ? { town: [], trees: [], reg: null } : {}),
+    time: 10 + t,
+    sun: [L(4, -20), L(3.2, 17)],
+    turb: 2.2,
+    cloud: [L(0.36, 0), 1300, 2300, 0.9],
+    cloudAt: [2600, 900],
+    cirrus: 1,
+    wind: [0.8, 0.3, 0.16],
+    mist: [L(0.0042, 0), 3.6, L(0.9, 0.05), 1],
+    lie: Math.exp(L(Math.log(300), Math.log(900))),
+    shadeReach: L(110, 320),
+    /* the eye opens a little while there is only the shaded crop to see */
+    ex: L(0.92, 0.6) * (1 + 0.6 * Math.exp(-(((t - 6.9) / 0.95) ** 2))),
+    con: 1.2,
+    phone: { ...PHONE, much: glass, touch: ease2(1.5, 1.7, t) * (1 - ease2(2.6, 3.4, t)), ring: Math.max(0, t - 1.6) * 60, life: Math.max(0, t - 1.95) * 230, light: 1.9 },
+    cam: { ...cam, focus: y / Math.max(0.12, (y - cam.to[1]) / 10), open: Math.min(7, y * 0.0095) * glass }
+  };
+};
+
+/* the last of it: from the ear of wheat up, until the plots are squares again, and the phone is where it lay */
+const risePath = flying([
+  [0, 57, 2.5, 1.5, 8, 4, 32, 0],
+  [2, 53, 4.2, 2, 10, 16, 28, 0],
+  [3.9, 34, 34, 8, 16, 66, 25, -0.02],
+  [5.6, 20, 145, 6, 30, 84, 26, -0.04],
+  [7.6, -120, 430, 420, 56, 50, 29, -0.01],
+  [9.8, -330, 760, 940, 62, 41, 30, 0]
+]);
+SHOT.up = (t) => {
+  const cam = risePath(t),
+    y = cam.at[1],
+    glass = clamp((Math.log(y) - Math.log(66)) / (Math.log(122) - Math.log(66))),
+    up = clamp((Math.log(y) - Math.log(40)) / (Math.log(420) - Math.log(40))),
+    L = (a, b) => a + (b - a) * up;
+  return {
+    ...FEZ,
+    ...(glass > 0 ? { town: [], trees: [], reg: null } : {}),
+    time: 400 + t,
+    sun: [L(-52, -30), L(11, 24)],
+    turb: 1.8,
+    cloud: [L(0.3, 0), 1500, 2300, 0.8],
+    cloudAt: [900, 300],
+    cirrus: 0.7,
+    wind: [0.8, 0.3, 0.22],
+    mist: [L(0.0012, 0), 4, L(0.7, 0.05), 1],
+    lie: Math.exp(L(Math.log(300), Math.log(900))),
+    shadeReach: L(110, 320),
+    ex: L(0.62, 0.52),
+    con: 1.18,
+    phone: { ...PHONE, much: glass, room: [1, 0.93, 0.84], life: 300 - 420 * ease2(7.2, 9.6, t), light: 2.1 },
+    cam: { ...cam, focus: y / Math.max(0.12, (y - cam.to[1]) / 10), open: Math.min(7, y * 0.0095) * glass }
+  };
+};
+/* the search, letter by letter: when each is typed, and what the app has found by then */
+const TYPED = [
+  [1.5, 'he'], [2.05, 'hea'], [2.55, 'hear'], [3.0, 'heart'], [3.4, 'hearts'], [3.95, 'hearts f'], [4.25, 'hearts fi'], [4.52, 'hearts fin'], [4.78, 'hearts find'], [5.35, 'hearts find co'], [5.85, 'hearts find comf']
+];
+/* the moment at which each lamp goes dark: the first letter at which its verse is no longer found, and a little after it */
+const DARK = (() => {
+  const R = seeded(1328),
+    off = LAMPS.map(() => 1e3);
+  for (const [t, w] of [...TYPED].reverse()) {
+    const kept = new Set(FIELD.find[w]);
+    LAMPS.forEach((l, i) => {
+      if (!kept.has(i)) off[i] = t + 0.26 * R();
+    });
+  }
+  return off;
+})();
+const lampPath = flying([
+  [0, -205, 2.6, 6.4, 1, 3, 24, 0],
+  [2.2, -186, 15, 5, 1, 9, 22, 0.01],
+  [4.4, -160, 25, 0, -1, 13, 22, 0],
+  [6.6, LAST[0] - 62, 11, LAST[2] + 14, 11, 9, 24, -0.02],
+  [9.2, LAST[0] - 7.5, 1.7, LAST[2] + 2.1, 17, 5, 27, 0],
+  [11.5, LAST[0] - 4.2, 1.35, LAST[2] + 1.25, 17, 3, 30, 0]
+]);
+SHOT.search = (t) => {
+  const cam = lampPath(t),
+    at = new Float32Array(LAMPS.length * 4),
+    fires = new Float32Array(LAMPS.length * 4),
+    lanterns = [];
+  LAMPS.forEach((l, i) => {
+    /* a flame leans and trembles; when it goes it draws itself up, then is out */
+    const gone = clamp((t - DARK[i]) / 0.3),
+      b = l[3] * (1 + 0.1 * Math.sin(t * (7 + (i % 5)) + i) + 0.06 * Math.sin(t * 17 + i * 2.4)) * (gone ? (1 + 1.1 * gone) * (1 - gone) * (1 - gone) : 1),
+      d = Math.hypot(l[0] - cam.at[0], cam.at[1] - 0.6, l[2] - cam.at[2]),
+      near = 1 - clamp((d - 15) / 9);
+    at.set([l[0], l[1], l[2], b], i * 4);
+    fires.set([l[0], l[1], l[2], b * (1 - near)], i * 4);
+    if (near > 0 && lanterns.length < 60) lanterns.push({ at: [l[0], l[1] + 4.4 * 0.16 - 0.1, l[2]], size: 0.16, swing: [i % 6, 0, 0, 1], flame: 2.1 * Math.min(1.3, b) + 0.004 });
+  });
+  const alone = ease2(6, 9, t);
+  return {
+    ...night('')(t),
+    lamps: { id: 'live', live: true, at, fires, reach: 7.5 + 4.5 * alone, strong: 0.5 + 1.1 * alone, size: 0.07, light: 40 },
+    lanterns,
+    lie: Math.exp(Math.log(140) + clamp((Math.log(cam.at[1]) - Math.log(2)) / 2) * Math.log(480 / 140)),
+    cam: { ...cam, focus: t > 7 ? Math.hypot(cam.at[0] - LAST[0], cam.at[1] - LAST[1], cam.at[2] - LAST[2]) : 30, open: 0.012 }
+  };
+};

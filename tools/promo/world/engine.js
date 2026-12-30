@@ -529,17 +529,42 @@ const plainTex = (levels) =>
 /* lamps: { id, at: Float32Array of [x, y, z, how bright], reach, strong, size, light } */
 const lampB = {};
 function lampPass(name, l) {
-  const b = (lampB[l.id] ??= { b: buf(l.at), n: l.at.length / 4 }),
+  /* lamps that change while the shot runs (live) are sent anew each time; those near the eye may have a lantern in place of a point of fire */
+  const at = name === 'flames' && l.fires ? l.fires : l.at,
+    id = l.id + (at === l.at ? '' : 'f'),
+    b = (lampB[id] ??= { b: buf(at), n: at.length / 4 }),
     q = program(name);
+  if (l.live) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.b);
+    gl.bufferData(gl.ARRAY_BUFFER, at, gl.DYNAMIC_DRAW);
+  }
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
   gl.depthMask(false);
   use(q, { reach: [l.reach ?? 5, l.strong ?? 1, l.size ?? 0.07, l.light ?? 60], fire: l.fire || [1, 0.5, 0.17], D: R.main.d.t, A: R.mA.t, NM: R.mN.t });
-  gl.bindVertexArray(vao(name + l.id, q, [['a', shapes.squareB, 2], ['at', b.b, 4, 1]]));
+  gl.bindVertexArray(vao(name + id, q, [['a', shapes.squareB, 2], ['at', b.b, 4, 1]]));
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, b.n);
   gl.depthMask(true);
   gl.disable(gl.BLEND);
 }
+/* a screen of the app, as it was photographed */
+const screens = {};
+const screen = async (url) => {
+  if (screens[url]) return screens[url];
+  const im = await createImageBitmap(await (await fetch(url)).blob()),
+    t = gl.createTexture(),
+    ext = gl.getExtension('EXT_texture_filter_anisotropic');
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 16);
+  return (screens[url] = t);
+};
 /* a stroke of lightning, seen square on: first its leader comes down, faint, then the stroke, and the glow about it */
 const strokes = {};
 function stroke(b, r, weight) {
@@ -744,6 +769,13 @@ async function frame(at, W, H, N, seed = 0) {
     gl.viewport(0, 0, W, H);
     full(use(program('gather'), { C: R.main.c.t, D: R.main.d.t, A: R.mA.t, NM: R.mN.t, seedf: seed, turn_: i }));
     if (s.lamps) lampPass('pools', s.lamps);
+    if (s.phone && s.phone.much > 0) {
+      const h = s.phone;
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      full(use(program('phone'), { UI: await screen(h.screen), room: h.room || [1, 0.8, 0.6], ph: [h.much, h.life ?? 0, h.touch ?? 0, h.light ?? 1], phS: h.size, phC: h.first, phT: [...h.at, h.ring ?? 0, h.metres] }));
+      gl.disable(gl.BLEND);
+    }
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, R.main.d.t, 0);
     gl.enable(gl.DEPTH_TEST);
     if (s.lamps) lampPass('flames', s.lamps);
