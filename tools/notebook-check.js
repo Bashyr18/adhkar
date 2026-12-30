@@ -17,7 +17,7 @@ module.exports = async (p) => {
   const click = async (action, fields = {}, selector) => {
     const sel = selector || `[data-nb="${action}"]`;
     const r =
-      await ev(`(async()=>{for(let [id,value] of Object.entries(${JSON.stringify(fields)}))document.getElementById(id).value=value;
+      await ev(`(async()=>{for(let [id,value] of Object.entries(${JSON.stringify(fields)})){/* a busy computer may still be opening it */for(let i=0;i<100&&!document.getElementById(id);i++)await new Promise(r=>setTimeout(r,50));document.getElementById(id).value=value}
  const b=document.querySelector(${JSON.stringify(sel)});if(!b) throw Error(${JSON.stringify('Button missing: ' + sel)}); b.click();
  for(let i=0;i<200&&b.isConnected&&b.disabled;i++)await new Promise(r=>setTimeout(r,45));
  return document.getElementById('nbError').textContent;})()`);

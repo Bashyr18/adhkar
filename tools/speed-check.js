@@ -38,7 +38,7 @@ module.exports = async function (p) {
         const k=A.shift(A.today(),-1);A.S.prayed[k]=Object.assign({},A.S.prayed[k],{fajr:1});A.S.nights[k]={dhikr:true,pray:true,rak:8,witr:false};A.save();
         tab('${t}');const a=[...view().querySelectorAll('*')],kept=a.filter(n=>n._w).length;await rest(30);
         const one=said();whole();await rest(30);const two=said();let i=0;while(i<one.length&&one[i]===two[i])i++;
-        return JSON.stringify({all:a.length,kept,later:view().querySelectorAll('.later').length,same:one===two,at:one.slice(Math.max(0,i-30),i+40)+' <> '+two.slice(i,i+40)})})()`)
+        return JSON.stringify({all:a.length,kept,later:view().querySelectorAll('.unlaid').length,same:one===two,at:one.slice(Math.max(0,i-30),i+40)+' <> '+two.slice(i,i+40)})})()`)
     );
     console.log(t.padEnd(8), r.kept + ' of ' + r.all + ' parts stayed');
     if (r.kept / r.all < 0.6) bad.push(t + ' was written again after a save: ' + r.kept + ' of ' + r.all);
@@ -51,7 +51,7 @@ module.exports = async function (p) {
   await p.wait(5200);
   const waiting = JSON.parse(
     await p.eval(
-      `JSON.stringify([...document.getElementById('app').children].filter(n=>n.classList.contains('parked')).map(n=>[n.children.length,n.querySelectorAll('.later').length]))`
+      `JSON.stringify([...document.getElementById('app').children].filter(n=>n.classList.contains('parked')).map(n=>[n.children.length,n.querySelectorAll('.unlaid').length]))`
     )
   );
   if (waiting.length < 4) bad.push('only ' + waiting.length + ' tabs were made ready');
