@@ -14,12 +14,12 @@ The journey keeps its own order and joins, and its first half its own meeting wi
 |---|---|---|
 | 0 to 25 | The phone, the fall, the count and the storks, the day under the thumb; the sun goes on down and the first stars come | the land alone |
 | 25 to 49 | Java: the drop, the river, Fajr | the takbīr, no music over its words |
-| 49 to 60 | Samarkand: sunrise, a year in one turn, the apricot | the song, from its hardest note (recording 39.8) |
+| 49 to 60 | Samarkand: sunrise, a year in one turn, the apricot | the song comes in at 47.6 (recording 60.3) and does not stop again until its own end |
 | 60 to 72 | Istanbul: wind, storm, rain on the lens | the song |
-| 72 to 83 | **The storm is on a phone.** Its rain card is read; then in through the same glass, and it is another plain | the song ends on its own phrase (64.7); rain behind glass, then round us |
-| 83 to 117 | Fez: pages, 6,236 lamps, one verse, lanterns, a question, a rest | the land alone; nothing at all at the verse |
-| 117 to 145 | Cairo, Toronto, Timbuktu (travelling), Lahore (the qibla), Zanzibar | the song again, from its own breath (131.5) |
-| 145 to 157 | Trondheim; straight up | its own silence (156.8 to 157.7) is the hush of the snow |
+| 72 to 83 | **The storm is on a phone.** Its rain card is read; then in through the same glass, and it is another plain | the song, far off while the rain's duʿāʾ is read; rain behind glass, then round us |
+| 83 to 117 | Fez: pages, 6,236 lamps, one verse, lanterns, a question, a rest | the song; far off under the verse |
+| 117 to 145 | Cairo, Toronto, Timbuktu (travelling), Lahore (the qibla), Zanzibar | the song |
+| 145 to 157 | Trondheim; straight up | the song; its one-second breath falls at 144 |
 | 157 to 175 | The earth: 34,000 cities; the line above; the hadith (al-Bukhārī 6464); down to the one light that is Fez | the song |
 | 175 to 206 | Through cloud into morning: gold plots, one ear of wheat, the rise, the table, the name | the song, sung to its true end (218) |
 
