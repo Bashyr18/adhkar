@@ -34,11 +34,12 @@ node tools/answers-test.js         # the fiqh answers: found by natural question
 python tools/check_answers.py      # opens every page the answers cite and finds the quoted words on it
 node tools/bridge-check.js         # Android, Windows and iOS offer the page the same things
 bash tools/native-test.sh          # the rules shared by the app, the widgets and the recital
+python tools/boot_check.py         # a restart sets the reminders again and never starts a media service
 tools/.node/node_modules/.bin/prettier --check "web/js/*.js" "web/*.css" "tools/*.js" ios/shim.js windows/shim.js
 python tools/bundle.py web build/ci-bundle ci && bash tools/rest-check.sh     # a page left alone draws nothing
 ```
 
-In a browser with a fresh profile (`CDP_PROFILE`, `CDP_ORIGIN`, run through `tools/cdp.js`): `interaction-check.js`, `mobile-check.js`, `recovery-check.js`, `notebook-check.js`, `journey-check.js`, `place-check.js` (the Qurʾān opens where it was left), `listen-check.js` (the verse lit is the verse heard), `mend-check.js` (a tap changes only what it changes), `desk-sweep.js`, `gap-check.js` (room around words on every screen) and, with `CDP_GPU=1`, `gpu-check.js`.
+In a browser with a fresh profile (`CDP_PROFILE`, `CDP_ORIGIN`, run through `tools/cdp.js`): `interaction-check.js`, `mobile-check.js`, `recovery-check.js`, `notebook-check.js`, `journey-check.js`, `place-check.js` (the Qurʾān opens where it was left), `listen-check.js` (the verse lit is the verse heard), `mend-check.js` (a tap changes only what it changes), `speed-check.js` (a tab stays laid out after a save; typing in search is never held up; needs an http origin, `LANG_=ar` for Arabic), `desk-sweep.js`, `gap-check.js` (room around words on every screen) and, with `CDP_GPU=1`, `gpu-check.js`.
 
 Then look with your own eyes, in English and Arabic, light and dark, at 320, 390, 673, 841, 1280 and 1600 wide. Text stands at least 12 px clear of every edge.
 

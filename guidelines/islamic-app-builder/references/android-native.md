@@ -70,7 +70,7 @@ Keep every method small and defensive, and return plain types or JSON strings. T
 
 Native calls back into the page with `js("__native.onX(...)")` on the UI thread.
 
-## 3. Reminders (`Scheduler`, `AlarmReceiver`)
+## 3. Reminders (`Scheduler`, `AlarmReceiver`, `BootReceiver`)
 
 - **`Scheduler.run(ctx)`** reads the synced config, computes the next events for today and tomorrow
   (prayers, pre-prayer alerts, morning and evening windows from the user's chosen anchors, sleep,
@@ -80,9 +80,12 @@ Native calls back into the page with `js("__native.onX(...)")` on the UI thread.
   - an inexact alarm otherwise, with onboarding offering "Allow exact timing" and "Turn off battery
     saving".
 - **`AlarmReceiver`** posts the due notification, then reschedules. It also listens for:
-  - `BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`;
+  - `MY_PACKAGE_REPLACED`;
   - `TIME_SET`, `TIMEZONE_CHANGED`, `DATE_CHANGED`;
   - the exact-alarm permission changing.
+- **`BootReceiver`** alone hears `BOOT_COMPLETED`, and only calls `Scheduler.refresh`. From Android 15 a media service may
+  not start from a restart, and Play reads the compiled code: any path from the boot receiver to `startForeground` is
+  reported, even one that would never run. `tools/boot_check.py` follows every call and fails if there is one.
 - **The prayer engine is mirrored** in `PrayerCalc.java` and `prayer.js`. `tools/test.js` and
   `ParityTest.java` compare them to the minute for every city, in summer and winter. Keep them in
   step whenever either changes.
