@@ -1376,11 +1376,16 @@
   /* ================= passages for prayer ================= */
   var RAK = { fajr: 2, maghrib: 2, isha: 2 },
     LD = { p: '', skip: [] };
+  /* the two or four of an ordinary night are not carried into Ramaḍān, whose page offers eight, ten and twenty */
+  function twRak() {
+    var n = D().tw.rak;
+    return n < 8 && A.isRamadanNow() ? 8 : n;
+  }
   function planKey() {
-    return LD.p + ':' + D().lead.len + (LD.p === 'tarawih' ? D().tw.rak : '');
+    return LD.p + ':' + D().lead.len + (LD.p === 'tarawih' ? twRak() : '');
   }
   function raks() {
-    return LD.p === 'tarawih' ? D().tw.rak : RAK[LD.p];
+    return LD.p === 'tarawih' ? twRak() : RAK[LD.p];
   }
   function plan() {
     var o = D().lead,
@@ -1861,7 +1866,7 @@
   function myRows(t) {
     var m = K.twMine(t),
       o = D().tw;
-    return divide(K.quarter(m.from), K.quarterEnd(m.to), o.part ? o.rak / 2 : o.rak);
+    return divide(K.quarter(m.from), K.quarterEnd(m.to), o.part ? twRak() / 2 : twRak());
   }
   /* the reader's line under the sūrah's name: which rakʿah a page of tonight belongs to */
   U.rakOf = function (p) {
@@ -1875,7 +1880,7 @@
           return r.p <= p && K.pageOf(r.es, r.ea) >= p ? i + 1 : 0;
         })
         .filter(Boolean),
-      plus = D().tw.part === 2 ? D().tw.rak / 2 : 0;
+      plus = D().tw.part === 2 ? twRak() / 2 : 0;
     if (!on.length) return '';
     var x = on[0] + plus,
       y = on[on.length - 1] + plus;
@@ -1886,7 +1891,7 @@
     var g = K.twPages(t),
       rows = myRows(t),
       o = D().tw,
-      plus = o.part === 2 ? o.rak / 2 : 0,
+      plus = o.part === 2 ? twRak() / 2 : 0,
       by = t.now && !t.rak;
     return (
       '<section class="card tw-por">' +
@@ -1919,7 +1924,7 @@
         [8, 10, 20].map(function (v) {
           return [v, N(v)];
         }),
-        o.rak
+        twRak()
       ) +
       '</div><div class="card pad0 tw-rows">' +
       rows
@@ -2010,7 +2015,7 @@
                 [8, 10, 20].map(function (v) {
                   return [v, N(v)];
                 }),
-                o.rak
+                twRak()
               ) +
               '</div><div class="card pad0 tw-rows">' +
               rows
@@ -2028,7 +2033,7 @@
               ic('swap', 's') +
               L('Others', 'غيرها') +
               '</button>') +
-          (rows.length && rows.length < o.rak
+          (rows.length && rows.length < twRak()
             ? none(L('Mark more to fill every rakʿah', 'حدّد المزيد لتكتمل الركعات'))
             : '')
         : needKnown()) +
@@ -2136,7 +2141,7 @@
                   [2, 4, 8, 10, 20].map(function (v) {
                     return [v, N(v)];
                   }),
-                  o.rak
+                  twRak()
                 ) +
                 '</div><div class="card pad0 tw-rows">' +
                 rows
@@ -2154,7 +2159,7 @@
                 ic('swap', 's') +
                 L('Others', 'غيرها') +
                 '</button>') +
-            (rows.length && rows.length < o.rak
+            (rows.length && rows.length < twRak()
               ? none(L('Mark more to fill every rakʿah', 'حدّد المزيد لتكتمل الركعات'))
               : '')
           : needKnown()) +
@@ -2303,17 +2308,14 @@
     if (!t) {
       var nk = A.now().nightKey || A.today(),
         cur = K.nightRak(nk);
+      delete done[nk];
       if (cur === v) {
-        delete done[nk];
-        if (S.nights[nk]) {
-          S.nights[nk].pray = false;
-          S.nights[nk].rak = 0;
-          if (!S.nights[nk].dhikr && !S.nights[nk].witr) delete S.nights[nk];
-        }
+        S.nights[nk].pray = false;
+        S.nights[nk].rak = 0;
+        if (!S.nights[nk].dhikr && !S.nights[nk].witr) delete S.nights[nk];
       } else {
         LD.p = 'tarawih';
         var set = !cur && D().lead.plan[planKey()];
-        done[nk] = v;
         var nr = (S.nights[nk] = S.nights[nk] || { dhikr: false, pray: false, rak: 0, witr: false });
         nr.pray = true;
         nr.rak = v;
@@ -2324,7 +2326,8 @@
         }
       }
       A.save();
-      A.N.haptic('success');
+      A.N.haptic(cur === v ? 'tick' : 'success');
+      A.checkBadges();
       A.rerender();
       return;
     }

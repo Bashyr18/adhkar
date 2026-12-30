@@ -5203,6 +5203,20 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       const e = boot(new Date(rlMag - 3600000).toISOString(), base),
         eA = e.w.A;
       ok(eA.isRamadanNow(), 'daytime of last day of Ramaḍān is still Ramaḍān');
+      /* a night of Ramaḍān with prayer logged on the Night page too: tarāwīḥ is logged and taken back all the same */
+      const last = eA.shift(RL, -1);
+      eA.S.nights[last] = { dhikr: false, pray: true, rak: 8, witr: false };
+      visit(e, '#/quran/tarawih');
+      const press = () => eA.acts['tw-log'](e.w.document.querySelector('[data-a="tw-log"][data-v="8"]'));
+      press();
+      ok(eA.quran.nightRak(last) === 8, 'tarāwīḥ is logged');
+      press();
+      ok(eA.quran.nightRak(last) === 0 && eA.S.nights[last].rak === 8, 'tarāwīḥ is taken back in Ramaḍān');
+      /* two rakʿahs chosen on an ordinary night do not become the plan of tarāwīḥ */
+      eA.S.quran.tw.rak = 2;
+      eA.rerender();
+      const chip = e.w.document.querySelector('[data-a="tw-rak"][aria-pressed="true"]');
+      ok(!eA.quran.canLead().length || (chip && chip.dataset.v === '8'), 'tarāwīḥ is not planned as two rakʿahs');
       ok(eA.nightPrayerName() === 'Tarāwīḥ', 'daytime of last day of Ramaḍān still says Tarāwīḥ');
       e.w.close();
     }
@@ -5225,9 +5239,28 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       const logBtn = e.w.document.querySelector('[data-a="tw-log"][data-v="8"]');
       ok(logBtn && !logBtn.disabled, 'Qiyām al-layl log button is enabled after ʿIshāʾ outside Ramaḍān');
       eA.acts['tw-log'](logBtn);
+      const nights = () => eA.quran.nightHistory().map((x) => x.k + ' ' + x.rak);
       ok(
-        eA.S.ramadan.taraweeh[RL] === 8 && eA.S.ramadan.taraweeh['2026-02-20'] === 8 && eA.S.nights[RL].pray,
-        'logging Qiyām al-layl saves into unified history without losing past Ramaḍān nights'
+        eA.S.nights[RL].pray && nights().join() === RL + ' 8,2026-02-20 8',
+        'logging Qiyām al-layl joins one history with past Ramaḍān nights: ' + nights()
+      );
+      /* one night, one record: taken back on the Night page, it is taken back here, and the reminder returns */
+      visit(e, '#/night');
+      eA.acts['night-rak']({ dataset: { v: '8' } });
+      ok(
+        !eA.quran.nightRak(RL) && nights().join() === '2026-02-20 8' && !eA.S.nights[RL],
+        'a night taken back on the Night page is not left prayed on the Qiyām page'
+      );
+      eA.acts['night-rak']({ dataset: { v: '4' } });
+      ok(eA.quran.nightRak(RL) === 4, 'a night logged on the Night page is seen on the Qiyām page');
+      visit(e, '#/quran/tarawih');
+      eA.acts['tw-log']({ dataset: { v: '4' } });
+      ok(!eA.S.nights[RL] && !eA.quran.nightRak(RL), 'and can be taken back there');
+      /* what 14.24.0 wrote twice is read once */
+      eA.S.ramadan.taraweeh[eA.shift(RL, 20)] = 8;
+      ok(
+        !nights().join().includes(eA.shift(RL, 20)),
+        'a night 14.24.0 left behind after it was taken back is not shown'
       );
       e.w.close();
     }
@@ -5269,7 +5302,13 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       'principle sheet offers Share this principle'
     );
     /* Step 3: open another answer from "Answers that rest on it" */
+    const inner = doc.querySelector('.fa-sheet .sh-b [data-a="fa-open"], .fa-sheet .sh-b [data-a]');
+    inner.focus();
     eA.answerSheet('eating-forgetfully');
+    ok(
+      doc.querySelector('.sheet.fa-sheet').contains(doc.activeElement),
+      'the keyboard stays in the sheet when its content is replaced, so Escape still closes it'
+    );
     /* Back one level (to principle) */
     eA.acts['fa-back']();
     fa = doc.querySelector('.fa-sheet .fa-a');

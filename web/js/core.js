@@ -2127,7 +2127,7 @@
     var now = ms != null ? ms : Date.now(),
       k = A.keyAt(now),
       t = S.loc ? A.pday(k) : null,
-      evening = t && isFinite(t.maghrib) ? now >= t.maghrib : new Date(now).getHours() >= 18;
+      evening = t && isFinite(t.maghrib) ? now >= t.maghrib : A.parts(now).h >= 18;
     return A.hijri(evening ? A.shift(k, 1) : k).m === 9;
   };
   /* Whether the night following civil day k (Maghrib of k to Fajr of k+1) is a night of Ramaḍān. */

@@ -442,28 +442,35 @@
   /* ---------- qiyām al-layl / tarāwīḥ ----------
      Where the prayer has reached, in quarters of a ḥizb, night by night. It is kept apart from the reader's own khatm:
      what is heard behind an imam is not what one has read. Behind an imam a night missed goes on without us, so the
-     nights between are reckoned at his pace; one who leads takes up where they stopped. Nights logged in or outside
-     Ramaḍān share one continuous history under S.ramadan.taraweeh (with S.nights honoured when present). */
+     nights between are reckoned at his pace; one who leads takes up where they stopped.
+     A night has one record: tarāwīḥ in S.ramadan.taraweeh, any other night in S.nights, which is the Night page's own.
+     Kept in both, a night taken back on one page stayed prayed on the other. */
+  function rakOf(k) {
+    var n = S.nights[k];
+    return n && n.pray ? n.rak || 1 : 0;
+  }
   K.nightRak = function (k) {
-    var tw = (S.ramadan && S.ramadan.taraweeh) || {},
-      n = (S.nights || {})[k];
-    return tw[k] || (n && n.pray ? n.rak || 1 : 0);
+    return A.isRamadanNight(k) ? S.ramadan.taraweeh[k] || 0 : rakOf(k);
   };
+  /* the nights of both, the latest first. A night of tarāwīḥ stays one when the month is found to have begun a day off;
+     what 14.24.0 wrote there for other nights is read from the Night page's record instead. */
   K.nightHistory = function () {
-    var seen = {},
-      tw = (S.ramadan && S.ramadan.taraweeh) || {},
-      ns = S.nights || {};
-    Object.keys(tw).forEach(function (k) {
-      if (tw[k]) seen[k] = tw[k];
+    var tw = S.ramadan.taraweeh,
+      seen = {};
+    function near(k) {
+      return A.isRamadanNight(k) || A.isRamadanNight(A.shift(k, 1)) || A.isRamadanNight(A.shift(k, -1));
+    }
+    Object.keys(S.nights).forEach(function (k) {
+      if (rakOf(k)) seen[k] = rakOf(k);
     });
-    Object.keys(ns).forEach(function (k) {
-      if (ns[k] && ns[k].pray && !seen[k]) seen[k] = ns[k].rak || 1;
+    Object.keys(tw).forEach(function (k) {
+      if (tw[k] && near(k)) seen[k] = tw[k];
     });
     return Object.keys(seen)
       .sort()
       .reverse()
       .map(function (k) {
-        return { k: k, rak: seen[k], ramadan: A.isRamadanNight(k) };
+        return { k: k, rak: seen[k] };
       });
   };
   K.quarter = function (i) {

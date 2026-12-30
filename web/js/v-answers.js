@@ -410,6 +410,8 @@
     b.scrollTop = 0;
     var bk = sheet.el.querySelector('[data-a="fa-back"]');
     if (bk) bk.hidden = trail.length < 2;
+    /* what was pressed has gone with the page before: the keyboard stays in the sheet, and Escape with it */
+    if (dir && !sheet.el.contains(document.activeElement)) sheet.el.focus({ preventScroll: true });
   }
   function stepBack() {
     if (!sheet || sheet.closed || trail.length < 2) return false;
