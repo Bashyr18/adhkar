@@ -969,14 +969,12 @@
         if (ok && ST.q.trim() === raw) paint();
       }),
       nv = verses ? verses.list.length : 0,
-      replies =
-        ST.f === 'all' || ST.f === 'page'
-          ? answers(raw, function () {
-              if (ST.q.trim() === raw) paint();
-            })
-          : [],
+      found = answers(raw, function () {
+        if (ST.q.trim() === raw) paint();
+      }),
+      replies = ST.f === 'all' || ST.f === 'page' ? found : [],
       na = replies.length,
-      counts = { all: nv, dhikr: 0, hadith: 0, verse: nv, page: 0 };
+      counts = { all: nv + found.length, dhikr: 0, hadith: 0, verse: nv, page: found.length };
     r.list.forEach(function (x) {
       counts.all++;
       FILTER.forEach(function (f) {
