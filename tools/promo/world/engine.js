@@ -502,7 +502,7 @@ function scene(s, what) {
     q = use(program('bird'), {
       f0: [...f.at, f.wide],
       f1: [...V.norm(f.go), Math.hypot(...f.go)],
-      f2: [f.t, f.size, f.pale || 0, f.stray ?? 0.6]
+      f2: [f.t, f.size, f.pale || 0, f.stray ?? 0.6], up_: f.rise || 0
     });
     const m = shape('bird');
     gl.bindVertexArray(
@@ -534,6 +534,15 @@ function scene(s, what) {
     for (const x of s.fruit || []) {
       use(q, { at: [...x.at, x.r], turn: [...x.turn, 0] });
       gl.drawArrays(gl.TRIANGLES, 0, f.n);
+    }
+  }
+  if (s.walkers?.length) {
+    q = program('walk');
+    const m = shape('walker');
+    gl.bindVertexArray(vao('walk', q, [['a', m.a, 4], ['b', m.b, 4]]));
+    for (const p of s.walkers) {
+      use(q, { who: p.who, how: p.how });
+      gl.drawArrays(gl.TRIANGLES, 0, m.n);
     }
   }
   if (!refl)
@@ -821,6 +830,7 @@ async function frame(at, W, H, N, seed = 0) {
     U.rvx = s.river || 0;
     U.pl = s.plain ? s.plain.at : [0, 1, 0, 0];
     U.fluff = s.fluff || 0;
+    U.grow = s.grow ?? 1;
     U.PT = s.plain ? plainTex(s.plain.levels) : (blankTex ??= plainTex('0'.repeat(126)));
     U.M0 = s.masjid || [0, 1, 0];
     /* the camera */
@@ -917,6 +927,7 @@ async function frame(at, W, H, N, seed = 0) {
     gl.viewport(0, 0, W, H);
     full(use(program('gather'), { C: R.main.c.t, D: R.main.d.t, A: R.mA.t, NM: R.mN.t, seedf: seed, turn_: i }));
     if (s.lamps) lampPass('pools', s.lamps);
+    if (s.ear) full(use(program('ear'), { ear: s.ear }));
     if (s.phone && s.phone.much > 0) {
       const h = s.phone;
       gl.enable(gl.BLEND);
@@ -924,6 +935,9 @@ async function frame(at, W, H, N, seed = 0) {
       full(
         use(program('phone'), {
           UI: await screen(h.screen),
+          UL: await screen('/build/field/laptop.png'),
+          UW: await screen('/build/field/watch.png'),
+          more_: h.more ? 1 : 0,
           INV: inverseOf(s.con ?? 1.18),
           exI: 1 / s.ex,
           room: h.room || [1, 0.4, 0, 0],

@@ -5,7 +5,7 @@ P.phone = [
   HEAD +
     NOISE +
     `in vec2 uv;out vec4 o;uniform sampler2D UI,INV;uniform mat4 IVP;uniform vec3 eye;
-uniform float time;uniform vec4 room;/* the lamp, the window, the sun through it, the dust in the air */
+uniform float time,more_;/* the laptop and the watch are there */uniform sampler2D UL,UW;uniform vec4 room;/* the lamp, the window, the sun through it, the dust in the air */
 uniform vec4 ph,phS,phC,phT;/* there, life, touch, screen; middle of the chart and size; first square, step, width; touched square, its ring, metres to a pixel */
 uniform float exI;/* one over the exposure, to give a screen the light it needs to be seen as it is */
 const float TH=47.,RD=56.;
@@ -16,13 +16,24 @@ float inv1(float v){v=clamp(v,0.,1.)*255.;int i=int(v);return mix(texelFetch(INV
 vec3 shown(vec3 l){vec3 s=mix(l*12.92,1.055*pow(max(l,1e-5),vec3(1./2.4))-.055,step(.0031,l));float y=dot(s,vec3(.2126,.7152,.0722));s=y+(s-y)*vec3(.80,.86,.98);s=pow(max(s,0.),vec3(1.05))*1.03;return vec3(inv1(s.r),inv1(s.g),inv1(s.b));}
 float slab(vec3 p){vec2 w=vec2(bx(p.xz,HW(),RD),abs(p.y+TH*.5)-TH*.5)+7.;return min(max(w.x,w.y),0.)+length(max(w,0.))-7.;}
 /* ---- what stands on the table: a glass of tea, and dates in a glazed dish ---- */
-const vec3 GL=vec3(520.,-TH,-900.),DI=vec3(760.,-TH,-210.);
+const vec3 GL=vec3(1090.,-TH,-640.),DI=vec3(760.,-TH,-210.);
 float smin_(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float tea(vec3 p){p-=GL;float y=clamp(p.y/430.,0.,1.);float r=118.+34.*y*y+10.*sin(y*9.);vec2 w=vec2(length(p.xz)-r,abs(p.y-215.)-215.);return (min(max(w.x,w.y),0.)+length(max(w,0.))-5.)*.85;}
 float dish(vec3 p){p-=DI;float l=length(p.xz);float h=78.*smoothstep(110.,300.,l)+10.;float d=max(abs(p.y-h)-7.,l-300.);d=max(d,-1e3);d=min(d*.72,max(abs(p.y-8.)-8.,abs(l-120.)-14.));return min(d,length(vec2(l-300.,p.y-88.))-8.);}
 float date1(vec3 p,vec3 c,float a,float t){p-=c;p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;p.xy=mat2(cos(t),sin(t),-sin(t),cos(t))*p.xy;float p0=p.x,r=43.*(1.-.13*pow(abs(p.x)/92.,2.));p.x-=clamp(p.x,-54.,54.);float g=atan(p.z,p.y);float w=wv(vec2(g*2.3+c.x,p0*.018+c.z)),w2=wv(vec2(g*5.1+c.z+w*2.,p0*.030+c.x));return (length(p)-r+7.*(1.-abs(w*2.-1.))*(1.-abs(w*2.-1.))+3.2*pow(1.-abs(w2*2.-1.),3.)+.8*wv(vec2(g*14.,p0*.11)))*.62;}
 float dates(vec3 p){vec3 q=p-DI;float d=date1(q,vec3(-70.,62.,-60.),.5,.05);d=min(d,date1(q,vec3(75.,60.,-85.),-.7,-.08));d=min(d,date1(q,vec3(5.,64.,40.),1.9,.05));d=min(d,date1(q,vec3(-125.,70.,75.),-.3,.12));d=min(d,date1(q,vec3(135.,68.,60.),1.1,-.1));d=min(d,date1(q,vec3(10.,132.,-25.),.15,.1));d=min(d,date1(q,vec3(-20.,70.,-165.),.05,0.));return d;}
-vec2 things(vec3 p){vec2 r=vec2(tea(p),1.);float bd=length(vec3(p.x-DI.x,(p.y-DI.y)*1.4,p.z-DI.z))-330.;if(bd>60.)return bd<r.x?vec2(bd,2.):r;float d=dish(p);if(d<r.x)r=vec2(d,2.);d=dates(p);if(d<r.x)r=vec2(d,3.);return r;}
+/* ---- a laptop standing open behind, turned to us, and a watch laid down beside the phone ---- */
+const vec3 LT=vec3(560.,-TH,-1780.),WT=vec3(-690.,-TH,-90.);const vec2 LH=vec2(1010.,690.);const float LA=.47,LB=.30;
+float rbox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+vec3 toLap(vec3 p){p-=LT;float c=cos(LA),s=sin(LA);p.xz=mat2(c,-s,s,c)*p.xz;return p;}
+vec3 toLid(vec3 q){q-=vec3(0.,60.,-LH.y+18.);float c=cos(LB),s=sin(LB);q.yz=mat2(c,s,-s,c)*q.yz;return q;}/* y up the lid, z out of the screen */
+float slab2(vec3 p,vec2 h,float t,float r,float e){vec2 w=vec2(bx(p.xz,h,r),abs(p.y)-t)+e;return min(max(w.x,w.y),0.)+length(max(w,0.))-e;}
+vec2 laptop(vec3 p){vec3 q=toLap(p);float b=slab2(q-vec3(0.,34.,0.),LH,24.,60.,9.);b=max(b,-slab2(q-vec3(0.,58.,268.),vec2(330.,208.),1.6,22.,1.));vec3 l=toLid(q);float d=slab2(vec3(l.x,l.z+13.,l.y-LH.y*.955),vec2(LH.x,LH.y*.955),13.,52.,7.);return d<b?vec2(d,5.):vec2(b,4.);}
+vec3 toWatch(vec3 p){p-=WT;float c=cos(-.95),s=sin(-.95);p.xz=mat2(c,-s,s,c)*p.xz;return p;}
+vec2 watch(vec3 p){vec3 q=toWatch(p);float r=length(q.xz);vec2 w=vec2(r-131.,abs(q.y-54.)-29.)+12.;float d=min(max(w.x,w.y),0.)+length(max(w,0.))-12.;/* a raised rim, and the crown */d=min(d,length(vec2(r-119.,q.y-82.))-6.);vec3 k=q-vec3(142.,54.,0.);d=min(d,max(length(k.yz)-19.-.9*cos(atan(k.y,k.z)*28.),abs(k.x)-13.));
+  /* the strap: out from the case, over, and down to lie on the wood */float u=abs(q.z);float hy=12.+34.*smoothstep(330.,120.,u)+10.*sin(clamp((u-330.)/420.,0.,1.)*3.14);float wd_=mix(98.,74.,smoothstep(130.,560.,u));vec2 b=vec2(abs(q.x)-wd_,abs(q.y-hy)-9.);float e=(min(max(b.x,b.y),0.)+length(max(b,0.)));e=max(e,u-(q.z>0.?640.:560.));e=max(e,96.-u);e=max(e,-(q.z>250.&&q.z<600.?length(vec2(q.x,mod(q.z,44.)-22.))-9.:1e3));e=e*.8-3.;return e<d?vec2(e,7.):vec2(d,6.);}
+vec2 things0(vec3 p){vec2 r=vec2(tea(p),1.);float bd=length(vec3(p.x-DI.x,(p.y-DI.y)*1.4,p.z-DI.z))-330.;if(bd>60.)return bd<r.x?vec2(bd,2.):r;float d=dish(p);if(d<r.x)r=vec2(d,2.);d=dates(p);if(d<r.x)r=vec2(d,3.);return r;}
+vec2 things(vec3 p){vec2 r=things0(p);if(more_>.5){vec2 e=laptop(p);if(e.x<r.x)r=e;e=watch(p);if(e.x<r.x)r=e;}return r;}
 /* ---- the light of the room ---- */
 const vec3 LP=vec3(1050.,1500.,-1500.),WD=vec3(-.70,.62,-.36);
 const vec3 LAMP=vec3(1.,.56,.24),SKYC=vec3(.36,.56,1.),SUNC=vec3(1.,.72,.40);
@@ -76,8 +87,8 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 rd=
     if(d<TH*8.+40.)for(int i=0;i<56;i++){q=ro+rd*s;float e=slab(q);if(e<.12+s*.0002){hit=true;break;}if(q.y<-TH-1.)break;s+=e*.95;}
     float t2=(-TH-ro.y)/down;vec3 T=ro+rd*t2;
     /* do we meet something on the table first? */
-    float u=max((400.-ro.y)/down,0.),mt=0.;bool ob=false;vec3 z;
-    if(!hit&&T.x>120.){u=max(u,0.);for(int i=0;i<90;i++){z=ro+rd*u;vec2 e=things(z);if(e.x<.25+u*.0003){ob=true;mt=e.y;break;}u+=e.x*.9;if(u>t2+30.||z.y<-TH-2.)break;}}
+    float u=max(((more_>.5?1500.:400.)-ro.y)/down,0.),mt=0.;bool ob=false;vec3 z;
+    if(!hit&&(T.x>120.||more_>.5)){u=max(u,0.);for(int i=0;i<140;i++){z=ro+rd*u;vec2 e=things(z);if(e.x<.25+u*.0003){ob=true;mt=e.y;break;}u+=e.x*.9;if(u>t2+30.||z.y<-TH-2.)break;}}
     if(hit){vec2 e=vec2(.4,0.);vec3 n=normalize(vec3(slab(q+e.xyy)-slab(q-e.xyy),slab(q+e.yxy)-slab(q-e.yxy),slab(q+e.yyx)-slab(q-e.yyx)));float y=-q.y/TH;
       /* brushed titanium between two bright chamfers; the port, the grille, the keys, the lines of the aerial */
       vec3 alb=vec3(.60,.565,.52);float rough=.26+.05*wv(vec2((q.x+q.z)*.02,q.y*3.));float band=smoothstep(.90,.99,abs(y*2.-1.));alb=mix(alb,vec3(.82,.78,.72),band);rough=mix(rough,.10,band);
@@ -88,9 +99,19 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 rd=
       R_=lit(q,n,V,alb,rough,1.,ao,0.)+alb*.02*(LAMP*room.x+SKYC*room.y);R_*=1.-.97*dark;float seam=smoothstep(1.6,.6,abs(slab(vec3(q.x,-TH*.5,q.z))+7.5+0.*y))*0.;R_*=1.-seam;
       R_=mix(R_,vec3(0.),.85*smoothstep(1.5,.3,abs(-q.y-6.8))*step(abs(n.y),.75));}
     else if(ob){vec2 e=vec2(.8,0.);vec3 n=normalize(vec3(things(z+e.xyy).x-things(z-e.xyy).x,things(z+e.yxy).x-things(z-e.yxy).x,things(z+e.yyx).x-things(z-e.yyx).x));
-      if(mt<1.5){vec3 g=z-GL;float h=g.y/430.,ang=atan(g.z,g.x);float tea_=smoothstep(.80,.79,h)*smoothstep(.03,.05,h);float cr=abs(dot(n,V));vec3 back=vec3(1.,.40,.075)*(LAMP*room.x*1.5+SKYC*room.y*.6+SUNC*room.z*2.)*(.22+.95*pow(cr,1.5))*(.35+.9*h);vec3 clear=envi(refract(rd,n,.72),.25)*.55+.02*SKYC*room.y;
+      if(mt>3.5&&mt<5.5){vec3 q=toLap(z);vec3 al=vec3(.50,.505,.52);
+        if(mt<4.5){float top=smoothstep(.8,.95,n.y);vec2 k=q.xz-vec2(0.,-190.);float kb=bx(k,vec2(880.,235.),18.);vec2 kp=vec2(k.x+880.,k.y+235.)/vec2(110.,94.);kp.x+=floor(kp.y)*.27;vec2 kf=(fract(kp)-.5)*vec2(110.,94.);float ky=bx(kf,vec2(49.,41.),12.);float sp=floor(kp.y)>3.5&&abs(k.x)<290.?bx(vec2(k.x,(fract(kp.y)-.5)*94.),vec2(270.,41.),12.):ky;float in_=smoothstep(2.,-2.,kb)*top;
+          al=mix(al,mix(vec3(.012),vec3(.028,.029,.032),smoothstep(2.5,-1.5,sp)),in_);R_=lit(z,n,V,al,mix(.34,.45,in_),mix(1.,0.,in_),mix(1.,mix(.5,1.,smoothstep(3.,-3.,sp)),in_),1.)+al*.03*(LAMP*room.x+SKYC*room.y);
+          /* the screen's own light falls on the keys */float up_=clamp(1.-(q.z+LH.y)/900.,0.,1.);R_+=al*vec3(.42,.45,.80)*exI*.13*up_*top;}
+        else{vec3 l=toLid(q);vec2 s=vec2(l.x,l.y-LH.y*.955);float fr=bx(s,vec2(LH.x-34.,LH.y*.955-34.),20.);bool face=l.z>-3.5;if(face){vec2 su=vec2(s.x/(LH.x-34.),-s.y/(LH.y*.955-34.))*.5+.5;vec2 px2=vec2(fwidth(uv.y)*u*1.2)/vec2(LH.x*2.,LH.y*1.91);vec3 sc=shown(textureGrad(UL,su,vec2(px2.x,0.),vec2(0.,px2.y)).rgb)*exI*.92;vec3 glz=envi(reflect(rd,n),.06)*(.03+.5*pow(1.-max(dot(n,V),0.),5.));R_=mix(vec3(.004),sc,smoothstep(1.5,-1.5,fr))/(.62*exI)+glz*.7;R_=mix(R_,al*.25,smoothstep(28.,31.,fr));}
+          else R_=lit(z,n,V,al,.32,1.,1.,1.);}}
+      else if(mt>5.5){vec3 q=toWatch(z);float r=length(q.xz);if(mt<6.5){float fc=smoothstep(116.,114.,r)*step(70.,q.y);R_=lit(z,n,V,mix(vec3(.10,.10,.105),vec3(.30,.30,.31),smoothstep(.2,.9,abs(n.y))),.20,1.,1.,1.);if(fc>0.){vec2 w=q.xz/110.*.5+.5;float px3=fwidth(uv.y)*u*1.2/220.;vec3 sc=shown(textureGrad(UW,vec2(w.x,w.y),vec2(px3,0.),vec2(0.,px3)).rgb)*exI;vec3 g_=envi(reflect(rd,vec3(0.,1.,0.)),.04)*.05+SUNC*room.z*panes(z)*.008;R_=mix(R_,mix(vec3(.002),sc,smoothstep(110.5,109.,r))/(.62*exI)+g_,fc);}}
+        else{float st=smoothstep(4.,2.5,abs(abs(q.x)-mix(98.,74.,smoothstep(130.,560.,abs(q.z)))+11.))*step(.45,fract(q.z/15.));vec3 al=mix(vec3(.17,.075,.032),vec3(.25,.12,.055),fbm(q.xz*.035,3));al=mix(al,vec3(.52,.40,.25),st);R_=lit(z,n,V,al*(.86+.28*wv(q.xz*.5)),.48,0.,1.,1.);}}
+      else if(mt<1.5){vec3 g=z-GL;float h=g.y/430.,ang=atan(g.z,g.x);float tea_=smoothstep(.925,.915,h)*smoothstep(.03,.05,h);float cr=abs(dot(n,V));vec3 back=vec3(1.,.40,.075)*(LAMP*room.x*1.5+SKYC*room.y*.6+SUNC*room.z*2.)*(.22+.95*pow(cr,1.5))*(.35+.9*h);vec3 clear=envi(refract(rd,n,.72),.25)*.55+.02*SKYC*room.y;
         vec3 body=mix(clear,back,tea_);float gd=smoothstep(.02,.0,abs(h-.66)-.05)*smoothstep(.25,.35,abs(sin(ang*9.))*(1.-abs(h-.66)*16.)+.12)+smoothstep(.006,.002,abs(h-.60)-.004)+smoothstep(.006,.002,abs(h-.72)-.004);body=mix(body,lit(z,n,V,vec3(1.,.72,.30),.25,1.,1.,0.),clamp(gd,0.,1.)*.9);
-        float f=.04+.96*pow(1.-cr,4.);R_=body*(1.-f)+envi(reflect(rd,n),.03)*f*1.3;}
+        float f=.04+.96*pow(1.-cr,4.);R_=body*(1.-f)+envi(reflect(rd,n),.03)*f*1.3;
+        if(n.y>.55&&h>.95){/* from above: the rim, the tea inside it, a sprig of mint */float r=length(g.xz),far=dot(g.xz,normalize(rd.xz));float rim=smoothstep(134.,138.,r);vec3 ti=vec3(.42,.135,.018)*(LAMP*room.x*1.4+SKYC*room.y*.55+SUNC*room.z*1.1)*(.45+.55*smoothstep(-120.,120.,far));float lf=0.;for(int i=0;i<5;i++){float a_=float(i)*1.26+.4;vec2 v=g.xz-vec2(-18.,14.)-vec2(cos(a_),sin(a_))*44.;v=mat2(cos(a_),-sin(a_),sin(a_),cos(a_))*v;float e_=length(v/vec2(40.,19.));float vn=abs(v.y)<1.6?.6:1.;ti=mix(ti,vec3(.045,.125,.025)*(SKYC*room.y*1.1+LAMP*room.x*1.2+SUNC*room.z*1.6)*(.7+.5*wv(v*.12))*vn,smoothstep(1.,.93,e_));}
+          vec3 r_=reflect(rd,vec3(0.,1.,0.));ti+=envi(r_,.02)*(.02+.98*pow(1.-max(r_.y,0.),5.));ti*=mix(.55,1.,smoothstep(132.,108.,r));R_=mix(ti,envi(reflect(rd,n),.05)*.25+vec3(.10,.09,.075)*(SKYC*room.y+LAMP*room.x+SUNC*room.z),rim);}}
       else if(mt<2.5){vec3 g=z-DI;float l=length(g.xz),an=atan(g.z,g.x);vec3 al=vec3(.72,.70,.64);float bd=smoothstep(3.,-3.,abs(l-256.)-26.);float pt=smoothstep(.0,.12,sin(an*24.)*cos((l-256.)*.12)+.1);al=mix(al,mix(vec3(.72,.70,.64),vec3(.018,.075,.30),pt),bd);al=mix(al,vec3(.018,.075,.30),smoothstep(2.,-2.,abs(l-222.)-3.)+smoothstep(2.,-2.,abs(l-290.)-4.));
         float ao=mix(.25,1.,smoothstep(0.,90.,dates(z)));R_=lit(z,n,V,al,.10,0.,ao*mix(.4,1.,smoothstep(-2.,40.,g.y)),1.);}
       else{vec3 g=z-DI;float m=fbm(g.xz*.05+g.y*.03,3);vec3 al=mix(vec3(.050,.014,.006),vec3(.185,.060,.019),m*m*1.4);float ao=smoothstep(20.,130.,g.y)*.6+.4;R_=lit(z,n,V,al,.22,0.,ao,1.)+al*LAMP*room.x*pow(1.-max(dot(n,V),0.),3.)*.9;}}
@@ -98,6 +119,7 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 rd=
       float occ=1.-.80*exp(-max(dt,0.)/9.)-.18*exp(-max(dt,0.)/60.);vec3 g=T-GL,e2=T-DI;occ*=1.-.75*exp(-max(length(g.xz)-122.,0.)/34.);occ*=1.-.65*exp(-max(length(e2.xz)-136.,0.)/80.);
       float s1=shadeTo(T,L,.55)*standing(T+vec3(0.,3.,0.),L,7.),s3=shadeTo(T,normalize(SD),.05)*standing(T+vec3(0.,3.,0.),normalize(SD),26.);
       vec3 E=LAMP*room.x*nl*1.9*s1+SKYC*room.y*(.55+.35*n.x*-1.)*mix(.45,1.,shadeTo(T,normalize(WD),1.1))+LAMP*room.x*.07;E+=SUNC*room.z*9.*max(dot(n,normalize(SD)),0.)*panes(T)*s3;
+      if(more_>.5){float dl=things0(T).x;vec3 ql=toLap(T);occ*=1.-.80*exp(-max(bx(ql.xz,LH,60.),0.)/26.);occ*=1.-.7*exp(-max(watch(T+vec3(0.,2.,0.)).x,0.)/12.);}
       /* tea in the lamp's light throws its colour on the wood */
       vec2 cq=T.xz-GL.xz-vec2(-.62,.80)*300.;E+=vec3(1.,.36,.06)*room.x*1.1*exp(-dot(cq,cq)/3.6e4)*(.6+.8*wv(T.xz*.02));
       vec3 V_=-rd;float f=.035+.55*pow(1.-max(dot(n,V_),0.),5.);R_=al*E/PI*2.*occ+envi(reflect(rd,normalize(mix(vec3(0.,1.,0.),n,.8))),gl)*f*(1.-gl*.6)*mix(occ,1.,.2)*mix(.35,1.,s1);

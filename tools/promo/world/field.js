@@ -48,6 +48,9 @@ const fieldTown = (() => {
         ? [mix(-230, 230, R()), s * (3.5 * CELL + 7 + 12 * R() * R()), 0.75 + 0.5 * R(), R() * TAU]
         : [s * (9 * CELL + 7 + 14 * R() * R()), mix(-95, 95, R()), 0.75 + 0.5 * R(), R() * TAU];
     });
+  /* the road beside the plain: nothing stands on it, and a row of palms and cypresses keeps it company */
+  const offRoad = (at) => at.filter((q) => Math.abs(q[1] + 98) > 5.5),
+    beside = (n, x0, x1, gap, z) => Array.from({ length: n }, (_, i) => [mix(x0, x1, (i + 0.5 + (R() - 0.5) * gap) / n), z + (R() - 0.5) * 1.6, 0.8 + 0.4 * R(), R() * TAU]);
   const rammed = [0.6, 0.42, 0.26],
     run = (z0, step) => Array.from({ length: 10 }, (_, i) => [239, z0 + step * 2 * i + step, 1, Math.PI / 2]),
     climb = (n) =>
@@ -85,15 +88,15 @@ const fieldTown = (() => {
       { id: 'fb', kind: 'bab', wall: rammed, roof, fez: 1, at: [[240, 19.5, 1, Math.PI / 2]] }
     ],
     trees: [
-      { id: 'fd', kind: 'date0', leaf: DATE, bark: PALMBARK, at: [...edge(34), ...about(26, 230, 420, -120, 110)] },
+      { id: 'fd', kind: 'date0', leaf: DATE, bark: PALMBARK, at: [...offRoad(edge(34)), ...about(26, 230, 420, -120, 110), ...beside(13, -210, 210, 0.5, -105.5)] },
       {
         id: 'fo',
         kind: 'round1',
         leaf: [0.085, 0.1, 0.055],
         bark: [0.17, 0.15, 0.12],
-        at: [...edge(46), ...about(60, -420, 430, -230, -100), ...about(40, 230, 430, -100, 160)]
+        at: [...offRoad(edge(46)), ...beside(15, -220, 215, 0.7, -106.5), ...about(60, -420, 430, -230, -112), ...about(40, 230, 430, -100, 160)]
       },
-      { id: 'fc', kind: 'cypress', leaf: [0.03, 0.055, 0.022], bark: BARK, at: about(30, 234, 330, -80, 60) }
+      { id: 'fc', kind: 'cypress', leaf: [0.03, 0.055, 0.022], bark: BARK, at: [...about(30, 234, 330, -80, 60), ...beside(26, -230, 225, 0.6, -128)] }
     ]
   };
 })();
@@ -133,7 +136,8 @@ const night = (word, more) => (t) => ({
 SHOT.lampsAll = night('');
 SHOT.lampsHe = night('he');
 /* the one that is left (ar-Raʿd 13:28), come up to over the dark */
-const LAST = LAMPS[FIELD.find['hearts find comf'][0]];
+const LAST_AT = FIELD.find['hearts find comf'][0],
+  LAST = LAMPS[LAST_AT];
 SHOT.lampsOne = night('hearts find comf', {
   lanterns: [{ at: [LAST[0], LAST[1] + 4.4 * 0.16 - 0.1, LAST[2]], size: 0.16, swing: [0.4, 0, 0, 1], flame: 2.1 }],
   lamps: { ...lampsFor('hearts find comf'), reach: 12, strong: 1.7, size: 0.045, light: 0 },
@@ -415,3 +419,259 @@ SHOT.search = (t) => {
 };
 SHOT.down.more = (t) => (t < 3.4 ? 5 : t > 8 ? 3 : 1);
 SHOT.up.more = (t) => (t > 7 ? 5 : 1);
+
+/* ---- the whole film, one flight: 92 seconds without a cut ---- */
+const OFF = 74,
+  ASK = 37.9;
+const wholePath = flying([
+  [0, -330, 760, 940, 62, 41, 30, 0],
+  [2.4, -250, 560, 660, 60, 42, 30, 0],
+  [4.1, 10, 300, 130, 40, 68, 28, 0.02],
+  [5.4, 60, 100, 14, 14, 84, 26, 0.05],
+  [6.7, 34, 26, 11, 2, 58, 24, 0.03],
+  [8.2, 44, 4.6, 12, -1, 10, 23, 0],
+  [11, 62, 1.9, 12, -3, 0, 24, 0],
+  [14.2, 72, 3.4, 12, 6, -7, 23, 0],
+  [16.4, 78, 11, 11, 10, -2, 22, 0],
+  [21, 81, 13.5, 9, 6, 1, 22, 0],
+  [23.2, 30, 17, 6, 4, 4, 21, 0],
+  [25.4, -26, 12, 8, 4, 3, 22, 0],
+  [29.4, -40, 6.5, 19, 8, 2, 23, 0],
+  [31.6, -43, 2.6, 27, 70, 2, 24, 0],
+  [33.4, -52, 1.55, 30, 146, 1, 24, 0],
+  [36.4, -84, 1.5, 31, 160, 0, 24, 0],
+  [ASK + 0.9, -128, 5, 22, 96, 5, 23, 0],
+  [ASK + 2.6, -176, 15, 9, 12, 10, 22, 0.01],
+  [ASK + 4.6, -158, 24, 1, 0, 12, 22, 0],
+  [ASK + 6.6, LAST[0] - 62, 11, LAST[2] + 14, 11, 9, 24, -0.02],
+  [ASK + 9.2, LAST[0] - 7.5, 1.7, LAST[2] + 2.1, 17, 5, 27, 0],
+  [ASK + 12.6, LAST[0] - 4.2, 1.35, LAST[2] + 1.25, 16, 2, 29, 0],
+  [53, -92, 2.1, -61.5, 0, 2, 26, 0],
+  [57.6, -79, 1.7, -60.4, 2, 2, 27, 0],
+  [59.4, -76.3, 1.3, -59.0, -3, 5, 30, 0],
+  [62.2, -75.7, 1.25, -58.9, -1, 3, 30, 0],
+  [63.7, -74, 5, -80, 6, 4, 24, 0.03],
+  [64.7, -52, 1.6, -97.2, 0, 1, 20, 0],
+  [66.6, 26, 1.5, -98, 0, 0, 20, 0],
+  [67.8, 52, 7, -72, -70, 7, 21, -0.05],
+  [69.4, 60, 6, -22, -220, 7, 23, -0.03],
+  [71, 57.6, 1.25, 1.2, -350, 3, 40, 0],
+  [OFF, 57, 1.35, 1.5, -352, 2, 42, 0],
+  [OFF + 2.2, 53, 4.2, 2, -350, 16, 28, 0],
+  [OFF + 3.9, 34, 34, 8, -344, 66, 25, -0.02],
+  [OFF + 5.6, 20, 145, 6, -330, 84, 26, -0.04],
+  [OFF + 7.6, -120, 430, 420, -304, 50, 29, -0.01],
+  [OFF + 9.4, -340, 780, 950, -298, 41, 30, 0],
+  [OFF + 13.6, -1080, 1820, 2560, -297, 23, 25, 0],
+  [92, -1120, 1850, 2640, -297, 22.6, 25, 0]
+]);
+/* where the sun stands (from the north, eastwards) and how high; a day goes by between 15 and 22 */
+const wholeSun = line([
+  [0, 74, 4.2], [11, 76, 4.8], [15, 79, 7], [16.4, 98, 21], [18.4, 172, 48], [20.4, 236, 36], [22, 252, 25], [30, 274, 13], [34, 284, 7], [36.2, 288.5, 2], [37.2, 290, -1.4], [38.2, 292, -3.4], [40, 300, -7.5],
+  [45, 350, -9], [58, 420, -9], [61, 426, -6], [63.6, 427, 2], [65, 428, 6], [67, 429, 9.5], [71, 430, 10], [92, 430, 10]
+]);
+/* exposure (as a logarithm), cloud, how thick the cloud, rain, wet, season, contrast, colour, night, wind, far haze */
+const wholeAir = line([
+  [0, Math.log(0.92), 0.42, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.16, 0.9],
+  [4, Math.log(0.92), 0.42, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.16, 0.9],
+  [7.4, Math.log(0.92), 0.42, 0.9, 0, 0.35, 0.2, 1.26, 1.3, 0, 0.16, 0.9],
+  [15, Math.log(0.84), 0.44, 0.9, 0, 0.2, 0.2, 1.26, 1.3, 0, 0.2, 0.9],
+  [16.4, Math.log(0.52), 0.46, 0.9, 0, 0, 0.22, 1.24, 1.26, 0, 0.3, 0.7],
+  [18.4, Math.log(0.42), 0.46, 1, 0, 0, 0.24, 1.24, 1.26, 0, 0.35, 0.6],
+  [21, Math.log(0.46), 0.52, 1.2, 0, 0, 0.26, 1.26, 1.24, 0, 0.4, 0.7],
+  [24, Math.log(0.72), 0.86, 2, 0, 0, 0.28, 1.34, 1.0, 0, 0.5, 1.0],
+  [26, Math.log(0.84), 0.92, 2.2, 1, 0.5, 0.3, 1.36, 0.96, 0, 0.5, 1.1],
+  [29, Math.log(0.8), 0.8, 1.8, 0.75, 1, 0.36, 1.32, 1.06, 0, 0.42, 1.0],
+  [31, Math.log(0.62), 0.5, 1, 0, 0.9, 0.5, 1.28, 1.26, 0, 0.3, 0.8],
+  [34, Math.log(0.74), 0.4, 0.9, 0, 0.4, 0.86, 1.26, 1.3, 0, 0.24, 0.8],
+  [36.4, Math.log(1.3), 0.36, 0.8, 0, 0.1, 1, 1.24, 1.24, 0, 0.2, 0.7],
+  [37.2, Math.log(2.5), 0.32, 0.75, 0, 0, 1, 1.22, 1.24, 0.12, 0.18, 0.6],
+  [38.2, Math.log(4), 0.28, 0.7, 0, 0, 1, 1.2, 1.24, 0.35, 0.16, 0.55],
+  [40, Math.log(6.4), 0.2, 0.6, 0, 0, 1, 1.14, 1.16, 0.8, 0.16, 0.45],
+  [59, Math.log(6.4), 0.2, 0.6, 0, 0, 1, 1.14, 1.16, 0.8, 0.16, 0.45],
+  [61.6, Math.log(4), 0.26, 0.7, 0, 0, 1, 1.18, 1.22, 0.4, 0.16, 0.6],
+  [63.6, Math.log(2.1), 0.36, 0.9, 0, 0, 1, 1.24, 1.3, 0, 0.2, 0.8],
+  [66, Math.log(1.3), 0.4, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.24, 0.8],
+  [68, Math.log(0.95), 0.4, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.22, 0.8],
+  [71, Math.log(0.74), 0.4, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.18, 0.7],
+  [92, Math.log(0.74), 0.4, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.18, 0.7]
+]);
+/* the clouds hurry only while the day does; the wind has carried as far as it has blown */
+const cloudWay = line([[0, 2600], [14.6, 2480], [22, -2400], [30, -4200], [40, -4700], [92, -5400]]);
+const carried = (() => {
+  const s = [0];
+  for (let i = 1; i <= 1840; i++) s.push(s[i - 1] + wholeAir(i / 20)[9] / 20);
+  return (t) => {
+    const x = clamp(t / 92) * 1839,
+      i = Math.floor(x);
+    return mix(s[i], s[i + 1], x - i);
+  };
+})();
+/* the ear of wheat the film comes to rest at, a hand's length before the lens */
+const EAR = (() => {
+  const c = wholePath(72.6),
+    f = V.norm(V.sub(c.to, c.at)),
+    p = V.add(c.at, f, 0.44);
+  return [p[0], p[1] - 0.075, p[2] + 0.012, 0.55];
+})();
+/* the lanterns set down along the channels, and the one that is still there when the others have gone in */
+const STAYS = [-73.4, -57.75];
+const BANKS = (() => {
+  const R = seeded(9),
+    at = [];
+  for (let k = 0; k < 8; k++)
+    for (let i = 0; i < 36; i++)
+      for (const s of [-1, 1]) {
+        const x = -210 + i * 12 + (s > 0 ? 6 : 0) + (R() - 0.5) * 2.4;
+        if (Math.abs(((x / CELL + 0.5) % 1) + (x < 0 ? 1 : 0) - 0.5) > 0.42) continue;
+        at.push([x, 0.72, (k - 3.5) * CELL + s * (2.25 + 0.25 * R()), 0.8 + 0.5 * R()]);
+      }
+  at.push([STAYS[0], 0.72, STAYS[1], 1.2]);
+  return at;
+})();
+/* those who walk to the masjid: along both banks of the channel that leads to the gate, by twos and threes, some with a child */
+const FOLK = (() => {
+  const R = seeded(31),
+    at = [];
+  let x = -70;
+  while (x < 120) {
+    const n = 1 + Math.floor(R() * 2.6),
+      s = R() > 0.42 ? 1 : -1;
+    for (let i = 0; i < n; i++) {
+      const child = i > 0 && R() < 0.35,
+        her = R() < 0.4;
+      at.push({ x: x + i * 0.35 + R() * 0.5, z: -60 + s * (3.1 + i * 0.72 + R() * 0.15), tall: child ? 1.05 + 0.25 * R() : her ? 1.58 + 0.1 * R() : 1.7 + 0.14 * R(), go: 1.02 + 0.2 * R(), id: R(), head: her ? 2 : R() < 0.45 ? 1 : 0, lamp: i === 0 && R() < 0.62 ? 1 : 0, ph: R() * TAU });
+    }
+    x += 2.6 + 6 * R();
+  }
+  return at;
+})();
+const nightLights = (t, cam) => {
+  const q = t - ASK,
+    all = LAMPS.length + BANKS.length + FOLK.length,
+    at = new Float32Array(all * 4),
+    fires = new Float32Array(all * 4),
+    lanterns = [],
+    walkers = [],
+    seen = V.norm(V.sub(cam.to, cam.at));
+  let n = 0;
+  const lamp = (l, b, size, near0 = 15) => {
+    const d = Math.hypot(l[0] - cam.at[0], cam.at[1] - 0.6, l[2] - cam.at[2]),
+      near = 1 - clamp((d - near0) / 9);
+    at.set([l[0], l[1], l[2], b], n * 4);
+    fires.set([l[0], l[1], l[2], b * (1 - near)], n * 4);
+    if (near > 0 && b > 0 && lanterns.length < 60 && V.dot(seen, [l[0] - cam.at[0], 0, l[2] - cam.at[2]]) > -1) lanterns.push({ at: [l[0], l[1] + 4.4 * size - 0.1, l[2]], size, swing: [n % 6, 0, 0, 1], flame: 2.1 * Math.min(1.3, b) + 0.004 });
+    n++;
+  };
+  const gust = (i) => 1 + 0.1 * Math.sin(t * (7 + (i % 5)) + i) + 0.06 * Math.sin(t * 17 + i * 2.4);
+  LAMPS.forEach((l, i) => {
+    /* they are lit one after another as the light goes, those nearest the town first */
+    const lit = clamp((t - (37.1 + 1.9 * (1 - (l[0] + 216) / 432) + 0.7 * ((i * 0.618) % 1))) / 0.35),
+      gone = clamp((q - DARK[i]) / 0.3),
+      last = i === LAST_AT ? 1 - ease2(56, 58, t) : 1;
+    lamp(l, l[3] * gust(i) * lit * last * (gone ? (1 + 1.1 * gone) * (1 - gone) * (1 - gone) : 1), 0.16);
+  });
+  const dawn = 1 - ease2(61.2, 63.4, t);
+  BANKS.forEach((l, i) => {
+    const stays = i === BANKS.length - 1,
+      far = Math.hypot(l[0] - LAST[0], l[2] - LAST[2]),
+      lit = clamp((t - (50.7 + far / 105)) / 0.4),
+      gone = stays ? 0 : ease2(57.4 + ((i * 0.618) % 1) * 1.6, 58.2 + ((i * 0.618) % 1) * 1.6, t);
+    lamp(l, l[3] * gust(i) * lit * (1 - gone) * (0.25 + 0.75 * dawn), 0.17);
+  });
+  FOLK.forEach((p, i) => {
+    const x = p.x + p.go * 1.32 * (t - 53),
+      step = (x / (0.72 * p.tall)) * Math.PI + p.ph,
+      there = t > 50.4 && t < 61;
+    if (there && x > cam.at[0] + 1.5 && x < 200) walkers.push({ who: [x, p.z, Math.PI / 2, p.tall], how: [step, p.id, p.head, p.lamp] });
+    const k = p.tall / 1.75;
+    lamp([x + 0.24 * k, 0.5 + 0.36 * k, p.z + 0.31 * k], there && p.lamp ? 0.85 * gust(i) * ease2(50.4, 51.4, t) : 0, 0.085, 22);
+  });
+  const alone = ease2(6, 9, q) * (1 - ease2(50.6, 52, t));
+  return { lamps: { id: 'whole', live: true, at, fires, reach: 7.5 + 4.5 * alone, strong: (0.5 + 1.1 * alone) * (t > 50 ? 1 + 1.7 * ease2(50.6, 52, t) : 1), size: 0.07, light: 40 }, lanterns, walkers };
+};
+/* the count: when each of the 33 is said, slowly at first; at each one bird leaves the young corn */
+const COUNTS = (() => {
+  const c = [];
+  let t = 8.5;
+  for (let i = 0; i < 33; i++) {
+    c.push(t);
+    t += mix(0.36, 0.085, Math.sqrt(i / 32));
+  }
+  return c;
+})();
+const UPS = (() => {
+  const R = seeded(33);
+  return COUNTS.map((c, i) => {
+    const s = i % 2 ? 1 : -1,
+      far = 9 + 24 * R();
+    return { at: [62 + far, 0.55, 12 + s * (3.5 + 0.34 * far * R() + 1.5)], go: [4.6 + 1.6 * R(), 2.1 + 0.9 * R(), -1.1 - 0.9 * R()], id: 1 + i * 0.731, size: 0.66 + 0.12 * R() };
+  });
+})();
+const flock = (t) => [
+  ...UPS.map((b, i) => ({ at: b.at, wide: 0.02 + b.id * 1e-3, go: V.mix([b.go[0] * 0.55, b.go[1] * 1.15, b.go[2]], b.go, clamp((t - COUNTS[i]) / 1.6)), t: t - COUNTS[i], size: b.size, n: t >= COUNTS[i] ? 1 : 0, pale: 1, stray: 0.25 * clamp((t - COUNTS[i]) / 2), rise: 1 })),
+  { at: [128, 1, 4], wide: 17, go: [5.4, 2.9, -2.4], t: t - COUNTS[32], size: 0.7, n: t > COUNTS[32] && t < 22 ? 70 : 0, pale: 1, stray: 1.1, rise: 1 }
+];
+SHOT.film = (t) => {
+  const cam = wholePath(t),
+    y = cam.at[1],
+    [az, el] = wholeSun(t),
+    [lx, cover, thick, rain, wet, grow, con, sat, dark, wind, haze] = wholeAir(t),
+    glass = t < 20 || t > OFF ? clamp((Math.log(y) - Math.log(66)) / (Math.log(122) - Math.log(66))) : 0,
+    up = t < 12 || t > OFF ? clamp((Math.log(y) - Math.log(40)) / (Math.log(420) - Math.log(40))) : 0,
+    L = (a, b) => a + (b - a) * up,
+    late = t > 45,
+    /* what the lens is set on: the last lamp, a lantern on the bank, an ear of wheat */
+    near =
+      t > ASK + 6 && t < 53
+        ? [Math.hypot(cam.at[0] - LAST[0], cam.at[1] - LAST[1], cam.at[2] - LAST[2]), ease2(ASK + 6, ASK + 8.6, t) * (1 - ease2(51, 52.6, t)), 0.012]
+        : t > 57 && t < 64
+          ? [Math.hypot(cam.at[0] - STAYS[0], cam.at[2] - STAYS[1]), ease2(57.6, 59.6, t) * (1 - ease2(62, 63.6, t)), 0.012]
+          : t > 69 && t < OFF + 3
+            ? [Math.hypot(cam.at[0] - EAR[0], cam.at[1] - EAR[1] - 0.06, cam.at[2] - EAR[2]), ease2(69.6, 71, t) * (1 - ease2(OFF + 0.6, OFF + 2.4, t)), 0.0055]
+            : null,
+    s = {
+      ...FEZ,
+      ...(glass > 0 ? { town: [], trees: [], reg: null } : {}),
+      time: 10 + t,
+      sun: [L(az, late ? 400 : 40), L(el, late ? 24 : 22)],
+      moon: [150, dark > 0.02 ? 9 : -30],
+      night: dark,
+      turb: L(mix(2.1, 1.1, Math.max(ease2(34.5, 36, t) * (1 - ease2(38.4, 40, t)), ease2(61, 62, t) * (1 - ease2(64, 66, t)))), 2),
+      cloud: [L(cover, 0), 1300, 2400 + 700 * clamp(thick - 1), thick],
+      cloudAt: [cloudWay(t), 900],
+      cloudSteps: thick > 1.3 ? 72 : 90,
+      cirrus: 1 - 0.7 * clamp(cover * 2 - 1),
+      wind: [0.8, 0.3, wind],
+      blown: 2 + carried(t),
+      mist: [L(t < 30 ? 0.0042 * (1 - 0.8 * clamp((t - 14) / 3)) : dark > 0.2 ? 0.0022 : 0.0014, 0), 3.6, L(haze, 0.05), 1],
+      lie: Math.exp(Math.log(300) + clamp(Math.log(y / 40) / Math.log(420 / 40)) * Math.log(3)),
+      shadeReach: 330,
+      glim: [mix(20, 57, ease2(66, 70, t)), mix(-70, 0, ease2(66, 70, t)), 170, ease2(62, 64.4, t)],
+      fluff: 1 - clamp((thick - 1.1) * 2),
+      wet,
+      rain: 0.5 * clamp((t - 25.6) / 1.2) * (rain > 0.02 ? 1 : 0) * clamp(rain * 1.4),
+      curtain: 1.2 * ease2(22.6, 25, t) * (1 - ease2(28.6, 31, t)),
+      curtainAt: mix(0.75, 0.55, clamp((t - 23) / 6)),
+      grow,
+      lit: 0.16 * dark * 1.25,
+      ex: Math.exp(L(lx, Math.log(late ? 0.54 + 0.14 * ease2(OFF + 8, OFF + 12, t) : 0.6))) * (1 + 0.6 * Math.exp(-(((t - 6.9) / 0.95) ** 2)) * (t < 12 ? 1 : 0)),
+      con,
+      sat,
+      bloom: 0.05 + 0.035 * dark,
+      cam: { ...cam, near: glass > 0 ? 4 : 0.05, focus: near ? Math.exp(mix(Math.log(30), Math.log(near[0]), near[1])) : Math.max(4, y / Math.max(0.12, (y - cam.to[1]) / 10)), open: near ? near[2] * near[1] : Math.min(4.4, y * 0.0058) * glass }
+    };
+  const wetNow = clamp((t - 25.4) / 1) * clamp((30.4 - t) / 1.6);
+  if (wetNow > 0.01)
+    s.fall = [
+      [34, Math.round(210000 * wetNow), 9.5, 0.012, 0],
+      [11, Math.round(70000 * wetNow), 9.5, 0.012, 0]
+    ];
+  Object.assign(s, t > 36.8 && t < 64 ? nightLights(t, cam) : {});
+  if (t > 68.5 && t < OFF + 3.4) s.ear = EAR;
+  if (t > 8 && t < 22) s.birds = flock(t);
+  if (glass > 0)
+    s.phone = t < 20 ? { ...PHONE, much: glass, touch: ease2(1.5, 1.7, t) * (1 - ease2(2.6, 3.4, t)), ring: Math.max(0, t - 1.6) * 60, life: Math.max(0, t - 1.95) * 230, room: [1, 0.55, 0, 0] } : { ...PHONE, much: glass, more: 1, room: [0.12, 0.9 + 0.9 * ease2(OFF + 8, OFF + 12, t), 1 + 0.25 * ease2(OFF + 8, OFF + 12, t), 0], life: 300 - 420 * ease2(OFF + 7.2, OFF + 9.6, t) };
+  return s;
+};
+SHOT.film.more = (t) => (t < 3.4 || t > OFF + 8 ? 5 : t > 69.4 && t < OFF + 2 ? 4 : (t > 5 && t < 10) || (t > 63.6 && t < 69.4) ? 2 : 1);

@@ -102,7 +102,8 @@ float gust(vec2 p){vec2 q=p-wd.xy*(5.*wd.w+7.*blown);return .55*wv(q*vec2(.045))
 `;
 /* what grows where: x grass height, y flowers, z reeds, w how dry */
 const GROWS = `
-uniform float fieldK;uniform vec4 gr;/* grass height, flowers, reeds, dryness */
+uniform float fieldK,grow;uniform vec4 gr;/* grass height, flowers, reeds, dryness; grow: how far the season has gone, 0 just sown, 1 as the chart shows it */
+float roadK(vec2 p){return pl.x>0.?1.-smoothstep(2.7,3.5,abs(p.y+98.+.5*(wv(p*.31)-.5)))*1.:0.;}/* a road runs beside the plain */
 /* the fields: plots laid along the river, each with its own crop, parted by hedge and path. x what is sown, y how near its
    edge, z across its rows, w whether there is a field here at all */
 vec4 plot(vec2 p){if(pl.x>0.){float o=plOut(p);if(o>0.)return vec4(.9,9.,p.y,0.);float l=plLvl(p);return vec4(l<.5?.5:l<1.5?.6:l<2.5?.62:.30,max(plEdge(p)-pl.y*1.6,0.),p.y,1.);}float d=riverD(p);vec2 q=mat2(.966,.259,-.259,.966)*p;q+=6.*(vec2(wv(p*.012),wv(p*.012+7.))-.5);float row=floor(q.y/27.);q.x+=17.*hash3(vec3(row,3.,1.)).x;vec2 z=vec2(44.,27.),c=floor(q/z),f=(q/z-c);vec3 h=hash3(vec3(c,21.));
@@ -116,6 +117,7 @@ vec4 grows(vec2 p,float h){float d=riverD(p),w=land.z*(.8+.45*wv(p*.021+land.w))
   /* tall clumps between close turf, as a meadow is */
   tall*=mix(.42,1.25,smoothstep(.35,.75,fbm(p*.31+13.,2)));float dry=clamp(gr.w+.5*(wv(p*.03+70.)-.5),0.,1.);
   if(fieldK>0.){vec4 k=plot(p);if(k.w>.5){float in_=smoothstep(.7,1.3,k.y);float s=k.x;tall=s<.22?.95:s<.40?1.5:s<.55?.05:s<.75?.62:tall*.8;dry=s<.22?.05:s<.40?.95:s<.75?.12:dry;f*=s>.75?1.2:0.;
-      if(s>.55&&s<.75)tall*=smoothstep(.35,.6,abs(fract(k.z/(pl.x>0.?.75:1.5))-.5)*2.);if(pl.x>0.){float l=plLvl(p);tall=l<.5?.0:l<1.5?.42*step(.5,hash3(vec3(floor(p*3.),5.)).x):l<2.5?1.05:l<3.5?2.3:2.7;dry=l<1.5?.2:l<2.5?.35:l<3.5?.86:1.;f=0.;}tall=mix(1.5,tall,in_)*(k.y<.35?1.:1.);if(k.y>.7&&k.y<1.1)tall*=.2;}}
+      if(s>.55&&s<.75)tall*=smoothstep(.35,.6,abs(fract(k.z/(pl.x>0.?.75:1.5))-.5)*2.);if(pl.x>0.){float l=plLvl(p);tall=l<.5?.0:l<1.5?.42*step(.5,hash3(vec3(floor(p*3.),5.)).x):l<2.5?1.05:l<3.5?2.3:2.7;dry=l<1.5?.2:l<2.5?.35:l<3.5?.86:1.;if(l>1.5)tall*=mix(.11,1.,smoothstep(0.,.8,grow));dry=mix(.10,dry,smoothstep(.55,1.,grow));f=0.;}tall=mix(1.5,tall,in_)*(k.y<.35?1.:1.);if(k.y>.7&&k.y<1.1)tall*=.2;}}
+  if(pl.x>0.)on*=1.-roadK(p);
   return vec4(gr.x*tall*on,gr.y*f*on,gr.z*re,dry);}
 `;
