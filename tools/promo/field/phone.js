@@ -18,7 +18,9 @@ float slab(vec3 p){vec2 w=vec2(bx(p.xz,HW(),RD),abs(p.y+TH*.5)-TH*.5)+7.;return 
 /* ---- what stands on the table: a glass of tea, and dates in a glazed dish ---- */
 const vec3 GL=vec3(1090.,-TH,-640.),DI=vec3(760.,-TH,-210.);
 float smin_(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-float tea(vec3 p){p-=GL;float y=clamp(p.y/430.,0.,1.);float r=118.+34.*y*y+10.*sin(y*9.);vec2 w=vec2(length(p.xz)-r,abs(p.y-215.)-215.);return (min(max(w.x,w.y),0.)+length(max(w,0.))-5.)*.85;}
+const float TL=.905;/* how high the tea stands */
+float TR(float h){float y=clamp(h/430.,0.,1.);return 118.+34.*y*y+10.*sin(y*9.);}
+float tea(vec3 p){p-=GL;float r=TR(p.y);vec2 w=vec2(length(p.xz)-r,abs(p.y-215.)-215.);return (min(max(w.x,w.y),0.)+length(max(w,0.))-5.)*.85;}
 float dish(vec3 p){p-=DI;float l=length(p.xz);float h=78.*smoothstep(110.,300.,l)+10.;float d=max(abs(p.y-h)-7.,l-300.);d=max(d,-1e3);d=min(d*.72,max(abs(p.y-8.)-8.,abs(l-120.)-14.));return min(d,length(vec2(l-300.,p.y-88.))-8.);}
 float date1(vec3 p,vec3 c,float a,float t){p-=c;p.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz;p.xy=mat2(cos(t),sin(t),-sin(t),cos(t))*p.xy;float p0=p.x,r=43.*(1.-.13*pow(abs(p.x)/92.,2.));p.x-=clamp(p.x,-54.,54.);float g=atan(p.z,p.y);float w=wv(vec2(g*2.3+c.x,p0*.018+c.z)),w2=wv(vec2(g*5.1+c.z+w*2.,p0*.030+c.x));return (length(p)-r+7.*(1.-abs(w*2.-1.))*(1.-abs(w*2.-1.))+3.2*pow(1.-abs(w2*2.-1.),3.)+.8*wv(vec2(g*14.,p0*.11)))*.62;}
 float dates(vec3 p){vec3 q=p-DI;float d=date1(q,vec3(-70.,62.,-60.),.5,.05);d=min(d,date1(q,vec3(75.,60.,-85.),-.7,-.08));d=min(d,date1(q,vec3(5.,64.,40.),1.9,.05));d=min(d,date1(q,vec3(-125.,70.,75.),-.3,.12));d=min(d,date1(q,vec3(135.,68.,60.),1.1,-.1));d=min(d,date1(q,vec3(10.,132.,-25.),.15,.1));d=min(d,date1(q,vec3(-20.,70.,-165.),.05,0.));return d;}
@@ -107,11 +109,35 @@ void main(){vec4 a=IVP*vec4(uv*2.-1.,1.,1.),b=IVP*vec4(uv*2.-1.,-1.,1.);vec3 rd=
           else R_=lit(z,n,V,al,.32,1.,1.,1.);}}
       else if(mt>5.5){vec3 q=toWatch(z);float r=length(q.xz);if(mt<6.5){float fc=smoothstep(116.,114.,r)*step(70.,q.y);R_=lit(z,n,V,mix(vec3(.10,.10,.105),vec3(.30,.30,.31),smoothstep(.2,.9,abs(n.y))),.20,1.,1.,1.);if(fc>0.){vec2 w=q.xz/110.*.5+.5;float px3=fwidth(uv.y)*u*1.2/220.;vec3 sc=shown(textureGrad(UW,vec2(w.x,w.y),vec2(px3,0.),vec2(0.,px3)).rgb)*exI;vec3 g_=envi(reflect(rd,vec3(0.,1.,0.)),.04)*.05+SUNC*room.z*panes(z)*.008;R_=mix(R_,mix(vec3(.002),sc,smoothstep(110.5,109.,r))/(.62*exI)+g_,fc);}}
         else{float st=smoothstep(4.,2.5,abs(abs(q.x)-mix(98.,74.,smoothstep(130.,560.,abs(q.z)))+11.))*step(.45,fract(q.z/15.));vec3 al=mix(vec3(.17,.075,.032),vec3(.25,.12,.055),fbm(q.xz*.035,3));al=mix(al,vec3(.52,.40,.25),st);R_=lit(z,n,V,al*(.86+.28*wv(q.xz*.5)),.48,0.,1.,1.);}}
-      else if(mt<1.5){vec3 g=z-GL;float h=g.y/430.,ang=atan(g.z,g.x);float tea_=smoothstep(.925,.915,h)*smoothstep(.03,.05,h);float cr=abs(dot(n,V));vec3 back=vec3(1.,.40,.075)*(LAMP*room.x*1.5+SKYC*room.y*.6+SUNC*room.z*2.)*(.22+.95*pow(cr,1.5))*(.35+.9*h);vec3 clear=envi(refract(rd,n,.72),.25)*.55+.02*SKYC*room.y;
-        vec3 body=mix(clear,back,tea_);float gd=smoothstep(.02,.0,abs(h-.66)-.05)*smoothstep(.25,.35,abs(sin(ang*9.))*(1.-abs(h-.66)*16.)+.12)+smoothstep(.006,.002,abs(h-.60)-.004)+smoothstep(.006,.002,abs(h-.72)-.004);body=mix(body,lit(z,n,V,vec3(1.,.72,.30),.25,1.,1.,0.),clamp(gd,0.,1.)*.9);
-        float f=.04+.96*pow(1.-cr,4.);R_=body*(1.-f)+envi(reflect(rd,n),.03)*f*1.3;
-        if(n.y>.55&&h>.95){/* from above: the rim, the tea inside it, a sprig of mint */float r=length(g.xz),far=dot(g.xz,normalize(rd.xz));float rim=smoothstep(134.,138.,r);vec3 ti=vec3(.42,.135,.018)*(LAMP*room.x*1.4+SKYC*room.y*.55+SUNC*room.z*1.1)*(.45+.55*smoothstep(-120.,120.,far));float lf=0.;for(int i=0;i<5;i++){float a_=float(i)*1.26+.4;vec2 v=g.xz-vec2(-18.,14.)-vec2(cos(a_),sin(a_))*44.;v=mat2(cos(a_),-sin(a_),sin(a_),cos(a_))*v;float e_=length(v/vec2(40.,19.));float vn=abs(v.y)<1.6?.6:1.;ti=mix(ti,vec3(.045,.125,.025)*(SKYC*room.y*1.1+LAMP*room.x*1.2+SUNC*room.z*1.6)*(.7+.5*wv(v*.12))*vn,smoothstep(1.,.93,e_));}
-          vec3 r_=reflect(rd,vec3(0.,1.,0.));ti+=envi(r_,.02)*(.02+.98*pow(1.-max(r_.y,0.),5.));ti*=mix(.55,1.,smoothstep(132.,108.,r));R_=mix(ti,envi(reflect(rd,n),.05)*.25+vec3(.10,.09,.075)*(SKYC*room.y+LAMP*room.x+SUNC*room.z),rim);}}
+      else if(mt<1.5){
+        /* the glass: light bends into it, goes through as much tea as lies in its way, and comes out on the wood behind */
+        vec3 g=z-GL;float h=g.y/430.,ang=atan(g.z,g.x),cr=abs(dot(n,V)),sun_=standing(z+n*6.,normalize(SD),16.)*panes(z);bool top=n.y>.55&&h>.95;
+        vec3 rr=refract(rd,top?normalize(mix(n,vec3(0.,1.,0.),.6)):n,.69);float path=0.,lit_=0.,s_=5.;vec3 w=z;
+        for(int i=0;i<44;i++){w=z+rr*s_;vec3 q=w-GL;float y=q.y/430.;if(tea(w)>1.)break;float ri=TR(q.y)-9.;if(length(q.xz)<ri&&y>.075&&y<TL){path+=9.;/* the sun comes in on one side and gathers on the other */vec2 sd=normalize(SD.xz);lit_+=9.*exp(-(ri+dot(q.xz,sd)*-1.)*.0030)*(.35+1.3*smoothstep(-.2,1.,-dot(q.xz,sd)/ri)*smoothstep(1.,.1,y));}s_+=9.;}
+        vec3 d2=normalize(mix(rr,rd,.45));vec3 bk;if(d2.y<-.01){vec3 Q=w+d2*((-TH-w.y)/d2.y);vec2 b_;float g_;vec3 wd=wood(Q.xz,fp*2.,b_,g_);bk=wd/PI*2.*(SKYC*room.y*.42+LAMP*room.x*.5+SUNC*room.z*4.2*panes(Q));}else bk=envi(d2,.2)*.5;
+        vec3 thr=exp(-path*vec3(.0011,.0050,.0185));vec3 glow=vec3(1.,.40,.055)*lit_*.0040*(SUNC*room.z*(.35+2.2*sun_)+LAMP*room.x*.55+SKYC*room.y*.10)*exp(-path*vec3(0.,.0012,.004));
+        vec3 body=bk*thr*.92+glow;
+        /* the wall of it: a dark line where it turns away, a bright one inside that, and a foot of solid glass */
+        if(!top){body*=mix(.30,1.,smoothstep(.02,.20,cr));body+=envi(reflect(rr,-n),.10)*.35*smoothstep(.42,.24,cr)*smoothstep(.10,.2,cr);float ft=smoothstep(.085,.06,h);body=mix(body,bk*.75+envi(refract(rd,n,.6),.12)*.35,ft*.8);
+          float ln=exp(-pow((h-TL)/.0045,2.));body+=(SKYC*room.y*.5+SUNC*room.z*(.2+sun_)+LAMP*room.x*.5)*vec3(1.,.8,.5)*.16*ln;
+          /* gilding: two lines, and between them a row of pointed arches */
+          float u_=fract(ang*18./6.2831853)-.5,v_=(h-.66)/.055;float ar=abs(length(vec2(abs(u_)+.30,(v_+.55)*.62))-.80)-.045;float gd=v_>-.60&&v_<1.&&abs(u_)<.5?smoothstep(.03,-.01,ar):0.;gd=max(gd,smoothstep(.030,.010,length(vec2(u_*1.15,(v_+.12)*.9))-.10));gd=max(gd,smoothstep(.0035,.002,abs(h-.612)-.004));gd=max(gd,smoothstep(.0035,.002,abs(h-.726)-.004));gd=max(gd,smoothstep(.0025,.001,abs(h-.738)-.0012));
+          vec3 au=lit(z,n,V,vec3(1.,.70,.28),.30,.72,1.,1.);body=mix(body,au*1.5+vec3(1.,.66,.26)*.11*(SKYC*room.y+LAMP*room.x*1.4+SUNC*room.z*(.5+2.*sun_)),clamp(gd,0.,1.)*.94);}
+        float f=.04+.96*pow(1.-cr,5.);R_=body*(1.-f)+envi(reflect(rd,n),.02)*f*1.25;
+        /* a pale wall across the room, long and soft down one side of it; and the sun's own glint, small and sharp */
+        if(!top){vec3 m_=reflect(rd,n);float az=atan(m_.x,m_.z);R_+=(SKYC*room.y*.55+vec3(1.,.86,.66)*room.z*.35+LAMP*room.x*.3)*(.34*smoothstep(.16,.05,abs(az+1.05))+.12*smoothstep(.05,.02,abs(az+.72)))*smoothstep(-.75,-.35,m_.y)*smoothstep(.75,.3,m_.y);}
+        R_+=SUNC*room.z*sun_*9.*pow(max(dot(reflect(rd,n),normalize(SD)),0.),900.);
+        if(top){/* from above: the rim, the wall going down inside it, the tea below, a sprig of mint on it */
+          float r=length(g.xz),ro_=TR(g.y),rim=smoothstep(ro_-13.,ro_-10.,r);vec3 q=g+rd*((TL*430.-g.y)/min(rd.y,-.02));float ri=TR(TL*430.)-9.,rq=length(q.xz);
+          vec3 li=SKYC*room.y*.75+LAMP*room.x*1.3+SUNC*room.z*(.35+2.4*panes(q+GL));vec3 ti=vec3(.235,.062,.0075)*li*(.55+.65*smoothstep(-ri,ri,dot(q.xz,-normalize(SD.xz))));ti*=mix(1.25,1.,smoothstep(ri,ri-16.,rq));ti*=1.-.30*exp(-pow((rq-ri+3.)/4.,2.));
+          /* the leaves: each its own size and lean, ribbed, saw edged, with its shade on the tea */
+          vec3 r_=reflect(rd,vec3(0.,1.,0.));vec3 ti2=ti+envi(r_,.02)*(.02+.98*pow(1.-max(r_.y,0.),5.));
+          for(int pass=0;pass<2;pass++)for(int i=0;i<7;i++){vec3 hh=hash3(vec3(float(i),31.,7.));float big=i<3?1.:.62,a_=float(i)*2.4+.5+hh.x*.5;vec2 dir=vec2(cos(a_),sin(a_));vec2 v=q.xz-vec2(14.,-52.)-(pass==0?vec2(5.,7.):vec2(0.));v=vec2(dot(v,dir),dot(v,vec2(-dir.y,dir.x)));v.y+=.0035*v.x*v.x*(hh.y-.5)*2.;float len=78.*big*(.85+.3*hh.z),x_=v.x/len;if(x_<0.||x_>1.)continue;
+            float wd=len*.30*pow(sin(3.1416*pow(x_,.72)),.8)*(1.+.07*sin(x_*70.)*step(.12,x_));float ed=abs(v.y)/max(wd,.01);float in_=smoothstep(1.06,.94,ed);if(in_<=0.)continue;if(pass==0){ti2*=1.-.45*in_;continue;}
+            float rb=abs(fract(x_*7.-abs(v.y)/wd*.9)-.5)*2.,mid=smoothstep(1.7,.5,abs(v.y));float side=v.y*(dot(vec2(-dir.y,dir.x),normalize(SD.xz)))>0.?1.18:.72;vec3 gr_=mix(vec3(.030,.095,.016),vec3(.085,.190,.035),hh.x*.5+.5*wv(v*.10+float(i)*9.));vec3 lf=gr_*li*1.25*side*(.72+.36*smoothstep(.1,.8,rb))*mix(1.,1.45,mid*.7)*mix(.75,1.,smoothstep(0.,.35,x_));
+            lf+=envi(normalize(r_+vec3(-dir.y,0.,dir.x)*(rb-.5)*.35),.30)*.05;ti2=mix(ti2,lf,in_);}
+          vec3 wall=bk*.55+envi(reflect(rd,normalize(vec3(-g.x,30.,-g.z))),.55)*.10+vec3(.20,.10,.03)*li*.10;vec3 ins_=mix(ti2,wall,smoothstep(ri-1.5,ri+1.5,rq));
+          vec3 rimc=bk*.45+envi(reflect(rd,n),.04)*(.10+.9*pow(1.-cr,4.))+(SKYC*room.y*.10+SUNC*room.z*(.05+.45*sun_)+LAMP*room.x*.08);rimc*=mix(.55,1.35,smoothstep(ro_-12.,ro_-3.,r));R_=mix(ins_,rimc,rim);}}
       else if(mt<2.5){vec3 g=z-DI;float l=length(g.xz),an=atan(g.z,g.x);vec3 al=vec3(.72,.70,.64);float bd=smoothstep(3.,-3.,abs(l-256.)-26.);float pt=smoothstep(.0,.12,sin(an*24.)*cos((l-256.)*.12)+.1);al=mix(al,mix(vec3(.72,.70,.64),vec3(.018,.075,.30),pt),bd);al=mix(al,vec3(.018,.075,.30),smoothstep(2.,-2.,abs(l-222.)-3.)+smoothstep(2.,-2.,abs(l-290.)-4.));
         float ao=mix(.25,1.,smoothstep(0.,90.,dates(z)));R_=lit(z,n,V,al,.10,0.,ao*mix(.4,1.,smoothstep(-2.,40.,g.y)),1.);}
       else{vec3 g=z-DI;float m=fbm(g.xz*.05+g.y*.03,3);vec3 al=mix(vec3(.050,.014,.006),vec3(.185,.060,.019),m*m*1.4);float ao=smoothstep(20.,130.,g.y)*.6+.4;R_=lit(z,n,V,al,.22,0.,ao,1.)+al*LAMP*room.x*pow(1.-max(dot(n,V),0.),3.)*.9;}}

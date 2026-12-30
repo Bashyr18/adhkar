@@ -50,7 +50,13 @@ const fieldTown = (() => {
     });
   /* the road beside the plain: nothing stands on it, and a row of palms and cypresses keeps it company */
   const offRoad = (at) => at.filter((q) => Math.abs(q[1] + 98) > 5.5),
-    beside = (n, x0, x1, gap, z) => Array.from({ length: n }, (_, i) => [mix(x0, x1, (i + 0.5 + (R() - 0.5) * gap) / n), z + (R() - 0.5) * 1.6, 0.8 + 0.4 * R(), R() * TAU]);
+    beside = (n, x0, x1, gap, z) =>
+      Array.from({ length: n }, (_, i) => [
+        mix(x0, x1, (i + 0.5 + (R() - 0.5) * gap) / n),
+        z + (R() - 0.5) * 1.6,
+        0.8 + 0.4 * R(),
+        R() * TAU
+      ]);
   const rammed = [0.6, 0.42, 0.26],
     run = (z0, step) => Array.from({ length: 10 }, (_, i) => [239, z0 + step * 2 * i + step, 1, Math.PI / 2]),
     climb = (n) =>
@@ -88,15 +94,32 @@ const fieldTown = (() => {
       { id: 'fb', kind: 'bab', wall: rammed, roof, fez: 1, at: [[240, 19.5, 1, Math.PI / 2]] }
     ],
     trees: [
-      { id: 'fd', kind: 'date0', leaf: DATE, bark: PALMBARK, at: [...offRoad(edge(34)), ...about(26, 230, 420, -120, 110), ...beside(13, -210, 210, 0.5, -105.5)] },
+      {
+        id: 'fd',
+        kind: 'date0',
+        leaf: DATE,
+        bark: PALMBARK,
+        at: [...offRoad(edge(34)), ...about(26, 230, 420, -120, 110), ...beside(13, -210, 210, 0.5, -105.5)]
+      },
       {
         id: 'fo',
         kind: 'round1',
         leaf: [0.085, 0.1, 0.055],
         bark: [0.17, 0.15, 0.12],
-        at: [...offRoad(edge(46)), ...beside(15, -220, 215, 0.7, -106.5), ...about(60, -420, 430, -230, -112), ...about(40, 230, 430, -100, 160)]
+        at: [
+          ...offRoad(edge(46)),
+          ...beside(15, -220, 215, 0.7, -106.5),
+          ...about(60, -420, 430, -230, -112),
+          ...about(40, 230, 430, -100, 160)
+        ]
       },
-      { id: 'fc', kind: 'cypress', leaf: [0.03, 0.055, 0.022], bark: BARK, at: [...about(30, 234, 330, -80, 60), ...beside(26, -230, 225, 0.6, -128)] }
+      {
+        id: 'fc',
+        kind: 'cypress',
+        leaf: [0.03, 0.055, 0.022],
+        bark: BARK,
+        at: [...about(30, 234, 330, -80, 60), ...beside(26, -230, 225, 0.6, -128)]
+      }
     ]
   };
 })();
@@ -467,8 +490,27 @@ const wholePath = flying([
 ]);
 /* where the sun stands (from the north, eastwards) and how high; a day goes by between 15 and 22 */
 const wholeSun = line([
-  [0, 74, 4.2], [11, 76, 4.8], [15, 79, 7], [16.4, 98, 21], [18.4, 172, 48], [20.4, 236, 36], [22, 252, 25], [30, 274, 13], [34, 284, 7], [36.2, 288.5, 2], [37.2, 290, -1.4], [38.2, 292, -3.4], [40, 300, -7.5],
-  [45, 350, -9], [58, 420, -9], [61, 426, -6], [63.6, 427, 2], [65, 428, 6], [67, 429, 9.5], [71, 430, 10], [92, 430, 10]
+  [0, 74, 4.2],
+  [11, 76, 4.8],
+  [15, 79, 7],
+  [16.4, 98, 21],
+  [18.4, 172, 48],
+  [20.4, 236, 36],
+  [22, 252, 25],
+  [30, 274, 13],
+  [34, 284, 7],
+  [36.2, 288.5, 2],
+  [37.2, 290, -1.4],
+  [38.2, 292, -3.4],
+  [40, 300, -7.5],
+  [45, 350, -9],
+  [58, 420, -9],
+  [61, 426, -6],
+  [63.6, 427, 2],
+  [65, 428, 6],
+  [67, 429, 9.5],
+  [71, 430, 10],
+  [92, 430, 10]
 ]);
 /* exposure (as a logarithm), cloud, how thick the cloud, rain, wet, season, contrast, colour, night, wind, far haze */
 const wholeAir = line([
@@ -497,7 +539,14 @@ const wholeAir = line([
   [92, Math.log(0.74), 0.4, 0.9, 0, 0, 1, 1.26, 1.3, 0, 0.18, 0.7]
 ]);
 /* the clouds hurry only while the day does; the wind has carried as far as it has blown */
-const cloudWay = line([[0, 2600], [14.6, 2480], [22, -2400], [30, -4200], [40, -4700], [92, -5400]]);
+const cloudWay = line([
+  [0, 2600],
+  [14.6, 2480],
+  [22, -2400],
+  [30, -4200],
+  [40, -4700],
+  [92, -5400]
+]);
 const carried = (() => {
   const s = [0];
   for (let i = 1; i <= 1840; i++) s.push(s[i - 1] + wholeAir(i / 20)[9] / 20);
@@ -540,7 +589,16 @@ const FOLK = (() => {
     for (let i = 0; i < n; i++) {
       const child = i > 0 && R() < 0.35,
         her = R() < 0.4;
-      at.push({ x: x + i * 0.35 + R() * 0.5, z: -60 + s * (3.1 + i * 0.72 + R() * 0.15), tall: child ? 1.05 + 0.25 * R() : her ? 1.58 + 0.1 * R() : 1.7 + 0.14 * R(), go: 1.02 + 0.2 * R(), id: R(), head: her ? 2 : R() < 0.45 ? 1 : 0, lamp: i === 0 && R() < 0.62 ? 1 : 0, ph: R() * TAU });
+      at.push({
+        x: x + i * 0.35 + R() * 0.5,
+        z: -60 + s * (3.1 + i * 0.72 + R() * 0.15),
+        tall: child ? 1.05 + 0.25 * R() : her ? 1.58 + 0.1 * R() : 1.7 + 0.14 * R(),
+        go: 1.02 + 0.2 * R(),
+        id: R(),
+        head: her ? 2 : R() < 0.45 ? 1 : 0,
+        lamp: i === 0 && R() < 0.62 ? 1 : 0,
+        ph: R() * TAU
+      });
     }
     x += 2.6 + 6 * R();
   }
@@ -560,7 +618,13 @@ const nightLights = (t, cam) => {
       near = 1 - clamp((d - near0) / 9);
     at.set([l[0], l[1], l[2], b], n * 4);
     fires.set([l[0], l[1], l[2], b * (1 - near)], n * 4);
-    if (near > 0 && b > 0 && lanterns.length < 60 && V.dot(seen, [l[0] - cam.at[0], 0, l[2] - cam.at[2]]) > -1) lanterns.push({ at: [l[0], l[1] + 4.4 * size - 0.1, l[2]], size, swing: [n % 6, 0, 0, 1], flame: 2.1 * Math.min(1.3, b) + 0.004 });
+    if (near > 0 && b > 0 && lanterns.length < 60 && V.dot(seen, [l[0] - cam.at[0], 0, l[2] - cam.at[2]]) > -1)
+      lanterns.push({
+        at: [l[0], l[1] + 4.4 * size - 0.1, l[2]],
+        size,
+        swing: [n % 6, 0, 0, 1],
+        flame: 2.1 * Math.min(1.3, b) + 0.004
+      });
     n++;
   };
   const gust = (i) => 1 + 0.1 * Math.sin(t * (7 + (i % 5)) + i) + 0.06 * Math.sin(t * 17 + i * 2.4);
@@ -583,12 +647,37 @@ const nightLights = (t, cam) => {
     const x = p.x + p.go * 1.32 * (t - 53),
       step = (x / (0.72 * p.tall)) * Math.PI + p.ph,
       there = t > 50.4 && t < 61;
-    if (there && x > cam.at[0] + 1.5 && x < 200) walkers.push({ who: [x, p.z, Math.PI / 2, p.tall], how: [step, p.id, p.head, p.lamp] });
+    if (there && x > cam.at[0] + 1.5 && x < 200)
+      walkers.push({ who: [x, p.z, Math.PI / 2, p.tall], how: [step, p.id, p.head, p.lamp] });
     const k = p.tall / 1.75;
-    lamp([x + 0.24 * k, 0.5 + 0.36 * k, p.z + 0.31 * k], there && p.lamp ? 0.85 * gust(i) * ease2(50.4, 51.4, t) : 0, 0.085, 22);
+    lamp(
+      [x + 0.24 * k, 0.5 + 0.36 * k, p.z + 0.31 * k],
+      there && p.lamp ? 0.85 * gust(i) * ease2(50.4, 51.4, t) : 0,
+      0.085,
+      22
+    );
   });
   const alone = ease2(6, 9, q) * (1 - ease2(50.6, 52, t));
-  return { lamps: { id: 'whole', live: true, at, fires, reach: 7.5 + 4.5 * alone, strong: (0.5 + 1.1 * alone) * (t > 50 ? 1 + 1.7 * ease2(50.6, 52, t) : 1), size: 0.07, light: 40 }, lanterns, walkers };
+  return {
+    lamps: {
+      id: 'whole',
+      live: true,
+      at,
+      fires,
+      reach: 7.5 + 4.5 * alone,
+      soft:
+        4.2 *
+        Math.max(
+          ease2(57.6, 59.6, t) * (1 - ease2(62, 63.6, t)),
+          ease2(ASK + 6, ASK + 8.6, t) * (1 - ease2(51, 52.6, t))
+        ),
+      strong: (0.5 + 1.1 * alone) * (t > 50 ? 1 + 1.7 * ease2(50.6, 52, t) : 1),
+      size: 0.07,
+      light: 40
+    },
+    lanterns,
+    walkers
+  };
 };
 /* the count: when each of the 33 is said, slowly at first; at each one bird leaves the young corn */
 const COUNTS = (() => {
@@ -627,7 +716,12 @@ const UPS = (() => {
     /* of many ways it might go, the one that keeps farthest from the others and from us */
     for (let k = 0; k < 160; k++) {
       const far = 7 + 15 * R(),
-        b = { at: [62 + far, 0.5, 12 + s * (4.6 + 0.4 * far * R())], go: [2.8 + 2 * R(), 1.9 + 1.2 * R(), -s * (0.2 + 1.1 * R()) - 0.3], id: 1 + i * 0.731, size: 0.94 + 0.12 * R() };
+        b = {
+          at: [62 + far, 0.5, 12 + s * (4.6 + 0.4 * far * R())],
+          go: [2.8 + 2 * R(), 1.9 + 1.2 * R(), -s * (0.2 + 1.1 * R()) - 0.3],
+          id: 1 + i * 0.731,
+          size: 0.94 + 0.12 * R()
+        };
       let near = 9;
       for (let t = c; t < 22; t += 0.2) {
         const on = (q, from) => V.add(q.at, flown(q, t - from), t - from),
@@ -644,8 +738,30 @@ const UPS = (() => {
   return up;
 })();
 const flock = (t) => [
-  ...UPS.map((b, i) => ({ stork: 1, at: b.at, wide: 0.02 + b.id * 1e-3, go: flown(b, t - COUNTS[i]), t: t - COUNTS[i], size: b.size, n: t >= COUNTS[i] ? 1 : 0, pale: 1, stray: 0.25 * clamp((t - COUNTS[i]) / 2), rise: 1 })),
-  { stork: 1, at: [130, 1, 4], wide: 22, go: [5.4, 2.9, -2.4], t: t - COUNTS[32], size: 0.95, n: t > COUNTS[32] && t < 22 ? 48 : 0, pale: 1, stray: 1.1, rise: 1 }
+  ...UPS.map((b, i) => ({
+    stork: 1,
+    at: b.at,
+    wide: 0.02 + b.id * 1e-3,
+    go: flown(b, t - COUNTS[i]),
+    t: t - COUNTS[i],
+    size: b.size,
+    n: t >= COUNTS[i] ? 1 : 0,
+    pale: 1,
+    stray: 0.25 * clamp((t - COUNTS[i]) / 2),
+    rise: 1
+  })),
+  {
+    stork: 1,
+    at: [130, 1, 4],
+    wide: 22,
+    go: [5.4, 2.9, -2.4],
+    t: t - COUNTS[32],
+    size: 0.95,
+    n: t > COUNTS[32] && t < 22 ? 48 : 0,
+    pale: 1,
+    stray: 1.1,
+    rise: 1
+  }
 ];
 SHOT.film = (t) => {
   const cam = wholePath(t),
@@ -659,36 +775,71 @@ SHOT.film = (t) => {
     /* what the lens is set on: the last lamp, a lantern on the bank, an ear of wheat */
     near =
       t > ASK + 6 && t < 53
-        ? [Math.hypot(cam.at[0] - LAST[0], cam.at[1] - LAST[1], cam.at[2] - LAST[2]), ease2(ASK + 6, ASK + 8.6, t) * (1 - ease2(51, 52.6, t)), 0.012]
+        ? [
+            Math.hypot(cam.at[0] - LAST[0], cam.at[1] - LAST[1], cam.at[2] - LAST[2]),
+            ease2(ASK + 6, ASK + 8.6, t) * (1 - ease2(51, 52.6, t)),
+            0.012
+          ]
         : t > 57 && t < 64
-          ? [Math.hypot(cam.at[0] - STAYS[0], cam.at[2] - STAYS[1]), ease2(57.6, 59.6, t) * (1 - ease2(62, 63.6, t)), 0.012]
+          ? [
+              Math.hypot(cam.at[0] - STAYS[0], cam.at[2] - STAYS[1]),
+              ease2(57.6, 59.6, t) * (1 - ease2(62, 63.6, t)),
+              0.012
+            ]
           : t > 69 && t < OFF + 3
-            ? [Math.hypot(cam.at[0] - EAR[0], cam.at[1] - EAR[1] - 0.06, cam.at[2] - EAR[2]), ease2(69.6, 71, t) * (1 - ease2(OFF + 0.6, OFF + 2.4, t)), 0.0055]
+            ? [
+                Math.hypot(cam.at[0] - EAR[0], cam.at[1] - EAR[1] - 0.06, cam.at[2] - EAR[2]),
+                ease2(69.6, 71, t) * (1 - ease2(OFF + 0.6, OFF + 2.4, t)),
+                0.0055
+              ]
             : null,
     s = {
       ...FEZ,
+      soft: { near: near ? near[1] : 0 },
       ...(glass > 0 ? { town: [], trees: [], reg: null } : {}),
       time: 10 + t,
       sun: [L(az, late ? 400 : 40), L(el, late ? 24 : 22)],
       moon: [150, dark > 0.02 ? 9 : -30],
       night: dark,
-      turb: L(mix(2.1, 1.1, Math.max(ease2(34.5, 36, t) * (1 - ease2(38.4, 40, t)), ease2(61, 62, t) * (1 - ease2(64, 66, t)))), 2),
+      turb: L(
+        mix(
+          2.1,
+          1.1,
+          Math.max(ease2(34.5, 36, t) * (1 - ease2(38.4, 40, t)), ease2(61, 62, t) * (1 - ease2(64, 66, t)))
+        ),
+        2
+      ),
       cloud: [L(cover, 0), 1300, 2400 + 700 * clamp(thick - 1), thick],
       cloudAt: [cloudWay(t), 900],
       cloudSteps: thick > 1.3 ? 72 : 90,
       cirrus: 1 - 0.7 * clamp(cover * 2 - 1),
       wind: [0.8, 0.3, wind],
       blown: 2 + carried(t),
-      mist: [L(t < 30 ? 0.0042 * (1 - 0.8 * clamp((t - 14) / 3)) : dark > 0.2 ? 0.0022 : 0.0014, 0), 3.6, L(haze, 0.05), 1],
+      mist: [
+        L(t < 30 ? 0.0042 * (1 - 0.8 * clamp((t - 14) / 3)) : dark > 0.2 ? 0.0022 : 0.0014, 0),
+        3.6,
+        L(haze, 0.05),
+        1
+      ],
       lie: Math.exp(Math.log(300) + clamp(Math.log(y / 40) / Math.log(420 / 40)) * Math.log(3)),
       shadeReach: 330,
       /* a low sun would drag one cloud's shadow over the whole plain in a moment: it is cast from higher up, and parts over us */
       cast: [L(az, late ? 400 : 40), Math.max(el, 24)],
       glim:
         t < 45
-          ? [cam.at[0], cam.at[2], 420, 0.85 * Math.max(ease2(11.4, 13.4, t) * (1 - ease2(16.4, 18.4, t)), ease2(30.2, 32.4, t))]
+          ? [
+              cam.at[0],
+              cam.at[2],
+              420,
+              0.85 * Math.max(ease2(11.4, 13.4, t) * (1 - ease2(16.4, 18.4, t)), ease2(30.2, 32.4, t))
+            ]
           : [mix(20, 57, ease2(66, 70, t)), mix(-70, 0, ease2(66, 70, t)), 170, ease2(62, 64.4, t)],
-      first: t > 60 && t < 68 ? [mix(0.08, 1, clamp((el + 0.8) / 5.5)), 0.85 * (1 - ease2(65, 68, t))] : t > 34 && t < 38 ? [mix(0.05, 1, clamp((el + 0.8) / 3.4)), 0.8 * ease2(34, 36, t)] : null,
+      first:
+        t > 60 && t < 68
+          ? [mix(0.08, 1, clamp((el + 0.8) / 5.5)), 0.85 * (1 - ease2(65, 68, t))]
+          : t > 34 && t < 38
+            ? [mix(0.05, 1, clamp((el + 0.8) / 3.4)), 0.8 * ease2(34, 36, t)]
+            : null,
       fluff: 1 - clamp((thick - 1.1) * 2),
       wet,
       rain: 0.5 * clamp((t - 25.6) / 1.2) * (rain > 0.02 ? 1 : 0) * clamp(rain * 1.4),
@@ -696,11 +847,20 @@ SHOT.film = (t) => {
       curtainAt: mix(0.75, 0.55, clamp((t - 23) / 6)),
       grow,
       lit: 0.16 * dark * 1.25,
-      ex: Math.exp(L(lx, Math.log(late ? 0.54 + 0.14 * ease2(OFF + 8, OFF + 12, t) : 0.6))) * (1 + 0.6 * Math.exp(-(((t - 6.9) / 0.95) ** 2)) * (t < 12 ? 1 : 0)),
+      ex:
+        Math.exp(L(lx, Math.log(late ? 0.54 + 0.14 * ease2(OFF + 8, OFF + 12, t) : 0.6))) *
+        (1 + 0.6 * Math.exp(-(((t - 6.9) / 0.95) ** 2)) * (t < 12 ? 1 : 0)),
       con,
       sat,
       bloom: 0.05 + 0.035 * dark,
-      cam: { ...cam, near: glass > 0 ? 4 : 0.05, focus: near ? Math.exp(mix(Math.log(30), Math.log(near[0]), near[1])) : Math.max(4, y / Math.max(0.12, (y - cam.to[1]) / 10)), open: near ? near[2] * near[1] : Math.min(4.4, y * 0.0058) * glass }
+      cam: {
+        ...cam,
+        near: glass > 0 ? 4 : 0.05,
+        focus: near
+          ? Math.exp(mix(Math.log(30), Math.log(near[0]), near[1]))
+          : Math.max(4, y / Math.max(0.12, (y - cam.to[1]) / 10)),
+        open: near ? near[2] * near[1] : Math.min(4.4, y * 0.0058) * glass
+      }
     };
   const wetNow = clamp((t - 25.4) / 1) * clamp((30.4 - t) / 1.6);
   if (wetNow > 0.01)
@@ -712,7 +872,36 @@ SHOT.film = (t) => {
   if (t > 68.5 && t < OFF + 3.4) s.ear = EAR;
   if (t > 8 && t < 22) s.birds = flock(t);
   if (glass > 0)
-    s.phone = t < 20 ? { ...PHONE, much: glass, touch: ease2(1.5, 1.7, t) * (1 - ease2(2.6, 3.4, t)), ring: Math.max(0, t - 1.6) * 60, life: Math.max(0, t - 1.95) * 230, room: [1, 0.55, 0, 0] } : { ...PHONE, much: glass, more: 1, room: [0.12, 0.9 + 0.9 * ease2(OFF + 8, OFF + 12, t), 1 + 0.25 * ease2(OFF + 8, OFF + 12, t), 0], life: 300 - 420 * ease2(OFF + 7.2, OFF + 9.6, t) };
+    s.phone =
+      t < 20
+        ? {
+            ...PHONE,
+            much: glass,
+            touch: ease2(1.5, 1.7, t) * (1 - ease2(2.6, 3.4, t)),
+            ring: Math.max(0, t - 1.6) * 60,
+            life: Math.max(0, t - 1.95) * 230,
+            room: [1, 0.55, 0, 0]
+          }
+        : {
+            ...PHONE,
+            much: glass,
+            more: 1,
+            room: [0.12, 0.9 + 0.9 * ease2(OFF + 8, OFF + 12, t), 1 + 0.25 * ease2(OFF + 8, OFF + 12, t), 0],
+            life: 300 - 420 * ease2(OFF + 7.2, OFF + 9.6, t)
+          };
   return s;
 };
-SHOT.film.more = (t) => (t < 3.4 || t > OFF + 8 ? 5 : t > 69.4 && t < OFF + 2 ? 4 : (t > 5 && t < 10) || (t > 63.6 && t < 69.4) ? 2 : 1);
+/* a soft or a fast picture is made of many instants, or its blur falls apart into steps: how many times the usual number */
+SHOT.film.more = (t) => {
+  const { near = 0 } = SHOT.film(t).soft || {};
+  return Math.max(
+    t < 3.4 || t > OFF + 7
+      ? 4
+      : t < 10 || t > OFF || (t > 30.2 && t < 38.4) || (t > 63.4 && t < 69.6)
+        ? 2
+        : t < 17
+          ? 1.5
+          : 1,
+    1 + 3.2 * Math.min(1, near * 3)
+  );
+};

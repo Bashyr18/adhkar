@@ -673,6 +673,7 @@ function lampPass(name, l) {
   use(q, {
     reach: [l.reach ?? 5, l.strong ?? 1, l.size ?? 0.07, l.light ?? 60],
     fire: l.fire || [1, 0.5, 0.17],
+    least: Math.max(0.75, ((l.soft || 0) * cv.height) / 2160),
     D: R.main.d.t,
     A: R.mA.t,
     NM: R.mN.t
