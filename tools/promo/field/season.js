@@ -2,7 +2,8 @@
    the harvest in early May. The film's 126 plots are read from the app's own Consistency chart with this in it, so the plain and
    the chart are the same days. It begins thinly, grows, misses some days, and rests a few times. */
 function season(end) {
-  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const iso = (d) =>
+    d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const done = {},
     prayed = {},
     days = {},
@@ -38,13 +39,43 @@ function season(end) {
   return {
     v: 10,
     profile: { name: 'Bashir', hue: 'gold', since: iso(new Date(end - 126 * 864e5)), onboarded: true, gender: 'm' },
-    loc: { lat: 34.0331, lng: -5.0003, name: 'Fez', city: 'Fez', country: 'Morocco', cc: 'MA', src: 'city', tz: 'Africa/Casablanca' },
+    loc: {
+      lat: 34.0331,
+      lng: -5.0003,
+      name: 'Fez',
+      city: 'Fez',
+      country: 'Morocco',
+      cc: 'MA',
+      src: 'city',
+      tz: 'Africa/Casablanca'
+    },
     prefs: { theme: 'dark', lang: 'en', count: 'fingers', nudge: { on: false } },
-    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, wasiyyahSeen: 1, trackPrayers: 1, prayed: 1, lastBackupAt: +end },
+    hints: {
+      counting: 1,
+      tracker: 1,
+      reader: 1,
+      today: 1,
+      'pace-tap': 1,
+      fingers: 1,
+      wasiyyahSeen: 1,
+      trackPrayers: 1,
+      prayed: 1,
+      lastBackupAt: +end
+    },
     saved: [],
     done,
     prayed,
-    tasbih: { cur: 'subhanallah', target: 33, days, total, per: { subhanallah: Math.round(total * 0.4), alhamdulillah: Math.round(total * 0.35), allahuakbar: Math.round(total * 0.25) } }
+    tasbih: {
+      cur: 'subhanallah',
+      target: 33,
+      days,
+      total,
+      per: {
+        subhanallah: Math.round(total * 0.4),
+        alhamdulillah: Math.round(total * 0.35),
+        allahuakbar: Math.round(total * 0.25)
+      }
+    }
   };
 }
 module.exports = { season };

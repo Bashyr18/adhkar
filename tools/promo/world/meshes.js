@@ -42,12 +42,21 @@ function builder() {
       X = [1, 0, 0];
     pts.forEach((p, i) => {
       const d = V.norm(V.sub(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]));
-      X = V.norm(V.sub(X, d.map((x) => x * V.dot(X, d))));
+      X = V.norm(
+        V.sub(
+          X,
+          d.map((x) => x * V.dot(X, d))
+        )
+      );
       const Y = V.cross(d, X),
         ring = [];
       for (let j = 0; j < sides; j++) {
         const t = (j / sides) * TAU,
-          n = V.add(X.map((x) => x * Math.cos(t)), Y, Math.sin(t));
+          n = V.add(
+            X.map((x) => x * Math.cos(t)),
+            Y,
+            Math.sin(t)
+          );
         ring.push([V.add(p, n, w[i]), n]);
       }
       if (prev)
@@ -75,7 +84,11 @@ function palm({ h = 6, lean = 0.5, seed = 3, fronds = 44, L = 2.6, coco = 0, fru
     const u = i / N,
       ring = coco ? 0.006 * (i % 2) : 0.022 * (i % 2) + 0.012 * R();
     pts.push([lean * u * u * (coco ? 1.4 : 1), h * u, 0.1 * Math.sin(u * 3 + seed)]);
-    w.push((coco ? mix(0.17, 0.095, Math.pow(u, 0.5)) + 0.13 * Math.exp(-u * 26) : mix(0.2, 0.15, u) + 0.1 * Math.exp(-u * 20)) + ring);
+    w.push(
+      (coco
+        ? mix(0.17, 0.095, Math.pow(u, 0.5)) + 0.13 * Math.exp(-u * 26)
+        : mix(0.2, 0.15, u) + 0.1 * Math.exp(-u * 20)) + ring
+    );
   }
   B.limb(pts, w, 20, 1.2);
   const C = pts[N];
@@ -96,11 +109,26 @@ function palm({ h = 6, lean = 0.5, seed = 3, fronds = 44, L = 2.6, coco = 0, fru
     for (let s = 0; s <= S; s++) {
       const t = s / S,
         e = up0 - sag * t * t * 0.95 - 0.16 * t;
-      rib.push({ p, d: V.norm(V.add(out.map((x) => x * Math.cos(e)), [0, 1, 0], Math.sin(e))) });
+      rib.push({
+        p,
+        d: V.norm(
+          V.add(
+            out.map((x) => x * Math.cos(e)),
+            [0, 1, 0],
+            Math.sin(e)
+          )
+        )
+      });
       p = V.add(p, rib[s].d, len / S);
     }
     const give = (t) => 0.75 * t * t;
-    B.limb(rib.filter((_, k) => k % 3 === 0).map((r) => r.p), [0.03, 0.022, 0.016, 0.011, 0.007, 0.003], 4, 2.2, (k) => give((k * 3) / S));
+    B.limb(
+      rib.filter((_, k) => k % 3 === 0).map((r) => r.p),
+      [0.03, 0.022, 0.016, 0.011, 0.007, 0.003],
+      4,
+      2.2,
+      (k) => give((k * 3) / S)
+    );
     const n = coco ? 62 : 74,
       dry = age > 0.9 ? 1 : 0;
     for (let j = 3; j < n; j++) {
@@ -108,12 +136,27 @@ function palm({ h = 6, lean = 0.5, seed = 3, fronds = 44, L = 2.6, coco = 0, fru
         k = Math.min(S - 1, Math.floor(t * S)),
         r = rib[k],
         q = V.add(r.p, r.d, (t * S - k) * (len / S)),
-        ll = L * (coco ? 0.3 : 0.2) * Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.13)), 0.6) * (0.85 + 0.3 * R()) + 0.05,
+        ll =
+          L *
+            (coco ? 0.3 : 0.2) *
+            Math.pow(Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.13)), 0.6) *
+            (0.85 + 0.3 * R()) +
+          0.05,
         nn = V.norm(V.cross(side, r.d));
       for (const sd of [-1, 1]) {
         const vee = coco ? -0.35 : 0.42 + 0.35 * (R() - 0.5),
           fwd = mix(0.45, 1.15, t);
-        let d = V.norm(V.add(V.add(side.map((x) => x * sd * Math.cos(twist * t)), nn, vee + sd * Math.sin(twist * t) * 0.6), r.d, fwd));
+        let d = V.norm(
+          V.add(
+            V.add(
+              side.map((x) => x * sd * Math.cos(twist * t)),
+              nn,
+              vee + sd * Math.sin(twist * t) * 0.6
+            ),
+            r.d,
+            fwd
+          )
+        );
         const d2 = V.norm(V.add(d, [0, -1, 0], (coco ? 0.85 : 0.22) + 0.2 * R())),
           m = V.add(q, d, ll * 0.5),
           tip = V.add(m, d2, ll * 0.5),
@@ -135,9 +178,16 @@ function palm({ h = 6, lean = 0.5, seed = 3, fronds = 44, L = 2.6, coco = 0, fru
     const az = i * 2.2 + R(),
       o = V.add(C, [Math.cos(az) * 0.3, -0.28 - 0.1 * R(), Math.sin(az) * 0.3]);
     for (let j = 0; j < (coco ? 5 : 90); j++) {
-      const c = coco ? V.add(o, [(R() - 0.5) * 0.34, -R() * 0.2, (R() - 0.5) * 0.34]) : V.add(o, [(R() - 0.5) * 0.26, -R() * 0.62, (R() - 0.5) * 0.26]),
+      const c = coco
+          ? V.add(o, [(R() - 0.5) * 0.34, -R() * 0.2, (R() - 0.5) * 0.34])
+          : V.add(o, [(R() - 0.5) * 0.26, -R() * 0.62, (R() - 0.5) * 0.26]),
         r = coco ? 0.1 : 0.016;
-      B.limb([V.add(c, [0, r, 0]), V.add(c, [0, r * 0.4, 0]), V.add(c, [0, -r * 0.5, 0]), V.add(c, [0, -r, 0])], [r * 0.1, r * 0.9, r * 0.8, r * 0.1], 6, coco ? 0.2 : 3);
+      B.limb(
+        [V.add(c, [0, r, 0]), V.add(c, [0, r * 0.4, 0]), V.add(c, [0, -r * 0.5, 0]), V.add(c, [0, -r, 0])],
+        [r * 0.1, r * 0.9, r * 0.8, r * 0.1],
+        6,
+        coco ? 0.2 : 3
+      );
     }
   }
   return B.out();
@@ -183,7 +233,7 @@ function tree({ h = 8, r = 3, seed = 1, form = 'round', leaves = 26000, leaf = 0
     /* it stands on a trunk that spreads into the ground */
     pts.push([0, -0.25, 0], [0, 0.12, 0], [0, 0.5, 0]);
     ws.push(w * 2, w * 1.5, w * 1.12);
-    for (let i = 1; i <= 12; i++) pts.push([J(0.03), (h * i) / 12, J(0.03)]), ws.push(mix(w, 0.02, i / 12));
+    for (let i = 1; i <= 12; i++) (pts.push([J(0.03), (h * i) / 12, J(0.03)]), ws.push(mix(w, 0.02, i / 12)));
     B.limb(pts, ws, 8, 1);
     for (let i = 0; i < 150; i++) {
       const u = Math.pow((i + 0.5) / 150, 1.12),
@@ -230,7 +280,16 @@ function fir({ h = 12, r = 2.6, seed = 1, lod = 0 }) {
     B = builder(),
     J = (k) => (R() - 0.5) * 2 * k,
     N = Math.round(h * (lod ? 2.6 : 5.2));
-  B.limb([[0, -0.2, 0], [0, h * 0.5, 0], [0, h, 0]], [0.019 * h, 0.011 * h, 0.01], 8, 1);
+  B.limb(
+    [
+      [0, -0.2, 0],
+      [0, h * 0.5, 0],
+      [0, h, 0]
+    ],
+    [0.019 * h, 0.011 * h, 0.01],
+    8,
+    1
+  );
   for (let i = 0; i < N; i++) {
     const u = (i + 0.5) / N,
       y0 = h * (0.06 + 0.93 * u),
@@ -249,15 +308,33 @@ function fir({ h = 12, r = 2.6, seed = 1, lod = 0 }) {
       for (let j = 0; j < S; j++) {
         const t = (j + 0.6) / S,
           p = P(t),
-          w = (len * 0.30 * Math.pow(1 - t, 0.6) + 0.10) * (lod ? 1.7 : 1);
+          w = (len * 0.3 * Math.pow(1 - t, 0.6) + 0.1) * (lod ? 1.7 : 1);
         for (const sd of [-1, 1])
           for (let m = 0; m < (lod ? 1 : 3); m++) {
-            const d = V.norm(V.add(V.add(s.map((x) => x * sd), o, 0.55 + 0.4 * R()), [0, 1, 0], -0.22 + J(0.12) - 0.12 * m)),
+            const d = V.norm(
+                V.add(
+                  V.add(
+                    s.map((x) => x * sd),
+                    o,
+                    0.55 + 0.4 * R()
+                  ),
+                  [0, 1, 0],
+                  -0.22 + J(0.12) - 0.12 * m
+                )
+              ),
               q = V.add(p, d, w * 0.26 * m),
               e = V.add(q, d, w * (0.62 - 0.1 * m)),
               c = V.norm(V.cross(d, [0, 1, 0])),
               hw = (0.055 + 0.03 * R()) * (lod ? 7 : 1);
-            B.quad(V.add(q, c, -hw * 0.6), V.add(q, c, hw * 0.6), V.add(e, c, hw * 0.45), V.add(e, c, -hw * 0.45), V.norm([o[0] * 0.35 + J(0.15), 0.9, o[2] * 0.35 + J(0.15)]), 0.05 + 0.3 * t, clamp(0.15 + 0.75 * t + J(0.12), 0.02, 0.98));
+            B.quad(
+              V.add(q, c, -hw * 0.6),
+              V.add(q, c, hw * 0.6),
+              V.add(e, c, hw * 0.45),
+              V.add(e, c, -hw * 0.45),
+              V.norm([o[0] * 0.35 + J(0.15), 0.9, o[2] * 0.35 + J(0.15)]),
+              0.05 + 0.3 * t,
+              clamp(0.15 + 0.75 * t + J(0.12), 0.02, 0.98)
+            );
           }
       }
     }
@@ -269,7 +346,8 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
   const R = seeded(seed),
     B = builder();
   /* a wall panel from p along x, up y, facing n; holes are drawn as frames set back */
-  const face = (p, x, y, n, k, g) => B.quad(p, V.add(p, x), V.add(V.add(p, x), y), V.add(p, y), n, g || [0.55, 0.55, 1, 1], k);
+  const face = (p, x, y, n, k, g) =>
+    B.quad(p, V.add(p, x), V.add(V.add(p, x), y), V.add(p, y), n, g || [0.55, 0.55, 1, 1], k);
   const box = (x0, y0, z0, x1, y1, z1, k, top = k, o = [0.6, 1]) => {
     const g = [o[0], o[0], o[1], o[1]];
     face([x0, y0, z1], [x1 - x0, 0, 0], [0, y1 - y0, 0], [0, 0, 1], k, g);
@@ -282,7 +360,17 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
     /* deep in the wall: the dark or lit pane, its frame, a sill */
     const at = (a, b, c) => (side ? [s * c, b, a] : [a, b, s * c]),
       n = side ? [s, 0, 0] : [0, 0, s];
-    B.quad(at(cx - ww, cy - hh, z + 0.012), at(cx + ww, cy - hh, z + 0.012), at(cx + ww, cy + hh, z + 0.012), at(cx - ww, cy + hh, z + 0.012), n, 0.6, 1.6 + 0.05 * (Math.abs(Math.round(cx * 13 + cy * 7 + z * 5)) % 16) /* each window its own number, and so its own light */);
+    B.quad(
+      at(cx - ww, cy - hh, z + 0.012),
+      at(cx + ww, cy - hh, z + 0.012),
+      at(cx + ww, cy + hh, z + 0.012),
+      at(cx - ww, cy + hh, z + 0.012),
+      n,
+      0.6,
+      1.6 +
+        0.05 *
+          (Math.abs(Math.round(cx * 13 + cy * 7 + z * 5)) % 16) /* each window its own number, and so its own light */
+    );
     const bar = (a0, b0, a1, b1, t) => {
       const p = (a, b, c) => at(a, b, c);
       B.quad(p(a0, b0, z + t), p(a1, b0, z + t), p(a1, b1, z + t), p(a0, b1, z + t), n, 0.9, 1);
@@ -303,7 +391,15 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
         bar(Math.min(a, b), cy - hh - 0.02, Math.max(a, b), cy + hh + 0.02, 0.055);
         const q = [Math.min(a, b) + 0.03, Math.max(a, b) - 0.03],
           c = z + 0.0575;
-        B.quad(at(q[0], cy - hh + 0.02, c), at(q[1], cy - hh + 0.02, c), at(q[1], cy + hh - 0.02, c), at(q[0], cy + hh - 0.02, c), n, 0.95, 6);
+        B.quad(
+          at(q[0], cy - hh + 0.02, c),
+          at(q[1], cy - hh + 0.02, c),
+          at(q[1], cy + hh - 0.02, c),
+          at(q[0], cy + hh - 0.02, c),
+          n,
+          0.95,
+          6
+        );
       }
   };
   const part = (x, z, W, D, n) => {
@@ -320,13 +416,22 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
         const cx = x0 + ((i + 0.5) * W) / c;
         for (const s of [1, -1]) {
           if (f === 0 && s === 1 && i === Math.floor(c / 2)) {
-            B.quad([cx - 0.55, 0, z1 + 0.03], [cx + 0.55, 0, z1 + 0.03], [cx + 0.55, 2.15, z1 + 0.03], [cx - 0.55, 2.15, z1 + 0.03], [0, 0, 1], 0.6, 5);
+            B.quad(
+              [cx - 0.55, 0, z1 + 0.03],
+              [cx + 0.55, 0, z1 + 0.03],
+              [cx + 0.55, 2.15, z1 + 0.03],
+              [cx - 0.55, 2.15, z1 + 0.03],
+              [0, 0, 1],
+              0.6,
+              5
+            );
             box(cx - 0.72, 2.15, z1, cx + 0.72, 2.36, z1 + 0.13, 1);
             box(cx - 0.85, -0.6, z1, cx + 0.85, 0.12, z1 + 0.7, 4);
           } else if (R() > 0.16) windowOn(cx, cy, s > 0 ? z1 : -z0, s, 0.42 + 0.12 * R(), 0.62, false);
         }
       }
-      for (const s of [1, -1]) if (R() > 0.35) windowOn(z + (R() - 0.5) * D * 0.4, cy, s > 0 ? x1 : -x0, s, 0.4, 0.58, true);
+      for (const s of [1, -1])
+        if (R() > 0.35) windowOn(z + (R() - 0.5) * D * 0.4, cy, s > 0 ? x1 : -x0, s, 0.4, 0.58, true);
     }
     if (roof === 'flat') {
       const t = 0.26,
@@ -359,14 +464,23 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
       const eave = (p, q, n) => B.quad(V.add(p, [0, -0.17, 0]), V.add(q, [0, -0.17, 0]), q, p, n, 0.8, 1);
       eave(a0, a1, [0, 0, 1]);
       eave(b1, b0, [0, 0, -1]);
-      if (hip) eave(a1, b1, [1, 0, 0]), eave(b0, a0, [-1, 0, 0]);
-      for (let b = x0 - ov + 0.3; b < x1 + ov - 0.2; b += 0.55) for (const s of [1, -1]) box(b, H - 0.26, s > 0 ? z1 : z0 - ov + 0.06, b + 0.09, H - 0.12, s > 0 ? z1 + ov - 0.06 : z0, 1);
+      if (hip) (eave(a1, b1, [1, 0, 0]), eave(b0, a0, [-1, 0, 0]));
+      for (let b = x0 - ov + 0.3; b < x1 + ov - 0.2; b += 0.55)
+        for (const s of [1, -1])
+          box(b, H - 0.26, s > 0 ? z1 : z0 - ov + 0.06, b + 0.09, H - 0.12, s > 0 ? z1 + ov - 0.06 : z0, 1);
       const caps = (p, q) => {
         const L = Math.hypot(...V.sub(q, p)),
           c = Math.ceil(L / 0.42);
         for (let i = 0; i < c; i++) B.limb([V.mix(p, q, i / c), V.mix(p, q, (i + 1.12) / c)], [0.125, 0.1], 8, 7);
       };
-      if (roof !== 'steep') for (const [p, q] of [[a0, r0], [a1, r1], [b0, r0], [b1, r1]]) caps(p, q);
+      if (roof !== 'steep')
+        for (const [p, q] of [
+          [a0, r0],
+          [a1, r1],
+          [b0, r0],
+          [b1, r1]
+        ])
+          caps(p, q);
       caps(r0, r1);
       box(x + W * 0.22 - 0.07, H + rise + 0.62, z - 1.02, x + W * 0.22 + 0.67, H + rise + 0.76, z - 0.33, 4);
       box(x + W * 0.22, H + rise * 0.3, z - 0.95, x + W * 0.22 + 0.6, H + rise + 0.7, z - 0.4, 4);
@@ -382,8 +496,77 @@ function house({ seed = 1, w = 8, d = 6.5, floors = 1, roof = 'flat', yard = 1 }
     box(1.1, -3, Y, X, h, Y + 0.36, roof === 'flat' ? 0 : 4);
     box(-1.5, -1, Y - 0.1, -1.1, h + 0.7, Y + 0.46, 4);
     box(1.1, -1, Y - 0.1, 1.5, h + 0.7, Y + 0.46, 4);
-    for (const s of [-1, 1]) box(Math.min(s * X, s * (X - 0.36)), -3, -d / 2, Math.max(s * X, s * (X - 0.36)), h, Y, roof === 'flat' ? 0 : 4);
+    for (const s of [-1, 1])
+      box(Math.min(s * X, s * (X - 0.36)), -3, -d / 2, Math.max(s * X, s * (X - 0.36)), h, Y, roof === 'flat' ? 0 : 4);
   }
+  return B.out();
+}
+/* the wall of an old city: rammed earth, stepped teeth along the top; and its gate */
+function rampart(L = 24, H = 8, D = 2.2, B = builder()) {
+  const box = (x0, y0, z0, x1, y1, z1, k = 10, o = [0.6, 1]) => {
+    const g = [o[0], o[0], o[1], o[1]];
+    B.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], g, k);
+    B.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], g, k);
+    B.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], g, k);
+    B.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], g, k);
+    B.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], 1, k);
+  };
+  box(-L / 2, -4, -D / 2, L / 2, H, D / 2);
+  /* teeth, each with its little pyramid */
+  const teeth = (x0, x1, z, along) => {
+    const n = Math.round((x1 - x0) / 1.5);
+    for (let i = 0; i < n; i++) {
+      const c = x0 + ((i + 0.5) * (x1 - x0)) / n,
+        [x, y] = along ? [c, z] : [z, c];
+      box(x - 0.42, H, y - 0.3, x + 0.42, H + 1.05, y + 0.3, 10, [0.7, 1]);
+      const t = [x, H + 1.5, y];
+      for (const [a, b, m] of [
+        [
+          [-1, 1],
+          [1, 1],
+          [0, 0.6, 1]
+        ],
+        [
+          [1, 1],
+          [1, -1],
+          [1, 0.6, 0]
+        ],
+        [
+          [1, -1],
+          [-1, -1],
+          [0, 0.6, -1]
+        ],
+        [
+          [-1, -1],
+          [-1, 1],
+          [-1, 0.6, 0]
+        ]
+      ])
+        B.quad(
+          [x + a[0] * 0.42, H + 1.05, y + a[1] * 0.3],
+          [x + b[0] * 0.42, H + 1.05, y + b[1] * 0.3],
+          t,
+          t,
+          V.norm(m),
+          1,
+          10
+        );
+    }
+  };
+  teeth(-L / 2, L / 2, D / 2 - 0.3, true);
+  if (D > 4) {
+    teeth(-L / 2, L / 2, -D / 2 + 0.3, true);
+    teeth(-D / 2, D / 2, L / 2 - 0.3, false);
+    teeth(-D / 2, D / 2, -L / 2 + 0.3, false);
+  }
+  /* a course that stands a little proud below the teeth */
+  box(-L / 2 - 0.08, H - 0.75, -D / 2 - 0.1, L / 2 + 0.08, H - 0.5, D / 2 + 0.1, 0, [0.5, 0.9]);
+  return B.out();
+}
+function gate() {
+  const B = builder();
+  rampart(15, 11.5, 6, B);
+  B.quad([-7, -1, 3.06], [7, -1, 3.06], [7, 10.6, 3.06], [-7, 10.6, 3.06], [0, 0, 1], 0.95, 9);
   return B.out();
 }
 /* the wall round a court: a low one of dressed stone with a coping, piers, and a gate where the way comes in */
@@ -410,7 +593,7 @@ function court({ x = 18.5, z0 = -46, z1 = 34 }) {
   run(-x, z0, x, z0 + 0.45);
   run(-x, z1 - 0.45, -2.6, z1);
   run(2.6, z1 - 0.45, x, z1);
-  for (let a = z0; a <= z1 + 0.1; a += 8) pier(-x + 0.22, a), pier(x - 0.22, a);
+  for (let a = z0; a <= z1 + 0.1; a += 8) (pier(-x + 0.22, a), pier(x - 0.22, a));
   for (const a of [-13.4, -8, 8, 13.4]) pier(a, z1 - 0.22);
   pier(-2.6, z1 - 0.22, 3.1);
   pier(2.6, z1 - 0.22, 3.1);
@@ -426,10 +609,27 @@ function court({ x = 18.5, z0 = -46, z1 = 34 }) {
       b = p((i + 1) / N, 2.26),
       c = p((i + 1) / N, 2.94),
       d = p(i / N, 2.94);
-    for (const s of [1, -1]) B.quad([a[0], a[1], z1 - 0.22 + s * 0.34], [b[0], b[1], z1 - 0.22 + s * 0.34], [c[0], c[1], z1 - 0.22 + s * 0.34], [d[0], d[1], z1 - 0.22 + s * 0.34], [0, 0, s], 0.9, 0);
+    for (const s of [1, -1])
+      B.quad(
+        [a[0], a[1], z1 - 0.22 + s * 0.34],
+        [b[0], b[1], z1 - 0.22 + s * 0.34],
+        [c[0], c[1], z1 - 0.22 + s * 0.34],
+        [d[0], d[1], z1 - 0.22 + s * 0.34],
+        [0, 0, s],
+        0.9,
+        0
+      );
     const o = V.norm([(c[0] + d[0]) / 2, (c[1] + d[1]) / 2 - 3, 0]);
     B.quad([d[0], d[1], z1 + 0.12], [c[0], c[1], z1 + 0.12], [c[0], c[1], z1 - 0.56], [d[0], d[1], z1 - 0.56], o, 1, 4);
-    B.quad([a[0], a[1], z1 + 0.12], [b[0], b[1], z1 + 0.12], [b[0], b[1], z1 - 0.56], [a[0], a[1], z1 - 0.56], o.map((x) => -x), 0.6, 0);
+    B.quad(
+      [a[0], a[1], z1 + 0.12],
+      [b[0], b[1], z1 + 0.12],
+      [b[0], b[1], z1 - 0.56],
+      [a[0], a[1], z1 - 0.56],
+      o.map((x) => -x),
+      0.6,
+      0
+    );
   }
   return B.out();
 }
@@ -505,7 +705,9 @@ const sheet = (rings, sides, near, far) => {
   const o = [],
     r = (i) => (i ? near * Math.pow(far / near, (i - 1) / (rings - 1)) : 0),
     p = (i, j) => [Math.cos((j / sides) * TAU) * r(i), Math.sin((j / sides) * TAU) * r(i)];
-  for (let i = 0; i < rings; i++) for (let j = 0; j < sides; j++) o.push(...p(i, j), ...p(i + 1, j + 1), ...p(i + 1, j), ...p(i, j), ...p(i, j + 1), ...p(i + 1, j + 1));
+  for (let i = 0; i < rings; i++)
+    for (let j = 0; j < sides; j++)
+      o.push(...p(i, j), ...p(i + 1, j + 1), ...p(i + 1, j), ...p(i, j), ...p(i, j + 1), ...p(i + 1, j + 1));
   return new Float32Array(o);
 };
 /* a bird: a body drawn out of rings, and two wings of an arm and a hand each. a: along the span (-1 to 1), chord, up; a.w what it is */
@@ -568,7 +770,13 @@ function lantern() {
   const rail = (r, y0, y1, w) => {
     for (let j = 0; j < N; j++) B.limb([P(r, y0, j), P(r, y1, j)], [w, w], 6, 0);
   };
-  const ring = (r, y, w) => B.limb(Array.from({ length: N + 1 }, (_, j) => P(r, y, j)), Array(N + 1).fill(w), 6, 0);
+  const ring = (r, y, w) =>
+    B.limb(
+      Array.from({ length: N + 1 }, (_, j) => P(r, y, j)),
+      Array(N + 1).fill(w),
+      6,
+      0
+    );
   /* foot, lower glass, waist, the tall panes, cornice, the dome of glass and its cap */
   band(0.05, -1.0, 0.24, -0.9, 0, 0);
   band(0.24, -0.9, 0.24, -0.84, 0, 0);
@@ -598,7 +806,17 @@ function lantern() {
     B.limb([P(0.24, -0.92, j), P(0.235, -1.0, j), P(0.27, -1.05, j)], [0.02, 0.018, 0.024], 6, 0);
   }
   /* the finial, its ring and the chain */
-  B.limb([[0, 0.93, 0], [0, 0.99, 0], [0, 1.03, 0], [0, 1.08, 0]], [0.03, 0.05, 0.02, 0.012], 10, 0);
+  B.limb(
+    [
+      [0, 0.93, 0],
+      [0, 0.99, 0],
+      [0, 1.03, 0],
+      [0, 1.08, 0]
+    ],
+    [0.03, 0.05, 0.02, 0.012],
+    10,
+    0
+  );
   for (let k = 0; k < 34; k++) {
     const y = 1.14 + k * 0.095,
       f = k % 2,
@@ -634,21 +852,39 @@ function bough() {
   const spine = [];
   for (let i = 0; i <= 26; i++) {
     const f = i / 26;
-    spine.push([-0.62 + 1.12 * f, 0.1 * Math.sin(f * 4.1) - 0.17 * f * f + 0.012 * Math.sin(f * 21), 0.07 * Math.sin(f * 5 + 1)]);
+    spine.push([
+      -0.62 + 1.12 * f,
+      0.1 * Math.sin(f * 4.1) - 0.17 * f * f + 0.012 * Math.sin(f * 21),
+      0.07 * Math.sin(f * 5 + 1)
+    ]);
   }
   const tube = (pts, r0, r1, red) => {
     for (let i = 0; i + 1 < pts.length; i++)
       for (let j = 0; j < 9; j++) {
-        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([m, q]) => {
+        const c = [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+          [i, j + 1]
+        ].map(([m, q]) => {
           const e = V.norm(V.sub(pts[Math.min(m + 1, pts.length - 1)], pts[Math.max(m - 1, 0)])),
             s = V.norm(V.cross(e, [0.1, 0.2, 1])),
             t = V.cross(s, e),
             h = (q / 9) * TAU,
-            n = V.add(s.map((x) => x * Math.cos(h)), t, Math.sin(h)),
+            n = V.add(
+              s.map((x) => x * Math.cos(h)),
+              t,
+              Math.sin(h)
+            ),
             r = mix(r0, r1, m / (pts.length - 1)) * (1 + 0.16 * Math.sin(m * 2.7 + q));
           return [V.add(pts[m], n, r), n, q / 9, 1 + (red || 0.9 * (m / pts.length))];
         });
-        quad(c.map((x) => x[0]), c.map((x) => x[1]), c.map((x) => x[2]), c.map((x) => x[3]));
+        quad(
+          c.map((x) => x[0]),
+          c.map((x) => x[1]),
+          c.map((x) => x[2]),
+          c.map((x) => x[3])
+        );
       }
   };
   tube(spine, 0.0085, 0.003);
@@ -662,15 +898,47 @@ function bough() {
         const v = i / N,
           u = (j / M) * 2 - 1,
           /* a heart at the stalk, broad low down, drawn out to a point */
-          w = 0.47 * Math.pow(Math.sin(Math.PI * Math.pow(v, 0.6)), 0.72) * (1 - 0.3 * smooth(0.6, 1, v)) * (1 + 0.03 * Math.sin(v * 88)) * size,
+          w =
+            0.47 *
+            Math.pow(Math.sin(Math.PI * Math.pow(v, 0.6)), 0.72) *
+            (1 - 0.3 * smooth(0.6, 1, v)) *
+            (1 + 0.03 * Math.sin(v * 88)) *
+            size,
           heart = -0.09 * Math.abs(u) * (1 - smooth(0, 0.22, v));
-        return [V.add(V.add(V.add(from, d, (stalk + heart + v) * size), s, u * w), n, size * (0.13 * Math.abs(u) * Math.sin(Math.PI * v) - droop * v * v + 0.022 * Math.sin(v * 11 + u * 3 + id) * Math.abs(u))), u, v];
+        return [
+          V.add(
+            V.add(V.add(from, d, (stalk + heart + v) * size), s, u * w),
+            n,
+            size *
+              (0.13 * Math.abs(u) * Math.sin(Math.PI * v) -
+                droop * v * v +
+                0.022 * Math.sin(v * 11 + u * 3 + id) * Math.abs(u))
+          ),
+          u,
+          v
+        ];
       },
-      nn = (i, j) => V.norm(V.cross(V.sub(at(Math.min(i + 1, N), j)[0], at(Math.max(i - 1, 0), j)[0]), V.sub(at(i, Math.min(j + 1, M))[0], at(i, Math.max(j - 1, 0))[0])));
+      nn = (i, j) =>
+        V.norm(
+          V.cross(
+            V.sub(at(Math.min(i + 1, N), j)[0], at(Math.max(i - 1, 0), j)[0]),
+            V.sub(at(i, Math.min(j + 1, M))[0], at(i, Math.max(j - 1, 0))[0])
+          )
+        );
     for (let i = 0; i < N; i++)
       for (let j = 0; j < M; j++) {
-        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([x, y]) => [at(x, y), x === 0 || x === N ? n : nn(x, y)]);
-        quad(c.map((x) => x[0][0]), c.map((x) => (x[1].some((q) => !isFinite(q)) ? n : x[1])), c.map((x) => x[0][1] + 4 * id), c.map((x) => 0.985 * x[0][2]));
+        const c = [
+          [i, j],
+          [i + 1, j],
+          [i + 1, j + 1],
+          [i, j + 1]
+        ].map(([x, y]) => [at(x, y), x === 0 || x === N ? n : nn(x, y)]);
+        quad(
+          c.map((x) => x[0][0]),
+          c.map((x) => (x[1].some((q) => !isFinite(q)) ? n : x[1])),
+          c.map((x) => x[0][1] + 4 * id),
+          c.map((x) => 0.985 * x[0][2])
+        );
       }
     tube([from, V.add(from, d, 0.5 * stalk * size), V.add(from, d, (stalk + 0.02) * size)], 0.0015, 0.001, 0.985);
   };
@@ -680,10 +948,24 @@ function bough() {
       p = spine[Math.min(26, Math.round(f * 26))],
       h = i * 2.4 + 0.8 * R(),
       out = 0.55 + 0.45 * R();
-    leaf(p, [0.1 + 0.55 * R(), out * Math.cos(h) - 0.42, 0.9 * out * Math.sin(h)], [0.55 * (R() - 0.5), 0.75 + 0.3 * R(), 0.9 * (R() - 0.35)], 0.058 + 0.032 * R(), i + 1, 0.08 + 0.16 * R(), 0.34 + 0.2 * R());
+    leaf(
+      p,
+      [0.1 + 0.55 * R(), out * Math.cos(h) - 0.42, 0.9 * out * Math.sin(h)],
+      [0.55 * (R() - 0.5), 0.75 + 0.3 * R(), 0.9 * (R() - 0.35)],
+      0.058 + 0.032 * R(),
+      i + 1,
+      0.08 + 0.16 * R(),
+      0.34 + 0.2 * R()
+    );
   }
   /* where the fruit hang */
-  for (const [f, x, z, r] of [[0.3, 0.01, 0.02, 0.0235], [0.36, 0.0, -0.028, 0.022], [0.55, 0.006, 0.022, 0.0245], [0.62, -0.012, -0.018, 0.0225], [0.86, 0.0, 0.012, 0.023]]) {
+  for (const [f, x, z, r] of [
+    [0.3, 0.01, 0.02, 0.0235],
+    [0.36, 0.0, -0.028, 0.022],
+    [0.55, 0.006, 0.022, 0.0245],
+    [0.62, -0.012, -0.018, 0.0225],
+    [0.86, 0.0, 0.012, 0.023]
+  ]) {
     const p = spine[Math.round(f * 26)];
     APRICOTS.push([p[0] + x, p[1] - r * 1.1 - 0.006, p[2] + z, r]);
   }
@@ -700,11 +982,22 @@ function apricot() {
         v = (j / M) * Math.PI,
         cr = 1 - 0.075 * Math.exp(-Math.pow(Math.min(h, TAU - h) * 6, 2)) * Math.pow(Math.sin(v), 0.4),
         r = Math.sin(v) * cr;
-      return [[Math.sin(h) * r, Math.cos(v) * (1.03 - 0.11 * Math.exp(-v * v * 18)), Math.cos(h) * r], h > Math.PI ? h - TAU : h, j / M];
+      return [
+        [Math.sin(h) * r, Math.cos(v) * (1.03 - 0.11 * Math.exp(-v * v * 18)), Math.cos(h) * r],
+        h > Math.PI ? h - TAU : h,
+        j / M
+      ];
     };
   for (let i = 0; i < N; i++)
     for (let j = 0; j < M; j++)
-      for (const [x, y] of [[0, 0], [0, 1], [1, 1], [0, 0], [1, 1], [1, 0]]) {
+      for (const [x, y] of [
+        [0, 0],
+        [0, 1],
+        [1, 1],
+        [0, 0],
+        [1, 1],
+        [1, 0]
+      ]) {
         const p = at(i + x, j + y),
           e = V.sub(at(i + x + 0.5, j + y)[0], at(i + x - 0.5, j + y)[0]),
           g = V.sub(at(i + x, Math.min(M, j + y + 0.5))[0], at(i + x, Math.max(0, j + y - 0.5))[0]),

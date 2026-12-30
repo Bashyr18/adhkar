@@ -1,7 +1,12 @@
 /* The film's camera and light. frame(state) draws one picture: the mean of many instants, each with its own moment, its own
    place on the lens and its own point on the sun, so movement, focus and shadow are as a camera has them. */
 const cv = document.getElementById('c'),
-  gl = cv.getContext('webgl2', { powerPreference: 'high-performance', preserveDrawingBuffer: true, antialias: false, alpha: false });
+  gl = cv.getContext('webgl2', {
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
+    antialias: false,
+    alpha: false
+  });
 gl.getExtension('EXT_color_buffer_float');
 gl.getExtension('EXT_float_blend');
 gl.getExtension('OES_texture_float_linear');
@@ -9,20 +14,57 @@ let ART = '';
 const M4 = {
   mul(a, b) {
     const o = new Float32Array(16);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[i * 4 + j] += b[i * 4 + k] * a[k * 4 + j];
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[i * 4 + j] += b[i * 4 + k] * a[k * 4 + j];
     return o;
   },
   look(e, f, r, u) {
-    return new Float32Array([r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -V.dot(r, e), -V.dot(u, e), V.dot(f, e), 1]);
+    return new Float32Array([
+      r[0],
+      u[0],
+      -f[0],
+      0,
+      r[1],
+      u[1],
+      -f[1],
+      0,
+      r[2],
+      u[2],
+      -f[2],
+      0,
+      -V.dot(r, e),
+      -V.dot(u, e),
+      V.dot(f, e),
+      1
+    ]);
   },
   persp(tx, ty, n, f, jx, jy) {
-    return new Float32Array([1 / tx, 0, 0, 0, 0, 1 / ty, 0, 0, jx, jy, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0]);
+    return new Float32Array([
+      1 / tx,
+      0,
+      0,
+      0,
+      0,
+      1 / ty,
+      0,
+      0,
+      jx,
+      jy,
+      (f + n) / (n - f),
+      -1,
+      0,
+      0,
+      (2 * f * n) / (n - f),
+      0
+    ]);
   },
   ortho(e, z) {
     return new Float32Array([1 / e, 0, 0, 0, 0, 1 / e, 0, 0, 0, 0, -1 / z, 0, 0, 0, 0, 1]);
   },
   inv(m) {
-    const a = Array.from({ length: 4 }, (_, i) => Array.from({ length: 8 }, (_, j) => (j < 4 ? m[j * 4 + i] : j - 4 === i ? 1 : 0)));
+    const a = Array.from({ length: 4 }, (_, i) =>
+      Array.from({ length: 8 }, (_, j) => (j < 4 ? m[j * 4 + i] : j - 4 === i ? 1 : 0))
+    );
     for (let i = 0; i < 4; i++) {
       let p = i;
       for (let r = i; r < 4; r++) if (Math.abs(a[r][i]) > Math.abs(a[p][i])) p = r;
@@ -65,7 +107,11 @@ function program(name, arg) {
   let unit = 0;
   for (let i = 0; i < n; i++) {
     const x = gl.getActiveUniform(p, i);
-    u[x.name] = { at: gl.getUniformLocation(p, x.name), type: x.type, unit: [gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_2D_SHADOW].includes(x.type) ? unit++ : -1 };
+    u[x.name] = {
+      at: gl.getUniformLocation(p, x.name),
+      type: x.type,
+      unit: [gl.SAMPLER_2D, gl.SAMPLER_3D, gl.SAMPLER_2D_SHADOW].includes(x.type) ? unit++ : -1
+    };
   }
   return (progs[key] = { p, u, at: (k) => gl.getAttribLocation(p, k) });
 }
@@ -192,7 +238,9 @@ async function begin() {
   await wait();
   tell('grain');
   /* the moon as it is: NASA's picture of it, which the app has too */
-  const im = await createImageBitmap(await (await fetch('/web/img/today/moon.webp')).blob(), { imageOrientation: 'flipY' });
+  const im = await createImageBitmap(await (await fetch('/web/img/today/moon.webp')).blob(), {
+    imageOrientation: 'flipY'
+  });
   U.MN = tex(im.width, im.height, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im, gl.LINEAR).t;
   R.HN = target(tex(2048, 2048, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.LINEAR));
   R.HF = target(tex(3072, 3072, gl.RGBA32F, gl.RGBA, gl.FLOAT, null, gl.LINEAR));
@@ -233,6 +281,9 @@ const KINDS = {
   court: () => court({}),
   rock0: () => rock(3),
   rock1: () => rock(8),
+  rampart: () => rampart(24),
+  tower: () => rampart(7, 11.5, 7),
+  bab: () => gate(),
   flat0: () => house({ seed: 3, w: 9, d: 7 }),
   flat1: () => house({ seed: 11, w: 7.5, d: 6.5, floors: 2 }),
   flat2: () => house({ seed: 23, w: 11, d: 6.5 }),
@@ -331,7 +382,10 @@ function sizeTo(W, H) {
   cv.width = W;
   cv.height = H;
   R.main = target(hdr(W, H), depthTex(W, H));
-  for (const [i, k] of [[1, 'mA'], [2, 'mN']]) {
+  for (const [i, k] of [
+    [1, 'mA'],
+    [2, 'mN']
+  ]) {
     if (R[k]) gl.deleteTexture(R[k].t);
     R[k] = hdr(W, H);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.main.f);
@@ -346,7 +400,9 @@ function sizeTo(W, H) {
   for (let i = 0; i < 7; i++) R['b' + i] = target(hdr(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))));
 }
 /* a spread that fills evenly however many are taken */
-const spread = (i, k) => (0.5 + i * [0.7548776662466927, 0.5698402909980532, 0.8191725133961645, 0.6710436067037893, 0.5497004779019703][k]) % 1;
+const spread = (i, k) =>
+  (0.5 + i * [0.7548776662466927, 0.5698402909980532, 0.8191725133961645, 0.6710436067037893, 0.5497004779019703][k]) %
+  1;
 let baked = '',
   skyKey = '',
   light = null;
@@ -358,8 +414,26 @@ function drawTrees(s, cast) {
     const m = shape(g.kind),
       key = g.kind + '|' + g.id;
     let b = groves[key];
-    if (!b) b = groves[key] = { v: mesh(q, [['a', m.a, 4], ['b', m.b, 4], ['at', buf(new Float32Array(g.at.flat())), 4, 1]]), n: g.at.length };
-    use(q, { isCast: cast ? 1 : 0, leafC: g.leaf, barkC: g.bark || [0.13, 0.1, 0.075], wallC: g.wall, roofC: g.roof, thru: g.thru ?? 1, bare: /^(round|poplar|far$)/.test(g.kind) ? s.bare || 0 : 0, bud: /^round1|^far$/.test(g.kind) ? (s.bud || 0) * (g.kind === 'far' ? 0.35 : 1) : 0 });
+    if (!b)
+      b = groves[key] = {
+        v: mesh(q, [
+          ['a', m.a, 4],
+          ['b', m.b, 4],
+          ['at', buf(new Float32Array(g.at.flat())), 4, 1]
+        ]),
+        n: g.at.length
+      };
+    use(q, {
+      isCast: cast ? 1 : 0,
+      leafC: g.leaf,
+      barkC: g.bark || [0.13, 0.1, 0.075],
+      wallC: g.wall,
+      roofC: g.roof,
+      fez: g.fez ? 1 : 0,
+      thru: g.thru ?? 1,
+      bare: /^(round|poplar|far$)/.test(g.kind) ? s.bare || 0 : 0,
+      bud: /^round1|^far$/.test(g.kind) ? (s.bud || 0) * (g.kind === 'far' ? 0.35 : 1) : 0
+    });
     gl.bindVertexArray(b.v);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, b.n);
   }
@@ -425,9 +499,18 @@ function scene(s, what) {
   gl.drawArrays(gl.TRIANGLES, 0, shapes.sheet.length / 2);
   for (const f of s.birds || []) {
     /* those too far to be seen, or not yet up, are not drawn */
-    q = use(program('bird'), { f0: [...f.at, f.wide], f1: [...V.norm(f.go), Math.hypot(...f.go)], f2: [f.t, f.size, f.pale || 0, f.stray ?? 0.6] });
+    q = use(program('bird'), {
+      f0: [...f.at, f.wide],
+      f1: [...V.norm(f.go), Math.hypot(...f.go)],
+      f2: [f.t, f.size, f.pale || 0, f.stray ?? 0.6]
+    });
     const m = shape('bird');
-    gl.bindVertexArray(vao('bird', q, [['a', m.a, 4], ['b', m.b, 4]]));
+    gl.bindVertexArray(
+      vao('bird', q, [
+        ['a', m.a, 4],
+        ['b', m.b, 4]
+      ])
+    );
     gl.drawArraysInstanced(gl.TRIANGLES, 0, m.n, f.n);
   }
   if (!refl && s.bough) {
@@ -435,9 +518,19 @@ function scene(s, what) {
     const m = shape('bough'),
       f = shape('apricot');
     use(q, { at: [...s.bough.at, s.bough.size], turn: [...s.bough.turn, s.bough.stir || 0] });
-    gl.bindVertexArray(vao('bough', q, [['a', m.a, 4], ['b', m.b, 4]]));
+    gl.bindVertexArray(
+      vao('bough', q, [
+        ['a', m.a, 4],
+        ['b', m.b, 4]
+      ])
+    );
     gl.drawArrays(gl.TRIANGLES, 0, m.n);
-    gl.bindVertexArray(vao('apricot', q, [['a', f.a, 4], ['b', f.b, 4]]));
+    gl.bindVertexArray(
+      vao('apricot', q, [
+        ['a', f.a, 4],
+        ['b', f.b, 4]
+      ])
+    );
     for (const x of s.fruit || []) {
       use(q, { at: [...x.at, x.r], turn: [...x.turn, 0] });
       gl.drawArrays(gl.TRIANGLES, 0, f.n);
@@ -445,9 +538,19 @@ function scene(s, what) {
   }
   if (!refl)
     for (const h of s.lanterns || []) {
-      q = use(program('lantern'), { hang: [...h.at, h.size], swing: [...h.swing, 0, 0].slice(0, 4), flame: h.flame, tone: h.tone || [1, 1, 1] });
+      q = use(program('lantern'), {
+        hang: [...h.at, h.size],
+        swing: [...h.swing, 0, 0].slice(0, 4),
+        flame: h.flame,
+        tone: h.tone || [1, 1, 1]
+      });
       const m = shape('lantern');
-      gl.bindVertexArray(vao('lantern', q, [['a', m.a, 4], ['b', m.b, 4]]));
+      gl.bindVertexArray(
+        vao('lantern', q, [
+          ['a', m.a, 4],
+          ['b', m.b, 4]
+        ])
+      );
       gl.drawArrays(gl.TRIANGLES, 0, m.n);
     }
   if (!refl) {
@@ -462,7 +565,12 @@ function wait() {
   const t0 = performance.now();
   return new Promise((r, no) => {
     /* a card that has been taken away never answers: say so, and shoot.js starts again */
-    const f = () => (gl.isContextLost() || performance.now() - t0 > 25000 ? no(Error('the graphics card is gone')) : gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED ? setTimeout(f, 1) : (gl.deleteSync(s), r()));
+    const f = () =>
+      gl.isContextLost() || performance.now() - t0 > 25000
+        ? no(Error('the graphics card is gone'))
+        : gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED
+          ? setTimeout(f, 1)
+          : (gl.deleteSync(s), r());
     f();
   });
 }
@@ -495,7 +603,17 @@ async function globe(at, W, H, N, seed = 0) {
       long = 18 / s.lens,
       tx = W > H ? long : (long * W) / H,
       ty = (tx * H) / W;
-    U.VP = M4.mul(M4.persp(tx, ty, Math.min(0.01, (Math.hypot(...s.at) - 1) * 0.4), 50, ((j[0] - 0.5) * 2) / W, ((j[1] - 0.5) * 2) / H), M4.look(s.at, f, r, u));
+    U.VP = M4.mul(
+      M4.persp(
+        tx,
+        ty,
+        Math.min(0.01, (Math.hypot(...s.at) - 1) * 0.4),
+        50,
+        ((j[0] - 0.5) * 2) / W,
+        ((j[1] - 0.5) * 2) / H
+      ),
+      M4.look(s.at, f, r, u)
+    );
     U.IVP = M4.inv(U.VP);
     U.eye = s.at;
     U.sunD = V.norm(s.sun);
@@ -541,8 +659,19 @@ function lampPass(name, l) {
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE);
   gl.depthMask(false);
-  use(q, { reach: [l.reach ?? 5, l.strong ?? 1, l.size ?? 0.07, l.light ?? 60], fire: l.fire || [1, 0.5, 0.17], D: R.main.d.t, A: R.mA.t, NM: R.mN.t });
-  gl.bindVertexArray(vao(name + id, q, [['a', shapes.squareB, 2], ['at', b.b, 4, 1]]));
+  use(q, {
+    reach: [l.reach ?? 5, l.strong ?? 1, l.size ?? 0.07, l.light ?? 60],
+    fire: l.fire || [1, 0.5, 0.17],
+    D: R.main.d.t,
+    A: R.mA.t,
+    NM: R.mN.t
+  });
+  gl.bindVertexArray(
+    vao(name + id, q, [
+      ['a', shapes.squareB, 2],
+      ['at', b.b, 4, 1]
+    ])
+  );
   gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, b.n);
   gl.depthMask(true);
   gl.disable(gl.BLEND);
@@ -584,8 +713,19 @@ function stroke(b, r, weight) {
     [b.lead < 1 ? 0.6 : 34 * b.line, 1],
     [b.lead < 1 ? 0.03 : 0.5 * b.line, 4]
   ]) {
-    use(q, { at: [b.at[0], b.at[1], 3.4, HIGH], ink: [much * weight, down, wide, 0], D: R.main.d.t, sideV: [side[0], side[2]], px: [1 / cv.width, 1 / cv.height] });
-    gl.bindVertexArray(vao('bolt' + k, q, [['p', w.b, 4, 0, 32, 0], ['k', w.b, 4, 0, 32, 16]]));
+    use(q, {
+      at: [b.at[0], b.at[1], 3.4, HIGH],
+      ink: [much * weight, down, wide, 0],
+      D: R.main.d.t,
+      sideV: [side[0], side[2]],
+      px: [1 / cv.width, 1 / cv.height]
+    });
+    gl.bindVertexArray(
+      vao('bolt' + k, q, [
+        ['p', w.b, 4, 0, 32, 0],
+        ['k', w.b, 4, 0, 32, 16]
+      ])
+    );
     gl.drawArrays(gl.TRIANGLES, 0, w.n);
   }
 }
@@ -600,7 +740,7 @@ async function frame(at, W, H, N, seed = 0) {
   let s;
   for (let i = 0; i < N; i++) {
     s = at((i + 0.5) / N);
-    const [j0, j1, j2, j3, j4] = [0, 1, 2, 3, 4].map((k) => (spread(i + seed * 7, k)));
+    const [j0, j1, j2, j3, j4] = [0, 1, 2, 3, 4].map((k) => spread(i + seed * 7, k));
     /* the sun is a disc, not a point */
     const sun = dir(s.sun[0] + (j2 - 0.5) * 0.5, s.sun[1]),
       moon = dir(...(s.moon || [40, 35])),
@@ -623,11 +763,12 @@ async function frame(at, W, H, N, seed = 0) {
     }
     U.sunD = lamp;
     U.castD = s.cast ? dir(...s.cast) : lamp;
-    const T = s.sun[1] < -0.8 ? [0.0135, 0.0175, 0.027].map((x) => x * night) : through(U.sunD, U.turb).map((x) => x * 20),
+    const T =
+        s.sun[1] < -0.8 ? [0.0135, 0.0175, 0.027].map((x) => x * night) : through(U.sunD, U.turb).map((x) => x * 20),
       cover = s.cloud ? s.cloud[0] : 0,
       dull = clamp((cover - 0.5) * 2),
-      E = V.add(light.up, T, clamp(lamp[1]) * (1 - dull) / Math.PI),
-      al = s.ground || [0.10, 0.10, 0.055];
+      E = V.add(light.up, T, (clamp(lamp[1]) * (1 - dull)) / Math.PI),
+      al = s.ground || [0.1, 0.1, 0.055];
     U.sunC = T;
     const g = V.dot(light.up, [0.3, 0.5, 0.2]) + V.dot(T, [0.3, 0.5, 0.2]) * clamp(lamp[1]) * 0.12;
     U.aUp = V.mix(light.up, [g * 0.92, g, g * 1.08], dull * 0.85).map((x) => x * mix(1, 0.75, dull));
@@ -645,7 +786,10 @@ async function frame(at, W, H, N, seed = 0) {
     }
     U.moonR = s.moonR || 0.0105;
     U.aur = s.aurora || 0;
-    for (const [k, a, b] of [['A', 'B', 0], ['C', 'D', 1]]) {
+    for (const [k, a, b] of [
+      ['A', 'B', 0],
+      ['C', 'D', 1]
+    ]) {
       const m = (s.falling || [])[b];
       U['me' + k] = m ? [...dir(...m.from), m.k] : [0, 1, 0, 0];
       U['me' + a] = m ? [...dir(...m.to), m.much] : [0, 1, 0, 0];
@@ -676,6 +820,7 @@ async function frame(at, W, H, N, seed = 0) {
     /* The Field's own plain, where a shot asks for it */
     U.rvx = s.river || 0;
     U.pl = s.plain ? s.plain.at : [0, 1, 0, 0];
+    U.fluff = s.fluff || 0;
     U.PT = s.plain ? plainTex(s.plain.levels) : (blankTex ??= plainTex('0'.repeat(126)));
     U.M0 = s.masjid || [0, 1, 0];
     /* the camera */
@@ -742,7 +887,8 @@ async function frame(at, W, H, N, seed = 0) {
     }
     U.SM = keep;
     /* the world as the water sees it */
-    if (s.water !== false) {
+    const bare = s.phone && s.phone.much >= 1 && !(s.phone.life > 0);
+    if (s.water !== false && !bare) {
       const eR = [e[0], -e[1], e[2]],
         fl = (v) => [v[0], -v[1], v[2]];
       U.VP = M4.mul(Pm, M4.look(eR, fl(f), fl(r), fl(u)));
@@ -762,7 +908,9 @@ async function frame(at, W, H, N, seed = 0) {
     U.gi = 1;
     on(R.main);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    scene(s, 'main');
+    if (bare) {
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    } else scene(s, 'main');
     gl.disable(gl.DEPTH_TEST);
     gl.bindFramebuffer(gl.FRAMEBUFFER, R.lit.f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, null, 0);
@@ -773,7 +921,18 @@ async function frame(at, W, H, N, seed = 0) {
       const h = s.phone;
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      full(use(program('phone'), { UI: await screen(h.screen), room: h.room || [1, 0.8, 0.6], ph: [h.much, h.life ?? 0, h.touch ?? 0, h.light ?? 1], phS: h.size, phC: h.first, phT: [...h.at, h.ring ?? 0, h.metres] }));
+      full(
+        use(program('phone'), {
+          UI: await screen(h.screen),
+          INV: inverseOf(s.con ?? 1.18),
+          exI: 1 / s.ex,
+          room: h.room || [1, 0.4, 0, 0],
+          ph: [h.much, h.life ?? 0, h.touch ?? 0, h.light ?? 1],
+          phS: h.size,
+          phC: h.first,
+          phT: [...h.at, h.ring ?? 0, h.metres]
+        })
+      );
       gl.disable(gl.BLEND);
     }
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, R.main.d.t, 0);
@@ -846,7 +1005,19 @@ function finish(s, seed) {
   if (s.glass || s.bead) {
     const [near, soft, far] = [R.b1, R.b2, R.b4].map((x) => x.c.t);
     on(R.fx);
-    full(use(program('glass'), { C: pic.c.t, B1: near, B2: soft, B3: far, px: [1 / cv.width, 1 / cv.height], time: s.time, gls: s.glass || [0, s.blur ?? 0.8, 1, 1], bead: s.bead || [0, 0, 0, 0], tip: s.tip || [0, 0, 0, 0] }));
+    full(
+      use(program('glass'), {
+        C: pic.c.t,
+        B1: near,
+        B2: soft,
+        B3: far,
+        px: [1 / cv.width, 1 / cv.height],
+        time: s.time,
+        gls: s.glass || [0, s.blur ?? 0.8, 1, 1],
+        bead: s.bead || [0, 0, 0, 0],
+        tip: s.tip || [0, 0, 0, 0]
+      })
+    );
     pic = R.fx;
     lower(pic);
   }
@@ -859,7 +1030,20 @@ function finish(s, seed) {
   }
   gl.disable(gl.BLEND);
   on(null);
-  full(use(program('film'), { C: pic.c.t, B: R.b0.c.t, px: [1 / cv.width, 1 / cv.height], ex: s.ex, grain: s.grain ?? 0.011, seed, bl: s.bloom ?? 0.05, sat: s.sat ?? 1.22, con: s.con ?? 1.18, tint: s.tint || [1, 1, 1] }));
+  full(
+    use(program('film'), {
+      C: pic.c.t,
+      B: R.b0.c.t,
+      px: [1 / cv.width, 1 / cv.height],
+      ex: s.ex,
+      grain: s.grain ?? 0.011,
+      seed,
+      bl: s.bloom ?? 0.05,
+      sat: s.sat ?? 1.22,
+      con: s.con ?? 1.18,
+      tint: s.tint || [1, 1, 1]
+    })
+  );
   gl.finish();
 }
 /* the front as a picture of its own, for laying the next land over this one */

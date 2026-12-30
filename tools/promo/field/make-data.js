@@ -13,7 +13,8 @@ vm.createContext(w);
 const run = (c) => vm.runInContext(c, w),
   core = fs.readFileSync(path.join(JS, 'core.js'), 'utf8');
 run(core.slice(core.indexOf('A.fold = function'), core.indexOf('/* ================= stats')));
-for (const f of ['quran-index', 'quran-text', 'quran-en', 'quran-find']) run(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'));
+for (const f of ['quran-index', 'quran-text', 'quran-en', 'quran-find'])
+  run(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'));
 (async () => {
   await w.A.find.load('x');
   const from = [0];
@@ -32,6 +33,13 @@ for (const f of ['quran-index', 'quran-text', 'quran-en', 'quran-find']) run(fs.
   }
   const levels = JSON.parse(fs.readFileSync(path.join(ROOT, 'build/field/chart.json'))).levels.join('');
   if (levels.length !== 126) throw Error('days: ' + levels);
-  fs.writeFileSync(path.join(__dirname, 'data.js'), '/* Written by make-data.js. Do not edit. */\nconst FIELD = ' + JSON.stringify({ levels, find }) + ';\n');
-  console.log(Object.entries(find).map(([k, v]) => k + ' ' + v.length).join(' · '));
+  fs.writeFileSync(
+    path.join(__dirname, 'data.js'),
+    '/* Written by make-data.js. Do not edit. */\nconst FIELD = ' + JSON.stringify({ levels, find }) + ';\n'
+  );
+  console.log(
+    Object.entries(find)
+      .map(([k, v]) => k + ' ' + v.length)
+      .join(' · ')
+  );
 })();

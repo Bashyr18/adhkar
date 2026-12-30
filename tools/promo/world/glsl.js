@@ -41,6 +41,9 @@ float hgt(vec2 p){
     vec2 q=p*.00062+land.w*2.;q+=.30*vec2(wv(q*1.7),wv(q*1.7+9.));float a=1.,s=0.,rd=0.;vec2 dd=vec2(0.);
     for(int i=0;i<8;i++){vec3 n=wvd(q);dd+=n.yz*(i<4?1.:.75);float w_=a/(1.+1.15*dot(dd,dd));s+=w_*n.x;if(i>1&&i<8){float g=1.-abs(2.*wv(q*1.31+5.)-1.);rd+=w_*(g*g-.4)*.42;}q=mat2(1.6,1.2,-1.2,1.6)*q+7.1;dd=mat2(1.6,1.2,-1.2,1.6)*dd*.5;a*=.5;}
     s=s+rd;h+=mt*land.y*(max(s-.42,0.)*1.05+.18*s);}
+  /* behind the plain stands a real range: ridges, each finer one strong only on the back of the one before, as frost and water leave them */
+  if(pl.x>0.){float mf=smoothstep(520.,3400.,r);h=min(h,mix(h,14.+h*.12,smoothstep(420.,900.,r)));if(mf>0.){vec2 q=p*.00047+vec2(3.7,1.9);q+=.20*vec2(fbm(q*2.1,3)-.5,fbm(q*2.1+9.,3)-.5);float m=0.,a=.5,pr=1.;for(int i=0;i<9;i++){float n=1.-abs(2.*wv(q)-1.);n*=n;m+=n*a*pr;pr=clamp(n*1.5,0.,1.);q=mat2(1.62,1.21,-1.21,1.62)*q+7.3;a*=.52;}
+      h+=mf*land.y*1.75*max(m-.16,0.);h+=smoothstep(380.,900.,r)*(1.-mf)*26.*fbm(p*.0042,4);}}
   if(pl.x>0.){float o=plOut(p),k=smoothstep(70.,4.,o);if(k>0.){float e=plEdge(p)+.35*(wv(p*.23)-.5)+.12*(wv(p*1.3)-.5);float g=.34+(wv(p*.9)-.5)*.07+(wv(p*2.7)-.5)*.05;
     /* ploughed along the plot, deepest where nothing was sown */if(o<=0.&&e>pl.y*2.4)g+=.05*cos(p.y*6.2832/.75)*(plLvl(p)<.5?1.:.45);
     if(o<=.01){g+=.16*smoothstep(pl.y*2.6,pl.y*1.9,e);g=mix(-.75,g,smoothstep(pl.y*.55,pl.y*1.35,e));}h=mix(h,g,k);}}
