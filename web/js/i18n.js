@@ -863,6 +863,10 @@
     'Length of the night': 'طول الليل',
     Witr: 'الوتر',
     Qiyām: 'القيام',
+    'Qiyām al-layl': 'قيام الليل',
+    'Qiyām al-layl tonight': 'قيام الليل الليلة',
+    'Tonight’s qiyām al-layl': 'قيام الليل الليلة',
+    'Recent nights': 'الليالي الأخيرة',
     'Night prayer': 'قيام الليل',
     'Tonight’s qiyām': 'قيام الليلة',
     'Tonight’s rakʿahs': 'ركعات الليلة',
@@ -2497,6 +2501,7 @@
       ar = A.ar();
     r.setAttribute('lang', ar ? 'ar' : 'en');
     r.setAttribute('dir', ar ? 'rtl' : 'ltr');
+    if (typeof A.rev === 'number') A.rev++;
     var t = document.getElementById('toast');
     if (t) {
       t.classList.remove('on');
@@ -2966,9 +2971,11 @@
     'Calendar updated': 'حُدّث التقويم',
     'Make-up fast removed for today': 'أُلغي قضاء اليوم',
     'Make-up fast logged. May Allah accept it.': 'سُجّل يوم القضاء، تقبّل الله منك.',
-    'Tarāwīḥ is prayed on the nights of Ramaḍān': 'تُصلّى التراويح في ليالي رمضان',
+    'Log night prayer outside Ramaḍān under Qiyām al-layl': 'سجّل قيام الليل خارج رمضان في صفحة قيام الليل',
     'Fasting record': 'سجل الصيام',
     'Share card': 'مشاركة البطاقة',
+    'Larger text': 'تكبير الخط',
+    'Share this principle': 'شارك القاعدة',
     'The duʿāʾ for breaking the fast': 'دعاء الإفطار',
     'Booklets, timetables, year planner & waṣiyyah': 'كتيّبات، جداول المواقيت، مخطط السنة والوصية',
     'Waṣiyyah reminder': 'تذكير الوصية',

@@ -49,7 +49,7 @@
       'Fasting is not done on this day': 'لا يُصام هذا اليوم',
       'You are on a break today': 'أنتِ في فترة العذر اليوم',
       'Today is already logged as a fast. Change it in the calendar.': 'اليوم مسجّل صيامًا بالفعل. غيّره من التقويم.',
-      'Tarāwīḥ is prayed on the nights of Ramaḍān': 'تُصلّى التراويح في ليالي رمضان',
+      'Log night prayer outside Ramaḍān under Qiyām al-layl': 'سجّل قيام الليل خارج رمضان في صفحة قيام الليل',
       'The last night of Ramaḍān.': 'آخر ليلة من رمضان.',
       'Logged for today': 'سُجّل لليوم',
       'Plan in calendar': 'خطّط في التقويم',
@@ -1648,7 +1648,11 @@
       n = twNight(),
       v = +el.dataset.v;
     if (!n) {
-      A.toast('Tarāwīḥ is prayed on the nights of Ramaḍān');
+      A.toast(
+        A.isRamadan(A.shift(A.today(), 1))
+          ? 'Tonight opens to log after ʿIshāʾ'
+          : 'Log night prayer outside Ramaḍān under Qiyām al-layl'
+      );
       return;
     }
     if (tw[n.k] === v) delete tw[n.k];
@@ -2273,13 +2277,16 @@
     return lines;
   }
 
-  A.ramadanShareCard = function (idx, fmt, k) {
+  A.ramadanShareCard = function (idx, fmt, k, opts) {
     var d = A.ramadanDayEntry(idx);
     if (!d) return null;
     var e = d.entry,
       isAr = A.ar(),
+      post = fmt === 'post',
+      large = !!(opts && opts.large),
+      scale = large ? 1.16 : 1,
       W = 1080,
-      H = fmt === 'post' ? 1350 : 1920,
+      H = post ? 1350 : 1920,
       g = A.cardPage(W, H, k);
     if (!g) return null;
     var cv = g.canvas;
@@ -2450,101 +2457,151 @@
     g.fillStyle = pal.accent;
     g.fillText(badgeTxt, W / 2, by + 36);
 
-    /* Concise title */
-    var titleY = by + 104;
-    g.font = isAr ? '700 44px Amiri, serif' : '700 38px Quicksand, sans-serif';
+    /* Concise title (wrapped cleanly if long) */
+    var tw = W - 2 * M - 96;
+    var tSize = Math.round((isAr ? 46 : 40) * (large ? 1.08 : 1));
+    g.font = isAr ? '700 ' + tSize + 'px Amiri, serif' : '700 ' + tSize + 'px Quicksand, sans-serif';
     g.fillStyle = '#faf5eb';
-    g.fillText(d.title, W / 2, titleY);
+    var tLines = rmWrap(g, d.title, tw).slice(0, 2),
+      tStep = Math.round(tSize * (isAr ? 1.45 : 1.24)),
+      titleY = by + (post ? 92 : 102);
+    tLines.forEach(function (tl, ti) {
+      g.fillText(tl, W / 2, titleY + ti * tStep);
+    });
+    var titleEnd = titleY + (tLines.length - 1) * tStep;
 
-    /* Main narration body: generous real-estate usage for effortless readability on mobile */
-    var bodyTop = titleY + (fmt === 'post' ? 32 : 46),
-      hasNote = !!d.note,
-      bodyBottom = H - (fmt === 'post' ? (hasNote ? 228 : 186) : hasNote ? 296 : 246),
-      area = bodyBottom - bodyTop,
-      tw = W - 2 * M - 94,
-      showEn = !isAr && !!d.en;
-
-    var aS,
-      aL,
-      eS = 42,
-      eL = [];
-    g.direction = 'rtl';
-    for (aS = isAr ? 98 : 92; aS >= 28; aS -= 2) {
-      g.font = '400 ' + aS + 'px Amiri, serif';
-      aL = rmWrap(g, d.ar, tw);
-      if (aL.length * aS * 1.8 <= area * (showEn ? 0.56 : 0.88)) break;
+    /* Footer: wrapped reference + optional nuance note + small quiet brand */
+    var sigY = H - (post ? 84 : 96),
+      refTxt = rmRefLine(d, '  ·  '),
+      refSize = isAr ? 29 : 27,
+      refLines = [];
+    g.direction = isAr ? 'rtl' : 'ltr';
+    for (; refSize >= 20; refSize -= 2) {
+      g.font = isAr ? '700 ' + refSize + 'px Amiri, serif' : '700 ' + refSize + 'px Quicksand, sans-serif';
+      refLines = rmWrap(g, refTxt, tw);
+      if (refLines.length <= 2) break;
     }
-    if (showEn) {
-      g.direction = 'ltr';
-      var rem = area - aL.length * aS * 1.8 - 76;
-      for (eS = 42; eS >= 22; eS -= 2) {
+    var refStep = Math.round(refSize * (isAr ? 1.5 : 1.34)),
+      refFirstY = sigY - 44 - (refLines.length - 1) * refStep;
+
+    var noteLines = [],
+      noteStep = isAr ? 42 : 34,
+      noteFirstY = refFirstY;
+    if (d.note) {
+      g.font = isAr ? '400 28px Amiri, serif' : '600 25px Quicksand, sans-serif';
+      noteLines = rmWrap(g, d.note, tw).slice(0, 2);
+      noteFirstY = refFirstY - Math.round(refSize * 1.15) - 24 - (noteLines.length - 1) * noteStep;
+    }
+
+    /* Main narration body: joint Arabic + English fit, zero truncation */
+    var bodyTop = titleEnd + (post ? 28 : 40),
+      bodyBottom = noteLines.length ? noteFirstY - 34 : refFirstY - Math.round(refSize * 1.1) - 26,
+      area = Math.max(180, bodyBottom - bodyTop),
+      showEn = !isAr && !!d.en,
+      arLH = 1.74,
+      enLH = 1.44;
+
+    var maxA = Math.round((post ? (isAr ? 92 : 84) : isAr ? 104 : 94) * scale),
+      maxE = Math.round((post ? 40 : 46) * scale),
+      best = null;
+    function rmMeasure(aS, eS) {
+      g.direction = 'rtl';
+      g.font = '400 ' + aS + 'px Amiri, serif';
+      var aL = rmWrap(g, d.ar, tw),
+        aH = aL.length * aS * arLH,
+        eL = [],
+        eH = 0;
+      if (showEn) {
+        g.direction = 'ltr';
         g.font = '500 ' + eS + 'px Quicksand, sans-serif';
         eL = rmWrap(g, '“' + d.en + '”', tw);
-        if (eL.length * eS * 1.46 <= rem) break;
+        eH = eL.length * eS * enLH;
       }
-      var maxE = Math.max(0, Math.floor(rem / (eS * 1.46)));
-      if (eL.length > maxE) {
-        eL = eL.slice(0, maxE);
-        if (eL.length) eL[eL.length - 1] = eL[eL.length - 1].replace(/\s*\S*$/, '…');
+      var gap = showEn ? Math.max(34, Math.min(post ? 54 : 68, Math.round(eS * 1.6))) : 0;
+      return { aS: aS, eS: eS, aL: aL, eL: eL, aH: aH, eH: eH, gap: gap, total: aH + (showEn ? gap + eH : 0) };
+    }
+    var targetArea = area * (large ? 0.96 : 0.92);
+    for (var aS = maxA; aS >= 22; aS -= 2) {
+      var eTry = showEn ? Math.min(maxE, Math.max(18, Math.round(aS * 0.56))) : 0;
+      var m = rmMeasure(aS, eTry);
+      if (m.total <= targetArea) {
+        best = m;
+        break;
+      }
+      if (showEn && eTry > 18) {
+        for (var eLo = eTry - 2; eLo >= Math.max(16, Math.round(aS * 0.44)); eLo -= 2) {
+          var mt = rmMeasure(aS, eLo);
+          if (mt.total <= targetArea) {
+            best = mt;
+            break;
+          }
+        }
+        if (best) break;
       }
     }
+    if (!best) {
+      for (var uA = 20; uA >= 13; uA -= 1) {
+        var mu = rmMeasure(uA, showEn ? Math.max(12, Math.round(uA * 0.72)) : 0);
+        if (mu.total <= area * 0.98) {
+          best = mu;
+          break;
+        }
+      }
+      if (!best) best = rmMeasure(13, showEn ? 12 : 0);
+    }
 
-    var blockH = aL.length * aS * 1.8 + (eL.length ? 76 + eL.length * eS * 1.46 : 0),
-      y0 = bodyTop + Math.max(0, (area - blockH) / 2);
+    var y0 = bodyTop + Math.max(0, (area - best.total) * 0.48);
 
     g.direction = 'rtl';
-    g.font = '400 ' + aS + 'px Amiri, serif';
+    g.font = '400 ' + best.aS + 'px Amiri, serif';
     g.fillStyle = '#fbf6ec';
-    aL.forEach(function (line, i) {
-      g.fillText(line, W / 2, y0 + i * aS * 1.8 + aS * 1.18);
+    best.aL.forEach(function (line, i) {
+      g.fillText(line, W / 2, y0 + i * best.aS * arLH + best.aS * 1.16);
     });
 
-    if (eL.length) {
+    if (best.eL.length) {
       g.direction = 'ltr';
-      var oy = y0 + aL.length * aS * 1.8 + 34;
-      g.strokeStyle = 'rgba(244, 220, 164, 0.52)';
-      g.lineWidth = 2;
+      var oy = y0 + best.aH + best.gap * 0.46;
+      g.strokeStyle = 'rgba(244, 220, 164, 0.5)';
+      g.lineWidth = 1.8;
       g.beginPath();
-      g.moveTo(W / 2 - 104, oy);
-      g.lineTo(W / 2 - 16, oy);
-      g.moveTo(W / 2 + 16, oy);
-      g.lineTo(W / 2 + 104, oy);
+      g.moveTo(W / 2 - 96, oy);
+      g.lineTo(W / 2 - 14, oy);
+      g.moveTo(W / 2 + 14, oy);
+      g.lineTo(W / 2 + 96, oy);
       g.stroke();
       g.fillStyle = pal.accent;
       g.beginPath();
-      g.moveTo(W / 2, oy - 7.5);
-      g.lineTo(W / 2 + 7.5, oy);
-      g.lineTo(W / 2, oy + 7.5);
-      g.lineTo(W / 2 - 7.5, oy);
+      g.moveTo(W / 2, oy - 7);
+      g.lineTo(W / 2 + 7, oy);
+      g.lineTo(W / 2, oy + 7);
+      g.lineTo(W / 2 - 7, oy);
       g.closePath();
       g.fill();
-      g.font = '500 ' + eS + 'px Quicksand, sans-serif';
+      g.font = '500 ' + best.eS + 'px Quicksand, sans-serif';
       g.fillStyle = 'rgba(248, 243, 234, 0.9)';
-      eL.forEach(function (line, i) {
-        g.fillText(line, W / 2, oy + 44 + i * eS * 1.46 + eS * 0.78);
+      best.eL.forEach(function (line, i) {
+        g.fillText(line, W / 2, y0 + best.aH + best.gap + i * best.eS * enLH + best.eS * 0.8);
       });
     }
 
-    /* Optional subtle phase nuance line */
-    var footY = H - (fmt === 'post' ? 136 : 186);
-    if (d.note) {
+    if (noteLines.length) {
       g.direction = isAr ? 'rtl' : 'ltr';
-      g.font = isAr ? '400 30px Amiri, serif' : '600 26px Quicksand, sans-serif';
+      g.font = isAr ? '400 28px Amiri, serif' : '600 25px Quicksand, sans-serif';
       g.fillStyle = 'rgba(244, 220, 164, 0.88)';
-      var nl = rmWrap(g, d.note, tw).slice(0, 2);
-      var ny = footY - 48 - (nl.length - 1) * 34;
-      nl.forEach(function (line, i) {
-        g.fillText(line, W / 2, ny + i * 34);
+      noteLines.forEach(function (line, i) {
+        g.fillText(line, W / 2, noteFirstY + i * noteStep);
       });
     }
 
-    /* Footer: authenticated reference & clean minimalist app wordmark */
     g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 29px Amiri, serif' : '700 28px Quicksand, sans-serif';
+    g.font = isAr ? '700 ' + refSize + 'px Amiri, serif' : '700 ' + refSize + 'px Quicksand, sans-serif';
     g.fillStyle = pal.accent;
-    g.fillText(rmRefLine(d, '  ·  '), W / 2, footY);
+    refLines.forEach(function (rl, ri) {
+      g.fillText(rl, W / 2, refFirstY + ri * refStep);
+    });
 
-    A.cardSignature(g, W, footY + 50, 'rgba(244, 220, 164, 0.32)');
+    A.cardSignature(g, W, sigY, 'rgba(244, 220, 164, 0.28)');
     return cv;
   };
 
@@ -2566,7 +2623,8 @@
   };
   A.openRamadanShare = function (initialIdx) {
     var curIdx = A.clamp(initialIdx != null ? Number(initialIdx) : A.ramadanTodayIdx(), 0, RM_CARDS.length - 1),
-      fmt = 'status';
+      fmt = 'status',
+      large = false;
     var jumps = [
       [0, 'Day 1'],
       [20, 'Last 10'],
@@ -2603,7 +2661,7 @@
             if (prev) prev.disabled = curIdx <= 0;
             if (next) next.disabled = curIdx >= RM_CARDS.length - 1;
             var run = function () {
-              var cv = A.ramadanShareCard(curIdx, fmt);
+              var cv = A.ramadanShareCard(curIdx, fmt, 1, { large: large });
               if (cv) A.showCard(sh, cv, fmt, d && d.title);
             };
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
@@ -2637,11 +2695,19 @@
             }
             var b = ev.target.closest('[data-sh]');
             if (!b) return;
+            if (b.dataset.sh === 'size') {
+              large = !large;
+              b.setAttribute('aria-pressed', large ? 'true' : 'false');
+              b.classList.toggle('on', large);
+              A.N.haptic('tick');
+              draw();
+              return;
+            }
             var d = A.ramadanDayEntry(curIdx);
             if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
               A.sendCard(
                 function (k) {
-                  return A.ramadanShareCard(curIdx, fmt, k);
+                  return A.ramadanShareCard(curIdx, fmt, k, { large: large });
                 },
                 d ? d.title : 'Ramaḍān',
                 b.dataset.sh === 'save'

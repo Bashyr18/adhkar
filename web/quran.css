@@ -2221,6 +2221,11 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
 .qh-ways.n4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+@media (max-width: 400px) {
+  .qh-ways.n4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 /* five fill two rows: three, then two wider */
 .qh-ways.n5 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2949,6 +2954,26 @@ i.q-dot.half {
 .tw-set + .tw-set {
   border-top: 1px solid var(--line);
 }
+.tw-hlist {
+  display: grid;
+  margin-top: 10px;
+}
+.tw-hi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.tw-hi b {
+  display: block;
+  font: 600 14px/1.3 var(--f-ui);
+}
+.tw-hi small {
+  display: block;
+  font: 500 12px/1.35 var(--f-ui);
+  color: var(--t3);
+}
 .tw-set b {
   font: 700 13.5px/1.3 var(--f-ui);
   color: var(--gold2);
@@ -3074,12 +3099,21 @@ i.q-dot.half {
 }
 .tw-log .rak {
   display: grid;
-  grid-template-columns: 1.7fr repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(66px, 1.9fr) repeat(5, minmax(0, 1fr));
+  gap: 6px;
   margin-top: 12px;
 }
 .tw-log .rak button {
   min-width: 0;
   padding: 0 4px;
+}
+@media (max-width: 360px) {
+  .tw-log .rak {
+    gap: 4px;
+  }
+  .tw-log .rak button {
+    font-size: 13px;
+  }
 }
 .tw-log > b {
   font: 700 15px/1.3 var(--f-ui);

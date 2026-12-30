@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.23.0 · build 92)
+# Google Play Listing: Adhkar (v14.24.0 · build 93)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,19 +6,18 @@ Adhkar
 ## Short description (80 chars max — 78 chars)
 Qurʾān, morning and evening dhikr, prayer times, Qibla, Wear OS & live widgets
 
-## What's new in v14.23.0 (500 chars max)
-• Fiqh answers: 166 questions on wuḍūʾ, ghusl, fasting, prayer, sisters' fiqh and festivals, with scholars and sources
-• Find any Qurʾān verse as you type, in Arabic, by its sound or its meaning
-• Your menu on all five tabs, and clearer rows that scroll sideways
-• Cleaner printed sheets, now with a QR code
-• A new picture for the Day of ʿArafah, more room around text, and fixes
+## What's new in v14.24.0 (500 chars max)
+• Qurʾān night prayer now reads Qiyām al-layl outside Ramaḍān and switches back to Tarāwīḥ from the evening Ramaḍān begins until the night it ends, keeping one continuous history
+• Redesigned adaptive share cards for Fiqh answers, principles, Qurʾān verses, duʿāʾs and day cards, with a live A+ text-size button and zero cut-off text
+• Fixed back navigation inside Fiqh answer and principle sheets, including phone Back key and screen rotation
+• Smoother language switching and narrow-screen polish
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or check the next prayer at a glance.
 
 THE HOLY QURʾĀN
 • All 604 pages in Madinah Muṣḥaf script, with a khatm plan paced across your daily prayers
-• Memorise, revise on time, pick passages for each rakʿah, and follow Tarāwīḥ for the imam, behind the imam or at home
+• Memorise, revise on time, pick passages for each rakʿah, and follow Qiyām al-layl all year or Tarāwīḥ in Ramaḍān for the imam, behind the imam or at home
 • 36 selectable recitations with verse-by-verse highlighting, infinite verse-range looping and speed controls
 • Optional floating recitation player over other apps with one-tap return to your page
 • Share any verse as a clean Post (4:5) or Status (9:16) image card
@@ -90,19 +89,18 @@ Open source (GPL-3.0).
 القرآن الكريم، أذكار صحيحة، مواقيت الصلاة، القبلة، ساعة Wear OS وودجت مباشرة.
 
 
-### What's new in v14.23.0 (500 chars max)
-• أجوبة فقهية: ١٦٦ سؤالًا في الوضوء والغسل والصيام والصلاة وفقه المرأة وأعياد غير المسلمين، بأقوال العلماء ومصادرها
-• ابحث عن أي آية وأنت تكتب حروفها
-• قائمتك في التبويبات الخمسة، وصفوف أوضح عند التمرير الجانبي
-• مطبوعات أنقى مع رمز QR
-• صورة جديدة ليوم عرفة، ومساحة أرحب حول النصوص، وإصلاحات
+### What's new in v14.24.0 (500 chars max)
+• قيام الليل في صفحة القرآن خارج رمضان، ويعود تلقائيًّا إلى التراويح من ليلة دخول رمضان حتى ليلة نهايته، في سجل واحد متصل
+• بطاقات مشاركة متوازنة تلقائيًّا للأجوبة الفقهية والقواعد والآيات والأدعية والأحاديث، مع زر A+ لتكبير الخط دون أي قصّ للنص
+• إصلاح الرجوع داخل بطاقات الأجوبة والقواعد الفقهية مع زر الرجوع في الهاتف وتدوير الشاشة
+• تحسين تبديل اللغة وتنسيق الشاشات الضيّقة
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع القرآن الكريم وأذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
 
 القرآن الكريم
 • المصحف كاملًا (٦٠٤ صفحات) برسم مصحف المدينة، مع خطة ختم موزّعة على صلواتك اليومية
-• وضع الحفظ والمراجعة في وقتها، واختيار مقاطع لكل ركعة، ووضع التراويح للإمام والمأموم والمنفرد
+• وضع الحفظ والمراجعة في وقتها، واختيار مقاطع لكل ركعة، وقيام الليل طوال العام والتراويح في رمضان للإمام والمأموم والمنفرد
 • ٣٦ تلاوة مختارة مع تظليل الآية المتلوة، وتكرار نطاق الآيات بلا توقف، والتحكم في سرعة التلاوة
 • مشغّل تلاوة عائم اختياري فوق التطبيقات الأخرى مع عودة مباشرة إلى صفحتك
 • مشاركة أي آية كبطاقة حالة أو منشور أنيقة

@@ -95,8 +95,8 @@
       'Does it break my wuḍūʾ?': 'هل ينقض وضوئي؟',
       '166 questions on purity, fasting, prayer, sisters’ fiqh and other people’s festivals. Each has the scholars’ words and a link to the source.':
         '١٦٦ سؤالًا في الطهارة والصيام والصلاة وفقه المرأة وأعياد غير المسلمين، وفي كل جواب كلام العلماء ورابط المصدر.',
-      'Set a goal to finish the Qurʾān, test the pages you know, prepare for tarāwīḥ, and pick passages for each rakʿah.':
-        'ضع خطة لختم القرآن، واختبر محفوظك، واستعد للتراويح، واختر مقاطع لكل ركعة.',
+      'Set a goal to finish the Qurʾān, test the pages you know, pray qiyām al-layl all year and tarāwīḥ in Ramaḍān, and pick passages for each rakʿah.':
+        'ضع خطة لختم القرآن، واختبر محفوظك، وصلِّ قيام الليل طوال العام والتراويح في رمضان، واختر مقاطع لكل ركعة.',
       'Begin the morning or evening adhkār in one tap, and log each prayer from the same page.':
         'ابدأ أذكار الصباح أو المساء بلمسة، وسجّل كل صلاة من الصفحة نفسها.',
       'Count on your fingers, or listen and repeat hands-free. Every text has its reference and grade.':

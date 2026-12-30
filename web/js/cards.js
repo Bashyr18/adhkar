@@ -178,8 +178,8 @@
           text: function () {
             return A.withAppLink([dTitle, dH.ar, A.ar() ? '' : '“' + dH.en + '”', dRef].filter(Boolean).join('\n\n'));
           },
-          draw: function (fmt, k) {
-            return A.shareCard({ ar: dH.ar, en: dH.en, refs: [{ l: dRef }], day: day }, dTitle, dHue, fmt, k);
+          draw: function (fmt, k, opts) {
+            return A.shareCard({ ar: dH.ar, en: dH.en, refs: [{ l: dRef }], day: day }, dTitle, dHue, fmt, k, opts);
           },
           open: function () {
             A.openCardSheet(dSelf);
@@ -198,8 +198,8 @@
         text: function () {
           return A.ramadanShareText(i);
         },
-        draw: function (fmt, k) {
-          return A.ramadanShareCard(i, fmt, k);
+        draw: function (fmt, k, opts) {
+          return A.ramadanShareCard(i, fmt, k, opts);
         },
         open: function () {
           A.openRamadanShare(i);
@@ -219,8 +219,8 @@
         text: function () {
           return A.withAppLink([title, H.ar, A.ar() ? '' : '“' + H.en + '”', ref].filter(Boolean).join('\n\n'));
         },
-        draw: function (fmt, k) {
-          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: ref }], day: day }, title, c.h, fmt, k);
+        draw: function (fmt, k, opts) {
+          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: ref }], day: day }, title, c.h, fmt, k, opts);
         },
         open: function () {
           A.openCardSheet(self);
@@ -419,10 +419,12 @@
   }
   /* the letters and, where the card has one, its picture */
   function ready(c, then) {
-    document.fonts.ready.then(function () {
+    var go = function () {
       if (c && c.ready) c.ready(then);
       else then();
-    });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    else go();
   }
   A.cardReady = ready;
   A.cardPictures = function () {

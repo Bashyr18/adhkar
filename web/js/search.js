@@ -95,10 +95,11 @@
     hifz: ['memorised', 'quran'],
     revise: ['memorised', 'hifz'],
     revision: ['memorised', 'hifz'],
-    tarawih: ['taraweeh', 'ramadan'],
-    taraweeh: ['tarawih', 'ramadan'],
+    tarawih: ['taraweeh', 'ramadan', 'qiyam'],
+    taraweeh: ['tarawih', 'ramadan', 'qiyam'],
+    qiyam: ['night', 'tarawih', 'taraweeh', 'tahajjud'],
     passages: ['for prayer', 'lead'],
-    imam: ['passages', 'for prayer', 'tarawih'],
+    imam: ['passages', 'for prayer', 'tarawih', 'qiyam'],
     lead: ['passages', 'for prayer'],
     progress: ['reading progress', 'insights']
   };
@@ -114,7 +115,11 @@
 
   /* ---------- the index (built on first use) ---------- */
   var IDX = null,
-    IDXLANG = null;
+    IDXLANG = null,
+    IDXRAMA = null;
+  function twTitle() {
+    return A.isRamadanNow && A.isRamadanNow() ? 'Tarāwīḥ' : 'Qiyām al-layl';
+  }
   function field(t, w) {
     return { n: norm(t), w: w };
   }
@@ -172,14 +177,15 @@
       });
     });
     PAGES.forEach(function (p) {
+      var title = p[1] === '#/quran/tarawih' ? twTitle() : p[0];
       docs.push({
         k: 'page',
-        t: p[0],
+        t: title,
         s: p[3],
         icon: p[2],
         href: p[1],
         act: p[5],
-        f: [field(p[0], 6), field(A.toAr ? A.toAr(p[0]) : '', 5), field(p[4] || '', 3), field(p[3], 1.5)]
+        f: [field(title, 6), field(A.toAr ? A.toAr(title) : '', 5), field(p[4] || '', 4), field(p[3], 1.5)]
       });
     });
     if (window.QURAN && A.quran) {
@@ -246,6 +252,7 @@
       });
     IDX = docs;
     IDXLANG = S.prefs.lang;
+    IDXRAMA = !!(A.isRamadanNow && A.isRamadanNow());
   }
   /* destinations: [title, route, icon, where, more words, action] */
   var PAGES = [
@@ -265,7 +272,13 @@
       'Qurʾān',
       'for prayer passages lead imam rakah سورة للصلاة مقاطع إمامة'
     ],
-    ['Tarāwīḥ', '#/quran/tarawih', 'moonstar', 'Qurʾān', 'tarawih taraweeh ramadan night imam lead التراويح تراويح'],
+    [
+      'Tarāwīḥ',
+      '#/quran/tarawih',
+      'moonstar',
+      'Qurʾān',
+      'tarawih taraweeh qiyam al-layl qiyam night prayer ramadan imam lead التراويح تراويح قيام الليل قيام'
+    ],
     [
       'Reading progress',
       '#/quran/progress',
@@ -479,7 +492,8 @@
             });
             if (!p || (t === 'Home-screen widgets' && (!A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS)))
               return '';
-            var inner = '<span class="badge b-s">' + ic(p[2], 's') + '</span><span>' + esc(A.T(p[0])) + '</span>';
+            var label = p[1] === '#/quran/tarawih' ? twTitle() : p[0];
+            var inner = '<span class="badge b-s">' + ic(p[2], 's') + '</span><span>' + esc(A.T(label)) + '</span>';
             return p[1]
               ? '<a class="xp-i press" href="' + p[1] + '">' + inner + '</a>'
               : '<button type="button" class="xp-i press" data-a="' + p[5] + '">' + inner + '</button>';
@@ -736,7 +750,7 @@
     });
     var direct = directQuran(raw, q);
     if (!q.phrases.length && !q.terms.length && !direct.length) return { q: q, list: [] };
-    if (!IDX || IDXLANG !== S.prefs.lang) build();
+    if (!IDX || IDXLANG !== S.prefs.lang || IDXRAMA !== !!(A.isRamadanNow && A.isRamadanNow())) build();
     var seenSura = {},
       list = direct.slice();
     list.forEach(function (x) {

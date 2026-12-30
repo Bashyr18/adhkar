@@ -376,25 +376,46 @@
       (x.e ? part(L('For example', 'مثال'), '<p class="fa-m">' + P(x.e) + '</p>') : '') +
       narrations(x) +
       sources(x) +
-      (on.length ? part(L('Answers that rest on it', 'أجوبة مبنية عليها'), list(on.slice(0, 8))) : '')
+      (on.length ? part(L('Answers that rest on it', 'أجوبة مبنية عليها'), list(on.slice(0, 8))) : '') +
+      '<button type="button" class="btn sec wide" data-a="fa-share" data-id="' +
+      x.id +
+      '">' +
+      ic('share', 's') +
+      esc(L('Share this principle', 'شارك القاعدة')) +
+      '</button>'
     );
   }
   /* one sheet: another question opened from inside it takes its place, and the arrow goes back to the one before */
   var sheet = null,
     trail = [];
   function fill(id, dir) {
-    var x = byId[id] || ruleId[id],
-      b = sheet.el.querySelector('.sh-b');
+    if (!sheet || sheet.closed) return;
+    var x = byId[id] || ruleId[id];
+    if (!x) return;
+    var b = sheet.el.querySelector('.sh-b'),
+      anim = dir && A.motionOn && A.motionOn() ? (dir > 0 ? ' fa-fwd' : ' fa-bwd') : '';
     sheet.el.querySelector('.sh-h h3').textContent = A.ar() ? A.arDigits((x.q || x.n)[1]) : (x.q || x.n)[0];
-    b.innerHTML =
-      '<div class="fa-a no-tr' +
-      (dir ? (dir > 0 ? ' on' : ' back') : '') +
-      '">' +
-      (x.n ? ruleHtml(x) : answerHtml(x)) +
-      '</div>';
+    b.innerHTML = '<div class="fa-a no-tr' + anim + '">' + (x.n ? ruleHtml(x) : answerHtml(x)) + '</div>';
+    if (anim) {
+      var pane = b.firstElementChild,
+        clearAnim = function () {
+          if (pane) pane.classList.remove('fa-fwd', 'fa-bwd');
+        };
+      if (pane) {
+        pane.addEventListener('animationend', clearAnim, { once: true });
+        setTimeout(clearAnim, 340);
+      }
+    }
     if (A.ar()) A.localize(b);
     b.scrollTop = 0;
-    sheet.el.querySelector('[data-a="fa-back"]').hidden = trail.length < 2;
+    var bk = sheet.el.querySelector('[data-a="fa-back"]');
+    if (bk) bk.hidden = trail.length < 2;
+  }
+  function stepBack() {
+    if (!sheet || sheet.closed || trail.length < 2) return false;
+    trail.pop();
+    fill(trail[trail.length - 1], -1);
+    return true;
   }
   A.answerSheet = function (id) {
     if (!byId[id] && !ruleId[id]) return;
@@ -403,14 +424,24 @@
       return fill(id, 1);
     }
     trail = [id];
-    sheet = A.sheet(' ', '', {
+    var curSheet = null;
+    curSheet = sheet = A.sheet(' ', '', {
       cls: 'ample fa-sheet no-tr',
       head:
         '<button type="button" class="ib ghost fa-bk" data-a="fa-back" hidden aria-label="' +
         esc(L('Back', 'رجوع')) +
         '">' +
         ic('left', 's') +
-        '</button>'
+        '</button>',
+      onBack: function () {
+        return stepBack() ? false : true;
+      },
+      onCleanup: function () {
+        if (sheet === curSheet) {
+          sheet = null;
+          trail = [];
+        }
+      }
     });
     fill(id);
   };
@@ -419,47 +450,60 @@
     A.answerSheet(el.dataset.id);
   };
   A.acts['fa-back'] = function () {
-    trail.pop();
-    fill(trail[trail.length - 1], -1);
+    if (stepBack()) A.N.haptic('tick');
   };
   A.acts['fa-verse'] = function (el) {
     A.closeSheets();
     A.go(el.getAttribute('href'));
   };
   A.acts['fa-share'] = function (el) {
-    var x = byId[el.dataset.id];
-    if (!x) return;
+    var x = byId[el.dataset.id],
+      rule = !x ? ruleId[el.dataset.id] : null;
+    if (!x && !rule) return;
     function t(p) {
       return A.ar() ? A.arDigits(p[1]) : p[0];
     }
-    var title = t(x.q),
-      parts = [{ title: word(x), body: t(x.w) }];
-    if (x.d)
-      parts.push({
-        title: L('Who says what', 'أقوال العلماء'),
-        body: x.d
-          .map(function (d) {
-            return t(d[0]) + ': ' + t(d[1]) + '.';
-          })
-          .join(' ')
-      });
-    if (x.m) parts.push({ title: L('In practice', 'في العمل'), body: t(x.m) });
-    var refs = (x.h || [])
+    var src = x || rule,
+      title = t(x ? x.q : rule.n),
+      parts = [];
+    if (x) {
+      parts.push({ title: word(x), body: t(x.w) });
+      if (x.d)
+        parts.push({
+          title: L('Who says what', 'أقوال العلماء'),
+          body: x.d
+            .map(function (d) {
+              return t(d[0]) + ': ' + t(d[1]) + '.';
+            })
+            .join(' ')
+        });
+      if (x.m) parts.push({ title: L('In practice', 'في العمل'), body: t(x.m) });
+    } else {
+      parts.push({ title: L('The principle', 'القاعدة'), body: t(rule.w) });
+      if (rule.e) parts.push({ title: L('For example', 'مثال'), body: t(rule.e) });
+    }
+    var refs = (src.h || [])
       .map(function (k) {
         return A.T(A.refLabel(k.replace(/#.*/, '')));
       })
       .concat(
-        x.s.map(function (s) {
+        (src.v || []).map(function (v) {
+          var p = v.split(':');
+          return K.name(+p[0]) + ' ' + p.map(A.fmtN).join(':');
+        }),
+        src.s.map(function (s) {
           return t(s[0]) + (s[1] ? ' ' + t(s[1]) : '');
         })
       );
+    var cardOpts = x ? { verdict: SAY[x.a][1] } : { arabicTitle: rule.n[1] };
     A.openCardSheet({
       title: title,
-      draw: function (fmt, k) {
-        return A.guidanceCard(title, parts, refs.slice(0, 4), fmt, k);
+      arabic: rule ? rule.n[1] : '',
+      draw: function (fmt, k, opts) {
+        return A.guidanceCard(title, parts, refs.slice(0, 4), fmt, k, Object.assign({}, cardOpts, opts));
       },
       text: function () {
-        var links = x.s.map(function (s) {
+        var links = src.s.map(function (s) {
           var en = s[3] === 1 ? s[2] : s[3],
             ar = A.ar();
           return t(s[0]) + '\n' + href(ar ? s[2] || s[3] : en || s[2], ar ? !!s[2] : !en);
@@ -467,6 +511,7 @@
         return A.withAppLink(
           [title]
             .concat(
+              rule && !A.ar() ? [rule.n[1]] : [],
               parts.map(function (p) {
                 return p.title + '\n' + p.body;
               }),

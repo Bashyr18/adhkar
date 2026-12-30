@@ -764,7 +764,13 @@
     document.body.appendChild(sh);
     var onKey = function (e) {
       if (e.key === 'Escape') {
-        if (opts.onEscape && opts.onEscape() === false) {
+        if (opts.onEscape) {
+          if (opts.onEscape() === false) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+        } else if (opts.onBack && opts.onBack() === false) {
           e.preventDefault();
           e.stopPropagation();
           return;
@@ -775,13 +781,17 @@
       } else A.trapFocus(sh, e);
     };
     sh.addEventListener('keydown', onKey);
+    var stopDrag = null;
     var o = {
       el: sh,
+      onBack: opts.onBack || null,
       close: function (silent) {
         if (o.closed) return;
         o.closed = true;
         sh.removeEventListener('keydown', onKey);
-        sheetStack.splice(sheetStack.indexOf(o), 1);
+        if (stopDrag) stopDrag();
+        var idx = sheetStack.indexOf(o);
+        if (idx >= 0) sheetStack.splice(idx, 1);
         A.syncBack();
         scrim.classList.add('out');
         sh.classList.add('out');
@@ -801,7 +811,7 @@
     scrim.addEventListener('click', function () {
       o.close();
     });
-    dragClose(sh, o, scrim);
+    stopDrag = dragClose(sh, o, scrim);
     sheetStack.push(o);
     A.syncBack();
     if (opts.mount) opts.mount(sh, o);
@@ -981,7 +991,34 @@
       setTimeout(edge, 280);
     });
     body.addEventListener('scroll', onSheetScroll, { passive: true });
+    /* Reset any mid-drag inline transforms on rotation/resize and keep scroll cues accurate when content swaps */
+    function onResize() {
+      if (y0 != null) {
+        y0 = null;
+        locked = false;
+        dy = 0;
+        vy = 0;
+        sh.style.transition = '';
+        sh.style.transform = '';
+        if (scrim) {
+          scrim.style.transition = '';
+          scrim.style.opacity = '';
+        }
+      }
+      onSheetScroll();
+    }
+    window.addEventListener('resize', onResize, { passive: true });
+    var mo = null;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(onSheetScroll);
+      mo.observe(body, { childList: true });
+    }
     requestAnimationFrame(edge);
+    return function () {
+      window.removeEventListener('resize', onResize);
+      if (mo) mo.disconnect();
+      if (edgeRaf) cancelAnimationFrame(edgeRaf);
+    };
   }
   A.closeSheets = function () {
     sheetStack.slice().forEach(function (s) {
@@ -2104,8 +2141,9 @@
       (r.name === 'desk' && (r.a[0] === 'print' || r.a[0] === 'pc'));
     if (!reuse && !main && !v.bare && v.html.indexOf('data-a="back"') < 0) v.html = A.back('Back', '#/') + v.html;
     titles[location.hash || '#/'] = v.title;
-    /* A device rotation can rebuild Today under the open reminder sheet. */
-    if (!same || !opts.keep || !document.querySelector('.sheet:not(.out) .rem-hub')) A.closeSheets();
+    /* A device rotation or unfold can rebuild the page under an open sheet: keep it open on same-route layout switches. */
+    if (!same || (!opts.preserveSheets && (!opts.keep || !document.querySelector('.sheet:not(.out) .rem-hub'))))
+      A.closeSheets();
     if (same && opts.keep && v.still && cur && cur.key === key && cur.still === v.still && renew(v)) {
       built = { key: key, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow() };
       if (cur.settle) cur.settle();
@@ -2435,7 +2473,9 @@
   /* native back: close sheet → reader → history */
   A.handleBack = function () {
     if (sheetStack.length) {
-      sheetStack[sheetStack.length - 1].close();
+      var top = sheetStack[sheetStack.length - 1];
+      if (top.onBack && top.onBack() === false) return true;
+      top.close();
       return true;
     }
     var r = parse();
@@ -2527,17 +2567,22 @@
     if (!preview) return;
     var el = preview.el;
     preview = null;
-    el.style.transition = now ? 'none' : 'transform .28s var(--out), opacity .28s var(--out)';
+    if (now) {
+      el.style.transition = '';
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.style.willChange = '';
+      el.style.transformOrigin = '';
+      return;
+    }
+    el.style.transition = 'transform .28s var(--out), opacity .28s var(--out)';
     el.style.transform = '';
     el.style.opacity = '';
     el.style.willChange = '';
-    setTimeout(
-      function () {
-        el.style.transition = '';
-        el.style.transformOrigin = '';
-      },
-      now ? 0 : 300
-    );
+    setTimeout(function () {
+      el.style.transition = '';
+      el.style.transformOrigin = '';
+    }, 300);
   }
   window.__native.onRoute = function (h) {
     if (h && h.charAt(0) === '#') {

@@ -390,7 +390,7 @@ svg {
     gap: 2px;
   }
 }
-.back {
+:where(a, button).back {
   align-self: flex-start;
   display: inline-flex;
   align-items: center;

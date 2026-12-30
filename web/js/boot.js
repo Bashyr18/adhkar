@@ -30,7 +30,7 @@
       if (e.matches && !window.Desk && window.A && A.loadChunk) {
         loadDeskAndPrint().then(
           function () {
-            if (A.render) A.render();
+            if (A.render) A.render({ keep: true, preserveSheets: true });
           },
           function () {
             /* retain the working narrow layout */

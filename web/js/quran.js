@@ -439,10 +439,33 @@
     if (kh.on) for (var p = x.p; p <= x.end; p++) if (kh.read[p]) n++;
     return n / (x.end - x.p + 1);
   };
-  /* ---------- tarāwīḥ ----------
+  /* ---------- qiyām al-layl / tarāwīḥ ----------
      Where the prayer has reached, in quarters of a ḥizb, night by night. It is kept apart from the reader's own khatm:
      what is heard behind an imam is not what one has read. Behind an imam a night missed goes on without us, so the
-     nights between are reckoned at his pace; one who leads takes up where they stopped. */
+     nights between are reckoned at his pace; one who leads takes up where they stopped. Nights logged in or outside
+     Ramaḍān share one continuous history under S.ramadan.taraweeh (with S.nights honoured when present). */
+  K.nightRak = function (k) {
+    var tw = (S.ramadan && S.ramadan.taraweeh) || {},
+      n = (S.nights || {})[k];
+    return tw[k] || (n && n.pray ? n.rak || 1 : 0);
+  };
+  K.nightHistory = function () {
+    var seen = {},
+      tw = (S.ramadan && S.ramadan.taraweeh) || {},
+      ns = S.nights || {};
+    Object.keys(tw).forEach(function (k) {
+      if (tw[k]) seen[k] = tw[k];
+    });
+    Object.keys(ns).forEach(function (k) {
+      if (ns[k] && ns[k].pray && !seen[k]) seen[k] = ns[k].rak || 1;
+    });
+    return Object.keys(seen)
+      .sort()
+      .reverse()
+      .map(function (k) {
+        return { k: k, rak: seen[k], ramadan: A.isRamadanNight(k) };
+      });
+  };
   K.quarter = function (i) {
     var r = Q.r[i - 1];
     return { s: r[0], a: r[1], p: r[2], line: r[3] };
@@ -493,7 +516,7 @@
       from: got && got < r.from ? got : r.from,
       to: got || r.to,
       reached: got || 0,
-      rak: (S.ramadan.taraweeh || {})[k] || 0,
+      rak: K.nightRak(k),
       done: r.done
     };
   };
@@ -532,7 +555,7 @@
           k: k,
           from: got ? Math.min(got, r.from) : r.from,
           to: got || r.to,
-          rak: (S.ramadan.taraweeh || {})[k] || 0
+          rak: K.nightRak(k)
         };
   };
   /* ---------- reminders ----------
@@ -587,11 +610,12 @@
     }
     if (r.tw && !A.prayerExcused(k, 'isha')) {
       var tw = K.twOn(k),
-        way = D().tw.way;
-      if (tw && way === 'home' && !tw.rak)
+        way = D().tw.way,
+        isRam = A.isRamadanNight(k);
+      if (way === 'home' && !K.nightRak(k))
         add(
           'tw',
-          L('Tarāwīḥ tonight', 'تراويح الليلة'),
+          isRam ? L('Tarāwīḥ tonight', 'تراويح الليلة') : L('Qiyām al-layl tonight', 'قيام الليل الليلة'),
           L('Your passages, rakʿah by rakʿah', 'مقاطعك ركعة ركعة'),
           '#/quran/tarawih'
         );
@@ -599,7 +623,11 @@
       if (x && !(today && x.done))
         add(
           'tw',
-          way === 'lead' ? L('You lead tonight', 'إمامتك الليلة') : L('Tonight behind the imam', 'الليلة خلف الإمام'),
+          way === 'lead'
+            ? L('You lead tonight', 'إمامتك الليلة')
+            : isRam
+              ? L('Tonight behind the imam', 'الليلة خلف الإمام')
+              : L('Qiyām al-layl tonight', 'قيام الليل الليلة'),
           at(x.a) + L(' to ', ' إلى ') + at(x.b) + ' · ' + pages(x.n),
           '#/q/tw'
         );
@@ -1042,6 +1070,7 @@
     if (n.t && n.t.isha && n.now >= n.t.isha && !K.readToday(562))
       out.push({ id: 'mulk', t: L('Al-Mulk before sleep', 'الملك قبل النوم'), p: near(562, 564), a: 67 });
     var tw = K.tarawih(),
+      isRam = A.isRamadanNow(),
       hour = n.t && n.t.maghrib && n.now >= n.t.maghrib;
     /* one who leads prepares through the day; one who follows is shown it as the prayer comes near */
     var mine = tw && !tw.over && !tw.rak && !tw.done && D().tw.way && D().tw.way !== 'home' && K.twPages(tw),
@@ -1049,7 +1078,11 @@
     if (mine && !(leads && mine.done) && (leads || hour || tw.tonight))
       out.push({
         id: 'tarawih',
-        t: leads ? L('You lead tonight', 'إمامتك الليلة') : L('Tonight’s tarāwīḥ', 'تراويح الليلة'),
+        t: leads
+          ? L('You lead tonight', 'إمامتك الليلة')
+          : isRam
+            ? L('Tonight’s tarāwīḥ', 'تراويح الليلة')
+            : L('Tonight’s qiyām al-layl', 'قيام الليل الليلة'),
         p: leads ? mine.p : mine.a.p,
         a: mine.p === mine.a.p ? mine.a.s : 0,
         to: mine.b.p

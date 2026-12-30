@@ -158,8 +158,8 @@
       ready: function (then) {
         pic(id, then);
       },
-      draw: function (fmt, k) {
-        return poster(id, fmt, k);
+      draw: function (fmt, k, opts) {
+        return poster(id, fmt, k, opts);
       },
       wide: function () {
         var g = A.cardPage(1080, 540, 1);
@@ -174,7 +174,7 @@
   };
 
   /* the card to send: the picture above, the greeting beneath it in its own light */
-  function poster(id, fmt, k) {
+  function poster(id, fmt, k, opts) {
     var W = 1080,
       H = fmt === 'post' ? 1350 : 1920,
       g = A.cardPage(W, H, k);
@@ -182,6 +182,8 @@
     var d = DAYS[id],
       w = words(id),
       ar = A.ar(),
+      large = !!(opts && opts.large),
+      scale = large ? 1.15 : 1,
       split = Math.round(H * (fmt === 'post' ? 0.56 : 0.58)),
       ink = INK[id];
     g.fillStyle = ink;
@@ -225,15 +227,15 @@
     g.restore();
     var top = y + 78,
       room = H - 178 - top,
-      s = d.k ? 66 : 86,
-      e = 38,
+      s = Math.round((d.k ? 66 : 86) * scale),
+      e = Math.round(38 * scale),
       al,
       el;
-    for (; s > 30; s -= 2, e = Math.max(24, e - 1)) {
+    for (; s > 24; s -= 2, e = Math.max(20, Math.round(e * 0.96))) {
       g.font = '400 ' + s + 'px Amiri, serif';
-      al = A.wrapText(g, w.ar, W - 190);
+      al = A.wrapText(g, w.ar, W - 180);
       g.font = '500 ' + e + 'px Quicksand, sans-serif';
-      el = ar ? [] : A.wrapText(g, d.k ? '“' + w.en + '”' : w.en, W - 220);
+      el = ar ? [] : A.wrapText(g, d.k ? '“' + w.en + '”' : w.en, W - 200);
       if (al.length * s * 1.75 + el.length * e * 1.45 + 24 <= room) break;
     }
     var yy = top + Math.max(0, (room - al.length * s * 1.75 - el.length * e * 1.45 - 24) / 2);

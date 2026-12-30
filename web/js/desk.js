@@ -810,7 +810,7 @@
     if (tab && (roomy() !== wasRoomy || innerWidth < 1000 !== wasMini)) {
       wasRoomy = roomy();
       wasMini = innerWidth < 1000;
-      A.rerender();
+      A.render({ keep: true, preserveSheets: true });
       return;
     }
     clearTimeout(wide._r);

@@ -558,7 +558,7 @@
         marks: [],
         led: {},
         lead: { len: 'usual', plan: {} },
-        /* tarāwīḥ: behind an imam or leading, how many rakʿahs, and the quarter of a ḥizb reached each night */
+        /* qiyām al-layl / tarāwīḥ: behind an imam, leading or at home, rakʿahs, and the quarter reached each night */
         tw: { way: '', rak: 8, part: 0, end: 0, to: {} },
         rem: { khatm: '', tw: '', hifz: '' },
         home: '',
@@ -853,7 +853,7 @@
       Object.keys(q.led).forEach(function (x) {
         if (!place(x) || !date(q.led[x])) delete q.led[x];
       });
-      var PLAN_KEY = /^(?:fajr|maghrib|isha|tarawih):(?:short|usual|long)(?:8|10|20)?$/;
+      var PLAN_KEY = /^(?:fajr|maghrib|isha|tarawih):(?:short|usual|long)(?:2|4|6|8|10|20)?$/;
       Object.keys(q.lead.plan).forEach(function (k) {
         var set = q.lead.plan[k];
         if (!PLAN_KEY.test(k) || !Array.isArray(set)) {
@@ -877,7 +877,7 @@
         if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(q.rem[k]) < 0) q.rem[k] = '';
       });
       if (['khatm', 'hifz', 'off'].indexOf(q.home) < 0) q.home = '';
-      if ([8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
+      if ([2, 4, 6, 8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
       Object.keys(q.tw.to).forEach(function (k) {
         var n = q.tw.to[k];
         if (!date(k) || !(num(n) || typeof n === 'string') || !/^[1-9]\d{0,2}$/.test(String(n)) || +n > 240)
@@ -2117,6 +2117,25 @@
   A.hijriText = function (key) {
     var h = A.hijri(key);
     return h.d + ' ' + h.name + ' ' + h.y + ' AH';
+  };
+  /* Whether the given moment (or now) falls inside Ramaḍān by the Islamic day, which begins at Maghrib
+     and honours the user's Hijri adjustment: includes the evening 1 Ramaḍān begins and ends at Maghrib
+     on the last day of Ramaḍān (the evening before ʿĪd al-Fiṭr). */
+  A.isRamadanNow = function (ms) {
+    var now = ms != null ? ms : Date.now(),
+      k = A.keyAt(now),
+      t = S.loc ? A.pday(k) : null,
+      evening = t && isFinite(t.maghrib) ? now >= t.maghrib : new Date(now).getHours() >= 18;
+    return A.hijri(evening ? A.shift(k, 1) : k).m === 9;
+  };
+  /* Whether the night following civil day k (Maghrib of k to Fajr of k+1) is a night of Ramaḍān. */
+  A.isRamadanNight = function (k) {
+    return A.hijri(A.shift(k, 1)).m === 9;
+  };
+  /* Name of the night prayer: Tarāwīḥ in Ramaḍān, Qiyām al-layl outside it. */
+  A.nightPrayerName = function (inRamadan) {
+    var rm = inRamadan === undefined ? A.isRamadanNow() : !!inRamadan;
+    return rm ? (A.ar() ? 'التراويح' : 'Tarāwīḥ') : A.ar() ? 'قيام الليل' : 'Qiyām al-layl';
   };
 
   /* Current position in the prayer day. */

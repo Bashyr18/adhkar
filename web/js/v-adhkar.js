@@ -566,54 +566,117 @@
     var isAr = A.ar(),
       sigTxt = isAr ? 'تطبيق الأذكار' : 'ADHKĀR · أذكار';
     g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 25px Amiri, serif' : '700 24px Quicksand, sans-serif';
-    g.fillStyle = 'rgba(248,243,234,.58)';
+    g.font = isAr ? '700 22px Amiri, serif' : '700 20px Quicksand, sans-serif';
+    g.fillStyle = 'rgba(248,243,234,.48)';
     g.fillText(sigTxt, W / 2, sigY);
     var sw = g.measureText(sigTxt).width / 2;
     g.strokeStyle = colour;
-    g.lineWidth = 1.4;
+    g.lineWidth = 1.2;
     g.beginPath();
-    g.moveTo(W / 2 - sw - 46, sigY - 8);
-    g.lineTo(W / 2 - sw - 16, sigY - 8);
-    g.moveTo(W / 2 + sw + 16, sigY - 8);
-    g.lineTo(W / 2 + sw + 46, sigY - 8);
+    g.moveTo(W / 2 - sw - 38, sigY - 7);
+    g.lineTo(W / 2 - sw - 14, sigY - 7);
+    g.moveTo(W / 2 + sw + 14, sigY - 7);
+    g.lineTo(W / 2 + sw + 38, sigY - 7);
     g.stroke();
   };
 
-  /* Share image. fmt 'status' = 9:16 (WhatsApp status), 'post' = 4:5. The Arabic is sized to fill its space evenly,
-     then the translation; the block is centred between a quiet header and footer. */
-  A.shareCard = function (it, colTitle, hue, fmt, k) {
+  /* Balance wrapped lines so the last line is never a lonely single word when space allows. */
+  function balanceLines(g, lines, max) {
+    if (lines.length < 2) return lines;
+    var out = lines.slice(),
+      end = out.length - 1;
+    if (g.measureText(out[end]).width < max * 0.34) {
+      var prev = out[end - 1].split(' ');
+      while (prev.length > 2 && g.measureText(out[end]).width < max * 0.48) {
+        var moved = prev[prev.length - 1] + ' ' + out[end];
+        if (g.measureText(moved).width > max) break;
+        prev.pop();
+        out[end] = moved;
+      }
+      out[end - 1] = prev.join(' ');
+    }
+    return out;
+  }
+  function drawDiamondRule(g, mid, y, halfW, lineCol, gemCol) {
+    g.strokeStyle = lineCol;
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.moveTo(mid - halfW, y);
+    g.lineTo(mid - 14, y);
+    g.moveTo(mid + 14, y);
+    g.lineTo(mid + halfW, y);
+    g.stroke();
+    g.fillStyle = gemCol;
+    g.beginPath();
+    g.moveTo(mid, y - 7);
+    g.lineTo(mid + 7, y);
+    g.lineTo(mid, y + 7);
+    g.lineTo(mid - 7, y);
+    g.closePath();
+    g.fill();
+  }
+
+  /* Share image. fmt 'status' = 9:16 (WhatsApp status), 'post' = 4:5. Measures Arabic, translation and
+     reference jointly so short content feels calm and generous while long Qurʾān/duʿāʾ/hadith stay
+     100% whole and legible without truncation. opts.large boosts the target type scale (A+). */
+  A.shareCard = function (it, colTitle, hue, fmt, k, opts) {
     var W = 1080,
-      H = fmt === 'post' ? 1350 : 1920,
+      post = fmt === 'post',
+      H = post ? 1350 : 1920,
       g = A.cardPage(W, H, k);
     if (!g) return null;
     var cv = g.canvas,
-      c = A.HUES[hue === 'gold' ? 'goldh' : hue] || A.HUES.gold;
-    var M = cardFrame(g, W, H, c);
-    var isAr = A.ar && A.ar();
-    /* header: an eight-point star, the collection, today's date */
-    var hy = fmt === 'post' ? 136 : 182;
+      c = A.HUES[hue === 'gold' ? 'goldh' : hue] || A.HUES.gold,
+      M = cardFrame(g, W, H, c),
+      isAr = A.ar && A.ar(),
+      large = !!(opts && opts.large),
+      scale = large ? 1.16 : 1,
+      tw = W - 2 * M - 96;
+
+    /* header: an eight-point star, the collection (wrapped cleanly), today's Hijri date */
+    var hy = post ? 128 : 164;
     g.fillStyle = hexA(c[0], 0.92);
-    star(g, W / 2, hy - 54, 18, 12.5);
+    star(g, W / 2, hy - 48, 16, 11.2);
     g.fill();
     g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 32px Amiri, serif' : '700 30px Quicksand, sans-serif';
+    var headSize = isAr ? 34 : 28;
+    g.font = isAr ? '700 ' + headSize + 'px Amiri, serif' : '700 ' + headSize + 'px Quicksand, sans-serif';
     g.fillStyle = hexA(c[0], 0.96);
-    var headTitle = isAr
-      ? A.T(colTitle || 'Adhkār')
-      : String(colTitle || 'Adhkār')
-          .toUpperCase()
-          .split('')
-          .join(String.fromCharCode(8202));
-    g.fillText(headTitle, W / 2, hy);
-    g.font = isAr ? '400 28px Amiri, serif' : '600 27px Quicksand, sans-serif';
-    g.fillStyle = 'rgba(245,240,231,.6)';
-    g.fillText(A.hijriText(it.day || A.today()), W / 2, hy + 44);
-    /* body: generous real-estate usage so Arabic and translation read effortlessly on mobile screens */
-    var top = hy + 92,
-      bottom = H - (fmt === 'post' ? 196 : 254),
-      area = bottom - top,
-      tw = W - 2 * M - 92;
+    var rawHead = isAr ? A.T(colTitle || 'Adhkār') : String(colTitle || 'Adhkār').toUpperCase();
+    var headLines = balanceLines(g, wrap(g, rawHead, tw), tw).slice(0, 2);
+    var headStep = isAr ? 48 : 38;
+    headLines.forEach(function (hl, idx) {
+      g.fillText(hl, W / 2, hy + idx * headStep);
+    });
+    var dateY = hy + (headLines.length - 1) * headStep + (isAr ? 46 : 40);
+    g.font = isAr ? '400 26px Amiri, serif' : '600 25px Quicksand, sans-serif';
+    g.fillStyle = 'rgba(245,240,231,.58)';
+    g.fillText(A.hijriText(it.day || A.today()), W / 2, dateY);
+
+    /* footer: wrapped reference (always whole & readable) + small quiet brand */
+    var sigY = H - (post ? 86 : 98),
+      refText = '';
+    if (it.refs && it.refs[0]) {
+      var refLabel = isAr ? A.T(it.refs[0].l) : it.refs[0].l;
+      refText = refLabel + (it.target > 1 ? '  ·  ×' + A.fmtN(it.target) : '');
+    }
+    var refSize = isAr ? 30 : 27,
+      refStep = isAr ? 46 : 36,
+      refLines = [];
+    if (refText) {
+      g.direction = isAr ? 'rtl' : 'ltr';
+      for (; refSize >= 21; refSize -= 2) {
+        g.font = isAr ? '700 ' + refSize + 'px Amiri, serif' : '700 ' + refSize + 'px Quicksand, sans-serif';
+        refLines = balanceLines(g, wrap(g, refText, tw), tw);
+        if (refLines.length <= 2) break;
+      }
+      refStep = Math.round(refSize * (isAr ? 1.52 : 1.34));
+    }
+    var refFirstY = refLines.length ? sigY - 42 - (refLines.length - 1) * refStep : sigY - 26;
+    var top = dateY + (post ? 34 : 44),
+      bottom = refFirstY - (refLines.length ? Math.round(refSize * 1.1) + 28 : 24),
+      area = Math.max(200, bottom - top);
+
     /* the basmalah keeps its own line; the āyāt after it flow on */
     var keepBsm = function (x) {
       var p = String(x || '').split('\n');
@@ -624,108 +687,146 @@
     var ar = keepBsm(it.ar),
       en = isAr ? '' : keepBsm(it.en),
       af = it.quran ? '"Amiri Quran", Amiri, serif' : 'Amiri, serif',
-      aS,
-      aL,
-      eS,
-      eL;
-    g.direction = 'rtl';
-    for (aS = isAr ? 104 : 98; aS >= 20; aS -= 2) {
+      arLH = it.quran ? 1.84 : 1.74,
+      enLH = 1.44;
+
+    /* Joint solver: find the largest (aS, eS) that keeps BOTH Arabic and English 100% whole. */
+    var maxA = Math.round((post ? (isAr ? 94 : 84) : isAr ? 108 : 96) * scale),
+      maxE = Math.round((post ? 42 : 48) * scale),
+      divGap = en ? (post ? 58 : 72) : 0,
+      best = null;
+
+    function measurePair(aS, eS) {
+      g.direction = 'rtl';
       g.font = '400 ' + aS + 'px ' + af;
-      aL = wrap(g, ar, tw);
-      if (aL.length * aS * 1.8 <= area * (en ? 0.58 : 0.9)) break;
+      var aL = wrap(g, ar, tw),
+        aH = aL.length * aS * arLH;
+      var eL = [],
+        eH = 0;
+      if (en) {
+        g.direction = 'ltr';
+        g.font = '500 ' + eS + 'px Quicksand, sans-serif';
+        eL = balanceLines(g, wrap(g, '“' + en + '”', tw), tw);
+        eH = eL.length * eS * enLH;
+      }
+      var gap = en ? Math.max(36, Math.min(divGap, Math.round(eS * 1.65))) : 0;
+      return { aS: aS, eS: eS, aL: aL, eL: eL, aH: aH, eH: eH, gap: gap, total: aH + (en ? gap + eH : 0) };
     }
-    g.direction = 'ltr';
-    var left = area - aL.length * aS * 1.8 - 84;
-    for (eS = 44; eS >= 22; eS -= 2) {
-      g.font = '500 ' + eS + 'px Quicksand, sans-serif';
-      eL = en ? wrap(g, '“' + en + '”', tw) : [];
-      if (eL.length * eS * 1.48 <= left) break;
+
+    var targetArea = area * (large ? 0.96 : 0.92);
+    for (var aS = maxA; aS >= 22; aS -= 2) {
+      var eTry = en ? Math.min(maxE, Math.max(18, Math.round(aS * 0.56))) : 0;
+      var m = measurePair(aS, eTry);
+      if (m.total <= targetArea) {
+        /* If English can comfortably grow a bit without exceeding the box (short Arabic + longer English), try bumping it */
+        if (en && eTry < maxE) {
+          for (var eUp = Math.min(maxE, Math.round(aS * 0.64)); eUp > eTry; eUp -= 2) {
+            var m2 = measurePair(aS, eUp);
+            if (m2.total <= targetArea) {
+              m = m2;
+              break;
+            }
+          }
+        }
+        best = m;
+        break;
+      }
+      /* For long bilingual passages, also allow English to step slightly tighter than 0.56*aS while staying legible */
+      if (en && eTry > 18) {
+        var foundTight = null;
+        for (var eLo = eTry - 2; eLo >= Math.max(16, Math.round(aS * 0.44)); eLo -= 2) {
+          var mt = measurePair(aS, eLo);
+          if (mt.total <= targetArea) {
+            foundTight = mt;
+            break;
+          }
+        }
+        if (foundTight) {
+          best = foundTight;
+          break;
+        }
+      }
     }
-    var maxE = Math.max(0, Math.floor(left / (eS * 1.48)));
-    if (eL.length > maxE) {
-      eL = eL.slice(0, maxE);
-      if (eL.length) eL[eL.length - 1] = eL[eL.length - 1].replace(/\s*\S*$/, '…');
+    if (!best) {
+      /* Ultra-long passage (e.g. Āyat ad-Dayn): shrink cleanly until 100% fits, never truncating Qurʾān or duʿāʾ */
+      for (var uA = 20; uA >= 12; uA -= 1) {
+        var uE = en ? Math.max(11, Math.round(uA * 0.72)) : 0;
+        var mu = measurePair(uA, uE);
+        if (mu.total <= area * 0.98) {
+          best = mu;
+          break;
+        }
+      }
+      if (!best) best = measurePair(12, en ? 11 : 0);
     }
-    var block = aL.length * aS * 1.8 + (eL.length ? 84 + eL.length * eS * 1.48 : 0),
-      y0 = top + Math.max(0, (area - block) / 2);
+
+    var y0 = top + Math.max(0, (area - best.total) * 0.48);
     g.direction = 'rtl';
-    g.font = '400 ' + aS + 'px ' + af;
+    g.font = '400 ' + best.aS + 'px ' + af;
     g.fillStyle = '#faf5eb';
-    aL.forEach(function (l, i) {
-      g.fillText(l, W / 2, y0 + i * aS * 1.8 + aS * 1.2);
+    best.aL.forEach(function (l, i) {
+      g.fillText(l, W / 2, y0 + i * best.aS * arLH + best.aS * 1.16);
     });
-    g.direction = 'ltr';
-    if (eL.length) {
-      var oy = y0 + aL.length * aS * 1.8 + 38;
-      g.strokeStyle = hexA(c[0], 0.55);
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(W / 2 - 104, oy);
-      g.lineTo(W / 2 - 16, oy);
-      g.moveTo(W / 2 + 16, oy);
-      g.lineTo(W / 2 + 104, oy);
-      g.stroke();
-      g.fillStyle = hexA(c[0], 0.9);
-      g.beginPath();
-      g.moveTo(W / 2, oy - 8);
-      g.lineTo(W / 2 + 8, oy);
-      g.lineTo(W / 2, oy + 8);
-      g.lineTo(W / 2 - 8, oy);
-      g.closePath();
-      g.fill();
-      g.font = '500 ' + eS + 'px Quicksand, sans-serif';
-      g.fillStyle = 'rgba(248,243,234,.88)';
-      eL.forEach(function (l, i) {
-        g.fillText(l, W / 2, oy + 46 + i * eS * 1.48 + eS * 0.78);
+    if (best.eL.length) {
+      g.direction = 'ltr';
+      var oy = y0 + best.aH + best.gap * 0.46;
+      drawDiamondRule(g, W / 2, oy, 96, hexA(c[0], 0.48), hexA(c[0], 0.9));
+      g.font = '500 ' + best.eS + 'px Quicksand, sans-serif';
+      g.fillStyle = 'rgba(248,243,234,.9)';
+      best.eL.forEach(function (l, i) {
+        g.fillText(l, W / 2, y0 + best.aH + best.gap + i * best.eS * enLH + best.eS * 0.8);
       });
     }
-    /* footer: source and a clean minimalist app wordmark */
-    var fy = H - (fmt === 'post' ? 136 : 186);
-    if (it.refs && it.refs[0]) {
+    if (refLines.length) {
       g.direction = isAr ? 'rtl' : 'ltr';
-      g.font = isAr ? '700 28px Amiri, serif' : '700 28px Quicksand, sans-serif';
-      g.fillStyle = hexA(c[0], 0.92);
-      var refLabel = isAr ? A.T(it.refs[0].l) : it.refs[0].l;
-      g.fillText(refLabel + (it.target > 1 ? '  ·  ×' + A.fmtN(it.target) : ''), W / 2, fy);
+      g.font = isAr ? '700 ' + refSize + 'px Amiri, serif' : '700 ' + refSize + 'px Quicksand, sans-serif';
+      g.fillStyle = hexA(c[0], 0.94);
+      refLines.forEach(function (rl, idx) {
+        g.fillText(rl, W / 2, refFirstY + idx * refStep);
+      });
     }
-    A.cardSignature(g, W, fy + 50, hexA(c[0], 0.32));
+    A.cardSignature(g, W, sigY, hexA(c[0], 0.3));
     return cv;
   };
-  /* Measure all three paragraphs and the source line together. Never trim a
-     qualification or an alternative just because the post format is shorter. */
-  A.guidanceCard = function (title, parts, refs, fmt, k) {
+
+  /* Editorial adaptive layout for Fiqh answers, Fiqh principles, and Sunnah day guidance cards.
+     Measures title, optional Arabic maxim, verdict badge, reason, scholar views, practice and sources
+     together as ONE balanced composition for both Status (9:16) and Post (4:5). Never leaves awkward
+     voids on short content, and never truncates or crushes long content. */
+  A.guidanceCard = function (title, parts, refs, fmt, k, opts) {
+    opts = opts || {};
     var W = 1080,
-      H = fmt === 'post' ? 1350 : 1920,
+      post = fmt === 'post',
+      H = post ? 1350 : 1920,
       g = A.cardPage(W, H, k);
     if (!g) return null;
     var ar = A.ar(),
+      large = !!opts.large,
+      scale = large ? 1.16 : 1,
       face = ar ? 'Amiri, serif' : 'Quicksand, sans-serif',
       ink = '#faf5eb',
-      accent = ['#91dfc9', '#f1d59e', '#91dfc9'],
-      width = 880,
-      mid = W / 2;
-    cardFrame(g, W, H, A.HUES.goldh || A.HUES.gold);
+      mid = W / 2,
+      M = cardFrame(g, W, H, A.HUES.goldh || A.HUES.gold),
+      outerW = W - 2 * M - 92,
+      panelPadX = 48,
+      panelW = outerW,
+      innerW = panelW - 2 * panelPadX;
+
+    var TONES = {
+      ok: { fg: '#83e2b2', bg: 'rgba(111,211,160,.14)', bd: 'rgba(111,211,160,.44)' },
+      no: { fg: '#f59d8d', bg: 'rgba(240,138,120,.14)', bd: 'rgba(240,138,120,.44)' },
+      mid: { fg: '#f4dca4', bg: 'rgba(241,213,158,.14)', bd: 'rgba(241,213,158,.44)' },
+      dif: { fg: '#c8b6fb', bg: 'rgba(184,164,248,.15)', bd: 'rgba(184,164,248,.44)' }
+    };
+    var accents = ['#8ce0c3', '#f1d59e', '#8ce0c3'];
+    var verdictTone = opts.verdict && TONES[opts.verdict] ? TONES[opts.verdict] : null;
+
     g.direction = ar ? 'rtl' : 'ltr';
-    function font(size, weight) {
-      g.font = weight + ' ' + size + 'px ' + face;
+    function font(size, weight, customFace) {
+      g.font = weight + ' ' + size + 'px ' + (customFace || face);
     }
-    var head = fmt === 'post' ? 163 : 222;
-    g.fillStyle = accent[1];
-    star(g, mid, head - 65, 17, 12);
-    g.fill();
-    font(ar ? 59 : 49, 700);
-    g.fillStyle = ink;
-    g.fillText(title, mid, head, width);
-    font(ar ? 27 : 24, 700);
-    var sources = wrap(g, refs.join('  ·  '), width),
-      foot = H - (fmt === 'post' ? 132 : 172),
-      sourceY = foot - 54 - (sources.length - 1) * (ar ? 50 : 36),
-      top = head + 30,
-      room = sourceY - 42 - top;
-    // Amiri's marks and the salutation can extend beyond a nominal line box.
-    // Keep enough space for the actual ink, even with a fallback font.
-    function row(text, size, weight, colour) {
-      font(size, weight);
+    function measureRow(text, size, weight, colour, customFace) {
+      font(size, weight, customFace);
       var m = g.measureText(text);
       return {
         text: text,
@@ -735,54 +836,237 @@
         down: Math.max(size * 0.28, m.actualBoundingBoxDescent || 0)
       };
     }
-    var size = ar ? 51 : 44,
-      blocks,
-      height;
-    do {
-      height = 0;
-      blocks = parts.map(function (p, i) {
-        var rows = [row(p.title, Math.round(size * 0.91), 700, accent[i])];
-        font(size, ar ? 400 : 500);
-        var lines = wrap(g, p.body, width),
-          end = lines.length - 1;
-        if (end > 0 && g.measureText(lines[end]).width < width * 0.32) {
-          var tail = lines[end - 1].split(' ');
-          while (tail.length > 2 && g.measureText(lines[end]).width < width * 0.44) {
-            var moved = tail[tail.length - 1] + ' ' + lines[end];
-            if (g.measureText(moved).width > width) break;
-            tail.pop();
-            lines[end] = moved;
-          }
-          lines[end - 1] = tail.join(' ');
-        }
-        lines.forEach(function (line) {
-          rows.push(row(line, size, ar ? 400 : 500, ink));
-        });
-        rows.forEach(function (r) {
-          height += r.up + r.down + size * 0.19;
-        });
-        return rows;
+
+    /* Top crest star */
+    var starY = post ? 104 : 118;
+    g.fillStyle = '#f1d59e';
+    star(g, mid, starY, 15, 10.5);
+    g.fill();
+
+    /* Footer: readable sources + small quiet brand */
+    var sigY = H - (post ? 84 : 96),
+      srcText = (refs || []).filter(Boolean).join('  ·  '),
+      srcSize = post ? (ar ? 30 : 27) : ar ? 33 : 30,
+      srcLines = [],
+      srcStep = ar ? 48 : 39;
+    if (srcText) {
+      for (; srcSize >= 21; srcSize -= 2) {
+        font(srcSize, 700);
+        srcLines = balanceLines(g, wrap(g, srcText, outerW), outerW);
+        if (srcLines.length <= 3) break;
+      }
+      srcStep = Math.round(srcSize * (ar ? 1.54 : 1.36));
+    }
+    var srcFirstY = srcLines.length ? sigY - 46 - (srcLines.length - 1) * srcStep : sigY - 26,
+      srcRuleY = srcLines.length ? srcFirstY - Math.round(srcSize * 1.1) - 16 : sigY - 36,
+      topLimit = starY + (post ? 36 : 44),
+      bottomLimit = srcRuleY - (post ? 24 : 32),
+      room = Math.max(240, bottomLimit - topLimit);
+
+    /* Measure the complete unified composition (Question + optional Arabic maxim + Panel[Verdict, Reason, Practice...]) */
+    function layoutAt(bodySize) {
+      var titleSize = Math.min(
+        post ? (ar ? 62 : 56) : ar ? 82 : 74,
+        Math.max(30, Math.round(bodySize * (ar ? 1.24 : 1.26)))
+      );
+      font(titleSize, 700);
+      var tLines = balanceLines(g, wrap(g, title, outerW), outerW);
+      if (tLines.length > 3 && titleSize > 34) {
+        titleSize = Math.max(30, Math.round(titleSize * 0.86));
+        font(titleSize, 700);
+        tLines = balanceLines(g, wrap(g, title, outerW), outerW);
+      }
+      var titleRows = tLines.map(function (ln) {
+        return measureRow(ln, titleSize, 700, ink);
       });
-      if (height + 48 <= room) break;
-      size--;
-    } while (size > 0);
-    var space = (room - height) / 4,
-      y = top + space;
-    blocks.forEach(function (rows) {
-      rows.forEach(function (r) {
+      var titleLead = Math.round(titleSize * (ar ? 0.28 : 0.22));
+      var titleH = titleRows.reduce(function (s, r) {
+        return s + r.up + r.down + titleLead;
+      }, 0);
+
+      /* Optional Arabic maxim beneath English title (for Principles) */
+      var arMaxRows = [],
+        arMaxH = 0,
+        arMaxGap = 0;
+      if (!ar && opts.arabicTitle) {
+        var amSize = Math.min(post ? 52 : 60, Math.max(28, Math.round(bodySize * 1.14)));
+        g.direction = 'rtl';
+        font(amSize, 400, 'Amiri, serif');
+        var amLines = wrap(g, opts.arabicTitle, outerW);
+        arMaxRows = amLines.map(function (ln) {
+          return measureRow(ln, amSize, 400, '#f1d59e', 'Amiri, serif');
+        });
+        arMaxGap = Math.round(bodySize * 0.3);
+        arMaxH = arMaxRows.reduce(function (s, r) {
+          return s + r.up + r.down + Math.round(amSize * 0.26);
+        }, 0);
+        g.direction = 'ltr';
+      }
+
+      var headerToPanel = Math.round(bodySize * (post ? 0.72 : 0.9));
+      var panelPadY = Math.round(Math.min(54, Math.max(26, bodySize * 0.95)));
+      var bodyLead = Math.round(bodySize * (ar ? 0.34 : 0.28));
+      var secGap = Math.round(bodySize * (post ? 0.85 : 1.0));
+      var panelInnerH = 0;
+
+      var blocks = parts.map(function (p, i) {
+        var isVerdict = i === 0 && !!verdictTone && !!p.title;
+        var b = { isVerdict: isVerdict, pill: null, head: null, rows: [], h: 0 };
+        if (isVerdict) {
+          var pFontSize = Math.max(20, Math.round(bodySize * (ar ? 0.86 : 0.78)));
+          font(pFontSize, 700);
+          var pw = Math.min(innerW, Math.round(g.measureText(p.title).width + pFontSize * 2.1)),
+            ph = Math.round(pFontSize * (ar ? 1.85 : 1.72));
+          b.pill = { text: p.title, font: g.font, w: pw, h: ph, gap: Math.round(bodySize * 0.56) };
+          b.h += ph + b.pill.gap;
+        } else if (p.title) {
+          var hSize = Math.max(20, Math.round(bodySize * (ar ? 0.84 : 0.76)));
+          var hCol = i === 0 ? accents[0] : accents[i % accents.length];
+          b.head = measureRow(p.title, hSize, 700, hCol);
+          b.headGap = Math.round(bodySize * 0.26);
+          b.h += b.head.up + b.head.down + b.headGap;
+        }
+        font(bodySize, ar ? 400 : 500);
+        var bLines = balanceLines(g, wrap(g, p.body, innerW), innerW);
+        var bCol = i === 0 ? ink : 'rgba(248,243,234,.9)';
+        b.rows = bLines.map(function (ln) {
+          return measureRow(ln, bodySize, ar ? 400 : 500, bCol);
+        });
+        b.rows.forEach(function (r, idx) {
+          b.h += r.up + r.down + (idx < b.rows.length - 1 ? bodyLead : 0);
+        });
+        panelInnerH += b.h + (i > 0 ? secGap : 0);
+        return b;
+      });
+
+      var panelH = panelInnerH + 2 * panelPadY;
+      var totalH = titleH + (arMaxH ? arMaxGap + arMaxH : 0) + headerToPanel + panelH;
+      return {
+        bodySize: bodySize,
+        titleRows: titleRows,
+        titleLead: titleLead,
+        titleH: titleH,
+        arMaxRows: arMaxRows,
+        arMaxGap: arMaxGap,
+        arMaxH: arMaxH,
+        headerToPanel: headerToPanel,
+        panelPadY: panelPadY,
+        panelH: panelH,
+        bodyLead: bodyLead,
+        secGap: secGap,
+        blocks: blocks,
+        totalH: totalH
+      };
+    }
+
+    var maxBody = Math.round((post ? (ar ? 52 : 46) : ar ? 70 : 62) * scale),
+      minBody = 18,
+      lay = null,
+      targetRoom = room * (large ? 0.96 : 0.9);
+    for (var sz = maxBody; sz >= minBody; sz -= 1) {
+      var cand = layoutAt(sz);
+      if (cand.totalH <= targetRoom) {
+        lay = cand;
+        break;
+      }
+    }
+    if (!lay) lay = layoutAt(minBody);
+
+    /* Optical vertical centring inside [topLimit .. bottomLimit] */
+    var y = topLimit + Math.max(0, (room - lay.totalH) * 0.46);
+
+    /* 1. Question / Title */
+    g.direction = ar ? 'rtl' : 'ltr';
+    lay.titleRows.forEach(function (r) {
+      g.font = r.font;
+      g.fillStyle = r.colour;
+      g.fillText(r.text, mid, y + r.up);
+      y += r.up + r.down + lay.titleLead;
+    });
+    if (lay.arMaxRows.length) {
+      y += lay.arMaxGap;
+      g.direction = 'rtl';
+      lay.arMaxRows.forEach(function (r) {
         g.font = r.font;
         g.fillStyle = r.colour;
-        g.fillText(r.text, mid, y + r.up, width);
-        y += r.up + r.down + size * 0.19;
+        g.fillText(r.text, mid, y + r.up);
+        y += r.up + r.down + Math.round(lay.bodySize * 0.28);
       });
-      y += space;
+      g.direction = 'ltr';
+    }
+
+    /* Subtle gold diamond divider between question and panel */
+    drawDiamondRule(g, mid, y + lay.headerToPanel * 0.46, 86, 'rgba(241,213,158,.38)', '#f1d59e');
+    y += lay.headerToPanel;
+
+    /* 2. Unified composition panel for Verdict + Reason + Views + Practice */
+    var px = (W - panelW) / 2;
+    g.save();
+    g.fillStyle = 'rgba(255,255,255,0.036)';
+    roundRect(g, px, y, panelW, lay.panelH, 30);
+    g.fill();
+    g.strokeStyle = verdictTone ? verdictTone.bd.replace(/[\d.]+\)$/, '0.24)') : 'rgba(241,213,158,0.18)';
+    g.lineWidth = 1.6;
+    g.stroke();
+    g.restore();
+
+    var py = y + lay.panelPadY;
+    lay.blocks.forEach(function (b, i) {
+      if (i > 0) {
+        /* Hairline separator between sections inside the unified panel */
+        var lineY = py + lay.secGap * 0.5;
+        g.strokeStyle = 'rgba(241,213,158,0.24)';
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(mid - 96, lineY);
+        g.lineTo(mid + 96, lineY);
+        g.stroke();
+        py += lay.secGap;
+      }
+      if (b.pill) {
+        g.save();
+        g.fillStyle = verdictTone.bg;
+        roundRect(g, mid - b.pill.w / 2, py, b.pill.w, b.pill.h, b.pill.h / 2);
+        g.fill();
+        g.strokeStyle = verdictTone.bd;
+        g.lineWidth = 1.8;
+        g.stroke();
+        g.font = b.pill.font;
+        g.fillStyle = verdictTone.fg;
+        g.textBaseline = 'middle';
+        g.fillText(b.pill.text, mid, py + b.pill.h / 2 + (ar ? 2 : 1));
+        g.restore();
+        g.textBaseline = 'alphabetic';
+        py += b.pill.h + b.pill.gap;
+      } else if (b.head) {
+        g.font = b.head.font;
+        g.fillStyle = b.head.colour;
+        g.fillText(b.head.text, mid, py + b.head.up);
+        py += b.head.up + b.head.down + b.headGap;
+      }
+      b.rows.forEach(function (r, idx) {
+        g.font = r.font;
+        g.fillStyle = r.colour;
+        g.fillText(r.text, mid, py + r.up);
+        py += r.up + r.down + (idx < b.rows.length - 1 ? lay.bodyLead : 0);
+      });
     });
-    font(ar ? 27 : 24, 700);
-    g.fillStyle = '#e2c998';
-    sources.forEach(function (line, i) {
-      g.fillText(line, mid, sourceY + i * (ar ? 50 : 36), width);
-    });
-    A.cardSignature(g, W, foot, 'rgba(244,220,164,.32)');
+
+    /* 3. Readable Sources + Small quiet brand */
+    if (srcLines.length) {
+      g.strokeStyle = 'rgba(241,213,158,0.22)';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(mid - 92, srcRuleY);
+      g.lineTo(mid + 92, srcRuleY);
+      g.stroke();
+      font(srcSize, 700);
+      g.fillStyle = '#e8cf9b';
+      srcLines.forEach(function (line, i) {
+        g.fillText(line, mid, srcFirstY + i * srcStep);
+      });
+    }
+    A.cardSignature(g, W, sigY, 'rgba(244,220,164,.28)');
     return g.canvas;
   };
 
@@ -804,21 +1088,23 @@
     A.openCardSheet({
       title: A.T(it.title),
       arabic: it.ar,
-      draw: function (fmt, k) {
-        return A.shareCard(it, c.title, c.hue, fmt, k);
+      draw: function (fmt, k, opts) {
+        return A.shareCard(it, c.title, c.hue, fmt, k, opts);
       },
       text: function () {
         return shareText([it], c.title);
       }
     });
   };
-  /* the foot of a share sheet: the picture first, then its words, a saved copy and the Arabic, as keys beside it */
+  /* the foot of a share sheet: the picture first, then larger type (A+), plain text, a saved copy and the Arabic */
   A.shareFoot = function (arabic) {
-    var key = function (act, icon, t) {
+    var key = function (act, icon, t, extra) {
       return (
         '<button type="button" class="ib" data-sh="' +
         act +
-        '" aria-label="' +
+        '"' +
+        (extra || '') +
+        ' aria-label="' +
         A.T(t) +
         '" title="' +
         A.T(t) +
@@ -832,7 +1118,8 @@
       ic('share', 's') +
       A.T('Share image') +
       '</button>' +
-      key('txt', 'text', 'Share text') +
+      key('size', 'text', 'Larger text', ' aria-pressed="false"') +
+      key('txt', 'journal', 'Share text') +
       (A.N.canSave() ? key('save', 'download', 'Save picture') : '') +
       (arabic ? key('ar', 'copy', 'Copy the Arabic') : '') +
       '</div>'
@@ -841,7 +1128,8 @@
   A.shareFmt =
     '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div>';
   A.openCardSheet = function (card) {
-    var fmt = 'status';
+    var fmt = 'status',
+      large = false;
     A.sheet('Share', '<div class="shareprev"></div>' + A.shareFoot(card.arabic), {
       cls: 'ample',
       head: A.shareFmt,
@@ -849,7 +1137,7 @@
         var draw = function () {
           A.cardReady(card, function () {
             if (!sh.isConnected) return;
-            var cv = card.draw(fmt);
+            var cv = card.draw(fmt, 1, { large: large });
             if (cv) A.showCard(sh, cv, fmt, card.title);
           });
         };
@@ -867,10 +1155,18 @@
           }
           var b = e.target.closest('[data-sh]');
           if (!b) return;
+          if (b.dataset.sh === 'size') {
+            large = !large;
+            b.setAttribute('aria-pressed', large ? 'true' : 'false');
+            b.classList.toggle('on', large);
+            A.N.haptic('tick');
+            draw();
+            return;
+          }
           if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
             A.sendCard(
               function (k) {
-                return card.draw(fmt, k);
+                return card.draw(fmt, k, { large: large });
               },
               card.title,
               b.dataset.sh === 'save'

@@ -5118,6 +5118,222 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     );
     tEnv.w.close();
   }
+
+  /* 12. Qiyām al-layl outside Ramaḍān vs Tarāwīḥ inside Ramaḍān — both edges, Hijri adjustment, search & history */
+  {
+    const base = JSON.parse(JSON.stringify(settled));
+    base.ramadan = {
+      skip: {},
+      taraweeh: { '2026-02-20': 8 },
+      khatm: { juz: {}, done: 0 },
+      owed: 0,
+      owedFrom: '',
+      fitr: {}
+    };
+    base.quran = base.quran || {};
+    base.quran.tw = { way: 'home', rak: 8, part: 0, end: 0, to: {} };
+    base.quran.rem = { khatm: '', tw: 'dhuhr', hifz: '' };
+    /* Find exact first and last civil days of Ramaḍān 1448 using the app's own Hijri calendar */
+    const probe = boot('2027-02-20T12:00:00Z', base);
+    const info = probe.w.A.ramadanInfo();
+    const R1 = info.start;
+    const R0 = probe.w.A.shift(R1, -1);
+    const RL = probe.w.A.shift(R1, info.len - 1);
+    const S1 = probe.w.A.shift(RL, 1);
+    const r0Mag = probe.w.A.pday(R0).maghrib;
+    const rlMag = probe.w.A.pday(RL).maghrib;
+    const rlIsha = probe.w.A.pday(RL).isha;
+    probe.w.close();
+
+    /* Edge 1a: daytime of last day of Shaʿbān (before Maghrib) -> Qiyām al-layl */
+    {
+      const e = boot(new Date(r0Mag - 3600000).toISOString(), base),
+        eA = e.w.A;
+      ok(!eA.isRamadanNow(), 'before Maghrib on last day of Shaʿbān is outside Ramaḍān');
+      ok(eA.nightPrayerName() === 'Qiyām al-layl', 'before Maghrib on last day of Shaʿbān says Qiyām al-layl');
+      visit(e, '#/quran');
+      const pill = e.w.document.querySelector('.qh-ways a[href="#/quran/tarawih"]');
+      ok(pill && pill.textContent.includes('Qiyām al-layl'), 'Qurʾān home pill says Qiyām al-layl before Ramaḍān');
+      visit(e, '#/quran/tarawih');
+      ok(
+        e.w.document.querySelector('h1').textContent.trim() === 'Qiyām al-layl',
+        'Qurʾān night-prayer page says Qiyām al-layl before Ramaḍān'
+      );
+      ok(
+        e.w.document.body.textContent.includes('Recent nights') &&
+          eA.quran.nightHistory().some((x) => x.k === '2026-02-20'),
+        'past Tarāwīḥ history stays visible under Qiyām al-layl'
+      );
+      /* Search: both words always find #/quran/tarawih, titled Qiyām al-layl outside Ramaḍān */
+      const byTw = eA.searchAll('tarawih').list.find((x) => x.d.href === '#/quran/tarawih');
+      const byQy = eA.searchAll('qiyam').list.find((x) => x.d.href === '#/quran/tarawih');
+      ok(byTw && byTw.d.t === 'Qiyām al-layl', 'searching tarawih outside Ramaḍān finds Qiyām al-layl');
+      ok(byQy && byQy.d.t === 'Qiyām al-layl', 'searching qiyam outside Ramaḍān finds Qiyām al-layl');
+      /* Arabic mode */
+      eA.S.prefs.lang = 'ar';
+      eA.applyLang();
+      ok(eA.nightPrayerName() === 'قيام الليل', 'Arabic outside Ramaḍān says قيام الليل');
+      ok(
+        eA.searchAll('تراويح').list.some((x) => x.d.href === '#/quran/tarawih') &&
+          eA.searchAll('قيام الليل').list.some((x) => x.d.href === '#/quran/tarawih'),
+        'Arabic search finds night prayer by both تراويح and قيام الليل'
+      );
+      e.w.close();
+    }
+
+    /* Edge 1b: evening the month begins (after Maghrib on last day of Shaʿbān) -> Tarāwīḥ */
+    {
+      const e = boot(new Date(r0Mag + 1800000).toISOString(), base),
+        eA = e.w.A;
+      ok(eA.isRamadanNow(), 'after Maghrib on evening Ramaḍān begins is inside Ramaḍān');
+      ok(eA.nightPrayerName() === 'Tarāwīḥ', 'evening Ramaḍān begins says Tarāwīḥ');
+      visit(e, '#/quran');
+      const pill = e.w.document.querySelector('.qh-ways a[href="#/quran/tarawih"]');
+      ok(pill && pill.textContent.includes('Tarāwīḥ'), 'Qurʾān home pill switches to Tarāwīḥ on evening 1 Ramaḍān');
+      const byQy = eA.searchAll('qiyam').list.find((x) => x.d.href === '#/quran/tarawih');
+      ok(byQy && byQy.d.t === 'Tarāwīḥ', 'searching qiyam in Ramaḍān finds Tarāwīḥ');
+      /* Reminder on R0 evening (night 1 of Ramaḍān) says Tarāwīḥ tonight */
+      const remR0 = eA.quran.ring(R0, eA.pday(R0)).find((r) => r.id === 'qtw-' + R0);
+      ok(remR0 && remR0.t === 'Tarāwīḥ tonight', 'reminder on evening Ramaḍān begins says Tarāwīḥ tonight');
+      e.w.close();
+    }
+
+    /* Edge 2a: daytime of last day of Ramaḍān (before Maghrib) -> Tarāwīḥ */
+    {
+      const e = boot(new Date(rlMag - 3600000).toISOString(), base),
+        eA = e.w.A;
+      ok(eA.isRamadanNow(), 'daytime of last day of Ramaḍān is still Ramaḍān');
+      ok(eA.nightPrayerName() === 'Tarāwīḥ', 'daytime of last day of Ramaḍān still says Tarāwīḥ');
+      e.w.close();
+    }
+
+    /* Edge 2b: night Ramaḍān ends (after Maghrib / after ʿIshāʾ on last day of Ramaḍān = Laylat al-ʿĪd) -> Qiyām al-layl */
+    {
+      const e = boot(new Date(rlIsha + 1800000).toISOString(), base),
+        eA = e.w.A;
+      ok(!eA.isRamadanNow(), 'after Maghrib on last day of Ramaḍān (ʿĪd night) is outside Ramaḍān');
+      ok(eA.nightPrayerName() === 'Qiyām al-layl', 'night Ramaḍān ends switches immediately to Qiyām al-layl');
+      visit(e, '#/quran/tarawih');
+      ok(
+        e.w.document.querySelector('h1').textContent.trim() === 'Qiyām al-layl',
+        'Qurʾān night-prayer page switches to Qiyām al-layl on ʿĪd night'
+      );
+      /* Reminder on RL evening (ʿĪd night) says Qiyām al-layl tonight */
+      const remRL = eA.quran.ring(RL, eA.pday(RL)).find((r) => r.id === 'qtw-' + RL);
+      ok(remRL && remRL.t === 'Qiyām al-layl tonight', 'reminder on night Ramaḍān ends says Qiyām al-layl tonight');
+      /* Logging a Qiyām al-layl night outside Ramaḍān keeps the unified history */
+      const logBtn = e.w.document.querySelector('[data-a="tw-log"][data-v="8"]');
+      ok(logBtn && !logBtn.disabled, 'Qiyām al-layl log button is enabled after ʿIshāʾ outside Ramaḍān');
+      eA.acts['tw-log'](logBtn);
+      ok(
+        eA.S.ramadan.taraweeh[RL] === 8 && eA.S.ramadan.taraweeh['2026-02-20'] === 8 && eA.S.nights[RL].pray,
+        'logging Qiyām al-layl saves into unified history without losing past Ramaḍān nights'
+      );
+      e.w.close();
+    }
+
+    /* Edge 3: user Hijri day adjustment (+1 / -1) shifts both edges */
+    {
+      const adjState = JSON.parse(JSON.stringify(base));
+      adjState.prefs = Object.assign({}, base.prefs, { hijriAdj: -1 });
+      /* With hijriAdj = -1, R1 arrives one day later, so R0 evening is still Shaʿbān */
+      const e1 = boot(new Date(r0Mag + 1800000).toISOString(), adjState);
+      ok(!e1.w.A.isRamadanNow(), 'hijriAdj -1 delays the Ramaḍān start edge by one day');
+      /* And RL evening is now still the last night of Ramaḍān (Tarāwīḥ) */
+      const e2 = boot(new Date(rlMag + 1800000).toISOString(), adjState);
+      ok(e2.w.A.isRamadanNow(), 'hijriAdj -1 delays the Ramaḍān end edge by one day');
+      e1.w.close();
+      e2.w.close();
+    }
+    void S1;
+  }
+
+  /* 13. Sheet back-navigation (Fiqh answers & principles): no .back pill collision, multi-level trail,
+     quick double-back, phone Back key, reduced motion, Arabic, and principle share + A+ button */
+  {
+    const e = boot('2026-11-02T12:00:00Z', settled),
+      eA = e.w.A,
+      doc = e.w.document;
+    visit(e, '#/answers/fast');
+    eA.answerSheet('adhan-fajr-food-in-hand');
+    let fa = doc.querySelector('.fa-sheet .fa-a');
+    ok(fa && !fa.classList.contains('back'), 'initial answer sheet content has no .back class');
+    /* Step 2: open principle from inside the answer */
+    eA.answerSheet('certainty-over-doubt');
+    ok(
+      doc.querySelector('.fa-sheet .sh-h h3').textContent.includes('Certainty'),
+      'principle replaces answer inside the same sheet'
+    );
+    ok(
+      !!doc.querySelector('.fa-sheet [data-a="fa-share"][data-id="certainty-over-doubt"]'),
+      'principle sheet offers Share this principle'
+    );
+    /* Step 3: open another answer from "Answers that rest on it" */
+    eA.answerSheet('eating-forgetfully');
+    /* Back one level (to principle) */
+    eA.acts['fa-back']();
+    fa = doc.querySelector('.fa-sheet .fa-a');
+    ok(
+      fa && !fa.classList.contains('back') && doc.querySelector('.fa-sheet .sh-h h3').textContent.includes('Certainty'),
+      'going back to principle never applies global .back pill class to .fa-a'
+    );
+    /* Back again (to first answer) + quick double-back must not throw */
+    let threw = false;
+    try {
+      eA.acts['fa-back']();
+      eA.acts['fa-back']();
+      eA.acts['fa-back']();
+    } catch (err) {
+      threw = true;
+    }
+    fa = doc.querySelector('.fa-sheet .fa-a');
+    ok(!threw && fa && !fa.classList.contains('back'), 'quick double back returns cleanly to root without throwing');
+    ok(doc.querySelector('.fa-sheet [data-a="fa-back"]').hidden, 'back arrow hides at root of trail');
+
+    /* Phone Back key steps back through trail levels before closing the sheet */
+    eA.answerSheet('certainty-over-doubt');
+    eA.answerSheet('eating-forgetfully');
+    ok(eA.handleBack() === true && !!doc.querySelector('.fa-sheet:not(.out)'), 'phone back steps from level 3 to 2');
+    ok(doc.querySelector('.fa-sheet .sh-h h3').textContent.includes('Certainty'), 'phone back landed on principle');
+    ok(eA.handleBack() === true && !!doc.querySelector('.fa-sheet:not(.out)'), 'phone back steps from level 2 to 1');
+    ok(doc.querySelector('.fa-sheet .sh-h h3').textContent.includes('Fajr'), 'phone back landed on original answer');
+    ok(eA.handleBack() === true && !doc.querySelector('.fa-sheet:not(.out)'), 'phone back closes sheet at root');
+
+    /* Reduced motion: no transition modifier classes added on forward/back */
+    eA.S.prefs.motion = false;
+    eA.answerSheet('adhan-fajr-food-in-hand');
+    eA.answerSheet('certainty-over-doubt');
+    eA.acts['fa-back']();
+    fa = doc.querySelector('.fa-sheet:not(.out) .fa-a');
+    ok(
+      fa && !fa.classList.contains('fa-fwd') && !fa.classList.contains('fa-bwd') && !fa.classList.contains('back'),
+      'reduced motion adds no slide animation classes on sheet navigation'
+    );
+    eA.closeSheets();
+
+    /* Arabic mode: forward & back cleanly */
+    eA.S.prefs.motion = true;
+    eA.S.prefs.lang = 'ar';
+    eA.applyLang();
+    eA.answerSheet('adhan-fajr-food-in-hand');
+    eA.answerSheet('certainty-over-doubt');
+    eA.acts['fa-back']();
+    fa = doc.querySelector('.fa-sheet:not(.out) .fa-a');
+    ok(fa && !fa.classList.contains('back'), 'Arabic sheet back leaves .fa-a clean');
+
+    /* Share sheet A+ button toggles larger text without closing sheet */
+    const shareBtn = doc.querySelector('.fa-sheet:not(.out) [data-a="fa-share"]');
+    ok(!!shareBtn, 'share button present in Arabic answer sheet');
+    eA.acts['fa-share'](shareBtn);
+    const sizeBtn = doc.querySelector('.sheet:not(.out) [data-sh="size"]');
+    ok(sizeBtn && sizeBtn.getAttribute('aria-pressed') === 'false', 'share sheet exposes A+ size toggle button');
+    sizeBtn.click();
+    ok(
+      sizeBtn.getAttribute('aria-pressed') === 'true' && !!doc.querySelector('.sheet:not(.out) .shareprev'),
+      'toggling A+ activates larger text without closing the share sheet'
+    );
+    e.w.close();
+  }
 }
 
 setTimeout(function () {

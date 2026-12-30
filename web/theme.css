@@ -1349,8 +1349,16 @@ html.dressing *::after {
   margin-bottom: 3px;
 }
 .rm-tw .rak {
-  grid-template-columns: 1.7fr repeat(5, minmax(0, 1fr));
+  grid-template-columns: minmax(66px, 1.9fr) repeat(5, minmax(0, 1fr));
   gap: 6px;
+}
+@media (max-width: 360px) {
+  .rm-tw .rak {
+    gap: 4px;
+  }
+  .rm-tw .rak button {
+    font-size: 13px;
+  }
 }
 .rm-tw .rak button {
   flex: 1;
@@ -3802,7 +3810,7 @@ textarea.input {
 }
 
 /* ---------- back: names where you came from, stays within reach ---------- */
-.back {
+:where(a, button).back {
   position: sticky;
   top: calc(var(--sat) + 8px);
   z-index: 6;
@@ -3842,7 +3850,7 @@ textarea.input {
 .back:active {
   transform: scale(0.96);
 }
-[dir='rtl'] .back {
+[dir='rtl'] :where(a, button).back {
   margin: 0 -4px -2px 0;
   padding: 3px 3px 3px 14px;
 }
@@ -4921,12 +4929,32 @@ html.calm .dnudge.dn-island.in {
 }
 .sh-foot .btn {
   flex: 1;
+  min-width: 0;
   margin: 0;
+  white-space: nowrap;
 }
 .sh-foot .ib {
   width: 50px;
   height: 50px;
   background: var(--s2);
+}
+.sh-foot .ib.on {
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+  color: var(--gold2);
+}
+@media (max-width: 380px) {
+  .sh-foot {
+    gap: 6px;
+  }
+  .sh-foot .btn {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .sh-foot .ib {
+    width: 44px;
+    height: 44px;
+  }
 }
 .finish .sh-status {
   margin-top: 6px;
@@ -5136,7 +5164,7 @@ html.calm .dnudge.dn-island.in {
   transition: transform 0.12s;
 }
 
-.back {
+:where(a, button).back {
   transition:
     transform 0.35s var(--out),
     opacity 0.25s,
@@ -12683,19 +12711,19 @@ html:not(.calm) .fa-seal path {
   stroke-dasharray: 60;
   animation: fadraw 0.6s 0.12s var(--out) backwards;
 }
-html:not(.calm) .fa-a:is(.on, .back) {
+html:not(.calm) .fa-a:is(.fa-fwd, .fa-bwd) {
   animation: fain 0.26s var(--out);
 }
-.fa-a.on {
+.fa-a.fa-fwd {
   --from: 26px;
 }
-.fa-a.back {
+.fa-a.fa-bwd {
   --from: -26px;
 }
-[dir='rtl'] .fa-a.on {
+[dir='rtl'] .fa-a.fa-fwd {
   --from: -26px;
 }
-[dir='rtl'] .fa-a.back {
+[dir='rtl'] .fa-a.fa-bwd {
   --from: 26px;
 }
 @keyframes fadraw {
@@ -12711,7 +12739,7 @@ html:not(.calm) .fa-a:is(.on, .back) {
 }
 @media (prefers-reduced-motion: reduce) {
   .fa-seal path,
-  .fa-a:is(.on, .back) {
+  .fa-a:is(.fa-fwd, .fa-bwd) {
     animation: none !important;
   }
 }

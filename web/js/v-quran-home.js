@@ -772,11 +772,8 @@
   function strip(ways) {
     var due = count(K.due()),
       tw = K.tarawih(),
-      i = A.ramadanInfo && A.ramadanInfo(),
-      soon = i && i.daysTo <= 60;
-    var all = [
-      tw || soon ? pill('#/quran/tarawih', 'moonstar', L('Tarāwīḥ', 'التراويح'), tw && !tw.over ? tw.n : 0) : ''
-    ]
+      inRam = A.isRamadanNow && A.isRamadanNow();
+    var all = [pill('#/quran/tarawih', 'moonstar', twName(), inRam && tw && !tw.over ? tw.n : 0)]
       .concat(
         ways.map(function (w) {
           return w.id === 'kahf'
@@ -1586,6 +1583,9 @@
       '</div>'
     );
   }
+  function twName() {
+    return A.nightPrayerName ? A.nightPrayerName() : L('Qiyām al-layl', 'قيام الليل');
+  }
   function twHead(eyebrow) {
     var w = wayOf();
     return (
@@ -1593,7 +1593,7 @@
       '<header class="top"><div class="tt"><div class="eyebrow">' +
       eyebrow +
       '</div><h1>' +
-      L('Tarāwīḥ', 'التراويح') +
+      twName() +
       '</h1></div>' +
       (w
         ? '<div class="acts"><button type="button" class="chip tw-role" data-a="tw-role">' +
@@ -1809,7 +1809,7 @@
       '>+</button></div>'
     );
   }
-  function twLog(t, step) {
+  function twLog(t, step, raksList) {
     var wait = t.now && !t.tonight;
     return (
       '<section class="card tw-log"><b>' +
@@ -1821,7 +1821,7 @@
       '</b>' +
       (wait ? '' : step) +
       '<div class="rak h-gold">' +
-      [1, 8, 11, 13, 20, 23]
+      (raksList || [1, 8, 11, 13, 20, 23])
         .map(function (v) {
           return (
             '<button type="button"' +
@@ -2037,65 +2037,139 @@
       twNights(now)
     );
   }
-  /* the weeks before Ramaḍān, for one who will lead: what is not yet firm, over the days that are left */
-  function twBefore() {
+  function hijriDay(k) {
+    var h = A.hijri(k);
+    return L(h.d + ' ' + h.name + ' ' + h.y + ' AH', N(h.d) + ' ' + h.ar + ' ' + N(h.y) + ' هـ');
+  }
+  function twHistory() {
+    var list = K.nightHistory ? K.nightHistory() : [];
+    if (!list.length) return '';
+    return (
+      '<section class="card tw-nts tw-hist"><div class="row"><b class="grow">' +
+      L('Recent nights', 'الليالي الأخيرة') +
+      '</b><span class="faint num">' +
+      A.plural(list.length, 'night') +
+      '</span></div><div class="tw-hlist">' +
+      list
+        .slice(0, 10)
+        .map(function (x) {
+          return (
+            '<div class="tw-hi"><span class="grow"><b>' +
+            esc(A.fmtDate(x.k, 'short')) +
+            '</b><small>' +
+            esc(hijriDay(A.shift(x.k, 1))) +
+            '</small></span><span class="faint num">' +
+            (x.rak > 1 ? L(x.rak + ' rakʿahs', A.plural(x.rak, 'rakʿah')) : L('Prayed', 'صُلّيت')) +
+            '</span></div>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
+  }
+  /* Outside Ramaḍān: qiyām al-layl at home, rakʿah by rakʿah, with one continuous saved history.
+     In the weeks before Ramaḍān, one who will lead also sees how many pages a day will make them ready. */
+  function twQiyam() {
+    LD.p = 'tarawih';
     var info = A.ramadanInfo(),
       days = Math.max(1, info.daysTo || 1),
-      weak = 0,
-      first = 0;
-    for (var p = 1; p <= K.pages; p++)
-      if (K.level(p) < 3) {
-        weak++;
-        first = first || p;
-      }
-    var each = Math.ceil(weak / days),
-      to = first;
-    while (to < K.pages && to - first + 1 < each && K.level(to + 1) < 3) to++;
+      nNow = A.now(),
+      nk = nNow.nightKey || A.today(),
+      tnDay = S.loc ? A.pday(nk) : null,
+      wait = !!(S.loc && tnDay && isFinite(tnDay.isha) && nNow.now < tnDay.isha),
+      t = { k: nk, rak: K.nightRak(nk), now: true, tonight: !wait },
+      way = D().tw.way,
+      can = K.canLead().length,
+      o = D().tw,
+      rows = can && !t.rak ? plan() : [],
+      leadCard = '';
+    if (way === 'lead' && days <= 60) {
+      var weak = 0,
+        first = 0;
+      for (var p = 1; p <= K.pages; p++)
+        if (K.level(p) < 3) {
+          weak++;
+          first = first || p;
+        }
+      var each = Math.ceil(weak / days),
+        to = first;
+      while (to < K.pages && to - first + 1 < each && K.level(to + 1) < 3) to++;
+      leadCard =
+        '<section class="card tw-por"><div class="row"><span class="qh-big num">' +
+        N(each) +
+        '</span><span class="q-know grow"><b>' +
+        L('pages a day to be ready', 'صفحة يوميًا لتكون مستعدًا') +
+        '</b><small>' +
+        L(A.plural(weak, 'page') + ' not yet strong', N(weak) + ' صفحة لم تُتقَن بعد') +
+        '</small></span></div>' +
+        (weak
+          ? '<div class="tw-two"><a class="btn pri" href="#/q/' +
+            first +
+            '">' +
+            ic('quran', 's') +
+            L('Page ', 'صفحة ') +
+            N(first) +
+            '</a><a class="btn sec" href="#/q/' +
+            first +
+            '/test/' +
+            to +
+            '">' +
+            ic('eye', 's') +
+            L('Test myself', 'اختبر حفظي') +
+            '</a></div>'
+          : '') +
+        '</section>';
+    }
     return {
       html:
-        twHead(L('In ' + A.plural(days, 'day'), 'بعد ' + (days === 2 ? 'يومين' : A.plural(days, 'day')))) +
-        (!wayOf()
-          ? twAsk()
-          : (D().tw.way === 'lead'
-              ? '<section class="card tw-por"><div class="row"><span class="qh-big num">' +
-                N(each) +
-                '</span><span class="q-know grow"><b>' +
-                L('pages a day to be ready', 'صفحة يوميًا لتكون مستعدًا') +
-                '</b><small>' +
-                L(A.plural(weak, 'page') + ' not yet strong', N(weak) + ' صفحة لم تُتقَن بعد') +
-                '</small></span></div>' +
-                (weak
-                  ? '<div class="tw-two"><a class="btn pri" href="#/q/' +
-                    first +
-                    '">' +
-                    ic('quran', 's') +
-                    L('Page ', 'صفحة ') +
-                    N(first) +
-                    '</a><a class="btn sec" href="#/q/' +
-                    first +
-                    '/test/' +
-                    to +
-                    '">' +
-                    ic('eye', 's') +
-                    L('Test myself', 'اختبر حفظي') +
-                    '</a></div>'
-                  : '') +
-                '</section>'
-              : D().tw.way === 'home' && !K.canLead().length
-                ? needKnown()
-                : '') +
-            '<a class="btn sec wide" href="#/quran/known">' +
-            ic('star', 's') +
-            L('Memorised', 'الحفظ') +
-            '</a>' +
-            twSets(D().tw.way)),
-      title: L('Tarāwīḥ', 'التراويح'),
+        twHead(esc(hijriDay(A.shift(nk, wait ? 0 : 1)))) +
+        '<div class="tw">' +
+        leadCard +
+        (can
+          ? (t.rak
+              ? ''
+              : '<div class="sec tw-first"><h2>' +
+                L('Tonight', 'الليلة') +
+                '</h2>' +
+                chips(
+                  'tw-rak',
+                  [2, 4, 8, 10, 20].map(function (v) {
+                    return [v, N(v)];
+                  }),
+                  o.rak
+                ) +
+                '</div><div class="card pad0 tw-rows">' +
+                rows
+                  .map(function (id, i) {
+                    var x = K.passage(id);
+                    return rakRow(
+                      i,
+                      x.p,
+                      esc(K.name(x.s)) + (x.whole ? '' : ' <i>' + N(x.a) + '-' + N(x.e) + '</i>'),
+                      x.p
+                    );
+                  })
+                  .join('') +
+                '</div><button type="button" class="btn sec wide" data-a="tw-more">' +
+                ic('swap', 's') +
+                L('Others', 'غيرها') +
+                '</button>') +
+            (rows.length && rows.length < o.rak
+              ? none(L('Mark more to fill every rakʿah', 'حدّد المزيد لتكتمل الركعات'))
+              : '')
+          : needKnown()) +
+        twLog(t, '', [1, 2, 4, 8, 11, 20]) +
+        twSets(way || 'home') +
+        twHistory() +
+        '</div>',
+      title: twName(),
       tab: 2
     };
   }
   function tarawih() {
-    var now = K.tarawih();
-    if (!now) return twBefore();
+    var inRam = A.isRamadanNow && A.isRamadanNow(),
+      now = K.tarawih();
+    if (!inRam || !now) return twQiyam();
     /* through the day, last night first if it has not been answered; from ʿIshāʾ, tonight. One who leads has tonight to
        prepare, and always begins there. */
     if (!tn || tn > now.n)
@@ -2129,7 +2203,7 @@
                 ? twLead(t, now)
                 : twImam(t, now)) +
         '</div>',
-      title: L('Tarāwīḥ', 'التراويح'),
+      title: twName(),
       tab: 2
     };
   }
@@ -2154,7 +2228,7 @@
   };
   A.acts['tw-role'] = function () {
     A.options(
-      L('Tarāwīḥ', 'التراويح'),
+      twName(),
       WAYS.map(function (w) {
         return { v: w[0], t: L(w[1], w[2]) };
       }),
@@ -2221,10 +2295,39 @@
     A.rerender();
   };
   A.acts['tw-log'] = function (el) {
-    var t = K.tarawih(tn),
+    var inRam = A.isRamadanNow && A.isRamadanNow(),
+      t = inRam ? K.tarawih(tn) : null,
       v = +el.dataset.v,
       way = D().tw.way,
       done = S.ramadan.taraweeh;
+    if (!t) {
+      var nk = A.now().nightKey || A.today(),
+        cur = K.nightRak(nk);
+      if (cur === v) {
+        delete done[nk];
+        if (S.nights[nk]) {
+          S.nights[nk].pray = false;
+          S.nights[nk].rak = 0;
+          if (!S.nights[nk].dhikr && !S.nights[nk].witr) delete S.nights[nk];
+        }
+      } else {
+        LD.p = 'tarawih';
+        var set = !cur && D().lead.plan[planKey()];
+        done[nk] = v;
+        var nr = (S.nights[nk] = S.nights[nk] || { dhikr: false, pray: false, rak: 0, witr: false });
+        nr.pray = true;
+        nr.rak = v;
+        if (set && set.length) {
+          K.led(set);
+          delete D().lead.plan[planKey()];
+          LD.skip = [];
+        }
+      }
+      A.save();
+      A.N.haptic('success');
+      A.rerender();
+      return;
+    }
     if (t.rak === v) {
       delete done[t.k];
       delete D().tw.to[t.k];

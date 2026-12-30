@@ -318,8 +318,8 @@
       });
     A.openCardSheet({
       title: title,
-      draw: function (fmt, k) {
-        return A.guidanceCard(title, parts, refs, fmt, k);
+      draw: function (fmt, k, opts) {
+        return A.guidanceCard(title, parts, refs, fmt, k, opts);
       },
       text: function () {
         var lines = parts.map(function (p) {

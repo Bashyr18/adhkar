@@ -200,7 +200,7 @@ w('layout/w_lead_wide.xml',f'<LinearLayout {NS} android:id="@+id/root" {FULL} an
   col(go(40,'android:layout_width="match_parent"','13sp')+rnd('swap','ic_w_swap','android:layout_width="match_parent" android:layout_height="38dp" android:layout_marginTop="6dp" android:contentDescription="@string/w_swap"'),'android:layout_width="104dp" android:layout_height="wrap_content"')+'</LinearLayout>')
 w('layout/w_lead_tall.xml',panel(TOP2()+rak(0,True,9)+rak(1,True,8)+BLANK+row(go(40)+SWAP('android:layout_marginStart="8dp"').replace('38dp','40dp'),WIDE+' android:gravity="center_vertical" android:layout_marginTop="10dp"'),14))
 S=[('w_prev','Previous','السابق'),('w_next','Next','التالي'),('w_undo','Undo','تراجع'),('w_reset','Reset','إعادة')]
-S2=[('w_swap','Other passages','مقاطع أخرى'),('w_quran','Qurʾān','القرآن'),('w_quran_d','Your page, and the share of the day','صفحتك وورد اليوم'),('w_lead','For prayer','للصلاة'),('w_lead_d','A passage for each rakʿah, and tonight’s tarāwīḥ','مقطع لكل ركعة، وتراويح الليلة')]
+S2=[('w_swap','Other passages','مقاطع أخرى'),('w_quran','Qurʾān','القرآن'),('w_quran_d','Your page, and the share of the day','صفحتك وورد اليوم'),('w_lead','For prayer','للصلاة'),('w_lead_d','A passage for each rakʿah, and tonight’s night prayer','مقطع لكل ركعة، وصلاة الليل')]
 def strings(p,k,ren):
     s=open(R+p,encoding='utf8').read()
     for a,v in ren.items():
