@@ -16,7 +16,9 @@
     WORLD = '../../build/film7/' + (Q.get('w') || (PORT ? 'tall' : 'wide')) + '/',
     WF = +(Q.get('wf') || 30),
     CLIPS = '../../build/film6/clips/',
-    STORM = Q.has('whole') ? ['../../build/film7/clips/raining', 564, 35.8] : ['../../build/film7/clips/stormy', 300, 35.8];
+    STORM = Q.has('whole')
+      ? ['../../build/film7/clips/raining', 564, 35.8]
+      : ['../../build/film7/clips/stormy', 300, 35.8];
   if (PORT) document.documentElement.className = 'port';
   const $ = (i) => document.getElementById(i),
     el = (cls, parent, html, tag) => {
@@ -108,7 +110,8 @@
     ).padStart(5, '0') +
     '.jpg';
   const [cvA, cvB] = $('world').children;
-  for (const c of [cvA, cvB]) ((c.width = PORT ? 1440 : WHOLE ? 3840 : 2560), (c.height = PORT ? 2560 : WHOLE ? 2160 : 1440));
+  for (const c of [cvA, cvB])
+    ((c.width = PORT ? 1440 : WHOLE ? 3840 : 2560), (c.height = PORT ? 2560 : WHOLE ? 2160 : 1440));
   const layers = (t) => {
     /* while the app is before us the last of the storm stays behind it, and then a morning for Friday's page */
     const on = PARTS.filter((p) => t >= p[1] && t < p[2] + (p[0] === 'istanbul' ? 9 : 0)).map((p, i, on) => [
@@ -261,7 +264,11 @@
     hi.style.opacity = op;
     if (op > 0)
       due.push(
-        load(WHOLE && t > 42 ? WORLD + 'plain/' + String(Math.round((t + 36.1 + LEAD) * WF)).padStart(5, '0') + '.jpg' : layers(t)[0][0]).then((im) => {
+        load(
+          WHOLE && t > 42
+            ? WORLD + 'plain/' + String(Math.round((t + 36.1 + LEAD) * WF)).padStart(5, '0') + '.jpg'
+            : layers(t)[0][0]
+        ).then((im) => {
           if (!im) return;
           const c = hi.getContext('2d'),
             u = hi.width / CARD.w,

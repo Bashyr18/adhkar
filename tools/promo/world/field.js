@@ -764,8 +764,7 @@ const flock = (t) => [
   }
 ];
 SHOT.film = (t, cam = wholePath(t)) => {
-  const
-    y = cam.at[1],
+  const y = cam.at[1],
     [az, el] = wholeSun(t),
     [lx, cover, thick, rain, wet, grow, con, sat, dark, wind, haze] = wholeAir(t),
     glass = t < 20 || t > OFF ? clamp((Math.log(y) - Math.log(66)) / (Math.log(122) - Math.log(66))) : 0,
