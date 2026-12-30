@@ -1,7 +1,8 @@
 """The sound of the whole film: python sound-whole.py RECORDINGS_DIR OUT.wav     (MUSIC=path: the maintainer's own copy, never committed)
 One soundtrack from the first frame to the last. The plain keeps the sounds sound.py gave it, the journey keeps those of film-sound.py,
 each moved to where it now stands. The song is one recording, one
-unbroken run: in as the sun comes over Samarkand, once the words of the adhān are over, and on without a stop to its own end, on the name.
+unbroken run from its first note: in as the sun comes over Samarkand, once the words of the adhān are over, and on without a stop to its own
+pause (156.4), which falls on the name.
 While the rain's duʿāʾ and the verse stand to be read it goes on far off, under them, and comes near again."""
 import json, os, re, sys, wave
 
@@ -79,10 +80,10 @@ def sung(rec, to, at, fin, fout):
     plain_put(room(x[:, -k:] * np.minimum(1, np.arange(k) / (0.5 * SR)), 2.8, 3600, 0.05) * db(-9), at + (n - k) / SR, music)
 
 
-IN = 47.6
+IN = 48.9
 FAR = ((0, 0), (73.6, 0), (75.6, -8), (79.6, -8), (81.8, 0), (99, 0), (100.9, -8), (104.8, -8), (106.8, 0))
-sung(IN + 12.7, 219.0, IN, 1.4, 1.0)
-music *= db(-17) / level(music[:, int(50 * SR) : int(70 * SR)])
+sung(0.3, 157.4, IN, 0.05, 0.9)
+music *= db(-17) / level(music[:, int(90 * SR) : int(200 * SR)])
 music *= db(np.interp(np.arange(N) / SR, *zip(*FAR)))
 
 # the places step back from the singing, only in the voice's own range
