@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.24.0 · build 93)
+# Google Play Listing: Adhkar (v14.25.0 · build 94)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,14 +6,16 @@ Adhkar
 ## Short description (80 chars max — 78 chars)
 Qurʾān, morning and evening dhikr, prayer times, Qibla, Wear OS & live widgets
 
-## What's new in v14.24.0 (500 chars max)
-• Qurʾān night prayer now reads Qiyām al-layl outside Ramaḍān and switches back to Tarāwīḥ from the evening Ramaḍān begins until the night it ends, keeping one continuous history
-• Redesigned adaptive share cards for Fiqh answers, principles, Qurʾān verses, duʿāʾs and day cards, with a live A+ text-size button and zero cut-off text
-• Fixed back navigation inside Fiqh answer and principle sheets, including phone Back key and screen rotation
-• Smoother language switching and narrow-screen polish
+## What's new in v14.25.0 (500 chars max)
+• Wallpapers: ten quiet pictures, each made for phone, tablet and desktop, to save or set
+• New share cards in Night, Dawn or Day. Sharing opens at once, and saving keeps the largest picture your device can make
+• The Today sky follows your finger again, and marking a prayer is instant
+• Ṣalāh page: the next prayer first, the rest one tap away
+• For sisters: the questions asked most in your days, where you need them
+• Faster search, and reminders set again after a restart
 
 ## Full description (4000 chars max)
-Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or check the next prayer at a glance.
+Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read your adhkār, follow a recitation or see the next prayer at a glance.
 
 THE HOLY QURʾĀN
 • All 604 pages in Madinah Muṣḥaf script, with a khatm plan paced across your daily prayers
@@ -36,10 +38,10 @@ WIDGETS
 • Light, dark or matched to the app, in every size, plus a Quick Settings tile
 
 DAILY ADHKĀR
-• Morning, evening, after prayer, before sleep, on waking, at night, at the adhān, in worry and distress, and through the day
-• Every dhikr rests on the Qurʾān or a sound narration from Ḥiṣn al-Muslim, with transliteration, translation (sunnah.com and The Clear Quran) and hadith grade
-• Hands-free mode recites each dhikr in sequence even with the screen off; memorisation mode hides words gradually
-• Share any dhikr, ʿĪd, Friday or great-day greeting as a 4K card
+• Morning, evening, after prayer, before sleep, on waking, at the adhān, in distress, and through the day
+• Every dhikr rests on the Qurʾān or a sound narration from Ḥiṣn al-Muslim, with transliteration, translation and hadith grade
+• Hands-free mode recites each dhikr in turn, even with the screen off; memorisation mode hides words gradually
+• Share any dhikr or greeting as a picture in a night, dawn or day sky
 
 TIMES TO MAKE DUʿĀʾ
 • A 24-hour dial of the times named in authentic hadith for your city: between adhān and iqāmah, last third of the night, last hour of Friday and more, with a private duʿāʾ journal
@@ -70,7 +72,8 @@ FRIDAY, RAMAḌĀN AND FOR SISTERS
 • Friday sunnahs, the hour of duʿāʾ and Sūrat al-Kahf; Ramaḍān suḥūr/ifṭār countdowns, fasts, tarāwīḥ, juzʾ, last ten nights, Shawwāl and make-up fasts
 • Sisters' break mode pauses prayer reminders without breaking your streak and tracks fasts to make up privately on-device
 
-PRINTABLES & EVERY SCREEN
+PRINTABLES, WALLPAPERS & EVERY SCREEN
+• Ten quiet wallpapers for phone, tablet and desktop
 • Phones, tablets, foldables and Wear OS watches; light, dark and auto themes, 5 accents and full Arabic UI
 • Printable 1-Year Wall Planner, Masjid Adhkār After Ṣalāh, Masjid Ṣalāh Timetable, Morning/Evening booklets and AES-256-GCM password-sealed Waṣiyyah
 • Encrypted LAN Wi-Fi sync with Adhkār for Windows and weekly local backups
@@ -89,11 +92,13 @@ Open source (GPL-3.0).
 القرآن الكريم، أذكار صحيحة، مواقيت الصلاة، القبلة، ساعة Wear OS وودجت مباشرة.
 
 
-### What's new in v14.24.0 (500 chars max)
-• قيام الليل في صفحة القرآن خارج رمضان، ويعود تلقائيًّا إلى التراويح من ليلة دخول رمضان حتى ليلة نهايته، في سجل واحد متصل
-• بطاقات مشاركة متوازنة تلقائيًّا للأجوبة الفقهية والقواعد والآيات والأدعية والأحاديث، مع زر A+ لتكبير الخط دون أي قصّ للنص
-• إصلاح الرجوع داخل بطاقات الأجوبة والقواعد الفقهية مع زر الرجوع في الهاتف وتدوير الشاشة
-• تحسين تبديل اللغة وتنسيق الشاشات الضيّقة
+### What's new in v14.25.0 (500 chars max)
+• خلفيات: عشر صور هادئة، لكل من الهاتف واللوحي والحاسوب، تحفظها أو تعيّنها
+• بطاقات مشاركة جديدة: ليل وفجر ونهار، تُفتح المشاركة فورًا، ويُحفظ أكبر مقاس يستطيعه جهازك
+• سماء صفحة اليوم تتبع إصبعك من جديد، وتسجيل الصلاة فوري
+• صفحة الصلاة: الصلاة التالية أولًا، والبقية بلمسة
+• للأخوات: أكثر ما يُسأل عنه في أيامكِ، حيث تحتاجينه
+• بحث أسرع، وتعود التذكيرات بعد إعادة تشغيل الهاتف
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع القرآن الكريم وأذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -122,7 +127,7 @@ Open source (GPL-3.0).
 • أذكار الصباح والمساء، وبعد الصلاة، وعند النوم والاستيقاظ، وفي الليل، وعند الأذان، وعند الهمّ والكرب، وأذكار اليوم والليلة
 • كل ذكر مستند إلى القرآن أو حديث صحيح من حصن المسلم، مع النطق والترجمة ودرجة الحديث
 • وضع بدون لمس يتلو الأذكار بالتتابع والشاشة مطفأة، ووضع حفظ يُخفي الكلمات تدريجيًّا
-• مشاركة الأذكار وبطاقات العيد والجمعة بدقة 4K
+• مشاركة الأذكار وبطاقات العيد والجمعة بصورة ليل أو فجر أو نهار
 
 أوقات إجابة الدعاء
 • قرص لأربع وعشرين ساعة يبيّن أوقات الإجابة الواردة في الأحاديث الصحيحة لمدينتك، مع دفتر أدعية خاص وتذكير اختياري

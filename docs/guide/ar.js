@@ -108,8 +108,8 @@
       'Ramaḍān, day by day': 'رمضان يومًا بيوم',
       'Suḥūr and ifṭār counted down. Fasts, tarāwīḥ and your juzʾ, each logged in a tap.':
         'عدّ تنازلي للسحور والإفطار، والصيام والتراويح والجزء تُسجَّل كلها بلمسة.',
-      'Six widgets, a floating counter over any app, and a prayer countdown beside the status bar.':
-        'ست أدوات، وعدّاد عائم فوق أي تطبيق، وعدّ تنازلي للصلاة بجوار شريط الحالة.',
+      'Six widgets, ten quiet wallpapers, a floating counter over any app, and a prayer countdown beside the status bar.':
+        'ست أدوات، وعشر خلفيات هادئة، وعدّاد عائم فوق أي تطبيق، وعدّ تنازلي للصلاة بجوار شريط الحالة.',
       'The whole day on one screen. Space counts, Ctrl+K goes anywhere.':
         'يومك كله على شاشة واحدة. مفتاح المسافة للعدّ، وCtrl+K للانتقال إلى أي صفحة.',
       'The adhkār are from Ḥiṣn al-Muslim, the Qurʾān from Quran.com, and the hadith from sunnah.com with their grades. Where a dhikr has no recording, a generated voice reads it and is marked as one. The Qurʾān is heard only from its reciters. <a href="https://github.com/Bashyr18/adhkar/blob/main/NOTICE.md">See every source</a>':

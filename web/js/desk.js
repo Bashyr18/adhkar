@@ -393,13 +393,35 @@
   /* any block may start the right column, except one straight after its heading (a heading stays with what it
      heads); balance() then takes the split that leaves the columns closest in height */
   function auto(v) {
-    var flat = [];
-    [].slice.call(v.children).forEach(function (e) {
-      if (/\bdk-c[ab]\b/.test(e.className)) flat = flat.concat([].slice.call(e.children));
-      else if (!across(e)) flat.push(e);
+    var flat = inOrder(v).filter(function (e) {
+      return !across(e);
     });
     return flat.filter(function (e, i) {
-      return i > 0 && !flat[i - 1].classList.contains('sec');
+      return i > 0 && !flat[i - 1].classList.contains('sec') && !e.classList.contains('trv-quiet');
+    });
+  }
+  /* a page's blocks in the order they were written, out of whatever columns they stand in. Each is given its number while
+     the page is still one flow; one put in later takes its place from the block beside it. */
+  function inOrder(v) {
+    var flat = [],
+      split = false,
+      top = 0;
+    [].slice.call(v.children).forEach(function (e) {
+      if (!/\bdk-c[ab]\b/.test(e.className)) return flat.push(e);
+      split = true;
+      flat = flat.concat([].slice.call(e.children));
+    });
+    flat.forEach(function (e, n) {
+      if (!split) e._n = n;
+      else if (e._n === undefined) {
+        var a = e.previousElementSibling,
+          b = e.nextElementSibling;
+        e._n = a && a._n !== undefined ? a._n + 0.01 : b && b._n !== undefined ? b._n - 0.01 : top + 1;
+      }
+      top = Math.max(top, e._n);
+    });
+    return flat.sort(function (a, b) {
+      return a._n - b._n;
     });
   }
   /* Some pages are laid out on purpose rather than poured into columns: a left and a right column, with the header
@@ -414,20 +436,18 @@
     today: auto,
     deeds: auto,
     insights: auto,
-    tracker: function (v) {
-      return v.querySelector('.trk-day') && direct(v, v.querySelector('.trk-day')).previousElementSibling;
-    },
-    salah: function (v) {
-      var f = v.querySelector('.pr-flow');
-      return f ? direct(v, f).previousElementSibling || direct(v, f) : null;
-    },
-    /* the achievements under the profile; the settings on their own on the right */
-    /* the right column starts at Achievements or at Settings, whichever leaves the two columns closest in height:
-       a sister's break days make the left side long, so the achievements move across */
+    tracker: auto,
+    salah: auto,
+    /* the account on the left, the settings on the right, and the achievements in one row across the foot */
     profile: function (v) {
       var m = v.querySelector('.medals'),
-        st = v.querySelector('a.set');
-      return [m && direct(v, m).previousElementSibling, st && direct(v, st).previousElementSibling].filter(Boolean);
+        grid = m && direct(v, m),
+        head = grid && grid.previousElementSibling;
+      if (grid && !grid.classList.contains('dk-foot') && head && head.classList.contains('sec')) {
+        head.classList.add('dk-foot');
+        grid.classList.add('dk-foot');
+      }
+      return auto(v);
     },
     learn: auto,
     answered: auto,
@@ -446,30 +466,45 @@
     }
   };
   var across = function (e) {
-    return e.matches('header.top, .back, .dk-day, .dk-span, .cap-summary');
+    return e.matches('header.top, .back, .dk-day, .dk-span, .dk-foot, .cap-summary');
   };
-  /* of several places the right column could start, the one that leaves the two columns closest in height */
+  /* The blocks between one place and the next stay together; each such part goes left or right, in the order it was
+     written, so that the two columns end as near each other as they can. Reading down one column and then the other is
+     kept where it costs little: every further crossing has to earn its place. Gives the parts of the right column. */
   function balance(flat, cands) {
-    var hs = flat.map(function (e) {
-        return across(e) ? 0 : e.getBoundingClientRect().height + 14;
-      }),
-      best = null,
-      diff = Infinity,
-      sum = function (l) {
-        return l.reduce(function (x, y) {
-          return x + y;
-        }, 0);
-      };
-    cands.forEach(function (c) {
-      var i = flat.indexOf(c);
-      if (i < 0) return;
-      var d = Math.abs(sum(hs.slice(0, i)) - sum(hs.slice(i)));
-      if (d < diff) {
-        diff = d;
-        best = c;
+    var parts = [[]],
+      high = [0],
+      best = 0,
+      least = Infinity;
+    flat.forEach(function (e) {
+      if (across(e)) return;
+      if (parts.length < 16 && cands.indexOf(e) >= 0) {
+        parts.push([]);
+        high.push(0);
       }
+      parts[parts.length - 1].push(e);
+      high[high.length - 1] += e.getBoundingClientRect().height + 18;
     });
-    return best;
+    var all = high.reduce(function (x, y) {
+      return x + y;
+    }, 0);
+    /* a part to a bit; the first is always on the left */
+    for (var m = 2; m < 1 << parts.length; m += 2) {
+      var right = 0,
+        turns = 0;
+      for (var n = 1; n < parts.length; n++) {
+        if ((m >> n) & 1) right += high[n];
+        if (((m >> n) & 1) !== ((m >> (n - 1)) & 1)) turns++;
+      }
+      var d = Math.abs(all - 2 * right) + (turns - 1) * 70;
+      if (d < least) {
+        least = d;
+        best = m;
+      }
+    }
+    return parts.reduce(function (out, p, n) {
+      return (best >> n) & 1 ? out.concat(p) : out;
+    }, []);
   }
   function lay(v, name) {
     var f = SPLIT[name],
@@ -482,17 +517,22 @@
     var stray = kids.filter(function (e) {
       return e !== ca && e !== cb && !across(e);
     });
-    var flat = [];
-    kids.forEach(function (e) {
-      if (e === ca || e === cb) flat = flat.concat([].slice.call(e.children));
-      else flat.push(e);
-    });
+    var flat = inOrder(v),
+      b0 = null;
     if (ca && cb && !stray.length) {
       /* already laid out: measured now in its final columns, move the split only if another balances better */
       var c0 = f && f(v);
       if (!c0 || c0.length === undefined) return;
-      var b0 = balance(flat, c0);
-      if (!b0 || b0 === cb.firstElementChild) return;
+      b0 = balance(flat, c0);
+      var now = [].slice.call(cb.children);
+      if (
+        !b0.length ||
+        (b0.length === now.length &&
+          b0.every(function (e, n) {
+            return e === now[n];
+          }))
+      )
+        return;
     }
     if (ca) ca.remove();
     if (cb) cb.remove();
@@ -503,9 +543,12 @@
     });
     var split = f && f(v);
     if (split && split.length !== undefined) split = b0 || balance(flat, split);
+    else if (split) split = flat.slice(flat.indexOf(split));
+    if (split && !split.length) split = null;
     if (!split) {
       /* back to one flow, in the original order */
       flat.forEach(function (e) {
+        e.classList.remove('dk-foot');
         v.appendChild(e);
       });
       return;
@@ -514,14 +557,14 @@
     ca.className = 'dk-ca';
     cb = document.createElement('div');
     cb.className = 'dk-cb';
-    var side = ca;
     flat.forEach(function (e) {
-      if (across(e)) return;
-      if (e === split) side = cb;
-      side.appendChild(e);
+      if (!across(e)) (split.indexOf(e) >= 0 ? cb : ca).appendChild(e);
     });
     v.appendChild(ca);
     v.appendChild(cb);
+    flat.forEach(function (e) {
+      if (e.classList.contains('dk-foot')) v.appendChild(e);
+    });
     v.classList.add('dk-two');
   }
 

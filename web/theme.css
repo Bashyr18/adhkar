@@ -3523,6 +3523,10 @@ textarea.input {
   font-weight: 700;
   color: var(--t2);
   font-size: 14px;
+  min-height: 44px;
+  padding-block: 6px;
+  /* a quiet line between the times and what follows, not a row of its own */
+  margin-block: -8px -20px;
 }
 .trv-dial {
   display: grid;
@@ -3656,6 +3660,7 @@ textarea.input {
 .ptc-day .grow {
   min-width: 0;
   text-align: center;
+  text-wrap: balance;
   font: 600 13px/1.3 var(--f-ui);
   color: var(--t2);
 }

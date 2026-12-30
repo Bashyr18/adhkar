@@ -187,7 +187,7 @@
         '</span></a></div>';
     /* The whole of the day in one card: the prayer coming next, the one we are in to be marked, the way to face, and the
        six times folded away under a line that shows how far the day has gone. */
-    var open = !isToday || (S.prefs.ptOpen == null ? window.innerWidth >= 900 : S.prefs.ptOpen),
+    var open = !isToday || !A.phoneLayout() || !!S.prefs.ptOpen,
       nx = n.next,
       cur0 = isToday ? n.prev.k : null,
       curDay = isToday ? n.prev.key || key : key,
