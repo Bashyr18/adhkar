@@ -600,17 +600,52 @@ const COUNTS = (() => {
   }
   return c;
 })();
+/* whether something at p is seen behind the words that are read there, 8 to 14.8 s: nothing may cross them */
+const behindWords = (p, t) => {
+  if (t > 14.9) return false;
+  const c = wholePath(t),
+    f = V.norm(V.sub(c.to, c.at)),
+    r = V.norm(V.cross(f, [0, 1, 0])),
+    d = V.sub(p, c.at),
+    z = V.dot(d, f),
+    long = (18 / c.lens) * z,
+    wing = 1.9 / long;
+  if (z < 0.5) return false;
+  const x = V.dot(d, r) / long,
+    y = V.dot(d, V.cross(r, f)) / long;
+  return x + wing > 0.37 && x - wing < 0.76 && y + wing > 0.3;
+};
+/* where a bird has got to, so long after it was counted */
+const flown = (b, d) => V.mix([b.go[0] * 0.55, b.go[1] * 1.15, b.go[2]], b.go, clamp(d / 1.6));
 const UPS = (() => {
-  const R = seeded(33);
-  return COUNTS.map((c, i) => {
-    const s = i % 2 ? 1 : -1,
-      far = 9 + 24 * R();
-    return { at: [62 + far, 0.55, 12 + s * (3.5 + 0.34 * far * R() + 1.5)], go: [4.6 + 1.6 * R(), 2.1 + 0.9 * R(), -1.1 - 0.9 * R()], id: 1 + i * 0.731, size: 0.66 + 0.12 * R() };
+  const R = seeded(33),
+    up = [];
+  COUNTS.forEach((c, i) => {
+    const s = i % 2 ? 1 : -1;
+    let best,
+      room = -1;
+    /* of many ways it might go, the one that keeps farthest from the others and from us */
+    for (let k = 0; k < 160; k++) {
+      const far = 7 + 15 * R(),
+        b = { at: [62 + far, 0.5, 12 + s * (4.6 + 0.4 * far * R())], go: [2.8 + 2 * R(), 1.9 + 1.2 * R(), -s * (0.2 + 1.1 * R()) - 0.3], id: 1 + i * 0.731, size: 0.94 + 0.12 * R() };
+      let near = 9;
+      for (let t = c; t < 22; t += 0.2) {
+        const on = (q, from) => V.add(q.at, flown(q, t - from), t - from),
+          p = on(b, c);
+        near = Math.min(near, Math.hypot(...V.sub(p, wholePath(t).at)) * 0.5);
+        up.forEach((q, j) => (near = Math.min(near, Math.hypot(...V.sub(p, on(q, COUNTS[j]))))));
+        if (behindWords(p, t)) near = Math.min(near, 0.01);
+        if (near < room) break;
+      }
+      if (near > room) [best, room] = [b, near];
+    }
+    up.push(best);
   });
+  return up;
 })();
 const flock = (t) => [
-  ...UPS.map((b, i) => ({ at: b.at, wide: 0.02 + b.id * 1e-3, go: V.mix([b.go[0] * 0.55, b.go[1] * 1.15, b.go[2]], b.go, clamp((t - COUNTS[i]) / 1.6)), t: t - COUNTS[i], size: b.size, n: t >= COUNTS[i] ? 1 : 0, pale: 1, stray: 0.25 * clamp((t - COUNTS[i]) / 2), rise: 1 })),
-  { at: [128, 1, 4], wide: 17, go: [5.4, 2.9, -2.4], t: t - COUNTS[32], size: 0.7, n: t > COUNTS[32] && t < 22 ? 70 : 0, pale: 1, stray: 1.1, rise: 1 }
+  ...UPS.map((b, i) => ({ stork: 1, at: b.at, wide: 0.02 + b.id * 1e-3, go: flown(b, t - COUNTS[i]), t: t - COUNTS[i], size: b.size, n: t >= COUNTS[i] ? 1 : 0, pale: 1, stray: 0.25 * clamp((t - COUNTS[i]) / 2), rise: 1 })),
+  { stork: 1, at: [130, 1, 4], wide: 22, go: [5.4, 2.9, -2.4], t: t - COUNTS[32], size: 0.95, n: t > COUNTS[32] && t < 22 ? 48 : 0, pale: 1, stray: 1.1, rise: 1 }
 ];
 SHOT.film = (t) => {
   const cam = wholePath(t),

@@ -24,7 +24,7 @@ Nobody has seen an app shown that way, and it is true of this one: it does chang
 | Touch | The world's answer | True because |
 |---|---|---|
 | press one day on the Consistency chart | the camera falls through that square into a field | the chart is one square to a day |
-| count *Subḥān Allāh* | at each count one bird leaves the furrow | the counter counts to 33 |
+| count *Subḥān Allāh* | at each count one white stork, the bird of the walls of Fez, leaves the corn | the counter counts to 33 |
 | move along the day's times | the sun crosses the whole sky and every shadow swings | the times are worked out for that place and date |
 | type a word | 6,236 lamps stand on the plain; at each letter most go dark; one is left | it is the search itself, letter by letter (below) |
 | turn a page | the season moves on | a khatm shared between the prayers |
@@ -154,15 +154,35 @@ picture off you could still tell which is on:
 The picture stays at 92 seconds. What grows is the sound, not the length. Every recording is public domain or CC0, named in NOTICE.md before it is used.
 If you want a voice, it is one recorded for this film with the reader's written yes, and it goes over the rise.
 
+## How it is made
+
+One flight, `SHOT.film(t)` in `tools/promo/world/field.js`, t from 0 to 92, never cut. The app is laid over it.
+
+| Step | Command, from the project's folder |
+|---|---|
+| what the app keeps time with | `CDP_ORIGIN=- node tools/cdp.js tools/promo/field/clock.js build/field PORT` |
+| the app's parts, frame by frame | `CLIP_LIST=tools/promo/field/app-list.js CDP_ORIGIN=ORIGIN node tools/cdp.js tools/promo/clips.js build/field/app PORT` |
+| the search, letter by letter | `CDP_ORIGIN=ORIGIN node tools/cdp.js tools/promo/field/typed.js build/field PORT` |
+| the words and the end | `CDP_ORIGIN=- node tools/cdp.js tools/promo/field/words.js build/field PORT` |
+| the sound | `python -I tools/promo/field/sound.py RECORDINGS build/field/film.wav` |
+| the flight | `FPS=30 node tools/promo/world/shoot.js film DIR 1920x1080 SAMPLES film:0:92` |
+| all of it together | `python tools/promo/field/film.py DIR/film build/field build/field/film.wav OUT.mp4` |
+
+One process films as fast as two on this card, and two at once made its driver fail on 30 December: use one.
+
+What was changed while it was built:
+
+- The app's touch is shown by the app itself, and its answer by the land. No hand and no finger is drawn.
+- The sound of the count is one wing to each. The compass turns with the camera, degree for degree, and comes to rest on the qibla.
+- The small deed is Bukhārī 6406, *two words light on the tongue*. The first one chosen speaks of battle and is too long to be read in three seconds.
+- No crescent over tarāwīḥ: on the twelfth night the moon is not one.
+- Clouds do not drag their shadows over the plain when the sun is low, and the first and the last light are gold before they are red.
+
+Still wanted, each a real recording: paper turned, feet on earth, a road, a flock. Until then the wheat, the grass, the wind and one
+wing many times stand for them.
+
 ## Order of work
 
-Done on 30 December 2026: the plain, the channels, the lamps, the phone and its table inside the renderer, the fall and the rise as
-one path, and a moving test of the fall, the search and the rise with their sound (`tools/promo/field/join.py`).
-
-1. Three stills: **the fall**, **the lamps** (1,925 lit, then one), **the rise**. If the lamps or the rise are not a wow as a
-   still, that shot is changed before anything moves.
-2. Joins, small. Then all 92 seconds at 960 × 540 with sound, to you.
-3. Full render, whole-film check, private upload, copyright check, your word, public.
-
-Still to build: birds by the count, the sun's day, rain over the plain, wheat by the page, people with lanterns, the road, the watch and
-laptop at the end. The touch is a soft light on the glass, not a hand: a drawn hand would be the one false thing in the picture.
+1. The whole film at 1280 × 720 with its sound, to the person who asked for it.
+2. What they say, changed.
+3. The full render, looked at whole, uploaded privately, checked for claims, their word, public.

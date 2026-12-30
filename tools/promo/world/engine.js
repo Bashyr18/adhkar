@@ -294,6 +294,7 @@ const KINDS = {
   fir0: () => fir({ h: 13, r: 2.7, seed: 3 }),
   fir1: () => fir({ h: 8.5, r: 2.1, seed: 8 }),
   bird: () => bird(),
+  stork: () => stork(),
   lantern: () => lantern(),
   bough: () => bough(),
   apricot: () => apricot(),
@@ -499,14 +500,15 @@ function scene(s, what) {
   gl.drawArrays(gl.TRIANGLES, 0, shapes.sheet.length / 2);
   for (const f of s.birds || []) {
     /* those too far to be seen, or not yet up, are not drawn */
-    q = use(program('bird'), {
+    const kind = f.stork ? 'stork' : 'bird';
+    q = use(program(kind), {
       f0: [...f.at, f.wide],
       f1: [...V.norm(f.go), Math.hypot(...f.go)],
       f2: [f.t, f.size, f.pale || 0, f.stray ?? 0.6], up_: f.rise || 0
     });
-    const m = shape('bird');
+    const m = shape(kind);
     gl.bindVertexArray(
-      vao('bird', q, [
+      vao(kind, q, [
         ['a', m.a, 4],
         ['b', m.b, 4]
       ])

@@ -749,6 +749,64 @@ function bird() {
     }
   return B.out();
 }
+/* a white stork, neck and legs held straight. As bird(), but b.w: 1 a wing, 0 what is white, 0.3 the bill and the legs; and a.z of a
+   wing goes from 0 at its edge to 1 behind */
+function stork() {
+  const B = builder(),
+    S = 16,
+    lead = (s) => 0.13 + 0.05 * Math.sin(Math.min(1, s / 0.46) * Math.PI * 0.5) - 0.42 * Math.pow(Math.max(0, s - 0.46), 1.5),
+    back = (s) => 0.13 - 0.33 + 0.07 * Math.pow(s / 0.72, 2) - 0.012 * Math.abs(Math.sin(s * 44));
+  const wing = (q, z, w) => {
+    /* the corners' own a.z is how far back they are */
+    q.forEach((p, i) => (p[2] = z[i]));
+    B.quad(q[0], q[1], q[2], q[3], [0, 1, 0], w, 1);
+  };
+  for (const sd of [-1, 1]) {
+    for (let i = 0; i < S; i++)
+      for (let j = 0; j < 4; j++) {
+        const s0 = (i / S) * 0.74,
+          s1 = ((i + 1) / S) * 0.74,
+          at = (s, z) => [sd * s, mix(lead(s), back(s), z), 0];
+        wing([at(s0, j / 4), at(s1, j / 4), at(s1, (j + 1) / 4), at(s0, (j + 1) / 4)], [j / 4, j / 4, (j + 1) / 4, (j + 1) / 4], [s0, s1, s1, s0]);
+      }
+    /* six long feathers, open like the fingers of a hand */
+    for (let f = 0; f < 6; f++) {
+      const u = f / 5,
+        an = 0.1 - 1.0 * u,
+        L = 0.33 - 0.12 * u,
+        x0 = 0.66,
+        z0 = mix(lead(0.7) - 0.012, back(0.7) + 0.05, u),
+        d = [Math.cos(an), Math.sin(an)],
+        p = [-d[1], d[0]],
+        w = [0.024, 0.025, 0.017, 0.002];
+      for (let k = 0; k < 3; k++) {
+        const c = (t, e, m) => [sd * (x0 + d[0] * L * t + p[0] * w[m] * e), z0 + d[1] * L * t + p[1] * w[m] * e, 0],
+          t = [0, 0.45, 0.8, 1];
+        wing([c(t[k], 1, k), c(t[k + 1], 1, k + 1), c(t[k + 1], -1, k + 1), c(t[k], -1, k)], [0.9, 0.9, 1, 1], [0.8, 0.9, 0.9, 0.8]);
+      }
+    }
+  }
+  const tube = (prof, x, y, sides) => {
+    for (let i = 1; i < prof.length; i++)
+      for (let j = 0; j < sides; j++) {
+        const p = (k, e) => {
+            const t = (e / sides) * TAU,
+              [z, r, wide = 1, thin = 1] = prof[k];
+            return [x + Math.cos(t) * r * wide, z, y + Math.sin(t) * r * thin];
+          },
+          n = (e) => [Math.cos((e / sides) * TAU), Math.sin((e / sides) * TAU), 0];
+        B.quad(p(i - 1, j), p(i - 1, j + 1), p(i, j + 1), p(i, j), [n(j), n(j + 1), n(j + 1), n(j)], 0, prof[i][4] || 0);
+      }
+  };
+  tube(
+    [[0.66, 0.002], [0.56, 0.011, 1, 1, 0.3], [0.475, 0.019, 1, 1, 0.3], [0.455, 0.032], [0.41, 0.036], [0.36, 0.026], [0.25, 0.028], [0.17, 0.046], [0.09, 0.074], [0, 0.088], [-0.1, 0.08], [-0.2, 0.05], [-0.27, 0.036, 1.6, 0.6], [-0.37, 0.05, 1.9, 0.14]],
+    0,
+    0,
+    10
+  );
+  for (const x of [-0.02, 0.02]) tube([[-0.22, 0.012], [-0.5, 0.008, 1, 1, 0.3], [-0.52, 0.012, 1, 1, 0.3], [-0.64, 0.006, 1, 0.5, 0.3]], x, -0.028, 5);
+  return B.out();
+}
 /* a lantern of brass and coloured glass, six sided, hung from a chain. b.w: 0 brass, 1 to 6 the glass of each side;
    a.w: across the pane (0 to 1), and which height of it in the whole part */
 function lantern() {

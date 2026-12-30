@@ -80,7 +80,10 @@ module.exports = async (page) => {
     fs.mkdirSync(dir, { recursive: true });
     const at = new Date(c.at || '2026-12-15T06:20:00').getTime();
     const [w, h] = c.size || [360, 780];
-    const src = 'if(/^(file|http)/.test(location.protocol)){' + CLOCK(at) + `localStorage.clear();localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(sample(at, c)))});}`;
+    const src =
+      'if(/^(file|http)/.test(location.protocol)){' +
+      CLOCK(at) +
+      `localStorage.clear();localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(c.data ? c.data(at) : sample(at, c)))});}`;
     const { result } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: src });
     await page.size(w, h, c.dpr || 3);
     await page.send('Emulation.setTimezoneOverride', { timezoneId: c.tz || '' });
@@ -89,22 +92,28 @@ module.exports = async (page) => {
     await page.send('Page.navigate', { url: process.env.CDP_ORIGIN + '?' + (c.desk ? 'desk&' : '') + 'clip=' + name });
     for (let i = 0; i < 80; i++) {
       await page.wait(150);
-      if (await page.eval('!!(window.A&&A.S&&window.__adv&&document.readyState==="complete")').catch(() => false)) break;
+      if (await page.eval('!!(window.A&&A.S&&window.__adv&&document.readyState==="complete")').catch(() => false))
+        break;
     }
     await page.eval('document.fonts.ready.then(function(){return 1})');
     await page.eval(DRESS + (c.desk || c.nobar ? 'window.__sb=function(){};' : BAR) + '1');
     await adv(1600);
     if (c.go) await c.go({ ...page, adv, notebook: (tab) => notebook(page, adv, tab, at) });
     if (!c.enter) await page.eval('__skip();1');
-    /* one part of the screen, alone and cut out: { part: selector, pad: css px round it, less: what to leave out } */
+    /* one part of the screen, alone and cut out: { part: selector, pad: css px round it, less: what to leave out }; { data(at) } gives it another person's use */
     let clip;
     if (c.part)
       clip = JSON.parse(
         await page.eval(`(function(){var q=${JSON.stringify(c.part)},e=document.querySelector(q),s=document.createElement('style'),p=${c.pad || 0};
           s.textContent='html,body{background:transparent!important}body *{visibility:hidden!important}'+q+','+q+' *{visibility:visible!important}${c.less ? c.less + '{display:none!important}' : ''}';document.head.appendChild(s);
           e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();
-          return JSON.stringify({x:r.left+scrollX-p,y:r.top+scrollY-p,width:r.width+2*p,height:r.height+2*p,scale:1})})()`)
+          return JSON.stringify({x:r.left+scrollX-p,y:r.top+scrollY-p,width:r.width+2*p,height:r.height+2*p,scale:1,round:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0})})()`)
       );
+    /* how large it is in the app and how round its corners are, for whoever lays it on a picture */
+    if (clip) {
+      fs.writeFileSync(path.join(dir, 'part.json'), JSON.stringify({ ...clip, pad: c.pad || 0, fps: c.fps || 60 }));
+      delete clip.round;
+    }
     if (c.rate) await page.eval(`__rate(${c.rate});1`);
     const FPS = c.fps || 60,
       N = Math.round((c.ms / 1000) * FPS);
@@ -114,11 +123,19 @@ module.exports = async (page) => {
       const T = (f * 1000) / FPS;
       let js = '';
       while (on.length && on[0][0] <= T) js += on.shift()[1] + ';';
-      await page.eval(`(function(T){${js}${c.frame || ''};__adv(${1000 / FPS});${c.after || ''};__sb();return 1})(${T})`);
+      await page.eval(
+        `(function(T){${js}${c.frame || ''};__adv(${1000 / FPS});${c.after || ''};__sb();return 1})(${T})`
+      );
       if (SHEET && f % 30) continue;
       await page.eval('__ready().then(function(){return 1})');
-      const r = await page.send('Page.captureScreenshot', c.alpha ? { format: 'png', optimizeForSpeed: true, clip } : { format: 'jpeg', quality: 94 });
-      fs.writeFileSync(path.join(dir, String(f).padStart(4, '0') + (c.alpha ? '.png' : '.jpg')), Buffer.from(r.result.data, 'base64'));
+      const r = await page.send(
+        'Page.captureScreenshot',
+        c.alpha ? { format: 'png', optimizeForSpeed: true, clip } : { format: 'jpeg', quality: 94 }
+      );
+      fs.writeFileSync(
+        path.join(dir, String(f).padStart(4, '0') + (c.alpha ? '.png' : '.jpg')),
+        Buffer.from(r.result.data, 'base64')
+      );
     }
     if (c.alpha) await page.send('Emulation.setDefaultBackgroundColorOverride', {});
     const e = await page.eval('window.__err||""');

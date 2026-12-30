@@ -374,6 +374,17 @@ void main(){float i=float(gl_InstanceID);vec3 h=hash3(vec3(i,3.,f2.x*0.+f0.w*7.)
   float cb=cos(bank),sb=sin(bank);q.xy=mat2(cb,sb,-sb,cb)*q.xy;m.xy=mat2(cb,sb,-sb,cb)*m.xy;w=c+(r*q.x+u*q.y+v*q.z)*f2.y*(.85+.3*h2.y);n=normalize(r*m.x+u*m.y+v*m.z);k=vec2(b.w,a.w);gl_Position=VP*vec4(w,1.);}`,
     HEAD + SKY + LIT + FRAME + SHOW + `in vec3 w,n;in vec2 k;uniform vec4 f2;void main(){if(clip>.5&&w.y<-.05)discard;vec3 V=normalize(eye-w),N=normalize(n);if(dot(N,V)<0.)N=-N;vec3 c=mix(vec3(.050,.046,.044),mix(vec3(.62,.60,.56),vec3(.06),smoothstep(.62,.80,k.y)*k.x),f2.z);
   float sh=cloudShade(w);vec3 col=c/PI*sunC*sh*(max(dot(N,sunD),0.)+k.x*.45*max(dot(-N,sunD),0.));put(col+c*amb(N));}`],
+  /* a white stork: slow deep strokes, then a long glide with the tips of the wings open. a.z of a wing is how far back from its edge */
+  stork: [HEAD + FRAME + `in vec4 a,b;uniform vec4 f0,f1,f2;uniform float up_;out vec3 w,n;out vec4 k;
+void main(){float i=float(gl_InstanceID);vec3 h=hash3(vec3(i,3.,f0.w*700.)),h2=hash3(vec3(i,4.,f0.w*300.));float t=f2.x+h.x*40.;vec3 v=normalize(f1.xyz);v=normalize(vec3(v.x,v.y*.55,v.z));vec3 r=normalize(cross(v,vec3(0.,1.,0.))),u=cross(r,v);
+  vec3 c=f0.xyz+(r*(h.x-.5)*2.+u*(h.y-.5)*.8+v*(h.z-.5)*1.6)*f0.w+f1.xyz*f1.w*(1.+.10*(h2.x-.5))*f2.x+vec3(sin(t*.7+h.y*9.),sin(t*.53+h.z*9.),cos(t*.61))*f2.w;
+  float bank=.30*cos(t*.7+h.y*9.);float beat=max(smoothstep(-.2,.5,sin(t*(.55+.3*h2.y)+h2.z*6.)),up_*(1.-smoothstep(2.4,4.2,f2.x+h2.y)));float ph=t*(11.5+3.*h2.x);float a1=mix(.12,.72*sin(ph)+.16,beat),a2=mix(-.06,.55*sin(ph-1.0)-.10,beat);
+  vec3 q,m;if(b.w>.5){float s=abs(a.x),sd=sign(a.x),i0=min(s,.44),o0=max(s-.44,0.);float tip=.42*pow(max(s-.60,0.),1.4)+.030*sin(3.14*min(s/.7,1.))-.05*a.z*a.z*(1.-s);q=vec3(sd*(cos(a1)*i0+cos(a1+a2)*o0),sin(a1)*i0+sin(a1+a2)*o0+tip+.045,a.y);float e=s<.44?a1:a1+a2;m=normalize(vec3(-sd*sin(e),cos(e),.16));}else{q=vec3(a.x,a.z,a.y);m=vec3(b.x,b.y,0.);}
+  q.y+=-.035*sin(ph)*beat;float cb=cos(bank),sb=sin(bank);q.xy=mat2(cb,sb,-sb,cb)*q.xy;m.xy=mat2(cb,sb,-sb,cb)*m.xy;w=c+(r*q.x+u*q.y+v*q.z)*f2.y*(.94+.12*h2.y);n=r*m.x+u*m.y+v*m.z;k=vec4(b.w,a.w,a.z,abs(a.x));gl_Position=VP*vec4(w,1.);}`,
+    HEAD + SKY + LIT + FRAME + SHOW + `in vec3 w,n;in vec4 k;void main(){if(clip>.5&&w.y<-.05)discard;vec3 V=normalize(eye-w),N=normalize(n);float wing=step(.5,k.x);if(wing>.5&&dot(N,V)<0.)N=-N;vec3 c=vec3(.74,.72,.67);
+  if(wing>.5){float far=smoothstep(.60,.68,k.w);float black=max(smoothstep(.44,.52,k.z+.03*sin(k.w*70.)),far);float vane=.86+.14*abs(sin(k.w*62.));c=mix(c*(.94+.06*sin(k.z*30.)),vec3(.030,.029,.034)*vane,black);}else if(k.x>.2)c=vec3(.52,.075,.022);
+  float sh=cloudShade(w),thin=wing*(.10+.55*smoothstep(.1,.5,c.g));vec3 A=amb(N);A=mix(A,vec3(dot(A,vec3(.3,.5,.2))),.45);vec3 H=normalize(V+sunD);
+  vec3 col=c/PI*sunC*sh*(max(dot(N,sunD),0.)+thin*max(dot(-N,sunD),0.))+c*A*1.15+sunC*sh*.012*pow(max(dot(N,H),0.),24.);put(col);}`],
   /* a lantern, hung and swinging */
   lantern: [HEAD + FRAME + `in vec4 a,b;uniform vec4 hang,swing;/* the hook, how large; turn, lean across, lean along; standing, without its chain */out vec3 w,n,l;out vec2 k;void main(){vec3 p=a.xyz,m=b.xyz;float c=cos(swing.x),s=sin(swing.x);p.xz=mat2(c,s,-s,c)*p.xz;m.xz=mat2(c,s,-s,c)*m.xz;p.y-=4.4;
   c=cos(swing.y);s=sin(swing.y);p.xy=mat2(c,s,-s,c)*p.xy;m.xy=mat2(c,s,-s,c)*m.xy;c=cos(swing.z);s=sin(swing.z);p.yz=mat2(c,s,-s,c)*p.yz;m.yz=mat2(c,s,-s,c)*m.yz;l=a.xyz;w=hang.xyz+p*hang.w;n=m;k=vec2(a.w,b.w);gl_Position=VP*vec4(w,1.);}`,
