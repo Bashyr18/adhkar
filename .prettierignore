@@ -17,3 +17,4 @@ web/js/quran-en.js
 web/js/quran-cuts.js
 # tools/bundle.py reads it line by line
 web/index.html
+web/js/answers.js

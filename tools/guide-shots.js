@@ -49,6 +49,8 @@ const PHONE = {
   journal: '#/journal',
   notebook: 'notebook',
   answered: '#/answered',
+  answers: '#/answers/wudu',
+  answer: '#/answers/wudu/camel-meat',
   deeds: '#/deeds',
   modesty: '#/modesty',
   profile: '#/profile',
@@ -89,10 +91,10 @@ const NEW = {
 const SHEET = { 'theme-sheet': '#/profile|[data-a="theme"]', masjids: 'masjids' };
 /* what is published: the default run takes these and no others */
 const USED = {
-  dark: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker,collection,learn-fajr,wudu',
-  light: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker,collection',
-  ar: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker',
-  'ar-light': 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,notebook,tracker',
+  dark: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,learn-fajr,wudu',
+  light: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection',
+  ar: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker',
+  'ar-light': 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker',
   new: 'rain,snow,voice',
   island: 'island',
   'island-light': 'island',

@@ -16,11 +16,12 @@ CHUNKS = {
     'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js', 'js/ink.js', 'js/v-quran-home.js'],
     'quran-text': ['js/quran-text.js'],
     'quran-en': ['js/quran-en.js'],
+    'quran-find': ['js/quran-find.js'],
     'quran-cuts': ['js/quran-cuts.js'],
     'learn': ['js/v-learn.js', 'js/v-purity.js', 'js/quiz.js'],
     'notebook': ['notebook.css', 'js/v-notebook.js'],
     'insights': ['js/charts.js', 'js/v-insights.js'],
-    'guide': ['js/v-guide.js'],
+    'guide': ['js/v-guide.js', 'js/answers.js', 'js/v-answers.js'],
     'print': ['print.css', 'js/print.js'],
     'desk': ['desk.css', 'js/desk.js', 'js/pill.js'],
 }

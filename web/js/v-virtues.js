@@ -1771,7 +1771,7 @@
           x.id +
           '" aria-label="Share card">' +
           ic('share', 'xs') +
-          '<span>Share</span></button>'
+          '</button>'
         : '') +
       '</div></div></div>'
     );

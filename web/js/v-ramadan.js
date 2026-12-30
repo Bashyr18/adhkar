@@ -1552,6 +1552,13 @@
         khatmCard(info) +
         nightsCard(info) +
         daily;
+    h += A.answersLink(
+      'fast',
+      'Does it break the fast?',
+      'هل يُفطر؟',
+      'Inhaler, toothpaste, injections, forgetting',
+      'البخاخ والمعجون والإبر والنسيان'
+    );
     h +=
       '<a class="card coll press h-gold" href="#/c/ramadan"><div class="badge">' +
       ic('quran') +

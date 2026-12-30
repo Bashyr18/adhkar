@@ -40,11 +40,16 @@
       'Save image': 'حفظ الصورة',
       'Share page': 'مشاركة الصفحة',
       'Copy details': 'نسخ التفاصيل',
-      'Includes the app overview, account details and verified hadith.':
-        'تتضمن نبذة عن التطبيق وبيانات الحساب وحديثًا صحيحًا.',
+      'Copy donate link': 'نسخ رابط التبرّع',
+      'Masjid poster': 'ملصق للمسجد',
+      'Scan to open this on your phone': 'امسح الرمز لفتحها على هاتفك',
       'Card saved.': 'تم حفظ البطاقة.',
       'Card saved and details copied.': 'تم حفظ البطاقة ونسخ التفاصيل.',
       'Account details copied.': 'تم نسخ بيانات الحساب.',
+      Fund: 'الدعم',
+      Film: 'الفيلم',
+      Inside: 'الداخل',
+      Get: 'حمّل',
       'Page navigation': 'التنقل في الصفحة',
       'Scroll to top': 'الانتقال إلى الأعلى',
       'Scroll to bottom': 'الانتقال إلى الأسفل',
@@ -85,8 +90,11 @@
       'Inside Adhkār': 'داخل التطبيق',
       'Keep up with daily adhkār, check prayer times offline and pick up the Qurʾān where you left off. Free and private, with no ads or account.':
         'حافظ على أذكارك اليومية، واعرف مواقيت الصلاة بلا إنترنت، وتابع قراءة القرآن من حيث توقفت. مجانًا وبخصوصية، بلا إعلانات أو حساب.',
-      'Read the Madinah muṣḥaf, listen along as each verse lights up, or hide the text to test your memory. Your place is saved between readings.':
-        'اقرأ مصحف المدينة، وتابع التلاوة مع تظليل كل آية، أو أخفِ النص لتختبر حفظك. يحفظ التطبيق موضعك لتعود إليه.',
+      'Read the Madinah muṣḥaf, listen as each verse lights up, or find any verse from a few letters, in Arabic, transliteration or English.':
+        'اقرأ مصحف المدينة، واستمع مع تظليل كل آية، أو ابحث عن أي آية بأحرف قليلة منها.',
+      'Does it break my wuḍūʾ?': 'هل ينقض وضوئي؟',
+      '166 questions on purity, fasting, prayer, sisters’ fiqh and other people’s festivals. Each has the scholars’ words and a link to the source.':
+        '١٦٦ سؤالًا في الطهارة والصيام والصلاة وفقه المرأة وأعياد غير المسلمين، وفي كل جواب كلام العلماء ورابط المصدر.',
       'Set a goal to finish the Qurʾān, test the pages you know, prepare for tarāwīḥ, and pick passages for each rakʿah.':
         'ضع خطة لختم القرآن، واختبر محفوظك، واستعد للتراويح، واختر مقاطع لكل ركعة.',
       'Begin the morning or evening adhkār in one tap, and log each prayer from the same page.':
@@ -193,6 +201,8 @@
       'Qibla compass screen': 'بوصلة القبلة',
       '24-hour dial of blessed times for duʿāʾ': 'دائرة أوقات الدعاء في اليوم',
       'Private encrypted notebook': 'دفتر خاص مشفّر',
+      'Fiqh answers on what breaks wuḍūʾ': 'أجوبة فقهية في نواقض الوضوء',
+      'One answer with its evidence and scholars': 'جواب بدليله وأقوال العلماء فيه',
       'Today screen on Friday': 'شاشة اليوم في الجمعة',
       'Sūrat al-Kahf in muṣḥaf script': 'سورة الكهف بخط المصحف',
       'Today screen during Ramaḍān': 'شاشة اليوم في رمضان',

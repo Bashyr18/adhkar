@@ -309,6 +309,27 @@
       'women sisters ladies fiqh salah siyam fasting hayd nifas istihadah ghusl ramadan pregnancy nursing فقه المرأة الحيض النفاس الاستحاضة الصيام الصلاة رمضان'
     ],
     [
+      'Fiqh answers',
+      '#/answers',
+      'fork',
+      'From the Qurʾān and Sunnah',
+      'fiqh fatwa ruling does it break wudu ghusl fast nullify invalidate halal haram allowed question scholars usul principles فقه فتوى حكم ينقض يفطر يجوز نواقض مفطرات قواعد'
+    ],
+    [
+      'What breaks the fast',
+      '#/answers/fast',
+      'fast',
+      'Fiqh answers',
+      'fasting nullify invalidate inhaler toothpaste injection swallow مفطرات الصيام بخاخ معجون إبرة'
+    ],
+    [
+      'Christmas and other festivals',
+      '#/answers/festivals',
+      'cal',
+      'Fiqh answers',
+      'christmas new year easter halloween gift greeting food party birthday أعياد الكريسماس رأس السنة هدية تهنئة'
+    ],
+    [
       'Worship for sisters in Ramaḍān',
       '#/women/ramadan',
       'moonstar',
@@ -409,9 +430,9 @@
       'A mistake in prayer',
       'Timetable',
       'Make-up prayers',
-      'Travel guide',
-      'Dress & ʿawrah'
+      'Travel guide'
     ],
+    ['Questions of fiqh', 'Fiqh answers', 'Sisters’ fiqh', 'Dress & ʿawrah'],
     [
       'Dhikr and duʿāʾ',
       'Adhkār library',
@@ -477,7 +498,7 @@
         '</h1></div></header><a class="search xp-s" href="#/search">' +
         ic('search', 's') +
         '<span>' +
-        A.T('Search duʿāʾ, hadith, the app') +
+        A.T('Search the whole app') +
         '</span></a>' +
         everything(),
       title: A.T('Everything in the app'),
@@ -810,6 +831,7 @@
     ['all', 'All'],
     ['dhikr', 'Adhkār'],
     ['hadith', 'Hadith'],
+    ['verse', 'Qurʾān'],
     ['page', 'App']
   ];
   function inFilter(d, f) {
@@ -833,7 +855,9 @@
             ? '<div class="sr-x">' + mark(snippet(d.it.en, q), q) + '</div>'
             : ''
         : d.en
-          ? '<div class="sr-x">' + mark(snippet(d.en, q), q) + '</div>'
+          ? A.ar() || arMatch
+            ? '<div class="sr-ar ar" lang="ar">' + mark(snippet(window.HADITH[d.key].ar, q, 90), q) + '</div>'
+            : '<div class="sr-x">' + mark(snippet(d.en, q), q) + '</div>'
           : '';
     var attrs = d.href ? 'href="' + d.href + '"' : 'href="#"';
     return (
@@ -860,7 +884,7 @@
     var h =
       '<div class="sr-bar"><label class="search sr-field">' +
       ic('search', 's') +
-      '<input id="q" type="search" placeholder="Search duʿāʾ, hadith, the app" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search" value="' +
+      '<input id="q" type="search" placeholder="Search the whole app" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search" value="' +
       esc(ST.q) +
       '"><button type="button" class="ib ghost sm sr-clear" data-a="sr-clear" aria-label="Clear">' +
       ic('close', 's') +
@@ -889,6 +913,7 @@
       pending = 0;
       if (!q.isConnected) return;
       ST.q = q.value;
+      ST.more = 0;
       el.classList.toggle('sr-has', !!q.value);
       paint();
     };
@@ -930,6 +955,7 @@
       A.$$('[data-n]').forEach(function (b) {
         b.textContent = '';
       });
+      A.edges();
       out.innerHTML = idle();
       return;
     }
@@ -939,20 +965,62 @@
       ST.lang = S.prefs.lang;
     }
     var r = ST.res,
-      counts = { all: 0, dhikr: 0, hadith: 0, page: 0 };
+      verses = A.verses(raw, function (ok) {
+        if (ok && ST.q.trim() === raw) paint();
+      }),
+      nv = verses ? verses.list.length : 0,
+      replies =
+        ST.f === 'all' || ST.f === 'page'
+          ? answers(raw, function () {
+              if (ST.q.trim() === raw) paint();
+            })
+          : [],
+      na = replies.length,
+      counts = { all: nv, dhikr: 0, hadith: 0, verse: nv, page: 0 };
     r.list.forEach(function (x) {
       counts.all++;
       FILTER.forEach(function (f) {
-        if (f[0] !== 'all' && inFilter(x.d, f[0])) counts[f[0]]++;
+        if (f[0] !== 'all' && f[0] !== 'verse' && inFilter(x.d, f[0])) counts[f[0]]++;
       });
     });
     A.$$('[data-n]').forEach(function (b) {
       var n = counts[b.dataset.n];
-      b.textContent = n ? A.fmtN(n) : '';
+      b.textContent = n ? A.chart.compact(n) : '';
     });
+    A.edges();
     var shown = r.list.filter(function (x) {
       return inFilter(x.d, ST.f);
     });
+    if (ST.f === 'verse') {
+      if (!verses) {
+        out.innerHTML = '<div class="qf-wait" role="status"><i></i><i></i><i></i></div>';
+        return;
+      }
+      if (nv || shown.length) {
+        out.innerHTML =
+          A.find.words(verses.words) +
+          (nv
+            ? '<div class="card pad0 qf-l">' +
+              verses.list
+                .slice(0, ST.more || 40)
+                .map(A.find.row)
+                .join('') +
+              '</div>'
+            : '') +
+          (nv > (ST.more || 40)
+            ? '<button type="button" class="btn sec sm qf-more" data-a="sr-more">Show more</button>'
+            : '');
+        return;
+      }
+    }
+    if (!shown.length && (nv || na)) {
+      out.innerHTML = told(replies) + (nv ? some(verses) : '');
+      return;
+    }
+    if (!shown.length && !verses && ST.f === 'all') {
+      out.innerHTML = '<div class="qf-wait" role="status"><i></i><i></i><i></i></div>';
+      return;
+    }
     if (!shown.length) {
       out.innerHTML =
         '<div class="empty sr-none"><div class="badge h-gold">' +
@@ -960,7 +1028,9 @@
         '</div><h3>Nothing found</h3><p>Try fewer words, or another spelling.</p></div>';
       return;
     }
-    var h = '',
+    /* one word that is in many answers is not yet a question: what it matches best comes first */
+    var broad = replies.length > 12,
+      h = broad ? '' : told(replies),
       group = null,
       n = 0;
     /* the best match leads; the rest are grouped by kind */
@@ -969,7 +1039,8 @@
     h +=
       '<div class="sec sr-sec"><h2>Best match</h2></div><div class="card pad0 sr-list">' +
       row(top, r.q, r.list.indexOf(top)) +
-      '</div>';
+      '</div>' +
+      (broad ? told(replies) : '');
     ['page', 'setting', 'dhikr', 'quran', 'hadith'].forEach(function (k) {
       var g = rest.filter(function (x) {
         return x.d.k === k;
@@ -988,8 +1059,53 @@
           .join('') +
         '</div>';
     });
+    if (ST.f === 'all' && nv) h += some(verses);
     out.innerHTML = h;
   }
+  /* a question the app answers (v-answers.js), its answer in a word beside it */
+  function answers(raw, then) {
+    if (A.answerFind) return A.answerFind(raw);
+    if (raw.length > 2 && (window.ADHKAR_CHUNKS || {}).guide)
+      A.loadChunk('guide', function () {
+        return !!A.answerFind;
+      }).then(then, function () {});
+    return [];
+  }
+  function told(list) {
+    if (!list.length) return '';
+    return (
+      '<div class="sec sr-sec"><h2>' +
+      A.T('Fiqh answers') +
+      '</h2>' +
+      (list.length > 3
+        ? '<a class="aside gold" href="#/answers">' + A.T('See all') + '</a>'
+        : '<span class="aside">' + A.fmtN(list.length) + '</span>') +
+      '</div><div class="card pad0 sr-list">' +
+      list.slice(0, 3).map(A.answerRow).join('') +
+      '</div>'
+    );
+  }
+  /* the first few verses among everything else; the rest are under their own filter */
+  function some(v) {
+    return (
+      '<div class="sec sr-sec"><h2>Verses</h2>' +
+      (v.list.length > 3
+        ? '<button type="button" class="aside gold" data-a="sr-verses">All ' + A.fmtN(v.list.length) + '</button>'
+        : '<span class="aside">' + A.fmtN(v.list.length) + '</span>') +
+      '</div><div class="card pad0 qf-l">' +
+      v.list.slice(0, 3).map(A.find.row).join('') +
+      '</div>'
+    );
+  }
+  A.acts['sr-verses'] = function () {
+    var b = $('[data-a="sr-f"][data-f="verse"]');
+    if (b) A.acts['sr-f'](b);
+    scrollTo(0, 0);
+  };
+  A.acts['sr-more'] = function () {
+    ST.more = (ST.more || 40) + 60;
+    paint();
+  };
   function idle() {
     var rec = (S.recent || []).slice(0, 6);
     var h = rec.length

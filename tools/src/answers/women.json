@@ -1,0 +1,1092 @@
+[
+ {
+  "id": "awrah-prayer",
+  "topics": [
+   "prayer",
+   "sisters"
+  ],
+  "q": [
+   "What a woman covers in prayer",
+   "ما تستره المرأة في الصلاة"
+  ],
+  "answer": "differ",
+  "why": [
+   "Her hair and her whole body, except the face and hands. Most scholars say the feet too.",
+   "شعرها وبدنها كله إلا الوجه والكفين، ويوجب الجمهور ستر القدمين أيضًا."
+  ],
+  "also": [
+   "If much of what must be covered shows, she prays again.",
+   "وإن انكشف شيء كثير أعادت الصلاة."
+  ],
+  "views": [
+   {
+    "view": [
+     "The feet are covered too",
+     "تستر القدمين أيضًا"
+    ],
+    "who": [
+     "Most scholars, the Permanent Committee, Ibn Bāz",
+     "الجمهور واللجنة الدائمة وابن باز"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "The feet may show",
+     "يجوز كشف القدمين"
+    ],
+    "who": [
+     "Abū Ḥanīfah, Ibn Taymiyyah, Ibn ʿUthaymīn",
+     "أبو حنيفة وابن تيمية وابن عثيمين"
+    ],
+    "tone": "ok"
+   }
+  ],
+  "hadith": [
+   "abudawud:641"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 2nd series, 5/143",
+     "فتاوى اللجنة المجموعة الثانية، 5/143"
+    ],
+    "url_en": "https://islamqa.info/en/answers/193034",
+    "url_ar": "https://islamqa.info/ar/answers/193034",
+    "quote": "يجب على المرأة أن تستر جميع بدنها في الصلاة ، بما في ذلك القدمان يجب سترهما ، وأما الوجه ، فإنها تكشفه إذا لم يكن عندها رجال غير محارم لها"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/7028/%D8%AD%D9%83%D9%85-%D8%B3%D8%AA%D8%B1-%D8%A7%D9%84%D9%82%D8%AF%D9%85%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D9%8A%D8%AF%D9%8A%D9%86-%D9%88%D8%A7%D9%84%D9%88%D8%AC%D9%87-%D9%81%D9%8A-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D9%84%D9%84%D9%85%D8%B1%D8%A7%D8%A9",
+    "quote": "والصحيح: أن الكفين لا يجب سترهما في الصلاة لكن سترهما أفضل خروجًا من خلاف من أوجب سترهما، وأما القدمان فالواجب سترهما عند جمهور أهل العلم"
+   },
+   {
+    "who": [
+     "Ibn Taymiyyah",
+     "ابن تيمية"
+    ],
+    "book": [
+     "Majmūʿ al-Fatāwā 22/114",
+     "مجموع الفتاوى ٢٢/١١٤"
+    ],
+    "url_ar": "https://www.islamweb.net/ar/library/content/22/2529/%D9%81%D8%B5%D9%84-%D8%B3%D8%AA%D8%B1-%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1-%D8%B9%D9%86-%D8%A7%D9%84%D8%B1%D8%AC%D8%A7%D9%84-%D9%88%D8%B3%D8%AA%D8%B1-%D8%A7%D9%84%D8%B1%D8%AC%D8%A7%D9%84-%D8%B9%D9%86-%D8%A7%D9%84%D8%B1%D8%AC%D8%A7%D9%84",
+    "quote": "فكذلك القدم يجوز إبداؤه عند أبي حنيفة وهو الأقوى"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "ash-Sharḥ al-Mumtiʿ 2/161",
+     "الشرح الممتع ٢/١٦١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/193034",
+    "url_ar": "https://islamqa.info/ar/answers/193034",
+    "quote": "فأنا أقلد شيخ الإسلام في هذه المسألة ، وأقول : إن هذا هو الظاهر إن لم نجزم به"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "340275",
+     "٣٤٠٢٧٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/340275",
+    "url_ar": "https://islamqa.info/ar/answers/340275",
+    "quote": "وإن انكشف شيء كثير أعادت الصلاة في الوقت عند عامة العلماء، الأئمة الأربعة وغيرهم"
+   }
+  ],
+  "principles": [
+   "why-scholars-differ"
+  ],
+  "search": "awrah hijab feet hands hair socks khimar home قدم قدمين شعر خمار جورب ستر",
+  "group": "worship"
+ },
+ {
+  "id": "women-congregation",
+  "topics": [
+   "prayer",
+   "sisters"
+  ],
+  "q": [
+   "Women praying together",
+   "صلاة النساء جماعة"
+  ],
+  "answer": "allowed",
+  "why": [
+   "The one who leads stands in the middle of the row, and their first row is the best.",
+   "تقف من تؤمّهن وسط الصف معهن، وخير صفوفهن أولها."
+  ],
+  "also": [
+   "Behind men, the last of the women’s rows is the best.",
+   "وإذا صلين خلف الرجال فخير صفوفهن آخرها."
+  ],
+  "views": [
+   {
+    "view": [
+     "A woman may lead women",
+     "تؤم المرأة النساء"
+    ],
+    "who": [
+     "Shāfiʿīs, Ḥanbalīs, Ibn Bāz, Ibn ʿUthaymīn",
+     "الشافعية والحنابلة وابن باز وابن عثيمين"
+    ],
+    "tone": "ok"
+   },
+   {
+    "view": [
+     "It is better not done",
+     "لا ينبغي ذلك"
+    ],
+    "who": [
+     "Mālik",
+     "مالك"
+    ],
+    "tone": "mid"
+   }
+  ],
+  "hadith": [
+   "muslim:440"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 12/130",
+     "مجموع فتاوى ابن باز 12/130"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/4711/%D8%A7%D9%85%D8%A7%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D9%84%D9%84%D9%86%D8%B3%D8%A7%D8%A1",
+    "quote": "وإمامة النساء تقف وسطهن وتجهر بالقراءة في الصلاة الجهرية"
+   },
+   {
+    "who": [
+     "Ibn Qudāmah",
+     "ابن قدامة"
+    ],
+    "book": [
+     "al-Mughnī 2/149",
+     "المغني ٢/١٤٩"
+    ],
+    "url_ar": "https://shamela.ws/book/8463/597",
+    "quote": "فَإِنَّهَا إذَا صَلَّتْ بِهِنَّ قَامَتْ فِي وَسَطِهِنَّ، لَا نَعْلَمُ فِيهِ خِلَافًا بَيْنَ مَنْ رَأَى لَهَا أَنْ تَؤُمَّهُنَّ"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 25/145",
+     "مجموع فتاوى ابن باز 25/145"
+    ],
+    "url_en": "https://islamqa.info/en/answers/118155",
+    "url_ar": "https://islamqa.info/ar/answers/118155",
+    "quote": "أما إذا كُنَّ مستورات عن الرجال فخير صفوفهن أولها، وشرها آخرها كالرجال، وعليهن إتمام الصفوف الأول فالأول"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "12451",
+     "١٢٤٥١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12451",
+    "url_ar": "https://islamqa.info/ar/answers/12451",
+    "quote": "إذا صلى النساء جماعة فإن إمامتهن تقف وسطهن ، لأن ذلك أستر"
+   }
+  ],
+  "principles": [],
+  "search": "jamaah imam lead ladies row congregation إمامة صف جماعة",
+  "group": "worship"
+ },
+ {
+  "id": "pregnant-nursing",
+  "topics": [
+   "fast",
+   "sisters"
+  ],
+  "q": [
+   "Fasting when pregnant or nursing",
+   "صيام الحامل والمرضع"
+  ],
+  "answer": "differ",
+  "why": [
+   "She may leave the fast if she fears for herself or her child. Scholars differ on what she owes after.",
+   "لها أن تفطر إذا خافت على نفسها أو ولدها، واختلف العلماء فيما يلزمها بعد ذلك."
+  ],
+  "views": [
+   {
+    "view": [
+     "Make up the days",
+     "القضاء فقط"
+    ],
+    "who": [
+     "Abū Ḥanīfah, the Permanent Committee, Ibn Bāz, Ibn ʿUthaymīn",
+     "أبو حنيفة واللجنة الدائمة وابن باز وابن عثيمين"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "Make them up, and feed a poor person for each day if the fear was for the child",
+     "القضاء مع إطعام مسكين عن كل يوم إن كان الخوف على الولد"
+    ],
+    "who": [
+     "ash-Shāfiʿī, Aḥmad",
+     "الشافعي وأحمد"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "Feed a poor person for each day",
+     "الإطعام عن كل يوم مسكينًا"
+    ],
+    "who": [
+     "Ibn ʿAbbās, and reported from Ibn ʿUmar",
+     "ابن عباس، ويُروى عن ابن عمر"
+    ],
+    "tone": "mid"
+   }
+  ],
+  "hadith": [
+   "abudawud:2408"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 10/220",
+     "فتاوى اللجنة 10/220"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49794",
+    "url_ar": "https://islamqa.info/ar/answers/49794",
+    "quote": "إن خافت الحامل على نفسها أو جنينها من صوم رمضان أفطرت وعليها القضاء فقط"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 15/225",
+     "مجموع فتاوى ابن باز 15/225"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/11500/%D8%A7%D9%84%D9%82%D9%88%D9%84-%D8%A8%D8%B3%D9%82%D9%88%D8%B7-%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D8%A1-%D8%B9%D9%86-%D8%A7%D9%84%D8%AD%D8%A7%D9%85%D9%84-%D9%88%D8%A7%D9%84%D9%85%D8%B1%D8%B6%D8%B9-%D9%82%D9%88%D9%84-%D9%85%D8%B1%D8%AC%D9%88%D8%AD",
+    "quote": "الصواب في هذا أن على الحامل والمرضع القضاء، وما يروى عن ابن عباس وابن عمر أن على الحامل والمرضع الإطعام هو قول مرجوح مخالف للأدلة الشرعية"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://old.binothaimeen.net/content/8100",
+    "quote": "فإن القول الراجح في هذه المسألة أن الحامل والمرضع يجب عليهم قضاء الصوم، ولا بد؛ لأن غاية الأمر أن تشبها بالمريض"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "50005",
+     "٥٠٠٠٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/50005",
+    "url_ar": "https://islamqa.info/ar/answers/50005",
+    "quote": "وإذا كان عذرهما الخوف على الولد فعليهما مع القضاء عند بعض أهل العلم إطعام مسكين لكل يوم"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease",
+   "why-scholars-differ"
+  ],
+  "search": "pregnancy breastfeeding fidyah qada حمل رضاعة فدية قضاء إطعام",
+  "group": "fasts"
+ },
+ {
+  "id": "qada-spread",
+  "topics": [
+   "fast",
+   "sisters"
+  ],
+  "q": [
+   "Making up Ramaḍān fasts",
+   "قضاء رمضان"
+  ],
+  "answer": "allowed",
+  "why": [
+   "On separate days or in a row, any time before the next Ramaḍān.",
+   "متفرقة أو متتابعة، في أي وقت قبل رمضان التالي."
+  ],
+  "also": [
+   "An obligatory fast does not need her husband’s permission. Ibn Bāz: asking is better while there is plenty of time.",
+   "ولا يشترط إذن الزوج في الصوم الواجب. وقال ابن باز: الاستئذان أحسن ما دام الوقت واسعًا."
+  ],
+  "hadith": [
+   "bukhari:1950",
+   "muslim:335"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "112102",
+     "١١٢١٠٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/112102",
+    "url_ar": "https://islamqa.info/ar/answers/112102",
+    "quote": "ويمتد وقت القضاء إلى دخول رمضان التالي ، فله أن يقضيه في كل هذه المدة ، متتابعاً أو مفرقاً ."
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 10/353",
+     "فتاوى اللجنة 10/353"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106484",
+    "url_ar": "https://islamqa.info/ar/answers/106484",
+    "quote": "يجب على المرأة قضاء ما أفطرته من أيام رمضان ولو بدون علم زوجها، ولا يشترط للصيام الواجب على المرأة إذن الزوج فصيام المذكورة صحيح."
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā ad-Durūs",
+     "فتاوى الدروس"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/21963/%D9%87%D9%84-%D9%8A%D9%84%D8%B2%D9%85-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D8%A7%D8%B3%D8%AA%D9%89%D8%B0%D8%A7%D9%86-%D8%B2%D9%88%D8%AC%D9%87%D8%A7-%D9%84%D8%B5%D9%88%D9%85-%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D8%A1",
+    "quote": "في القضاء الأحسن تستأذن؛ لأن وقته واسع، القضاء وقته واسع. س: وإذا ضاق الوقتُ؟ ج: إذا ضاق الوقتُ ما عاد هناك إذن."
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "qada makeup missed separate consecutive husband permission قضاء متفرقة زوج إذن",
+  "group": "fasts"
+ },
+ {
+  "id": "nifas-forty",
+  "topics": [
+   "ghusl",
+   "sisters"
+  ],
+  "q": [
+   "Bleeding after childbirth past forty days",
+   "استمرار دم النفاس بعد الأربعين"
+  ],
+  "answer": "differ",
+  "why": [
+   "Clean before forty days: she washes and prays. If it goes on past forty, scholars differ.",
+   "إن طهرت قبل الأربعين اغتسلت وصلّت، وإن استمر بعدها فقد اختلف العلماء."
+  ],
+  "views": [
+   {
+    "view": [
+     "At forty she washes and prays, unless it is the time of her period",
+     "تغتسل عند الأربعين وتصلي، إلا أن يوافق وقت حيضها"
+    ],
+    "who": [
+     "Permanent Committee, Ibn Bāz",
+     "اللجنة الدائمة وابن باز"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "She waits if she has a habit of stopping later, or signs that it is ending; if not, she washes at forty",
+     "تنتظر إن كانت لها عادة بانقطاعه بعدها أو ظهرت أمارات قرب انقطاعه، وإلا اغتسلت عند الأربعين"
+    ],
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "Up to sixty days",
+     "أكثره ستون يومًا"
+    ],
+    "who": [
+     "Mālik, ash-Shāfiʿī",
+     "مالك والشافعي"
+    ],
+    "tone": "mid"
+   }
+  ],
+  "hadith": [
+   "abudawud:311"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 5/417",
+     "فتاوى اللجنة 5/417"
+    ],
+    "url_ar": "https://islamqa.info/ar/answers/10488",
+    "quote": "إذا رأت المرأة النفساء الطهر قبل تمام الأربعين فإنها تغتسل وتصلي وتصوم ، ولزوجها جماعها . فإن استمر معها الدم بعد الأربعين فإنها تعتبر نفسها في حكم الطاهرة"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/16602/%D9%85%D8%AF%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%A7%D8%B3-%D8%A7%D9%84%D8%B4%D8%B1%D8%B9%D9%8A%D8%A9",
+    "quote": "فإذا تمت الأربعون تغتسل وتصلي، ولو معها الدم، وتحل لزوجها، إلا إذا وافقت دم الحيض، حادث الحيض؛ تجلس ولا تصوم، ولا تصلي وقت الحيض."
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "ad-Dimāʾ aṭ-Ṭabīʿiyyah, p. 48",
+     "الدماء الطبيعية للنساء ص ٤٨"
+    ],
+    "url_ar": "https://shamela.ws/book/31341/45",
+    "quote": "فإذا زاد دَمُها على الأربعين، وكان لها عادة بانقطاعه بعد أو ظهرتْ فيه إمارات قُرْب"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Liqāʾ ash-Shahrī 59",
+     "اللقاء الشهري ٥٩"
+    ],
+    "url_ar": "https://old.binothaimeen.net/content/1354",
+    "quote": "القول الثاني: أكثره ستون يوماً، وإن الدم ما دام على وتيرة واحدة لم يتغير، فإنها تبقى إلى ستين يوماً، وهذا مذهب الشافعي -رحمه الله- عند أصحابه"
+   }
+  ],
+  "principles": [
+   "weighing-evidence"
+  ],
+  "search": "postpartum nifas birth baby lochia forty sixty نفاس ولادة أربعين ستين",
+  "group": "cycle"
+ },
+ {
+  "id": "discharge",
+  "topics": [
+   "ghusl",
+   "sisters"
+  ],
+  "q": [
+   "Yellow or brown discharge",
+   "الصفرة والكدرة"
+  ],
+  "answer": "depends",
+  "why": [
+   "Joined to the period, before she is clean, it is part of it. After she is clean it is not counted.",
+   "ما اتصل بالحيض قبل الطهر فهو منه، وما كان بعد الطهر فلا يُعدّ شيئًا."
+  ],
+  "also": [
+   "After she is clean she makes wuḍūʾ for each prayer while it lasts.",
+   "وبعد الطهر تتوضأ لكل صلاة ما دام مستمرًا."
+  ],
+  "views": [
+   {
+    "view": [
+     "Part of the period, while joined to it",
+     "من الحيض ما دام متصلًا به"
+    ],
+    "who": [
+     "Most scholars, Ibn Taymiyyah, Ibn Bāz",
+     "أكثر العلماء وابن تيمية وابن باز"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "Not counted once the flow has ended",
+     "لا يُعدّ شيئًا بعد انقطاع الدم"
+    ],
+    "who": [
+     "Ibn Ḥazm, and Ibn ʿUthaymīn in his later answers",
+     "ابن حزم، وابن عثيمين في فتاواه الأخيرة"
+    ],
+    "tone": "ok"
+   }
+  ],
+  "hadith": [
+   "abudawud:307"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/16008/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D9%83%D8%AF%D8%B1%D8%A9-%D9%81%D9%8A-%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D8%A9-%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%8A%D8%A9",
+    "quote": "إذا رأت الكدرة بعد الطهر تصلي وتصوم وتحل لزوجها وتتوضأ لكل صلاة، كالبول، تتوضأ لكل صلاة. أما إن كانت الكدرة في أثناء الحيض، في آخر الحيض؛ فلا تعجل حتى تزول الكدرة، ثم تغتسل، الكدرة التي متصلة بالحيض من الحيض"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "ad-Dimāʾ aṭ-Ṭabīʿiyyah, p. 19",
+     "الدماء الطبيعية للنساء ص ١٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/50430",
+    "url_ar": "https://islamqa.info/ar/answers/50430",
+    "quote": "فهذا إن كان في أثناء الحيض أو متصلاً به قبل الطهر فهو حيض تثبت له أحكام الحيض ، وإن كان بعد الطهر فليس بحيض"
+   },
+   {
+    "who": [
+     "Ibn Taymiyyah",
+     "ابن تيمية"
+    ],
+    "book": [
+     "al-Ikhtiyārāt 1/401",
+     "الاختيارات ١/٤٠١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/201425",
+    "url_ar": "https://islamqa.info/ar/answers/201425",
+    "quote": "وأصح الأقوال فيها أنها في أيام الحيض : من جملة الحيض ، وأما بعد الطهر : فلا عبرة بها ."
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://old.binothaimeen.net/content/12785",
+    "quote": "إذا طهرت المرأة من الحيض الجاري الغزير الذي تعرف أنه حيض فما بعده لا يعتبر شيئاً؛ لأن الصفرة والكدرة والنقطة والنقطتين ليست بشيء"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "spotting sufrah kudrah period white صفرة كدرة إفرازات",
+  "group": "cycle"
+ },
+ {
+  "id": "ghusl-braids",
+  "topics": [
+   "ghusl",
+   "sisters"
+  ],
+  "q": [
+   "Undoing braids for ghusl",
+   "نقض الضفائر في الغسل"
+  ],
+  "answer": "differ",
+  "why": [
+   "Not needed if the water reaches the roots, say most scholars, after ḥayḍ too.",
+   "لا يجب إذا وصل الماء إلى أصول الشعر عند الجمهور، وفي غسل الحيض أيضًا."
+  ],
+  "views": [
+   {
+    "view": [
+     "Not needed if the water reaches the roots",
+     "لا يجب إذا وصل الماء إلى الأصول"
+    ],
+    "who": [
+     "Most scholars, Ibn Bāz, Ibn ʿUthaymīn",
+     "الجمهور وابن باز وابن عثيمين"
+    ],
+    "tone": "ok"
+   },
+   {
+    "view": [
+     "Undo them for ḥayḍ, not for janābah",
+     "تُنقض للحيض دون الجنابة"
+    ],
+    "who": [
+     "The well-known Ḥanbalī view",
+     "المشهور عند الحنابلة"
+    ],
+    "tone": "no"
+   }
+  ],
+  "hadith": [
+   "muslim:330"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/7724/%D8%AD%D9%83%D9%85-%D9%86%D9%82%D8%B6-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D8%B6%D9%81%D8%A7%D9%89%D8%B1-%D8%B1%D8%A7%D8%B3%D9%87%D8%A7-%D9%81%D9%8A-%D8%BA%D8%B3%D9%84-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%A9-%D9%88%D8%A7%D9%84%D8%AD%D9%8A%D8%B6",
+    "quote": "فإذا حثت يعني على رأسها ثلاث مرات، يعني إذا غرفت على رأسها ثلاث مرات بالماء وسال عليه الماء كفى ذلك، وإن لم تنقضه يكفي أن يمر عليه الماء وعلى الظفائر ويكفي ذلك ولا حاجة إلى النقض."
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "ad-Dimāʾ aṭ-Ṭabīʿiyyah",
+     "الدماء الطبيعية للنساء"
+    ],
+    "url_en": "https://islamqa.info/en/answers/70438",
+    "url_ar": "https://islamqa.info/ar/answers/70438",
+    "quote": "ولا يجب نقض شعر الرأس ، إلا أن يكون مشدوداً بقوة بحيث يخشى ألا يصل الماء إلى أصوله"
+   },
+   {
+    "who": [
+     "al-Nawawī",
+     "النووي"
+    ],
+    "book": [
+     "Sharḥ Muslim 330",
+     "شرح مسلم ٣٣٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/129496",
+    "url_ar": "https://islamqa.info/ar/answers/129496",
+    "quote": "فمذهبنا ومذهب الجمهور أن ضفائر المغتسلة إذا وصل الماء إلى جميع شعرها ظاهرِه وباطنِه من غير نقض لم يجب نقضُها ، وإن لم يصل إلا بنقضِها وجب نقضُها"
+   },
+   {
+    "who": [
+     "Ibn Qudāmah",
+     "ابن قدامة"
+    ],
+    "book": [
+     "al-Mughnī",
+     "المغني"
+    ],
+    "url_ar": "https://www.islamweb.net/ar/fatwa/69784/%D9%87%D9%84-%D8%AA%D8%AA%D9%82%D8%B6-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D8%B6%D9%81%D8%A7%D8%A6%D8%B1%D9%87%D8%A7-%D9%81%D9%8A-%D8%A7%D9%84%D8%BA%D8%B3%D9%84-%D9%85%D9%86-%D8%A7%D9%84%D8%AC%D9%86%D8%A7%D8%A8%D8%A9",
+    "quote": "وقال بعض أصحابنا: هذا مستحب غير واجب، وهو قول أكثر الفقهاء، وهو الصحيح إن شاء الله"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "plaits braid hair scalp dreadlocks ضفائر ضفيرة شعر جديلة",
+  "group": "water"
+ },
+ {
+  "id": "quran-in-hayd",
+  "topics": [
+   "sisters"
+  ],
+  "q": [
+   "Reciting the Qurʾān in ḥayḍ",
+   "قراءة الحائض للقرآن"
+  ],
+  "answer": "differ",
+  "why": [
+   "She does not touch the muṣḥaf. A phone is not a muṣḥaf. On reciting, scholars differ.",
+   "لا تمس المصحف، وليس الجوال مصحفًا، واختلف العلماء في القراءة."
+  ],
+  "views": [
+   {
+    "view": [
+     "She may recite without touching the muṣḥaf",
+     "تقرأ من غير مس المصحف"
+    ],
+    "who": [
+     "Mālik, Ibn Taymiyyah, Ibn Bāz",
+     "مالك وابن تيمية وابن باز"
+    ],
+    "tone": "ok"
+   },
+   {
+    "view": [
+     "For a need: fear of forgetting, daily adhkār, teaching or learning",
+     "للحاجة: كخوف النسيان والأوراد والتعليم والتعلم"
+    ],
+    "who": [
+     "Ibn ʿUthaymīn; the Permanent Committee for fear of forgetting",
+     "ابن عثيمين، واللجنة الدائمة لخوف النسيان"
+    ],
+    "tone": "mid"
+   },
+   {
+    "view": [
+     "She does not recite it as recitation; duʿāʾ and dhikr from it are fine",
+     "لا تقرؤه تلاوةً، ولها ما كان دعاءً وذكرًا"
+    ],
+    "who": [
+     "Most scholars",
+     "جمهور الفقهاء"
+    ],
+    "tone": "no"
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 2nd series, 4/232",
+     "فتاوى اللجنة المجموعة الثانية، 4/232"
+    ],
+    "url_ar": "https://shamela.ws/book/21772/2445",
+    "quote": "يجوز للحائض أن تقرأ عن ظهر قلب من غير أن تمس المصحف مباشرة إذا احتاجت لقراءة القرآن من أجل أن لا تنساه"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/7638/%D8%AD%D9%83%D9%85-%D9%82%D8%B1%D8%A7%D8%A1%D8%A9-%D8%A7%D9%84%D8%AD%D8%A7%D9%89%D8%B6-%D9%88%D8%A7%D9%84%D9%86%D9%81%D8%B3%D8%A7%D8%A1-%D9%84%D9%84%D9%82%D8%B1%D8%A7%D9%86-%D8%B9%D9%86-%D8%B8%D9%87%D8%B1-%D9%82%D9%84%D8%A8",
+    "quote": "فالصحيح من أقوال العلماء أنه يجوز للحائض أن تقرأ القرآن عن ظهر قلب، لكن لا تمس المصحف تقرأه عن ظهر قلبها"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://old.binothaimeen.net/content/12996",
+    "quote": "وأرى القول الوسط في هذا أن يقال: إن قرأته تعبداً بالتلاوة فلا تقرأه؛ لأنه إذا قرأته حينئذٍ فقد وقعت في الشبهات نظراً لاختلاف العلماء، وأما إذا كان لحاجة مثل أن تخاف من نسيانه أو تقرأ الأوراد كآية الكرسي والآيتين الأخيرتين من البقرة والإخلاص والفلق والناس فهذا لا بأس به، وكذلك لو كانت تعلم فلا بأس أن تقرأ القرآن سواء كان تعلم في المدرسة، أو تعلم أبنائها أو بناتها، وكذلك إذا كانت تتعلم فلا بأس؛ لأن هذا حاجةٌ ملحةٌ في وقت الحيض."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "2564",
+     "٢٥٦٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/2564",
+    "url_ar": "https://islamqa.info/ar/answers/2564",
+    "quote": "وذهب بعض أهل العلم إلى جواز قراءة الحائض للقرآن وهو مذهب مالك، ورواية عن أحمد اختارها شيخ الإسلام ابن تيمية ورجحه الشوكاني"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "106961",
+     "١٠٦٩٦١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106961",
+    "url_ar": "https://islamqa.info/ar/answers/106961",
+    "quote": "هذه الجوالات التي وضع فيها القرآن كتابة أو تسجيلا، لا تأخذ حكم المصحف، فيجوز لمسها من غير طهارة"
+   }
+  ],
+  "principles": [
+   "weighing-evidence",
+   "why-scholars-differ"
+  ],
+  "search": "period menses read recite mushaf phone app memorise حائض مصحف جوال حفظ تلاوة",
+  "group": "cycle"
+ },
+ {
+  "id": "eid-hayd",
+  "topics": [
+   "prayer",
+   "sisters"
+  ],
+  "q": [
+   "ʿĪd and the masjid in ḥayḍ",
+   "العيد والمسجد للحائض"
+  ],
+  "answer": "depends",
+  "why": [
+   "She goes out to ʿĪd and keeps back from the prayer place. She does not stay in the masjid, but may pass through.",
+   "تخرج إلى العيد وتعتزل المصلى، ولا تمكث في المسجد، ولها المرور للحاجة."
+  ],
+  "hadith": [
+   "muslim:890"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 5/398",
+     "فتاوى اللجنة 5/398"
+    ],
+    "url_en": "https://islamqa.info/en/answers/33649",
+    "url_ar": "https://islamqa.info/ar/answers/33649",
+    "quote": "لا يجوز للحائض دخول المسجد إلا مروراً إذا احتاجت إلى ذلك كالجنب"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 13/7",
+     "مجموع فتاوى ابن باز 13/7"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/5176/%D8%AD%D9%83%D9%85-%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%B9%D9%8A%D8%AF",
+    "quote": "ويسن للنساء حضورها مع العناية بالحجاب والتستر وعدم التطيب؛ لما ثبت في الصحيحين عن أم عطية رضي الله عنها أنها قالت: (أمرنا أن نخرج في العيدين العواتق والحيض ليشهدن الخير ودعوة المسلمين وتعتزل الحيض المصلى)"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn ʿUthaymīn 16/210",
+     "مجموع فتاوى ابن عثيمين 16/210"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49011",
+    "url_ar": "https://islamqa.info/ar/answers/49011",
+    "quote": "فالحائض تخرج مع النساء إلى صلاة العيد، لكن لا تدخل مصلى العيد؛ لأن مصلى العيد مسجد، والمسجد لا يجوز للحائض أن تمكث فيه"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "60213",
+     "٦٠٢١٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/60213",
+    "url_ar": "https://islamqa.info/ar/answers/60213",
+    "quote": "ذهب جمهور الفقهاء من أصحاب المذاهب الأربعة إلى أنه لا يجوز للحائض أن تمكث في المسجد"
+   }
+  ],
+  "principles": [],
+  "search": "eid mosque period sit class lecture عيد مسجد حائض مصلى",
+  "group": "cycle"
+ },
+ {
+  "id": "jumuah",
+  "topics": [
+   "prayer",
+   "sisters"
+  ],
+  "q": [
+   "Jumuʿah for women",
+   "الجمعة للنساء"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Not required of her. Prayed with the imam it takes the place of Ẓuhr; at home she prays Ẓuhr, four rakʿahs.",
+   "لا تجب عليها. فإن صلتها مع الإمام أجزأتها عن الظهر، وفي بيتها تصلي الظهر أربعًا."
+  ],
+  "hadith": [
+   "abudawud:1067"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 7/337",
+     "فتاوى اللجنة 7/337"
+    ],
+    "url_en": "https://islamqa.info/en/answers/73339",
+    "url_ar": "https://islamqa.info/ar/answers/73339",
+    "quote": "إذا صلت المرأة الجمعة مع إمام الجمعة كَفَتهَا عن الظهر ، فلا يجوز لها أن تصليَ ظهر ذلك اليوم ، أما إن صلت وحدها فليس لها أن تصلي إلا ظهرا ، وليس لها أن تصلي جمعة"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/12983/%D9%83%D9%8A%D9%81%D9%8A%D8%A9-%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9-%D9%84%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D9%88%D9%85%D8%AA%D9%89-%D8%AA%D8%B5%D9%84%D9%8A-%D8%A7%D9%84%D8%B8%D9%87%D8%B1",
+    "quote": "المرأة ليس عليها جمعة، الجمعة من شأن الرجال، فتصلي ظهرًا أربع ركعات إذا كانت مقيمة، وركعتين إذا كانت مسافرة، وليس عليها جمعة، إنما الجمعة في حق الرجال فقط، لكن لو حضرت مع الرجال، وصلت الجمعة معهم أجزأتها"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "friday jumah ladies home zuhr جمعة ظهر",
+  "group": "worship"
+ },
+ {
+  "id": "istihadah",
+  "topics": [
+   "ghusl",
+   "sisters"
+  ],
+  "q": [
+   "Bleeding outside the period",
+   "الاستحاضة"
+  ],
+  "answer": "depends",
+  "why": [
+   "She prays and fasts through it, cleans herself, and makes wuḍūʾ for each prayer once its time is in.",
+   "تصلي وتصوم معه، وتغسل أثره وتتحفظ، وتتوضأ لكل صلاة بعد دخول وقتها."
+  ],
+  "hadith": [
+   "bukhari:228"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/7758/%D8%A7%D8%AD%D9%83%D8%A7%D9%85-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AD%D8%A7%D8%B6%D8%A9",
+    "quote": "إذا استمر الدم بالمرأة فإنها تكون مستحاضة، وتصلي وتصوم ولو معها الدم"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "ad-Dimāʾ aṭ-Ṭabīʿiyyah",
+     "الدماء الطبيعية للنساء"
+    ],
+    "url_en": "https://islamqa.info/en/answers/68810",
+    "url_ar": "https://islamqa.info/ar/answers/68810",
+    "quote": "وأما أحكام الاستحاضة ، فكأحكام الطهر ، فلا فرق بين المستحاضة وبين الطاهرات إلا فيما يأتي : الأول : وجوب الوضوء عليها لكل صلاة"
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 5/412",
+     "فتاوى اللجنة 5/412"
+    ],
+    "url_en": "https://islamqa.info/en/answers/22843",
+    "url_ar": "https://islamqa.info/ar/answers/22843",
+    "quote": "فعليك الوضوء لكل صلاة بعد دخول الوقت ولا يضرك ما يخرجك منك بعد ذلك"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease",
+   "certainty-over-doubt"
+  ],
+  "search": "irregular bleeding istihada spotting استحاضة نزيف",
+  "group": "cycle"
+ },
+ {
+  "id": "masjid-perfume",
+  "topics": [
+   "prayer",
+   "sisters"
+  ],
+  "q": [
+   "Going to the masjid",
+   "خروج المرأة إلى المسجد"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Covered and without perfume. Her prayer at home is better for her.",
+   "متسترة غير متطيبة، وصلاتها في بيتها خير لها."
+  ],
+  "hadith": [
+   "abudawud:567",
+   "abudawud:4173"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 7/332",
+     "فتاوى اللجنة 7/332"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49898",
+    "url_ar": "https://islamqa.info/ar/answers/49898",
+    "quote": "فإن كانت متكشفة قد بدا من بدنها ما يحرم على الأجانب النظر إليه أو كانت متطيبة فلا يجوز لها الخروج على هذه الحالة من بيتها فضلا عن خروجها إلى المساجد وصلاتها فيها"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb",
+     "فتاوى نور على الدرب"
+    ],
+    "url_ar": "https://binbaz.org.sa/fatwas/6823/%D8%AD%D9%83%D9%85-%D8%AE%D8%B1%D9%88%D8%AC-%D8%A7%D9%84%D9%85%D8%B1%D8%A7%D8%A9-%D8%A7%D9%84%D9%89-%D8%A7%D9%84%D9%85%D8%B3%D8%AC%D8%AF-%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D8%A9",
+    "quote": "فإذا خرجت لأجل تسمع الخطبة وتستفيد وهي متسترة متحجبة متحفظة فلا بأس بذلك ولا حرج عليها، لكن بيتها أفضل لها"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Fatāwā al-Jāmiʿah 1/207",
+     "الفتاوى الجامعة ١/٢٠٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12451",
+    "url_ar": "https://islamqa.info/ar/answers/12451",
+    "quote": "السنة تدل على أن الأفضل للمرأة أن تصليّ في بيتها في أي مكان كانت سواء في مكّة أو غيرها"
+   }
+  ],
+  "principles": [
+   "blocking-the-means"
+  ],
+  "search": "mosque perfume scent home better عطر طيب مسجد",
+  "group": "worship"
+ }
+]

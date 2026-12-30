@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.21.7 · build 89)
+# Google Play Listing: Adhkar (v14.23.0 · build 92)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,11 +6,12 @@ Adhkar
 ## Short description (80 chars max — 78 chars)
 Qurʾān, morning and evening dhikr, prayer times, Qibla, Wear OS & live widgets
 
-## What's new in v14.21.7 (500 chars max)
-• Balanced 604-page Madinah Muṣḥaf medallion spacing across the entire Qurʾān with zero ink overlap
-• Cleaner Qurʾān reader: interactive Sūrah & Juzʾ/Ḥizb top selector, clickable spread margin ornaments, compact bottom bar without accidental scrubber jumps & 1-tap return
-• Faster hands-free & Listen speeds up to 2×, searchable alphabetical reciter picker with scroll lock & direct Waṣiyyah Notebook routing
-• Seven more prayer-quiz primary Qurʾān/hadith references & external floating player
+## What's new in v14.23.0 (500 chars max)
+• Fiqh answers: 166 questions on wuḍūʾ, ghusl, fasting, prayer, sisters' fiqh and festivals, with scholars and sources
+• Find any Qurʾān verse as you type, in Arabic, by its sound or its meaning
+• Your menu on all five tabs, and clearer rows that scroll sideways
+• Cleaner printed sheets, now with a QR code
+• A new picture for the Day of ʿArafah, more room around text, and fixes
 
 ## Full description (4000 chars max)
 Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read morning and evening adhkār, follow a recitation or check the next prayer at a glance.
@@ -60,6 +61,9 @@ WEAR OS
 • Watch face complications: next prayer, time remaining, sunrise, Hijri date, ifṭār and tasbīḥ
 • 34,000+ cities with search, watch location or follow your phone
 
+FIQH ANSWERS
+• 166 questions on purity, fasting, prayer, sisters' fiqh and festivals, each with the scholars' words and a link to the source
+
 LEARN THE PRAYER
 • Every prayer from Fajr to Witr step by step with pillars, obligations, sunnahs and evidence, plus illustrated wuḍūʾ, ghusl and a short quiz
 
@@ -86,11 +90,12 @@ Open source (GPL-3.0).
 القرآن الكريم، أذكار صحيحة، مواقيت الصلاة، القبلة، ساعة Wear OS وودجت مباشرة.
 
 
-### What's new in v14.21.7 (500 chars max)
-• تحسين متوازن لتباعد فواصل الآيات في كامل المصحف (٦٠٤ صفحات) دون تداخل حبر أو تغيير مواضع الكلمات
-• قارئ قرآن أنظف: محدّد سورة وجزء/حزب تفاعلي بالأعلى، تفاعل علامات الهامش، شريط سفلي مدمج بلا قفزات عرضية وعودة بضغطة واحدة
-• سرعات استماع و«بدون لمس» حتى 2×، قائمة قرّاء أبجدية قابلة للبحث بلا اهتزاز للبطاقة، وتوجيه الوصية للتدوين المباشر
-• توثيق ٧ أدلّة إضافية من القرآن والسنة في اختبار الصلاة ومشغّل تلاوة عائم فوق التطبيقات
+### What's new in v14.23.0 (500 chars max)
+• أجوبة فقهية: ١٦٦ سؤالًا في الوضوء والغسل والصيام والصلاة وفقه المرأة وأعياد غير المسلمين، بأقوال العلماء ومصادرها
+• ابحث عن أي آية وأنت تكتب حروفها
+• قائمتك في التبويبات الخمسة، وصفوف أوضح عند التمرير الجانبي
+• مطبوعات أنقى مع رمز QR
+• صورة جديدة ليوم عرفة، ومساحة أرحب حول النصوص، وإصلاحات
 
 ### Full description (4000 chars max)
 أذكار تطبيق هادئ يجمع القرآن الكريم وأذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
@@ -139,6 +144,9 @@ Open source (GPL-3.0).
 • بطاقتان (Tiles) للصلاة القادمة والتسبيح بسحبة من واجهة الساعة
 • ست إضافات لواجهة الساعة (Complications): الصلاة القادمة، والوقت المتبقي، والشروق، والتاريخ الهجري، والإفطار، والتسبيح
 • أكثر من ٣٤ ألف مدينة مع البحث، أو موقع الساعة، أو اتبع هاتفك
+
+أجوبة فقهية
+• ١٦٦ سؤالًا في الطهارة والصيام والصلاة وفقه المرأة وأعياد غير المسلمين، وفي كل جواب كلام العلماء ورابط المصدر
 
 تعلّم الصلاة
 • كل صلاة من الفجر إلى الوتر خطوة بخطوة بالأركان والواجبات والسنن والدليل، مع دليل مصوّر للوضوء والغسل واختبار قصير
@@ -197,5 +205,5 @@ Open source (GPL-3.0).
 - **Foldable screenshots (6):** `dist/play-assets/v14215/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880) including Madinah Muṣḥaf Qurʾān, closed 10:16 (2400×3840), plus Learn & Arabic
 - **Wear OS screenshots (8 × 480×480, 1:1 RGB PNG, frameless, captured from the watch app):** `dist/play-assets/v14215/wear/01-wear-prayer-14215.png` … `08-wear-moon-14215.png`
 - **Rebuild them:** `GS_4K=1 node tools/guide-shots.js dark light ar handsfree-light island friday-light ramadan-light play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
-- **Promo video:** https://www.youtube.com/watch?v=QtHrTg3Nt_A (Sunnah Tidings), from `dist/Adhkar-film-wide.mp4`
+- **Promo video:** https://www.youtube.com/watch?v=fNdoeClLh3Q (Sunnah Tidings), from `dist/Adhkar-film-wide.mp4`
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4

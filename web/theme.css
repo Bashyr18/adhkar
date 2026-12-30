@@ -4041,10 +4041,10 @@ textarea.input {
 /* Keep the greeting from showing through either end of a centred island. */
 @media (max-width: 600px) {
   /* The next row of controls on very small screens remains fully legible. */
-  header.top:has(.me-btn) .tt {
+  .view[data-cap='today'] > header.top .tt {
     transition: opacity 0.22s var(--out);
   }
-  body:has(.dn-island:is(.in, .settle)) header.top:has(.me-btn) .tt {
+  body:has(.dn-island:is(.in, .settle)) .view[data-cap='today'] > header.top .tt {
     opacity: 0;
   }
 }
@@ -4607,9 +4607,87 @@ html.calm .dnudge.dn-island.in {
 .third-off button {
   flex: 1 1 auto;
 }
-.trk-chips {
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+/* a row that runs on past the edge: that side fades, and a small gold arrow waits in the space it leaves */
+@property --more-l {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --more-r {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+:is(.fa-t, .seg, .trk-chips, .sr-chips, .qf-w, .journey, .lands) {
+  transition:
+    --more-l 0.28s var(--e-out),
+    --more-r 0.28s var(--e-out);
+}
+[data-more] {
+  --fade: linear-gradient(
+    90deg,
+    transparent calc(var(--more-l) * 16px),
+    #000 calc(var(--more-l) * 48px),
+    #000 calc(100% - var(--more-r) * 48px),
+    transparent calc(100% - var(--more-r) * 16px)
+  );
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+[data-more*='l'] {
+  --more-l: 1;
+}
+[data-more*='r'] {
+  --more-r: 1;
+}
+[data-more]:not(.journey, .lands) {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 7 7l-5.5 5.5'/%3E%3C/svg%3E");
+  --arrow-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 1.5 1 7l5.5 5.5'/%3E%3C/svg%3E");
+  background-image: linear-gradient(var(--gold2), var(--gold2)), linear-gradient(var(--gold2), var(--gold2));
+  background-size:
+    calc(var(--more-l) * 14px) 100%,
+    calc(var(--more-r) * 14px) 100%;
+  background-position:
+    left center,
+    right center;
+  background-repeat: no-repeat;
+  -webkit-mask-image: var(--fade), var(--arrow-l), var(--arrow);
+  mask-image: var(--fade), var(--arrow-l), var(--arrow);
+  -webkit-mask-size:
+    auto,
+    calc(var(--more-l) * 5.5px) 10px,
+    calc(var(--more-r) * 5.5px) 10px;
+  mask-size:
+    auto,
+    calc(var(--more-l) * 5.5px) 10px,
+    calc(var(--more-r) * 5.5px) 10px;
+  -webkit-mask-position:
+    0 0,
+    left 6px center,
+    right 6px center;
+  mask-position:
+    0 0,
+    left 6px center,
+    right 6px center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+/* chips are solid, so there the gold for the arrow is the row's own edge, which does not move with them */
+[data-more]:is(.trk-chips, .sr-chips, .qf-w) {
+  background-image: none;
+  border: 0 solid transparent;
+  border-inline-width: 14px;
+  padding-inline: calc(var(--g) - 14px);
+}
+[data-more]:is(.sr-chips, .qf-w) {
+  margin-inline: -14px;
+  padding-inline: 0;
+}
+[data-more*='l']:is(.trk-chips, .sr-chips, .qf-w) {
+  border-left-color: var(--gold2);
+}
+[data-more*='r']:is(.trk-chips, .sr-chips, .qf-w) {
+  border-right-color: var(--gold2);
 }
 
 /* ---------- info pop-ups: quiet glass, short words ---------- */
@@ -4739,7 +4817,14 @@ html.calm .dnudge.dn-island.in {
 }
 .greet .grab {
   position: relative;
-  background: rgba(255, 255, 255, 0.5);
+}
+/* over a picture the bar is light with a soft shade of its own, so it is seen on a pale wall and on a dark one */
+.greet .grab-bar,
+.greet .grab:active .grab-bar {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 0 0 0.5px rgba(8, 12, 24, 0.24),
+    0 1px 6px rgba(8, 12, 24, 0.42);
 }
 .greet .sh-h {
   position: relative;
@@ -4766,6 +4851,7 @@ html.calm .dnudge.dn-island.in {
   text-align: center;
 }
 .gr-say .ar {
+  margin-top: 6px;
   font-size: clamp(21px, 6vw, 27px);
   line-height: 1.7;
   color: #f6dfae;
@@ -10252,7 +10338,11 @@ html.calm .sky .hr-ans.now {
   height: 100%;
   z-index: -1;
 }
-/* Today · one button in the corner, and what it lets down: the person, reminders, settings, the light of the app */
+/* The main tabs · one button in the corner, and what it lets down: the person, search, reminders, settings, the light
+   of the app. The rail of the computer already holds these, so there only Today keeps it. */
+html.has-rail .view:not([data-cap='today']) > .top .me-btn {
+  display: none;
+}
 .top:has(.me-btn) .tt {
   overflow-wrap: anywhere;
 }
@@ -10917,17 +11007,17 @@ body:has(.rem-hub) #toast.on {
   .view[data-cap='today'] .up-chip span {
     display: none;
   }
-  .view[data-cap='today'].compact .me-btn {
+  .view[data-cap].compact .me-btn {
     width: 44px;
     height: 44px;
   }
-  .view[data-cap='today'].compact .me-btn > i {
+  .view[data-cap].compact .me-btn > i {
     inset-inline-end: 0;
     bottom: 1px;
     width: 16px;
     height: 16px;
   }
-  .view[data-cap='today'].compact .acts .avatar {
+  .view[data-cap].compact .me-btn .avatar {
     transform: scale(0.78);
     box-shadow:
       0 0 0 3px var(--bg),
@@ -11963,97 +12053,45 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   border-color: var(--gold-line);
 }
 .rain-note {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.35;
-  margin-inline-start: 7px;
-  color: var(--t2);
-}
-
-/* Inline 1× / 3× selector for the three Quls inside After Ṣalāh */
-.quls-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
-  margin: 10px 0 12px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--s1);
-}
-.quls-lbl {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.quls-lbl b {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--t1);
-}
-.quls-lbl span {
+  margin-inline-start: 8px;
   font-size: 11.5px;
-  line-height: 1.35;
   color: var(--t3);
 }
-.quls-bar .seg.sm {
-  flex: none;
-  margin: 0;
-}
 
-/* Shareable Reminder of the Day card (verified high-reward small deeds) */
+/* Reminder of the day: the deed, the narration, and two quiet buttons */
 .rem-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px 18px 14px;
-  border-color: color-mix(in srgb, var(--h, var(--gold)) 22%, var(--line));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--h, var(--gold)) 6%, var(--s1)), var(--s1) 62%);
+  display: grid;
+  gap: 6px;
+  padding: 8px 8px 14px 16px;
+}
+[dir='rtl'] .rem-card {
+  padding: 8px 16px 14px 8px;
+}
+.rem-card > :not(.rem-head) {
+  margin-inline-end: 8px;
 }
 .rem-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
-.rem-meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-.rem-cat {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: color-mix(in srgb, var(--h, var(--gold)) 14%, transparent);
+.rem-head .eyebrow {
   color: var(--h, var(--gold2));
 }
-.rem-next {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 3px 9px;
-  border-radius: 99px;
-  border: 1px solid var(--line2);
-  background: var(--s2);
-  color: var(--t2);
-  font: 600 11.5px/1 var(--f-ui);
-  cursor: pointer;
+.rem-ib {
+  display: grid;
+  place-items: center;
   flex: none;
-  transition:
-    border-color 0.2s,
-    color 0.2s;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--t2);
+  cursor: pointer;
 }
-.rem-next:hover {
-  border-color: color-mix(in srgb, var(--h, var(--gold)) 42%, var(--line2));
+.rem-ib:hover {
   color: var(--t1);
+  background: var(--s2);
 }
 .rem-title {
   font-size: 15.5px;
@@ -12061,135 +12099,703 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   line-height: 1.35;
   color: var(--t1);
 }
-.rem-ar {
-  margin: 0;
-  font: 400 clamp(18px, 4.6vw, 22px) / 1.9 var(--f-ar);
-  color: var(--t1);
-  text-align: right;
-  direction: rtl;
-}
-.rem-en {
-  margin: 0;
-  font: 500 13.5px/1.6 var(--f-ui);
-  color: var(--t2);
-}
-.rem-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-}
 .rem-ref {
-  font-size: 11.5px;
+  justify-self: start;
+  padding-block: 4px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--t3);
-  text-decoration: none;
 }
 .rem-ref:hover {
   color: var(--h, var(--gold2));
 }
-.rem-acts {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-inline-start: auto;
-}
-.rem-share,
-.rem-all {
-  min-height: 34px;
-  padding: 0 11px;
-  font-size: 12.5px;
-  gap: 5px;
-}
 .deed-sh {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 26px;
-  padding: 3px 9px;
-  border-radius: 99px;
-  border: 1px solid var(--line2);
-  background: var(--s2);
-  color: var(--t2);
-  font: 600 11px/1 var(--f-ui);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--t3);
   cursor: pointer;
+}
+.deed-sh::before {
+  content: '';
+  position: absolute;
+  inset: -7px;
 }
 .deed-sh:hover {
   color: var(--gold2);
-  border-color: var(--gold-line);
 }
-@media (max-width: 360px) {
-  .quls-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .quls-bar .seg.sm {
-    align-self: flex-end;
+
+/* Sisters' fiqh (#/women): one line for each ruling; a press opens its narration, the scholars and the sources */
+.w-tabs button {
+  padding-inline: 6px;
+}
+.w-pt {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  background: none;
+  color: var(--t1);
+  text-align: start;
+  cursor: pointer;
+}
+.w-pt + .w-pt {
+  border-top: 1px solid var(--line);
+}
+.w-pt .grow {
+  min-width: 0;
+}
+.w-pt .badge {
+  align-self: flex-start;
+  color: var(--rose);
+}
+.w-pt b {
+  display: block;
+  font: 650 15px/1.4 var(--f-ui);
+}
+.w-pt .s {
+  display: block;
+  margin-top: 2px;
+  font: 500 14px/1.55 var(--f-ui);
+  color: var(--t2);
+}
+.w-pt small {
+  display: block;
+  margin-top: 5px;
+  overflow: hidden;
+  font: 600 12px/1.4 var(--f-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t3);
+}
+.w-acts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 8px;
+}
+.w-acts .btn {
+  min-height: 44px;
+  gap: 6px;
+}
+
+/* ---------- a verse found (quran-find.js): on the Qurʾān home, over the page, and in the app's search ---------- */
+.qf-l {
+  overflow: hidden;
+}
+.qf-r {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 13px 6px 14px;
+  color: var(--t1);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 132px;
+}
+.qf-l .qf-r {
+  padding-inline: 16px;
+}
+.qf-l .qf-r:last-child {
+  border-bottom: 0;
+}
+.qf-r:active {
+  background: var(--gold-soft);
+}
+.qf-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.qf-h b {
+  font: 700 13.5px/1.3 var(--f-ui);
+  color: var(--t2);
+}
+.qf-h small {
+  font: 600 12px/1.3 var(--f-ui);
+  color: var(--t3);
+  white-space: nowrap;
+}
+.qf-ar {
+  font-family: 'Amiri Quran', 'Amiri', serif;
+  font-size: 22px;
+  line-height: 2.05;
+  text-align: right;
+}
+.qf-en {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--t2);
+}
+/* colour only: nothing that would part the letters or cover a mark over them */
+.qf-r mark {
+  background: none;
+  color: var(--gold2);
+}
+.qf-en mark {
+  font-weight: 700;
+}
+.qf-n {
+  padding: 14px 6px 4px;
+  font: 700 12.5px/1.3 var(--f-ui);
+  color: var(--t3);
+}
+/* what the letters may become: one line, drawn along by the finger */
+.qf-w {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px 8px;
+}
+.qf-w::-webkit-scrollbar {
+  display: none;
+}
+.qf-w .chip {
+  flex: none;
+  white-space: nowrap;
+}
+.qf-w .chip.ar {
+  font:
+    400 18px/1.5 'Amiri',
+    serif;
+}
+.qf-w .chip b {
+  font: 600 11.5px/1 var(--f-ui);
+  color: var(--t3);
+  margin-inline-start: 4px;
+}
+.qf-more {
+  display: flex;
+  margin: 14px auto;
+}
+.qf-wait {
+  display: grid;
+  gap: 14px;
+  padding: 18px 6px;
+}
+.qf-wait i {
+  height: 15px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--t1) 7%, transparent);
+}
+.qf-wait i:nth-child(2) {
+  width: 82%;
+}
+.qf-wait i:nth-child(3) {
+  width: 58%;
+}
+@media (hover: hover) {
+  .qf-r:hover {
+    background: color-mix(in srgb, var(--t1) 3%, transparent);
   }
 }
 
-/* Sisters' Fiqh (#/women) wrapped two-line tabs & action links (zero horizontal scroll at 320px) */
-.w-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+/* ---------- fiqh answers (#/answers): the page is a question, its answers are marks, one press opens the whole of one ---------- */
+.fa,
+#faOut {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
 }
-.w-tab {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  border: 1px solid var(--line2);
-  background: var(--s1);
-  color: var(--t2);
-  font: 600 13px/1.2 var(--f-ui);
-  cursor: pointer;
-  white-space: nowrap;
+.fa .sr-field {
+  box-shadow: none;
+}
+.fa-t {
+  display: flex;
+  gap: 4px;
+  margin-inline: calc(-1 * var(--g));
+  padding-inline: var(--g);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fa-t::-webkit-scrollbar {
+  display: none;
+}
+.fa-c {
+  flex: 1 0 auto;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-width: 68px;
+  min-height: 60px;
+  padding: 8px 9px;
+  border-radius: 18px;
+  color: var(--t3);
+  font: 700 12px/1.2 var(--f-ui);
+  text-decoration: none;
   transition:
-    background-color 0.2s var(--out),
-    border-color 0.2s var(--out),
-    color 0.2s var(--out);
+    background 0.2s,
+    color 0.2s;
 }
-.w-tab:hover {
-  color: var(--t1);
-  border-color: color-mix(in srgb, var(--rose) 42%, var(--line2));
+.fa-c[aria-current] {
+  color: var(--gold2);
+  background: var(--gold-soft);
 }
-.w-tab.on {
-  background: color-mix(in srgb, var(--rose) 15%, var(--s1));
-  border-color: color-mix(in srgb, var(--rose) 48%, transparent);
-  color: var(--rose);
+.fa.sr-has .fa-c[aria-current] {
+  background: none;
 }
-.w-acts {
-  display: flex;
-  flex-wrap: wrap;
+/* one colour for each kind of answer, wherever it is said */
+:is(.fa-k, .fa-top, .fa-hero, .fa-d li, .fa-n button).no {
+  --fa: var(--rose);
+}
+:is(.fa-k, .fa-top, .fa-hero, .fa-d li, .fa-n button).ok {
+  --fa: var(--jade);
+}
+:is(.fa-k, .fa-top, .fa-hero, .fa-d li, .fa-n button).dif {
+  --fa: var(--gold2);
+}
+:is(.fa-k, .fa-top, .fa-hero, .fa-d li, .fa-n button).mid {
+  --fa: var(--indigo);
+}
+.fa-n {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
+}
+.fa-n button {
+  display: grid;
+  gap: 1px;
+  justify-items: center;
+  align-content: center;
+  min-height: 58px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fa) 9%, transparent);
+  color: var(--t2);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    opacity 0.2s;
+}
+.fa-n b {
+  font: 700 19px/1.15 var(--f-ui);
+  color: var(--fa);
+}
+.fa-n span {
+  font: 650 11.5px/1.25 var(--f-ui);
+  text-align: center;
+}
+.fa-n button[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--fa) 70%, transparent);
+  background: color-mix(in srgb, var(--fa) 16%, transparent);
+  color: var(--t1);
+}
+.fa-n:has([aria-pressed='true']) button[aria-pressed='false'] {
+  opacity: 0.6;
+}
+.fa-g h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 4px 9px;
+  font: 700 13.5px/1.3 var(--f-ui);
+  letter-spacing: 0;
+  color: var(--t2);
+}
+.fa-g h2 .ic {
+  color: var(--t3);
+}
+.fa-g + .fa-g {
+  margin-top: 14px;
+}
+.fa-l {
+  overflow: hidden;
+}
+.fa-i {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  color: var(--t1);
+  font: 600 15px/1.4 var(--f-ui);
+  text-align: start;
+  cursor: pointer;
+}
+.fa-i + .fa-i {
+  border-top: 1px solid var(--line);
+}
+.fa-i:active,
+.w-pt:active {
+  background: color-mix(in srgb, var(--t1) 5%, transparent);
+}
+.fa-i > .ic,
+.fa-rl > .ic,
+.w-pt > .ic {
+  flex: none;
+  color: var(--t3);
+  opacity: 0.7;
+}
+.fa-k {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--fa);
+  background: color-mix(in srgb, var(--fa) 14%, transparent);
+}
+.fa-ru {
+  min-height: 72px;
+}
+.fa-ru .ar {
+  display: block;
+  font: 400 20px/1.8 var(--f-ar);
+  color: var(--gold2);
+}
+.fa-ru b {
+  font-weight: 600;
+}
+
+/* the best of what was found, answered at once */
+.fa-hero {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 18px 12px;
+  text-align: start;
+  cursor: pointer;
+  color: var(--t1);
+  border-color: color-mix(in srgb, var(--fa, var(--gold)) 34%, transparent);
+  background:
+    radial-gradient(120% 130% at 0 0, color-mix(in srgb, var(--fa, var(--gold)) 15%, transparent), transparent 60%),
+    var(--s1);
+}
+[dir='rtl'] .fa-hero {
+  background:
+    radial-gradient(120% 130% at 100% 0, color-mix(in srgb, var(--fa, var(--gold)) 15%, transparent), transparent 60%),
+    var(--s1);
+}
+.fa-hq {
+  font: 650 14px/1.4 var(--f-ui);
+  color: var(--t2);
+}
+.fa-hv {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 22px/1.3 var(--f-ui);
+  color: var(--fa);
+}
+.fa-hw {
+  font: 500 15px/1.6 var(--f-ui);
+}
+.fa-hm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  font: 600 12.5px/1.4 var(--f-ui);
+  color: var(--t3);
+}
+.fa-none {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+/* an answer, opened */
+.fa-a {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 6px;
+}
+.fa-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 14px;
+}
+.fa-seal {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--fa);
+  background: color-mix(in srgb, var(--fa) 13%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fa) 38%, transparent);
+}
+.fa-top > b {
+  font: 700 23px/1.25 var(--f-ui);
+  color: var(--fa);
+}
+.fa-top > p {
+  grid-column: 1 / -1;
+}
+.fa-top > p,
+.fa-w {
+  margin: 0;
+  font: 500 16.5px/1.65 var(--f-ui);
+  color: var(--t1);
+}
+.fa-m,
+.fa-r {
+  margin: 0;
+  font: 500 14.5px/1.65 var(--f-ui);
+  color: var(--t2);
+}
+.fa-a > .fa-m {
+  margin-top: -8px;
+}
+.fa-r {
   margin-top: 12px;
 }
-.w-acts .btn {
-  flex: 1 1 140px;
-  min-height: 40px;
-  gap: 6px;
+.fa-r b {
+  color: var(--t1);
+  font-weight: 650;
 }
-.w-note-box {
-  display: flex;
-  align-items: flex-start;
+.fa-mx {
+  margin: 0;
+  font: 400 27px/1.8 var(--f-ar);
+  color: var(--gold2);
+  text-align: center;
+}
+.fa-x > h4 {
+  margin: 0 0 8px;
+  font: 700 13px/1.3 var(--f-ui);
+  color: var(--t3);
+}
+.fa-d {
+  display: grid;
   gap: 8px;
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--s1);
-  color: var(--t3);
-  font-size: 12px;
-  line-height: 1.55;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.w-note-box svg {
-  flex: none;
+.fa-d li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 11px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--fa) 8%, transparent);
+}
+.fa-d i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 21px;
+  font: 700 14px/1 var(--f-ui);
+  color: var(--fa);
+}
+.fa-d b {
+  display: block;
+  font: 650 15px/1.45 var(--f-ui);
+  color: var(--t1);
+}
+.fa-d span {
+  display: block;
   margin-top: 2px;
+  font: 500 13.5px/1.5 var(--f-ui);
+  color: var(--t2);
+}
+.fa-h + .fa-h {
+  margin-top: 8px;
+}
+.fa-src {
+  display: grid;
+}
+.fa-s {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 7px;
+  font: 500 13.5px/1.45 var(--f-ui);
+  color: var(--t2);
+  text-decoration: none;
+}
+.fa-s + .fa-s {
+  border-top: 1px solid var(--line);
+}
+.fa-s > span {
+  flex: 1;
+  min-width: 0;
+}
+.fa-s b {
+  font-weight: 650;
+  color: var(--t1);
+}
+.fa-s i {
+  flex: none;
+  font: 600 11.5px/1 var(--f-ui);
   color: var(--t3);
+}
+.fa-s .ic {
+  flex: none;
+  color: var(--t3);
+}
+.fa-rl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: none;
+  color: var(--t1);
+  text-align: start;
+  cursor: pointer;
+}
+.fa-rl + .fa-rl {
+  margin-top: 8px;
+}
+.fa-rl b {
+  display: block;
+  font: 650 14.5px/1.4 var(--f-ui);
+}
+.fa-rl .ar {
+  display: block;
+  font: 400 17px/1.8 var(--f-ar);
+  color: var(--gold2);
+}
+.fa-bk {
+  order: -1;
+}
+.fa-bk[hidden] {
+  display: none;
+}
+html:not(.calm) .fa-seal path {
+  stroke-dasharray: 60;
+  animation: fadraw 0.6s 0.12s var(--out) backwards;
+}
+html:not(.calm) .fa-a:is(.on, .back) {
+  animation: fain 0.26s var(--out);
+}
+.fa-a.on {
+  --from: 26px;
+}
+.fa-a.back {
+  --from: -26px;
+}
+[dir='rtl'] .fa-a.on {
+  --from: -26px;
+}
+[dir='rtl'] .fa-a.back {
+  --from: 26px;
+}
+@keyframes fadraw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+@keyframes fain {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fa-seal path,
+  .fa-a:is(.on, .back) {
+    animation: none !important;
+  }
+}
+.fa-row {
+  align-items: center;
+}
+.fa-row .s {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--t2);
+}
+.pu-ask {
+  justify-self: start;
+  margin-top: 14px;
+}
+@media (min-width: 900px) {
+  .fa-cols:not(.one) {
+    columns: 2;
+    column-gap: 18px;
+  }
+  .fa-g {
+    break-inside: avoid;
+    margin: 0 0 16px !important;
+  }
+  .fa-g h2 {
+    margin-top: 0;
+  }
+  .fa-t {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+  .fa-i:hover,
+  .w-pt:hover {
+    background: color-mix(in srgb, var(--t1) 3.5%, transparent);
+  }
+}
+
+/* ---------- room around words ---------- */
+/* two solid circles side by side in a header keep a little air */
+.top .acts .ib:not(.ghost) + .me-btn {
+  margin-inline-start: 6px;
+}
+/* a long row reads from its title down, and each part under it stands apart */
+.li:has(.deed-r) {
+  align-items: flex-start;
+  padding-block: 18px;
+}
+.li:has(.deed-r) .chk {
+  margin-top: 2px;
+}
+.li .deed-r {
+  margin-top: 6px;
+}
+.li .hd-fold {
+  margin-top: 10px;
+}
+.li .hd-fold + .refs,
+.li .deed-r + .refs {
+  margin-top: 10px !important;
+}
+.hd-card > .refs {
+  margin-top: 12px;
+}
+/* two lines in a settings row keep the same room above and below as one */
+.set {
+  padding-block: 15px;
+}
+.set .s {
+  margin-top: 4px;
+}
+.lp-act + .lp-act,
+.lp-body > .lp-act:last-child {
+  margin-bottom: 4px;
+}
+/* the method and the ʿaṣr stay on one line beside the buttons */
+.top .tt > .eyebrow.clamp1 {
+  display: block;
+  letter-spacing: 0.03em;
+}
+.set .t + .ar-size,
+.set .t + [data-ar-sample] {
+  margin-top: 6px;
+}
+.medal-c {
+  padding-inline: 10px;
 }

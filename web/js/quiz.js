@@ -10,13 +10,18 @@
     esc = A.esc,
     ic = A.icon;
 
+  var UTH = ['Ibn ʿUthaymīn', 'ابن عثيمين'];
+  function IQ(l, n) {
+    return 'https://islamqa.info/' + l + '/answers/' + n;
+  }
   var TOPICS = {
     sahw: ['Sujūd as-sahw', 'سجود السهو'],
     pillars: ['Pillars and obligations', 'الأركان والواجبات'],
     sunan: ['Sunnahs of the prayer', 'سنن الصلاة'],
     cond: ['Conditions', 'شروط الصلاة']
   };
-  /* [id, topic, question, options (first is right; shown shuffled), why, hadith] — each text is [en, ar] */
+  /* [id, topic, question, options (first is right; shown shuffled), why, hadith, scholar] — each text is [en, ar]; the
+     scholar is [name, book, the page in Arabic, and in English where there is one] */
   var Q = [
     [
       's1',
@@ -168,7 +173,8 @@
         'Having reached the same pillar in the next rakʿah, that rakʿah replaces the incomplete one.',
         'إذا بلغت موضع الركن من الركعة التالية قامت مقام الناقصة.'
       ],
-      null
+      null,
+      [UTH, ['Majmūʿ Fatāwā 14/14', 'مجموع الفتاوى ١٤/١٤'], IQ('ar', 12527), IQ('en', 12527)]
     ],
     [
       's9',
@@ -196,8 +202,12 @@
         ['A prostration for each mistake', 'سجدة لكل خطأ'],
         ['The prayer is invalid', 'الصلاة باطلة']
       ],
-      ['Several lapses are made up by one pair of prostrations.', 'تكفي سجدتان عن السهو المتعدد.'],
-      null
+      [
+        'Several lapses are made up by one pair of prostrations, before the salām if either of them calls for it.',
+        'تكفي سجدتان عن السهو المتعدد، وتكونان قبل السلام إذا كان موضع أحدهما قبله.'
+      ],
+      null,
+      [UTH, ['ash-Sharḥ al-Mumtiʿ 3/398', 'الشرح الممتع ٣/٣٩٨'], IQ('ar', 129835), IQ('en', 129835)]
     ],
     [
       's11',
@@ -216,7 +226,8 @@
         'A doubt that comes after the prayer has ended does not count, unless it becomes certainty.',
         'الشك بعد الفراغ لا يُلتفت إليه إلا إن صار يقينًا.'
       ],
-      null
+      null,
+      [UTH, ['Majmūʿ Fatāwā 14/90', 'مجموع الفتاوى ١٤/٩٠'], IQ('ar', 224134), IQ('en', 224134)]
     ],
     [
       's12',
@@ -317,18 +328,27 @@
     [
       'p6',
       'pillars',
-      ['Someone deliberately leaves out the first tashahhud.', 'رجل ترك التشهد الأول عمدًا.'],
+      [
+        'For those who hold the first tashahhud an obligation: someone leaves it out on purpose.',
+        'على القول بأن التشهد الأول واجب: رجل تركه عمدًا.'
+      ],
       [
         ['The prayer is not valid', 'لا تصح صلاته'],
         ['Sujūd as-sahw makes it good', 'يجبرها سجود السهو'],
-        ['Valid; it is a sunnah', 'صحيحة، فهو سنة'],
+        ['Only that rakʿah is repeated', 'يعيد تلك الركعة وحدها'],
         ['Valid but disliked', 'صحيحة مع الكراهة']
       ],
       [
-        'An obligation is made up by sujūd only when it is forgotten; left on purpose, the prayer is lost.',
-        'يُجبر الواجب بالسجود إذا نُسي، أما عمدًا فتبطل الصلاة.'
+        'An obligation is made up by sujūd only when it is forgotten: so the Permanent Committee, Ibn Bāz and Ibn ʿUthaymīn. Mālik, ash-Shāfiʿī and many others hold it a sunnah, and the prayer valid.',
+        'يُجبر الواجب بالسجود إذا نُسي، وبهذا أفتت اللجنة الدائمة وابن باز وابن عثيمين. وهو عند مالك والشافعي وكثير من العلماء سنة، والصلاة صحيحة.'
       ],
-      null
+      null,
+      [
+        ['Permanent Committee', 'اللجنة الدائمة'],
+        ['Fatāwā al-Lajnah 7/7', 'فتاوى اللجنة ٧/٧'],
+        IQ('ar', 9897),
+        IQ('en', 9897)
+      ]
     ],
     [
       'p7',
@@ -736,13 +756,15 @@
             esc(A.refLabel(q[5])) +
             (A.grade && A.grade(q[5]) ? ' · ' + esc(A.grade(q[5])) : '') +
             '</a></div>'
-          : '<p class="small faint">' +
-            esc(
-              A.ar()
-                ? 'حكم فقهي على المذهب الحنبلي (شرح ابن باز وابن عثيمين في سجود السهو).'
-                : 'Scholarly fiqh ruling following the Ḥanbalī manual of Ibn Bāz and Ibn ʿUthaymīn (Sujūd as-Sahw).'
-            ) +
-            '</p>') +
+          : '') +
+        (q[6]
+          ? '<div class="refs"><a href="' +
+            (A.ar() ? q[6][2] : q[6][3] || q[6][2]) +
+            '" data-a="ext">' +
+            ic('link', 'xs') +
+            esc(L(q[6][0]) + ' · ' + L(q[6][1])) +
+            '</a></div>'
+          : '') +
         '</div>';
       h +=
         '<button type="button" class="btn pri wide" data-a="qz-next">' +

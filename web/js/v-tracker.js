@@ -239,7 +239,9 @@
     var h =
       '<header class="top"><div class="tt"><div class="eyebrow">Remembrance through the day</div><h1>Tracker</h1></div><div class="acts"><button type="button" class="ib" data-a="trk-stats" aria-label="Tracker history">' +
       ic('insights', 's') +
-      '</button></div></header>';
+      '</button>' +
+      A.meButton() +
+      '</div></header>';
     h += '<div class="trk">';
     h +=
       '<div class="trk-chips" role="group" aria-label="Phrase">' +

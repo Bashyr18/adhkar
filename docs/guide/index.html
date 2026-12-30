@@ -1438,6 +1438,9 @@
         padding: 0 20px;
         font-size: 15px;
       }
+      .give-qr {
+        display: none;
+      }
       .shut {
         width: 44px;
         height: 44px;
@@ -1553,7 +1556,7 @@
       }
       .rail {
         position: relative;
-        timeline-scope: --t1, --t2, --t3, --t4, --t5, --t6, --t7, --t8, --t9;
+        timeline-scope: --t1, --t2, --t3, --t4, --t5, --t6, --t7, --t8, --t9, --t10;
       }
       .mk {
         display: block;
@@ -1579,12 +1582,15 @@
         --h: #e0a061;
       }
       .t7 {
-        --h: #5ccaa0;
+        --h: #53c4cb;
       }
       .t8 {
-        --h: #d98a5a;
+        --h: #5ccaa0;
       }
       .t9 {
+        --h: #d98a5a;
+      }
+      .t10 {
         --h: #e6bd72;
       }
       .slide {
@@ -1647,22 +1653,23 @@
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23d9b26f' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
       .t2 .duo::before,
-      .t7 .duo::before {
+      .t8 .duo::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%235ccaa0' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%235ccaa0' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
       .t3 .duo::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23f4a35c' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23f4a35c' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
-      .t5 .duo::before {
+      .t5 .duo::before,
+      .t7 .duo::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%2353c4cb' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%2353c4cb' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
       .t6 .duo::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23e0a061' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23e0a061' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
-      .t8 .duo::before {
+      .t9 .duo::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23d98a5a' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23d98a5a' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
-      .t9 .duo::before {
+      .t10 .duo::before {
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 640' preserveAspectRatio='none' fill='none'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23e6bd72' stop-opacity='.5'/%3E%3Cstop offset='.62' stop-color='%23e6bd72' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='l' x2='0' y2='1'%3E%3Cstop offset='.3' stop-color='%23d9b26f' stop-opacity='.7'/%3E%3Cstop offset='.75' stop-color='%23d9b26f' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640z'/%3E%3Cpath stroke='url(%23l)' stroke-width='1.6' d='M6 640V196C6 128 52 88 122 66C160 54 186 36 200 6C214 36 240 54 278 66C348 88 394 128 394 196V640'/%3E%3Cpath stroke='url(%23l)' stroke-width='.9' d='M18 640V200C18 138 62 99 128 78C164 66 186 48 200 24C214 48 236 66 272 78C338 99 382 138 382 200V640'/%3E%3C/svg%3E");
       }
       .slide {
@@ -2168,6 +2175,7 @@
         font-size: 11px;
         font-weight: 600;
         white-space: nowrap;
+        font-variant-numeric: tabular-nums;
       }
       .dock button.ring {
         background: none;
@@ -2209,94 +2217,258 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      /* sleek day/night floating scroll edge pill (top & bottom) */
-      .edge-nav {
-        position: fixed;
-        inset-inline-end: clamp(14px, 2.4vw, 28px);
-        bottom: calc(82px + env(safe-area-inset-bottom));
-        z-index: 6;
+      /* the way through the page. One list, built for what it is read on: a row under the bar on a phone, in the bar
+         on a tablet, and a rail in the margin of a computer. Nothing is ever parked over the words. */
+      .way {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        gap: 2px;
-        padding: 5px;
-        border-radius: 99px;
-        border: 1px solid rgb(217 178 111 / 0.26);
-        background: rgb(14 17 26 / 0.78);
-        -webkit-backdrop-filter: blur(18px) saturate(1.45);
-        backdrop-filter: blur(18px) saturate(1.45);
-        box-shadow:
-          0 16px 36px -14px rgb(0 0 0 / 0.72),
-          inset 0 1px 0 rgb(255 255 255 / 0.08);
-        transition:
-          opacity 0.4s var(--ease),
-          transform 0.45s var(--ease),
-          background 0.35s var(--ease),
-          border-color 0.35s var(--ease);
       }
-      :root[data-theme='light'] .edge-nav {
-        border-color: rgb(156 118 52 / 0.24);
-        background: rgb(253 249 241 / 0.88);
-        box-shadow:
-          0 14px 32px -14px rgb(74 52 18 / 0.24),
-          inset 0 1px 0 rgb(255 255 255 / 0.9);
-      }
-      .edge-nav.off {
-        opacity: 0;
-        transform: translateY(14px);
-        pointer-events: none;
-      }
-      .edge-nav button {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
-        border: 0;
-        background: transparent;
-        color: var(--ink);
+      .way a,
+      .way button {
         display: grid;
         place-items: center;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--t2);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        white-space: nowrap;
         cursor: pointer;
-        transition:
-          background 0.22s var(--ease),
-          color 0.22s var(--ease),
-          opacity 0.25s var(--ease),
-          transform 0.2s var(--ease);
+        transition: color 0.25s;
       }
-      .edge-nav button:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--gold) 18%, transparent);
-        transform: scale(1.06);
-      }
-      .edge-nav button:disabled {
-        opacity: 0.26;
-        cursor: default;
-      }
-      .edge-nav svg {
-        width: 17px;
-        height: 17px;
-        stroke: currentColor;
+      .way svg {
+        width: 15px;
+        height: 15px;
         fill: none;
-        stroke-width: 1.9;
+        stroke: currentColor;
+        stroke-width: 1.7;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      .edge-nav .edge-sep {
-        width: 20px;
-        height: 2px;
-        border-radius: 99px;
-        background: color-mix(in srgb, var(--gold) 22%, transparent);
-        overflow: hidden;
-        position: relative;
+      .way [aria-current] {
+        color: var(--ink);
       }
-      .edge-nav .edge-sep i {
-        display: block;
-        height: 100%;
-        width: var(--p, 0%);
-        background: var(--gold);
-        border-radius: inherit;
+      [dir='rtl'] .way {
+        direction: rtl;
       }
-      @media (min-width: 900px) {
-        .edge-nav {
-          bottom: 24px;
+      @media (max-width: 999px) {
+        .way a span {
+          position: relative;
+          padding: 6px 0;
+        }
+        .way a span::after {
+          content: '';
+          position: absolute;
+          inset: auto 0 0;
+          height: 1.5px;
+          border-radius: 2px;
+          background: var(--gold);
+          scale: 0 1;
+          transition: scale 0.35s var(--ease);
+        }
+        .way [aria-current] span::after {
+          scale: 1 1;
+        }
+        .way button {
+          width: 34px;
+        }
+        /* how far the page has been read, as a thread along the top edge */
+        .read {
+          position: fixed;
+          inset: 0 0 auto;
+          z-index: 8;
+          height: 2px;
+          background: linear-gradient(90deg, #c9984c, #f1d59e);
+          transform: scaleX(var(--p, 0));
+          transform-origin: 0 50%;
+          pointer-events: none;
+        }
+        [dir='rtl'] .read {
+          transform-origin: 100% 50%;
+        }
+        @supports (animation-timeline: scroll()) {
+          .read {
+            animation: read linear both;
+            animation-timeline: scroll(root);
+          }
+        }
+      }
+      @keyframes read {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      @media (max-width: 699px) {
+        /* it has no heading of its own above it, so it stops a little lower, clear of the bar */
+        #film {
+          scroll-margin-top: 34px;
+        }
+        .way {
+          position: absolute;
+          inset: calc(100% - 4px) 4px auto;
+          justify-content: space-between;
+          opacity: 0;
+          visibility: hidden;
+          transition:
+            opacity 0.3s,
+            visibility 0.3s;
+        }
+        .bar .in::before {
+          transition:
+            opacity 0.4s,
+            bottom 0.4s var(--ease);
+        }
+        /* once the first screen has gone, the bar that comes back with a move up brings the way with it */
+        .bar.on-way .in::before {
+          bottom: -42px;
+          border-radius: 27px;
+        }
+        .bar.on-way .way {
+          opacity: 1;
+          visibility: visible;
+        }
+      }
+      @media (min-width: 700px) and (max-width: 999px) {
+        .bar .tools {
+          order: 2;
+        }
+        .way {
+          flex: 1;
+          justify-content: center;
+          gap: clamp(12px, 2.4vw, 24px);
+          opacity: 0;
+          visibility: hidden;
+          transition:
+            opacity 0.3s,
+            visibility 0.3s;
+        }
+        .bar.on-way .way {
+          opacity: 1;
+          visibility: visible;
+        }
+      }
+      @media (min-width: 1000px) {
+        .read {
+          display: none;
+        }
+        .way {
+          position: fixed;
+          top: 50vh;
+          right: 4px;
+          flex-direction: column;
+          translate: 0 -50%;
+          transition: opacity 0.4s;
+        }
+        [dir='rtl'] .way {
+          right: auto;
+          left: 4px;
+        }
+        .bar:not(.on-way) .way:not(:focus-within) {
+          opacity: 0;
+          pointer-events: none;
+        }
+        .way a,
+        .way button {
+          position: relative;
+          width: 40px;
+          min-height: 40px;
+        }
+        .way button {
+          opacity: 0;
+          transition:
+            opacity 0.25s,
+            color 0.25s;
+        }
+        .way:is(:hover, :focus-within) button {
+          opacity: 1;
+        }
+        .way a::before {
+          content: '';
+          width: 5px;
+          height: 5px;
+          border-radius: 9px;
+          background: color-mix(in srgb, var(--t1) 42%, transparent);
+          transition:
+            height 0.4s var(--ease),
+            background 0.25s;
+        }
+        .way a[aria-current]::before {
+          height: 22px;
+          background: var(--gold);
+        }
+        .way a span {
+          position: absolute;
+          inset-inline-end: 36px;
+          padding: 8px 12px;
+          border: 1px solid var(--line);
+          border-radius: 99px;
+          background: var(--s1);
+          color: var(--t1);
+          font-size: 13.5px;
+          opacity: 0;
+          visibility: hidden;
+          translate: 4px 0;
+          transition:
+            opacity 0.2s,
+            translate 0.3s var(--ease),
+            visibility 0.2s;
+          pointer-events: none;
+        }
+        [dir='rtl'] .way a span {
+          translate: -4px 0;
+        }
+        .way a:is(:hover, :focus-visible) span {
+          opacity: 1;
+          visibility: visible;
+          translate: 0 0;
+        }
+        .way :is(a, button):hover {
+          color: var(--ink);
+        }
+        .way a:hover::before {
+          background: var(--gold);
+        }
+      }
+      @media (max-width: 359px) {
+        .way {
+          inset-inline: 0;
+        }
+        .way a,
+        .way button {
+          font-size: 13px;
+        }
+        .way button {
+          width: 28px;
+        }
+        .dock .btn {
+          padding: 0 8px;
+          font-size: 14px;
+          white-space: nowrap;
+        }
+      }
+      /* a foldable, opened: two places to a row, and the name on one line */
+      @media (min-width: 600px) and (max-width: 699px) {
+        .places {
+          grid-template-columns: 1fr 1fr;
+        }
+        .places .pic {
+          inset-inline-end: 14px;
+          width: 96px;
+        }
+        .places :is(.on-windows, .on-mac) .pic {
+          inset-inline-end: -52px;
+          width: 160px;
+        }
+        .maker h2 {
+          font-size: clamp(44px, 10vw, 70px);
         }
       }
       /* Ṣadaqah Jāriyah Share & Card sheet */
@@ -2304,6 +2476,9 @@
         width: min(560px, 100% - 24px);
         max-height: min(92dvh, 880px);
         overflow: auto;
+      }
+      .sj-sheet h3 {
+        font-size: clamp(18px, 5vw, 24px);
       }
       .sj-bar {
         display: flex;
@@ -2325,7 +2500,11 @@
         border: 0;
         background: transparent;
         color: var(--t2);
-        font: 600 13px/1 Quicksand, Alyamama, system-ui, sans-serif;
+        font:
+          600 13px/1 Quicksand,
+          Alyamama,
+          system-ui,
+          sans-serif;
         padding: 8px 14px;
         border-radius: 99px;
         cursor: pointer;
@@ -2367,12 +2546,11 @@
         padding: 0 12px;
       }
       .sj-note {
+        min-height: 1.5em;
         margin-top: 10px;
         font-size: 12.5px;
         color: var(--t2);
         text-align: center;
-      }
-        font-variant-numeric: tabular-nums;
       }
       .ring {
         gap: 7px;
@@ -2444,6 +2622,11 @@
       @media (max-width: 319px) {
         .foot {
           grid-template-columns: 1fr 1fr;
+        }
+        .dock .btn {
+          font-size: 13px;
+          line-height: 1.2;
+          white-space: normal;
         }
       }
       @media (max-width: 359px) {
@@ -2610,6 +2793,19 @@
           grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
           gap: 24px;
           align-items: start;
+        }
+        .give-qr {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-top: 8px;
+          font-size: 14px;
+          line-height: 1.35;
+          color: var(--t2);
+        }
+        .give-qr img {
+          flex: none;
+          border-radius: 12px;
         }
         .grip {
           display: none;
@@ -2812,7 +3008,7 @@
         }
         .rail {
           --leg: 48vh;
-          height: calc(100vh + 8 * var(--leg));
+          height: calc(100vh + 9 * var(--leg));
         }
         .mk {
           position: absolute;
@@ -2844,7 +3040,7 @@
         .pin::before {
           content: '';
           grid-column: 1;
-          grid-row: 2 / 11;
+          grid-row: 2 / 12;
           width: 2px;
           margin-bottom: calc(var(--gap) * -1);
           background: var(--line);
@@ -3232,6 +3428,37 @@
           top: 0;
           height: 330px;
         }
+        /* the dock keeps to its corner, and no taller than a thumb needs */
+        .dock {
+          inset-inline-start: auto;
+          inset-inline-end: max(14px, env(safe-area-inset-right));
+          width: fit-content;
+          margin-bottom: calc(8px + env(safe-area-inset-bottom));
+          padding: 3px;
+        }
+        .dock .btn,
+        .ring {
+          min-height: 44px;
+        }
+        .dock-share {
+          width: 44px;
+          height: 44px;
+        }
+      }
+      /* wide enough on its side for the Mac to stand beside its words */
+      @media (orientation: landscape) and (max-height: 520px) and (min-width: 700px) and (max-width: 999px) {
+        .fund-top {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+          grid-template-rows: auto 1fr;
+          column-gap: 28px;
+        }
+        .fund .stage {
+          grid-column: 2;
+          grid-row: 1 / 3;
+          position: sticky;
+          top: 64px;
+          align-self: start;
+        }
       }
       @media (hover: hover) {
         footer a:hover,
@@ -3467,8 +3694,22 @@
           <button class="sw" id="theme" type="button" aria-label="Day or night"><i></i><span></span></button>
           <a class="btn get" href="#get" data-t>Get Adhkār</a>
         </div>
+        <nav class="way" id="way" aria-label="Page navigation">
+          <button type="button" id="way-top" aria-label="Scroll to top">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
+          </button>
+          <a href="#mac"><span data-t>Fund</span></a>
+          <a href="#film"><span data-t>Film</span></a>
+          <a href="#tour"><span data-t>Inside</span></a>
+          <a href="#computer"><span data-t>Windows</span></a>
+          <a href="#get"><span data-t>Get</span></a>
+          <button type="button" id="way-end" aria-label="Scroll to bottom">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" /></svg>
+          </button>
+        </nav>
       </div>
     </header>
+    <i class="read" id="read" aria-hidden="true"></i>
     <main id="top">
       <section class="scene" id="scene">
         <div class="stars" aria-hidden="true"></div>
@@ -3622,6 +3863,10 @@
                 <a class="btn" href="https://b3labs.gumroad.com/coffee" target="_blank" rel="noopener" data-t
                   >Buy me a coffee</a
                 >
+                <div class="give-qr">
+                  <img src="qr-donate.svg" id="f-qr" alt="" width="104" height="104" loading="lazy" />
+                  <span data-t>Scan to open this on your phone</span>
+                </div>
               </div>
             </div>
           </dialog>
@@ -3653,10 +3898,12 @@
               <button class="btn" id="sj-save-card" type="button" data-t>Save image</button>
               <button class="btn" id="sj-share-page" type="button" data-t>Share page</button>
               <button class="btn" id="sj-copy-acct" type="button" data-t>Copy details</button>
+              <button class="btn" id="sj-copy-link" type="button" data-t>Copy donate link</button>
+              <a class="btn" id="sj-print" href="print/Adhkar-masjid.pdf" target="_blank" rel="noopener" data-t
+                >Masjid poster</a
+              >
             </div>
-            <p class="sj-note" id="sj-status" aria-live="polite" data-t>
-              Includes the app overview, account details and verified hadith.
-            </p>
+            <p class="sj-note" id="sj-status" aria-live="polite"></p>
           </dialog>
         </section>
 
@@ -3679,8 +3926,8 @@
                   <div class="say">
                     <h3><a href="#quran" data-t>The whole Qurʾān, 604 pages</a></h3>
                     <p data-t>
-                      Read the Madinah muṣḥaf, listen along as each verse lights up, or hide the text to test your
-                      memory. Your place is saved between readings.
+                      Read the Madinah muṣḥaf, listen as each verse lights up, or find any verse from a few letters, in
+                      Arabic, transliteration or English.
                     </p>
                   </div>
                   <div class="duo">
@@ -3833,8 +4080,38 @@
                     </div>
                   </div>
                 </article>
-                <i class="mk" id="friday" style="--n: 7; --t: --t7"></i>
+                <i class="mk" id="fiqh" style="--n: 7; --t: --t7"></i>
                 <article class="slide t7" style="--i: 6; --next: --t8">
+                  <div class="say">
+                    <h3><a href="#fiqh" data-t>Does it break my wuḍūʾ?</a></h3>
+                    <p data-t>
+                      166 questions on purity, fasting, prayer, sisters’ fiqh and other people’s festivals. Each has the
+                      scholars’ words and a link to the source.
+                    </p>
+                  </div>
+                  <div class="duo">
+                    <div class="ph">
+                      <img
+                        data-p="answers"
+                        alt="Fiqh answers on what breaks wuḍūʾ"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div class="ph">
+                      <img
+                        data-p="answer"
+                        alt="One answer with its evidence and scholars"
+                        width="720"
+                        height="1491"
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                </article>
+                <i class="mk" id="friday" style="--n: 8; --t: --t8"></i>
+                <article class="slide t8" style="--i: 7; --next: --t9">
                   <div class="say">
                     <h3><a href="#friday" data-t>Friday has its own page</a></h3>
                     <p data-t>
@@ -3864,8 +4141,8 @@
                     </div>
                   </div>
                 </article>
-                <i class="mk" id="ramadan" style="--n: 8; --t: --t8"></i>
-                <article class="slide t8" style="--i: 7; --next: --t9">
+                <i class="mk" id="ramadan" style="--n: 9; --t: --t9"></i>
+                <article class="slide t9" style="--i: 8; --next: --t10">
                   <div class="say">
                     <h3><a href="#ramadan" data-t>Ramaḍān, day by day</a></h3>
                     <p data-t>Suḥūr and ifṭār counted down. Fasts, tarāwīḥ and your juzʾ, each logged in a tap.</p>
@@ -3885,8 +4162,8 @@
                     </div>
                   </div>
                 </article>
-                <i class="mk" id="around" style="--n: 9; --t: --t9"></i>
-                <article class="slide t9" style="--i: 8; --next: --t10">
+                <i class="mk" id="around" style="--n: 10; --t: --t10"></i>
+                <article class="slide t10" style="--i: 9; --next: --t11">
                   <div class="say">
                     <h3><a href="#around" data-t>On your home screen</a></h3>
                     <p data-t>
@@ -4183,15 +4460,6 @@
       <a class="btn gold" id="d-get" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-t
         >Get Adhkār</a
       >
-    </div>
-    <div class="edge-nav off" id="edge-nav" aria-label="Page navigation">
-      <button type="button" id="edge-top" aria-label="Scroll to top">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" /></svg>
-      </button>
-      <span class="edge-sep" aria-hidden="true"><i id="edge-bar"></i></span>
-      <button type="button" id="edge-end" aria-label="Scroll to bottom">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6.5 13.5 12 19l5.5-5.5" /></svg>
-      </button>
     </div>
 
     <!--fund:data--><!-- prettier-ignore -->
@@ -4945,7 +5213,8 @@
         /* ---------- Share & Ṣadaqah Jāriyah card studio ---------- */
         const sjSheet = $('sj-sheet'),
           sjCv = $('sj-cv'),
-          sjLogo = new Image();
+          sjLogo = new Image(),
+          sjQr = new Image();
         sjLogo.src = 'logo.webp';
         let sjShape = 'post',
           sjTheme = root.dataset.theme === 'light' ? 'light' : 'dark';
@@ -5008,69 +5277,152 @@
           c.lineWidth = 2;
           c.stroke();
 
-          const topY = sjShape === 'status' ? 148 : 96;
+          /* the status is the taller sheet: the same parts, larger and further apart, so that they fill it evenly */
+          const tall = sjShape === 'status',
+            M = tall
+              ? {
+                  top: 146,
+                  logo: 132,
+                  name: 72,
+                  nameY: 226,
+                  kick: 25,
+                  kickY: 268,
+                  kickH: 56,
+                  head: 50,
+                  headY: 434,
+                  sub: 34,
+                  subY: 60,
+                  pill: 26,
+                  pillY: 108,
+                  pillH: 58,
+                  cardX: 72,
+                  cardY: 124,
+                  cardH: 676,
+                  pad: 60,
+                  t1: 33,
+                  t1Y: 78,
+                  t2: 28,
+                  t2Y: 126,
+                  barY: 154,
+                  qr: 369,
+                  qrY: 208,
+                  qrT: 28,
+                  qrTY: 46,
+                  k: 25,
+                  v: 37,
+                  kY: 26,
+                  vY: 44,
+                  step: 100,
+                  had: 54,
+                  hadY: 126,
+                  ref: 32,
+                  refY: 62,
+                  url: 28,
+                  urlY: 96
+                }
+              : {
+                  top: 96,
+                  logo: 88,
+                  name: 54,
+                  nameY: 148,
+                  kick: 22,
+                  kickY: 178,
+                  kickH: 48,
+                  head: 48,
+                  headY: 284,
+                  sub: 30,
+                  subY: 52,
+                  pill: 23,
+                  pillY: 96,
+                  pillH: 48,
+                  cardX: 92,
+                  cardY: 84,
+                  cardH: 508,
+                  pad: 54,
+                  t1: 26,
+                  t1Y: 56,
+                  t2: 24,
+                  t2Y: 96,
+                  barY: 116,
+                  qr: 287,
+                  qrY: 152,
+                  qrT: 24,
+                  qrTY: 38,
+                  k: 22,
+                  v: 32,
+                  kY: 22,
+                  vY: 36,
+                  step: 78,
+                  had: 42,
+                  hadY: 74,
+                  ref: 27,
+                  refY: 48,
+                  url: 26,
+                  urlY: 72
+                },
+            topY = M.top;
           /* logo + brand */
           if (sjLogo.complete && sjLogo.naturalWidth) {
-            c.drawImage(sjLogo, W / 2 - 44, topY, 88, 88);
+            c.drawImage(sjLogo, W / 2 - M.logo / 2, topY, M.logo, M.logo);
           }
           c.textAlign = 'center';
           c.fillStyle = ink1;
-          c.font = '700 54px Quicksand, Alyamama, sans-serif';
-          c.fillText(isAr ? 'أذكار' : 'Adhkār', W / 2, topY + 148);
+          c.font = `700 ${M.name}px Quicksand, Alyamama, sans-serif`;
+          c.fillText(isAr ? 'أذكار' : 'Adhkār', W / 2, topY + M.nameY);
           /* kicker pill */
           const kick = isAr ? 'صدقة جارية · مجاني للأمة' : 'ṢADAQAH JĀRIYAH · FREE FOR THE UMMAH';
-          c.font = '700 22px Quicksand, Alyamama, sans-serif';
+          c.font = `700 ${M.kick}px Quicksand, Alyamama, sans-serif`;
           const kw = Math.min(W - 180, c.measureText(kick).width + 58);
-          rrect(c, (W - kw) / 2, topY + 178, kw, 48, 99);
+          rrect(c, (W - kw) / 2, topY + M.kickY, kw, M.kickH, 99);
           c.fillStyle = dark ? 'rgba(217,178,111,0.12)' : 'rgba(195,148,72,0.14)';
           c.fill();
           c.strokeStyle = goldSoft;
           c.lineWidth = 1.5;
           c.stroke();
           c.fillStyle = gold;
-          c.fillText(kick, W / 2, topY + 210);
+          c.fillText(kick, W / 2, topY + M.kickY + M.kickH / 2 + M.kick * 0.36);
 
           /* headline */
-          const hY = topY + (sjShape === 'status' ? 308 : 284);
+          const hY = topY + M.headY;
           c.fillStyle = ink1;
-          c.font = isAr ? '700 48px Alyamama, sans-serif' : '700 48px Quicksand, sans-serif';
+          c.font = `700 ${M.head}px Quicksand, Alyamama, sans-serif`;
           c.fillText(isAr ? 'الأذكار والقرآن والعلم الشرعي' : 'Adhkār, Qurʾān & Islamic Knowledge', W / 2, hY);
           c.fillStyle = ink2;
-          c.font = '500 30px Quicksand, Alyamama, sans-serif';
+          c.font = `500 ${M.sub}px Quicksand, Alyamama, sans-serif`;
           c.fillText(
             isAr ? 'في تطبيق واحد مجاني بلا إعلانات ولا تتبّع.' : 'In one free, private, offline app for the ummah.',
             W / 2,
-            hY + 52
+            hY + M.subY
           );
 
           /* three feature pills */
           const pills = isAr
             ? ['أذكار صحيحة', 'مصحف المدينة', 'صلاة وقبلة وفقه']
             : ['Authentic Adhkār', '604-Page Muṣḥaf', 'Ṣalāh, Qibla & Fiqh'];
-          const py = hY + 96;
-          c.font = '600 23px Quicksand, Alyamama, sans-serif';
+          const py = hY + M.pillY;
+          c.font = `600 ${M.pill}px Quicksand, Alyamama, sans-serif`;
           const gap = 16,
             pWidths = pills.map((p) => c.measureText(p).width + 44),
             totW = pWidths.reduce((a, b) => a + b, 0) + gap * (pills.length - 1);
           let px = (W - totW) / 2;
           pills.forEach((p, idx) => {
             const pw = pWidths[idx];
-            rrect(c, px, py, pw, 48, 99);
+            rrect(c, px, py, pw, M.pillH, 99);
             c.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(64,46,18,0.06)';
             c.fill();
             c.strokeStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(64,46,18,0.12)';
             c.lineWidth = 1.5;
             c.stroke();
             c.fillStyle = ink1;
-            c.fillText(p, px + pw / 2, py + 32);
+            c.fillText(p, px + pw / 2, py + M.pillH / 2 + M.pill * 0.36);
             px += pw + gap;
           });
 
           /* account & iOS fund card */
-          const bx = 92,
-            bw = W - 184,
-            by = py + (sjShape === 'status' ? 112 : 84),
-            bh = sjShape === 'status' ? 580 : 476;
+          const bx = M.cardX,
+            bw = W - 2 * M.cardX,
+            by = py + M.cardY,
+            bh = M.cardH;
           rrect(c, bx, by, bw, bh, 32);
           c.fillStyle = cardBg;
           c.fill();
@@ -5080,22 +5432,22 @@
 
           c.textAlign = 'center';
           c.fillStyle = gold;
-          c.font = '700 26px Quicksand, Alyamama, sans-serif';
-          c.fillText(isAr ? 'ساهم في وصول أذكار إلى iOS' : 'Help bring Adhkār to iOS', W / 2, by + 56);
+          c.font = `700 ${M.t1}px Quicksand, Alyamama, sans-serif`;
+          c.fillText(isAr ? 'ساهم في وصول أذكار إلى iOS' : 'Help bring Adhkār to iOS', W / 2, by + M.t1Y);
           const pctNum = Math.min(100, (have / (F.goal || 6399)) * 100);
           c.fillStyle = ink2;
-          c.font = '600 24px Quicksand, Alyamama, sans-serif';
+          c.font = `600 ${M.t2}px Quicksand, Alyamama, sans-serif`;
           c.fillText(
             isAr
               ? `${L.usd(have)} من ${L.usd(F.goal)} (${L.pct(pctNum, 1)})`
               : `${L.usd(have)} raised of ${L.usd(F.goal)} (${L.pct(pctNum, 1)})`,
             W / 2,
-            by + 96
+            by + M.t2Y
           );
           /* progress track */
-          const tx = bx + 54,
-            tw = bw - 108,
-            ty = by + 116;
+          const tx = bx + M.pad,
+            tw = bw - 2 * M.pad,
+            ty = by + M.barY;
           rrect(c, tx, ty, tw, 12, 99);
           c.fillStyle = dark ? 'rgba(255,255,255,0.1)' : 'rgba(64,46,18,0.12)';
           c.fill();
@@ -5103,54 +5455,54 @@
           c.fillStyle = gold;
           c.fill();
 
-          /* bank lines from fund.json */
+          /* the code that opens the ways to give, and the bank lines from fund.json beside it */
           const lines = (F.give && F.give[0] && F.give[0].lines) || [],
-            rowStart = by + (sjShape === 'status' ? 174 : 158),
-            rowStep = sjShape === 'status' ? 76 : 62;
-          lines.forEach((line, idx) => {
-            const [, k, v] = line.match(/^(.*?):\s*(.*)$/) || [, '', line];
-            const ry = rowStart + idx * rowStep;
-            if (idx > 0) {
-              c.beginPath();
-              c.moveTo(bx + 54, ry - rowStep * 0.56);
-              c.lineTo(bx + bw - 54, ry - rowStep * 0.56);
-              c.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(64,46,18,0.09)';
-              c.lineWidth = 1;
-              c.stroke();
-            }
-            c.direction = 'ltr';
-            c.textAlign = 'left';
-            c.fillStyle = ink2;
-            c.font = '600 22px Quicksand, Alyamama, sans-serif';
-            c.fillText(isAr ? Lang.say(k) : k, bx + 54, ry);
-            c.textAlign = 'right';
-            c.fillStyle = ink1;
-            c.font = '700 26px Quicksand, sans-serif';
-            c.fillText(v, bx + bw - 54, ry);
-          });
-          /* card option */
-          const cardLineY = by + bh - 34;
-          c.direction = isAr ? 'rtl' : 'ltr';
+            qs = M.qr,
+            qTop = by + M.qrY,
+            qx = isAr ? bx + M.pad : bx + bw - M.pad - qs,
+            side = isAr ? bx + bw - M.pad : bx + M.pad;
+          rrect(c, qx, qTop, qs, qs, 22);
+          c.save();
+          c.clip();
+          c.fillStyle = '#fff';
+          c.fillRect(qx, qTop, qs, qs);
+          c.imageSmoothingEnabled = false;
+          if (sjQr.complete && sjQr.naturalWidth) c.drawImage(sjQr, qx, qTop, qs, qs);
+          c.restore();
           c.textAlign = 'center';
           c.fillStyle = gold;
-          c.font = '600 22px Quicksand, Alyamama, sans-serif';
-          c.fillText((isAr ? 'الدفع بالبطاقة: ' : 'Card / Coffee: ') + 'b3labs.gumroad.com/coffee', W / 2, cardLineY);
+          c.font = `700 ${M.qrT}px Quicksand, Alyamama, sans-serif`;
+          c.fillText(isAr ? 'امسح للمساهمة' : 'Scan to contribute', qx + qs / 2, qTop + qs + M.qrTY);
+          lines.forEach((line, idx) => {
+            const [, k, v] = line.match(/^(.*?):\s*(.*)$/) || [, '', line],
+              ry = qTop + M.kY + idx * M.step;
+            c.textAlign = isAr ? 'right' : 'left';
+            c.direction = isAr ? 'rtl' : 'ltr';
+            c.fillStyle = ink2;
+            c.font = `600 ${M.k}px Quicksand, Alyamama, sans-serif`;
+            c.fillText(isAr ? Lang.say(k) : k, side, ry);
+            c.direction = 'ltr';
+            c.fillStyle = ink1;
+            c.font = `700 ${M.v}px Quicksand, sans-serif`;
+            c.fillText(v, side, ry + M.vY);
+          });
+          c.direction = isAr ? 'rtl' : 'ltr';
 
           /* verified verbatim hadith (Ṣaḥīḥ Muslim 2588) */
-          const qy = by + bh + (sjShape === 'status' ? 124 : 74);
+          const qy = by + bh + M.hadY;
           c.textAlign = 'center';
           c.direction = 'rtl';
           c.fillStyle = gold;
-          c.font = '400 42px Alyamama, Amiri, serif';
+          c.font = `400 ${M.had}px Alyamama, Amiri, serif`;
           c.fillText('«مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ»', W / 2, qy);
           c.direction = isAr ? 'rtl' : 'ltr';
           c.fillStyle = ink1;
-          c.font = '600 27px Quicksand, Alyamama, sans-serif';
+          c.font = `600 ${M.ref}px Quicksand, Alyamama, sans-serif`;
           wrapText(
             c,
-            isAr ? 'رواه مسلم ٢٥٨٨ · صحيح' : '“Charity does not decrease wealth.” — Ṣaḥīḥ Muslim 2588',
+            isAr ? 'رواه مسلم ٢٥٨٨ · صحيح' : '“Charity does not decrease wealth.” · Ṣaḥīḥ Muslim 2588',
             W / 2,
-            qy + 48,
+            qy + M.refY,
             W - 180,
             38
           );
@@ -5158,25 +5510,25 @@
           /* footer URL */
           c.direction = 'ltr';
           c.fillStyle = ink2;
-          c.font = '600 22px Quicksand, sans-serif';
-          c.fillText('bashyr18.github.io/adhkar/guide', W / 2, H - 72);
+          c.font = `600 ${M.url}px Quicksand, sans-serif`;
+          c.fillText('bashyr18.github.io/adhkar/guide', W / 2, H - M.urlY);
         }
 
+        /* the page as it is on the web, wherever this copy is opened from; #donate opens the ways to give */
+        const page = (hash) =>
+          'https://bashyr18.github.io/adhkar/guide/' + (root.dir === 'rtl' ? '?lang=ar' : '') + (hash || '');
         function sjText() {
-          const url = location.href.split('#')[0],
-            lines = ((F.give && F.give[0] && F.give[0].lines) || []).join('\n');
+          const lines = ((F.give && F.give[0] && F.give[0].lines) || []).join('\n');
           return root.dir === 'rtl'
-            ? `أذكار — الأذكار والقرآن والعلم الشرعي في تطبيق واحد مجاني بلا إعلانات.\nساهم في وصوله إلى iOS كصدقة جارية:\n${lines}\nالبطاقة: https://b3labs.gumroad.com/coffee\n${url}`
-            : `Adhkār — Adhkār, Qurʾān & authentic Islamic knowledge in one free, private app.\nSupport bringing it to iOS as Ṣadaqah Jāriyah:\n${lines}\nCard: https://b3labs.gumroad.com/coffee\n${url}`;
+            ? `أذكار: الأذكار والقرآن والعلم الشرعي في تطبيق واحد مجاني بلا إعلانات.\n${page('#get')}\n\nساهم في وصوله إلى iOS كصدقة جارية:\n${page('#donate')}\n\n${lines}`
+            : `Adhkār: adhkār, Qurʾān and authentic Islamic knowledge in one free, private app.\n${page('#get')}\n\nHelp bring it to iOS, as ṣadaqah jāriyah:\n${page('#donate')}\n\n${lines}`;
         }
         function sjNotice(msg) {
           const el = $('sj-status');
           if (!el) return;
           el.textContent = msg;
-          setTimeout(
-            () => (el.textContent = Lang.say('Includes the app overview, account details and verified hadith.')),
-            2600
-          );
+          clearTimeout(sjNotice.t);
+          sjNotice.t = setTimeout(() => (el.textContent = ''), 2600);
         }
         function openSjSheet() {
           sjTheme = root.dataset.theme === 'light' ? 'light' : 'dark';
@@ -5186,7 +5538,7 @@
           sjSheet.showModal();
           if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawSjCard);
         }
-        sjLogo.onload = () => sjSheet.open && drawSjCard();
+        sjLogo.onload = sjQr.onload = () => sjSheet.open && drawSjCard();
         sjSheet.addEventListener('click', (e) => e.target === sjSheet && sjSheet.close());
         all('[data-sj-shape]').forEach((b) =>
           b.addEventListener('click', () => {
@@ -5211,13 +5563,12 @@
           sjNotice(Lang.say('Card saved.'));
         });
         $('sj-share-card').addEventListener('click', async () => {
-          const url = location.href.split('#')[0],
-            text = sjText();
+          const text = sjText();
           try {
             const blob = await new Promise((res) => sjCv.toBlob(res, 'image/png'));
             const file = new File([blob], 'Adhkar-Sadaqah-Jariyah.png', { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: 'Adhkār · Ṣadaqah Jāriyah', text, url });
+              await navigator.share({ files: [file], title: 'Adhkār · Ṣadaqah Jāriyah', text });
               return;
             }
           } catch (err) {
@@ -5230,57 +5581,52 @@
           } catch {}
         });
         $('sj-share-page').addEventListener('click', async (e) => {
-          const url = location.href.split('#')[0];
           if (navigator.share) {
             try {
-              await navigator.share({ title: document.title, text: sjText(), url });
+              await navigator.share({ title: document.title, text: sjText() });
               return;
             } catch (err) {
               if (err && err.name === 'AbortError') return;
             }
           }
-          copy(url, e.target, T.link, Lang.say('Share page'));
+          copy(page(), e.target, T.link, Lang.say('Share page'));
           sjNotice(T.link);
         });
         $('sj-copy-acct').addEventListener('click', (e) => {
           copy(sjText(), e.target, T.copied, Lang.say('Copy details'));
           sjNotice(Lang.say('Account details copied.'));
         });
+        $('sj-copy-link').addEventListener('click', (e) => {
+          copy(page('#donate'), e.target, T.copied, Lang.say('Copy donate link'));
+          sjNotice(T.link);
+        });
         $('f-share').addEventListener('click', openSjSheet);
         $('d-share').addEventListener('click', openSjSheet);
-        $('d-donate').addEventListener('click', (e) => {
+        const giveNow = () => {
           const first = F.give && F.give[0];
-          if (first && first.lines) {
-            e.preventDefault();
-            account(first);
-          }
+          if (!first || !first.lines) return false;
+          if (!sheet.open) account(first);
+          return true;
+        };
+        $('d-donate').addEventListener('click', (e) => giveNow() && e.preventDefault());
+        /* a shared link or a scanned code ending in #donate opens the ways to give, over the fund */
+        const sent = () => {
+          if (location.hash !== '#donate') return;
+          $('mac').scrollIntoView({ behavior: 'instant' });
+          giveNow();
+        };
+        addEventListener('hashchange', sent);
+        sheet.addEventListener('close', () => {
+          if (location.hash === '#donate') history.replaceState(null, '', location.pathname + location.search);
         });
-        /* sleek day/night floating scroll to top & bottom */
-        (() => {
-          const nav = $('edge-nav'),
-            topB = $('edge-top'),
-            endB = $('edge-end'),
-            bar = $('edge-bar');
-          const sync = () => {
-            const y = scrollY,
-              max = Math.max(1, document.documentElement.scrollHeight - innerHeight),
-              p = Math.min(1, Math.max(0, y / max));
-            nav.classList.toggle('off', y < 140 && p < 0.03);
-            topB.disabled = y < 40;
-            endB.disabled = max - y < 40;
-            bar.style.setProperty('--p', (p * 100).toFixed(1) + '%');
-          };
-          topB.addEventListener('click', () => window.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }));
-          endB.addEventListener('click', () =>
-            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: calm.matches ? 'auto' : 'smooth' })
-          );
-          addEventListener('scroll', sync, { passive: true });
-          addEventListener('resize', sync, { passive: true });
-          sync();
-        })();
-
         F = JSON.parse($('fund-data').textContent);
-        Lang.on(() => build(F));
+        Lang.on(() => {
+          build(F);
+          const ar = root.dir === 'rtl' ? '-ar' : '';
+          $('f-qr').src = sjQr.src = `qr-donate${ar}.svg`;
+          $('sj-print').href = `print/Adhkar-masjid${ar}.pdf`;
+        });
+        sent();
         /* the screen lights when it is first seen */
         new IntersectionObserver(
           (list, io) => {
@@ -5406,6 +5752,22 @@
         });
         ['scene', 'mac', 'get', 'maker', 'end'].forEach((id) => at.observe($(id)));
 
+        /* the way through the page: which part is being read, and to its two ends */
+        const ways = all('#way a').map((a) => [a, document.querySelector(a.hash)]),
+          thread = !CSS.supports('animation-timeline: scroll()') && $('read');
+        let here;
+        const way = (y) => {
+          const now = ways.findLast(([, e]) => e.getBoundingClientRect().top < innerHeight * 0.25)?.[0];
+          if (thread) thread.style.setProperty('--p', y / Math.max(1, root.scrollHeight - innerHeight));
+          if (now === here) return;
+          here?.removeAttribute('aria-current');
+          here = now;
+          here?.setAttribute('aria-current', 'true');
+          bar.classList.toggle('on-way', !!here);
+        };
+        $('way-top').addEventListener('click', () => scrollTo({ top: 0 }));
+        $('way-end').addEventListener('click', () => scrollTo({ top: root.scrollHeight }));
+
         let last = scrollY,
           on = 0,
           frame = 0;
@@ -5434,6 +5796,7 @@
           }
           stage();
           deck();
+          way(y);
         };
         /* on a phone, the card being read shows its first screen, then its second, and so on until the next card */
         let card = -1,

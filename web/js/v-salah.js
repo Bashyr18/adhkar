@@ -100,7 +100,8 @@
         'Remember',
         'The adhkār after the prayer'
       ) +
-      '</div>'
+      '</div>' +
+      (A.answersLink ? A.answersLink('prayer', 'Questions in prayer', 'أسئلة في الصلاة') : '')
     );
   }
   function needLoc(title) {
@@ -108,7 +109,9 @@
       html:
         '<header class="top"><div class="tt"><h1>' +
         title +
-        '</h1></div></header><div class="empty card"><div class="badge h-gold">' +
+        '</h1></div>' +
+        (title === 'Ṣalāh' ? '<div class="acts">' + A.meButton() + '</div>' : '') +
+        '</header><div class="empty card"><div class="badge h-gold">' +
         ic('pin') +
         '</div><h3>Where are you?</h3><p>Prayer times and qibla need your location.</p><a class="btn pri" href="#/location">' +
         ic('locate', 's') +
@@ -136,7 +139,9 @@
       (S.calc.asr === 'hanafi' ? 'Ḥanafī ʿaṣr' : 'Standard ʿaṣr') +
       '</div><h1>Ṣalāh</h1></div><div class="acts"><a class="ib" href="#/settings/prayer" aria-label="Calculation settings">' +
       ic('gear', 's') +
-      '</a></div></header>';
+      '</a>' +
+      A.meButton() +
+      '</div></header>';
     h +=
       '<div class="card row" style="padding:8px"><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
       A.shift(key, -1) +
@@ -338,6 +343,13 @@
           '</div><div class="grow"><div class="t">Not praying today?</div><div class="s">Start a break. Your streak stays safe.</div></div>' +
           ic('right', 's') +
           '</button>';
+    h += A.answersLink(
+      'wudu',
+      'Fiqh answers',
+      'أجوبة فقهية',
+      'What breaks wuḍūʾ, ghusl, the fast and the prayer',
+      'نواقض الوضوء والغسل ومفطرات الصيام وأحكام الصلاة'
+    );
     if (S.profile.gender === 'f')
       h +=
         '<a class="card coll press h-rose" href="#/women/salah"><div class="badge">' +

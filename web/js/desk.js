@@ -141,7 +141,8 @@
         'calendar',
         'ramadan',
         'location',
-        'women'
+        'women',
+        'answers'
       ]
     ],
     ['journal', 'Duʿāʾ', 'الدعاء', 'journal', '#/journal', ['journal', 'answered', 'deeds', 'modesty']],
@@ -1164,8 +1165,11 @@
         page: L('Pages', 'الصفحات'),
         setting: L('Settings', 'الإعدادات')
       };
+      var verses = A.verses(s, function (ok) {
+        if (ok && pal && q.isConnected && q.value.trim() === s) draw();
+      });
       return A.searchAll(s)
-        .list.slice(0, 30)
+        .list.slice(0, verses && verses.list.length ? 16 : 30)
         .map(function (x) {
           var d = x.d;
           return {
@@ -1179,7 +1183,21 @@
               else if (d.href) A.go(d.lookup || d.href);
             }
           };
-        });
+        })
+        .concat(
+          ((verses && verses.list) || []).slice(0, 14).map(function (x) {
+            var p = A.quran.pageOf(x.s, x.a);
+            return {
+              g: L('Verses', 'الآيات'),
+              ic: A.icon('quran', 's'),
+              t: A.quran.name(x.s) + ' ' + A.fmtN(x.s) + ':' + A.fmtN(x.a),
+              s: A.ar() || !window.QURAN_EN ? window.QURAN_TEXT[x.s + ':' + x.a] : window.QURAN_EN[x.s - 1][x.a - 1],
+              run: function () {
+                A.go('#/q/' + p + '/lookup/' + x.s + '/' + x.a);
+              }
+            };
+          })
+        );
     }
     function draw() {
       var s = q.value.trim(),
@@ -2394,7 +2412,7 @@
     };
     var nM = count('morning'),
       nE = count('evening'),
-      nS = count('salah', 'fajr') || 13,
+      nS = A.col('salah').items.length,
       nowY = A.parts(Date.now()).y;
     var opts = [
       ['morning', L('Morning adhkār', 'أذكار الصباح'), 'sunrise', A.fmtN(nM) + L(' adhkār', ' ذكرًا')],
@@ -2629,6 +2647,14 @@
         });
         fit();
         requestAnimationFrame(fit);
+        /* drawn before its letters had come: laid out again with them */
+        if (!Desk._inked)
+          A.print.ink().then(function () {
+            Desk._inked = true;
+            var wrap = $('#dk-preview .dk-paper-wrap');
+            if (wrap) wrap.innerHTML = sheetsFor(printWhat);
+            fit();
+          });
         if (!Desk._fit) {
           Desk._fit = true;
           addEventListener('resize', function () {

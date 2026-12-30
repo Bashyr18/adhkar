@@ -49,13 +49,14 @@ One calm place for the Qurʾān and the whole day's remembrance. Today leads wit
 - **Counting, even in other apps.** On Android a floating reminder appears over whatever you are using. Your first tap starts it, then it counts 33 at the dhikr's own pace. Tap to pause, shake to scatter the light, and your count joins the Tracker.
 - **Six widgets that work by themselves.** Prayer, Adhkār, Tasbīḥ, Hijri calendar, Qurʾān, and For prayer (passages per rakʿah and tonight's tarāwīḥ). Mark a prayer, turn to the next dhikr, count, tick a fast or log a page without opening the app, in the light or dark you choose.
 - **Every screen.** Phones from a flip's cover screen up; on a tablet or an opened foldable it turns with you and lays out beside a side rail in balanced columns, switching back the moment the phone is folded; on Windows, a desktop app of its own.
-- **On the phone.** Five tabs sit in the bottom bar: **Today**, **Adhkār**, **Qurʾān**, **Tracker** and **Ṣalāh**. Your profile, reminders, settings, theme and accent live in the avatar menu at the top right, beside Search. On Android, a dismissible **Finish setting up** checklist on Today shows only unfinished permissions. As you scroll, compact headers keep your place, and the reader opens directly on the remembrance with recitation controls showing time left and playback pace.
+- **On the phone.** Five tabs sit in the bottom bar: **Today**, **Adhkār**, **Qurʾān**, **Tracker** and **Ṣalāh**. Your profile, reminders, settings, theme and accent live in the avatar menu at the top right of all five. On Android, a dismissible **Finish setting up** checklist on Today shows only unfinished permissions. As you scroll, compact headers keep your place, and the reader opens directly on the remembrance with recitation controls showing time left and playback pace.
 - **Hands-free.** Recites each dhikr in sequence so you can recite along (with an optional pause after each dhikr to repeat it). It carries on with the screen off on Android and while minimised on Windows, with pause, next and stop in the notification and on your headphones. It asks whether you said them before it counts anything.
 - **Adhkār at their time, aloud.** For morning, evening and sleep, choose an ordinary reminder, a short voice, or the adhkār reciting by themselves. On Android it waits while you are on a call, praying or listening, and respects silent mode.
 - **A living sky.** The sun and the moon stand where they are over your city, the moon with its true phase. Fifteen masjids stand beneath it, yours chosen by your country, each with the trees, birds and seasons of its region. Turn on real weather and rain runs down the glass, snow settles, frost forms and dust blows through, as it is outside.
 - **Share in 4K.** A verse, duʿāʾ or greeting card as a crisp picture for a status or a post.
 - **More than 34,000 cities, offline,** with a page to compare times, prayers and the moon.
-- **Search, insights, backups and private notebook.** Search finds sūrahs, verses, pages and juzʾ alongside adhkār and hadith. Insights includes daily Qurʾān reading alongside prayers and adhkār. Your reading record is included in standard backups and encrypted local Wi-Fi sync between Android and Windows, and Android can save an optional weekly backup copy to `Downloads/Adhkar`. Explicit Travel mode shows shortening and joining guidance with confirmed pair logging. Under **Profile** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document).
+- **Fiqh answers.** 166 questions on what breaks wuḍūʾ, ghusl and the fast, on prayer, sisters’ fiqh and other people’s festivals, with the 16 principles behind the rulings. Each answer names its scholars, says where they differ and links to the source.
+- **Search, insights, backups and private notebook.** Find a verse as you type it: in Arabic with or without ḥarakāt, by its sound in Latin letters, by its meaning, or by its place. Search also finds sūrahs, pages, juzʾ, adhkār, hadith and fiqh answers. Insights includes daily Qurʾān reading alongside prayers and adhkār. Your reading record is included in standard backups and encrypted local Wi-Fi sync between Android and Windows, and Android can save an optional weekly backup copy to `Downloads/Adhkar`. Explicit Travel mode shows shortening and joining guidance with confirmed pair logging. Under **Profile** and **My duʿāʾs**, a **Private notebook** keeps reflections, private notes, personal waṣiyyah notes and quiet personal habits encrypted on this device only, excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff using a different password (at least 6 characters, 12+ recommended for backups, no password recovery; personal notes, not a legal document).
 - **Private.** Prayer times are worked out on the device, and nothing leaves it unless you fetch additional Qurʾān pages, download recitations, turn on real weather, enable Wear OS sync (Google Play edition), resolve a GPS city name, or check for updates in a direct-download copy. See [Sources, permissions and privacy](#sources-permissions-and-privacy).
 
 ## Download
@@ -69,7 +70,7 @@ One calm place for the Qurʾān and the whole day's remembrance. Today leads wit
 Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
 
 <p align="center">
-  <a href="https://youtu.be/QtHrTg3Nt_A"><img src="docs/guide/shots/film.webp" width="840" alt="Watch the film"></a>
+  <a href="https://youtu.be/fNdoeClLh3Q"><img src="docs/guide/shots/film.webp" width="840" alt="Watch the film"></a>
 </p>
 
 The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows how to install it, step by step.
@@ -175,6 +176,16 @@ What Adhkār does and how to use it, on one page that is quick to read on a phon
 <td><b>Ṣalāh</b><br>Offline prayer times, Fajr Sunnah, Ḍuḥā and Witr tracking, a custom wake-up reminder in the last third, make-up prayers and iqāmah.</td>
 <td><b>The qibla</b><br>A compass that turns to the Kaʿbah, or the sun's direction when the compass can't be trusted.</td>
 <td><b>Learn the prayer</b><br>Step by step, as the Prophet ﷺ prayed, with the words and the evidence for each posture.</td>
+</tr>
+<tr>
+<td><img src="docs/guide/shots/dark/answers.webp" alt="Fiqh answers on what breaks wuḍūʾ"></td>
+<td><img src="docs/guide/shots/dark/answer.webp" alt="One answer with its evidence and scholars"></td>
+<td><img src="docs/guide/shots/dark/wudu.webp" alt="Wuḍūʾ, step by step"></td>
+</tr>
+<tr>
+<td><b>Fiqh answers</b><br>Search 166 questions on purity, fasting, prayer, sisters’ fiqh and festivals.</td>
+<td><b>With their sources</b><br>The evidence, what the scholars said and where they differ, each with a link to read further.</td>
+<td><b>Wuḍūʾ and ghusl</b><br>Illustrated, a step at a time, with the questions people ask beside them.</td>
 </tr>
 </table>
 

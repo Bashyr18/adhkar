@@ -76,7 +76,9 @@ module.exports = async (page) => {
 
       /* Scroll down to verify header morphs cleanly when the page can scroll */
       const targetY = Math.min(420, Math.max(0, topState.maxY));
-      if (targetY >= 120) {
+      /* a collection's cover folds only once it has passed (176); a morning page may be too short for that */
+      const cover = await ev(`!!document.querySelector('#app > .view > .cap-summary, #app > .view > .cover')`);
+      if (targetY >= (cover ? 200 : 120)) {
         await scroll(targetY);
         const foldState = JSON.parse(
           await ev(`(function(){

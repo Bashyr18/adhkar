@@ -29,13 +29,16 @@ A fault seen on one screen is looked for everywhere, fixed at its cause, and giv
 node tools/test.js                 # content and prayer times
 node tools/audit-religion.js       # every religious item and its source
 node tools/smoke.js                # every screen, both languages
+node tools/find-test.js            # finding a verse as it is typed
+node tools/answers-test.js         # the fiqh answers: found by natural questions, whole, with their sources
+python tools/check_answers.py      # opens every page the answers cite and finds the quoted words on it
 node tools/bridge-check.js         # Android, Windows and iOS offer the page the same things
 bash tools/native-test.sh          # the rules shared by the app, the widgets and the recital
 tools/.node/node_modules/.bin/prettier --check "web/js/*.js" "web/*.css" "tools/*.js" ios/shim.js windows/shim.js
 python tools/bundle.py web build/ci-bundle ci && bash tools/rest-check.sh     # a page left alone draws nothing
 ```
 
-In a browser with a fresh profile (`CDP_PROFILE`, `CDP_ORIGIN`, run through `tools/cdp.js`): `interaction-check.js`, `mobile-check.js`, `recovery-check.js`, `notebook-check.js`, `journey-check.js`, `place-check.js` (the Qurʾān opens where it was left), `listen-check.js` (the verse lit is the verse heard), `mend-check.js` (a tap changes only what it changes), `desk-sweep.js` and, with `CDP_GPU=1`, `gpu-check.js`.
+In a browser with a fresh profile (`CDP_PROFILE`, `CDP_ORIGIN`, run through `tools/cdp.js`): `interaction-check.js`, `mobile-check.js`, `recovery-check.js`, `notebook-check.js`, `journey-check.js`, `place-check.js` (the Qurʾān opens where it was left), `listen-check.js` (the verse lit is the verse heard), `mend-check.js` (a tap changes only what it changes), `desk-sweep.js`, `gap-check.js` (room around words on every screen) and, with `CDP_GPU=1`, `gpu-check.js`.
 
 Then look with your own eyes, in English and Arabic, light and dark, at 320, 390, 673, 841, 1280 and 1600 wide. Text stands at least 12 px clear of every edge.
 
@@ -50,7 +53,7 @@ Raise both lines of `VERSION`.
 bash tools/build_wear.sh                     # the watch, direct
 python -I tools/build_windows.py             # the Windows app and its installer
 python -I companion/stage.py && gradle -p companion bundleRelease     # Google Play's phone and watch bundles
-python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 25250000
+python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 28000000
 ```
 
 Only the bundles from `companion/` go to Google Play: they alone join the phone and the watch.

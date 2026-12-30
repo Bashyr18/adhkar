@@ -28,6 +28,47 @@
   box-sizing: border-box;
   overflow: hidden;
 }
+/* a page of a longer sheet: laid out by flow() in js/print.js. It may grow, so nothing is ever cut off. */
+.pp-many {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 296.5mm;
+  padding: 11mm 14mm 17mm;
+  overflow: visible;
+}
+.pp-many > * {
+  flex: none;
+}
+.pp-many > .pp-it,
+.pp-many > .ms-card {
+  padding-block: calc(3.4mm + var(--air, 0mm) / 2);
+}
+.pp-many > :nth-last-child(1 of .pp-it, .ms-card) {
+  border-bottom: 0;
+}
+.pp-no {
+  position: absolute;
+  inset: auto 14mm 7.5mm;
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.6pt;
+  font-weight: 600;
+  color: #71695c;
+}
+.pp-measure {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
+  contain: layout;
+}
+/* its sizes are read at once, so nothing in it may ease into place */
+.pp-measure * {
+  transition: none !important;
+}
 .pp-h {
   display: flex;
   align-items: flex-end;
@@ -56,9 +97,37 @@
   font-size: 14.5pt;
   color: #5f584c;
 }
+/* the code to the app, in the corner of a heading */
+.pp-qr {
+  flex: none;
+  width: 15mm;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+.pp-qr svg {
+  display: block;
+  width: 15mm;
+  height: 15mm;
+  fill: #1c1914;
+}
+.pp-qr small,
+.pp-h .pp-qr small {
+  display: block;
+  margin-top: 0.8mm;
+  font-size: 5.8pt;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  color: #71695c;
+}
+.pp-h > :nth-last-child(2):not(:first-child) {
+  margin-inline-start: auto;
+}
 .pp-it {
   break-inside: avoid;
-  padding: 4mm 0;
+  padding: 3.4mm 0;
   border-bottom: 0.25mm solid #e6dccb;
 }
 .pp-ih {
@@ -88,28 +157,38 @@
 .pp-ar {
   margin: 2.5mm 0 0;
   font-family: 'Amiri Quran', 'Amiri', serif;
-  font-size: 17pt;
-  line-height: 2;
+  font-size: calc(17pt * var(--k, 1));
+  line-height: 1.9;
+  text-wrap: pretty;
   text-align: right;
 }
 .pp-tr {
   margin: 1.5mm 0 0;
-  font-size: 9.5pt;
-  font-style: italic;
-  color: #5f584c;
-  line-height: 1.55;
+  font-size: calc(11.4pt * var(--k, 1));
+  font-weight: 500;
+  color: #1c1914;
+  line-height: 1.5;
 }
 .pp-en {
   margin: 1.5mm 0 0;
-  font-size: 10pt;
+  font-size: calc(9.6pt * var(--k, 1));
+  color: #4a4439;
   line-height: 1.55;
 }
-.pp-en span {
-  display: block;
-  font-size: 7.5pt;
+/* how it is said beside what it means. Many print a sheet to read from the transliteration, so it is the larger of the
+   two, and being the shorter it ends about level with the meaning. */
+.pp-two {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  gap: 7mm;
+}
+/* a verse number */
+.pp-tr i,
+.pp-en i {
+  font-size: 0.82em;
+  font-style: normal;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: #8a6420;
 }
 .pp-ref {
@@ -118,7 +197,9 @@
   color: #71695c;
 }
 .pp-f {
-  margin-top: 4.5mm;
+  /* never alone on a page of its own */
+  break-before: avoid;
+  margin-top: 3.5mm;
   font-size: 8pt;
   color: #71695c;
 }
@@ -143,10 +224,10 @@
 .tt-hright {
   text-align: end;
 }
-.tt-hright small {
-  display: block;
-  margin-top: 0.6mm;
-  font-size: 7.6pt;
+.pp-h .tt-hright p {
+  font-family: inherit;
+  font-size: 10.5pt;
+  font-weight: 600;
 }
 .pp-times {
   width: 100%;
@@ -192,10 +273,6 @@
 }
 :root[dir='rtl'] .pp-times tr.fri td:first-child {
   box-shadow: inset -1mm 0 0 #b8873a;
-}
-.pp-times tr.now td {
-  font-weight: 700;
-  color: #1d352e;
 }
 .tt-iq {
   margin-top: 1mm;
@@ -350,17 +427,11 @@
 .yp-d.ram.fri {
   background: linear-gradient(135deg, #edf7f1 50%, #fbf3e1 50%);
 }
-.yp-pad {
-  background: #faf8f4;
-}
-.yp-pad.fri {
-  background: #fcf8ef;
-}
 .yp-foot {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: end;
-  gap: 4mm;
+  gap: 6mm;
   padding-top: 2mm;
   border-top: 0.35mm solid #d8c7a3;
   font-size: 7.8pt;
@@ -404,26 +475,23 @@
 .yp-goal i {
   flex: 1;
 }
-.yp-credit {
-  color: #7c7262;
-  white-space: nowrap;
-}
 
 /* ---------- Masjid Adhkār After Ṣalāh ---------- */
 .pp-masjid td {
-  padding: 0 11mm;
-}
-.ms-sheet {
-  border: 0.7mm solid #b8873a;
-  outline: 0.25mm solid #dcc490;
-  outline-offset: -2.2mm;
-  padding: 6.5mm 7.5mm;
+  padding: 0 13mm;
 }
 .ms-banner {
+  position: relative;
+  min-height: 19mm;
+  padding: 0 24mm 4mm;
+  margin-bottom: 1mm;
   text-align: center;
-  padding-bottom: 4mm;
-  margin-bottom: 4.5mm;
-  border-bottom: 0.65mm double #b8873a;
+  border-bottom: 0.6mm solid #b8873a;
+}
+.ms-banner .pp-qr {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
 }
 .ms-place {
   font-size: 11pt;
@@ -449,17 +517,10 @@
   font-size: 15pt;
   color: #6b5d44;
 }
-.ms-list {
-  display: flex;
-  flex-direction: column;
-  gap: 3.2mm;
-}
 .ms-card {
   break-inside: avoid;
-  border: 0.28mm solid #e2d5bc;
-  border-radius: 2.2mm;
-  padding: 3mm 3.8mm;
-  background: #fffdf9;
+  padding: 3.2mm 0;
+  border-bottom: 0.25mm solid #e6dccb;
 }
 .ms-head {
   display: flex;
@@ -502,26 +563,12 @@
 .ms-ar {
   margin: 2.2mm 0 0;
   font-family: 'Amiri Quran', 'Amiri', serif;
-  font-size: 16.5pt;
-  line-height: 1.95;
+  font-size: calc(17pt * var(--k, 1));
+  line-height: 1.9;
+  text-wrap: pretty;
   text-align: right;
   white-space: pre-line;
   color: #14120e;
-}
-.ms-tr {
-  margin: 1.2mm 0 0;
-  font-size: 8.8pt;
-  font-style: italic;
-  color: #5d5548;
-  line-height: 1.45;
-  white-space: pre-line;
-}
-.ms-en {
-  margin: 1.2mm 0 0;
-  font-size: 9.2pt;
-  line-height: 1.48;
-  color: #26221b;
-  white-space: pre-line;
 }
 .ms-note {
   margin: 1mm 0 0;
@@ -533,21 +580,17 @@
   font-size: 7.8pt;
   color: #72695b;
 }
-.ms-trio {
-  background: #faf6ec;
-  border-color: #d6be8c;
-}
 .ms-trio-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3mm;
 }
 .ms-trio-col {
-  background: #fff;
-  border: 0.25mm solid #e2d5bc;
-  border-radius: 1.8mm;
-  padding: 2.4mm 2.6mm;
+  padding: 0 2.6mm;
   text-align: center;
+}
+.ms-trio-col + .ms-trio-col {
+  border-inline-start: 0.25mm solid #e6dccb;
 }
 .ms-th {
   display: flex;
@@ -562,17 +605,24 @@
 }
 .ms-foot {
   text-align: center;
-  margin-top: 4mm;
-  padding-top: 2.5mm;
-  border-top: 0.25mm solid #e4d8c0;
 }
 
 /* ---------- Waṣiyyah Printable Pack (2 A4 Portrait Pages) ---------- */
+/* it grows with what is written: a long message goes on to another page and is never cut off */
 .pp-was {
+  display: flex;
+  height: auto;
+  min-height: 296.5mm;
   padding: 8mm 9.5mm;
+  overflow: visible;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .was-frame {
-  height: 100%;
+  flex: 1;
+  min-width: 0;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   border: 0.65mm solid #b8873a;
   outline: 0.25mm solid #d8bf8a;
   outline-offset: -1.8mm;
@@ -663,12 +713,21 @@
   padding: 0.4mm 0;
   color: #1c1914;
 }
+/* the lines to write on share the room that is left */
+.was-sec:has(> .was-line) {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
 .was-line {
-  height: 5.4mm;
+  flex: 1 1 5.4mm;
+  min-height: 5.4mm;
+  max-height: 9mm;
   border-bottom: 0.28mm solid #cbb996;
 }
 .was-val {
   white-space: pre-line;
+  overflow-wrap: anywhere;
   font-size: 9pt;
   line-height: 1.45;
   padding: 1.4mm 2.2mm;
@@ -691,7 +750,7 @@
 }
 .was-tbl td {
   border: 0.25mm solid #d8cbb0;
-  height: 6.2mm;
+  height: 7.4mm;
   padding: 0.8mm 1.8mm;
 }
 .was-sigs {

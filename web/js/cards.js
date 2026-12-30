@@ -248,6 +248,7 @@
         if (nextEl) {
           box.replaceWith(nextEl);
           if (A.localize) A.localize(nextEl);
+          nextEl.querySelector('[data-a="rem-next"]').focus({ preventScroll: true });
           return;
         }
       }
@@ -261,45 +262,33 @@
     var dk = deedHadithKey(dd),
       dH = window.HADITH && window.HADITH[dk];
     if (!dH) return '';
-    var hue = DEED_HUE[dd.g] || 'goldh',
-      fullRef = fmtDeedRef(dd, dH),
-      enTxt = dH.en || dd.r || '';
     return (
       '<article class="card rem-card' +
       (inDeeds ? ' in-deeds' : '') +
       ' h-' +
-      hue +
-      '"><div class="rem-head"><div class="rem-meta"><span class="eyebrow" style="color:var(--h)">' +
+      (DEED_HUE[dd.g] || 'goldh') +
+      '"><div class="rem-head"><span class="eyebrow grow">' +
       esc(A.T('Reminder of the day')) +
-      '</span><span class="rem-cat">' +
-      esc(A.T(dd.g)) +
-      '</span></div><button type="button" class="rem-next" data-a="rem-next" aria-label="' +
+      '</span><button type="button" class="rem-ib" data-a="rem-next" aria-label="' +
       esc(A.T('Next reminder')) +
       '">' +
-      ic('swap', 'xs') +
-      '<span>' +
-      esc(A.T('Next')) +
-      '</span></button></div><div class="rem-title no-tr">' +
-      esc(A.T(dd.t)) +
-      '</div><p class="rem-ar" lang="ar" dir="rtl">' +
-      esc(dH.ar) +
-      '</p>' +
-      (A.ar() ? '' : '<p class="rem-en">“' + esc(enTxt) + '”</p>') +
-      '<div class="rem-foot"><a class="rem-ref no-tr" href="' +
-      esc((dd.refs && dd.refs[0] && dd.refs[0].u) || '#/deeds') +
-      '" data-a="ext">' +
-      esc(fullRef) +
-      '</a><div class="rem-acts"><button type="button" class="btn sec sm rem-share" data-a="day-card" data-id="deed-' +
+      ic('swap', 's') +
+      '</button><button type="button" class="rem-ib" data-a="day-card" data-id="deed-' +
       dd.id +
-      '">' +
-      ic('share', 'xs') +
-      '<span>' +
+      '" aria-label="' +
       esc(A.T('Share')) +
-      '</span></button>' +
+      '">' +
+      ic('share', 's') +
+      '</button></div>' +
       (inDeeds
-        ? ''
-        : '<a class="btn ghost sm rem-all" href="#/deeds">' + esc(A.T('Small deeds')) + ic('right', 'xs') + '</a>') +
-      '</div></div></article>'
+        ? '<div class="rem-title no-tr">' + esc(A.T(dd.t)) + '</div>'
+        : '<a class="rem-title no-tr" href="#/deeds">' + esc(A.T(dd.t)) + '</a>') +
+      A.saidFold(dk) +
+      '<a class="rem-ref no-tr" href="' +
+      esc(dd.refs[0].u) +
+      '" data-a="ext">' +
+      esc(fmtDeedRef(dd, dH)) +
+      '</a></article>'
     );
   };
   /* on Today: the day's name, its card's title, and the card one press away */

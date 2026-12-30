@@ -573,6 +573,7 @@ def hclean(t):
     t = re.sub(r'\s*\[[^\]]*\]', '', t)                                    # [Recite three times ...]
     t = re.sub(r'\s*\([^()]*\b(?:[Rr]ecite|times)\b[^()]*\)\.?', '', t)    # (Recite one hundred times in Arabic)
     t = re.sub(r'(?<=[A-Za-z.,;:!?\'"’])\d{1,2}(?=\s|$|[.,;])', '', t)  # footnote numbers: "outcast.1"
+    t = re.sub(r'(?<=[.!?]) \d{1,2}$', '', t)                               # "against poverty. 3"
     t = re.sub(r'(?<=[a-z]) \d(?= [a-z])', '', t)                          # "a new day 1 and"
     t = t.replace(' ,', ',').replace(' .', '.').replace('[', '').replace(']', '')
     return re.sub(r'\s+', ' ', t).strip()

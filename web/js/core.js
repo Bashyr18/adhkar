@@ -123,6 +123,7 @@
     people:
       'M12 4.2a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zM7.5 15.5c0-2.7 1.9-4.3 4.5-4.3s4.5 1.6 4.5 4.3M4 20.5c0-1.7 1.1-2.8 2.7-2.8s2.7 1.1 2.7 2.8M14.6 20.5c0-1.7 1.1-2.8 2.7-2.8s2.7 1.1 2.7 2.8',
     flag: 'M6 21V4.5M6 5h11.5l-2.3 3.8 2.3 3.700H6',
+    fork: 'M12 20.5v-6.2c0-3.6-5.6-3.4-5.6-9.3M12 14.3c0-3.6 5.6-3.4 5.6-9.3M3.6 7.7L6.4 4.9l2.8 2.8M14.8 7.7l2.8-2.8 2.8 2.8',
     split: 'M12 3.5v17M8.5 7.5H4v9h4.5M15.5 7.5H20v9h-4.5',
     up: 'M6 15l6-6 6 6',
     close: 'M6 6l12 12M18 6 6 18',
@@ -422,7 +423,7 @@
         autoCopy: false,
         /* the tahlīl of the morning and the evening: 10 times, or the 100 of the day */
         tahlil: 10,
-        /* the three Quls after ṣalāh: 1× after every obligatory prayer (Abū Dāwūd 1523), or 3× (Abū Dāwūd 5082 / Tirmidhī 3575) */
+        /* the three Quls after Fajr and Maghrib: once, as after every prayer, or the three of morning and evening */
         salahQuls: 1,
         trackPrayers: true,
         sound: false,
@@ -1119,12 +1120,26 @@
     return !(A.ar ? A.ar() : S.prefs.lang === 'ar') && S.prefs.en !== false;
   };
   var storageWarned = false;
+  /* The record as text. The days put away (archivedItems) never change while the app is open, and a merge or an import
+     brings a new object, so their text is made once and joined on: a count tapped after years costs what it cost at first. */
+  var away = { of: null, json: '' };
+  function stateJSON() {
+    var old = S.archivedItems;
+    if (!old) return JSON.stringify(S);
+    if (away.of !== old) away = { of: old, json: JSON.stringify(old) };
+    S.archivedItems = undefined;
+    try {
+      return JSON.stringify(S).slice(0, -1) + ',"archivedItems":' + away.json + '}';
+    } finally {
+      S.archivedItems = old;
+    }
+  }
   var saveTimer,
     notifyPending = false;
   var saveNow = function (flush) {
     clearTimeout(saveTimer);
     S.savedAt = Math.max(Date.now(), (S.savedAt || 0) + 1);
-    var json = JSON.stringify(S);
+    var json = stateJSON();
     try {
       localStorage.setItem(KEY, json);
       A.storageOk = true;
@@ -1166,6 +1181,7 @@
     saveNow(true);
   };
   A.saveLocal = function () {
+    sums = null;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 300);
   };
@@ -1213,9 +1229,11 @@
       return sum + row[k];
     }, 0);
   }
-  /* Remove repeated dates from old count keys while keeping the detail needed to merge a backup. */
+  /* Remove repeated dates from old count keys while keeping the detail needed to merge a backup. Every save writes the
+     whole record, so what no page asks for by item any more is put away early: two months are kept as they were counted. */
+  var KEEP_COUNTS = 60;
   function compactCounts(s) {
-    var cutoff = P.shiftKey(todayISO(), -365);
+    var cutoff = P.shiftKey(todayISO(), -KEEP_COUNTS);
     Object.keys(s.counts).forEach(function (k) {
       var d = k.slice(0, 10);
       if (ISO_RE.test(d) && (d < cutoff || s.archivedCounts[d] != null || s.archivedItems[d])) {
@@ -2167,6 +2185,19 @@
   A.col = function (id) {
     return Object.prototype.hasOwnProperty.call(COL, id) ? COL[id] : null;
   };
+  var QULS = ['ikhlas', 'falaq', 'nas'],
+    QULS_1 = [
+      { l: 'Sunan Abī Dāwūd 1523', u: 'https://sunnah.com/abudawud:1523' },
+      { l: 'Ḥiṣn al-Muslim 70', u: 'https://sunnah.com/hisn:70' }
+    ],
+    QULS_3 = [
+      { l: 'Sunan Abī Dāwūd 5082', u: 'https://sunnah.com/abudawud:5082' },
+      { l: 'Jāmiʿ at-Tirmidhī 3575', u: 'https://sunnah.com/tirmidhi:3575' }
+    ];
+  A.QULS = { ids: QULS, once: QULS_1, three: QULS_3 };
+  A.qulsThree = function (prayer) {
+    return S.prefs.salahQuls === 3 && (prayer === 'fajr' || prayer === 'maghrib');
+  };
   /* Resolved item list. For after-ṣalāh the prayer filters 'only' items. colKey is the tracking key. */
   A.items = function (cid, prayer) {
     var c = A.col(cid);
@@ -2179,33 +2210,18 @@
         var it = D.items[e.u],
           target = e.n != null ? e.n : it.count,
           full = e.u === 'tahlil' && c.track && S.prefs.tahlil === 100 && D.items.daily100,
-          isSalahQul = cid === 'salah' && (e.u === 'ikhlas' || e.u === 'falaq' || e.u === 'nas'),
-          qul3 = isSalahQul && S.prefs.salahQuls === 3;
+          refs = full ? full.refs : it.refs;
         /* the hundred of the day, said here by those who choose it: its number and its reference come together */
         if (full) target = full.count;
-        if (qul3) target = 3;
-        var refs = full ? full.refs : it.refs,
-          note = it.note;
-        if (isSalahQul) {
-          var baseQ = (it.refs || []).filter(function (r) {
-            return /quran\.com/.test(r.u || '');
-          });
-          refs = baseQ.concat(
-            qul3
-              ? [
-                  { l: 'Sunan Abī Dāwūd 1523', u: 'https://sunnah.com/abudawud:1523' },
-                  { l: 'Sunan Abī Dāwūd 5082', u: 'https://sunnah.com/abudawud:5082' },
-                  { l: 'Jāmiʿ at-Tirmidhī 3575', u: 'https://sunnah.com/tirmidhi:3575' },
-                  { l: 'Ḥiṣn al-Muslim 70', u: 'https://sunnah.com/hisn:70' }
-                ]
-              : [
-                  { l: 'Sunan Abī Dāwūd 1523', u: 'https://sunnah.com/abudawud:1523' },
-                  { l: 'Ḥiṣn al-Muslim 70', u: 'https://sunnah.com/hisn:70' }
-                ]
-          );
-          note = qul3
-            ? 'Set to 3×: reciting the three sūrahs three times morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan); once after every obligatory prayer is in Sunan Abī Dāwūd 1523 (Ṣaḥīḥ).'
-            : 'Once after every obligatory prayer (Sunan Abī Dāwūd 1523, Ṣaḥīḥ). Three times in the morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan).';
+        /* the three Quls after ṣalāh: once, or by choice the three of morning and evening, after Fajr and Maghrib only */
+        if (cid === 'salah' && QULS.indexOf(e.u) >= 0) {
+          var three = A.qulsThree(prayer);
+          if (three) target = 3;
+          refs = it.refs
+            .filter(function (r) {
+              return /quran\.com/.test(r.u || '');
+            })
+            .concat(three ? QULS_3 : QULS_1);
         }
         return {
           uid: e.u,
@@ -2219,7 +2235,7 @@
           ar: it.ar,
           tr: it.tr,
           en: it.en,
-          note: note,
+          note: it.note,
           refs: refs,
           tag: it.tag,
           long: !!it.long,
@@ -2236,11 +2252,13 @@
     return S.counts[date + '|' + ck + '|' + id] || 0;
   };
   A.setCnt = function (date, ck, id, n) {
-    var k = date + '|' + ck + '|' + id;
+    var k = date + '|' + ck + '|' + id,
+      had = S.counts[k] || 0;
     if (n > 0) S.counts[k] = n;
     else delete S.counts[k];
     var was = !!S.done[date + '|' + ck];
-    markIfDone(S, date, ck);
+    /* a finished session stays finished when a number is raised later, or a remembrance added: only taking away opens it */
+    if (!was || n < had) markIfDone(S, date, ck);
     var is = !!S.done[date + '|' + ck];
     A.save();
     return { completed: !was && is };
@@ -2264,6 +2282,7 @@
   A.progress = function (date, cid, prayer) {
     var items = A.items(cid, prayer),
       ck = A.colKey(cid, prayer),
+      whole = !!S.done[date + '|' + ck],
       done = 0,
       units = 0,
       ud = 0;
@@ -2271,8 +2290,8 @@
       var n = A.cnt(date, ck, it.id);
       if (it.kind !== 'open') {
         units += it.target;
-        ud += Math.min(n, it.target);
-        if (n >= it.target) done++;
+        ud += whole ? it.target : Math.min(n, it.target);
+        if (whole || n >= it.target) done++;
       }
     });
     var total = items.filter(function (it) {
@@ -2290,6 +2309,7 @@
   };
   A.firstOpen = function (date, cid, prayer) {
     var p = A.progress(date, cid, prayer);
+    if (p.complete) return 0;
     for (var i = 0; i < p.items.length; i++) {
       var it = p.items[i];
       if (it.kind !== 'open' && A.cnt(date, p.ck, it.id) < it.target) return i;
@@ -2378,6 +2398,32 @@
         });
     }
     return chunkPromises[name];
+  };
+  /* The verses that answer what is typed (quran-find.js). What is needed is fetched the first time; until it is here the
+     answer is null, and `then` is called once when it has come (or could not). */
+  A.verses = function (raw, then) {
+    if (A.find && A.find.ready(raw)) return A.find.search(raw);
+    if (!then) return null;
+    var here = A.find
+      ? Promise.resolve()
+      : (window.ADHKAR_CHUNKS || {})['quran-find']
+        ? A.loadChunk('quran-find', function () {
+            return !!A.find;
+          })
+        : resource('js/quran-find.js');
+    here
+      .then(function () {
+        return A.find.load(raw);
+      })
+      .then(
+        function () {
+          then(true);
+        },
+        function () {
+          then(false);
+        }
+      );
+    return null;
   };
   A.fold = function (s) {
     return String(s || '')
@@ -2710,7 +2756,17 @@
     return { owed: A.qadaOwed().owed, gaps: l.kept ? l.gaps.length : 0 };
   };
 
+  /* asked for several times while one page is drawn: added up once, and forgotten as soon as that is done */
+  var sums = null;
   A.totals = function () {
+    if (sums && sums.rev === A.rev && sums.of === S.counts) return sums.v;
+    sums = { rev: A.rev, of: S.counts, v: addUp() };
+    Promise.resolve().then(function () {
+      sums = null;
+    });
+    return sums.v;
+  };
+  function addUp() {
     var dhikr = 0,
       sessions = Object.keys(S.done).length,
       byDay = {};
@@ -2749,7 +2805,7 @@
       duha: Object.keys(S.duha).length,
       fasts: Object.keys(S.fasts || {}).length
     };
-  };
+  }
 
   /* Dhikr of the day: deterministic per date, from general remembrance only.
      Time-bound collections (morning-only, evening-only, sleep, night, adhān, everyday situations) are excluded,

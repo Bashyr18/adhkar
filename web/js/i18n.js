@@ -274,6 +274,10 @@
     Planned: 'مخطط',
     'Tomorrow you plan to fast': 'غدًا تنوي الصيام',
     'Tomorrow is Monday': 'غدًا الاثنين',
+    'Tomorrow is Thursday': 'غدًا الخميس',
+    'Morning, evening and sleep adhkār.': 'أذكار الصباح والمساء والنوم.',
+    'Print and PDF': 'الطباعة وPDF',
+    '+ 1 year': '+ سنة',
     'The morning adhkār have closed for today.': 'انتهى وقت أذكار الصباح لهذا اليوم.',
     'The evening adhkār have closed for today.': 'انتهى وقت أذكار المساء لهذا اليوم.',
     'They open again tomorrow at': 'وتعود غدًا عند',
@@ -1397,7 +1401,15 @@
     times: 'مرات',
     'The Ḥanbalīs count both salāms as pillars; most scholars hold the second is sunnah.':
       'يعدّ الحنابلة التسليمتين ركنين، ويرى أكثر العلماء أن الثانية سنة.',
-    'Search duʿāʾ, hadith, the app': 'ابحث في الأدعية والأحاديث والتطبيق',
+    'Search the whole app': 'ابحث في التطبيق كله',
+    'Search the Qurʾān': 'ابحث في القرآن',
+    'Show more': 'عرض المزيد',
+    'See all': 'عرض الكل',
+    'Fiqh answers': 'أجوبة فقهية',
+    'What breaks the fast': 'مفطرات الصيام',
+    'Christmas and other festivals': 'أعياد غير المسلمين',
+    'Wuḍūʾ, ghusl, fasting, prayer, festivals': 'الوضوء والغسل والصيام والصلاة والأعياد',
+    'Questions of fiqh': 'أسئلة الفقه',
     'Best match': 'الأقرب',
     Hadith: 'الحديث',
     'In the app': 'في التطبيق',
@@ -1595,6 +1607,12 @@
     [/^Ḥiṣn al-Muslim (\d+)$/, 'حصن المسلم ']
   ];
   var PAT = [
+    [
+      /^All ([\d٠-٩٬,]+)$/,
+      function (m) {
+        return 'عرض الكل (' + m[1] + ')';
+      }
+    ],
     [
       /^(Fajr|Dhuhr|ʿAṣr|Maghrib|ʿIshāʾ)(?: & (Fajr|Dhuhr|ʿAṣr|Maghrib|ʿIshāʾ))? only$/,
       function (m) {
@@ -2624,8 +2642,8 @@
     Rises: 'الطلوع',
     Sets: 'الغروب',
     lit: 'مضيء',
-    'Rain reported': 'تشير التوقعات إلى هطول أمطار',
-    'Local conditions may vary.': 'قد يختلف الطقس محليًّا.',
+    'When it rains': 'عند نزول المطر',
+    'by forecast': 'حسب التوقعات',
     'It is raining': 'المطر ينزل الآن',
     'What the Prophet ﷺ said when he saw the rain': 'ما كان يقوله النبي ﷺ إذا رأى المطر',
     Fog: 'ضباب',
@@ -2884,6 +2902,7 @@
     'Works while this page is open.': 'يعمل ما دامت الصفحة مفتوحة.',
     'Your whole record and settings on this device will be erased. This cannot be undone.':
       'سيُمحى سجلّك وإعداداتك كلها من هذا الجهاز، ولا يمكن التراجع.',
+    'Where are you?': 'أين أنت؟',
     'Prayer times and qibla need your location.': 'تحتاج المواقيت والقبلة إلى موقعك.',
     'Follow the travel ruling you trust.': 'اتبع من تثق به في أحكام السفر.',
     'Adjust to your local sighting': 'اضبطه على رؤية بلدك',
@@ -2977,10 +2996,6 @@
       'قال رسول الله ﷺ: «والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة» (البخاري ٦٣٠٧)، وفي صحيح مسلم ٢٧٠٢: «مائة مرة في اليوم».',
     'Said at the end of every obligatory prayer, before the salām (or immediately after it; scholars hold both understandings of “dubura kulli ṣalāh”).':
       'يُقال في آخر كل صلاة مكتوبة قبل السلام، أو عقبه مباشرة؛ ولأهل العلم القولان في معنى «دبر كل صلاة».',
-    'Once after every obligatory prayer (Sunan Abī Dāwūd 1523, Ṣaḥīḥ). Three times in the morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan).':
-      'مرة بعد كل صلاة مكتوبة (سنن أبي داود ١٥٢٣، صحيح). وثلاث مرات في الصباح والمساء (بعد الفجر والمغرب) في سنن أبي داود ٥٠٨٢ وجامع الترمذي ٣٥٧٥ (حسن).',
-    'Set to 3×: reciting the three sūrahs three times morning and evening (after Fajr and Maghrib) is in Sunan Abī Dāwūd 5082 and Jāmiʿ at-Tirmidhī 3575 (Ḥasan); once after every obligatory prayer is in Sunan Abī Dāwūd 1523 (Ṣaḥīḥ).':
-      'مضبوط على ٣×: قراءة السور الثلاث ثلاث مرات صباحًا ومساءً (بعد الفجر والمغرب) وردت في سنن أبي داود ٥٠٨٢ وجامع الترمذي ٣٥٧٥ (حسن)، ومرة بعد كل صلاة مكتوبة في سنن أبي داود ١٥٢٣ (صحيح).',
     'Remembrance of Allah, better than gold and jihād': 'ذكر الله، خير من الذهب والجهاد',
     'Better than spending gold and silver, and better than meeting your enemy in battle.':
       'خير من إنفاق الذهب والفضة، وخير من لقاء العدو في القتال.',

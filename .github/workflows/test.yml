@@ -36,10 +36,13 @@ jobs:
         run: |
           python tools/build_content.py
           python tools/build_hadith.py
+          python tools/build_answers.py
       - name: Content tests
         run: |
           node tools/test.js
           node tools/audit-religion.js
+          node tools/find-test.js
+          node tools/answers-test.js
       - name: Interface tests
         run: node tools/smoke.js
       - name: Android, Windows and iOS bridges match
@@ -86,7 +89,9 @@ jobs:
           CDP_PROFILE="$PWD/build/ci-reader-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/reader-integrity-check.js build/ci-reader 9480
           CDP_PROFILE="$PWD/build/ci-retry-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html" node tools/cdp.js tools/recovery-check.js build/ci-recovery 9475
           CDP_PROFILE="$PWD/build/ci-desk-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html?desk" node tools/cdp.js tools/desk-header-check.js build/ci-desk 9481
-          i=0; for c in place-check listen-check mend-check; do i=$((i+1)); CDP_PROFILE="$PWD/build/ci-$c-prof" CDP_ORIGIN="file://$PWD/web/index.html" node tools/cdp.js tools/$c.js build/ci-$c $((9475+i)); done
+          node tools/serve.js web 8931 >/dev/null 2>&1 &
+          CDP_PROFILE="$PWD/build/ci-place-prof" CDP_ORIGIN="http://localhost:8931/index.html" node tools/cdp.js tools/place-check.js build/ci-place 9476
+          i=1; for c in listen-check mend-check; do i=$((i+1)); CDP_PROFILE="$PWD/build/ci-$c-prof" CDP_ORIGIN="file://$PWD/web/index.html" node tools/cdp.js tools/$c.js build/ci-$c $((9475+i)); done
 
   play:
     runs-on: ubuntu-latest
@@ -135,6 +140,7 @@ jobs:
         run: |
           python tools/build_content.py
           python tools/build_hadith.py
+          python tools/build_answers.py
       # the Windows app is Rust (windows/): the runner already has rustup's stable MSVC toolchain and the Windows SDK
       - uses: actions/cache@v6
         with:
@@ -184,6 +190,7 @@ jobs:
         run: |
           python tools/build_content.py
           python tools/build_hadith.py
+          python tools/build_answers.py
       - name: Build and test the iOS app
         run: python -I tools/build_ios.py --test
       - uses: actions/upload-artifact@v7

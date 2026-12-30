@@ -1,0 +1,1661 @@
+[
+ {
+  "id": "christmas-celebration",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Celebrating Christmas",
+   "الاحتفال بالكريسماس"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "Our festivals are the two ʿĪds. Christmas is worship in another faith, so a Muslim does not take part.",
+   "أعيادنا الفطر والأضحى، والكريسماس شعيرة دينية عند غيرنا فلا يشارك فيها المسلم."
+  ],
+  "also": [
+   "Good manners, visits and shared meals go on all year.",
+   "وحسن الخلق والزيارة والطعام باقٍ سائر العام."
+  ],
+  "hadith": [
+   "abudawud:1134",
+   "abudawud:4031"
+  ],
+  "quran": [
+   "25:72"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "145950, from Majmūʿ al-Fatāwā 25/329",
+     "١٤٥٩٥٠ عن مجموع الفتاوى ٢٥/٣٢٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/145950",
+    "url_ar": "https://islamqa.info/ar/answers/145950",
+    "quote": "Muslims cannot celebrate Christmas because it is an imitation of the unbelievers."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "12777",
+     "١٢٧٧٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12777",
+    "url_ar": "https://islamqa.info/ar/answers/12777",
+    "quote": "It is not permissible for the Muslim to join the non-Muslims in their festivals and to express joy and happiness on these occasions"
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "christmas celebrate xmas holiday الكريسماس عيد الميلاد احتفال noel"
+ },
+ {
+  "id": "easter-celebration",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Easter",
+   "عيد الفصح"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "It marks a belief about ʿĪsā, peace be upon him, that we do not hold, so a Muslim does not take part.",
+   "يقوم على اعتقاد في عيسى عليه السلام لا نعتقده، فلا يشارك فيه المسلم."
+  ],
+  "hadith": [
+   "abudawud:4031"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "101347",
+     "١٠١٣٤٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/101347",
+    "url_ar": "https://islamqa.info/ar/answers/101347",
+    "quote": "It is not permissible for a Muslim to take part in the festivals and innovated celebrations of the non-Muslims, such as Easter and Christmas."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "easter eggs lent good friday عيد الفصح شم النسيم القيامة egg hunt"
+ },
+ {
+  "id": "diwali-and-other-religious-festivals",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Diwali, Holi, Nowruz and others",
+   "ديوالي وهولي والنيروز وغيرها"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "The answer is the same for every religious festival that is not ours.",
+   "الحكم واحد في كل عيد ديني لغير المسلمين."
+  ],
+  "hadith": [
+   "abudawud:4031",
+   "abudawud:1134"
+  ],
+  "quran": [
+   "25:72"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "148544",
+     "١٤٨٥٤٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/148544",
+    "url_ar": "https://islamqa.info/ar/answers/148544",
+    "quote": "Islamic teachings prohibit participation in non-Muslim religious festivals."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "11427, from Aḥkām Ahl adh-Dhimmah",
+     "١١٤٢٧ عن أحكام أهل الذمة"
+    ],
+    "url_en": "https://islamqa.info/en/answers/11427",
+    "url_ar": "https://islamqa.info/ar/answers/11427",
+    "quote": "It is not permissible for the Muslims to attend the festivals of the polytheists , according to the consensus of the scholars whose words carry weight."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "diwali holi hindu nowruz festival ديوالي الهولي النيروز أعياد hanukkah vaisakhi"
+ },
+ {
+  "id": "gregorian-new-year",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "New Year’s Eve",
+   "رأس السنة الميلادية"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "It is not a festival of ours. IslamQA: it is not celebrated, and no greetings are exchanged for it.",
+   "ليست عيدًا لنا، ففي الإسلام سؤال وجواب: لا يُحتفل بها ولا تُتبادل التهاني لأجلها."
+  ],
+  "hadith": [
+   "abudawud:4031",
+   "abudawud:1134"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "fatwa 21240",
+     "فتوى ٢١٢٤٠"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/21240/%D8%AD%D9%83%D9%85-%D8%AA%D9%87%D9%86%D9%89%D8%A9-%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%B1-%D8%A8%D8%A7%D8%B9%D9%8A%D8%A7%D8%AF%D9%87%D9%85",
+    "quote": "تهنئة الكفَّار بأعيادهم مُشافهةً، أو من طريق الهاتف –التليفون- أو بأوراقٍ تُطبع، كل هذا منكر لا يجوز من المسلم"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "177460",
+     "١٧٧٤٦٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/177460",
+    "url_ar": "https://islamqa.info/ar/answers/177460",
+    "quote": "It is not permissible for the Muslims to exchange greetings on the occasion of the Gregorian New Year, and it is not permissible for them to celebrate it"
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "new year years eve january gregorian رأس السنة الميلادية تهنئة countdown fireworks happy"
+ },
+ {
+  "id": "halloween-celebration",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Halloween",
+   "الهالوين"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "A festival of others, so its costumes and rounds are left.",
+   "من أعياد غير المسلمين فيُترك."
+  ],
+  "also": [
+   "Buying its sweets at another time is fine.",
+   "ولا بأس بشراء حلواه في غير وقته."
+  ],
+  "hadith": [
+   "abudawud:4031"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "249934",
+     "٢٤٩٩٣٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/249934",
+    "url_ar": "https://islamqa.info/ar/answers/249934",
+    "quote": "It is not permissible to celebrate the festivals of the non-Muslims, or the innovated festivals that have been made up by some Muslims"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "177446",
+     "١٧٧٤٤٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/177446",
+    "url_ar": "https://islamqa.info/ar/answers/177446",
+    "quote": "There is nothing wrong with buying this candy at a time other than the celebration, because that is not regarded as participating in the celebration or helping with it."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion",
+   "origin-is-permission"
+  ],
+  "search": "halloween trick or treat costume candy الهالوين حلوى احتفال"
+ },
+ {
+  "id": "valentines-day",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Valentine’s Day",
+   "عيد الحب"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "It is not one of our days, so it is not marked and no gift is given for it.",
+   "ليس من أيامنا، فلا يُحتفل به ولا يُهدى لأجله."
+  ],
+  "hadith": [
+   "abudawud:1134",
+   "abudawud:4031"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "73007",
+     "٧٣٠٠٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/73007",
+    "url_ar": "https://islamqa.info/ar/answers/73007",
+    "quote": "Celebrating Valentine’s Day is not permissible because it is an innovated festival and it promotes love and infatuation."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "valentine valentines day february 14 roses عيد الحب فالنتاين هدية flowers"
+ },
+ {
+  "id": "thanksgiving",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Thanksgiving",
+   "عيد الشكر"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "IslamQA counts it among the festivals that are not ours, so it is not marked.",
+   "عدّه الإسلام سؤال وجواب من أعياد غيرنا، فلا يُحتفل به."
+  ],
+  "also": [
+   "Eating what is left over after it is fine, says Ibn Jibrīn.",
+   "ولا بأس عند ابن جبرين بأكل ما بقي من طعامه بعده."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:5"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "947",
+     "٩٤٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/947",
+    "url_ar": "https://islamqa.info/ar/answers/947",
+    "quote": "Greeting the non-Muslims on Christmas and other religious holidays like Thanksgiving is prohibited by consensus"
+   },
+   {
+    "who": [
+     "Ibn Jibrīn",
+     "ابن جبرين"
+    ],
+    "book": [
+     "on IslamQA 13739",
+     "في الإسلام سؤال وجواب ١٣٧٣٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/13739",
+    "url_ar": "https://islamqa.info/ar/answers/13739",
+    "quote": "That is permissible, because food is respectable and pure, and that is better than throwing it away."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion",
+   "origin-is-permission"
+  ],
+  "search": "thanksgiving turkey leftovers dinner عيد الشكر طعام احتفال"
+ },
+ {
+  "id": "mothers-day",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Mother’s Day",
+   "عيد الأم"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "Her right is every day. Ibn ʿUthaymīn and IslamQA hold that a yearly day for it has no basis.",
+   "حقها في كل يوم، ويرى ابن عثيمين والإسلام سؤال وجواب أن تخصيص يوم له لا أصل له."
+  ],
+  "hadith": [
+   "bukhari:2697",
+   "abudawud:4031"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "59905",
+     "٥٩٩٠٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/59905",
+    "url_ar": "https://islamqa.info/ar/answers/59905",
+    "quote": "Celebrating Mother’s Day is an innovated matter which the Prophet (peace and blessings of Allah be upon him) and his companions (may Allah be pleased with them) did not do."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "246302",
+     "٢٤٦٣٠٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/246302",
+    "url_ar": "https://islamqa.info/ar/answers/246302",
+    "quote": "an eid is a religious observance for which there must be textual evidence"
+   }
+  ],
+  "principles": [
+   "worship-needs-proof",
+   "no-imitation-in-religion"
+  ],
+  "search": "mothers day mother fathers gift عيد الأم بر الوالدين هدية"
+ },
+ {
+  "id": "birthdays",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Birthdays",
+   "أعياد الميلاد"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "IslamQA holds that a yearly celebration of it has no basis in the religion.",
+   "يرى الإسلام سؤال وجواب أن الاحتفال السنوي به لا أصل له في الدين."
+  ],
+  "also": [
+   "A shop’s birthday coupon may be used without celebrating.",
+   "ويجوز الانتفاع بقسيمة المتجر دون احتفال."
+  ],
+  "hadith": [
+   "bukhari:2697",
+   "abudawud:4031"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "1027",
+     "١٠٢٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/1027",
+    "url_ar": "https://islamqa.info/ar/answers/1027",
+    "quote": "The evidence in the Quran and Sunnah indicates that celebrating birthdays is a kind of bid’ah or innovation in religion, which has no basis in the pure Shari’ah."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "446235",
+     "٤٤٦٢٣٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/446235",
+    "url_ar": "https://islamqa.info/ar/answers/446235",
+    "quote": "as the one who signed up does not celebrate his birthday or take it as a"
+   }
+  ],
+  "principles": [
+   "worship-needs-proof"
+  ],
+  "search": "birthday happy party cake عيد الميلاد يوم احتفال"
+ },
+ {
+  "id": "attending-festival-celebration",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "Going to the celebration itself",
+   "حضور الاحتفال نفسه"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "Ibn al-Qayyim reports agreement that Muslims do not attend the religious festivals of others.",
+   "نقل ابن القيم اتفاق أهل العلم على ترك حضور أعياد غير المسلمين الدينية."
+  ],
+  "hadith": [],
+  "quran": [
+   "25:72"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "11427, from Aḥkām Ahl adh-Dhimmah",
+     "١١٤٢٧ عن أحكام أهل الذمة"
+    ],
+    "url_en": "https://islamqa.info/en/answers/11427",
+    "url_ar": "https://islamqa.info/ar/answers/11427",
+    "quote": "It is not permissible for the Muslims to attend the festivals of the polytheists , according to the consensus of the scholars whose words carry weight."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "145893",
+     "١٤٥٨٩٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/145893",
+    "url_ar": "https://islamqa.info/ar/answers/145893",
+    "quote": "It is not permissible for the Muslim to take part in the religious celebrations of the non-Muslims and it is not permissible for them to congratulate them."
+   }
+  ],
+  "principles": [
+   "ijma-consensus",
+   "no-imitation-in-religion"
+  ],
+  "search": "attend celebration festival invitation حضور احتفال دعوة عيد church service mass"
+ },
+ {
+  "id": "work-or-school-holiday-party",
+  "topics": [
+   "festivals"
+  ],
+  "group": "joining",
+  "q": [
+   "The Christmas party at work",
+   "حفلة الكريسماس في العمل"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "The dinner and the exchange of gifts are part of the festival, so excuse yourself kindly.",
+   "العشاء وتبادل الهدايا من مظاهر العيد، فيعتذر عنها بلطف."
+  ],
+  "also": [
+   "A meal with the same people on an ordinary day is fine.",
+   "ولا بأس بالطعام معهم في يوم عادي."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "145986",
+     "١٤٥٩٨٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/145986",
+    "url_ar": "https://islamqa.info/ar/answers/145986",
+    "quote": "One of the rituals observed on Christmas is eating a dinner which is called Christmas dinner and exchanging gifts. This is what makes it disallowed for the Muslims to participate in it"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "96811",
+     "٩٦٨١١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/96811",
+    "url_ar": "https://islamqa.info/ar/answers/96811",
+    "quote": "It is not permissible to participate in Christmas festivities by offering gifts, taking time off work, putting up decorations, and the like."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion",
+   "blocking-the-means"
+  ],
+  "search": "work party office christmas dinner secret santa حفلة العمل عشاء الكريسماس مدرسة school"
+ },
+ {
+  "id": "festival-greeting",
+  "topics": [
+   "festivals"
+  ],
+  "group": "greeting",
+  "q": [
+   "Saying “Merry Christmas”",
+   "التهنئة بالكريسماس"
+  ],
+  "answer": "differ",
+  "why": [
+   "A greeting for the festival itself is what scholars warn against. Kindness is not.",
+   "الذي نهى عنه العلماء هو التهنئة بالعيد نفسه، لا البر وحسن المعاملة."
+  ],
+  "views": [
+   {
+    "tone": "no",
+    "view": [
+     "Not allowed, for it approves the rite",
+     "لا تجوز، لأنها إقرار لشعائرهم"
+    ],
+    "who": [
+     "Ibn al-Qayyim, who reports consensus, Ibn Bāz, Ibn ʿUthaymīn",
+     "ابن القيم ونقل الاتفاق، وابن باز، وابن عثيمين"
+    ]
+   },
+   {
+    "tone": "ok",
+    "view": [
+     "Allowed as courtesy to those at peace with us",
+     "تجوز مجاملةً للمسالمين"
+    ],
+    "who": [
+     "Some scholars today",
+     "بعض المعاصرين"
+    ]
+   }
+  ],
+  "reason": [
+   "Whether it is a worldly courtesy or a sign of approval for a religious rite.",
+   "هل هي مجاملة دنيوية أو علامة رضا بشعيرة دينية؟"
+  ],
+  "hadith": [],
+  "quran": [
+   "39:7",
+   "60:8"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "fatwa 21240",
+     "فتوى ٢١٢٤٠"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/21240/%D8%AD%D9%83%D9%85-%D8%AA%D9%87%D9%86%D9%89%D8%A9-%D8%A7%D9%84%D9%83%D9%81%D8%A7%D8%B1-%D8%A8%D8%A7%D8%B9%D9%8A%D8%A7%D8%AF%D9%87%D9%85",
+    "quote": "هذا لا يجوز، تهنئة الكفَّار بأعيادهم مُشافهةً، أو من طريق الهاتف –التليفون- أو بأوراقٍ تُطبع، كل هذا منكر لا يجوز من المسلم"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Aḥkām Ahl adh-Dhimmah",
+     "أحكام أهل الذمة"
+    ],
+    "url_en": "https://islamqa.info/en/answers/947",
+    "url_ar": "https://islamqa.info/ar/answers/947",
+    "quote": "Congratulating the non-Muslims on the rituals that belong only to them is prohibited by consensus"
+   },
+   {
+    "who": [
+     "IslamWeb, on the other view",
+     "إسلام ويب، وفيه ذكر القول الآخر"
+    ],
+    "book": [
+     "fatwa 233125",
+     "فتوى ٢٣٣١٢٥"
+    ],
+    "url_en": null,
+    "url_ar": "https://www.islamweb.net/ar/fatwa/233125/",
+    "quote": "مقتنع بحرمة المعازف، ومصافحة النساء الأجنبيات، وتهنئة أهل الكتاب بأعيادهم، لكني أتعرض أحيانا لمناقشات مع شباب يحتجون برأي عالم معين"
+   }
+  ],
+  "principles": [
+   "why-scholars-differ"
+  ],
+  "search": "merry christmas greeting congratulate wish تهنئة عيد سعيد الكريسماس happy"
+ },
+ {
+  "id": "saying-happy-holidays",
+  "topics": [
+   "festivals"
+  ],
+  "group": "greeting",
+  "q": [
+   "“Many happy returns” on the day",
+   "قول «كل عام وأنتم بخير» لعيدهم"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "IslamQA holds it the same as the greeting itself when it is said for the festival.",
+   "يراه الإسلام سؤال وجواب كالتهنئة نفسها إذا قيل لأجل العيد."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "106668",
+     "١٠٦٦٦٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106668",
+    "url_ar": "https://islamqa.info/ar/answers/106668",
+    "quote": "What is forbidden with regard to congratulating the Christians on the occasion of their festivals is expressing joy to them, being overly polite and showing approval of their actions, even if that is only expressed outwardly without feeling it inwardly."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "happy holidays seasons greetings many returns أعياد سعيدة كل عام وأنتم بخير تهنئة"
+ },
+ {
+  "id": "replying-to-festival-greeting",
+  "topics": [
+   "festivals"
+  ],
+  "group": "greeting",
+  "q": [
+   "Someone wishes you a merry Christmas",
+   "إذا هنأك أحد بعيده"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Answer kindly with a good wish of your own, such as “May Allah guide you” or “Good morning”.",
+   "رد بلطف بدعاء طيب، كقول «هداك الله» أو «صباح الخير»."
+  ],
+  "also": [
+   "Leave out the festival itself, says Ibn ʿUthaymīn.",
+   "ولا يجيب عن العيد نفسه عند ابن عثيمين."
+  ],
+  "hadith": [],
+  "quran": [
+   "4:86"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "234345, from al-Adhkār, p. 317",
+     "٢٣٤٣٤٥ عن الأذكار ص ٣١٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/234345",
+    "url_ar": "https://islamqa.info/ar/answers/234345",
+    "quote": "There is nothing wrong with responding when a non-Muslim greets a Muslim at Eid or on any other occasion, by wishing him well and praying for him in an appropriate manner that is equivalent to his greeting."
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "on IslamQA 947",
+     "في الإسلام سؤال وجواب ٩٤٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/947",
+    "url_ar": "https://islamqa.info/ar/answers/947",
+    "quote": "If they greet us on the occasion of their festivals, we should not respond, because these are not our festivals"
+   }
+  ],
+  "principles": [],
+  "search": "reply respond merry christmas polite رد التهنئة كيف أرد لطف answer you too"
+ },
+ {
+  "id": "accepting-festival-gift",
+  "topics": [
+   "festivals"
+  ],
+  "group": "gifts",
+  "q": [
+   "Accepting a gift on their festival",
+   "قبول الهدية في عيدهم"
+  ],
+  "answer": "differ",
+  "why": [
+   "Taking a gift is not taking part, for some. Others close the door.",
+   "يرى بعضهم أن قبول الهدية ليس مشاركة، وسد آخرون الباب."
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "Accept it, if it is lawful and not meat slaughtered for the day",
+     "يقبلها إن كانت مباحة وليست مما ذُبح لذلك اليوم"
+    ],
+    "who": [
+     "Ibn Taymiyyah, IslamQA",
+     "ابن تيمية، والإسلام سؤال وجواب"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "Do not accept what is given for the festival",
+     "لا يقبل ما يُهدى لأجل العيد"
+    ],
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ]
+   }
+  ],
+  "reason": [
+   "Whether accepting is only kindness received, as reported of some Companions, or honours the day.",
+   "هل القبول مجرد بر كما نُقل عن بعض الصحابة، أو فيه تعظيم لليوم؟"
+  ],
+  "hadith": [],
+  "quran": [
+   "60:8"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "85108, from Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm 1/251",
+     "٨٥١٠٨ عن اقتضاء الصراط المستقيم ١/٢٥١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/85108",
+    "url_ar": "https://islamqa.info/ar/answers/85108",
+    "quote": "With regard to accepting a gift from a non-Muslim on the day of his festival, there is nothing wrong with that, and that is not regarded as participating in it or approving of it"
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 22/398",
+     "فتاوى اللجنة الدائمة ٢٢/٣٩٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12666",
+    "url_ar": "https://islamqa.info/ar/answers/12666",
+    "quote": "It is not permissible either for a Muslim to accept such things that are given to them on the occasion of their festivals"
+   }
+  ],
+  "principles": [
+   "why-scholars-differ",
+   "blocking-the-means"
+  ],
+  "search": "accept gift christmas present neighbour قبول هدية الكريسماس جار chocolate card"
+ },
+ {
+  "id": "giving-gift-on-festival",
+  "topics": [
+   "festivals"
+  ],
+  "group": "gifts",
+  "q": [
+   "Giving a gift for the festival",
+   "الإهداء لأجل العيد"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "It shares in the celebration. Give on any other day instead.",
+   "فيه مشاركة في الاحتفال، فليكن الإهداء في يوم آخر."
+  ],
+  "hadith": [
+   "abudawud:4031"
+  ],
+  "quran": [
+   "5:2"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 22/398",
+     "فتاوى اللجنة الدائمة ٢٢/٣٩٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12666",
+    "url_ar": "https://islamqa.info/ar/answers/12666",
+    "quote": "It is also not permissible to give them anything on the occasion of their festivals."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "85108, from Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm 1/227",
+     "٨٥١٠٨ عن اقتضاء الصراط المستقيم ١/٢٢٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/85108",
+    "url_ar": "https://islamqa.info/ar/answers/85108",
+    "quote": "But it is not permissible to give a non-Muslim a gift on the day of one of his festivals , because that is regarded as approving of or participating in celebration of the false festival."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "give gift christmas present secret santa إهداء هدية الكريسماس عيد"
+ },
+ {
+  "id": "festival-bonus-or-cash-gift",
+  "topics": [
+   "festivals"
+  ],
+  "group": "gifts",
+  "q": [
+   "A bonus or money from work",
+   "المكافأة أو المال من العمل"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Taking it is not celebrating.",
+   "أخذها ليس احتفالًا."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "387676, from Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm 1/251",
+     "٣٨٧٦٧٦ عن اقتضاء الصراط المستقيم ١/٢٥١"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/387676",
+    "quote": "لا حرج في قبول الهدايا والأعطيات المتعلقة بالأعياد المبتدعة، ولو كانت من أعياد الكفار"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "12777",
+     "١٢٧٧٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12777",
+    "url_ar": "https://islamqa.info/ar/answers/12777",
+    "quote": "It is not permissible for the Muslim to join the non-Muslims in their festivals and to express joy and happiness on these occasions, or to take the day off work"
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "bonus christmas money paid holiday مكافأة عيدية مال إجازة voucher hamper cash"
+ },
+ {
+  "id": "exchanging-gifts-ordinary-days",
+  "topics": [
+   "festivals"
+  ],
+  "group": "gifts",
+  "q": [
+   "Gifts on ordinary days",
+   "الهدايا في الأيام العادية"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Give and accept. The Prophet ﷺ accepted gifts, and ʿUmar gave one to a brother who was not yet Muslim.",
+   "أهدِ واقبل، فقد قبل النبي ﷺ الهدية، وأهدى عمر أخًا له قبل أن يسلم."
+  ],
+  "hadith": [
+   "bukhari:2615",
+   "bukhari:2619"
+  ],
+  "quran": [
+   "60:8"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "85108",
+     "٨٥١٠٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/85108",
+    "url_ar": "https://islamqa.info/ar/answers/85108",
+    "quote": "It is permissible for a Muslim to give gifts to non-Muslims and mushriks, with the aim of softening their hearts towards Islam , especially if they are relatives or neighbours."
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "gift present ordinary days neighbour تبادل الهدايا هدية غير المسلم"
+ },
+ {
+  "id": "eating-festival-non-meat-food",
+  "topics": [
+   "festivals"
+  ],
+  "group": "food",
+  "q": [
+   "Their festival food, without meat",
+   "طعام عيدهم من غير اللحم"
+  ],
+  "answer": "differ",
+  "why": [
+   "Sweets, fruit and bread that a neighbour sends on the day.",
+   "ما يرسله الجار من حلوى وفاكهة وخبز في ذلك اليوم."
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "Allowed, but for the meat slaughtered for the day",
+     "يجوز إلا ما ذُبح لذلك اليوم"
+    ],
+    "who": [
+     "Ibn Taymiyyah, from ʿĀʾishah and Abū Barzah",
+     "ابن تيمية، نقلًا عن عائشة وأبي برزة"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "Not what is made for their festivals",
+     "لا يؤكل ما يُصنع لأعيادهم"
+    ],
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ]
+   }
+  ],
+  "reason": [
+   "Whether eating it is taking part or only accepting a lawful gift.",
+   "هل أكله مشاركة في العيد أو قبول لهدية مباحة؟"
+  ],
+  "hadith": [],
+  "quran": [
+   "5:5"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 22/398",
+     "فتاوى اللجنة الدائمة ٢٢/٣٩٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12666",
+    "url_ar": "https://islamqa.info/ar/answers/12666",
+    "quote": "It is not permissible for the Muslim to eat foods that the Jews, Christians and disbelievers make for their festivals."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "85108, from Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm 1/251",
+     "٨٥١٠٨ عن اقتضاء الصراط المستقيم ١/٢٥١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/85108",
+    "url_ar": "https://islamqa.info/ar/answers/85108",
+    "quote": "As for what is slaughtered for that day, do not eat it, but eat from their vegetables."
+   }
+  ],
+  "principles": [
+   "why-scholars-differ",
+   "origin-is-permission"
+  ],
+  "search": "christmas food sweets fruit cake diwali حلوى العيد فاكهة طعام pudding cookies"
+ },
+ {
+  "id": "meat-slaughtered-for-festival",
+  "topics": [
+   "festivals"
+  ],
+  "group": "food",
+  "q": [
+   "Meat slaughtered for the festival",
+   "ما ذُبح لأجل العيد"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "ʿĀʾishah was asked of this and said: do not eat what was slaughtered for that day.",
+   "سُئلت عائشة رضي الله عنها عنه فقالت: أما ما ذُبح لذلك اليوم فلا تأكلوا."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:3"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "85108, from Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm 1/251",
+     "٨٥١٠٨ عن اقتضاء الصراط المستقيم ١/٢٥١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/85108",
+    "url_ar": "https://islamqa.info/ar/answers/85108",
+    "quote": "As for what is slaughtered for that day, do not eat it, but eat from their vegetables."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "7876",
+     "٧٨٧٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/7876",
+    "url_ar": "https://islamqa.info/ar/answers/7876",
+    "quote": "It is not permissible to eat from the food which the Christians or non-Muslims prepare on Christmas or other festivals."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "christmas turkey festival meat slaughtered ذبائح الأعياد لحم الكريسماس ذبيحة ham"
+ },
+ {
+  "id": "ordinary-meat-people-of-the-book-and-supermarket",
+  "topics": [
+   "festivals"
+  ],
+  "group": "food",
+  "q": [
+   "Meat from Jews and Christians",
+   "ذبائح أهل الكتاب"
+  ],
+  "answer": "depends",
+  "why": [
+   "On any day it is lawful if the throat was cut and no name but Allah’s was said over it.",
+   "تحل في أي يوم إذا ذُبحت ذبحًا شرعيًا ولم يُذكر عليها غير اسم الله."
+  ],
+  "also": [
+   "If you know it was killed another way, leave it.",
+   "فإن علم أنها قُتلت بغير ذلك تركها."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:5"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "88206",
+     "٨٨٢٠٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/88206",
+    "url_ar": "https://islamqa.info/ar/answers/88206",
+    "quote": "Meat slaughtered by Jews or Christians is permissible subject to two conditions: 1. The meat is slaughtered as a Muslim does it, by cutting the throat and oesophagus and letting the blood flow. 2. No name other than that of Allah should be mentioned over it."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "128286",
+     "١٢٨٢٨٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/128286",
+    "url_ar": "https://islamqa.info/ar/answers/128286",
+    "quote": "It is halal to eat the meat sold in stores in non-Muslim countries if it is known that it was slaughtered by Christians and Jews provided it is not known to have been slaughtered in a manner different from that which is prescribed"
+   }
+  ],
+  "principles": [],
+  "search": "supermarket meat people of the book ahl al-kitab halal ذبائح أهل الكتاب لحم السوق حلال kosher stunned chicken"
+ },
+ {
+  "id": "food-offered-to-other-than-allah",
+  "topics": [
+   "festivals"
+  ],
+  "group": "food",
+  "q": [
+   "Meat sacrificed to other than Allah",
+   "ما ذُبح لغير الله"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "It is forbidden like carrion, even if Allah’s name was said over it.",
+   "محرم كالميتة ولو ذُكر اسم الله عليه."
+  ],
+  "hadith": [],
+  "quran": [
+   "2:173",
+   "5:3"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "229791",
+     "٢٢٩٧٩١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/229791",
+    "url_ar": "https://islamqa.info/ar/answers/229791",
+    "quote": "If an animal has been sacrificed to something other than Allah, it is prohibited to eat it, and it comes under the same ruling as meat of a dead animal"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "136340",
+     "١٣٦٣٤٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/136340",
+    "url_ar": "https://islamqa.info/ar/answers/136340",
+    "quote": "It is not permissible to eat meat that was slaughtered for anyone or anything other than Allah, even if the one who slaughtered it mentioned the name of Allah over it"
+   }
+  ],
+  "principles": [],
+  "search": "idols prasad offering temple food sacrificed الأصنام ذبح لغير الله معبد idol"
+ },
+ {
+  "id": "eating-with-non-muslims-ordinary-days",
+  "topics": [
+   "festivals"
+  ],
+  "group": "food",
+  "q": [
+   "Eating together on ordinary days",
+   "الأكل معهم في الأيام العادية"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Lawful food shared with family or neighbours who are not Muslim is fine. Allah made the food of the People of the Book lawful.",
+   "لا بأس بالطعام المباح مع الأهل والجيران من غير المسلمين، وقد أحل الله طعام أهل الكتاب."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:5",
+   "60:8"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 12/254",
+     "فتاوى اللجنة الدائمة ١٢/٢٥٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/8798",
+    "url_ar": "https://islamqa.info/ar/answers/8798",
+    "quote": "If this will help to convey the message of Islam, this is a stronger reason why these invitations should be accepted and these relationships upheld"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "128632",
+     "١٢٨٦٣٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/128632",
+    "url_ar": "https://islamqa.info/ar/answers/128632",
+    "quote": "The Prophet (blessings and peace of Allah be upon him) accepted the invitation of a Jewish woman and ate her food."
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "eat meal dinner non-muslim neighbour family الأكل مع غير المسلم جار أيام عادية invitation lunch"
+ },
+ {
+  "id": "christmas-tree-and-decorations",
+  "topics": [
+   "festivals"
+  ],
+  "group": "home",
+  "q": [
+   "A Christmas tree or lights at home",
+   "شجرة الكريسماس وزينته في البيت"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "They are signs of that festival, even when put up only for looks.",
+   "هي من علامات ذلك العيد، ولو وُضعت للزينة فقط."
+  ],
+  "hadith": [
+   "abudawud:4031"
+  ],
+  "quran": [
+   "66:6"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "161539",
+     "١٦١٥٣٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/161539",
+    "url_ar": "https://islamqa.info/ar/answers/161539",
+    "quote": "It is not permissible to put up a Christmas tree in a Muslim house even if you do not celebrate Christmas because putting up this tree comes under the heading of imitating others"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "145950",
+     "١٤٥٩٥٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/145950",
+    "url_ar": "https://islamqa.info/ar/answers/145950",
+    "quote": "Also decorating Muslim houses with balloons at Christmas is obviously joining in with the unbelievers and celebrating their festival."
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "christmas tree decorations lights home شجرة الكريسماس عيد الميلاد زينة decoration santa"
+ },
+ {
+  "id": "children-in-festival-activities",
+  "topics": [
+   "festivals"
+  ],
+  "group": "home",
+  "q": [
+   "Children in its games and plays",
+   "مشاركة الأطفال في ألعابه"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "Keep them out gently, and make the two ʿĪds the days they wait for.",
+   "يُجنَّبونها برفق، وليكن العيدان أحب الأيام إليهم."
+  ],
+  "hadith": [
+   "abudawud:4031"
+  ],
+  "quran": [
+   "66:6"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "106668, from Majmūʿ al-Fatāwā 2/488",
+     "١٠٦٦٦٨ عن مجموع الفتاوى ٢/٤٨٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106668",
+    "url_ar": "https://islamqa.info/ar/answers/106668",
+    "quote": "or to let children and others play the games that are played on their festivals, or to adorn oneself or put up decorations."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "161539",
+     "١٦١٥٣٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/161539",
+    "url_ar": "https://islamqa.info/ar/answers/161539",
+    "quote": "Parents must protect their children and keep them away from what is prohibited"
+   }
+  ],
+  "principles": [
+   "no-imitation-in-religion"
+  ],
+  "search": "school play nativity children kids christmas أطفال مسرحية مدرسة santa"
+ },
+ {
+  "id": "convert-with-non-muslim-parents-festival",
+  "topics": [
+   "festivals"
+  ],
+  "group": "home",
+  "q": [
+   "Your parents are not Muslim",
+   "والداك غير مسلمين"
+  ],
+  "answer": "depends",
+  "why": [
+   "Stay close to them and be good to them. Excuse yourself only from the celebration.",
+   "صلهما وأحسن إليهما، واعتذر عن الاحتفال وحده."
+  ],
+  "also": [
+   "Eat with them once it is over.",
+   "وكل معهما بعد انتهائه."
+  ],
+  "hadith": [
+   "bukhari:2620"
+  ],
+  "quran": [
+   "31:15",
+   "60:8"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "240949",
+     "٢٤٠٩٤٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/240949",
+    "url_ar": "https://islamqa.info/ar/answers/240949",
+    "quote": "try hard to be kind to him and bring him back to the religion of Islam using a gentle approach, by treating him nicely and interacting with him kindly"
+   },
+   {
+    "who": [
+     "Ibn Jibrīn",
+     "ابن جبرين"
+    ],
+    "book": [
+     "on IslamQA 13739",
+     "في الإسلام سؤال وجواب ١٣٧٣٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/13739",
+    "url_ar": "https://islamqa.info/ar/answers/13739",
+    "quote": "وأما كونها صنعت الطعام من أجل الاحتفال فهنا لا يجوز الحضور وقت الاحتفال"
+   }
+  ],
+  "principles": [],
+  "search": "convert revert parents family christmas مسلم جديد الوالدين أهل dinner mother"
+ },
+ {
+  "id": "buying-discounted-festival-sales",
+  "topics": [
+   "festivals"
+  ],
+  "group": "travel",
+  "q": [
+   "Shopping in the sales",
+   "الشراء من التخفيضات"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Buy what you need at the lower price, only not what is used to celebrate.",
+   "اشترِ ما تحتاج إليه، إلا ما يُستعمل في الاحتفال."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "145676",
+     "١٤٥٦٧٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/145676",
+    "url_ar": "https://islamqa.info/ar/answers/145676",
+    "quote": "There is nothing wrong with buying clothing, furniture and so on during the seasons of kaafir festivals such as Christmas, on condition that one does not buy things that are used to celebrate the festival"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "326165",
+     "٣٢٦١٦٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/326165",
+    "url_ar": "https://islamqa.info/ar/answers/326165",
+    "quote": "There is nothing wrong with buying items on Black Friday and taking advantage of the discounts and deals that are offered"
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "sales discounts black friday boxing day shopping تخفيضات عروض الجمعة السوداء discount"
+ },
+ {
+  "id": "selling-festival-goods-and-cards",
+  "topics": [
+   "festivals"
+  ],
+  "group": "travel",
+  "q": [
+   "Selling cards and decorations",
+   "بيع بطاقاته وزينته"
+  ],
+  "answer": "not_allowed",
+  "why": [
+   "To sell what is made for the festival is to help it along.",
+   "بيع ما صُنع للعيد إعانة عليه."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:2"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "50074",
+     "٥٠٠٧٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/50074",
+    "url_ar": "https://islamqa.info/ar/answers/50074",
+    "quote": "It is not permissible for any Muslim to join in the festivals of the non-Muslims , whether by attending the festivities or enabling them to hold their celebrations, or selling any goods or products that have to do with these festivals."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "65943",
+     "٦٥٩٤٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/65943",
+    "url_ar": "https://islamqa.info/ar/answers/65943",
+    "quote": "The ruling on the cards that you make for festivals varies according to the festivals in question."
+   }
+  ],
+  "principles": [
+   "blocking-the-means"
+  ],
+  "search": "sell cards decorations christmas items shop بيع بطاقات زينة business"
+ },
+ {
+  "id": "working-on-festival-day",
+  "topics": [
+   "festivals"
+  ],
+  "group": "travel",
+  "q": [
+   "Working on the day",
+   "العمل في ذلك اليوم"
+  ],
+  "answer": "allowed",
+  "why": [
+   "It is an ordinary day, so work or open your shop, without selling what is for the festival.",
+   "هو يوم عادي، فاعمل وافتح متجرك، ولا تبع ما يخص العيد."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:2"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "145676",
+     "١٤٥٦٧٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/145676",
+    "url_ar": "https://islamqa.info/ar/answers/145676",
+    "quote": "it is permissible for the Muslim to open his business during the days of kaafir festivals, subject to two conditions"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "69558",
+     "٦٩٥٥٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/69558",
+    "url_ar": "https://islamqa.info/ar/answers/69558",
+    "quote": "أما فتح المتجر في الأيام التي يتخذها غير المسلمين أعيادا"
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "work job shop business christmas day عمل متجر دوام off holiday shift overtime"
+ },
+ {
+  "id": "kindness-and-visiting-sick-neighbour",
+  "topics": [
+   "festivals"
+  ],
+  "group": "kindness",
+  "q": [
+   "Kindness, help and visiting the sick",
+   "البر والعون وعيادة المريض"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Allah does not forbid kindness to those at peace with you. The Prophet ﷺ visited a Jewish boy who was ill.",
+   "لا ينهى الله عن بر المسالمين، وقد عاد النبي ﷺ غلامًا يهوديًا مريضًا."
+  ],
+  "hadith": [
+   "bukhari:1356",
+   "bukhari:2620"
+  ],
+  "quran": [
+   "60:8"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "fatwa 24449",
+     "فتوى ٢٤٤٤٩"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/24449/%D8%AD%D9%83%D9%85-%D8%B9%D9%8A%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D9%8A%D8%B6-%D8%A7%D9%84%D9%83%D8%A7%D9%81%D8%B1",
+    "quote": "ولو كافرًا يعوده، النبي عاد أبا طالب وهو كافر، وكان له خادم يهودي في المدينة فمرض فعاده النبي ﷺ"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "12718, from al-Fatāwā al-Kubrā 3/6",
+     "١٢٧١٨ عن الفتاوى الكبرى ٣/٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12718",
+    "url_ar": "https://islamqa.info/ar/answers/12718",
+    "quote": "visiting him when he is sick is fine, because this may serve an interest, namely opening his heart to Islam."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "129664, from Tafsīr Ibn Kathīr 4/446",
+     "١٢٩٦٦٤ عن تفسير ابن كثير ٤/٤٤٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/129664",
+    "url_ar": "https://islamqa.info/ar/answers/129664",
+    "quote": "There is nothing wrong with showing kindness to non-Muslims, so long as they are not known to be hostile towards Muslims or to be helping our enemies against us."
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "sick visit neighbour kindness 60:8 عيادة المريض الإحسان الجار البر neighbor hospital"
+ }
+]

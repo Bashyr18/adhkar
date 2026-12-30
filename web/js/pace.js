@@ -598,9 +598,7 @@
       '<div class="set"><div class="grow"><div class="t">' +
       (A.ar() ? 'المعوّذات الثلاث' : 'The three Quls') +
       '</div><div class="s">' +
-      (A.ar()
-        ? 'بعد الصلاة · مرة لكل صلاة، أو ثلاثًا للفجر والمغرب'
-        : 'After ṣalāh · 1× every prayer, or 3× (Fajr & Maghrib)') +
+      (A.ar() ? 'بعد الفجر والمغرب' : 'After Fajr and Maghrib') +
       '</div></div><div class="ctl">' +
       seg('quls-pick', S.prefs.salahQuls === 3 ? 3 : 1, [
         [1, A.fmtN(1) + '×'],
@@ -629,7 +627,6 @@
     A.$$('[data-a="quls-pick"]').forEach(function (b) {
       b.setAttribute('aria-pressed', +b.dataset.v === v);
     });
-    if (A.route && A.route().name === 'c' && A.route().args && A.route().args[0] === 'salah') A.render();
   };
   A.acts['pace-pick'] = function (el) {
     S.prefs.pace = el.dataset.v;

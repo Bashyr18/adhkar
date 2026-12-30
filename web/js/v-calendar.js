@@ -355,7 +355,7 @@
           })
           .join('') +
         '</div>';
-    body += A.dayTruthFor(d);
+    body += A.dayTruthFor(d) + A.othersDayRow(d);
     if (t)
       body +=
         '<dl class="cd-times">' +

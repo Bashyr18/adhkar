@@ -219,7 +219,53 @@
   }
   /* The choice slides from the button it was on to the one pressed, and only then: the highlight is made for the slide and
      is gone after it, when the button's own ground takes over. A page that is merely opened measures nothing. */
+  /* rows drawn along by the finger: the side that holds more fades and carries a small arrow (theme.css, data-more).
+     The arrow answers a press, for a hand on a mouse */
+  var ROWS = '.fa-t, .seg, .trk-chips, .sr-chips, .qf-w, .journey, .lands';
+  function edge(el) {
+    var room = el.scrollWidth - el.clientWidth,
+      at = Math.abs(el.scrollLeft),
+      rtl = room > 4 && getComputedStyle(el).direction === 'rtl',
+      a = at > 4,
+      b = room - at > 4,
+      say = room > 4 ? ((rtl ? b : a) ? 'l' : '') + ((rtl ? a : b) ? 'r' : '') : '';
+    if ((el.getAttribute('data-more') || '') === say) return;
+    if (say) el.setAttribute('data-more', say);
+    else el.removeAttribute('data-more');
+  }
+  A.edges = function (root) {
+    requestAnimationFrame(function () {
+      Array.prototype.forEach.call((root || document).querySelectorAll(ROWS), edge);
+    });
+  };
+  document.addEventListener(
+    'scroll',
+    function (e) {
+      if (e.target.matches && e.target.matches(ROWS)) edge(e.target);
+    },
+    { capture: true, passive: true }
+  );
+  addEventListener('resize', function () {
+    A.edges();
+  });
+  document.addEventListener(
+    'click',
+    function (e) {
+      var el = e.target.closest && e.target.closest('[data-more]');
+      if (!el || !e.detail) return;
+      var r = el.getBoundingClientRect(),
+        m = el.getAttribute('data-more'),
+        way =
+          r.right - e.clientX < 24 && m.indexOf('r') >= 0 ? 1 : e.clientX - r.left < 24 && m.indexOf('l') >= 0 ? -1 : 0;
+      if (!way) return;
+      e.preventDefault();
+      e.stopPropagation();
+      el.scrollBy({ left: way * el.clientWidth * 0.7, behavior: A.motionOn() ? 'smooth' : 'auto' });
+    },
+    true
+  );
   A.syncSegs = function (root) {
+    A.edges(root);
     var f = lastSegFlip;
     if (!f) return;
     if (Date.now() - f.at >= 260 || !A.motionOn()) {
@@ -529,6 +575,7 @@
   /* ================= toast / live ================= */
   var toastT;
   /* a one-line tip, shown once, the first time a screen is used */
+  var hushed = {};
   A.hint = function (id, msg, icon) {
     if (!S.hints || S.hints[id] || !S.profile.onboarded) return;
     S.hints[id] = 1;
@@ -536,14 +583,21 @@
     var at = A.route().name;
     /* never over something that has been opened: it waits until that is put away; and never on another screen than its own */
     setTimeout(function say() {
-      if (A.route().name !== at) {
+      if (A.route().name !== at || hushed[id]) {
         delete S.hints[id];
+        delete hushed[id];
         return A.save();
       }
       if (sheetStack.length || A.readerOpen()) return setTimeout(say, 1500);
       A.toast(msg, icon || 'info');
       $('#toast').dataset.hint = id;
     }, 1100);
+  };
+  /* what a hint would teach is out of the way for now: it is taken down, and will not come up over something else */
+  A.hintDone = function (id) {
+    var t = $('#toast');
+    hushed[id] = 1;
+    if (t && t.dataset.hint === id) t.classList.remove('on');
   };
   /* `more` is a control of the app's own to answer with: the toast then stays longer and takes a touch */
   A.toast = function (msg, icon, more) {
@@ -753,9 +807,9 @@
     if (opts.mount) opts.mount(sh, o);
     A.syncSegs(sh);
     if (!sh.contains(document.activeElement)) {
-      var auto = sh.querySelector('input, textarea, button:not([data-a="sheet-close"])') || sh;
+      /* the sheet itself, whose title is then read out: on its handle, a ring was drawn that nobody had asked for */
       try {
-        auto.focus({ preventScroll: true });
+        sh.focus({ preventScroll: true });
       } catch (e) {}
     }
     return o;
@@ -1008,7 +1062,8 @@
       });
     return o;
   };
-  /* Today's corner: the person, the reminders, the settings and the light of the app, all under one button */
+  /* The corner of the five main tabs: the person, search, the reminders, the settings and the light of the app, all under
+     one button. The computer has these in its rail, so there only Today keeps it. */
   A.meButton = function () {
     return (
       '<button type="button" class="me-btn' +
@@ -1034,11 +1089,25 @@
         (a ? '</a>' : '</button>')
       );
     }
+    /* the settings that belong to the page it was opened on */
+    var own = {
+      adhkar: ['#/settings/reading', 'text', 'Reading and counting'],
+      quran: ['#/settings/reading', 'text', 'Reading and counting'],
+      tracker: ['#/settings/reading', 'fingers', 'Reading and counting'],
+      salah: ['#/settings/prayer', 'mosque', 'Prayer times']
+    }[A.cur().key.split('/')[0]];
     var on = A.nudgeQuiet() ? 'Paused' : A.N.has ? (A.remindersOn() ? 'On' : 'Off') : '';
     A.drop(
       el,
-      row('#/profile', A.avatar(30), A.T('Profile')) +
+      row(
+        '#/profile',
+        A.avatar(30),
+        S.profile.name ? '<bdi class="no-tr">' + esc(S.profile.name) + '</bdi>' : A.T('Profile'),
+        S.profile.name ? 'Profile' : ''
+      ) +
+        row('#/search', ic('search', 's'), A.T('Search')) +
         row('reminders', ic('bell', 's'), A.T('Reminders'), on) +
+        (own ? row(own[0], ic(own[1], 's'), A.T(own[2])) : '') +
         row('#/settings', ic('gear', 's'), A.T('Settings')) +
         '<div class="dr-look"><div class="seg sm" role="group" aria-label="' +
         A.T('Theme') +
@@ -1575,8 +1644,8 @@
         if (desk) actions.insertAdjacentHTML('afterbegin', topBtn);
       } else if (desk && actions) {
         actions.insertAdjacentHTML('afterbegin', topBtn);
-      } else if (!actions || name === 'tracker') {
-        (actions || top).insertAdjacentHTML('beforeend', topBtn);
+      } else if (!actions || name === 'tracker' || name === 'quran') {
+        (actions || top).insertAdjacentHTML(actions ? 'afterbegin' : 'beforeend', topBtn);
       }
     }
   }
@@ -1649,6 +1718,7 @@
     insights: 'insights',
     modesty: 'guide',
     women: 'guide',
+    answers: 'guide',
     print: 'print',
     desk: 'desk'
   };
@@ -1665,6 +1735,23 @@
       ibnmajah: 'Ibn Mājah'
     };
     return (L[p[0]] || p[0]) + (p[1] ? ' ' + p[1] : '');
+  };
+  /* the way into the fiqh answers from a page where one would ask */
+  A.answersLink = function (topic, en, ar, sen, sar) {
+    var is = A.ar();
+    return (
+      '<a class="card coll press h-teal fa-in" href="#/answers/' +
+      topic +
+      '"><div class="badge">' +
+      A.icon('fork') +
+      '</div><div class="grow no-tr"><div class="t">' +
+      (is ? ar : en) +
+      '</div>' +
+      (sen ? '<div class="s">' + (is ? sar : sen) + '</div>' : '') +
+      '</div>' +
+      A.icon('right', 's') +
+      '</a>'
+    );
   };
   A.chart = A.chart || {};
   var short = function (v, ar, en) {

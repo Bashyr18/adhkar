@@ -38,17 +38,46 @@ check(source.length === 6236 && Object.keys(global.QURAN_TEXT).length === source
 for (const v of source) check(global.QURAN_TEXT[v.k] === v.t, 'Accessible Arabic source ' + v.k);
 const quizFile = fs.readFileSync(path.join(__dirname, '../web/js/quiz.js'), 'utf8');
 const questions = require('node:vm').runInNewContext(
-  quizFile.slice(quizFile.indexOf('var Q ='), quizFile.indexOf('var BY =')) + 'Q'
+  quizFile.slice(quizFile.indexOf('var UTH ='), quizFile.indexOf('var BY =')) + 'Q'
 );
 check(questions.length > 0, 'Quiz table available');
 const review = [];
 for (const q of questions) {
   if (q[5]) check(!!HADITH[q[5]], 'Quiz hadith ' + q[0]);
-  else review.push(q[0]);
+  else if (!q[6]) review.push(q[0]);
+  if (q[6])
+    check(q[6].length >= 3 && /^https:\/\/islamqa\.info\//.test(q[6][2]), 'Quiz scholar named, with the page: ' + q[0]);
 }
 console.log(
   'Quiz explanations for direct source review (' + review.length + ' of ' + questions.length + '): ' + review.join(', ')
 );
+/* ---------- 0. Fiqh answers ---------- */
+/* Each answer, in both languages, with the page it was read on; each narration and principle it names is in the app; where
+   scholars differ, at least two sides with their holders. (tools/check_answers.py reads the pages themselves.) */
+require('../web/js/answers.js');
+const ANSWERS = global.window.ANSWERS || global.ANSWERS;
+const AR = /[\u0600-\u06FF]/,
+  HOSTS =
+    /^https:\/\/([a-z]+\.)?(islamqa\.info|binbaz\.org\.sa|binothaimeen\.net|alifta\.gov\.sa|iifa-aifi\.org|islamweb\.net|dorar\.net|shamela\.ws)\//;
+const both = (p) => Array.isArray(p) && p[0].trim() && AR.test(p[1]) && !AR.test(p[0]);
+const ids = new Set(),
+  ruleIds = new Set(ANSWERS.rules.map((r) => r.id));
+for (const x of ANSWERS.items.concat(ANSWERS.rules)) {
+  check(!ids.has(x.id), 'One answer to an id: ' + x.id);
+  ids.add(x.id);
+  check(both(x.q || x.n) && both(x.w), 'Answer in both languages: ' + x.id);
+  check(x.s.length > 0, 'Answer has a source: ' + x.id);
+  for (const s of x.s) {
+    check(both(s[0]) && (!s[1] || both(s[1])), 'Scholar named in both languages: ' + x.id);
+    for (const u of [s[2], s[3]])
+      check(!u || typeof u === 'number' || HOSTS.test(u), 'Answer source from a known site: ' + x.id + ' ' + u);
+    check(s[2] || s[3], 'Answer source opens: ' + x.id);
+  }
+  for (const k of x.h || []) check(!!HADITH[k], 'Narration in the app: ' + x.id + ' ' + k);
+  for (const p of x.p || []) check(ruleIds.has(p), 'Principle in the app: ' + x.id + ' ' + p);
+  if (x.a === 'differ') check(x.d && x.d.length > 1, 'Both sides named: ' + x.id);
+  for (const d of x.d || []) check(both(d[0]) && both(d[1]), 'A view and its holder: ' + x.id);
+}
 /* ---------- 1. Complete Religious Content Register ---------- */
 const itemIds = Object.keys(DATA.items);
 check(itemIds.length >= 90, 'Expected >= 90 religious content entries');
@@ -272,5 +301,5 @@ for (const city of CITIES_20) {
 }
 
 console.log(
-  `religion-audit: ${passed} checks passed (register: ${itemIds.length} items [${quranItems} Quran, ${hadithItems} hadith/dua, ${audioClips} audio, ${trimmedClips} trimmed], ${hadithKeys.length} graded hadiths, ${dayIds.length} seasonal guides, ${CITIES_20.length} cities x ${DATES.length} seasons)`
+  `religion-audit: ${passed} checks passed (${ANSWERS.items.length} fiqh answers, ${ANSWERS.rules.length} principles; register: ${itemIds.length} items [${quranItems} Quran, ${hadithItems} hadith/dua, ${audioClips} audio, ${trimmedClips} trimmed], ${hadithKeys.length} graded hadiths, ${dayIds.length} seasonal guides, ${CITIES_20.length} cities x ${DATES.length} seasons)`
 );

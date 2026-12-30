@@ -1,0 +1,798 @@
+[
+ {
+  "id": "certainty-over-doubt",
+  "name": [
+   "Certainty is not removed by doubt",
+   "اليقين لا يزول بالشك"
+  ],
+  "plain": [
+   "What you know for sure stands until equal certainty proves it changed. Passing doubts and whispers do not cancel confirmed purity or worship.",
+   "ما ثبت بيقين لا يرتفع بمجرد شك طارئ، بل يبقى على أصله حتى يثبت خلافه بيقين مثله، ولا أثر للوساوس."
+  ],
+  "example": [
+   "If you are sure you made wuḍūʾ and later doubt whether it broke, your wuḍūʾ still stands.",
+   "من تيقن الطهارة ثم شك هل أحدث أم لا، فالأصل بقاء طهارته حتى يتيقن الحدث."
+  ],
+  "hadith": [
+   "bukhari:137",
+   "muslim:361",
+   "muslim:571"
+  ],
+  "quran": [],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 51",
+     "الأشباه والنظائر ص ٥١"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/49",
+    "quote": "مَنْ تَيَقَّنَ الطَّهَارَةَ، وَشَكَّ فِي الْحَدَثِ فَهُوَ مُتَطَهِّرٌ"
+   },
+   {
+    "who": [
+     "al-Nawawī",
+     "النووي"
+    ],
+    "book": [
+     "Sharḥ Muslim 4/49",
+     "شرح مسلم ٤/٤٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/148426",
+    "url_ar": "https://islamqa.info/ar/answers/148426",
+    "quote": "هَذَا الْحَدِيث أَصْل مِنْ أُصُول الْإِسْلَام وَقَاعِدَة عَظِيمَة مِنْ قَوَاعِد الْفِقْه , وَهِيَ أَنَّ الْأَشْيَاء يُحْكَم بِبَقَائِهَا عَلَى أُصُولهَا حَتَّى يُتَيَقَّن خِلَاف ذَلِكَ . وَلَا يَضُرّ الشَّكّ الطَّارِئ عَلَيْهَا"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā Nūr ʿalā ad-Darb 119/56",
+     "فتاوى نور على الدرب ١١٩/٥٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/148426",
+    "url_ar": "https://islamqa.info/ar/answers/148426",
+    "quote": "هذا الحديث الذي أفتانا به رسول الله صلى الله عليه وسلم يعتبر قاعدة عظيمة من قواعد الشرع ، وهي أن اليقين لا يزول بالشك"
+   }
+  ]
+ },
+ {
+  "id": "actions-by-intentions",
+  "name": [
+   "Actions are judged by intentions",
+   "الأمور بمقاصدها"
+  ],
+  "plain": [
+   "The ruling and reward of an act follow the intention in your heart. Intention sets worship apart from habit, and one act of worship from another.",
+   "حكم الفعل وثوابه تابعان لما يقصده العبد بقلبه، وبالنية تتميز العبادات عن العادات وتتميز رتب العبادات بعضها عن بعض."
+  ],
+  "example": [
+   "Washing with water cools the body by habit, or lifts major impurity as ghusl when intended for Allah.",
+   "الاغتسال بالماء قد يكون عادةً للتبرد، ويكون عبادةً رافعةً للحدث إذا نُوي به الغسل الشرعي."
+  ],
+  "hadith": [
+   "bukhari:1"
+  ],
+  "quran": [],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 8",
+     "الأشباه والنظائر ص ٨"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/6",
+    "quote": "وَضَمّ بَعْض الْفُضَلَاء إلَى هَذِهِ قَاعِدَة خَامِسَة وَهِيَ: الْأُمُور بِمَقَاصِدِهَا، لِقَوْلِهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ «إنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ»"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "70446",
+     "٧٠٤٤٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/70446",
+    "url_ar": "https://islamqa.info/ar/answers/70446",
+    "quote": "من القواعد الكلية الكبرى قاعدة : الأمور بمقاصدها ، المأخوذة من قول النبي صلى الله عليه وسلم : ( إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى )"
+   }
+  ]
+ },
+ {
+  "id": "hardship-brings-ease",
+  "name": [
+   "Hardship brings ease",
+   "المشقة تجلب التيسير"
+  ],
+  "plain": [
+   "When an obligation brings real, unusual hardship beyond ordinary effort, Islamic law opens concessions to lighten it, such as in illness, travel, or lack of water.",
+   "إذا لحقت المكلف في أداء العبادة مشقة زائدة غير معتادة، شرع الله له من الرخص ما يرفع الحرج، كالسفر والمرض وفقد الماء."
+  ],
+  "example": [
+   "A sick person who cannot stand may pray sitting, and a traveller may shorten four-rakʿah prayers.",
+   "المريض الذي يعجز عن القيام يصلي جالسًا، والمسافر يقصر الصلاة الرباعية."
+  ],
+  "hadith": [
+   "bukhari:39"
+  ],
+  "quran": [
+   "2:185",
+   "22:78"
+  ],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 76",
+     "الأشباه والنظائر ص ٧٦"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/74",
+    "quote": "[الْقَاعِدَةُ الثَّالِثَةُ: الْمَشَقَّةُ تَجْلِبُ التَّيْسِيرَ]"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "113875",
+     "١١٣٨٧٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/113875",
+    "url_ar": "https://islamqa.info/ar/answers/113875",
+    "quote": "قد علم من أصول الشريعة أن الشارع لا يقصد بالتكليف المشقة ، بل يريد ما فيه مصلحة المكلف في العاجلة والآجلة"
+   }
+  ]
+ },
+ {
+  "id": "no-harm",
+  "name": [
+   "Harm is removed",
+   "الضرر يزال"
+  ],
+  "plain": [
+   "Causing harm to yourself or others is forbidden. Existing harm is removed without putting equal or greater harm in its place.",
+   "يحرم إيقاع الضرر بالنفس أو بالغير ابتداءً أو مقابلةً، ويُزال الضرر دون إحداث ضرر مثله أو أشد منه."
+  ],
+  "example": [
+   "If water would harm a wound, wipe over its bandage instead of washing it.",
+   "إذا كان غسل الجرح بالماء يضر بصاحبه، مسح على الجبيرة دفعًا للضرر."
+  ],
+  "hadith": [
+   "ibnmajah:2340"
+  ],
+  "quran": [
+   "2:195"
+  ],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 83",
+     "الأشباه والنظائر ص ٨٣"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/81",
+    "quote": "[الْقَاعِدَةُ الرَّابِعَةُ: الضَّرَرُ يُزَالُ]"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 6/23-24",
+     "مجموع فتاوى ابن باز ٦/٢٣-٢٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/108657",
+    "url_ar": "https://islamqa.info/ar/answers/108657",
+    "quote": "كل شيء يضر بالشخص في دينه أو دنياه محرم عليه تعاطيه : من سم أو دخان أو غيرهما مما يضره"
+   },
+   {
+    "who": [
+     "ash-Shāṭibī",
+     "الشاطبي"
+    ],
+    "book": [
+     "al-Muwāfaqāt 3/16",
+     "الموافقات ٣/١٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/108657",
+    "url_ar": "https://islamqa.info/ar/answers/108657",
+    "quote": "الضرر والضرار مبثوث منعه في الشريعة كلها في وقائع جزئيات وقواعد كليات"
+   }
+  ]
+ },
+ {
+  "id": "necessity-and-measure",
+  "name": [
+   "Necessity permits the forbidden in measure",
+   "الضرورات تبيح المحظورات"
+  ],
+  "plain": [
+   "True necessity permits a forbidden act when no lawful way can remove the danger, and only to the measure needed.",
+   "الضرورة الحقيقية التي لا تُدفع بمباح تبيح المحظور، ويُقدّر ذلك بقدر ما يدفع الضرورة فقط دون توسع."
+  ],
+  "example": [
+   "In a needed medical exam, only the area required for treatment is uncovered, nothing beyond it.",
+   "في الكشف الطبي الضروري لا يُكشف من العورة إلا الموضع المحتاج إليه بقدر الحاجة."
+  ],
+  "hadith": [],
+  "quran": [
+   "2:173",
+   "6:119"
+  ],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 84",
+     "الأشباه والنظائر ص ٨٤"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/82",
+    "quote": "الضَّرُورِيَّاتُ تُبِيحُ الْمَحْظُورَاتِ ... مَا أُبِيحَ لِلضَّرُورَةِ يُقَدَّرُ بِقَدْرِهَا"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "130815",
+     "١٣٠٨١٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/130815",
+    "url_ar": "https://islamqa.info/ar/answers/130815",
+    "quote": "من القواعد المقررة في الشريعة الإسلامية ، والتي اتفق عليها العلماء : أن \"الضرورات تبيح المحظورات\""
+   }
+  ]
+ },
+ {
+  "id": "origin-is-permission",
+  "name": [
+   "The default in worldly things is permission",
+   "الأصل في الأشياء الإباحة"
+  ],
+  "plain": [
+   "Ordinary foods, clothes, tools, and dealings are allowed until sound proof forbids them. Worship, slaughtered meat, and intimacy require proof first.",
+   "الأصل في الأطعمة والملابس والعادات والمعاملات الإباحة حتى يرد دليل صحيح بالتحريم، بخلاف العبادات والذبائح والأبضاع."
+  ],
+  "example": [
+   "Everyday goods, clothes, and gifts are allowed unless something forbidden enters them.",
+   "السلع والملابس والهدايا المعتادة مباحة في الأصل ما لم يشتمل الأمر على محظور شرعي."
+  ],
+  "hadith": [],
+  "quran": [
+   "2:29",
+   "6:119"
+  ],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 60",
+     "الأشباه والنظائر ص ٦٠"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/58",
+    "quote": "الْأَصْلُ فِي الْأَشْيَاءِ الْإِبَاحَةُ حَتَّى يَدُلُّ الدَّلِيلُ عَلَى التَّحْرِيمِ"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "2376",
+     "٢٣٧٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/2376",
+    "url_ar": "https://islamqa.info/ar/answers/2376",
+    "quote": "تُعد قاعدة ( الأصل في الأشياء الإباحة ) من القواعد الكبرى الشهيرة في الفقه الإسلامي"
+   }
+  ]
+ },
+ {
+  "id": "worship-needs-proof",
+  "name": [
+   "Worship requires proof from revelation",
+   "الأصل في العبادات التوقيف"
+  ],
+  "plain": [
+   "No act of worship, festival, prayer, or fast is allowed unless proven in the Qurʾān or authentic Sunnah. A good intention does not validate an invented rite.",
+   "لا يُعبد الله إلا بما شرعه في كتابه أو صح عن نبيه ﷺ، فكل عبادة لم يثبت بها دليل فهي مردودة ولو حسنت النية."
+  ],
+  "example": [
+   "Adding a new religious holiday or a special prayer not taught by the Prophet ﷺ is not allowed.",
+   "إحداث عيد ديني أو صلاة مخصوصة لم ترد في السنة لا يجوز."
+  ],
+  "hadith": [
+   "bukhari:2697"
+  ],
+  "quran": [
+   "5:3"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Taymiyyah",
+     "ابن تيمية"
+    ],
+    "book": [
+     "Majmūʿ al-Fatāwā 29/16-17",
+     "مجموع الفتاوى ٢٩/١٦-١٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/147608",
+    "url_ar": "https://islamqa.info/ar/answers/147608",
+    "quote": "إَنَّ الْأَصْلَ فِي الْعِبَادَاتِ التَّوْقِيفُ ، فَلَا يُشْرَعُ مِنْهَا إلَّا مَا شَرَعَهُ اللَّهُ تَعَالَى"
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 3/73",
+     "فتاوى اللجنة ٣/٧٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/147608",
+    "url_ar": "https://islamqa.info/ar/answers/147608",
+    "quote": "العبادات مبنية على التوقيف ، فلا يجوز أن يقال إن هذه العبادة مشروعة من جهة أصلها أو عددها أو هيئاتها أو مكانها إلا بدليل شرعي يدل على ذلك"
+   }
+  ]
+ },
+ {
+  "id": "blocking-the-means",
+  "name": [
+   "Means take the ruling of their ends",
+   "الوسائل لها أحكام المقاصد"
+  ],
+  "plain": [
+   "A step or tool takes the ruling of what it leads to. Even an allowed act is blocked when it directly leads to or helps in something forbidden.",
+   "الوسيلة تأخذ حكم الغاية التي تفضي إليها، ويُمنع المباح في أصله إذا كان طريقًا مباشرًا إلى المحرم أو إعانةً عليه."
+  ],
+  "example": [
+   "Selling clothes or items to someone who will mostly use them for what is forbidden is not allowed.",
+   "بيع الملابس أو الأدوات لمن يغلب على الظن أنه يستعين بها على معصية لا يجوز."
+  ],
+  "hadith": [],
+  "quran": [
+   "5:2",
+   "6:108"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "42564",
+     "٤٢٥٦٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/42564",
+    "url_ar": "https://islamqa.info/ar/answers/42564",
+    "quote": "وفي القاعدة عند علماء الشرع \" الوسائل لها أحكام المقاصد \" فكل ما أدى إلى وجود الحرام وأوصل إليه فهو حرام"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "36837",
+     "٣٦٨٣٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/36837",
+    "url_ar": "https://islamqa.info/ar/answers/36837",
+    "quote": "ومعنى \" سد الذرائع \" أن كل ما كان وسيلة للوقوع من شيء محرم فإنه يمنع ، ولو كان مباحاً من الأصل"
+   }
+  ]
+ },
+ {
+  "id": "custom-is-authoritative",
+  "name": [
+   "Sound custom is a reference",
+   "العادة محكمة"
+  ],
+  "plain": [
+   "Settled local custom defines practical bounds that revelation left open, as long as custom never goes against a clear text or fixed worship.",
+   "يُرجع إلى العرف المستقر فيما لم يضبطه الشرع بحد معين، بشرط ألا يخالف نصًا شرعيًا ولا حكمًا تعبديًا ثابتًا."
+  ],
+  "example": [
+   "Rulings built on trade custom change with the times, while fixed duties like the five prayers never change.",
+   "الأحكام المبنية على العرف في البيوع تتغير بتغير الزمان، أما أركان الإسلام والعبادات الثابتة فلا تتغير."
+  ],
+  "hadith": [
+   "bukhari:5364"
+  ],
+  "quran": [
+   "7:199"
+  ],
+  "sources": [
+   {
+    "who": [
+     "as-Suyūṭī",
+     "السيوطي"
+    ],
+    "book": [
+     "al-Ashbāh wan-Naẓāʾir, p. 89",
+     "الأشباه والنظائر ص ٨٩"
+    ],
+    "url_ar": "https://shamela.ws/book/21719/87",
+    "quote": "الْقَاعِدَةُ السَّادِسَةُ الْعَادَةُ مُحَكَّمَةٌ."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "39286",
+     "٣٩٢٨٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/39286",
+    "url_ar": "https://islamqa.info/ar/answers/39286",
+    "quote": "وكلمة \" الأحكام \" الواردة في القاعدة ، مخصوصة بالأحكام المبنية على العرف والعادة ، فهذه هي التي تتغير بتغير الزمان والمكان والحال"
+   }
+  ]
+ },
+ {
+  "id": "no-imitation-in-religion",
+  "name": [
+   "Do not imitate other faiths' rites",
+   "النهي عن التشبه بغير المسلمين"
+  ],
+  "plain": [
+   "Muslims do not imitate dress, symbols, or rites unique to other faiths. What is common to Muslims and others is not forbidden imitation unless forbidden itself.",
+   "يحرم التشبه بغير المسلمين فيما هو من خصائصهم، أما ما شاع بين الناس ولم يختص بهم فليس من التشبه المحرم ما لم يحرم لذاته."
+  ],
+  "example": [
+   "Clothing worn only as another faith's mark is forbidden, while ordinary clothes worn by everyone are allowed.",
+   "اللباس المختص بشعائر غير المسلمين محرم، أما اللباس المباح الشائع بين جميع الناس فجائز."
+  ],
+  "hadith": [
+   "abudawud:4031"
+  ],
+  "quran": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "108996",
+     "١٠٨٩٩٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/108996",
+    "url_ar": "https://islamqa.info/ar/answers/108996",
+    "quote": "وتحريم التشبه بالكفار إنما يكون فيما هو من خصائصهم ، ولا يشاركهم فيه المسلمون"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā al-ʿAqīdah, p. 245",
+     "فتاوى العقيدة ص ٢٤٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/108996",
+    "url_ar": "https://islamqa.info/ar/answers/108996",
+    "quote": "فالتشبه بالكفار أن يفعل المسلم شيئاً من خصائصهم ، أما ما انتشر بين المسلمين وصار لا يتميز به الكفار فإنه لا يكون تشبهاً"
+   }
+  ]
+ },
+ {
+  "id": "ijma-consensus",
+  "name": [
+   "Consensus (ijmāʿ) and verifying it",
+   "الإجماع وشروط ثبوته"
+  ],
+  "plain": [
+   "Ijmāʿ is the full agreement of qualified scholars after the Prophet ﷺ on a ruling. A claimed consensus needs sound transmission and no settled earlier disagreement.",
+   "الإجماع اتفاق مجتهدي الأمة بعد النبي ﷺ على حكم شرعي، ويشترط لثبوته صحة نقله وألا يسبقه خلاف مستقر."
+  ],
+  "example": [
+   "The five daily prayers are proven by clear consensus, while many secondary questions have known scholarly disagreement.",
+   "وجوب الصلوات الخمس إجماع قطعي، بينما كثير من المسائل الفرعية فيها خلاف محفوظ بين العلماء."
+  ],
+  "hadith": [],
+  "quran": [
+   "2:143",
+   "4:59",
+   "4:115"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Uṣūl min ʿIlm al-Uṣūl, p. 61",
+     "الأصول من علم الأصول ص ٦١"
+    ],
+    "url_ar": "https://shamela.ws/book/9942/61",
+    "quote": "أن يثبت بطريق صحيح، بأن يكون إما مشهوراً بين العلماء أو ناقله ثقة واسع الاطلاع."
+   },
+   {
+    "who": [
+     "az-Zarkashī",
+     "الزركشي"
+    ],
+    "book": [
+     "al-Baḥr al-Muḥīṭ 6/379",
+     "البحر المحيط ٦/٣٧٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/202271",
+    "url_ar": "https://islamqa.info/ar/answers/202271",
+    "quote": "هو اتفاق مجتهدي أمة محمد - صلى الله عليه وسلم - بعد وفاته في حادثة على أمر من الأمور في عصر من الأعصار"
+   }
+  ]
+ },
+ {
+  "id": "why-scholars-differ",
+  "name": [
+   "Why trusted scholars differ",
+   "أسباب اختلاف العلماء"
+  ],
+  "plain": [
+   "Sound scholars may differ because a hadith did not reach one of them, they graded it differently, understood its wording differently, or thought it abrogated.",
+   "يختلف العلماء المعتبرون لأعذار علمية، كأن لا يبلغ الحديث أحدهم، أو يختلفوا في ثبوته، أو في فهم دلالته، أو في كونه منسوخًا."
+  ],
+  "example": [
+   "Two Companions could memorise the same text yet understand it differently, each striving for what Allah meant.",
+   "قد يحفظ صحابيان النص الواحد، ويفهم كل منهما منه غير ما فهمه الآخر اجتهادًا في طلب الصواب."
+  ],
+  "hadith": [
+   "bukhari:7352"
+  ],
+  "quran": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn Taymiyyah",
+     "ابن تيمية"
+    ],
+    "book": [
+     "Rafʿ al-Malām, p. 7",
+     "رفع الملام ص ٧"
+    ],
+    "url_ar": "https://shamela.ws/book/4118/7",
+    "quote": "وَجَمِيعُ الْأَعْذَارِ ثَلَاثَةُ أَصْنَافٍ: أَحَدُهَا: عَدَمُ اعْتِقَادِهِ أَنَّ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَهُ. وَالثَّانِي: عَدَمُ اعْتِقَادِهِ إرَادَةَ تِلْكَ الْمَسْأَلَةِ بِذَلِكَ الْقَوْلِ. وَالثَّالِثُ: اعْتِقَادُهُ أَنَّ ذَلِكَ الْحُكْمَ مَنْسُوخٌ."
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah 2/178",
+     "فتاوى اللجنة ٢/١٧٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/128658",
+    "url_ar": "https://islamqa.info/ar/answers/128658",
+    "quote": "أما أسباب اختلاف العلماء فكثيرة ، منها : أن كل واحد منهم لا يحيط بالعلم كله فقد يخفى عليه ما علم غيره"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "128658",
+     "١٢٨٦٥٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/128658",
+    "url_ar": "https://islamqa.info/ar/answers/128658",
+    "quote": "ثم إن النص الواحد قد يكون محفوظاً لكلا الصحابيين ، لكنَّ كل واحدٍ منهما يفهم منه غير ما فهم الآخر"
+   }
+  ]
+ },
+ {
+  "id": "weighing-evidence",
+  "name": [
+   "How scholars weigh evidence",
+   "الجمع والترجيح بين الأدلة"
+  ],
+  "plain": [
+   "When two texts seem to clash, scholars first reconcile them so both stand. If that is not possible, they check abrogation by date, then weigh the stronger proof.",
+   "إذا تعارض دليلان في الظاهر وجب الجمع بينهما أولًا، فإن تعذر عُمل بالنسخ إن تمت شروطه، وإلا وجب الترجيح."
+  ],
+  "example": [
+   "Acting on both texts comes first. Only when reconciliation is impossible does a later ruling abrogate an earlier one.",
+   "إعمال جميع النصوص مقدم على ترك بعضها، ولا يُصار إلى النسخ إلا إذا تعذر الجمع وعُلم التاريخ."
+  ],
+  "hadith": [],
+  "quran": [
+   "4:59"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Uṣūl min ʿIlm al-Uṣūl, p. 77",
+     "الأصول من علم الأصول ص ٧٧"
+    ],
+    "url_ar": "https://shamela.ws/book/9942/77",
+    "quote": "وإن تعارضت، وأمكن الجمع وجب الجمع، وإن لم يمكن الجمع عمل بالنسخ إن تمت شروطه. وإن لم يمكن النسخ وجب الترجيح."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "147416",
+     "١٤٧٤١٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/147416",
+    "url_ar": "https://islamqa.info/ar/answers/147416",
+    "quote": "ومن القواعد المقرَّرة عند العلماء : \" الجمع مقدَّم على الترجيح\" ، أو \" الإعمال أولى من الإهمال\""
+   }
+  ]
+ },
+ {
+  "id": "layperson-when-scholars-differ",
+  "name": [
+   "What to do when scholars differ",
+   "فرض العامي عند اختلاف العلماء"
+  ],
+  "plain": [
+   "If you cannot weigh the proofs yourself, ask the scholar you trust most in knowledge and piety, and follow that view without picking the easiest opinion.",
+   "من لا يستطيع الترجيح بين الأدلة يسأل أفضل من يثق بعلمه وورعه من أهل العلم ويعمل بفتواه، ولا يتتبع الرخص اتباعًا للهوى."
+  ],
+  "example": [
+   "When scholars differ on a fiqh issue, follow the scholar you trust most rather than hunting for the easiest answer.",
+   "عند اختلاف العلماء في مسألة فقهية يأخذ العامي بقول من يثق بعلمه وورعه، ولا ينتقي الأسهل لهواه."
+  ],
+  "hadith": [],
+  "quran": [
+   "16:43"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Uṣūl min ʿIlm al-Uṣūl, p. 82",
+     "الأصول من علم الأصول ص ٨٢"
+    ],
+    "url_ar": "https://shamela.ws/book/9942/82",
+    "quote": "أن يكون المقلِّد عاميًّا لا يستطيع معرفة الحكم بنفسه ففرضه التقليد؛ لقوله تعالى: {فَاسْأَلوا أَهْلَ الذِّكْرِ إِنْ كُنْتُمْ لا تَعْلَمُونَ} [النحل: من الآية ٤٣] ، ويقلد أفضل من يجده علماً وورعاً"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "215535",
+     "٢١٥٥٣٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/215535",
+    "url_ar": "https://islamqa.info/ar/answers/215535",
+    "quote": "العوام وهم من ليس عندهم حصيلة من العلم الشرعي تؤهلهم للترجيح بين أقوال العلماء"
+   }
+  ]
+ },
+ {
+  "id": "five-rulings",
+  "name": [
+   "The five legal rulings",
+   "الأحكام التكليفية الخمسة"
+  ],
+  "plain": [
+   "Wājib is required. Sunnah is rewarded if done and not sinful if left. Mubāḥ is neutral. Makrūh is rewarded if left. Ḥarām is forbidden.",
+   "الواجب يُثاب فاعله ويعاقب تاركه، والسنة يُثاب فاعلها ولا يعاقب تاركها، والمباح لا أمر فيه ولا نهي لذاته، والمكروه يُثاب تاركه، والحرام محظور."
+  ],
+  "example": [
+   "The five prayers are wājib, extra prayers sunnah, eating mubāḥ, giving with the left hand makrūh, and disobeying parents ḥarām.",
+   "الصلوات الخمس واجبة، والرواتب سنة، والأكل مباح، والإعطاء بالشمال مكروه، وعقوق الوالدين حرام."
+  ],
+  "hadith": [],
+  "quran": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Uṣūl min ʿIlm al-Uṣūl, p. 6",
+     "الأصول من علم الأصول ص ٦"
+    ],
+    "url_ar": "https://shamela.ws/book/9942/6",
+    "quote": "فالتكليفية خمسة: الواجب والمندوب والمحرَّم والمكروه والمباح."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "180341",
+     "١٨٠٣٤١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/180341",
+    "url_ar": "https://islamqa.info/ar/answers/180341",
+    "quote": "الواجب : هو ما أمر به الشارع على وجه الإلزام ... المندوب : هو ما أمر به الشارع لا على وجه الإلزام والحتم ... المحرم أو الممنوع والمحظور : هو ما نهى عنه الشارع على وجه الإلزام بالترك"
+   }
+  ]
+ },
+ {
+  "id": "excuse-of-error-forgetting-compulsion",
+  "name": [
+   "Excuse of error, forgetting, and force",
+   "العذر بالجهل والنسيان والإكراه"
+  ],
+  "plain": [
+   "Sin is lifted when you break a rule through genuine ignorance, forgetting, or force. Once you learn or remember, stop at once.",
+   "يُرفع الإثم عمن خالف عن جهل أو نسيان أو إكراه، فإذا علم أو تذكر أو زال الإكراه وجب عليه الكف فورًا."
+  ],
+  "example": [
+   "Someone in iḥrām who forgets and puts on regular clothes has no sin, and takes them off as soon as they remember.",
+   "من نسي فلبس ثوبًا معتادًا وهو محرم فلا شيء عليه، لكنه يخلعه فور تذكره."
+  ],
+  "hadith": [
+   "ibnmajah:2045"
+  ],
+  "quran": [
+   "2:286",
+   "16:106"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā Arkān al-Islām, pp. 536-537",
+     "فتاوى أركان الإسلام ص ٥٣٦-٥٣٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/36522",
+    "url_ar": "https://islamqa.info/ar/answers/36522",
+    "quote": "إذا فعل شيئاً من محظورات الإحرام ناسياً أو جاهلاً فلا شيء عليه ، ولكن يجب عليه بمجرد ما يزول العذر أن يتخلى عن ذلك المحظور"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "228033",
+     "٢٢٨٠٣٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/228033",
+    "url_ar": "https://islamqa.info/ar/answers/228033",
+    "quote": "تَجَاوَزَ عَنْ أُمَّتِي الْخَطَأَ، وَالنِّسْيَانَ، وَمَا اسْتُكْرِهُوا عَلَيْهِ"
+   }
+  ]
+ }
+]

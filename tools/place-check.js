@@ -1,5 +1,6 @@
 // The Qurʾān opens where it was left: after a page is turned, closed, the app closed and opened again, a look elsewhere, a page
-// marked as read. Run through tools/cdp.js, origin web/index.html. LG=ar for Arabic.
+// marked as read. Run through tools/cdp.js, origin web/index.html over http, as the app itself has a web address: from a file
+// the browser may give a page opened at once after a save the storage as it was before. LG=ar for Arabic.
 const assert = require('node:assert/strict');
 module.exports = async function (p) {
   const ar = process.env.LG === 'ar';
@@ -26,7 +27,15 @@ module.exports = async function (p) {
   const later = (min) => ev(`Date.now=(function(n){return function(){return n()+${min}*6e4}})(Date.now);true`);
   const again = async () => {
     await ev('A.save(true);true');
+    const kept = await ev("localStorage.getItem('adhkar.v10')");
+    await new Promise((r) => setTimeout(r, 300));
+    await p.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try{window.FOUND=localStorage.getItem('adhkar.v10')}catch(e){}`
+    });
     await p.open();
+    /* says which it was, should the place ever be lost: the browser's storage, or the app reading it */
+    const place = (s) => (/"at":\{[^}]*\}/.exec(s || '') || ['nothing'])[0];
+    assert.equal(place(await ev('window.FOUND')), place(kept), 'the browser kept what was saved');
     await wait('!!(window.A&&A.go&&A.quran&&document.querySelector("#app>.view"))');
   };
   await wait('!!(window.A && A.go)');

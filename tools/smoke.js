@@ -899,17 +899,43 @@ for (let i = 0; i < 6; i++) {
       findQ().every(
         (x) =>
           x.target === 3 &&
-          x.refs.some((r) => /abudawud:1523/.test(r.u)) &&
           x.refs.some((r) => /abudawud:5082/.test(r.u)) &&
           x.refs.some((r) => /tirmidhi:3575/.test(r.u))
       ),
-      'after-ṣalāh three Quls switch to 3× with separate morning/evening narrations'
+      'after Fajr the three Quls are three by choice, with the narrations of morning and evening'
     );
+    ok(
+      A.PRAYERS.every((pr) =>
+        A.items('salah', pr)
+          .filter((x) => /^(ikhlas|falaq|nas)$/.test(x.id))
+          .every((x) => x.target === (pr === 'fajr' || pr === 'maghrib' ? 3 : 1))
+      ),
+      'three only after Fajr and Maghrib, once after the other prayers'
+    );
+    {
+      /* done at one, then three is chosen: what was finished stays finished, here and on the ring */
+      const d = A.today(),
+        kept = JSON.stringify([A.S.counts, A.S.done]);
+      A.S.prefs.salahQuls = 1;
+      A.items('salah', 'fajr').forEach((x) => A.setCnt(d, 'salah-fajr', x.id, x.target || 1));
+      A.S.prefs.salahQuls = 3;
+      A.setCnt(d, 'salah-fajr', 'kursi', 2);
+      ok(
+        A.progress(d, 'salah', 'fajr').complete && A.S.done[d + '|salah-fajr'] && A.firstOpen(d, 'salah', 'fajr') === 0,
+        'choosing three does not reopen a session finished at one'
+      );
+      A.setCnt(d, 'salah-fajr', 'kursi', 0);
+      ok(!A.progress(d, 'salah', 'fajr').complete, 'taking a count away does');
+      [A.S.counts, A.S.done] = JSON.parse(kept);
+    }
     A.S.prefs.salahQuls = wasQ;
     const msHtml = A.print.sheets('salah');
     ok(
-      msHtml.includes('×1 or ×3') && msHtml.includes('1523') && msHtml.includes('5082') && msHtml.includes('3575'),
-      'masjid after-ṣalāh printable shows ×1 or ×3 with both verified narrations'
+      msHtml.includes('×1 · Fajr &amp; Maghrib ×3') &&
+        msHtml.includes('1523') &&
+        msHtml.includes('5082') &&
+        msHtml.includes('3575'),
+      'masjid after-ṣalāh printable shows ×1, and ×3 after Fajr and Maghrib, with both verified narrations'
     );
 
     /* Shareable Reminder of the Day for verified high-reward small deeds */
@@ -942,10 +968,24 @@ for (let i = 0; i < 6; i++) {
     A.S.profile.gender = 'f';
     ok(visit(env, '#/').includes('#/women'), 'Today shows Sisters’ fiqh prominently for female profiles');
     ok(visit(env, '#/salah').includes('#/women/salah'), 'Ṣalāh shows Sisters’ fiqh prominently for female profiles');
-    ['salah', 'siyam', 'purity', 'ramadan', 'dress'].forEach((sec) => {
-      const wh = visit(env, '#/women/' + sec);
-      ok(wh.includes('w-tabs') && wh.includes('w-note-box'), 'Sisters’ fiqh renders section: ' + sec);
+    ['salah', 'siyam', 'purity', 'ramadan'].forEach((sec) => {
+      const wh = visit(env, '#/women/' + sec),
+        rows = [...env.w.document.querySelectorAll('#app .w-pt')],
+        bare = rows.filter((b) => {
+          b.click();
+          const s = env.w.document.querySelector('.sheet:not(.out)');
+          return !s || !s.querySelector('a[href^="https://sunnah.com/"]') || /undefined/.test(s.innerHTML);
+        });
+      A.closeSheets();
+      ok(
+        wh.includes('data-href="#/women/' + sec + '" aria-pressed="true"') &&
+          rows.length >= 4 &&
+          !bare.length &&
+          !/undefined/.test(wh),
+        'Sisters’ fiqh opens on the section in its address, each ruling with its narration: ' + sec
+      );
     });
+    ok(visit(env, '#/women/dress').includes('gd-seg'), 'an older link to dress opens its own page');
     A.S.profile.gender = wasGen;
   }
   {
@@ -2134,7 +2174,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'dash-pray updates the X/5 prayed ring immediately'
   );
 
-  /* 8. History compaction rolls >1yr counts into archivedCounts without changing totals */
+  /* 8. History compaction rolls counts older than two months into archivedCounts without changing totals */
   const cenv = boot('2026-11-13T10:00:00Z', settled);
   const oldBk = JSON.parse(cenv.w.A.exportJSON());
   oldBk.state.counts = { '2024-01-10|morning|m1': 33, '2024-01-10|morning|m2': 7, '2026-11-13|morning|m1': 3 };
@@ -2145,8 +2185,33 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       cenv.w.A.S.counts['2026-11-13|morning|m1'] === 3 &&
       cenv.w.A.totals().dhikr === 43 &&
       cenv.w.A.totals().byDay['2024-01-10'] === 40,
-    'counts older than 365 days compact into archivedCounts with identical totals'
+    'counts older than two months compact into archivedCounts with identical totals'
   );
+  /* the text written joins the days put away to the rest: it must read back as the whole record */
+  {
+    const A8 = cenv.w.A,
+      kept = () => JSON.parse(cenv.w.localStorage.getItem('adhkar.v10'));
+    A8.setCnt('2026-11-13', 'morning', 'm1', 9);
+    A8.flushState();
+    ok(
+      require('node:util').isDeepStrictEqual(kept(), JSON.parse(JSON.stringify(A8.S))),
+      'what is saved is the whole record'
+    );
+    ok(
+      kept().archivedItems['2024-01-10']['|morning|m1'] === 33 &&
+        A8.S.archivedItems['2024-01-10']['|morning|m1'] === 33,
+      'a saved record holds the days put away, and saving leaves them in place'
+    );
+    ok(A8.totals().byDay['2026-11-13'] === 9, 'totals follow a count made in the same moment');
+    const more = JSON.parse(A8.exportJSON());
+    more.state.counts = { '2024-02-02|evening|e1': 5 };
+    A8.importJSON(JSON.stringify(more), 'merge');
+    A8.flushState();
+    ok(
+      kept().archivedCounts['2024-02-02'] === 5 && !!kept().archivedItems['2024-02-02'],
+      'days put away by a merge are saved too'
+    );
+  }
 
   /* 9. Backup merge combines two devices without overwriting local settings or higher counts */
   const menv = boot('2026-11-13T10:00:00Z', settled);
@@ -5240,6 +5305,22 @@ setTimeout(function () {
     wBox.innerHTML = wHtml;
     ok(wBox.querySelectorAll('.pp-page.pp-was').length === 2, 'Waṣiyyah printable emits 2 A4 pages');
     ok(!!wBox.querySelector('.was-handoff'), 'Waṣiyyah page 2 includes family sealed-copy hand-off slip');
+
+    /* the code to the app: once on every sheet, and never on the private one */
+    ['morning', 'salah', 'times', 'year', 'family', 'sunnah'].forEach((w) => {
+      const h = A.print.sheets(w, 0, { yearOff: 0 });
+      ok(
+        h.split('class="pp-qr"').length === 2 && h.includes('https://bashyr18.github.io/adhkar/guide/#get'),
+        w + ' printable carries one code to the guide'
+      );
+    });
+    ok(!wHtml.includes('pp-qr'), 'the waṣiyyah carries no code');
+    /* a sūrah runs on as a paragraph, its verse numbers between */
+    ok(!/\(\d\) /.test(mHtml) && /<i>1<\/i>/.test(mHtml), 'transliteration and translation run on, by verse number');
+    ok(
+      tHtml.includes(' – ') || /tt-hright"><p>[^<\d]+ \d{4}/.test(tHtml),
+      'timetable names its Hijri months, not a day'
+    );
 
     env.w.close();
   }

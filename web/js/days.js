@@ -237,6 +237,55 @@
       .join('');
   };
 
+  /* The days others keep. On the day itself, a quiet way to what one asks about it (js/v-answers.js): the greeting, the
+     food, the gift. Nothing is said of the day here, and it waits on no setting: it is there for a day or two a year. */
+  function easter(y) {
+    var a = y % 19,
+      b = Math.floor(y / 100),
+      c = y % 100,
+      h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30,
+      l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7,
+      m = Math.floor((a + 11 * h + 22 * l) / 451),
+      n = h + l - 7 * m + 114;
+    return y + '-0' + Math.floor(n / 31) + '-' + ('0' + ((n % 31) + 1)).slice(-2);
+  }
+  var OTHERS = {
+    christmas: ['', 'Christmas', 'عيد الميلاد'],
+    newyear: ['gregorian-new-year', 'New Year', 'رأس السنة الميلادية'],
+    halloween: ['halloween-celebration', 'Halloween', 'الهالوين'],
+    valentine: ['valentines-day', 'Valentine’s Day', 'عيد الحب'],
+    easter: ['easter-celebration', 'Easter', 'عيد الفصح']
+  };
+  A.othersDay = function (key) {
+    var d = key.slice(5);
+    if (d >= '12-24' && d <= '12-26') return 'christmas';
+    if (d === '12-31' || d === '01-01') return 'newyear';
+    if (d === '10-31') return 'halloween';
+    if (d === '02-14') return 'valentine';
+    var e = easter(+key.slice(0, 4));
+    return key >= A.shift(e, -2) && key <= A.shift(e, 1) ? 'easter' : '';
+  };
+  A.othersDayRow = function (key) {
+    var x = OTHERS[A.othersDay(key)];
+    return x
+      ? '<a class="occ slim press h-sand day-truth" href="#/answers/festivals' +
+          (x[0] && '/' + x[0]) +
+          '"><span class="badge b-s">' +
+          ic('people', 's') +
+          '</span><span class="grow no-tr"><span class="t">' +
+          esc(L(x[1], x[2])) +
+          '</span><span class="d">' +
+          esc(
+            x[0]
+              ? L('What scholars say about it', 'ما قاله أهل العلم فيه')
+              : L('Greetings, food and gifts: what scholars say', 'التهنئة والطعام والهدية في كلام أهل العلم')
+          ) +
+          '</span></span><span class="faint">' +
+          ic('right', 's') +
+          '</span></a>'
+      : '';
+  };
+
   /* One set of translations and references for the sheet, image and plain text. */
   function sections(x) {
     return [

@@ -264,19 +264,84 @@
           .join('') || none(L('Hold a verse to save it', 'اضغط مطوّلًا على آية لحفظها'));
     return h;
   }
-  function found(q) {
+  /* one more line for the verses, under the names and places that answer first */
+  var SHOW = 30,
+    shown = SHOW;
+  function versesOf(q) {
+    var r = A.verses(q, function (ok) {
+      var i = $$('.qx-q').pop();
+      if (i && i.value.trim() === q.trim()) paintIndex(i.value, !ok);
+    });
+    if (!r) return null;
+    if (!r.list.length) return { html: '', n: 0, words: A.find.words(r.words) };
+    return {
+      n: r.list.length,
+      words: A.find.words(r.words),
+      html:
+        '<div class="qf-n">' +
+        L(A.plural(r.list.length, 'verse'), r.list.length === 1 ? 'آية واحدة' : 'الآيات ' + N(r.list.length)) +
+        '</div>' +
+        r.list.slice(0, shown).map(A.find.row).join('') +
+        (r.list.length > shown
+          ? '<button type="button" class="btn sec sm qf-more" data-a="q-more">' + L('Show more', 'المزيد') + '</button>'
+          : '')
+    };
+  }
+  A.acts['q-more'] = function (el) {
+    var l = el.closest('.qx-l'),
+      at = $$('.qf-r', l).length,
+      i = $('.qx-q', l.closest('.qx'));
+    shown += 60;
+    paintIndex(i.value);
+    var next = $$('.qf-r', l)[at];
+    if (next) next.focus({ preventScroll: true });
+  };
+  A.acts['q-word'] = function (el) {
+    var i = $$('.qx-q, #q').pop();
+    if (!i) return;
+    var v = i.value.replace(/\S*$/, '') + el.dataset.w + ' ';
+    i.value = v;
+    i.dispatchEvent(new Event('input'));
+    i.focus();
+  };
+  A.acts['q-verse'] = function (el, e) {
+    if (e && (e.ctrlKey || e.metaKey || e.shiftKey)) return;
+    if (e) e.preventDefault();
+    var to = el.getAttribute('href');
+    A.closeSheets();
+    A.go(to);
+  };
+  function verseAt(s, a) {
+    return row({
+      p: K.pageOf(s, a),
+      lead: seal(N(a)),
+      t: esc(ref(s, a)),
+      sub: L('Verse', 'آية'),
+      end: name(s)
+    });
+  }
+  function found(q, failed) {
+    var at = A.find && (A.find.place(q) || A.find.named(q));
+    if (at) return verseAt(at.s, at.a);
+    var letters = !/^[\d\s:.]*$/.test(western(q)) && plain(q).replace(/\s/g, '').length > 1,
+      v = letters ? versesOf(q) : null,
+      names = places(q);
+    if (!letters || failed) return names || none(L('Nothing by that name', 'لا شيء بهذا الاسم'));
+    if (!v)
+      return (
+        names +
+        '<div class="qf-wait" role="status" aria-label="' +
+        L('Searching', 'جارٍ البحث') +
+        '"><i></i><i></i><i></i></div>'
+      );
+    return v.words + names + v.html || none(L('Nothing found', 'لا نتائج'));
+  }
+  function places(q) {
     var w = western(q),
       m = /^\s*(\d{1,3})\s*[:.\s]\s*(\d{1,3})\s*$/.exec(w),
       n = /^\s*(\d{1,3})\s*$/.exec(w),
       h = '';
-    if (m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= Q.s[m[1] - 1][3])
-      return row({
-        p: K.pageOf(+m[1], +m[2]),
-        lead: seal(N(+m[2])),
-        t: esc(ref(+m[1], +m[2])),
-        sub: L('Verse', 'آية'),
-        end: name(+m[1])
-      });
+    if (m && +m[1] >= 1 && +m[1] <= 114 && +m[2] >= 1 && +m[2] <= Q.s[m[1] - 1][3]) return verseAt(+m[1], +m[2]);
     if (n && +n[1] >= 1 && +n[1] <= 604)
       h += row({
         p: +n[1],
@@ -287,20 +352,32 @@
       });
     if (n && +n[1] >= 1 && +n[1] <= 30) h += juzRow(+n[1]);
     w = plain(q);
+    /* by the sound of the name too, once the finder is here: yaseen, baqara */
+    if (!n && A.find)
+      return (
+        h +
+        A.find
+          .suras(q)
+          .slice(0, 5)
+          .map(function (x) {
+            return suraRow(x.s);
+          })
+          .join('')
+      );
     Q.s.forEach(function (x, i) {
       if ((n && +n[1] === i + 1) || (!n && w && (plain(x[0]).indexOf(w) >= 0 || plain(x[1]).indexOf(w) >= 0)))
         h += suraRow(i + 1);
     });
-    return h || none(L('Nothing by that name', 'لا شيء بهذا الاسم'));
+    return h;
   }
   function indexHTML() {
     return (
       '<div class="qx-bar"><label class="search qx-s">' +
       ic('search', 's') +
       '<input type="search" class="qx-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="' +
-      L('Sūrah, page or 2:255', 'سورة أو صفحة أو ٢:٢٥٥') +
+      L('Sūrah, 2:255 or any words', 'سورة أو ٢:٢٥٥ أو أي كلمات') +
       '" aria-label="' +
-      L('Go to', 'انتقل إلى') +
+      L('Search the Qurʾān', 'البحث في القرآن') +
       '" /></label><div class="seg sm">' +
       [
         ['sura', L('Sūrahs', 'السور')],
@@ -339,28 +416,50 @@
     el.innerHTML = ic(on ? 'close' : 'search', 's');
     el.setAttribute('aria-label', on ? L('Close', 'إغلاق') : L('Search', 'بحث'));
     i.value = '';
-    if (on) i.focus();
-    else paintIndex();
+    if (on) {
+      A.hintDone('sura');
+      i.focus({ preventScroll: true });
+      /* what is found stands under the field, not under everything above it */
+      if (!x.closest('.sheet')) {
+        scrollTo({ top: x.getBoundingClientRect().top + scrollY - 8, behavior: 'instant' });
+        /* the page's small header comes down as it goes up: what is found starts below it */
+        setTimeout(function () {
+          var over = $('.qx-bar', x).getBoundingClientRect().bottom - $('.qx-l', x).getBoundingClientRect().top;
+          if (x.isConnected && over > 0) scrollBy({ top: -over, behavior: 'instant' });
+        }, 60);
+      }
+    } else paintIndex();
   };
-  function paintIndex(q) {
+  function paintIndex(q, failed) {
     var l = $$('.qx-l').pop();
     if (!l) return;
     $$('.qx-bar button', l.parentNode).forEach(function (b) {
       b.setAttribute('aria-pressed', !q && b.dataset.v === F.tab);
     });
     l.className = 'qx-l ' + (q ? 'found' : F.tab);
-    l.innerHTML = q ? found(q) : list();
+    l.innerHTML = q ? found(q, failed) : list();
   }
   function bindIndex(root) {
     var i = $('.qx-q', root),
       l = $('.qx-l', root),
       t = null;
     i.addEventListener('input', function () {
-      paintIndex(i.value.trim());
+      shown = SHOW;
+      A.hintDone('sura');
+      paintIndex(i.value.trim() && i.value);
     });
+    /* fetched while the first letter is still being thought of */
+    i.addEventListener(
+      'focus',
+      function () {
+        A.hintDone('sura');
+        A.verses('', function () {});
+      },
+      { once: true }
+    );
     i.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
-      var f = $('.qx-r', l);
+      var f = $('.qx-r, .qf-r', l);
       if (f && i.value.trim()) f.click();
     });
     /* a sūrah held opens what can be done with the whole of it */
@@ -724,7 +823,9 @@
           : L('Recite and rise', 'اقرأ وارتقِ')) +
         '</div><h1>' +
         L('Qurʾān', 'القرآن') +
-        '</h1></div></header><div class="qh"><div class="qh-a">' +
+        '</h1></div><div class="acts">' +
+        A.meButton() +
+        '</div></header><div class="qh"><div class="qh-a">' +
         hero(ways[0]) +
         strip(ways.slice(1)) +
         (off.length

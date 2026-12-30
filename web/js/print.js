@@ -44,6 +44,187 @@
     };
   }
 
+  /* ---------- the code that leads to the app ----------
+     The guide's download part, where Android, Windows or a watch is chosen. It sits in the empty corner of a sheet's
+     heading, so it takes no room from what is printed. Never on the waṣiyyah: that is a private paper.
+     Written by tools/print_kit.py: the address, the modules on a side, and their bits. */
+  var QR = {
+    en: [
+      'https://bashyr18.github.io/adhkar/guide/#get',
+      33,
+      '/tTbP8FGF9BuiBWLt1Jz9dul5JLsEeHxB/qqqv4BJNMAt1L2pbQcX5tm3rJfMZvXArJ4ElHAYOcUm+xvCrk4RXzMFlMVbiaWpvZIqnKew6WxiTCuEoR3KusJNGwKhs6piSfKuzdA/YBSqEY/o4bqEF2T8fuhlJ+l1SPoruuYytkEJ+Nx/sXlKgA='
+    ],
+    ar: [
+      'https://bashyr18.github.io/adhkar/guide/?lang=ar#get',
+      33,
+      '/hzfP8EboRBuvXmrt1RyNduq0nLsFIwFB/qqqv4BQhoAvkdBPljgXZtRtmmygZ5h2d+rErnHiHzpLY9ZsdR4GV3M/6Zo2Ii6f5vrrPMe3Trc/+KpqSnFRTvbNivHMhUgInh8ppFB/QBYHsV/nOpq0FfTsfupwg/N1k7OfuoAqtkEjSjc/rZD8QA='
+    ]
+  };
+  function qr() {
+    var q = QR[A.ar() ? 'ar' : 'en'],
+      n = q[1],
+      raw = atob(q[2]),
+      d = '';
+    for (var i = 0; i < n * n; i++) {
+      if ((raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1) d += 'M' + (i % n) + ' ' + Math.floor(i / n) + 'h1v1h-1z';
+    }
+    return (
+      '<a class="pp-qr" href="' +
+      q[0] +
+      '"><svg viewBox="0 0 ' +
+      n +
+      ' ' +
+      n +
+      '" shape-rendering="crispEdges" aria-hidden="true"><path d="' +
+      d +
+      '"/></svg><small>' +
+      esc(L('Get the app', 'حمّل التطبيق')) +
+      '</small></a>'
+    );
+  }
+  /* a waqf mark stays with the word before it, never alone at the head of a line */
+  function arText(s) {
+    return esc(s).replace(/ (?=[\u06D6-\u06DC])/g, '\u00a0');
+  }
+  /* how it is said and what it means, side by side when both are shown; a sūrah runs on, its verse numbers between */
+  function meaning(it, tr, en) {
+    var run = function (s) {
+      return esc(s.replace(/\s*\n\s*/g, ' ')).replace(/\((\d+)\) /g, '<i>$1</i>\u00a0');
+    };
+    tr = tr && it.tr ? '<p class="pp-tr">' + run(it.tr) + '</p>' : '';
+    en = en && it.en ? '<p class="pp-en">' + run(it.en) + '</p>' : '';
+    return tr && en ? '<div class="pp-two">' + tr + en + '</div>' : tr + en;
+  }
+
+  /* ---------- a sheet of many pages ----------
+     The dhikr are measured, then set on as few pages as they need, in the largest type that keeps to that number. They
+     are shared out so that no page is crowded and none nearly empty, and what is left over opens the space between them.
+     Where nothing can be measured, one long table that the printer breaks for itself. */
+  function flow(cls, name, head, items, foot) {
+    var box = document.createElement('div'),
+      best = null;
+    box.className = 'pp-measure';
+    box.innerHTML = '<div class="pp-page pp-many ' + cls + '">' + head + items.join('') + foot + '</div>';
+    document.body.appendChild(box);
+    var page = box.firstChild,
+      kids = [].slice.call(page.children),
+      mm = page.offsetWidth / 210,
+      room = 268 * mm;
+    var sizes = function (k) {
+      page.style.setProperty('--k', k);
+      var top = kids.map(function (e) {
+        return e.getBoundingClientRect().top;
+      });
+      return kids.map(function (e, i) {
+        return i < kids.length - 1 ? top[i + 1] - top[i] : e.getBoundingClientRect().bottom - top[i];
+      });
+    };
+    /* the fairest way to set n items on p pages: the least sum of the squares of what each leaves empty */
+    var share = function (h, p) {
+      var n = items.length,
+        memo = {};
+      var from = function (i, left) {
+        var at = i + '/' + left;
+        if (at in memo) return memo[at];
+        var used = (i ? 0 : h[0]) + 0,
+          out = null;
+        for (var j = i; j < n; j++) {
+          used += h[j + 1];
+          var last = j === n - 1,
+            free = room - used - (last ? h[n + 1] : 0);
+          if (free < 0) break;
+          if (last !== (left === 1)) continue;
+          var rest = last ? { cost: 0, cuts: [] } : from(j + 1, left - 1);
+          if (rest && (!out || free * free + rest.cost < out.cost))
+            out = { cost: free * free + rest.cost, cuts: [{ to: j + 1, free: free }].concat(rest.cuts) };
+        }
+        return (memo[at] = out);
+      };
+      return from(0, p);
+    };
+    if (mm) {
+      var ks = [0.95, 1, 1.05, 1.1, 1.15, 1.2],
+        most = 0,
+        low = 0,
+        high = ks.length - 1;
+      var attempt = function (x) {
+        var h = sizes(ks[x]),
+          p = 1,
+          got = null;
+        while (p <= (most || items.length) && !(got = share(h, p))) p++;
+        if (!got) return false;
+        most = p;
+        best = { k: ks[x], cuts: got.cuts };
+        return true;
+      };
+      /* the fewest pages at the smallest type, then the largest type that needs no more */
+      if (attempt(0))
+        while (low < high) {
+          var mid = Math.ceil((low + high) / 2);
+          if (attempt(mid)) low = mid;
+          else high = mid - 1;
+        }
+    }
+    if (best) {
+      page.style.setProperty('--k', best.k);
+      /* the shorter of the two columns is given a little more leading, so that they end on the same line */
+      [].forEach.call(page.querySelectorAll('.pp-two'), function (two) {
+        var a = two.children[0],
+          b = two.children[1],
+          low = a.offsetHeight < b.offsetHeight ? a : b,
+          high = low === a ? b : a,
+          px = parseFloat(getComputedStyle(low).fontSize),
+          lines = Math.round(low.offsetHeight / (parseFloat(getComputedStyle(low).lineHeight) || px * 1.5));
+        if (lines > 1) low.style.lineHeight = Math.min(1.9, high.offsetHeight / lines / px).toFixed(3);
+      });
+      items = kids.slice(1, -1).map(function (e) {
+        return e.outerHTML;
+      });
+    }
+    box.remove();
+    if (!best)
+      return (
+        '<table class="pp-flow ' +
+        cls +
+        '"><thead><tr><td><div class="pp-sp"></div></td></tr></thead><tfoot><tr><td><div class="pp-sp"></div></td></tr></tfoot><tbody><tr><td>' +
+        head +
+        items.join('') +
+        foot +
+        '</td></tr></tbody></table>'
+      );
+    var start = 0,
+      total = best.cuts.length;
+    return best.cuts
+      .map(function (c, i) {
+        var part = items.slice(start, c.to),
+          air = Math.min(13, c.free / mm / part.length);
+        start = c.to;
+        return (
+          '<div class="pp-page pp-many ' +
+          cls +
+          '" style="--k:' +
+          best.k +
+          ';--air:' +
+          air.toFixed(2) +
+          'mm">' +
+          (i ? '' : head) +
+          part.join('') +
+          (i === total - 1 ? foot : '') +
+          (total > 1
+            ? '<div class="pp-no"><span>' +
+              esc(name) +
+              '</span><span>' +
+              A.fmtN(i + 1) +
+              ' / ' +
+              A.fmtN(total) +
+              '</span></div>'
+            : '') +
+          '</div>'
+        );
+      })
+      .join('');
+  }
+
   /* ---------- Print and PDF ---------- */
   function sheetsFor(what, month, opt) {
     opt = opt || {};
@@ -109,7 +290,7 @@
       '<div class="pp-page pp-week ' +
       (sunnah ? 'pp-sunnah' : 'pp-fam') +
       '"><header class="pp-h"><div><small>' +
-      esc(T('Adhkār')) +
+      esc(L('Adhkār', 'أذكار')) +
       ' · ' +
       esc(L('Weekly chart', 'جدول أسبوعي')) +
       '</small><h2>' +
@@ -118,7 +299,9 @@
       esc(L('Name', 'الاسم')) +
       '</span><i></i><span>' +
       esc(L('Week of', 'بداية الأسبوع')) +
-      '</span><i></i></div></header><table class="pp-fc"><colgroup><col class="fc-day"><col span="' +
+      '</span><i></i></div>' +
+      qr() +
+      '</header><table class="pp-fc"><colgroup><col class="fc-day"><col span="' +
       cols.length +
       '">' +
       (sunnah ? '<col class="fc-notes">' : '') +
@@ -225,7 +408,7 @@
 
     return (
       '<div class="pp-page pp-year"><header class="pp-h yp-top"><div><small>' +
-      esc(T('Adhkār')) +
+      esc(L('Adhkār', 'أذكار')) +
       ' · ' +
       esc(L('One-Year Wall Planner', 'مخطط السنة الواحدة للحائط')) +
       '</small><div class="yp-title-row"><h2>' +
@@ -236,7 +419,9 @@
       esc(L('Name / Household', 'الاسم / الأسرة')) +
       '</span><i></i><span>' +
       esc(L('Daily commitment', 'الورد اليومي')) +
-      '</span><i></i></div></header><div class="yp-grid">' +
+      '</span><i></i></div>' +
+      qr() +
+      '</header><div class="yp-grid">' +
       monthsHtml +
       '</div><footer class="yp-foot"><div class="yp-key"><span><i class="yp-sw"></i>' +
       esc(L('Tick each day', 'ضع علامة لكل يوم')) +
@@ -246,9 +431,7 @@
       esc(L('Ramaḍān', 'رمضان')) +
       '</span></div><div class="yp-goal"><b>' +
       esc(L('Year’s intention', 'نية العام')) +
-      '</b><i></i></div><span class="yp-credit">' +
-      esc(L('Free, from the Adhkār app.', 'مجانًا من تطبيق أذكار.')) +
-      '</span></footer></div>'
+      '</b><i></i></div></footer></div>'
     );
   }
 
@@ -259,64 +442,64 @@
       ar = A.ar(),
       showTr = A.showTr(),
       showEn = A.showEn();
-    var rows = items
-      .map(function (it, i) {
-        var isTahlil = it.uid === 'tahlil' && window.DATA && window.DATA.items && window.DATA.items.daily100,
-          rawRefs = isTahlil
-            ? (window.DATA.items.tahlil.refs || []).concat(window.DATA.items.daily100.refs || [])
-            : it.refs || [],
-          seenRef = {},
-          refs = rawRefs
-            .filter(function (r) {
-              if (!r || !r.l || seenRef[r.l]) return false;
-              seenRef[r.l] = 1;
-              return true;
-            })
-            .map(function (r) {
-              return T(r.l);
-            })
-            .join(' · '),
-          countBadge = isTahlil
-            ? '<span class="pp-x">' +
-              esc(L('×' + A.fmtN(10) + ' or ×' + A.fmtN(100), '×' + A.fmtN(10) + ' أو ×' + A.fmtN(100))) +
-              '</span>'
-            : it.target > 1
-              ? '<span class="pp-x">×' + A.fmtN(it.target) + '</span>'
-              : '';
-        return (
-          '<article class="pp-it"><div class="pp-ih"><span class="pp-n">' +
-          A.fmtN(i + 1) +
-          '</span><b>' +
-          esc(T(it.title)) +
-          '</b>' +
-          countBadge +
-          '</div><p class="pp-ar" lang="ar" dir="rtl">' +
-          esc(it.ar) +
-          '</p>' +
-          (showTr && it.tr ? '<p class="pp-tr">' + esc(it.tr) + '</p>' : '') +
-          (showEn && it.en ? '<p class="pp-en"><span>' + esc(T('Translation')) + '</span>' + esc(it.en) + '</p>' : '') +
-          (refs ? '<p class="pp-ref">' + esc(refs) + '</p>' : '') +
-          '</article>'
-        );
-      })
-      .join('');
-    return (
-      '<table class="pp-flow"><thead><tr><td><div class="pp-sp"></div></td></tr></thead><tfoot><tr><td><div class="pp-sp"></div></td></tr></tfoot><tbody><tr><td><div class="pp-sheet"><header class="pp-h"><div><small>' +
-      esc(T('Adhkār')) +
-      '</small><h2>' +
-      esc(T(c.title)) +
-      '</h2></div>' +
-      (ar ? '' : '<p lang="ar" dir="rtl">' + esc(c.ar || '') + '</p>') +
-      '</header>' +
-      rows +
+    var rows = items.map(function (it, i) {
+      var isTahlil = it.uid === 'tahlil' && window.DATA && window.DATA.items && window.DATA.items.daily100,
+        rawRefs = isTahlil
+          ? (window.DATA.items.tahlil.refs || []).concat(window.DATA.items.daily100.refs || [])
+          : it.refs || [],
+        seenRef = {},
+        refs = rawRefs
+          .filter(function (r) {
+            if (!r || !r.l || seenRef[r.l]) return false;
+            seenRef[r.l] = 1;
+            return true;
+          })
+          .map(function (r) {
+            return T(r.l);
+          })
+          .join(' · '),
+        countBadge = isTahlil
+          ? '<span class="pp-x">' +
+            esc(L('×' + A.fmtN(10) + ' or ×' + A.fmtN(100), '×' + A.fmtN(10) + ' أو ×' + A.fmtN(100))) +
+            '</span>'
+          : it.target > 1
+            ? '<span class="pp-x">×' + A.fmtN(it.target) + '</span>'
+            : '';
+      return (
+        '<article class="pp-it"><div class="pp-ih"><span class="pp-n">' +
+        A.fmtN(i + 1) +
+        '</span><b>' +
+        esc(T(it.title)) +
+        '</b>' +
+        countBadge +
+        '</div><p class="pp-ar" lang="ar" dir="rtl">' +
+        arText(it.ar) +
+        '</p>' +
+        meaning(it, showTr, showEn) +
+        (refs ? '<p class="pp-ref">' + esc(refs) + '</p>' : '') +
+        '</article>'
+      );
+    });
+    return flow(
+      '',
+      ar ? c.ar || T(c.title) : T(c.title),
+      '<header class="pp-h"><div><small>' +
+        esc(L('Adhkār', 'أذكار')) +
+        '</small><h2>' +
+        esc(ar ? c.ar || T(c.title) : T(c.title)) +
+        '</h2></div>' +
+        (ar ? '' : '<div><p lang="ar" dir="rtl">' + esc(c.ar || '') + '</p></div>') +
+        qr() +
+        '</header>',
+      rows,
       '<footer class="pp-f">' +
-      esc(
-        L(
-          'Arabic from Ḥiṣn al-Muslim; translations from sunnah.com and The Clear Quran. Free, from the Adhkār app.',
-          'النصوص العربية من حصن المسلم والمصحف الشريف. مجانًا من تطبيق أذكار.'
-        )
-      ) +
-      '</footer></div></td></tr></tbody></table>'
+        esc(
+          L(
+            'Arabic from Ḥiṣn al-Muslim; translations from sunnah.com and The Clear Quran. Free, from the Adhkār app.',
+            'النصوص العربية من حصن المسلم والمصحف الشريف. مجانًا من تطبيق أذكار.'
+          )
+        ) +
+        '</footer>'
     );
   }
 
@@ -381,8 +564,8 @@
                   '</span></div><p class="ms-ar ms-ar-trio" lang="ar" dir="rtl">' +
                   esc(x.ar) +
                   '</p>' +
-                  (showTr && x.tr ? '<p class="ms-tr">' + esc(x.tr) + '</p>' : '') +
-                  (showEn && x.en ? '<p class="ms-en">' + esc(x.en) + '</p>' : '') +
+                  (showTr && x.tr ? '<p class="pp-tr">' + esc(x.tr) + '</p>' : '') +
+                  (showEn && x.en ? '<p class="pp-en">' + esc(x.en) + '</p>' : '') +
                   '</div>'
                 );
               })
@@ -395,18 +578,13 @@
         continue;
       }
 
-      var isQul = it.uid === 'ikhlas' || it.uid === 'falaq' || it.uid === 'nas';
+      var isQul = A.QULS.ids.indexOf(it.uid) >= 0;
       var rawRefs = isQul
-        ? (it.refs || [])
+        ? it.refs
             .filter(function (r) {
               return /quran\.com/.test(r.u || '');
             })
-            .concat([
-              { l: 'Sunan Abī Dāwūd 1523' },
-              { l: 'Sunan Abī Dāwūd 5082' },
-              { l: 'Jāmiʿ at-Tirmidhī 3575' },
-              { l: 'Ḥiṣn al-Muslim 70' }
-            ])
+            .concat(A.QULS.once, A.QULS.three)
         : it.refs || [];
       var refs = rawRefs
         .map(function (r) {
@@ -421,18 +599,9 @@
           })
           .join(ar ? ' و' : ' & ');
         onlyTag = '<span class="ms-only">' + esc(L('After ', 'بعد ') + pList) + '</span>';
-      } else if (isQul) {
-        onlyTag = '<span class="ms-only">' + esc(L('3× Fajr & Maghrib', '٣× الفجر والمغرب')) + '</span>';
       }
-      var repLabel = isQul ? L('×1 or ×3', '×١ أو ×٣') : '×' + A.fmtN(it.target || 1);
-      var noteTxt = isQul
-        ? L(
-            'Once after every obligatory prayer (Abū Dāwūd 1523, Ṣaḥīḥ); three times after Fajr and Maghrib (Abū Dāwūd 5082, at-Tirmidhī 3575, Ḥasan).',
-            'مرة بعد كل صلاة مكتوبة (أبو داود ١٥٢٣، صحيح)، وثلاث مرات بعد الفجر والمغرب (أبو داود ٥٠٨٢، الترمذي ٣٥٧٥، حسن).'
-          )
-        : it.note && !ar
-          ? it.note
-          : '';
+      var repLabel = isQul ? L('×1 · Fajr & Maghrib ×3', '×١ · الفجر والمغرب ×٣') : '×' + A.fmtN(it.target || 1);
+      var noteTxt = it.note && !ar ? it.note : '';
       blocks.push(
         '<article class="ms-card"><div class="ms-head"><span class="ms-num">' +
           A.fmtN(i + 1) +
@@ -443,35 +612,37 @@
           '<span class="ms-rep">' +
           esc(repLabel) +
           '</span></div><p class="ms-ar" lang="ar" dir="rtl">' +
-          esc(it.ar) +
+          arText(it.ar) +
           '</p>' +
-          (showTr && it.tr ? '<p class="ms-tr">' + esc(it.tr) + '</p>' : '') +
-          (showEn && it.en ? '<p class="ms-en">' + esc(it.en) + '</p>' : '') +
+          meaning(it, showTr, showEn) +
           (noteTxt ? '<p class="ms-note">' + esc(noteTxt) + '</p>' : '') +
           (refs ? '<p class="ms-ref">' + esc(refs) + '</p>' : '') +
           '</article>'
       );
     }
 
-    return (
-      '<table class="pp-flow pp-masjid"><thead><tr><td><div class="pp-sp"></div></td></tr></thead><tfoot><tr><td><div class="pp-sp"></div></td></tr></tfoot><tbody><tr><td><div class="pp-sheet ms-sheet"><header class="ms-banner">' +
-      (masjid ? '<div class="ms-place">' + esc(masjid) + '</div>' : '') +
-      '<div class="ms-eyebrow">' +
-      esc(L('Masjid & Home Sheet · Authentic Sunnah', 'لوحة المسجد والبيت · من السنة الصحيحة')) +
-      '</div><h2>' +
-      esc(L('Adhkār After Obligatory Ṣalāh', 'أذكار بعد الصلاة المكتوبة')) +
-      '</h2>' +
-      (ar ? '' : '<p class="ms-ar-sub" lang="ar" dir="rtl">أذكار بعد الصلاة المكتوبة</p>') +
-      '</header><div class="ms-list">' +
-      blocks.join('') +
-      '</div><footer class="pp-f ms-foot">' +
-      esc(
-        L(
-          'Every wording and count is sourced from Ṣaḥīḥ al-Bukhārī, Ṣaḥīḥ Muslim, Sunan Ibn Mājah, Ḥiṣn al-Muslim and the Qurʾān. Free for masājid, from the Adhkār app.',
-          'جميع الألفاظ والأعداد موثّقة من الصحيحين وسنن ابن ماجه وحصن المسلم والقرآن الكريم. مجانًا للمساجد من تطبيق أذكار.'
-        )
-      ) +
-      '</footer></div></td></tr></tbody></table>'
+    return flow(
+      'pp-masjid',
+      L('Adhkār After Obligatory Ṣalāh', 'أذكار بعد الصلاة المكتوبة'),
+      '<header class="ms-banner">' +
+        qr() +
+        (masjid ? '<div class="ms-place">' + esc(masjid) + '</div>' : '') +
+        '<div class="ms-eyebrow">' +
+        esc(L('Masjid & Home Sheet · Authentic Sunnah', 'لوحة المسجد والبيت · من السنة الصحيحة')) +
+        '</div><h2>' +
+        esc(L('Adhkār After Obligatory Ṣalāh', 'أذكار بعد الصلاة المكتوبة')) +
+        '</h2>' +
+        (ar ? '' : '<p class="ms-ar-sub" lang="ar" dir="rtl">أذكار بعد الصلاة المكتوبة</p>') +
+        '</header>',
+      blocks,
+      '<footer class="pp-f ms-foot">' +
+        esc(
+          L(
+            'Every wording and count is sourced from Ṣaḥīḥ al-Bukhārī, Ṣaḥīḥ Muslim, Sunan Ibn Mājah, Ḥiṣn al-Muslim and the Qurʾān. Free for masājid, from the Adhkār app.',
+            'جميع الألفاظ والأعداد موثّقة من الصحيحين وسنن ابن ماجه وحصن المسلم والقرآن الكريم. مجانًا للمساجد من تطبيق أذكار.'
+          )
+        ) +
+        '</footer>'
     );
   }
 
@@ -495,7 +666,6 @@
       ar = A.ar(),
       loc = ar ? 'ar' : 'en-GB',
       cols = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'],
-      today = A.today(),
       body = '';
 
     for (var d = 1; d <= days; d++) {
@@ -508,7 +678,6 @@
       body +=
         '<tr class="' +
         (fri ? 'fri' : '') +
-        (key === today ? ' now' : '') +
         '"><td class="d"><b>' +
         A.fmtN(d) +
         '</b> <span>' +
@@ -536,9 +705,9 @@
         timeZone: 'UTC'
       }),
       hRange = A.hijriText ? A.hijriText(firstKey) : '';
-    if (A.HIJRI_M && hFirst && hLast) {
-      var hm1 = T(A.HIJRI_M[hFirst.m - 1] || ''),
-        hm2 = T(A.HIJRI_M[hLast.m - 1] || '');
+    if (hFirst && hLast) {
+      var hm1 = hFirst.name,
+        hm2 = hLast.name;
       if (hFirst.m !== hLast.m) {
         hRange =
           hFirst.y === hLast.y
@@ -578,9 +747,9 @@
       (methodLabel ? '<div class="tt-sub">' + esc(methodLabel + ' · ' + asrLabel) + '</div>' : '') +
       '</div><div class="tt-hright"><p>' +
       esc(hRange) +
-      '</p><small>' +
-      esc(T('Adhkār')) +
-      '</small></div></header><table class="pp-times"><thead><tr><th>' +
+      '</p></div>' +
+      qr() +
+      '</header><table class="pp-times"><thead><tr><th>' +
       esc(T('Day')) +
       '</th><th>' +
       esc(L('Hijri', 'هجري')) +
@@ -660,9 +829,9 @@
 
     var page1 =
       '<div class="pp-page pp-was"><div class="was-frame"><header class="was-head"><small>' +
-      esc(T('Adhkār')) +
+      esc(L('Adhkār', 'أذكار')) +
       ' · ' +
-      esc(L('Islamic Will & Trusts Record · Page 1 of 2', 'الوصية الشرعية وسجلّ الحقوق · صفحة ١ من ٢')) +
+      esc(L('Islamic Will & Trusts Record', 'الوصية الشرعية وسجلّ الحقوق')) +
       '</small><h2>' +
       esc(L('My Waṣiyyah', 'وصيتي الشرعية')) +
       '</h2>' +
@@ -732,14 +901,14 @@
         )
       ) +
       '</span><span>' +
-      esc(L('Page 1 / 2', '١ / ٢')) +
+      esc(L('Page 1 of 2', 'صفحة ١ من ٢')) +
       '</span></footer></div></div>';
 
     var page2 =
       '<div class="pp-page pp-was"><div class="was-frame"><header class="was-head sm"><small>' +
-      esc(T('Adhkār')) +
+      esc(L('Adhkār', 'أذكار')) +
       ' · ' +
-      esc(L('Islamic Will & Trusts Record · Page 2 of 2', 'الوصية الشرعية وسجلّ الحقوق · صفحة ٢ من ٢')) +
+      esc(L('Islamic Will & Trusts Record', 'الوصية الشرعية وسجلّ الحقوق')) +
       '</small><div class="was-p2-name">' +
       esc(d.name ? d.name : L('Name:', 'الاسم:')) +
       '</div></header><section class="was-sec"><h3><span>' +
@@ -787,7 +956,7 @@
       '</div></div></div></aside><footer class="was-foot"><span>' +
       esc(L('Free, offline-first, from the Adhkār app.', 'مجانًا ودون إنترنت من تطبيق أذكار.')) +
       '</span><span>' +
-      esc(L('Page 2 / 2', '٢ / ٢')) +
+      esc(L('Page 2 of 2', 'صفحة ٢ من ٢')) +
       '</span></footer></div></div>';
 
     return page1 + page2;
@@ -859,8 +1028,8 @@
       '.bar button{width:auto;margin:0;padding:9px 20px;font-size:13.5px;box-shadow:none}' +
       '.bar .sec{background:transparent;color:var(--ink);border:1px solid var(--line)}' +
       '#doc{padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:18px}' +
-      '.pp-page{width:210mm;height:297mm;flex:none;padding:8mm 9.5mm;background:#fff;color:#1c1914;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}' +
-      '.was-frame{height:100%;border:.65mm solid #b8873a;outline:.25mm solid #d8bf8a;outline-offset:-1.8mm;padding:5mm 6.5mm;display:flex;flex-direction:column;gap:3mm}' +
+      '.pp-page{width:210mm;min-height:296.5mm;flex:none;display:flex;padding:8mm 9.5mm;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:#fff;color:#1c1914;box-shadow:0 18px 50px rgba(0,0,0,.5)}' +
+      '.was-frame{flex:1;min-width:0;-webkit-box-decoration-break:clone;box-decoration-break:clone;border:.65mm solid #b8873a;outline:.25mm solid #d8bf8a;outline-offset:-1.8mm;padding:5mm 6.5mm;display:flex;flex-direction:column;gap:3mm}' +
       '.was-head{border-bottom:.55mm double #b8873a;padding-bottom:2.2mm;text-align:center}' +
       '.was-head.sm{display:flex;justify-content:space-between;align-items:baseline;text-align:start}' +
       '.was-head small{font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#8a6420;font-weight:700}' +
@@ -873,11 +1042,11 @@
       '.was-grid2{display:grid;grid-template-columns:1fr 1fr;gap:2mm 4.5mm}' +
       '.was-f label{display:block;font-size:7.4pt;color:#786d5c;margin-bottom:.4mm}' +
       '.was-in{min-height:5.2mm;border-bottom:.3mm solid #bfa980;font-size:9.4pt;padding:.4mm 0;color:#1c1914}' +
-      '.was-line{height:5.4mm;border-bottom:.28mm solid #cbb996}' +
-      '.was-val{white-space:pre-line;font-size:9pt;line-height:1.45;padding:1.4mm 2.2mm;background:#fcfaf5;border:.25mm solid #e5d8bd;border-radius:1.4mm}' +
+      '.was-sec:has(>.was-line){flex:1 1 auto;display:flex;flex-direction:column}.was-line{flex:1 1 5.4mm;min-height:5.4mm;max-height:9mm;border-bottom:.28mm solid #cbb996}' +
+      '.was-val{white-space:pre-line;overflow-wrap:anywhere;font-size:9pt;line-height:1.45;padding:1.4mm 2.2mm;background:#fcfaf5;border:.25mm solid #e5d8bd;border-radius:1.4mm}' +
       '.was-tbl{width:100%;border-collapse:collapse;font-size:8.2pt}' +
       '.was-tbl th{background:#f3ecdc;color:#5c4518;border:.25mm solid #cbb68a;padding:1.2mm 1.8mm;text-align:start;font-size:7.5pt}' +
-      '.was-tbl td{border:.25mm solid #d8cbb0;height:6.2mm;padding:.8mm 1.8mm}' +
+      '.was-tbl td{border:.25mm solid #d8cbb0;height:7.4mm;padding:.8mm 1.8mm}' +
       '.was-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}' +
       '.was-sig{border:.28mm solid #d8cbb0;border-radius:1.6mm;padding:1.6mm 2mm;background:#fdfbf7}' +
       '.was-sig b{display:block;font-size:7.5pt;color:#5f5546;margin-bottom:6.5mm}' +
@@ -1037,7 +1206,29 @@
   }
 
   /* Put the paper in place, then hand it to the device's own print dialog (a PDF is one of its printers) */
+  /* the paper is measured, so its letters must be here first */
+  var inked = false;
+  function ink() {
+    if (inked || !document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all(
+      ['17pt "Amiri Quran"', '17pt Amiri', '500 10pt Quicksand', '700 10pt Quicksand', '500 10pt "Plex Arabic"'].map(
+        function (f) {
+          return document.fonts.load(f, 'ا بِ a ā ʿ');
+        }
+      )
+    ).then(
+      function () {
+        inked = true;
+      },
+      function () {}
+    );
+  }
   function go(what, month, pdf, opt) {
+    ink().then(function () {
+      lay(what, month, pdf, opt);
+    });
+  }
+  function lay(what, month, pdf, opt) {
     var paper = document.getElementById('paper');
     if (!paper) {
       paper = document.createElement('div');
@@ -1070,6 +1261,7 @@
     sheets: sheetsFor,
     name: fileName,
     go: go,
+    ink: ink,
     sealWasiyyah: sealAndSaveWasiyyah,
     buildSealedWasiyyah: buildSealedWasiyyahHtml,
     emptyWasiyyah: emptyWasiyyah
@@ -1354,8 +1546,10 @@
         var inked = new Promise(function (done) {
           requestAnimationFrame(function () {
             setTimeout(function () {
-              redraw();
-              done();
+              ink().then(function () {
+                redraw();
+                done();
+              });
             }, 0);
           });
         });

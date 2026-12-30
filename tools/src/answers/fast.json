@@ -1,0 +1,2449 @@
+[
+ {
+  "id": "eating-drinking-purpose",
+  "topics": [
+   "fast"
+  ],
+  "group": "food",
+  "q": [
+   "Eating or drinking on purpose",
+   "الأكل أو الشرب عمدًا"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Fasting is leaving food and drink. What you knowingly send to the stomach, by mouth or nose, ends it.",
+   "الصيام ترك الطعام والشراب، فما أدخله إلى معدته عمدًا من فمه أو أنفه أفطر به."
+  ],
+  "also": [
+   "Repent and make up the day.",
+   "يتوب ويقضي اليوم."
+  ],
+  "hadith": [
+   "tirmidhi:788"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023",
+     "٣٨٠٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "The third of the things that invalidate the fast is eating or drinking This refers to food or drink reaching the stomach via the mouth. If anything reaches the stomach via the nose, this is like eating or drinking."
+   }
+  ],
+  "principles": [],
+  "search": "eating drinking food water أكل شرب طعام ماء"
+ },
+ {
+  "id": "smoking-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "food",
+  "q": [
+   "Smoking",
+   "التدخين"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Smoke has particles that reach the stomach, and they are drawn in on purpose.",
+   "للدخان أجزاء تصل إلى المعدة، والمدخن يُدخلها عمدًا."
+  ],
+  "also": [
+   "Repent and make up the day.",
+   "يتوب ويقضي اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā aṣ-Ṣiyām, pp. 203-204",
+     "فتاوى الصيام ص ٢٠٣-٢٠٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106450",
+    "url_ar": "https://islamqa.info/ar/answers/106450",
+    "quote": "there is no doubt that smoking reaches the stomach and the inside of the body, and everything that reaches the stomach and the inside of the body invalidates the fast , whether it is beneficial or harmful"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "37765",
+     "٣٧٧٦٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37765",
+    "url_ar": "https://islamqa.info/ar/answers/37765",
+    "quote": "Smoking invalidates the fasting because the smoke contains particles that reach the stomach"
+   }
+  ],
+  "principles": [],
+  "search": "smoking cigarette tobacco shisha تدخين سجائر دخان شيشة hookah سيجارة smoked"
+ },
+ {
+  "id": "chewing-gum-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "food",
+  "q": [
+   "Chewing gum",
+   "مضغ العلك"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Gum gives off sweetness and flavour, and you swallow them.",
+   "العلك يتحلل منه طعم وسكر يصل إلى المعدة."
+  ],
+  "also": [
+   "Make up the day. No expiation.",
+   "يقضي اليوم، ولا كفارة عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38552",
+     "٣٨٥٥٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38552",
+    "url_ar": "https://islamqa.info/ar/answers/38552",
+    "quote": "Chewing gum is not free of substances that dissolve when chewed and enter the stomach, so it is not permissible to use it during the day in Ramadaan when one is fasting."
+   }
+  ],
+  "principles": [],
+  "search": "gum chewing mint flavoured علك لبان مضغ نكهة"
+ },
+ {
+  "id": "tasting-food",
+  "topics": [
+   "fast"
+  ],
+  "group": "food",
+  "q": [
+   "Tasting food while cooking",
+   "تذوق الطعام عند الطبخ"
+  ],
+  "answer": "does_not",
+  "why": [
+   "When there is a need, taste it and spit it out. The fast stands as long as none is swallowed on purpose.",
+   "يجوز عند الحاجة أن يذوقه ثم يلفظه، وصومه صحيح ما لم يبتلع منه شيئًا عمدًا."
+  ],
+  "also": [
+   "Swallowed on purpose: make up the day.",
+   "إن ابتلعه عمدًا قضى اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee and Ibn ʿUthaymīn",
+     "اللجنة الدائمة وابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/332",
+     "فتاوى اللجنة الدائمة ١٠/٣٣٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49658",
+    "url_ar": "https://islamqa.info/ar/answers/49658",
+    "quote": "There is nothing wrong with a person tasting food during the day when fasting, when there is a need to do that, and his fast is valid if he does not deliberately swallow any of it."
+   }
+  ],
+  "principles": [],
+  "search": "taste cooking chef salt تذوق طعام طبخ ملح"
+ },
+ {
+  "id": "toothpaste-mouthwash",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Toothpaste or mouthwash",
+   "معجون الأسنان أو غسول الفم"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The fast stands as long as nothing goes down. Toothpaste is better left to the night.",
+   "الصوم صحيح ما لم يدخل شيء إلى الحلق، والأفضل تأخير المعجون إلى الليل."
+  ],
+  "also": [
+   "Swallowed on purpose: make up the day.",
+   "إن ابتلعه عمدًا قضى اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "1312",
+     "١٣١٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/1312",
+    "url_ar": "https://islamqa.info/ar/answers/1312",
+    "quote": "If toothpaste does not get into the throat, then the fast is not broken. However, it would be better to use toothpaste at night and to use Siwak in the day time."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "2299",
+     "٢٢٩٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/2299",
+    "url_ar": "https://islamqa.info/ar/answers/2299",
+    "quote": "Rinsing, gargling or applying topical treatment in the mouth, so long as one avoids swallowing any material that reaches the throat."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "المضمضة، والغرغرة، وبخاخ العلاج الموضعي للفم إذ اجتنب ابتلاع ما نفذ إلى الحلق."
+   }
+  ],
+  "principles": [],
+  "search": "toothpaste brush mouthwash gargle معجون فرشاة غسول مضمضة"
+ },
+ {
+  "id": "using-miswak",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Using a miswāk",
+   "استعمال السواك"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It is recommended at any hour of the day, fasting or not. Spit out loose fibres.",
+   "يُستحب في كل وقت من النهار للصائم وغيره، ويلفظ ما تفتت منه."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [
+   "bukhari:887",
+   "nasai:5"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "37745",
+     "٣٧٧٤٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37745",
+    "url_ar": "https://islamqa.info/ar/answers/37745",
+    "quote": "It is mustahabb to use the siwak at all times, when fasting and when not fasting, at the beginning of the day and at the end."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "108014, from al-Fatāwā al-Kubrā 2/474",
+     "١٠٨٠١٤ عن الفتاوى الكبرى ٢/٤٧٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/108014",
+    "url_ar": "https://islamqa.info/ar/answers/108014",
+    "quote": "As for the miswak, it is permissible and there is no difference of opinion concerning that."
+   }
+  ],
+  "principles": [],
+  "search": "miswak siwak teeth stick سواك مسواك أسنان أراك"
+ },
+ {
+  "id": "water-slipping-wudu",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Water slipping down in wuḍūʾ",
+   "دخول ماء الوضوء إلى الحلق"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It went down without your meaning it, so the fast stands. While fasting, rinse the nose lightly.",
+   "دخل بغير قصد فالصوم صحيح، ولا يبالغ الصائم في الاستنشاق."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [
+   "tirmidhi:788"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "98283, from ash-Sharḥ al-Mumtiʿ 6/240, 246",
+     "٩٨٢٨٣ عن الشرح الممتع ٦/٢٤٠، ٢٤٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/98283",
+    "url_ar": "https://islamqa.info/ar/answers/98283",
+    "quote": "If you rinse your mouth or nose while fasting and some of the water goes down into your throat without you intending it, that does not break the fast."
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Majālis Shahr Ramaḍān, p. 15",
+     "مجالس شهر رمضان ص ١٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/39017",
+    "url_ar": "https://islamqa.info/ar/answers/39017",
+    "quote": "he rinses his mouth or nose and some water enters his stomach without him meaning it to, then his fast is still valid and he does not have to make it up."
+   }
+  ],
+  "principles": [
+   "excuse-of-error-forgetting-compulsion"
+  ],
+  "search": "wudu water rinse throat وضوء مضمضة استنشاق ماء gargle swallowed بلع"
+ },
+ {
+  "id": "swallowing-saliva-phlegm",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Swallowing saliva or phlegm",
+   "بلع الريق أو البلغم"
+  ],
+  "answer": "differ",
+  "why": [
+   "Saliva never breaks it. They differ over phlegm, so spit it out if you can.",
+   "الريق لا يفطر، وإنما اختلفوا في البلغم، فالأحوط أن يلفظه."
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "Phlegm does not break it",
+     "البلغم لا يفطر"
+    ],
+    "who": [
+     "Abū Ḥanīfah, IslamQA",
+     "أبو حنيفة، والإسلام سؤال وجواب"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "Swallowing phlegm breaks it",
+     "ابتلاع البلغم يفطر"
+    ],
+    "who": [
+     "Ash-Shāfiʿī",
+     "الشافعي"
+    ]
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "37745",
+     "٣٧٧٤٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37745",
+    "url_ar": "https://islamqa.info/ar/answers/37745",
+    "quote": "It is permissible to swallow the saliva after using the siwak while fasting"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "208210, from Marāqī al-Falāḥ, p. 246",
+     "٢٠٨٢١٠ عن مراقي الفلاح ص ٢٤٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/208210",
+    "url_ar": "https://islamqa.info/ar/answers/208210",
+    "quote": "The most correct scholarly view is that swallowing sputum does not invalidate the fast"
+   }
+  ],
+  "principles": [],
+  "search": "saliva spit phlegm mucus ريق لعاب بلغم نخامة"
+ },
+ {
+  "id": "food-between-teeth",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Food left between your teeth",
+   "بقايا الطعام بين الأسنان"
+  ],
+  "answer": "depends",
+  "why": [
+   "Spit it out. If it slips down by itself, the fast stands. Swallowed when you could have spat it out, it breaks.",
+   "يلفظه. فإن سبقه إلى حلقه بغير قصد فصومه صحيح، وإن أمكنه لفظه فابتلعه أفطر."
+  ],
+  "also": [
+   "Swallowed on purpose: make up the day.",
+   "إن ابتلعه عمدًا قضى اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "78438, from al-Mughnī 3/260",
+     "٧٨٤٣٨ عن المغني ٣/٢٦٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/78438",
+    "url_ar": "https://islamqa.info/ar/answers/78438",
+    "quote": "If you are able to expel the food stuck between the teeth but you do not do so and you swallow it, then you have invalidated your fast. If you swallow the food stuck between the teeth involuntarily, then your fast is valid."
+   }
+  ],
+  "principles": [],
+  "search": "teeth food leftover suhur أسنان بقايا طعام ابتلاع"
+ },
+ {
+  "id": "bleeding-gums-pulled-tooth",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Bleeding gums or a tooth pulled",
+   "نزيف اللثة أو خلع الضرس"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Blood, a filling or numbing do no harm, as long as you spit out blood and medicine.",
+   "خروج الدم والحشو والتخدير لا يضر، ما دام يتحرز من ابتلاع الدم والدواء."
+  ],
+  "also": [
+   "A slight trace left after rinsing is excused.",
+   "ما بقي من أثر يسير بعد المضمضة معفو عنه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/267",
+     "فتاوى اللجنة الدائمة ١٠/٢٦٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/12487",
+    "url_ar": "https://islamqa.info/ar/answers/12487",
+    "quote": "The blood that comes out from between the teeth does not invalidate the fast, whether it comes out by itself or because of another person hitting him."
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "on IslamQA 129903",
+     "في الإسلام سؤال وجواب ١٢٩٩٠٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/129903",
+    "url_ar": "https://islamqa.info/ar/answers/129903",
+    "quote": "and you try hard to get rid of the blood that accompanies the saliva, by rinsing your mouth and guarding against swallowing any of that, then whatever is left of slight yellow traces in the saliva does not affect you and your fast is valid"
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "on IslamQA 106495",
+     "في الإسلام سؤال وجواب ١٠٦٤٩٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106495",
+    "url_ar": "https://islamqa.info/ar/answers/106495",
+    "quote": "The things mentioned in the question do not have any effect on the validity of the fast, rather they are forgiven, but he should be careful to avoid swallowing any medicine or blood."
+   }
+  ],
+  "principles": [],
+  "search": "gums tooth dentist bleeding لثة ضرس خلع دم filling طبيب الأسنان حشو"
+ },
+ {
+  "id": "eye-ear-drops",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Eye drops or ear drops",
+   "قطرة العين أو الأذن"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The eye and the ear are not ways for food and drink. The drops do not break it, even if you taste them.",
+   "العين والأذن ليستا منفذًا للطعام والشراب، فلا تفطر القطرة ولو وجد طعمها."
+  ],
+  "also": [
+   "If you taste them, Ibn Bāz sees making up the day as safer, not required.",
+   "إن وجد طعمها فالقضاء عند ابن باز أحوط، وليس بواجب."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "ash-Sharḥ al-Mumtiʿ 6/382",
+     "الشرح الممتع ٦/٣٨٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/22199",
+    "url_ar": "https://islamqa.info/ar/answers/22199",
+    "quote": "Based on the view favoured by Shaykh al-Islam, if a person puts drops in his eyes whilst fasting and tastes it in his throat, that does not break his fast."
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "on IslamQA 93531",
+     "في الإسلام سؤال وجواب ٩٣٥٣١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/93531",
+    "url_ar": "https://islamqa.info/ar/answers/93531",
+    "quote": "The same applies to eye drops and ear drops . They do not break the fast according to the more correct of the two scholarly opinions"
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "قطرة العين، أو قطرة الأذن، أو غسول الأذن، أو قطرة الأنف، أو بخاخ الأنف، إذا اجتنب ابتلاع ما نفذ إلى الحلق."
+   }
+  ],
+  "principles": [],
+  "search": "eye ear drops medicine قطرة عين أذن دواء"
+ },
+ {
+  "id": "nose-drops-spray",
+  "topics": [
+   "fast"
+  ],
+  "group": "mouth",
+  "q": [
+   "Nose drops or nasal spray",
+   "قطرة الأنف أو بخاخه"
+  ],
+  "answer": "depends",
+  "why": [
+   "The nose leads to the throat. A little that stays in the nose does no harm. What reaches the throat breaks it.",
+   "الأنف منفذ إلى الحلق، فاليسير الذي لا يجاوز الأنف لا يضر، وما وصل إلى الحلق أفطر."
+  ],
+  "also": [
+   "If it reached the throat, make up the day.",
+   "إن وصل إلى الحلق قضى اليوم."
+  ],
+  "hadith": [
+   "tirmidhi:788"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "93531",
+     "٩٣٥٣١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/93531",
+    "url_ar": "https://islamqa.info/ar/answers/93531",
+    "quote": "if the nose drops are small in amount such that they will not reach the throat, then there is nothing wrong with that, but if they do reach the throat and can be tasted, then the fast is invalidated and has to be made up."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "2299",
+     "٢٢٩٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/2299",
+    "url_ar": "https://islamqa.info/ar/answers/2299",
+    "quote": "Eye drops , ear drops , ear syringing, nose drops and nasal sprays – so long as one avoids swallowing any material that may reach the throat."
+   }
+  ],
+  "principles": [],
+  "search": "nose nasal drops spray أنف قطرة بخاخ زكام"
+ },
+ {
+  "id": "asthma-inhaler",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Asthma inhaler",
+   "بخاخ الربو"
+  ],
+  "answer": "depends",
+  "why": [
+   "A gas puffer does not break the fast. Capsules of dry powder do, since some of the powder reaches the stomach.",
+   "بخاخ الغاز لا يفطر، وأما كبسولات البودرة الجافة فتفطر، لأن بعضها يصل إلى المعدة."
+  ],
+  "also": [
+   "After a powder capsule, make up the day.",
+   "يقضي اليوم إن استعمل كبسولات البودرة."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee, Ibn Bāz and Ibn ʿUthaymīn",
+     "اللجنة الدائمة وابن باز وابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā ad-Daʿwah Ibn Bāz 979",
+     "فتاوى الدعوة، ابن باز ٩٧٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37650",
+    "url_ar": "https://islamqa.info/ar/answers/37650",
+    "quote": "Using a puffer for asthma during the day in Ramadaan does not invalidate the fast."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Asthma inhaler capsules containing a dry powder because a part of it is a substance that reaches the stomach."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "78459",
+     "٧٨٤٥٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/78459",
+    "url_ar": "https://islamqa.info/ar/answers/78459",
+    "quote": "Using capsules invalidates the fast because some of the powder mixes with the saliva and goes down into the stomach."
+   }
+  ],
+  "principles": [],
+  "search": "inhaler asthma puffer breathing بخاخ الربو كبسولات تنفس ventolin"
+ },
+ {
+  "id": "nebuliser-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Nebuliser",
+   "جهاز التبخير (النيبولايزر)"
+  ],
+  "answer": "breaks",
+  "why": [
+   "It turns liquid medicine to mist, and much of it reaches the stomach.",
+   "يحول الدواء السائل إلى رذاذ يصل كثير منه إلى المعدة."
+  ],
+  "also": [
+   "Use it when you need it, and make up the day.",
+   "يستعمله عند الضرورة، ويقضي اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Respiratory gas humidification for the treatment of asthma is an invali- dator because the amount reaching the stomach is much larger than the forgivable"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "275630",
+     "٢٧٥٦٣٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/275630",
+    "url_ar": "https://islamqa.info/ar/answers/275630",
+    "quote": "Inhaling the mist breaks the fast. Therefore, it is not permissible for one who is fasting to use a nebulizer during the day in Ramadan, except in cases of necessity, and if he uses it he breaks the fast."
+   }
+  ],
+  "principles": [
+   "necessity-and-measure"
+  ],
+  "search": "nebuliser nebulizer vaporizer mist تبخير نيبولايزر رذاذ ربو"
+ },
+ {
+  "id": "oxygen-therapy",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Medical oxygen",
+   "الأكسجين الطبي"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It is neither food nor drink.",
+   "ليس طعامًا ولا شرابًا."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "غاز الأكسجين. ... غازات التخدير (البنج) ما لم يعط المريض سوائل"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "78459",
+     "٧٨٤٥٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/78459",
+    "url_ar": "https://islamqa.info/ar/answers/78459",
+    "quote": "With regard to oxygen , it too is neither food nor drink. Based on this, it may be used when fasting with no problems."
+   }
+  ],
+  "principles": [],
+  "search": "oxygen mask breathing gas أكسجين تنفس غاز مستشفى"
+ },
+ {
+  "id": "non-nourishing-injection-vaccine-insulin",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Vaccines, insulin and other injections",
+   "اللقاح والأنسولين والإبر العلاجية"
+  ],
+  "answer": "does_not",
+  "why": [
+   "In skin, muscle or vein, an injection that does not feed the body does not break the fast.",
+   "الإبرة التي لا تغذي لا تفطر، في الجلد كانت أو العضل أو الوريد."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/252",
+     "فتاوى اللجنة الدائمة ١٠/٢٥٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37892",
+    "url_ar": "https://islamqa.info/ar/answers/37892",
+    "quote": "There is nothing wrong with you taking these injections during the day for the purpose of medical treatment, and you do not have to make up for those fasts."
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 15/257",
+     "مجموع فتاوى ابن باز ١٥/٢٥٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49706",
+    "url_ar": "https://islamqa.info/ar/answers/49706",
+    "quote": "Where what is injected is not a kind of nourishment; this does not break the fast or affect it. In this case, it makes no difference whether the injection is into a vein or a muscle."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Statement on vaccines",
+     "بيان لقاحات الصائم"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/12092.html",
+    "quote": "لا تُعتبرُ من المُفطِرَات: الحُقَنُ العلاجيّةُ الجِلديَّةُ أو العَضَليَّةُ أو الوَريديَّةُ، باستثناءِ السوائلِ والحُقَنِ المُغذِّيَة"
+   }
+  ],
+  "principles": [],
+  "search": "injection vaccine insulin shot إبرة حقنة لقاح أنسولين jab"
+ },
+ {
+  "id": "nourishing-iv-drips",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Drips and injections that feed",
+   "المحاليل والإبر المغذية"
+  ],
+  "answer": "breaks",
+  "why": [
+   "What stands in for food and drink is like food and drink.",
+   "ما يقوم مقام الطعام والشراب فهو في حكمهما."
+  ],
+  "also": [
+   "Make up the day. No expiation.",
+   "يقضي اليوم، ولا كفارة عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023, from Majālis Shahr Ramaḍān, p. 70",
+     "٣٨٠٢٣ عن مجالس شهر رمضان ص ٧٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "Receiving via a needle (as in the case of a drip) nourishing substances which take the place of food and drink, because this is the same as food and drink."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "49706",
+     "٤٩٧٠٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49706",
+    "url_ar": "https://islamqa.info/ar/answers/49706",
+    "quote": "Where the injection provides nourishment that takes the place of food and drink; this kind of injection invalidates the fast because it is like eating and drinking."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Whatever nurtures the body of the fasting person through any natural outlet, such as nutrient injections, because it falls within the sense of nourishment and contradicts the purpose of fasting."
+   }
+  ],
+  "principles": [],
+  "search": "drip iv glucose saline مغذي محلول وريدي إبرة"
+ },
+ {
+  "id": "blood-test-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "A blood test",
+   "سحب الدم للتحليل"
+  ],
+  "answer": "does_not",
+  "why": [
+   "A small sample does not break the fast.",
+   "سحب القليل من الدم لا يفطر."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz and Ibn ʿUthaymīn",
+     "ابن باز وابن عثيمين"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 15/274",
+     "مجموع فتاوى ابن باز ١٥/٢٧٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/50406",
+    "url_ar": "https://islamqa.info/ar/answers/50406",
+    "quote": "The fasting person does not break the fast by having blood taken for a test."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Blood extraction for laboratory analysis or for donation."
+   }
+  ],
+  "principles": [],
+  "search": "blood test lab sample تحليل دم فحص عينة"
+ },
+ {
+  "id": "blood-donation-cupping-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Giving blood, or cupping",
+   "التبرع بالدم أو الحجامة"
+  ],
+  "answer": "differ",
+  "why": [
+   "Two sound narrations meet here, and the scholars weighed them differently.",
+   "في المسألة حديثان ثابتان اختلف العلماء في الجمع بينهما."
+  ],
+  "also": [
+   "Dry cupping draws no blood and does not break it.",
+   "الحجامة الجافة لا يخرج بها دم، فلا تفطر."
+  ],
+  "views": [
+   {
+    "tone": "no",
+    "view": [
+     "Cupping breaks it, and so does giving a lot of blood",
+     "تفطر الحجامة ومثلها التبرع الكثير بالدم"
+    ],
+    "who": [
+     "Ḥanbalīs, Ibn Taymiyyah, Ibn Bāz, Ibn ʿUthaymīn",
+     "الحنابلة وابن تيمية وابن باز وابن عثيمين"
+    ]
+   },
+   {
+    "tone": "ok",
+    "view": [
+     "Neither breaks it",
+     "لا يفطر شيء منهما"
+    ],
+    "who": [
+     "Ḥanafīs, Mālikīs, Shāfiʿīs, Islamic Fiqh Academy",
+     "الحنفية والمالكية والشافعية ومجمع الفقه الإسلامي"
+    ]
+   }
+  ],
+  "hadith": [
+   "abudawud:2367",
+   "bukhari:1939"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "fatwa 11862",
+     "فتوى ١١٨٦٢"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/11862/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D9%86%D8%B2%D9%84-%D9%85%D9%86%D9%87-%D8%AF%D9%85-%D9%88%D9%87%D9%88-%D8%B5%D8%A7%D9%89%D9%85",
+    "quote": "فإذا احتجم فالصحيح أنه يفطر بالحجامة، وفيها خلاف بين العلماء، لكن الصحيح أنه يفطر بذلك"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "410931, from Majmūʿ al-Fatāwā 25/252",
+     "٤١٠٩٣١ عن مجموع الفتاوى ٢٥/٢٥٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/410931",
+    "url_ar": "https://islamqa.info/ar/answers/410931",
+    "quote": "Dry cupping does not break the fast of one who is fasting, for dry cupping does not involve extracting blood from the fasting person"
+   },
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā Arkān al-Islām, p. 478",
+     "فتاوى أركان الإسلام ص ٤٧٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/50406",
+    "url_ar": "https://islamqa.info/ar/answers/50406",
+    "quote": "if a large amount of blood is taken which has the same effect on the body as cupping, this does break the fast."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Fasd (bloodletting/phlebotomy) and hijama (wet cupping)."
+   }
+  ],
+  "principles": [
+   "why-scholars-differ"
+  ],
+  "search": "cupping hijamah donate blood حجامة تبرع دم فصد"
+ },
+ {
+  "id": "kidney-dialysis",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Kidney dialysis",
+   "غسيل الكلى"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Both kinds put water, salts and sugar into the body.",
+   "يُدخل نوعاه إلى البدن ماءً وأملاحًا وسكرًا."
+  ],
+  "also": [
+   "Make up the day when able. If there is no hope of recovery, feed a poor person for each day.",
+   "يقضي اليوم إن قدر، فإن كان لا يُرجى برؤه أطعم عن كل يوم مسكينًا."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/19",
+     "فتاوى اللجنة الدائمة ١٠/١٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/49987",
+    "url_ar": "https://islamqa.info/ar/answers/49987",
+    "quote": "After studying the matter and discovering the nature of kidney dialysis with the help of some experts in the field, the Standing Committee issued a fatwa stating that kidney dialysis invalidates the fast."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Hemodialysis, and peritoneal dialysis because they transmit a large amount of water, salts, and sucrose."
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "dialysis kidney renal hemodialysis غسيل كلى فشل كلوي"
+ },
+ {
+  "id": "endoscopy-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Stomach endoscopy",
+   "منظار المعدة"
+  ],
+  "answer": "differ",
+  "why": [
+   "A tube is not food. The gel or fluid that goes in with it is what breaks the fast, for many today.",
+   "المنظار ليس طعامًا، وإنما يفطر عند كثير من المعاصرين بما يصاحبه من دهن أو سوائل."
+  ],
+  "also": [
+   "If gel or fluid went in, make up the day.",
+   "إن دخل معه دهن أو سائل قضى اليوم."
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "A dry scope does not; gel or fluid with it does",
+     "لا يفطر وحده، ويفطر إن صاحبه دهن أو سائل"
+    ],
+    "who": [
+     "Ḥanafīs, Ibn ʿUthaymīn, Islamic Fiqh Academy",
+     "الحنفية وابن عثيمين ومجمع الفقه الإسلامي"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "Whatever enters the stomach breaks it",
+     "كل ما دخل المعدة يفطر"
+    ],
+    "who": [
+     "Mālikīs, Shāfiʿīs, Ḥanbalīs",
+     "المالكية والشافعية والحنابلة"
+    ]
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "124205, from ash-Sharḥ al-Mumtiʿ 6/370-371",
+     "١٢٤٢٠٥ عن الشرح الممتع ٦/٣٧٠-٣٧١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/124205",
+    "url_ar": "https://islamqa.info/ar/answers/124205",
+    "quote": "If the gastroscope is inserted into the stomach without introducing any other substances, then it does not break the fast, but if some greasy substance or anything else is introduced with it then it does invalidate the fast."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "منظار المعدة إذا لم يصاحبه إدخال سوائل (محاليل) أو مواد أخرى."
+   }
+  ],
+  "principles": [],
+  "search": "endoscopy gastroscopy scope stomach منظار معدة فحص طبي"
+ },
+ {
+  "id": "rectal-suppository",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Suppository or enema",
+   "التحاميل أو الحقنة الشرجية"
+  ],
+  "answer": "differ",
+  "why": [
+   "Does whatever enters the body count, or only what stands in for food and drink?",
+   "هل العبرة بكل ما دخل الجوف، أو بما يقوم مقام الطعام والشراب؟"
+  ],
+  "also": [
+   "One that feeds the body breaks it.",
+   "ما كان منها مغذيًا فإنه يفطر."
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "Neither food nor drink, so it does not",
+     "ليست طعامًا ولا شرابًا فلا تفطر"
+    ],
+    "who": [
+     "Ibn Taymiyyah, Ibn ʿUthaymīn, Islamic Fiqh Academy",
+     "ابن تيمية وابن عثيمين ومجمع الفقه الإسلامي"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "A suppository breaks it",
+     "التحاميل تفطر"
+    ],
+    "who": [
+     "Ash-Shāfiʿī",
+     "الشافعي"
+    ]
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Ikhtiyārāt, p. 193",
+     "الاختيارات ص ١٩٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37749",
+    "url_ar": "https://islamqa.info/ar/answers/37749",
+    "quote": "Using suppositories during the day does not invalidate the fast. Similarly if a fasting person needs an enema, that does not invalidate the fast ."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Anything entering through the anus, such as injections, suppositories, endoscopes, and ointments, except for nutrient injections."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "208210, from al-Ḥāwī al-Kabīr 3/456",
+     "٢٠٨٢١٠ عن الحاوي الكبير ٣/٤٥٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/208210",
+    "url_ar": "https://islamqa.info/ar/answers/208210",
+    "quote": "ash-Shaafa‘i (may Allah be pleased with him) said: If he swallows a pebble or something that is not food, or uses a suppository, or treats a wound and (the medicine) reaches his stomach, or he uses snuff and it reaches the inside of his head, then he has broken the fast"
+   }
+  ],
+  "principles": [],
+  "search": "suppository enema rectal medicine تحاميل لبوس حقنة شرجية"
+ },
+ {
+  "id": "vaginal-pessary",
+  "topics": [
+   "fast",
+   "sisters"
+  ],
+  "group": "health",
+  "q": [
+   "Vaginal pessary or examination",
+   "التحاميل المهبلية أو الفحص"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Neither the medicine nor the examination breaks the fast.",
+   "لا يفطر الدواء ولا الفحص."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "al-Fatāwā al-Jāmiʿah 1/50",
+     "الفتاوى الجامعة ١/٥٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/21611",
+    "url_ar": "https://islamqa.info/ar/answers/21611",
+    "quote": "If what is mentioned happens, that does not require ghusl from janaabah, and it does not invalidate fasting."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "ما يدخل المهبل من تحاميل (لبوس)، أو غسول، أو منظار مهبلي، أو إصبع للفحص الطبي."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "2299",
+     "٢٢٩٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/2299",
+    "url_ar": "https://islamqa.info/ar/answers/2299",
+    "quote": "Vaginal pessaries, douching, use of a speculum, or internal digital examination."
+   }
+  ],
+  "principles": [],
+  "search": "pessary vaginal speculum ultrasound تحاميل مهبلية فحص سونار"
+ },
+ {
+  "id": "nicotine-patch",
+  "topics": [
+   "fast"
+  ],
+  "group": "health",
+  "q": [
+   "Nicotine patch",
+   "لصقة النيكوتين"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It enters through the skin, not by the mouth or the stomach.",
+   "يمتصها الجلد، ولا تدخل من الفم ولا المعدة."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "al-Jalasāt ar-Ramaḍāniyyah 1415 AH, 1/Q10",
+     "الجلسات الرمضانية ١٤١٥ هـ، ١/س١٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/103523",
+    "url_ar": "https://islamqa.info/ar/answers/103523",
+    "quote": "Also nicotine patches do not invalidate your fasting and you can offer prayers with them on."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "ما يدخل الجسم امتصاصًا من الجلد كالدهونات والمراهم واللصقات العلاجية الجلدية المحملة بالمواد الدوائية أو الكيميائية."
+   }
+  ],
+  "principles": [],
+  "search": "nicotine patch skin quit نيكوتين لصقة جلدية تدخين"
+ },
+ {
+  "id": "deliberate-vomiting",
+  "topics": [
+   "fast"
+  ],
+  "group": "body",
+  "q": [
+   "Making yourself vomit",
+   "تعمد القيء"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Bringing it up on purpose breaks the fast.",
+   "من استدعى القيء عمدًا أفطر."
+  ],
+  "also": [
+   "Make up the day. No expiation.",
+   "يقضي اليوم، ولا كفارة عليه."
+  ],
+  "hadith": [
+   "tirmidhi:720"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023, from al-Mughnī 4/368",
+     "٣٨٠٢٣ عن المغني ٤/٣٦٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "Whoever vomits involuntarily does not have to make up the fast, but whoever vomits deliberately let him make up the fast."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "95296, from al-Mughnī 3/23",
+     "٩٥٢٩٦ عن المغني ٣/٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/95296",
+    "url_ar": "https://islamqa.info/ar/answers/95296",
+    "quote": "But the one who vomits intentionally has broken his fast."
+   }
+  ],
+  "principles": [],
+  "search": "vomit throw up puke deliberate قيء استقاءة تقيؤ عمد threw vomited"
+ },
+ {
+  "id": "unintended-vomiting",
+  "topics": [
+   "fast"
+  ],
+  "group": "body",
+  "q": [
+   "Vomiting you could not stop",
+   "من غلبه القيء"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It came over you, so the fast stands. Do not swallow any of it back.",
+   "غلبه بغير اختياره فصومه صحيح، ولا يبتلع منه شيئًا."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [
+   "tirmidhi:720"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "95296, from al-Mughnī 3/23",
+     "٩٥٢٩٦ عن المغني ٣/٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/95296",
+    "url_ar": "https://islamqa.info/ar/answers/95296",
+    "quote": "if a person vomits unintentionally and without meaning to do so, his fast is still valid."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "القيء غير المتعمد بخلاف المتعمد (الاستقاءة)."
+   }
+  ],
+  "principles": [
+   "excuse-of-error-forgetting-compulsion"
+  ],
+  "search": "vomit sick nausea unintentional قيء استفراغ غلب تقيؤ threw up vomited"
+ },
+ {
+  "id": "hayd-nifas-fast",
+  "topics": [
+   "fast",
+   "sisters"
+  ],
+  "group": "cycle",
+  "q": [
+   "Ḥayḍ or nifās begins",
+   "نزول دم الحيض أو النفاس"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Once the blood is seen the fast ends, even a moment before sunset. Cramps alone do not end it.",
+   "ينتهي الصوم برؤية الدم ولو قبل الغروب بلحظة، ولا يفسده الألم وحده."
+  ],
+  "also": [
+   "Make up the day after Ramaḍān.",
+   "تقضي اليوم بعد رمضان."
+  ],
+  "hadith": [
+   "bukhari:304",
+   "muslim:335"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023",
+     "٣٨٠٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "When a woman sees the blood of her period or nifas (postpartum bleeding), her fast becomes invalid even if that is one moment before sunset."
+   }
+  ],
+  "principles": [],
+  "search": "period menses postpartum bleeding حيض نفاس دورة غروب"
+ },
+ {
+  "id": "intercourse-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "intimacy",
+  "q": [
+   "Intercourse in the day",
+   "الجماع في نهار رمضان"
+  ],
+  "answer": "breaks",
+  "why": [
+   "It breaks the fast, with or without release. In Ramaḍān it carries the heavy expiation.",
+   "يفسد الصوم أنزل أو لم ينزل، وفيه في رمضان الكفارة المغلظة."
+  ],
+  "also": [
+   "Make up the day, and free a slave, or fast two months in a row, or feed sixty poor people.",
+   "يقضي اليوم، ويعتق رقبة، فإن لم يجد صام شهرين متتابعين، فإن لم يستطع أطعم ستين مسكينًا."
+  ],
+  "hadith": [
+   "bukhari:1936",
+   "muslim:1111"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023",
+     "٣٨٠٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "Whoever has intercourse during the day in Ramadan deliberately and of his or her own free will, in which the two circumcised parts meet and the tip of the penis disappears in either of the two passages, has invalidated his fast, whether he ejaculates or not."
+   }
+  ],
+  "principles": [],
+  "search": "intercourse sex intimacy spouse جماع وطء معاشرة كفارة"
+ },
+ {
+  "id": "deliberate-emission-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "intimacy",
+  "q": [
+   "Release brought on by hand",
+   "الاستمناء في نهار الصيام"
+  ],
+  "answer": "breaks",
+  "why": [
+   "It breaks the fast. The one who fasts leaves food, drink and desire for Allah.",
+   "يفسد الصوم، فالصائم يترك طعامه وشرابه وشهوته لله."
+  ],
+  "also": [
+   "Repent, go on fasting the rest of the day, and make it up.",
+   "يتوب، ويمسك بقية اليوم، ويقضيه."
+  ],
+  "hadith": [
+   "bukhari:1894",
+   "muslim:1151"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023",
+     "٣٨٠٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "Whoever masturbates during the day in Ramadan has to repent to Allah and refrain from eating and drinking for the rest of the day, and he has to make up that fast later on."
+   }
+  ],
+  "principles": [],
+  "search": "masturbation ejaculation semen climax استمناء إنزال مني شهوة"
+ },
+ {
+  "id": "kissing-spouse-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "intimacy",
+  "q": [
+   "Kissing or embracing your spouse",
+   "تقبيل الزوج أو معانقته"
+  ],
+  "answer": "depends",
+  "why": [
+   "Allowed for one who can hold back, and the fast stands. If it leads to release, the fast is broken.",
+   "يجوز لمن يملك نفسه وصومه صحيح، فإن أنزل فسد صومه."
+  ],
+  "also": [
+   "After release, make up the day. Madhy does not break it.",
+   "إن أنزل قضى اليوم، وخروج المذي لا يفطر."
+  ],
+  "hadith": [
+   "bukhari:1927",
+   "muslim:1106"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "20032, from ash-Sharḥ al-Mumtiʿ 6/390",
+     "٢٠٠٣٢ عن الشرح الممتع ٦/٣٩٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/20032",
+    "url_ar": "https://islamqa.info/ar/answers/20032",
+    "quote": "It is permissible to kiss and play with one’s wife, if one is sure that there is no risk of reaching climax."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38023",
+     "٣٨٠٢٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38023",
+    "url_ar": "https://islamqa.info/ar/answers/38023",
+    "quote": "With regard to the emission of madhiy (prostatic fluid), the most correct view is that it does not invalidate the fast."
+   }
+  ],
+  "principles": [],
+  "search": "kiss kissing hug spouse تقبيل مباشرة زوجة قبلة"
+ },
+ {
+  "id": "waking-janabah-after-fajr",
+  "topics": [
+   "fast"
+  ],
+  "group": "intimacy",
+  "q": [
+   "Fajr enters before your ghusl",
+   "طلوع الفجر قبل غسل الجنابة"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The fast is sound. Dawn would come upon the Prophet ﷺ in this state, and he would take ghusl and fast.",
+   "الصوم صحيح، فقد كان النبي ﷺ يدركه الفجر وهو جنب ثم يغتسل ويصوم."
+  ],
+  "also": [
+   "Nothing to make up. Take ghusl in time for Fajr.",
+   "لا قضاء عليه، ويغتسل ليدرك صلاة الفجر."
+  ],
+  "hadith": [
+   "bukhari:1926",
+   "muslim:1109"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "181351, from al-Majmūʿ 6/308",
+     "١٨١٣٥١ عن المجموع ٦/٣٠٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/181351",
+    "url_ar": "https://islamqa.info/ar/answers/181351",
+    "quote": "Purification is not a condition of fasting being valid. `Aishah and Umm Salamah (may Allah be pleased with them) narrated that dawn would come and the Prophet (blessings and peace of Allah be upon him) would be in a state of major ritual impurity, having been intimate with his wife, then he would do ghusl and fast."
+   }
+  ],
+  "principles": [],
+  "search": "junub janabah fajr ghusl جنابة فجر غسل صبح"
+ },
+ {
+  "id": "wet-dream-daytime",
+  "topics": [
+   "fast"
+  ],
+  "group": "sleep",
+  "q": [
+   "A wet dream in the day",
+   "الاحتلام في نهار الصيام"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It is outside your control. Take ghusl and go on fasting.",
+   "أمر خارج عن اختياره، فيغتسل ويتم صومه."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "al-Mughnī 3/22",
+     "المغني ٣/٢٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/14014",
+    "url_ar": "https://islamqa.info/ar/answers/14014",
+    "quote": "Having a wet dream during the day in Ramadan does not invalidate the fast. This is a matter that is beyond a person’s control, and he cannot prevent it."
+   }
+  ],
+  "principles": [
+   "excuse-of-error-forgetting-compulsion"
+  ],
+  "search": "wet dream sleep semen احتلام منام نوم جنابة"
+ },
+ {
+  "id": "sleeping-all-day-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "sleep",
+  "q": [
+   "Sleeping through the day",
+   "النوم طوال النهار"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Most scholars hold the fast is sound. The prayers must not be missed for it.",
+   "صومه صحيح عند جمهور العلماء، ولا يجوز أن يضيع الصلوات."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "al-Majmūʿ 6/346",
+     "المجموع ٦/٣٤٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37886",
+    "url_ar": "https://islamqa.info/ar/answers/37886",
+    "quote": "if he does not wake up and he sleeps all day whilst fasting , then the majority of scholars say that his fasting is still valid, because sleep does not invalidate fasting"
+   }
+  ],
+  "principles": [],
+  "search": "sleep sleeping nap all day نوم نائم نهار رمضان slept"
+ },
+ {
+  "id": "fainting-coma-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "sleep",
+  "q": [
+   "Fainting or a general anaesthetic",
+   "الإغماء أو التخدير العام"
+  ],
+  "answer": "depends",
+  "why": [
+   "Awake for any part of the day, the fast stands. Unconscious from dawn to sunset, it does not.",
+   "إن أفاق جزءًا من النهار صح صومه، وإن أغمي عليه من الفجر إلى الغروب لم يصح."
+  ],
+  "also": [
+   "Unconscious the whole day: make it up.",
+   "إن استغرق الإغماء النهار كله قضاه."
+  ],
+  "hadith": [
+   "bukhari:1894",
+   "muslim:1151"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "9245",
+     "٩٢٤٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/9245",
+    "url_ar": "https://islamqa.info/ar/answers/9245",
+    "quote": "If a man falls into a coma in Ramadan for the entire day – i.e., from dawn until sunset – his fast is not valid, and he has to make up the fasts he missed. If he was awake for part of the day, then his fast is valid."
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 219",
+     "القرار ٢١٩"
+    ],
+    "url_en": "https://iifa-aifi.org/en/33138.html",
+    "url_ar": "https://iifa-aifi.org/ar/4876.html",
+    "quote": "Loss of consciousness due to general anesthesia for a part of the day, even if unconsciousness persists until the end of the day, provided anaesthesia has been performed during fasting"
+   }
+  ],
+  "principles": [],
+  "search": "faint coma unconscious anaesthesia إغماء غيبوبة تخدير وعي fainted passed out surgery operation"
+ },
+ {
+  "id": "eating-forgetfully",
+  "topics": [
+   "fast"
+  ],
+  "group": "time",
+  "q": [
+   "Eating or drinking by forgetting",
+   "الأكل أو الشرب ناسيًا"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The fast is whole, whether it was a little or a lot. Stop when you remember, and finish the day.",
+   "صومه تام، قليلًا كان ما أكله أو كثيرًا، فإذا ذكر أمسك وأتم يومه."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [
+   "bukhari:1933",
+   "muslim:1155"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "252940, from Rawḍat aṭ-Ṭālibīn 2/363",
+     "٢٥٢٩٤٠ عن روضة الطالبين ٢/٣٦٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/252940",
+    "url_ar": "https://islamqa.info/ar/answers/252940",
+    "quote": "If the fasting person forgets that he is fasting, then he eats or drinks something, his fast is still valid, and he does not have to make it up"
+   }
+  ],
+  "principles": [
+   "excuse-of-error-forgetting-compulsion"
+  ],
+  "search": "forgot forgetful accident eating ناسي نسيان أكل شرب ate drank accidentally"
+ },
+ {
+  "id": "intention-to-break-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "time",
+  "q": [
+   "Deciding to stop, without eating",
+   "نية الفطر من غير أكل"
+  ],
+  "answer": "differ",
+  "why": [
+   "They differ over a firm decision to stop. Most hold that wavering alone does no harm.",
+   "اختلفوا فيمن عزم على الفطر، وأما مجرد التردد فلا يضر عند الأكثر."
+  ],
+  "views": [
+   {
+    "tone": "no",
+    "view": [
+     "A firm decision breaks it",
+     "العزم على الفطر يفطر"
+    ],
+    "who": [
+     "Mālikīs, Ḥanbalīs, IslamQA",
+     "المالكية والحنابلة، والإسلام سؤال وجواب"
+    ]
+   },
+   {
+    "tone": "ok",
+    "view": [
+     "It stands until you eat or drink",
+     "لا يفطر حتى يأكل أو يشرب"
+    ],
+    "who": [
+     "Ḥanafīs, Shāfiʿīs",
+     "الحنفية والشافعية"
+    ]
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "95766, from Badāʾiʿ aṣ-Ṣanāʾiʿ 2/92",
+     "٩٥٧٦٦ عن بدائع الصنائع ٢/٩٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/95766",
+    "url_ar": "https://islamqa.info/ar/answers/95766",
+    "quote": "If a person intends to break the fast when he is fasting, whether he is certain about that or is hesitant, then he does not find anything with which to break his fast and he changes his mind again, he has broken his fast and he has to make up that day. This is the view of the Maalikis and Hanbalis, but not the Hanafis and Shaafa’is."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "194641",
+     "١٩٤٦٤١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/194641",
+    "url_ar": "https://islamqa.info/ar/answers/194641",
+    "quote": "If a person intends to break the fast whilst he is fasting, his fast is invalidated, if he decided to do so and there was no hesitation."
+   }
+  ],
+  "principles": [
+   "actions-by-intentions"
+  ],
+  "search": "intention niyyah deciding quitting نية الإفطار عزم تردد"
+ },
+ {
+  "id": "eating-thinking-night-or-sunset",
+  "topics": [
+   "fast"
+  ],
+  "group": "time",
+  "q": [
+   "Ate, then found it was day",
+   "أكل يظنه ليلًا فبان نهارًا"
+  ],
+  "answer": "differ",
+  "why": [
+   "An honest mistake about dawn or sunset is no sin. They differ over making up the day.",
+   "من أخطأ في الفجر أو الغروب فلا إثم عليه، واختلفوا في القضاء."
+  ],
+  "also": [
+   "Making it up is safer. While you doubt that the sun has set, do not eat.",
+   "القضاء أحوط، ولا يأكل ما دام شاكًّا في غروب الشمس."
+  ],
+  "views": [
+   {
+    "tone": "no",
+    "view": [
+     "Make up the day",
+     "عليه القضاء"
+    ],
+    "who": [
+     "Many scholars",
+     "كثير من العلماء"
+    ]
+   },
+   {
+    "tone": "ok",
+    "view": [
+     "The fast stands",
+     "صومه صحيح"
+    ],
+    "who": [
+     "Ibn Taymiyyah, Ibn ʿUthaymīn",
+     "ابن تيمية وابن عثيمين"
+    ]
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "38543, from Majmūʿ al-Fatāwā 20/572-573",
+     "٣٨٥٤٣ عن مجموع الفتاوى ٢٠/٥٧٢-٥٧٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/38543",
+    "url_ar": "https://islamqa.info/ar/answers/38543",
+    "quote": "The scholars differed concerning the ruling on one who eats or drinks thinking that it is still night and that dawn has not yet come , and the one who eats or drinks thinking that the sun has set then he finds out that he was mistaken."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "111513",
+     "١١١٥١٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/111513",
+    "url_ar": "https://islamqa.info/ar/answers/111513",
+    "quote": "The fasting person has to make up his fast if he breaks the fast when he is uncertain whether the sun has set"
+   }
+  ],
+  "principles": [
+   "excuse-of-error-forgetting-compulsion"
+  ],
+  "search": "mistake dawn sunset time ظن ليل غروب خطأ ate early iftar alarm"
+ },
+ {
+  "id": "adhan-fajr-food-in-hand",
+  "topics": [
+   "fast"
+  ],
+  "group": "time",
+  "q": [
+   "Fajr adhān with food in hand",
+   "أذان الفجر والطعام في اليد"
+  ],
+  "answer": "depends",
+  "why": [
+   "If the adhān is on time, stop. If you are not sure it is, you may finish what is in your hand.",
+   "إن كان المؤذن يؤذن على الوقت أمسك، وإن شك في ذلك فله أن يتم ما في يده."
+  ],
+  "also": [
+   "Eating on once dawn is certain breaks the fast.",
+   "من أكل بعد تيقن الفجر أفطر."
+  ],
+  "hadith": [
+   "bukhari:1919",
+   "abudawud:2350"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "124608, from Fatāwā Ramaḍān, p. 201",
+     "١٢٤٦٠٨ عن فتاوى رمضان ص ٢٠١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/124608",
+    "url_ar": "https://islamqa.info/ar/answers/124608",
+    "quote": "One should stop eating and drinking, etc. as soon as he hears the adhan of Fajr, if he knows that the muadhdhin gives the call on time. But if he is not sure about that, then he should limit it to drinking what is in his hand."
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 15/282",
+     "مجموع فتاوى ابن باز ١٥/٢٨٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/22844",
+    "url_ar": "https://islamqa.info/ar/answers/22844",
+    "quote": "In this case (if the adhan is too early) you may eat whilst the adhan is being given, you may eat or drink what is in your hand, because there is no certainty that the adhan is being given at the right time"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "adhan fajr suhur cup أذان الفجر سحور إناء"
+ },
+ {
+  "id": "plane-seeing-sun-again",
+  "topics": [
+   "fast"
+  ],
+  "group": "travel",
+  "q": [
+   "On a plane, the sun comes back",
+   "رؤية الشمس من الطائرة بعد الإفطار"
+  ],
+  "answer": "depends",
+  "why": [
+   "If the sun set and you broke the fast on the ground, go on eating. In the air, wait until it sets for you.",
+   "إن غربت الشمس وأفطر على الأرض فلا يمسك، وإن كان في الجو انتظر حتى تغرب عنه."
+  ],
+  "also": [
+   "Broke it while you still saw the sun: make up the day.",
+   "إن أفطر وهو يرى الشمس قضى اليوم."
+  ],
+  "hadith": [
+   "bukhari:1954"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee and Ibn Bāz",
+     "اللجنة الدائمة وابن باز"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/136-137",
+     "فتاوى اللجنة الدائمة ١٠/١٣٦-١٣٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37670",
+    "url_ar": "https://islamqa.info/ar/answers/37670",
+    "quote": "If the sun sets and he breaks his fast on the ground, then when the plane takes off he sees the sun, he does not have to refrain from eating and drinking, because he has completed his fast in full"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "106475",
+     "١٠٦٤٧٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106475",
+    "url_ar": "https://islamqa.info/ar/answers/106475",
+    "quote": "if a person breaks his fast whilst on board a plane according to the timetable of some city although he knows that the sun has not set, then his fast is invalid, because he has broken his fast before the sun has set for him, and he has to make up that day."
+   }
+  ],
+  "principles": [],
+  "search": "plane flight sunset travel طائرة سفر شمس غروب airplane times"
+ },
+ {
+  "id": "swimming-shower-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "water",
+  "q": [
+   "Swimming or a shower",
+   "السباحة أو الاستحمام"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Both are allowed. Take care that no water goes down.",
+   "يجوزان، مع التحرز من دخول الماء إلى المعدة."
+  ],
+  "also": [
+   "Swallowed on purpose: make up the day.",
+   "إن ابتلعه عمدًا قضى اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee and Ibn ʿUthaymīn",
+     "اللجنة الدائمة وابن عثيمين"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/281",
+     "فتاوى اللجنة الدائمة ١٠/٢٨١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/65734",
+    "url_ar": "https://islamqa.info/ar/answers/65734",
+    "quote": "It is permissible to swim during the day in Ramadan, but the swimmer should take care to avoid letting water enter his stomach."
+   }
+  ],
+  "principles": [],
+  "search": "swimming shower bath pool سباحة استحمام اغتسال تبرد"
+ },
+ {
+  "id": "perfume-dust-passive-smoke",
+  "topics": [
+   "fast"
+  ],
+  "group": "care",
+  "q": [
+   "Perfume, dust, or others’ smoke",
+   "العطر والغبار ودخان الآخرين"
+  ],
+  "answer": "does_not",
+  "why": [
+   "A scent does not break it, nor dust and smoke that enter without your meaning it.",
+   "الروائح لا تفطر، وكذلك ما دخل من الغبار والدخان بغير قصد."
+  ],
+  "also": [
+   "Do not breathe smoke in on purpose.",
+   "ولا يتعمد استنشاق الدخان."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/271",
+     "فتاوى اللجنة الدائمة ١٠/٢٧١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37706",
+    "url_ar": "https://islamqa.info/ar/answers/37706",
+    "quote": "All smells and fragrances in general, whether perfumes or otherwise, do not invalidate the fast in Ramadan or at other times, whether the fast is obligatory or voluntary."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "106451",
+     "١٠٦٤٥١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106451",
+    "url_ar": "https://islamqa.info/ar/answers/106451",
+    "quote": "he should not deliberately inhale this smoke or dust. But if anything enters his throat without him meaning it to or wanting it to, there is nothing wrong with that and it does not affect anything."
+   },
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "fatwa 12550",
+     "فتوى ١٢٥٥٠"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/12550/%D8%AD%D9%83%D9%85-%D8%A7%D8%B3%D8%AA%D8%B9%D9%85%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%B7%D8%B1-%D9%88%D8%A7%D9%84%D8%B9%D9%88%D8%AF-%D9%84%D9%84%D8%B5%D8%A7%D9%89%D9%85",
+    "quote": "العطر لا يفطر الصائم، إذا تطيب في ثيابه وفي وجهه"
+   }
+  ],
+  "principles": [],
+  "search": "perfume dust passive smoke عطر غبار دخان بخار"
+ },
+ {
+  "id": "incense-smoke-bukhur",
+  "topics": [
+   "fast"
+  ],
+  "group": "care",
+  "q": [
+   "Incense (bakhūr)",
+   "البخور"
+  ],
+  "answer": "depends",
+  "why": [
+   "Its scent does no harm. Breathing the smoke in on purpose, until it reaches the throat, breaks the fast.",
+   "رائحته لا تضر، وتعمد استنشاق دخانه حتى يصل إلى الحلق يفطر."
+  ],
+  "also": [
+   "If you breathed it in on purpose, make up the day.",
+   "إن تعمد استنشاقه قضى اليوم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "337521, from Fatāwā Ibn Bāz 15/267",
+     "٣٣٧٥٢١ عن فتاوى ابن باز ١٥/٢٦٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/337521",
+    "url_ar": "https://islamqa.info/ar/answers/337521",
+    "quote": "What is prohibited when fasting is inhaling Bukhur, not merely smelling its fragrance, because Bukhur has particles, so if it reaches the throat, it breaks the fast."
+   },
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/271",
+     "فتاوى اللجنة الدائمة ١٠/٢٧١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37706",
+    "url_ar": "https://islamqa.info/ar/answers/37706",
+    "quote": "Whoever puts on any kind of perfume during the day in Ramadan whilst fasting does not invalidate his fast, but he should not inhale incense or powdered fragrances such as musk."
+   }
+  ],
+  "principles": [],
+  "search": "incense bukhur oud smoke بخور عود دخان استنشاق bakhoor"
+ },
+ {
+  "id": "kohl-creams-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "care",
+  "q": [
+   "Kohl, creams and oils",
+   "الكحل والكريمات والزيوت"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The skin and the eye are not ways for food and drink.",
+   "الجلد والعين ليسا منفذًا للطعام والشراب."
+  ],
+  "also": [
+   "Nothing to make up.",
+   "لا قضاء عليه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "Permanent Committee",
+     "اللجنة الدائمة"
+    ],
+    "book": [
+     "Fatāwā al-Lajnah ad-Dāʾimah 10/253",
+     "فتاوى اللجنة الدائمة ١٠/٢٥٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/34552",
+    "url_ar": "https://islamqa.info/ar/answers/34552",
+    "quote": "If a person applies kohl during the day in Ramadan whilst fasting, that does not invalidate the fast"
+   },
+   {
+    "who": [
+     "Islamic Fiqh Academy",
+     "مجمع الفقه الإسلامي"
+    ],
+    "book": [
+     "Resolution 93",
+     "القرار ٩٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://iifa-aifi.org/ar/2009.html",
+    "quote": "ما يدخل الجسم امتصاصًا من الجلد كالدهونات والمراهم واللصقات العلاجية الجلدية المحملة بالمواد الدوائية أو الكيميائية."
+   }
+  ],
+  "principles": [],
+  "search": "kohl cream lotion oil كحل كريم دهان مرهم"
+ },
+ {
+  "id": "backbiting-lying-fast",
+  "topics": [
+   "fast"
+  ],
+  "group": "manners",
+  "q": [
+   "Backbiting, lying or swearing",
+   "الغيبة والكذب والسباب"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The fast counts, yet its reward shrinks. The Prophet ﷺ warned the one who fasts of false speech.",
+   "الصوم صحيح لكن ينقص أجره، وقد حذر النبي ﷺ الصائم من قول الزور."
+  ],
+  "also": [
+   "Nothing to make up. Repent.",
+   "لا قضاء عليه، وعليه التوبة."
+  ],
+  "hadith": [
+   "bukhari:1903",
+   "bukhari:1904"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 15/320",
+     "مجموع فتاوى ابن باز ١٥/٣٢٠"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/12263/%D9%87%D9%84-%D8%A7%D9%84%D8%BA%D9%8A%D8%A8%D8%A9-%D8%AA%D9%81%D8%B7%D8%B1-%D8%A7%D9%84%D8%B5%D8%A7%D9%89%D9%85%C2%A0",
+    "quote": "الغيبة لا تفطر الصائم وهي ذكر الإنسان بما يكره. وهي معصية"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "37658",
+     "٣٧٦٥٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/37658",
+    "url_ar": "https://islamqa.info/ar/answers/37658",
+    "quote": "Committing sins during the day in Ramadan, such as swearing or insulting others, does not invalidate the fast as such, but it detracts from the reward for fasting."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "106473",
+     "١٠٦٤٧٣"
+    ],
+    "url_en": "https://islamqa.info/en/answers/106473",
+    "url_ar": "https://islamqa.info/ar/answers/106473",
+    "quote": "Cursing does not invalidate your fast , but it does detract from your reward."
+   }
+  ],
+  "principles": [],
+  "search": "backbiting gossip swearing lying غيبة نميمة كذب شتم"
+ }
+]

@@ -3,7 +3,7 @@
   <canvas id="c"></canvas>
   <script>
     /* The great days, path traced: Ramaḍān's lantern in an arch over the town at night, the coffee and dates of ʿĪd al-Fiṭr
-   at sunrise, the Kaʿbah on polished marble at dawn, and the hill of ʿArafah before sunset. The clouds and the masjid of
+   at sunrise, the Kaʿbah on polished marble at dawn, and the plain of ʿArafah before sunset. The clouds and the masjid of
    the background are the app's own renders. render(scene, width, height, samples, pictures) draws one; render.js saves them. */
     const VS = `#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -232,35 +232,49 @@ vec2 map(vec3 p){
 bool glassy(float m){return false;}
 #endif
 #ifdef HILL
-/* the hill of mercy, of broken granite, its white pillar, and the plain with its tents */
+/* the plain of ʿArafah: all of it is the place of standing, so it is what is seen. Camps of white tents and neem trees run to
+   the far ranges, a way goes through them, and the hill of mercy stands small to one side with its white pillar */
 float vor(vec3 p,out float id){vec3 i=floor(p),f=fract(p);float a=9.,b=9.;id=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 g=vec3(x,y,z),c=i+g;vec3 h=vec3(hash(c.xy+c.z*3.7),hash(c.yz+c.x*5.1+9.),hash(c.zx+c.y*2.3+4.));vec3 e=g+h*.86-f;e*=vec3(1.,1.25,1.);float d=dot(e,e);if(d<a){b=a;a=d;id=h.x;}else if(d<b)b=d;}return sqrt(b)-sqrt(a);}
-float hillH(vec2 p){vec2 q=(p-vec2(HX,-150.))*vec2(1.,1.25);float a=atan(q.y,q.x);float r=length(q)*(1.+.13*sin(a*2.+.7)+.07*sin(a*5.+2.)+.05*sin(a*9.));float h=47.*exp(-pow(r/60.,2.6)*.75)+17.*exp(-pow((length(q-vec2(-62.,-6.)))/34.,2.))+13.*exp(-pow(length(q-vec2(64.,-10.))/32.,2.));
-  h*=1.-.16*smoothstep(.35,.0,abs(fbm(q*.045)-.5));return h+3.4*(fbm(q*.06+3.)-.5)*smoothstep(110.,40.,r);}
-float gH(vec2 p){return (fbm(p*.045)-.5)*1.1+(fbm(p*.22+5.)-.5)*.35;}
+float hillH(vec2 p){vec2 q=p-vec2(HX,HZ);float a=atan(q.y,q.x);float r=length(q*vec2(1.,1.2))*(1.+.10*sin(a*2.+.7)+.06*sin(a*5.+2.)+.04*sin(a*9.));if(r>190.)return 0.;
+  float h=50.*exp(-pow(r/62.,2.2)*.8)+18.*exp(-pow(length(q-vec2(-78.,4.))/38.,2.))+12.*exp(-pow(length(q-vec2(74.,-6.))/36.,2.));
+  h*=1.-.22*smoothstep(.30,.0,abs(fbm(q*.05)-.5));return h+5.*(fbm(q*.07+3.)-.5)*smoothstep(1.,12.,h);}
+float gH(vec2 p){return (fbm(p*.03)-.5)*1.6+(fbm(p*.22+5.)-.5)*.28;}
+float way(float z){return -7.+16.*sin(z*.0085+.4)+HX*.55*smoothstep(-90.,-420.,z);}
 vec2 map(vec3 p){
-  float h=hillH(p.xz);float gy=gH(p.xz)+h-5.*smoothstep(2.,7.,h),g=p.y-gy;vec2 r=vec2(g*.55,70.);
-  float d=(p.y-h)*.50;
-  if(h>.7||d<6.){
-    float k0=smoothstep(1.,6.,h);if(d<5.){float id,k=k0;vec3 q=p+1.6*vec3(n3(p*.22),n3(p*.22+9.),n3(p*.22+17.));
-      float a=vor(q*vec3(.082,.115,.082),id);float big=smoothstep(.0,.42,a);float a2=vor(q*vec3(.42,.52,.42)+3.,id);float sm=smoothstep(.0,.40,a2);
-      d-=k*(3.6*big*(.55+.45*smoothstep(.2,.8,n3(p*.05)))+.55*sm-2.0);if(d<1.)d-=k*.28*(f3(p*1.6)-.5)+k*.05*(f3(p*7.)-.5);d*=.72;}
-    r=U(r,d+(1.-k0)*1.6,71.);
-  }
-  /* scattered stones on the plain */
-  vec2 c=floor(p.xz/5.);vec2 e=(fract(p.xz/5.)-.5)*5.;float s=hash(c+3.);
-  if(g<4.&&h<4.){vec3 q=vec3(e.x-(hash(c)-.5)*2.6,g,e.y-(hash(c+9.)-.5)*2.6);float rr=s>.80?.18+.8*pow((s-.80)*5.,3.):.02;float st=(length(q*vec3(1.,1.4,1.1))-rr)*.6;if(st<.5)st-=.12*rr*(f3(p*2.6)-.5);r=U(r,min(st,3.1-max(abs(e.x),abs(e.y))),72.);}
+  float h=hillH(p.xz);float gy=gH(p.xz)*smoothstep(8.,1.,h)+h,g=p.y-gy;vec2 r=vec2(g*(h>.5?.5:.8),70.);
+  if(h>.7&&g<9.){float id,k=smoothstep(1.,7.,h);vec3 q=p+1.4*vec3(n3(p*.2),n3(p*.2+9.),n3(p*.2+17.));
+    float big=smoothstep(.0,.5,vor(q*vec3(.13,.17,.13),id)),sm=smoothstep(.0,.45,vor(q*vec3(.46,.58,.46)+3.,id));
+    float d=g*.5-k*(1.7*big*(.4+.6*n3(p*.07))+.45*sm-.7)-k*.25*(f3(p*1.6)-.5);r=vec2(d*.72,k>.45?71.:70.);}
+  /* scattered stones, near the eye */
+  if(p.z>-90.&&g<3.){vec2 c=floor(p.xz/4.),e=(fract(p.xz/4.)-.5)*4.;float s=hash(c+3.);vec3 q=vec3(e.x-(hash(c)-.5)*2.,g,e.y-(hash(c+9.)-.5)*2.);float rr=s>.72?.08+.42*pow((s-.72)*3.6,3.):.01;float st=(length(q*vec3(1.,1.5,1.1))-rr)*.6;if(st<.4)st-=.12*rr*(f3(p*3.)-.5);r=U(r,min(st,2.2-max(abs(e.x),abs(e.y))),72.);}
   /* the pillar on its platform at the top */
-  vec3 t=p-vec3(HX,0.,-150.);float th=47.5;
-  r=U(r,box3(t-vec3(0,th,0),vec3(5.2,2.0,4.6),.1),73.);
-  r=U(r,box3(t-vec3(0,th+7.,0),vec3(1.25,6.4,1.25),.10),73.);r=U(r,box3(t-vec3(0,th+2.6,0),vec3(1.5,.6,1.5),.1),73.);
-  r=U(r,box3(t-vec3(0,th+2.6,4.4),vec3(5.0,.55,.12),.05),73.);
-  /* the tents, in rows either side of the way */
-  if(p.y<9.&&p.z<-34.&&p.z>-76.){vec2 q=p.xz;q.x-=HX*.35;vec2 ce=vec2(9.,10.);vec2 id=round(q/ce);vec2 l=q-id*ce;float bd=4.85-abs(l.x);bd=max(.3,min(bd,5.35-abs(l.y)));l+=(vec2(hash(id),hash(id+4.))-.5)*1.6;
-    float y=g;float ex=max(abs(l.x),abs(l.y));float ta=mix(3.3,.10,pow(clamp((y-2.3)/2.9,0.,1.),.72));float te=max(ex-(y<2.3?3.25:ta),y-5.3);
-    if(hash(id+7.)<.14||abs(id.x)<1.5||hillH(id*ce+vec2(HX*.35,0.))>3.)te=2.;else r=U(r,max(length(l)-.05,abs(y-5.5)-.5),75.);
-    r=U(r,te*.6,74.);r.x=min(r.x,bd);}
-  else if(p.y<10.){float e=p.z>-34.?p.z+33.5:-75.5-p.z;r=U(r,max(e,.6),0.);}
+  vec3 t=p-vec3(HX,50.5,HZ);
+  if(length(t)<20.){r=U(r,box3(t,vec3(5.,1.8,4.6),.1),73.);r=U(r,box3(t-vec3(0,6.6,0),vec3(1.1,5.6,1.1),.10),73.);}else r=U(r,length(t)-18.,0.);
+  /* the camps: every cell a tent, a tree or a clear place, with a street after every few */
+  if(p.y>11.5){r=U(r,p.y-10.5,0.);return r;}
+  if(p.z<-49.5&&p.z>-760.){vec2 ce=vec2(10.,11.);vec2 id=round(p.xz/ce),o=id*ce;vec2 l=p.xz-o;float bd=max(.35,min(5.35-abs(l.x),5.85-abs(l.y)));float k=hash(id+7.),y=g;
+    float clear=abs(o.x-way(o.y))-(o.y>-130.?13.:9.);bool street=abs(mod(id.y,7.)-3.)<.5||abs(mod(id.x+20.,8.)-7.)<.5;
+    l+=(vec2(hash(id),hash(id+4.))-.5)*vec2(1.3,1.5);
+    if(clear>0.&&hillH(o)<.4&&length(o-vec2(HX,HZ))>125.){
+      if(k<(street?.55:.13)){ /* a neem: a short trunk and a full crown */
+        float s=.72+.5*hash(id+21.),an=k*90.;vec3 q=vec3(l.x,y,l.y);q.xz*=rot(an);float c0=length((q-vec3(.3,5.2*s,0.))*vec3(1.,1.45,1.))-2.5*s;c0=min(c0,length((q-vec3(1.9,4.3,.7)*s)*vec3(1.,1.3,1.))-1.7*s);c0=min(c0,length((q-vec3(-1.7,4.7,-.8)*s)*vec3(1.,1.3,1.))-1.8*s);c0=min(c0,length(q-vec3(-.2,6.3,1.)*s)-1.35*s);c0=min(c0,length(q-vec3(.2,4.1,-1.9)*s)-1.35*s);
+        if(c0<1.6)c0+=2.1*(f3(p*.62+id.x)-.5)+1.1*(f3(p*2.3)-.5)+.35*(n3(p*9.)-.5);r=U(r,c0*.42,76.);r=U(r,max(length(l+.15*sin(y+k*9.))-.20*s,y-4.6*s)*.8,77.);}
+      else if(!street&&k<.93){float w=3.1+.6*hash(id+13.),e=max(abs(l.x),abs(l.y)),H=2.3;float ta=mix(w+.15,.10,pow(clamp((y-H)/3.1,0.,1.),.70));float te=max(e-(y<H?w:ta),y-5.6);
+        /* the door side is drawn up and stands in shade */
+        float dr=max(max(abs(l.x)-.9,y-1.9),abs(l.y-w)-.5);te=max(te,-dr);r=U(r,te*.6,74.);r=U(r,max(length(l)-.05,abs(y-5.8)-.45),75.);}
+    }
+    r.x=min(r.x,bd);}
+  else if(p.z>=-49.5)r=U(r,max(p.z+49.1,.5),0.);
   return r;}
+/* the ranges beyond the plain, one behind another, each paler; the low sun finds the slopes that face it */
+float ridge(float a,float f){return (.030+.016*f)+(.085-.012*f)*pow(fbm(vec2(a*(3.4-.5*f)+f*17.,f*3.)),1.5)+.017*fbm(vec2(a*19.+f*5.,2.))+.006*abs(fbm(vec2(a*70.+f*3.,5.))-.5);}
+/* broken rock: sharp crests with the ground falling away between them */
+float crag(vec2 p){float a=.5,s=0.;p+=.6*vec2(noise(p*.9+3.),noise(p*.9+11.));for(int i=0;i<6;i++){float n=1.-abs(2.*noise(p)-1.);s+=a*n*n;p=mat2(1.62,1.12,-1.12,1.62)*p+7.3;a*=.48;}return s;}
+vec3 ranges(vec3 rd,vec3 c){
+  if(rd.z>-.05)return c;float a=rd.x/-rd.z,e=rd.y/-rd.z;vec3 hz=sky(normalize(vec3(rd.x,.03,rd.z)));
+  for(int k=2;k>=0;k--){float f=float(k),h=ridge(a,f);if(e<h){float u=clamp(e/h,0.,1.);vec2 v=vec2(a*30.+f*9.,e*46.-h*30.);float lit=clamp(.50+(crag(v)-crag(v+vec2(.10,-.07)))*3.4+(ridge(a,f)-ridge(a-.012,f))*22.,0.,1.);
+    vec3 rock=mix(vec3(.17,.11,.105),vec3(.52,.31,.19),lit*.85);c=mix(rock,hz*.95,.24+.20*f+.20*(1.-u));}}
+  return c;}
 bool glassy(float m){return false;}
 #endif
 float march(vec3 ro,vec3 rd,float far,out float m){float t=0.;m=0.;for(int i=0;i<STEPS;i++){vec2 d=map(ro+rd*t);if(d.x<EPS*(1.+t*TE)){m=d.y;return t;}t+=max(d.x*.9,EPS);if(t>far)break;}m=0.;return -1.;}
@@ -383,8 +397,10 @@ void mat(vec3 p,float m,float t,inout vec3 n,out vec3 alb,out float rough,out ve
   else if(m<72.5){float f=f3(p*.7),g=f3(p*4.5);float sp=n3(p*16.);alb=mix(vec3(.205,.130,.085),vec3(.47,.325,.215),f*.75+.25*g);alb*=.82+.32*sp;float dust=smoothstep(.72,.98,n.y+.25*(g-.5));alb=mix(alb,vec3(.56,.41,.275),dust*.5);
     alb=mix(alb,vec3(.115,.078,.060),smoothstep(.56,.72,f3(p*vec3(.5,.13,.5)+4.))*.55);rough=.88;n=normalize(n+(vec3(f3(p*5.),f3(p*5.+7.),f3(p*5.+13.))-.48)*.55);}
   else if(m<73.5){alb=vec3(.84,.82,.78)*(.9+.12*f3(p*1.7));rough=.6;}
-  else if(m<74.5){alb=vec3(.83,.80,.74)*(.93+.10*fbm(p.xy*1.2+p.z));rough=.75;em=vec3(1.,.55,.22)*.05;}
-  else{alb=vec3(.3,.2,.12);}
+  else if(m<74.5){vec2 id=round(p.xz/vec2(10.,11.));alb=mix(vec3(.86,.83,.77),vec3(.80,.72,.60),hash(id+31.)*.6)*(.93+.10*fbm(p.xy*1.2+p.z));rough=.75;em=vec3(1.,.60,.30)*.045;}
+  else if(m<75.5)alb=vec3(.3,.2,.12);
+  else if(m<76.5){float f=f3(p*2.2);alb=mix(vec3(.035,.060,.020),vec3(.125,.165,.050),f);rough=.8;n=normalize(n+(vec3(f3(p*6.),f3(p*6.+7.),f3(p*6.+13.))-.48)*1.1);}
+  else alb=vec3(.17,.11,.07);
 #endif
 }
 vec3 direct(vec3 p,vec3 n,vec3 v,vec3 alb,float r,vec3 f0){
@@ -407,6 +423,9 @@ vec3 out_(vec3 ro,vec3 rd){
   return far(ro,rd);
 #else
   vec3 c=sky(rd);
+  #ifdef HILL
+  c=ranges(rd,c);
+  #endif
   return c;
 #endif
 }
@@ -414,7 +433,7 @@ vec3 air(vec3 c,float t,vec3 rd){
 #ifdef HARAM
   float k=1.-exp(-max(t-45.,0.)*.0030);return mix(c,mix(sky(normalize(vec3(rd.x,.03,rd.z))),FOGC,.35),k);
 #elif defined(HILL)
-  float s=pow(max(dot(rd,sunD),0.),5.);float k=1.-exp(-t*.0021);return mix(c,mix(sky(normalize(vec3(rd.x,.035,rd.z)))*.92,FOGC,.25+.4*s),k);
+  float s=pow(max(dot(rd,sunD),0.),5.);float k=1.-exp(-max(t-60.,0.)*.00105);return mix(c,mix(sky(normalize(vec3(rd.x,.035,rd.z)))*.92,FOGC,.25+.4*s),k);
 #else
   return c;
 #endif
@@ -576,21 +595,22 @@ FOGC vec3(.62,.40,.27)`,
       },
       arafah: {
         def: `HILL
-HX 14.
-STEPS 420
-FAR 620.
+HX 118.
+HZ -470.
+STEPS 520
+FAR 1500.
 EPS .006
-TE .10
+TE .08
 NE .02
 OFF .05
 SOFT .03
 BOUNCES 3
-FOGC vec3(.92,.52,.36)`,
-        cam: { p: [0, 11.5, 0], t: [6, 0, -150], f: 0.5, s: [0, 0.32], lens: 0, focal: 1 },
-        sunC: [5.6, 2.9, 1.2], sunD: [-0.80, 0.27, 0.10], fill: [0, 0, 0], lamp: [0, 0, 0],
-        low: 0, turn: 0, gain: 1.0, ex: 0.98, bloom: 0.3, knee: 1.1,
-        sky: ['#ffbd6e', '#f0a070', '#bf8a8c', '#6f7ba6', '#36588f'], sun: [0.16, 0.05, 0.34, '255,205,120'],
-        clouds: [['today/cloud-set-near', -0.2, 0.055, 1.04, 0.85]]
+FOGC vec3(.96,.62,.38)`,
+        cam: { p: [0, 21, 0], t: [0, 0, -150], f: 0.52, s: [0, -0.16], lens: 0, focal: 1 },
+        sunC: [6.4, 3.7, 1.75], sunD: [-0.86, 0.27, -0.42], fill: [0, 0, 0], lamp: [0, 0, 0],
+        low: 0, turn: 0, gain: 0.9, ex: 0.95, bloom: 0.26, knee: 1.15, toe: 0.3,
+        sky: ['#ffc48e', '#f3b083', '#c99da6', '#7391bd', '#2f5c96'], sun: [0.06, 0.05, 0.34, '255,206,128'],
+        clouds: [['today/cloud-set-far', -0.1, 0.1, 1.25, 0.34]]
       }
     };
     const pics = {};

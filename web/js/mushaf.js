@@ -471,6 +471,11 @@
       });
     });
   };
+  /* the page's own letters are really here: asked of the browser, a font it has never heard of counts as ready, and the
+     codes are then shown in another font as letters that mean nothing */
+  M.ready = function (p) {
+    return loaded.has(p);
+  };
   M.lettered = function (p) {
     return p < 3 || !!fonts[p];
   };

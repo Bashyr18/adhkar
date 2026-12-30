@@ -318,6 +318,13 @@
         A.ar() ? 'تعلّم صفة الغسل' : 'Learn the full ritual wash',
         '#/purity/ghusl'
       ) +
+      check(
+        '',
+        'fork',
+        A.ar() ? 'هل ينقض؟' : 'Does it break?',
+        A.ar() ? 'نواقض الوضوء والغسل، بمصادرها' : 'Wuḍūʾ and ghusl, each answer with its source',
+        '#/answers/wudu'
+      ) +
       '</div></div>';
     if (last && last.i > 0 && Date.now() - last.at < 12 * 3600000 && PR[last.p])
       h +=

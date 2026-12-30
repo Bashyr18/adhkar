@@ -15,7 +15,7 @@
   /* ---------- the pictures ---------- */
   /* square renders (tools/art/greet.html and friday.html); a wide place shows the band about its subject: how far down that
      band begins, in what is left over */
-  var BAND = { ramadan: 0.36, fitr: 0.62, adha: 0.5, arafah: 0.62, jumuah: 0.5 },
+  var BAND = { ramadan: 0.36, fitr: 0.62, adha: 0.5, arafah: 0.38, jumuah: 0.5 },
     INK = { fitr: '#23160f', adha: '#101b26', arafah: '#2a1420', jumuah: '#07211b', ramadan: '#0a0f24' },
     pics = {};
   function src(id) {

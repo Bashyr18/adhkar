@@ -1046,6 +1046,7 @@
         '</div></div><span class="faint">' +
         ic('right', 's') +
         '</span></a>';
+    h += A.othersDayRow(k);
     if (exploreUnlocked) h += A.exploreLink();
     return {
       html: h,

@@ -462,7 +462,15 @@
         })
         .join('') +
       '</ol></details>' +
-      '<section class="lp-do"><div class="eyebrow">' +
+      '<a class="btn sec sm pu-ask" href="#/answers/' +
+      K +
+      '">' +
+      ic('fork', 's') +
+      L(
+        K === 'wudu' ? 'What breaks wuḍūʾ?' : 'What needs ghusl?',
+        K === 'wudu' ? 'ما الذي ينقض الوضوء؟' : 'ما الذي يوجب الغسل؟'
+      ) +
+      '</a><section class="lp-do"><div class="eyebrow">' +
       L('The steps', 'الخطوات') +
       '</div>' +
       lesson.steps

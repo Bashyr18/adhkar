@@ -25,8 +25,10 @@
         '<header class="top"><div class="tt"><div class="eyebrow">Remembrance for every moment</div><h1>Adhkār</h1></div><div class="acts"><a class="ib" href="#/saved" aria-label="Saved">' +
         ic('bookmark', 's') +
         (S.saved.length ? '<i class="dot"></i>' : '') +
-        '</a></div></header>';
-    h += '<a class="search" href="#/search">' + ic('search', 's') + '<span>Search duʿāʾ, hadith, the app</span></a>';
+        '</a>' +
+        A.meButton() +
+        '</div></header>';
+    h += '<a class="search" href="#/search">' + ic('search', 's') + '<span>Search the whole app</span></a>';
     var last = S.last;
     if (last && last.d === k && A.col(last.c)) {
       var lp = A.progress(k, last.c, last.p);
@@ -264,8 +266,7 @@
     var when = A.timeNote(cid, prayer);
     if (when) h += '<div class="rd-note when-note">' + ic('clock', 's') + '<div>' + esc(when) + '</div></div>';
     if (c.perPrayer) {
-      var dd = A.dayDone(k),
-        q3 = S.prefs.salahQuls === 3;
+      var dd = A.dayDone(k);
       h +=
         '<div class="seg" role="group" aria-label="Prayer">' +
         A.PRAYERS.map(function (x) {
@@ -280,22 +281,7 @@
             '</button>'
           );
         }).join('') +
-        '</div>' +
-        '<div class="quls-bar"><div class="quls-lbl"><b>' +
-        (A.ar() ? 'المعوّذات الثلاث' : 'The three Quls') +
-        '</b><span>' +
-        (A.ar()
-          ? 'مرة لكل صلاة (أبو داود ١٥٢٣) · ثلاثًا للفجر والمغرب (أبو داود ٥٠٨٢)'
-          : '1× every prayer (Abū Dāwūd 1523) · 3× Fajr & Maghrib (Abū Dāwūd 5082)') +
-        '</span></div><div class="seg sm"><button type="button" data-a="quls-pick" data-v="1" aria-pressed="' +
-        !q3 +
-        '">' +
-        A.fmtN(1) +
-        '×</button><button type="button" data-a="quls-pick" data-v="3" aria-pressed="' +
-        q3 +
-        '">' +
-        A.fmtN(3) +
-        '×</button></div></div>';
+        '</div>';
     }
     var first = A.firstOpen(k, cid, prayer);
     /* outside its time a morning or evening collection can be read, not begun: the words stay open to learn */
@@ -341,7 +327,7 @@
       items
         .map(function (it, i) {
           var n = A.cnt(k, ck, it.id),
-            done = it.kind !== 'open' && n >= it.target;
+            done = it.kind !== 'open' && (p.complete || n >= it.target);
           var x =
             it.kind === 'flag'
               ? done

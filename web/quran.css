@@ -1627,6 +1627,14 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
 .qx-s input {
   height: 44px;
 }
+/* the button beside it closes the search */
+.qx-s input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.qx.finding {
+  min-height: 100vh;
+}
 .qx-s:focus-within {
   border-color: var(--gold-line);
 }
@@ -3078,7 +3086,7 @@ i.q-dot.half {
 }
 /* ---------- a tablet, a foldable opened, a computer ---------- */
 @media (min-width: 700px) {
-  .qx-l:is(.sura, .found, .saved, .juz) {
+  .qx-l:is(.sura, .saved, .juz) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 22px;
   }

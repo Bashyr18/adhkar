@@ -188,6 +188,10 @@ svg {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+/* a sheet is focused so that its title is read out; it is not a control, so it wears no ring */
+.sheet:focus-visible {
+  outline: none;
+}
 .sr {
   position: absolute !important;
   width: 1px;
@@ -1065,8 +1069,12 @@ button.card:active,
   color: var(--t1);
   height: 48px;
 }
+.search input:placeholder-shown {
+  text-overflow: ellipsis;
+}
 .search input::placeholder {
   color: var(--t3);
+  text-overflow: ellipsis;
 }
 .search span {
   min-width: 0;
@@ -2895,7 +2903,7 @@ button.card:active,
   display: none;
   width: 7px;
   height: 7px;
-  border-inline-start: 1.7px solid currentColor;
+  border-left: 1.7px solid currentColor;
   border-top: 1.7px solid currentColor;
   transform: translateY(1px) rotate(45deg);
   opacity: 0.72;

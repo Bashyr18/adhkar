@@ -1,0 +1,1623 @@
+[
+ {
+  "id": "camel-milk-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "food",
+  "q": [
+   "Camel milk",
+   "شرب لبن الإبل"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The hadith is about the meat. Most scholars do not ask for wuḍūʾ after the milk.",
+   "الحديث وارد في اللحم، وأكثر العلماء لا يوجبون الوضوء من اللبن."
+  ],
+  "hadith": [
+   "abudawud:184"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 10/156",
+     "مجموع فتاوى ابن باز ١٠/١٥٦"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/3786/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D9%85%D9%86-%D9%85%D8%B1%D9%82-%D9%84%D8%AD%D9%85-%D8%A7%D9%84%D8%AC%D9%85%D9%84",
+    "quote": "لا يجب الوضوء من ذلك، ولا من لبن الإبل، وإنما يجب الوضوء من أكل لحم الإبل خاصة في أصح أقوال العلماء"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "36736",
+     "٣٦٧٣٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/36736",
+    "url_ar": "https://islamqa.info/ar/answers/36736",
+    "quote": "Most of the scholars are of the view that it is not obligatory to do Wudu after drinking camel's milk."
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "camel milk wudu drink لبن الإبل حليب الوضوء camel’s"
+ },
+ {
+  "id": "camel-broth-liver-fat-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "food",
+  "q": [
+   "Camel broth, liver or fat",
+   "مرق الإبل وكبدها وشحمها"
+  ],
+  "answer": "differ",
+  "why": [
+   "Asked by those who hold that camel meat breaks wuḍūʾ: do its other parts too?",
+   "سؤال عند من يرى النقض بلحم الإبل: هل يلحق به سائر أجزائها؟"
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "Only the meat breaks it, not broth or milk",
+     "لا ينقض إلا اللحم، دون المرق واللبن"
+    ],
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "Liver, fat and every part break it",
+     "ينقض الكبد والشحم وسائر الأجزاء"
+    ],
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ]
+   }
+  ],
+  "reason": [
+   "Whether “meat” in the hadith means the flesh alone or the whole animal.",
+   "هل المراد باللحم في الحديث الهبر وحده أو جميع أجزاء البعير؟"
+  ],
+  "hadith": [
+   "abudawud:184"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "Majmūʿ Fatāwā Ibn Bāz 10/156",
+     "مجموع فتاوى ابن باز ١٠/١٥٦"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/3786/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D9%85%D9%86-%D9%85%D8%B1%D9%82-%D9%84%D8%AD%D9%85-%D8%A7%D9%84%D8%AC%D9%85%D9%84",
+    "quote": "والمرق لا يسمى لحمًا، وهكذا الطعام واللبن، ومثل هذه الأمور توقيفية لا دخل للقياس فيها."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "177086, from al-Mughnī 1/124",
+     "١٧٧٠٨٦ عن المغني ١/١٢٤"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/177086",
+    "quote": "اختلف القائلون بوجوب الوضوء من لحم الإبل - وهم الحنابلة - : هل يشمل ذلك جميع أجزاء الإبل ، من كبد وطحال وكرش وشحم ، ونحوها ؟ على قولين"
+   }
+  ],
+  "principles": [
+   "why-scholars-differ"
+  ],
+  "search": "camel broth liver fat wudu مرق الإبل كبد شحم"
+ },
+ {
+  "id": "washing-dead-person-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "touch",
+  "q": [
+   "Washing the dead",
+   "تغسيل الميت"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Some scholars require wuḍūʾ after it. Ibn Bāz finds no clear proof for that, and says to make wuḍūʾ is good.",
+   "أوجب بعض العلماء الوضوء منه، ويرى ابن باز أنه ليس عليه أدلة واضحة، وإن توضأ فحسن."
+  ],
+  "also": [
+   "If the bare hand touched the private parts, make wuḍūʾ. Ghusl afterwards is Sunnah.",
+   "إن مست يده العورة بلا حائل توضأ، والغسل بعد التغسيل سنة."
+  ],
+  "hadith": [
+   "abudawud:3161"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn Bāz",
+     "ابن باز"
+    ],
+    "book": [
+     "fatwa 1624",
+     "فتوى ١٦٢٤"
+    ],
+    "url_en": null,
+    "url_ar": "https://binbaz.org.sa/fatwas/1624/%D8%AD%D9%83%D9%85-%D8%A7%D9%84%D8%BA%D8%B3%D9%84-%D9%88%D8%A7%D9%84%D9%88%D8%B6%D9%88%D8%A1-%D8%B9%D9%84%D9%89-%D9%85%D9%86-%D8%BA%D8%B3%D9%84-%D9%85%D9%8A%D8%AA%D8%A7",
+    "quote": "أوجبه قوم، وليس عليه أدلة واضحة، لكن إن توضأ فحسن"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "6962, from al-Mughnī 1/134",
+     "٦٩٦٢ عن المغني ١/١٣٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/6962",
+    "url_ar": "https://islamqa.info/ar/answers/6962",
+    "quote": "The correct scholarly view is that doing Ghusl after washing the deceased is recommended, but it is not obligatory."
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt",
+   "five-rulings"
+  ],
+  "search": "washing dead janazah deceased wudu تغسيل الميت الوضوء جنازة washed body ghassal corpse غسل"
+ },
+ {
+  "id": "carrying-bier-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "touch",
+  "q": [
+   "Carrying the dead",
+   "حمل الجنازة"
+  ],
+  "answer": "does_not",
+  "why": [
+   "It does not break wuḍūʾ. To make wuḍūʾ after it is recommended.",
+   "لا ينقض الوضوء، ويستحب لمن حمل الميت أن يتوضأ."
+  ],
+  "hadith": [
+   "abudawud:3161"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "6962",
+     "٦٩٦٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/6962",
+    "url_ar": "https://islamqa.info/ar/answers/6962",
+    "quote": "Whoever washes the dead, let him do Ghusl, and whoever carries him, let him do Wudu."
+   }
+  ],
+  "principles": [
+   "five-rulings"
+  ],
+  "search": "carrying bier coffin funeral janazah حمل الميت الجنازة النعش"
+ },
+ {
+  "id": "touching-dog-or-saliva-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "touch",
+  "q": [
+   "A dog, or its saliva",
+   "لمس الكلب أو لعابه"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Wuḍūʾ stands. Most scholars hold the saliva impure, so wash it off before you pray.",
+   "الوضوء باقٍ، ولعاب الكلب نجس عند الجمهور فيُغسل قبل الصلاة."
+  ],
+  "also": [
+   "Shāfiʿīs and Ḥanbalīs wash it seven times, one of them with earth. Mālikīs hold the saliva pure.",
+   "يغسله الشافعية والحنابلة سبعًا إحداهن بالتراب، واللعاب عند المالكية طاهر."
+  ],
+  "hadith": [
+   "bukhari:172"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "5212",
+     "٥٢١٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/5212",
+    "url_ar": "https://islamqa.info/ar/answers/5212",
+    "quote": "Touching dogs or their saliva does not break wudu because nothing can nullify the state of taharah except things for which there is evidence in the Shari`ah."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "266369",
+     "٢٦٦٣٦٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/266369",
+    "url_ar": "https://islamqa.info/ar/answers/266369",
+    "quote": "The view that is most likely to be correct is that of the majority of scholars, which is that a dog’s saliva is impure (najis)"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt",
+   "why-scholars-differ"
+  ],
+  "search": "dog saliva lick wudu الكلب لعاب نجاسة puppy"
+ },
+ {
+  "id": "touching-pig-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "touch",
+  "q": [
+   "A pig, or its skin",
+   "لمس الخنزير أو جلده"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Wuḍūʾ stands. If both are dry, nothing carries over. If either was wet, wash the place.",
+   "الوضوء باقٍ، ولا ينتقل شيء مع الجفاف، فإن كان أحدهما رطبًا غسل الموضع."
+  ],
+  "also": [
+   "Once is enough, says IslamQA. Some scholars wash it seven times, as for the dog.",
+   "تكفي غسلة تزيل النجاسة، ومن العلماء من قاسه على الكلب فغسله سبعًا."
+  ],
+  "hadith": [],
+  "quran": [
+   "6:145"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "22713, from Fatāwā Islāmiyyah 1/194",
+     "٢٢٧١٣ عن فتاوى إسلامية ١/١٩٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/22713",
+    "url_ar": "https://islamqa.info/ar/answers/22713",
+    "quote": "Simply touching something impure does not make the body impure, unless there is some wetness either in the impure substance or on the body."
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "pig pork pigskin touch wudu الخنزير جلد الوضوء"
+ },
+ {
+  "id": "stepping-on-impurity-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "touch",
+  "q": [
+   "Stepping in something impure",
+   "وطء النجاسة"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Wuḍūʾ stands. Wash it off the foot before you pray.",
+   "الوضوء باقٍ، ويغسل ما أصاب قدمه قبل الصلاة."
+  ],
+  "also": [
+   "Ḥanafīs and Ibn Taymiyyah: a shoe is clean once nothing is left on it. Others ask for water.",
+   "يطهر النعل عند الحنفية وابن تيمية بزوال النجاسة عنه، وغيرهم يشترط الماء."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "286312, from Majmūʿ al-Fatāwā 21/475",
+     "٢٨٦٣١٢ عن مجموع الفتاوى ٢١/٤٧٥"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/286312",
+    "quote": "وذهب الأحناف ، واختاره شيخ الإسلام ابن تيمية : إلى أن النجاسة إذا زالت ، زال حكمها ، ولو كانت بغير الماء . وهذا القول هو الراجح لقوة دليله"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "step impurity najis shoes ground المشي على النجاسة النعل الحذاء"
+ },
+ {
+  "id": "breastfeeding-wudu",
+  "topics": [
+   "wudu",
+   "sisters"
+  ],
+  "group": "body",
+  "q": [
+   "Breastfeeding, or milk that leaks",
+   "الرضاعة أو نزول الحليب"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Mother’s milk is pure by agreement. Wuḍūʾ stands, and clothes need no washing for it.",
+   "حليب الأم طاهر بالإجماع، فالوضوء باقٍ ولا يلزم غسل الثوب منه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "74901, from al-Mawsūʿah al-Fiqhiyyah 17/111",
+     "٧٤٩٠١ عن الموسوعة الفقهية ١٧/١١١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/74901",
+    "url_ar": "https://islamqa.info/ar/answers/74901",
+    "quote": "No scholar has said that breastfeeding a child is one of the things that invalidate wudu."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "167149",
+     "١٦٧١٤٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/167149",
+    "url_ar": "https://islamqa.info/ar/answers/167149",
+    "quote": "Mother’s milk is taahir (pure) according to according to the consensus of the scholars"
+   }
+  ],
+  "principles": [
+   "ijma-consensus"
+  ],
+  "search": "breastfeeding nursing baby wudu الرضاعة إرضاع الوضوء breast milk leaking clothes pure حليب الأم لبن الثدي طاهر"
+ },
+ {
+  "id": "pregnant-water-breaking-wudu",
+  "topics": [
+   "wudu",
+   "sisters"
+  ],
+  "group": "body",
+  "q": [
+   "Waters breaking before birth",
+   "نزول ماء الولادة"
+  ],
+  "answer": "breaks",
+  "why": [
+   "The water is pure, yet it breaks wuḍūʾ. It is not nifās, so she goes on praying and fasting.",
+   "الماء طاهر لكنه ينقض الوضوء، وليس نفاسًا، فتستمر في الصلاة والصيام."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "119482, from Kashshāf al-Qināʿ 1/219",
+     "١١٩٤٨٢ عن كشاف القناع ١/٢١٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/119482",
+    "url_ar": "https://islamqa.info/ar/answers/119482",
+    "quote": "It is taahir (pure) because it comes from the womb, and it invalidates wudoo', but it does not mean that she cannot pray or fast, because it is not regarded as nifaas."
+   }
+  ],
+  "principles": [],
+  "search": "water breaking pregnant amniotic nifas wudu ماء الولادة الحامل نفاس labour labor"
+ },
+ {
+  "id": "hijamah-cupping-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "body",
+  "q": [
+   "Cupping",
+   "الحجامة"
+  ],
+  "answer": "differ",
+  "why": [
+   "The same question as any bleeding that is not from the private parts.",
+   "حكمها حكم خروج الدم من غير السبيلين."
+  ],
+  "views": [
+   {
+    "tone": "ok",
+    "view": [
+     "It does not break wuḍūʾ",
+     "لا تنقض الوضوء"
+    ],
+    "who": [
+     "Mālikīs, Shāfiʿīs, Ibn Taymiyyah, IslamQA",
+     "المالكية والشافعية وابن تيمية، والإسلام سؤال وجواب"
+    ]
+   },
+   {
+    "tone": "no",
+    "view": [
+     "A lot of blood breaks it",
+     "ينقض إن كان الدم كثيرًا"
+    ],
+    "who": [
+     "Ḥanafīs, Ḥanbalīs",
+     "الحنفية والحنابلة"
+    ]
+   }
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "45666",
+     "٤٥٦٦٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/45666",
+    "url_ar": "https://islamqa.info/ar/answers/45666",
+    "quote": "Wudu is not invalidated by bleeding from the body"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt",
+   "why-scholars-differ"
+  ],
+  "search": "hijamah cupping blood wudu الحجامة دم الوضوء"
+ },
+ {
+  "id": "popping-pimple-pus-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "body",
+  "q": [
+   "A pimple, or pus",
+   "البثرة والقيح"
+  ],
+  "answer": "does_not",
+  "why": [
+   "A little blood or pus does not break it.",
+   "يسير الدم والقيح لا ينقض الوضوء."
+  ],
+  "also": [
+   "Some scholars: a large amount does. IslamQA: it does not either.",
+   "قال بعض العلماء: ينقض الكثير، والراجح في الإسلام سؤال وجواب أنه لا ينقض."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "96272",
+     "٩٦٢٧٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/96272",
+    "url_ar": "https://islamqa.info/ar/answers/96272",
+    "quote": "The most correct view is that blood that comes out from anywhere other than the front and back passage does not break the Wudu."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "13676",
+     "١٣٦٧٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/13676",
+    "url_ar": "https://islamqa.info/ar/answers/13676",
+    "quote": "Some of the scholars said that if water (pus) from wounds is a small amount, it does not break wudu, but if it is a large amount then it does break wudu."
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "pimple acne pus boil wudu حبة بثرة قيح صديد"
+ },
+ {
+  "id": "swearing-lying-backbiting-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "manners",
+  "q": [
+   "Swearing, lying or backbiting",
+   "السباب والكذب والغيبة"
+  ],
+  "answer": "does_not",
+  "why": [
+   "They are sins, yet they do not break wuḍūʾ. Making it again is recommended, for wuḍūʾ wipes out sins.",
+   "هي معاصٍ لكنها لا تنقض الوضوء، ويستحب أن يتوضأ بعدها لأن الوضوء يكفر الخطايا."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "44957",
+     "٤٤٩٥٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/44957",
+    "url_ar": "https://islamqa.info/ar/answers/44957",
+    "quote": "Swearing does not break your wudu, but it is recommended for the one who commits a sin to do wudu because wudu expiates for sins"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "swearing cursing lying backbiting wudu السب الكذب الغيبة"
+ },
+ {
+  "id": "anger-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "manners",
+  "q": [
+   "Getting angry",
+   "الغضب"
+  ],
+  "answer": "does_not",
+  "why": [
+   "The hadith that asks for wuḍūʾ in anger is weak, so it is not required. Water does calm.",
+   "الحديث الوارد في الوضوء عند الغضب ضعيف فلا يجب، والماء نافع في تسكينه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "133861, from al-Khulāṣah 1/122",
+     "١٣٣٨٦١ عن الخلاصة ١/١٢٢"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/133861",
+    "quote": "الوضوء عند الغضب ليس واجبًا شرعًا لضعف الحديث الذي ورد فيه. ولكن معنى الحديث مقبول وصحيح من جهة الطب"
+   }
+  ],
+  "principles": [
+   "worship-needs-proof"
+  ],
+  "search": "anger angry mad wudu الغضب الوضوء عند"
+ },
+ {
+  "id": "massage-or-medical-exam-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "health",
+  "q": [
+   "A medical examination through gloves",
+   "الفحص الطبي بقفاز"
+  ],
+  "answer": "does_not",
+  "why": [
+   "A touch through gloves does not break the patient’s wuḍūʾ.",
+   "اللمس من وراء حائل لا ينقض وضوء المريض."
+  ],
+  "also": [
+   "If something comes out during it, make wuḍūʾ.",
+   "إن خرج منه شيء أثناء الفحص توضأ."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "191698, from Sharḥ al-ʿUmdah 1/319",
+     "١٩١٦٩٨ عن شرح العمدة ١/٣١٩"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/191698",
+    "quote": "الغالب أن مس فرج المريض قبلاً كان أو دبراً يحصل من وراء حائل ، فإذا كان كذلك ، وكان المريض على طهارة : جاز له بعد الفحص أن يصلي ، لعدم وجود ما ينتقض به الوضوء"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "medical exam doctor nurse wudu كشف طبي فحص"
+ },
+ {
+  "id": "wiping-over-bandage-wudu",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "health",
+  "q": [
+   "Wiping over a bandage or a cast",
+   "المسح على الضمادة أو الجبيرة"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Where a wound must stay covered, wipe over the cover in place of washing. No tayammum is needed with it.",
+   "إذا احتاج الجرح إلى غطاء مسح عليه بدل الغسل، ولا يلزمه التيمم."
+  ],
+  "also": [
+   "Once it can come off and be washed without harm, wash it.",
+   "إذا أمكن نزعها وغسل الموضع بلا ضرر وجب غسله."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "148062, from Majmūʿ Fatāwā wa Rasāʾil Ibn ʿUthaymīn 11/121",
+     "١٤٨٠٦٢ عن مجموع فتاوى ورسائل ابن عثيمين ١١/١٢١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/148062",
+    "url_ar": "https://islamqa.info/ar/answers/148062",
+    "quote": "It is covered with a band-aid or the like that is needed. In this case he should wipe over that covering and that will suffice in place of washing that part, and he does not have to do Tayammum."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "257302, from al-Mughnī 1/312",
+     "٢٥٧٣٠٢ عن المغني ١/٣١٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/257302",
+    "url_ar": "https://islamqa.info/ar/answers/257302",
+    "quote": "But if washing will not cause any harm, and there is no fear of harm resulting from removing the cast, then it must be washed"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease",
+   "no-harm"
+  ],
+  "search": "bandage band-aid dressing wound wipe المسح على الضمادة الجبيرة جرح cast plaster remove healed wudu خلع اللصقة الوضوء"
+ },
+ {
+  "id": "contact-lenses-wudu",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "care",
+  "q": [
+   "Contact lenses",
+   "العدسات اللاصقة"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Leave them in. Washing the inside of the eye is not required in wuḍūʾ or ghusl.",
+   "لا يلزم نزعها، فلا يجب غسل داخل العين في الوضوء ولا الغسل."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "195808, from al-Umm 1/40",
+     "١٩٥٨٠٨ عن الأم ١/٤٠"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/195808",
+    "quote": "لا يجب في الوضوء ولا في الغسل إيصال الماء إلى داخل العينين ."
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "contact lenses contacts eyes wudu العدسات اللاصقة العين الوضوء"
+ },
+ {
+  "id": "false-teeth-dentures-wudu",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "care",
+  "q": [
+   "Dentures or braces",
+   "طقم الأسنان أو التقويم"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Leave them in. Rinsing means moving water around in the mouth.",
+   "لا يلزم نزعها، فالمضمضة إدارة الماء في الفم."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "241164",
+     "٢٤١١٦٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/241164",
+    "url_ar": "https://islamqa.info/ar/answers/241164",
+    "quote": "It is not essential to remove the braces when making Wudu because rinsing the mouth means making water move around in the mouth"
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "629393, from al-Mawsūʿah al-Fiqhiyyah al-Kuwaytiyyah 38/103-104",
+     "٦٢٩٣٩٣ عن الموسوعة الفقهية الكويتية ٣٨/١٠٣-١٠٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/629393",
+    "url_ar": "https://islamqa.info/ar/answers/629393",
+    "quote": "because the majority of scholars do not think that it is obligatory to rinse the mouth when doing wudu and ghusl; rather it is Sunnah in their view."
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "false teeth dentures braces mouth wudu طقم الأسنان تقويم مضمضة"
+ },
+ {
+  "id": "tattoo-wudu-ghusl",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "care",
+  "q": [
+   "A tattoo",
+   "الوشم"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Tattooing is forbidden. Once the skin has closed over it, water reaches the skin, and wuḍūʾ is sound.",
+   "الوشم محرم، فإذا التأم الجلد فوقه وصل الماء إلى البشرة وصح الوضوء."
+  ],
+  "hadith": [
+   "bukhari:5942"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "304706, from al-Majmūʿ 1/467-468",
+     "٣٠٤٧٠٦ عن المجموع ١/٤٦٧-٤٦٨"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/304706",
+    "quote": "فإن غطاه اللحم، فوضوؤه صحيح، لأن الماء وصل إلى البشرة."
+   }
+  ],
+  "principles": [],
+  "search": "tattoo ink wudu ghusl الوشم تاتو الوضوء الغسل"
+ },
+ {
+  "id": "cream-oil-makeup-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "care",
+  "q": [
+   "Creams, oils and make-up",
+   "الكريمات والزيوت والمكياج"
+  ],
+  "answer": "depends",
+  "why": [
+   "What soaks in is no barrier. What sits on the skin as a layer and keeps water out comes off first.",
+   "ما يتشربه الجلد ليس حائلًا، وما له جرم يمنع الماء يزال قبل الوضوء."
+  ],
+  "hadith": [
+   "abudawud:175"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "240518",
+     "٢٤٠٥١٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/240518",
+    "url_ar": "https://islamqa.info/ar/answers/240518",
+    "quote": "The substances that prevent water from reaching the skin are substances that have “mass” and are usually waterproof, so they do not dissolve and are not removed by putting water on them."
+   }
+  ],
+  "principles": [],
+  "search": "cream oil makeup dandruff waterproof كريم زيت مكياج قشرة foundation mascara"
+ },
+ {
+  "id": "paint-or-glue-on-hands-wudu",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "care",
+  "q": [
+   "Paint or glue on the hands",
+   "الدهان أو الغراء على اليدين"
+  ],
+  "answer": "depends",
+  "why": [
+   "A dry layer keeps water out, so take it off first.",
+   "ما جف وصار له جرم يمنع وصول الماء، فيُزال أولًا."
+  ],
+  "also": [
+   "Ibn Taymiyyah excuses a very small speck.",
+   "ويعفو ابن تيمية عن اليسير."
+  ],
+  "hadith": [
+   "abudawud:175"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "131739, from al-Inṣāf 1/158",
+     "١٣١٧٣٩ عن الإنصاف ١/١٥٨"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/131739",
+    "quote": "يشترط لصحة الطهارة : إزالة ما يمنع وصول الماء إلى البشرة ؛ ليتحقق غسل الأعضاء المأمور بغسلها شرعا ."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "240518",
+     "٢٤٠٥١٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/240518",
+    "url_ar": "https://islamqa.info/ar/answers/240518",
+    "quote": "in order for Wudu to be valid , it is essential to remove anything that may prevent the water from reaching the parts of"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "paint glue adhesive dirty hands wudu دهان طلاء غراء صمغ"
+ },
+ {
+  "id": "child-urine-or-vomit-on-clothes",
+  "topics": [
+   "wudu"
+  ],
+  "group": "care",
+  "q": [
+   "A baby’s urine or vomit on clothes",
+   "بول الرضيع أو قيؤه على الثوب"
+  ],
+  "answer": "depends",
+  "why": [
+   "Your wuḍūʾ stands. A boy not yet eating food: sprinkle water on it. A girl, or a child who eats: wash it.",
+   "وضوءك باقٍ، وبول الصبي الذي لم يأكل الطعام يُنضح بالماء، وبول الجارية ومن أكل الطعام يُغسل."
+  ],
+  "also": [
+   "Vomit that has changed from what was eaten is washed.",
+   "القيء المتغير عن حال الطعام يُغسل."
+  ],
+  "hadith": [
+   "bukhari:223",
+   "tirmidhi:610"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "36877",
+     "٣٦٨٧٧"
+    ],
+    "url_en": "https://islamqa.info/en/answers/36877",
+    "url_ar": "https://islamqa.info/ar/answers/36877",
+    "quote": "Human urine is impure and must be cleaned off, whether it comes from a child or an adult, male or female, except it is less serious in the case of a baby boy who is not yet eating food, in which case sprinkling water is sufficient to purify it."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "221751, from al-Kāfī 1/153",
+     "٢٢١٧٥١ عن الكافي ١/١٥٣"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/221751",
+    "quote": "أن يخرج من المعدة متغيراً عن حال الطعام : طَعْمًا ، أَوْ لَوْنًا ، أَوْ رِيحًا . فمذهب عامة العلماء من السلف والخلف أنه نجس"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "baby urine child vomit spit up clothes بول الصبي قيء الطفل ملابس spit-up reflux"
+ },
+ {
+  "id": "talking-during-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "water",
+  "q": [
+   "Talking while making wuḍūʾ",
+   "الكلام أثناء الوضوء"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Nothing in the texts forbids it.",
+   "لم يرد في الشرع ما يمنع منه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "212452",
+     "٢١٢٤٥٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/212452",
+    "url_ar": "https://islamqa.info/ar/answers/212452",
+    "quote": "Talking during Wudu is permissible, because there is nothing to indicate that this is not allowed according to Shari`ah."
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "talking speaking wudu الكلام أثناء الوضوء تحدث وضوء"
+ },
+ {
+  "id": "long-gaps-during-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "water",
+  "q": [
+   "A pause in the middle of wuḍūʾ",
+   "التوقف أثناء الوضوء"
+  ],
+  "answer": "depends",
+  "why": [
+   "A short one does no harm. If the part you washed last has dried meanwhile, begin again.",
+   "الفاصل اليسير لا يضر، فإن طال حتى جف العضو السابق أعاد الوضوء."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "196846, from al-Inṣāf 1/141",
+     "١٩٦٨٤٦ عن الإنصاف ١/١٤١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/196846",
+    "url_ar": "https://islamqa.info/ar/answers/196846",
+    "quote": "Continuity in Wudu means one should not delay washing any part for so long that the part that was washed before it becomes dry, within an average timespan."
+   }
+  ],
+  "principles": [],
+  "search": "pause gap continuity muwalah wudu الموالاة فاصل طويل توقف"
+ },
+ {
+  "id": "drying-with-towel-after-wudu",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "water",
+  "q": [
+   "Drying with a towel",
+   "تنشيف الأعضاء بالمنشفة"
+  ],
+  "answer": "allowed",
+  "why": [
+   "There is no harm in it, after wuḍūʾ or after ghusl.",
+   "لا بأس به بعد الوضوء وبعد الغسل."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "103968, from al-Mughnī 1/195",
+     "١٠٣٩٦٨ عن المغني ١/١٩٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/103968",
+    "url_ar": "https://islamqa.info/ar/answers/103968",
+    "quote": "There is nothing wrong with drying the limbs with a towel after getting them wet during ghusl and wudoo’."
+   }
+  ],
+  "principles": [
+   "origin-is-permission"
+  ],
+  "search": "towel dry wipe wudu تنشيف منشفة منديل وضوء"
+ },
+ {
+  "id": "bismillah-in-bathroom-wudu",
+  "topics": [
+   "wudu"
+  ],
+  "group": "water",
+  "q": [
+   "Saying bismillāh in a bathroom",
+   "التسمية داخل الحمام"
+  ],
+  "answer": "disliked",
+  "why": [
+   "To say Allah’s name aloud where the toilet is, is disliked. Some scholars: say it in your heart.",
+   "يكره النطق باسم الله حيث تقضى الحاجة، وقال بعض العلماء: يسمي بقلبه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "23308, from al-Adhkār, pp. 21-22",
+     "٢٣٣٠٨ عن الأذكار ص ٢١-٢٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/23308",
+    "url_ar": "https://islamqa.info/ar/answers/23308",
+    "quote": "If the place where you do wudu is inside the bathroom, then it is makruh to utter the name of Allah in this place, even though it is prescribed to say Bismillah when doing wudu. Some scholars say you can say Bismillah in your heart without uttering it."
+   }
+  ],
+  "principles": [
+   "five-rulings"
+  ],
+  "search": "bismillah bathroom toilet sink tap التسمية الحمام دورة المياه"
+ },
+ {
+  "id": "airplane-tayammum-and-nullifiers",
+  "topics": [
+   "wudu",
+   "prayer"
+  ],
+  "group": "travel",
+  "q": [
+   "On a plane with no water",
+   "في الطائرة ولا ماء"
+  ],
+  "answer": "depends",
+  "why": [
+   "If you will land before the time is out, wait for water. If not, tayammum on dust there, or pray as you are.",
+   "إن كان سيهبط قبل خروج الوقت انتظر الماء، وإلا تيمم بغبار إن وجد، أو صلى على حاله."
+  ],
+  "also": [
+   "Tayammum ends with whatever breaks wuḍūʾ, and once you can use water.",
+   "يبطل التيمم بنواقض الوضوء وبالقدرة على الماء."
+  ],
+  "hadith": [],
+  "quran": [
+   "22:78",
+   "64:16"
+  ],
+  "sources": [
+   {
+    "who": [
+     "Ibn ʿUthaymīn",
+     "ابن عثيمين"
+    ],
+    "book": [
+     "Iʿlām al-Musāfirīn, p. 11",
+     "إعلام المسافرين ص ١١"
+    ],
+    "url_en": "https://islamqa.info/en/answers/10798",
+    "url_ar": "https://islamqa.info/ar/answers/10798",
+    "quote": "So the passenger should do tayammum using the chairs of the airplane, if there is dust there. If there is no dust, then he should pray even if he is not taahir, because he is unable to purify himself."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "105356",
+     "١٠٥٣٥٦"
+    ],
+    "url_en": "https://islamqa.info/en/answers/105356",
+    "url_ar": "https://islamqa.info/ar/answers/105356",
+    "quote": "Tayammum is invalidated by everything which invalidates Wudu, and it becomes invalidated as soon as one becomes able to use water or water becomes available"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease",
+   "necessity-and-measure"
+  ],
+  "search": "airplane plane no water tayammum breaks الطائرة التيمم نواقض flight"
+ },
+ {
+  "id": "discharge-of-doubtful-kind",
+  "topics": [
+   "wudu",
+   "ghusl"
+  ],
+  "group": "doubt",
+  "q": [
+   "Madhy or maniyy, you cannot tell",
+   "الشك هل هو مذي أو مني"
+  ],
+  "answer": "depends",
+  "why": [
+   "Not sure anything came out? Leave it. If something did, the Shāfiʿī view lets you treat it as either.",
+   "إن شك في خروج شيء لم يلتفت إليه، وإن تيقنه فله عند الشافعية أن يجعل له حكم أيهما شاء."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "243637",
+     "٢٤٣٦٣٧"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/243637",
+    "quote": "من شك في خروج المذي منه فلا يلتفت إلى هذا الشك ، ولا يفتش نفسه ؛ لئلا يجلب الوسواس"
+   },
+   {
+    "who": [
+     "IslamWeb",
+     "إسلام ويب"
+    ],
+    "book": [
+     "fatwa 229939",
+     "فتوى ٢٢٩٩٣٩"
+    ],
+    "url_en": null,
+    "url_ar": "https://www.islamweb.net/ar/fatwa/229939/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D8%B4%D9%83-%D9%81%D9%8A-%D8%A7%D9%84%D8%AE%D8%A7%D8%B1%D8%AC-%D9%85%D9%86%D9%87-%D8%A3%D9%85%D8%B0%D9%8A-%D9%87%D9%88-%D8%A3%D9%85-%D9%85%D9%86%D9%8A",
+    "quote": "فمن شك في الخارج منه هل هو مني أو مذي، فإن المفتى به عندنا هو قول الشافعية وأنه يتخير بينهما فيجعل له حكم أحدهما"
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "discharge doubt madhy maniyy fluid مذي مني شك إفرازات"
+ },
+ {
+  "id": "urinating-while-standing",
+  "topics": [
+   "wudu"
+  ],
+  "group": "body",
+  "q": [
+   "Urinating while standing",
+   "البول قائمًا"
+  ],
+  "answer": "allowed",
+  "why": [
+   "Allowed where you are screened and nothing splashes back. The Prophet ﷺ once did so.",
+   "يجوز مع الستر والأمن من الرشاش، وقد فعله النبي ﷺ مرة."
+  ],
+  "hadith": [
+   "bukhari:224"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "14629",
+     "١٤٦٢٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/14629",
+    "url_ar": "https://islamqa.info/ar/answers/14629",
+    "quote": "There is nothing wrong with urinating standing up, especially when there is a need to do so, if the place is covered and no one will see the ‘awrah"
+   }
+  ],
+  "principles": [],
+  "search": "urinate pee standing toilet البول قائمًا التبول واقفًا قضاء الحاجة"
+ },
+ {
+  "id": "nosebleed-during-prayer",
+  "topics": [
+   "prayer",
+   "wudu"
+  ],
+  "group": "body",
+  "q": [
+   "A nosebleed in prayer",
+   "الرعاف أثناء الصلاة"
+  ],
+  "answer": "does_not",
+  "why": [
+   "IslamQA holds that a nosebleed does not break wuḍūʾ, so wipe it and go on.",
+   "الراجح في الإسلام سؤال وجواب أن الرعاف لا ينقض الوضوء، فيمسحه ويتم صلاته."
+  ],
+  "also": [
+   "Ḥanafīs and Ḥanbalīs: a heavy one breaks wuḍūʾ.",
+   "عند الحنفية والحنابلة ينقض الكثير منه."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "88040",
+     "٨٨٠٤٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/88040",
+    "url_ar": "https://islamqa.info/ar/answers/88040",
+    "quote": "Bleeding from the nose does not break your Wudu according to the more correct of the two scholarly opinions."
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt",
+   "why-scholars-differ"
+  ],
+  "search": "nosebleed bleeding prayer tissue رعاف نزيف الأنف صلاة"
+ },
+ {
+  "id": "blood-on-clothes-prayer",
+  "topics": [
+   "prayer"
+  ],
+  "group": "care",
+  "q": [
+   "Blood on your clothes",
+   "دم على الثوب"
+  ],
+  "answer": "depends",
+  "why": [
+   "A little is excused. If it is a lot, wash it off or change before you pray.",
+   "يُعفى عن اليسير، فإن كان كثيرًا غسله أو بدل ثوبه قبل الصلاة."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "96272",
+     "٩٦٢٧٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/96272",
+    "url_ar": "https://islamqa.info/ar/answers/96272",
+    "quote": "If the blood or pus that gets on your garment is a small amount, there is nothing wrong with praying in that garment."
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "blood clothes stain prayer دم على الثوب ملابس صلاة"
+ },
+ {
+  "id": "doubt-during-prayer-about-wudu",
+  "topics": [
+   "prayer"
+  ],
+  "group": "doubt",
+  "q": [
+   "Doubting your wuḍūʾ while praying",
+   "الشك في الوضوء أثناء الصلاة"
+  ],
+  "answer": "does_not",
+  "why": [
+   "Go on praying. The wuḍūʾ you are sure of stays until you are sure that it broke.",
+   "أتم صلاتك، فالوضوء المتيقن باقٍ حتى تتيقن انتقاضه."
+  ],
+  "hadith": [
+   "bukhari:137",
+   "muslim:361"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "148426, from Sharḥ an-Nawawī ʿalā Muslim 4/49",
+     "١٤٨٤٢٦ عن شرح النووي على مسلم ٤/٤٩"
+    ],
+    "url_en": "https://islamqa.info/en/answers/148426",
+    "url_ar": "https://islamqa.info/ar/answers/148426",
+    "quote": "If a person is uncertain as to whether he has nullified his Wudu, then he does not have to do Wudu until he is so certain of it that he could swear to it."
+   }
+  ],
+  "principles": [
+   "certainty-over-doubt"
+  ],
+  "search": "doubt waswas prayer wudu شك في الوضوء وسواس صلاة"
+ },
+ {
+  "id": "remembering-after-prayer-no-wudu",
+  "topics": [
+   "prayer"
+  ],
+  "group": "time",
+  "q": [
+   "You prayed, then remembered no wuḍūʾ",
+   "تذكرت أنك صليت بغير وضوء"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Make wuḍūʾ and pray it again. Forgetting is no sin, but prayer is not accepted without purity.",
+   "توضأ وأعد الصلاة، فلا إثم في النسيان، ولكن لا تقبل صلاة بغير طهور."
+  ],
+  "hadith": [
+   "bukhari:135"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "10780",
+     "١٠٧٨٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/10780",
+    "url_ar": "https://islamqa.info/ar/answers/10780",
+    "quote": "Whoever prays forgetting that he does not have wudu has to repeat the prayer"
+   }
+  ],
+  "principles": [
+   "excuse-of-error-forgetting-compulsion"
+  ],
+  "search": "forgot wudu remembered repeat prayer تذكر نسي الوضوء إعادة الصلاة forgotten prayed without"
+ },
+ {
+  "id": "losing-wudu-in-congregation-or-imam",
+  "topics": [
+   "prayer"
+  ],
+  "group": "body",
+  "q": [
+   "Wuḍūʾ breaks during the prayer",
+   "انتقاض الوضوء أثناء الصلاة"
+  ],
+  "answer": "breaks",
+  "why": [
+   "Leave quietly, make wuḍūʾ and pray. An imām puts someone in his place, and the others go on.",
+   "ينصرف ويتوضأ ويعيد صلاته، والإمام يستخلف من يتم بالناس."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "83110",
+     "٨٣١١٠"
+    ],
+    "url_en": "https://islamqa.info/en/answers/83110",
+    "url_ar": "https://islamqa.info/ar/answers/83110",
+    "quote": "If an Imam breaks his Wudu during prayer, he must stop praying and appoint someone to continue leading the congregation."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "42",
+     "٤٢"
+    ],
+    "url_en": "https://islamqa.info/en/answers/42",
+    "url_ar": "https://islamqa.info/ar/answers/42",
+    "quote": "The evidence for this is what has been narrated regarding ‘Umar (may Allah be pleased with him) when he was stabbed. He took Abdur Rahman bin ‘Auf who led the prayer to completion."
+   }
+  ],
+  "principles": [],
+  "search": "imam congregation break wudu jamaah أحدث الإمام استخلاف جماعة fart in prayer passing wind salah"
+ },
+ {
+  "id": "dreadlocks-wig-extensions-ghusl",
+  "topics": [
+   "ghusl",
+   "sisters"
+  ],
+  "group": "care",
+  "q": [
+   "Locks, extensions and wigs",
+   "الضفائر والوصلات والباروكة"
+  ],
+  "answer": "depends",
+  "why": [
+   "Braids and locks may stay if water reaches the roots. A wig comes off for ghusl.",
+   "تبقى الضفائر إذا وصل الماء إلى أصول الشعر، وتُخلع الباروكة في الغسل."
+  ],
+  "also": [
+   "One worn for a medical need may be wiped over in wuḍūʾ.",
+   "ومن لبسها لعذر مسح عليها في الوضوء."
+  ],
+  "hadith": [
+   "muslim:330"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "163428",
+     "١٦٣٤٢٨"
+    ],
+    "url_en": null,
+    "url_ar": "https://islamqa.info/ar/answers/163428",
+    "quote": "يلزم في الغسل إيصال الماء إلى جميع البدن وإلى باطن الشعر ، لكن رخص الشارع للمرأة إذا ضفرت شعر رأسها ، وأرادت الغسل أن تحثو الماء على رأسها بحيث يصل إلى أصول شعرها ، ولا يلزمها نقض ضفائرها ، والرجل في ذلك مثل المرأة ."
+   },
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "360625",
+     "٣٦٠٦٢٥"
+    ],
+    "url_en": "https://islamqa.info/en/answers/360625",
+    "url_ar": "https://islamqa.info/ar/answers/360625",
+    "quote": "If you wear a wig because of that, then you may wipe over it when doing wudu. However, you must take it off when doing ghusl"
+   }
+  ],
+  "principles": [
+   "hardship-brings-ease"
+  ],
+  "search": "dreadlocks locs braids wig extensions ghusl ضفائر باروكة غسل weave hijab hair"
+ },
+ {
+  "id": "ghusl-after-washing-dead",
+  "topics": [
+   "ghusl"
+  ],
+  "group": "worship",
+  "q": [
+   "After washing the dead",
+   "بعد تغسيل الميت"
+  ],
+  "answer": "recommended",
+  "why": [
+   "Ghusl after it is recommended, not required.",
+   "يستحب الغسل بعده ولا يجب."
+  ],
+  "hadith": [
+   "abudawud:3161"
+  ],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "6962, from al-Mughnī 1/134",
+     "٦٩٦٢ عن المغني ١/١٣٤"
+    ],
+    "url_en": "https://islamqa.info/en/answers/6962",
+    "url_ar": "https://islamqa.info/ar/answers/6962",
+    "quote": "It is recommended for the one who washes the deceased to do Ghusl, because the Prophet (peace and blessings of Allah be upon him) said: “Whoever washes the dead, let him do Ghusl"
+   }
+  ],
+  "principles": [
+   "five-rulings"
+  ],
+  "search": "ghusl washing dead funeral janazah غسل من الميت تغسيل"
+ },
+ {
+  "id": "ghusl-for-eid",
+  "topics": [
+   "ghusl"
+  ],
+  "group": "worship",
+  "q": [
+   "Ghusl for ʿĪd",
+   "الغسل للعيد"
+  ],
+  "answer": "recommended",
+  "why": [
+   "Recommended before the prayer, not required.",
+   "مستحب قبل الصلاة وليس بواجب."
+  ],
+  "hadith": [],
+  "sources": [
+   {
+    "who": [
+     "IslamQA",
+     "الإسلام سؤال وجواب"
+    ],
+    "book": [
+     "48988",
+     "٤٨٩٨٨"
+    ],
+    "url_en": "https://islamqa.info/en/answers/48988",
+    "url_ar": "https://islamqa.info/ar/answers/48988",
+    "quote": "Doing ghusl on ‘Eid is recommended and not compulsory."
+   }
+  ],
+  "principles": [
+   "five-rulings"
+  ],
+  "search": "ghusl eid fitr adha غسل العيد صلاة"
+ }
+]

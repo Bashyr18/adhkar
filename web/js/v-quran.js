@@ -875,20 +875,17 @@
   function verseText(s, a) {
     return (window.QURAN_TEXT && window.QURAN_TEXT[s + ':' + a]) || '';
   }
-  function hasPageFont(p) {
-    if (p <= 2) return false;
-    try {
-      return !!(document.fonts && document.fonts.check('16px QP' + p));
-    } catch (e) {
-      return false;
-    }
-  }
   function verseHTML(s, a) {
     var p = K.pageOf(s, a),
       source = verseText(s, a);
-    if (!hasPageFont(p) && source) {
-      return '<p class="q-vs q-vs-uni" dir="rtl" lang="ar">' + esc(source) + '</p>';
-    }
+    /* without the page's own letters its codes mean nothing, so they are never shown: the verse in plain letters, or a word
+       saying that it could not be read */
+    if (!M.ready(p))
+      return source
+        ? '<p class="q-vs q-vs-uni" dir="rtl" lang="ar">' + esc(source) + '</p>'
+        : '<p class="muted no-tr">' +
+            L('This verse could not be opened. Try again.', 'تعذّر فتح الآية، حاول مرة أخرى.') +
+            '</p>';
     var h = '';
     M.parse(p).forEach(function (x) {
       (x.items || []).forEach(function (w) {

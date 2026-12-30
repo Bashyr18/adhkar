@@ -77,7 +77,7 @@ module.exports = async function (p) {
         const month=v.querySelector('.mt th');
         return {bare:v.parentElement.classList.contains('bare'),cap:v.dataset.cap,fold:v.classList.contains('compact'),y:scrollY,overflow:document.documentElement.scrollWidth-innerWidth,
         first:v.querySelector(':scope > .top')?.nextElementSibling?.offsetTop,top:r?.top,back:b?.getBoundingClientRect().top,
-        bad:actions.filter(e=>{let a=e.getBoundingClientRect();return a.left<0||a.right>innerWidth+1}).map(e=>e.outerHTML.slice(0,60)),
+        bad:actions.filter(e=>!e.closest('[data-more]')).filter(e=>{let a=e.getBoundingClientRect();return a.left<0||a.right>innerWidth+1}).map(e=>e.outerHTML.slice(0,60)),
         covered:month && month.getBoundingClientRect().top<r.bottom,
         title:document.title};
       })()`);
