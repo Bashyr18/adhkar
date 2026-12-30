@@ -754,7 +754,9 @@
       return AR.test(raw || '') ? !!AW : !!(AW && EW);
     },
     load: function (raw) {
-      return AR.test(raw || '') || A.ar() ? arabic() : Promise.all([arabic(), english()]);
+      /* the same question `ready` asks. In Arabic only the Arabic was read, so Latin letters were never ready: the page
+         asked again at once, without end, and the app stood still. */
+      return AR.test(raw || '') || (!raw && A.ar()) ? arabic() : Promise.all([arabic(), english()]);
     },
     /* for the tests */
     _: { letters: letters, soundOf: soundOf, soundTyped: soundTyped }

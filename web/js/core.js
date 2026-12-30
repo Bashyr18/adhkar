@@ -2438,7 +2438,7 @@
       })
       .then(
         function () {
-          then(true);
+          then(A.find.ready(raw));
         },
         function () {
           then(false);

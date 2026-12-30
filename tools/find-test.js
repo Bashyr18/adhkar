@@ -21,6 +21,19 @@ const key = (x) => x.s + ':' + x.a;
 (async () => {
   const F = w.A.find;
   await F.load('x');
+  /* with the app in Arabic, what is loaded for a question is all it needs: anything less and the search asks for ever */
+  {
+    const v = { performance, setTimeout, Promise, Map, Set, console };
+    v.window = v;
+    v.A = { ar: () => true, esc: (s) => s, fmtN: String, fold: w.A.fold };
+    vm.createContext(v);
+    for (const f of ['quran-index', 'quran-text', 'quran-en', 'quran-find'])
+      vm.runInContext(fs.readFileSync(path.join(JS, f + '.js'), 'utf8'), v);
+    await v.A.find.load('رحمة');
+    check(v.A.find.ready('رحمة'), 'Arabic letters are ready once loaded, the app in Arabic');
+    await v.A.find.load('rahma');
+    check(v.A.find.ready('rahma'), 'Latin letters are ready once loaded, the app in Arabic');
+  }
   const first = (q, want, within = 1) => {
     const got = F.search(q).list.slice(0, within).map(key);
     check(got.includes(want), `${q} -> ${want}, got ${got.join(' ')}`);
