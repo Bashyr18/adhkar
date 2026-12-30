@@ -5265,6 +5265,21 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       e.w.close();
     }
 
+    /* a crafted or damaged backup: only a number of rakʿahs is kept */
+    {
+      const st = JSON.parse(JSON.stringify(base));
+      st.nights = { '2026-05-01': { pray: true, rak: ['<b>9</b>'] }, '2026-05-02': { pray: true, rak: 8 } };
+      st.ramadan.taraweeh = { '2026-02-20': '<b>8</b>', '2026-02-21': 1e9, x: 8 };
+      const e = boot('2026-11-02T12:00:00Z', st);
+      ok(
+        e.w.A.S.nights['2026-05-01'].rak === 0 &&
+          e.w.A.S.nights['2026-05-02'].rak === 8 &&
+          JSON.stringify(e.w.A.S.ramadan.taraweeh) === '{"2026-02-21":200}',
+        'rakʿahs from a file are numbers, or nothing'
+      );
+      e.w.close();
+    }
+
     /* Edge 3: user Hijri day adjustment (+1 / -1) shifts both edges */
     {
       const adjState = JSON.parse(JSON.stringify(base));

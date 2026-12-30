@@ -907,10 +907,22 @@
     Object.keys(s.prayed).forEach(function (k) {
       if (!s.prayed[k] || typeof s.prayed[k] !== 'object' || Array.isArray(s.prayed[k])) delete s.prayed[k];
     });
+    /* a number of rakʿahs is written on the page as it stands: from a file, only a number passes */
+    function rakahs(v) {
+      return num(v) ? A.clamp(Math.floor(v), 0, 200) : 0;
+    }
+    Object.keys(s.ramadan.taraweeh).forEach(function (k) {
+      var n = ISO_RE.test(k) && rakahs(s.ramadan.taraweeh[k]);
+      if (n) s.ramadan.taraweeh[k] = n;
+      else delete s.ramadan.taraweeh[k];
+    });
     Object.keys(s.nights).forEach(function (k) {
       var n = s.nights[k];
       if (!ISO_RE.test(k) || !n || typeof n !== 'object' || Array.isArray(n)) delete s.nights[k];
-      else n.witr = n.witr === true;
+      else {
+        n.witr = n.witr === true;
+        n.rak = rakahs(n.rak);
+      }
     });
     Object.keys(s.fajrSunnah).forEach(function (k) {
       if (!ISO_RE.test(k) || s.fajrSunnah[k] !== true) delete s.fajrSunnah[k];
