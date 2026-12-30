@@ -3607,6 +3607,28 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
         const n = wx.now();
         return n && n.name;
       };
+    /* where the sun gives no Maghrib, the evening is six o'clock at the place, not on the clock of the phone */
+    {
+      const pday = vA.pday;
+      let k = '2027-01-15';
+      while (!(vA.hijri(vA.shift(k, 1)).m === 9 && vA.hijri(k).m === 8)) k = vA.shift(k, 1);
+      vA.pday = () => ({ maghrib: NaN });
+      const told = ['Pacific/Auckland', 'America/Los_Angeles'].map((tz) => {
+        vA.S.loc = { lat: 69, lng: 0, name: 'Here', country: '', tz };
+        let ms = Date.parse(k + 'T00:00:00Z') - 864e5;
+        const at = (h) => {
+          let t = ms;
+          while (!(vA.keyAt(t) === k && vA.parts(t).h === h)) t += 36e5;
+          return vA.isRamadanNow(t);
+        };
+        return [at(12), at(17), at(18), at(22)].join();
+      });
+      ok(
+        told.every((x) => x === 'false,false,true,true'),
+        'Ramaḍān begins with the evening of the place: ' + told.join(' | ')
+      );
+      vA.pday = pday;
+    }
     vA.S.loc = { lat: 12, lng: 8.5, name: 'Kano', country: 'Nigeria', tz: 1 };
     ok(dusty(291, 0, 12, 11) === 'Harmattan', 'winter dust over West Africa is the harmattan');
     ok(!wx.look(1).deck && wx.look(1).clear > 0.5, 'dust pales the sun and hides it behind no cloud');

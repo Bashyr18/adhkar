@@ -269,5 +269,13 @@ module.exports = async function (p) {
   await resize(360, 740);
   await p.wait(420);
   assert.ok(await ev("!document.querySelector('.view.dk-two')"), 'a phone stays in one column after a resize');
+  /* the small menu hangs from its button: a fold opened moves the button, and the menu does not stay behind */
+  await ev("document.querySelector('.view:not(.parked) [data-a=me]').click();true");
+  await frame();
+  assert.ok(await ev("!!document.querySelector('.drop')"), 'the menu opens');
+  await resize(360, 560);
+  assert.ok(await ev("!!document.querySelector('.drop')"), 'the keyboard leaves the menu open');
+  await resize(673, 740);
+  assert.ok(await ev("!document.querySelector('.drop,.drop-pane')"), 'a fold opened closes the menu');
   console.log('Mobile header and recitation checks passed');
 };

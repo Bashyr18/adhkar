@@ -19,6 +19,9 @@ module.exports = async function (p) {
     window.said=()=>{const v=view().cloneNode(true);v.querySelectorAll('canvas,svg,img,[data-sky],.scene,.cap-summary,[data-ink]').forEach(n=>n.remove());return v.textContent.replace(/[0-9٠-٩]+/g,'#').replace(/\\s+/g,' ')};
     window.whole=()=>{const f=A.mend.parts,e=console.error;A.mend.parts=()=>{throw Error('whole')};console.error=()=>{};try{A.rerender()}finally{A.mend.parts=f;console.error=e}};
     return 1})()`);
+  /* a busy computer may still be writing the first page */
+  for (let i = 0; i < 100 && !(await p.eval(`!!document.querySelector('#nav [data-tab="salah"]')&&!!view()`)); i++)
+    await p.wait(100);
   const bad = [];
 
   /* 1. each tab: seen, left, and pressed again after a prayer has been logged elsewhere */
