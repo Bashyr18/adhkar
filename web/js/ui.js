@@ -1990,9 +1990,10 @@
     if (A.ar()) A.localize(d);
     return d;
   }
-  function inPlace(v, name) {
+  function inPlace(v, name, top) {
     if (!bringUp(cur, v, name)) return false;
-    if (mast && mast.top !== v.view.querySelector(':scope > .top')) mobileHeader(name, v.view, window.scrollY);
+    if (mast && mast.top !== v.view.querySelector(':scope > .top'))
+      mobileHeader(name, v.view, top ? 0 : window.scrollY);
     return true;
   }
   /* `old` is the page as it was written, on the screen or waiting behind it; `v` the same page as it reads now */
@@ -2234,7 +2235,8 @@
     var fn = Object.prototype.hasOwnProperty.call(A.V, r.name) ? A.V[r.name] : A.V.today,
       key = r.name + '/' + r.a.join('/');
     var same = lastKey === key,
-      y = same ? window.scrollY : 0;
+      /* asking where the page stands makes the browser lay it out: a tab just shown is at its top */
+      y = !same || opts.top ? 0 : window.scrollY;
     if (!opts.keep) A.wake();
     /* keep the tab being left so switching back is instant */
     if (!same && A.skyNow) A.skyNow();
@@ -2308,7 +2310,7 @@
     if (same && opts.keep && r.name !== 'q' && !v.still && !reuse && cur && cur.key === key && cur.line) {
       var fit = false;
       try {
-        fit = inPlace(v, r.name);
+        fit = inPlace(v, r.name, opts.top);
       } catch (e) {
         try {
           console.error(e);
@@ -2366,8 +2368,11 @@
           arrived.classList.remove('in');
         }, 340);
     }
-    A.syncSegs(app);
-    applyPendingFeedback(app);
+    /* a page still to be brought up to date is measured once, after that */
+    if (!old) {
+      A.syncSegs(app);
+      applyPendingFeedback(app);
+    }
     document.title = (v.title ? v.title + ' · ' : '') + 'Adhkār';
     /* a sub-page lights the tab you reached it from, so the bar always says where Back leads; a cold deep link uses the page's own tab */
     var tab = v.tab != null ? v.tab : -1;
@@ -2406,7 +2411,7 @@
         if (lastKey === key) resetScroll(0);
       });
     lastKey = key;
-    if (old) return paint(r, { keep: true });
+    if (old) return paint(r, { keep: true, top: true });
     readySoon();
     if (reuse && !hit.fresh) {
       if (v.reactivate) v.reactivate();
