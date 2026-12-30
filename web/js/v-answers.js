@@ -686,8 +686,22 @@
       tone = '';
       show = all;
     }
+    /* what these days of hers ask first */
+    var now = t === 'sisters' && !tone ? A.sisterAsks() : [];
     return (
       (all.length > 9 ? tally(t, all) : '') +
+      (now.length
+        ? '<section class="fa-g fa-now h-rose"><h2>' +
+          ic('moonstar', 's') +
+          esc(L('For these days', 'لهذه الأيام')) +
+          '</h2>' +
+          list(
+            now.map(function (x) {
+              return byId[x.id];
+            })
+          ) +
+          '</section>'
+        : '') +
       '<div class="fa-cols">' +
       (t === 'festivals' ? FEST : GORDER)
         .map(function (g) {

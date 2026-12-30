@@ -1880,7 +1880,8 @@
       p.wide = k ? s[2] * k : 12 * (p.grown > 0);
     });
   }
-  var due = 0;
+  var due = 0,
+    moved = false;
   function later(wait) {
     if (due || raf) return;
     due = setTimeout(
@@ -1940,7 +1941,7 @@
       return later(quietTill - ms);
     }
     /* a faster screen gains nothing here past ninety pictures a second */
-    if (last && ms - last < 10) {
+    if (last && ms - last < (moved ? 46 : 10)) {
       raf = requestAnimationFrame(frame);
       return;
     }
@@ -2080,6 +2081,7 @@
     },
     /* light: [this picture, the next, how far between], as the stone's; o: day, night, wet, wind */
     set: function (view, light, o) {
+      moved = !!o.moved;
       var g = find(view);
       if (!g) {
         var cv = view.querySelectorAll('.sk-scene:not(.was) .sk-grove');

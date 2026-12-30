@@ -349,7 +349,9 @@
           ? '<div class="muted small" style="margin-top:3px">If bleeding continues, ask a trusted scholar when to resume prayer.</div><a href="#/purity/ghusl" class="gold small">Learn ghusl</a>'
           : '') +
         A.said('abudawud:311', '', true) +
-        '</div></div><div class="grid2"><a class="btn sec sm" href="#/answered">Times of duʿāʾ</a><button type="button" class="btn pri sm" data-a="break-off">I am pure</button></div></div>'
+        '</div></div>' +
+        A.sisterRows() +
+        '<div class="grid2"><a class="btn sec sm" href="#/answered">Times of duʿāʾ</a><button type="button" class="btn pri sm" data-a="break-off">I am pure</button></div></div>'
       );
     if (c.usualDone && S.excused.snooze !== A.today())
       return (
@@ -363,7 +365,9 @@
         (c.long
           ? 'Bleeding well past your habit may be istiḥāḍah, when prayer continues. Ask a scholar.'
           : 'When you see them, take ghusl and pray the prayer whose time you are in.') +
-        '</div><a href="#/purity/ghusl" class="gold small">Learn ghusl</a></div></div><div class="grid2"><button type="button" class="btn sec sm" data-a="cyc-later">Not yet</button><button type="button" class="btn pri sm" data-a="break-off">I am pure</button></div></div>'
+        '</div><a href="#/purity/ghusl" class="gold small">Learn ghusl</a></div></div>' +
+        A.sisterRows() +
+        '<div class="grid2"><button type="button" class="btn sec sm" data-a="cyc-later">Not yet</button><button type="button" class="btn pri sm" data-a="break-off">I am pure</button></div></div>'
       );
     /* the days of her usual, as a row of beads: the ones passed filled, today alight (capped to prevent overflow) */
     var beads = '';
@@ -390,7 +394,9 @@
       'Reminders paused</span><span class="brk-chip">' +
       ic('spark', 'xs') +
       (c.learned ? A.T('Usually') + ' ' + A.plural(c.len, 'day') : 'Learning your cycle') +
-      '</span></div><div class="grid2"><a class="btn sec sm" href="' +
+      '</span></div>' +
+      A.sisterRows() +
+      '<div class="grid2"><a class="btn sec sm" href="' +
       (A.isRamadan && A.isRamadan(A.today()) ? '#/women/ramadan' : '#/women/purity') +
       '">' +
       (A.ar() ? 'فقه المرأة والعبادة' : 'Fiqh &amp; worship') +
@@ -676,6 +682,9 @@
       ar = A.ar(),
       sub,
       label;
+    /* in her days off prayer, and just after them, this place answers what is asked then */
+    var ask = A.sisterAsks()[0];
+    if (ask) return [ask.href, 'heart', 'rose', ar ? 'فقه المرأة' : 'Sisters’ fiqh', ask.s];
     if (o[0] === 'discover') o = rotating[Math.floor(Date.parse(k) / 86400000) % rotating.length];
     if (o[0] === 'smart') {
       var next = A.shift(k, 1);
@@ -992,7 +1001,8 @@
     h += overCard() || A.wx.askCard(st.days);
     h += backupCard(tot);
     h += wasiyyahCard();
-    if (S.profile.gender === 'f')
+    /* in her days off, the tile and the break card already lead there */
+    if (S.profile.gender === 'f' && !A.sisterAsks().length)
       h +=
         '<a class="occ slim press h-rose" href="' +
         (rm.on ? '#/women/ramadan' : '#/women') +

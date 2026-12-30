@@ -4123,7 +4123,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
 
   /* on a Friday the next prayer is named as it is in the list */
   const fr = boot('2026-12-25T10:00:00Z', settled);
-  ok(/Next · Jumuʿah/.test(visit(fr, '#/salah')), 'the next prayer of a Friday noon is Jumuʿah');
+  ok(/ptc-nm"><b>Jumuʿah</.test(visit(fr, '#/salah')), 'the next prayer of a Friday noon is Jumuʿah');
   fr.w.close();
 
   /* in the tray, the computer's page is kept up while it recites and let go at once when nothing begins */

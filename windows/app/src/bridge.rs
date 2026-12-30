@@ -123,6 +123,32 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
             });
             None
         }
+        "wallCan" => Some(json!(true)),
+        /* the picture is kept with the person's own, for Windows reads it again when it starts */
+        "wallSetDesk" => {
+            use base64::Engine;
+            use windows::Win32::UI::WindowsAndMessaging::{SystemParametersInfoW, SPIF_SENDCHANGE, SPIF_UPDATEINIFILE, SPI_SETDESKWALLPAPER};
+            let (b64, name) = (s(0), s(1));
+            if name.is_empty() || !name.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)) { return Some(json!(false)); }
+            let dir = dialogs::pictures().join("Adhkar");
+            let p = dir.join(&name);
+            let kept = std::fs::create_dir_all(&dir).is_ok()
+                && base64::engine::general_purpose::STANDARD.decode(b64).ok().map(|d| std::fs::write(&p, d).is_ok()).unwrap_or(false);
+            let mut w: Vec<u16> = p.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect();
+            let ok = kept && unsafe { SystemParametersInfoW(SPI_SETDESKWALLPAPER, 0, Some(w.as_mut_ptr() as _), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE).is_ok() };
+            Some(json!(ok))
+        }
+        "canSaveImage" => Some(json!(true)),
+        /* kept beside your own pictures, in a folder of the app's name */
+        "saveImage" => {
+            use base64::Engine;
+            let (b64, name) = (s(0), s(1));
+            if name.is_empty() || !name.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)) { return Some(json!(false)); }
+            let dir = dialogs::pictures().join("Adhkar");
+            let ok = std::fs::create_dir_all(&dir).is_ok()
+                && base64::engine::general_purpose::STANDARD.decode(b64).ok().map(|d| std::fs::write(dir.join(&name), d).is_ok()).unwrap_or(false);
+            Some(json!(ok))
+        }
         "openUrl" => {
             let u = s(0);
             if matches!(u.split(':').next().unwrap_or("").to_lowercase().as_str(), "https" | "http" | "mailto") { ac::shell_open(&u); }
@@ -130,7 +156,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         }
         /* a phone's alarm clock has no counterpart here */
         "reciteStart" | "reciteCmd" | "reciteState" | "reciteReading" | "reciteSay" => Some(json!(false)),
-        "setAlarm" | "pinWidget" | "canSaveImage" | "saveImage" | "cardHas" | "cardSave" | "canKeepCopy" | "keepCopy" => Some(json!(false)),
+        "setAlarm" | "pinWidget" | "cardHas" | "cardSave" | "wallSet" | "wallSave" | "canKeepCopy" | "keepCopy" => Some(json!(false)),
 
         /* recitations: downloaded here, played by the page (shim.js) from https://adhkar.example/rec/ */
         "audioHave" => {

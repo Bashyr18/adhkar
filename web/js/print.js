@@ -1166,6 +1166,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
+    A.toast('Saved to your downloads', 'check');
     setTimeout(function () {
       URL.revokeObjectURL(url);
     }, 1500);

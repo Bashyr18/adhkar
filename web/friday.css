@@ -44,7 +44,7 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-:root[data-friday][data-theme='dark'] .sky {
+:root[data-friday][data-theme='dark'] .sk-plates i {
   --k1b: color-mix(in srgb, #04150f 58%, var(--k1));
   --k2b: color-mix(in srgb, #0f3a2f 54%, var(--k2));
   --k3b: color-mix(in srgb, #2b5a45 42%, var(--k3));

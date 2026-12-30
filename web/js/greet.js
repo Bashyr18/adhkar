@@ -257,7 +257,7 @@
       g.fillStyle = '#f1d59e';
       g.fillText(w.ref, W / 2, H - 122);
     }
-    A.cardSignature(g, W, H - 72, 'rgba(244,220,164,.32)');
+    A.cardSignature(g, W / 2, H - 72);
     return g.canvas;
   }
 

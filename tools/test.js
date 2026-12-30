@@ -389,5 +389,36 @@ shown.forEach(([f, src]) => {
   ok(size(dir) < 16e6, 'the pictures of Today stay under 16 MB: ' + (size(dir) / 1e6).toFixed(1));
 }
 
+/* what she is offered in her days off is worded as the answer itself is, in both languages */
+{
+  const ui = fs.readFileSync(path.join(__dirname, '../web/js/ui.js'), 'utf8'),
+    at = ui.indexOf('var ASKS = {'),
+    asks = new Function(ui.slice(at, ui.indexOf('};', at) + 2) + 'return ASKS;')(),
+    box = { console };
+  box.window = box;
+  box.A = {};
+  require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../web/js/answers.js'), 'utf8'), box);
+  const items = box.ANSWERS.items;
+  ok(Object.keys(asks).length >= 11, 'the questions of her days off are there');
+  for (const [id, v] of Object.entries(asks)) {
+    const it = items.find((x) => x.id === id);
+    ok(it && it.q[0] === v[0] && it.q[1] === v[1], id + ' is offered in the answer’s own words');
+  }
+}
+/* every wallpaper is there for a phone, a tablet and a desktop, with the smaller one that is shown in the list */
+{
+  const js = fs.readFileSync(path.join(__dirname, '../web/js/v-wall.js'), 'utf8'),
+    dir = path.join(__dirname, '../web/img/wall'),
+    names = [...js.matchAll(/^\s*\['([a-z]+)', '[^']+', '[^']+'/gm)].map((m) => m[1]);
+  ok(names.length === 10, 'ten wallpapers: ' + names.length);
+  for (const n of names)
+    for (const f of ['phone', 'tablet', 'desk'])
+      ok(
+        fs.existsSync(path.join(dir, n + '-' + f + '.webp')) &&
+          fs.existsSync(path.join(dir, 'view', n + '-' + f + '.webp')),
+        n + ' for a ' + f
+      );
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

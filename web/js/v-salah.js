@@ -38,7 +38,8 @@
       'On Friday at Dhuhr': 'يوم الجمعة عند الظهر',
       'When duʿāʾ is answered': 'أوقات إجابة الدعاء',
       'The dial · times of duʿāʾ': 'المؤشر · أوقات الدعاء',
-      timing: 'التوقيت'
+      timing: 'التوقيت',
+      'All prayer times': 'جميع مواقيت الصلاة'
     });
   var MIN = 60000;
 
@@ -142,59 +143,11 @@
       '</a>' +
       A.meButton() +
       '</div></header>';
-    h +=
-      '<div class="card row" style="padding:8px"><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
-      A.shift(key, -1) +
-      '" aria-label="Previous day">' +
-      ic('left', 's') +
-      '</button><div class="grow" style="text-align:center"><div style="font-weight:800">' +
-      (isToday ? 'Today · ' : '') +
-      esc(A.fmtDate(key, 'short')) +
-      '</div><div class="faint small" style="font-weight:700">' +
-      esc(A.hijriText(key)) +
-      '</div></div><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
-      A.shift(key, 1) +
-      '" aria-label="Next day">' +
-      ic('right', 's') +
-      '</button></div>';
-    if (isToday) {
-      var span = n.next.at - n.prev.at,
-        f = span > 0 ? (n.now - n.prev.at) / span : 0;
-      h +=
-        '<div class="card"><div class="spread" style="align-items:flex-start"><div class="grow"><div class="eyebrow">' +
-        (n.next.k === 'sunrise' ? 'Fajr ends at sunrise' : 'Next · ' + A.pName(n.next.k, A.keyAt(n.next.at))) +
-        '</div><div class="serif num" style="font-size:clamp(32px,10vw,40px);line-height:1.05;margin-top:6px" data-cd>' +
-        A.fmtCountdown(n.next.at - n.now) +
-        '</div></div><div style="text-align:right;flex:none"><div class="ar" style="font-size:26px;color:var(--gold2)">' +
-        A.pAr(n.next.k, A.keyAt(n.next.at)) +
-        '</div><div class="muted" style="font-weight:800">' +
-        A.fmtTxt(n.next.at) +
-        '</div></div></div><div class="bar" style="margin-top:14px"><i data-bar style="width:' +
-        (f * 100).toFixed(1) +
-        '%"></i></div><div class="spread faint" style="font-size:11.5px;font-weight:700;margin-top:6px;flex-wrap:wrap"><span>' +
-        (n.prev.k === 'sunrise' ? 'Sunrise' : A.pName(n.prev.k, A.keyAt(n.prev.at))) +
-        ' ' +
-        A.fmtTxt(n.prev.at) +
-        '</span><span>' +
-        (n.next.k === 'sunrise' ? 'Sunrise' : A.pName(n.next.k, A.keyAt(n.next.at))) +
-        ' ' +
-        A.fmtTxt(n.next.at) +
-        '</span></div></div>';
-    }
     var pr = S.prayed[key] || {},
       exc = A.isExcused(key) && !A.breakEndedOn(key),
       trv = isToday && A.travelToday(),
       quietAway = S.loc && S.travel.dismissPlace === A.town(S.loc) && (S.travel.dismissCount || 0) >= 3,
       away = isToday && S.travel.dismissed !== key && !quietAway && A.travelling();
-    /* the way to face is asked for before anything else on this page */
-    h +=
-      '<a class="card row press qb-go" href="#/qibla"><span class="badge b-s">' +
-      ic('qibla', 's') +
-      '</span><b class="grow">Find the qibla</b><span class="qb-deg num no-tr" dir="ltr">' +
-      A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) +
-      '°</span>' +
-      ic('right', 's') +
-      '</a>';
     if (trv || away) h += journeyLink(trv, away);
     if (exc)
       h +=
@@ -232,8 +185,92 @@
         '</span><span class="mp-s">· ' +
         A.T('Iqāmah') +
         '</span></a></div>';
+    /* The whole of the day in one card: the prayer coming next, the one we are in to be marked, the way to face, and the
+       six times folded away under a line that shows how far the day has gone. */
+    var open = !isToday || (S.prefs.ptOpen == null ? window.innerWidth >= 900 : S.prefs.ptOpen),
+      nx = n.next,
+      cur0 = isToday ? n.prev.k : null,
+      curDay = isToday ? n.prev.key || key : key,
+      markable =
+        cur0 && cur0 !== 'sunrise' && S.prefs.trackPrayers && !A.prayerExcused(curDay, cur0) && A.canLog(curDay, cur0);
     h +=
-      '<div class="card pad0">' +
+      '<section class="card pad0 ptc' +
+      (open ? ' open' : '') +
+      '"><div class="ptc-day"><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
+      A.shift(key, -1) +
+      '" aria-label="Previous day">' +
+      ic('left', 's') +
+      '</button><div class="grow"><b>' +
+      (isToday ? 'Today' : esc(A.fmtDate(key, 'short'))) +
+      '</b><span>' +
+      (isToday ? esc(A.fmtDate(key, 'short')) + ' · ' : '') +
+      esc(A.hijriText(key)) +
+      '</span></div><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
+      A.shift(key, 1) +
+      '" aria-label="Next day">' +
+      ic('right', 's') +
+      '</button></div>';
+    if (isToday)
+      h +=
+        '<div class="ptc-next"><div class="grow"><div class="eyebrow">' +
+        (nx.k === 'sunrise' ? 'Fajr ends at sunrise' : 'Next') +
+        '</div><div class="ptc-nm"><b>' +
+        (nx.k === 'sunrise' ? 'Sunrise' : A.pName(nx.k, A.keyAt(nx.at))) +
+        '</b>' +
+        (A.ar() ? '' : '<span class="ar">' + A.pAr(nx.k, A.keyAt(nx.at)) + '</span>') +
+        '</div></div><div class="ptc-in"><b class="num" data-cd>' +
+        A.fmtCountdown(nx.at - n.now) +
+        '</b><span>' +
+        A.fmtTxt(nx.at) +
+        '</span></div></div><div class="bar ptc-bar"><i data-bar style="width:' +
+        (nx.at > n.prev.at ? ((n.now - n.prev.at) / (nx.at - n.prev.at)) * 100 : 0).toFixed(1) +
+        '%"></i></div><div class="ptc-row">' +
+        (markable
+          ? '<button type="button" class="ptc-pill ptc-mark' +
+            ((S.prayed[curDay] || {})[cur0] ? ' on' : '') +
+            '" data-a="prayed" data-k="' +
+            cur0 +
+            '" data-d="' +
+            curDay +
+            '" aria-pressed="' +
+            !!(S.prayed[curDay] || {})[cur0] +
+            '" aria-label="Mark ' +
+            A.pName(cur0, curDay) +
+            ' prayed"><i>' +
+            ic('check', 'xs') +
+            '</i><b>' +
+            A.pName(cur0, curDay) +
+            '</b><span>' +
+            A.fmtTxt(n.prev.at) +
+            '</span></button>'
+          : '<span class="ptc-pill still"><b>' +
+            (cur0 === 'sunrise' ? 'Sunrise' : A.pName(cur0, curDay)) +
+            '</b><span>' +
+            A.fmtTxt(n.prev.at) +
+            '</span></span>') +
+        '<a class="ptc-pill" href="#/qibla" aria-label="Find the qibla">' +
+        ic('qibla', 'xs') +
+        '<b>Qibla</b><span class="num no-tr" dir="ltr">' +
+        A.fmtN(Math.round(P.qibla(S.loc.lat, S.loc.lng))) +
+        '°</span></a></div><button type="button" class="ptc-more" data-a="pt-open" aria-expanded="' +
+        open +
+        '" aria-controls="ptc-all" aria-label="All prayer times"><span class="ptc-beads" aria-hidden="true">' +
+        P.ORDER.map(function (k) {
+          return (
+            '<i class="' +
+            (pr[k] ? 'ok' : '') +
+            (nx.k === k && A.keyAt(nx.at) === key ? ' next' : t[k] <= n.now ? ' past' : '') +
+            (k === 'sunrise' ? ' sun' : '') +
+            '"></i>'
+          );
+        }).join('') +
+        '</span>' +
+        ic('down', 's') +
+        '</button>';
+    h +=
+      '<div class="ptc-all" id="ptc-all"' +
+      (open ? '' : ' inert') +
+      '><div>' +
       P.ORDER.map(function (k) {
         var isP = k !== 'sunrise',
           past = isToday ? t[k] <= n.now : key < today,
@@ -285,11 +322,11 @@
               '">' +
               ic(notif ? 'bell' : 'belloff', 's') +
               '</button>'
-            : '<span style="width:38px;flex:none"></span>') +
+            : '<span style="width:44px;flex:none"></span>') +
           '</div>'
         );
       }).join('') +
-      '</div>';
+      '</div></div></section>';
     if (isToday && !trv && !away) h += journeyLink(false, false);
     h += prayerFlow();
     h += '<div class="sec"><h2>Sunnah times</h2></div><div class="grid2 suns">';
@@ -343,6 +380,8 @@
           '</div><div class="grow"><div class="t">Not praying today?</div><div class="s">Start a break. Your streak stays safe.</div></div>' +
           ic('right', 's') +
           '</button>';
+    var ask = isToday && A.sisterAsks()[0];
+    if (ask) h += A.answersLink('sisters/' + ask.id, 'Asked in these days', 'مما يُسأل عنه في هذه الأيام', ask.q, ask.q);
     h += A.answersLink(
       'wudu',
       'Fiqh answers',
@@ -387,6 +426,16 @@
         if (b) b.style.width = (((nn.now - nn.prev.at) / (nn.next.at - nn.prev.at)) * 100).toFixed(1) + '%';
       }
     };
+  };
+  A.acts['pt-open'] = function (el) {
+    var card = el.closest('.ptc'),
+      on = !card.classList.contains('open');
+    S.prefs.ptOpen = on;
+    A.save();
+    A.N.haptic('tick');
+    card.classList.toggle('open', on);
+    el.setAttribute('aria-expanded', on);
+    $('.ptc-all', card).inert = !on;
   };
   A.acts['third-off'] = function (el) {
     S.notif.night.beforeFajr = 0;
@@ -456,8 +505,16 @@
     if (!Object.keys(o).length) delete S.prayed[d];
     A.save();
     A.N.haptic(on ? 'success' : 'tick');
-    el.classList.toggle('on', on);
-    el.setAttribute('aria-pressed', on);
+    /* the same prayer may stand in two places of the page: in the card's own row and among the six times */
+    var page = el.closest('.ptc');
+    (page ? page.querySelectorAll('[data-a="prayed"][data-k="' + k + '"][data-d="' + d + '"]') : [el]).forEach(
+      function (b) {
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on);
+      }
+    );
+    var bead = page && d === A.today() && page.querySelectorAll('.ptc-beads i')[P.ORDER.indexOf(k)];
+    if (bead) bead.classList.toggle('ok', on);
     if (A.travelToday()) A.rerender();
     if (on && d === A.today() && !A.progress(d, 'salah', k).complete)
       A.toast('Next: the adhkār after ' + A.pName(k, d), 'mosque');

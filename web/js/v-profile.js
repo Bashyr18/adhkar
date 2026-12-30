@@ -76,6 +76,7 @@
       ],
       [
         ['#/settings/data', 'archive', 'Backup & data', kept ? A.fmtDate(A.keyAt(kept), 'short') : ''],
+        ['#/wallpapers', 'image', 'Wallpapers'],
         ['#/print', 'print', 'Print and PDF']
       ],
       [
@@ -422,6 +423,7 @@
                 : 'Home-screen widgets, shortcuts, haptics'
         ],
         ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
+        ['wallpapers', 'image', 'indigo', 'Wallpapers', 'Phone, tablet and desktop'],
         ['print', 'print', 'dawn', 'Print and PDF', 'Booklets, timetables, year planner & waṣiyyah'],
         ['answers', 'fork', 'teal', 'Fiqh answers', 'Wuḍūʾ, ghusl, fasting, prayer, festivals'],
         ['women', 'book', 'rose', 'Sisters’ fiqh', 'Ṣalāh, Ṣiyām, purity & Ramaḍān worship'],
@@ -433,7 +435,7 @@
             '<a class="set h-' +
             r[2] +
             '" href="' +
-            (r[0] === 'modesty' || r[0] === 'women' || r[0] === 'answers' || r[0] === 'print'
+            (r[0] === 'modesty' || r[0] === 'women' || r[0] === 'answers' || r[0] === 'print' || r[0] === 'wallpapers'
               ? '#/' + r[0]
               : '#/settings/' + r[0]) +
             '"><span class="badge">' +

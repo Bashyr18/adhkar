@@ -1791,7 +1791,7 @@ button.occ.rm-line {
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-:root[data-season='ramadan'] .sky {
+:root[data-season='ramadan'] .sk-plates i {
   /* the month's indigo laid over the hour's own sky: the day still turns */
   --k1b: color-mix(in srgb, #070a2a 58%, var(--k1));
   --k2b: color-mix(in srgb, #1a1650 52%, var(--k2));
@@ -3644,16 +3644,232 @@ textarea.input {
   color: var(--t3);
   font-size: 12.5px;
 }
-.qb-go {
-  gap: 12px;
-  padding: 11px 14px;
+.ptc {
+  overflow: hidden;
 }
-.qb-deg {
-  color: var(--gold2);
+.ptc-day {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.ptc-day .grow {
+  min-width: 0;
+  text-align: center;
+  font: 600 13px/1.3 var(--f-ui);
+  color: var(--t2);
+}
+.ptc-day .grow b {
+  color: var(--t1);
   font-weight: 800;
 }
-.qb-go > .ic {
+.ptc-day .grow b::after {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 7px 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.4;
+}
+.ptc-next {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 14px 16px 0;
+}
+.ptc-nm {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  margin-top: 3px;
+}
+.ptc-nm b {
+  font: 800 27px/1.15 var(--f-ui);
+  letter-spacing: -0.02em;
+}
+.ptc-nm .ar {
+  font-size: 21px;
+  line-height: 1.2;
+  color: var(--gold2);
+}
+.ptc-in {
+  flex: none;
+  text-align: end;
+  font: 700 13px/1.3 var(--f-ui);
+  color: var(--t2);
+}
+.ptc-in b {
+  display: block;
+  font: 800 27px/1.15 var(--f-ui);
+  letter-spacing: -0.02em;
+  color: var(--t1);
+}
+.ptc-in span {
+  display: block;
+  margin-top: 1px;
+}
+.ptc-bar {
+  margin: 12px 16px 0;
+}
+.ptc-row {
+  display: flex;
+  gap: 8px;
+  padding: 12px 12px 0;
+}
+.ptc-pill {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--t1) 4.5%, transparent);
+  font: 700 13px/1.2 var(--f-ui);
+  color: var(--t1);
+  transition: transform 0.18s var(--out);
+}
+.ptc-pill:active:not(.still) {
+  transform: scale(0.975);
+}
+.ptc-pill b {
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ptc-pill span {
+  margin-inline-start: auto;
+  color: var(--t2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ptc-pill > .ic {
+  color: var(--gold-ink, var(--gold2));
+}
+.ptc-mark {
+  padding-inline-start: 10px;
+}
+.ptc-mark i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line2);
+  color: transparent;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.ptc-mark.on i {
+  background: var(--gold2);
+  border-color: transparent;
+  color: var(--bg, #fff);
+}
+/* the day as six beads: gone, coming next, still to come; one that was prayed is filled */
+.ptc-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
   color: var(--t3);
+}
+.ptc-more > .ic {
+  transition: transform 0.32s var(--out);
+}
+.ptc.open .ptc-more > .ic {
+  transform: rotate(180deg);
+}
+.ptc-beads {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ptc-beads i {
+  width: 6px;
+  height: 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--t1) 16%, transparent);
+}
+.ptc-beads .past {
+  background: color-mix(in srgb, var(--gold2) 38%, transparent);
+}
+.ptc-beads .ok {
+  background: var(--gold2);
+}
+.ptc-beads .sun {
+  width: 4px;
+  height: 4px;
+}
+.ptc-beads .next {
+  width: 20px;
+  background: var(--gold2);
+}
+.ptc-all {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.34s var(--out),
+    opacity 0.24s,
+    visibility 0s 0.34s;
+}
+.ptc.open .ptc-all {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.ptc-all > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.ptc-more + .ptc-all .pt:first-child {
+  border-top: 1px solid var(--line);
+}
+/* a row takes the height of a finger and no more: the name and its Arabic side by side */
+.ptc .pt {
+  min-height: 52px;
+}
+.ptc .pt > .grow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  min-width: 0;
+}
+.ptc .pt .arn {
+  line-height: 1.3;
+}
+.ptc .pt .iqm {
+  flex: 1 0 100%;
+}
+.ptc .pt .tm {
+  font-size: 20px;
+}
+@media (max-width: 345px) {
+  .ptc-day .grow b {
+    display: block;
+  }
+  .ptc-day .grow b::after {
+    display: none;
+  }
+  .ptc-nm b,
+  .ptc-in b {
+    font-size: 23px;
+  }
+  .ptc-pill {
+    padding-inline: 9px;
+    gap: 6px;
+    font-size: 12px;
+  }
 }
 .trv-guide .trv-place {
   min-height: 46px;
@@ -4896,6 +5112,10 @@ html.calm .dnudge.dn-island.in {
 .sh-h .sh-fmt button {
   min-height: 38px;
 }
+/* the picture, its three looks and what is done with it are all in view at once */
+.sheet.ample.pic:not(.tall) {
+  max-height: max(76vh, 400px);
+}
 .shareprev {
   display: grid;
   place-items: center;
@@ -4903,7 +5123,7 @@ html.calm .dnudge.dn-island.in {
 }
 .shareprev canvas {
   display: block;
-  height: clamp(190px, 33vh, 340px);
+  height: clamp(170px, calc(76vh - 318px), 440px);
   width: auto;
   border-radius: 18px;
   box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.8);
@@ -4916,7 +5136,88 @@ html.calm .dnudge.dn-island.in {
   height: min(42vh, 380px);
 }
 .sheet:not(.tall) .rm-sh-nav ~ .shareprev canvas {
-  height: clamp(150px, 26vh, 260px);
+  height: clamp(150px, 33vh, 340px);
+}
+.sh-look {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.sh-look button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  border-radius: 99px;
+  color: var(--t2);
+  font: 600 13px/1 var(--f-ui);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+[dir='rtl'] .sh-look button {
+  padding: 0 8px 0 14px;
+}
+.sh-look i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t1) 18%, transparent);
+}
+.lk-night {
+  background: linear-gradient(#070b20, #1d1f56 60%, #5b4a86);
+}
+.lk-dawn {
+  background: linear-gradient(#2a2c66, #8a5080 55%, #f3b283);
+}
+.lk-day {
+  background: linear-gradient(#fffdf8, #f6e9d2 55%, #e4c596);
+}
+.sh-look button[aria-pressed='true'] {
+  color: var(--t1);
+  background: var(--s2);
+}
+.sh-look button[aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 2px var(--s2),
+    0 0 0 3.5px var(--gold2);
+}
+/* being made: a light goes round the button; kept: a tick for a moment */
+.sh-foot .busy {
+  position: relative;
+  pointer-events: none;
+}
+.sh-foot .busy > .ic {
+  opacity: 0;
+}
+.sh-foot .busy::after {
+  content: '';
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  animation: shspin 0.7s linear infinite;
+}
+.sh-foot .btn.busy {
+  color: transparent;
+}
+.sh-foot .btn.busy::after {
+  border-color: #2a1a05;
+  border-top-color: transparent;
+}
+.sh-foot .did {
+  color: var(--ok, #5fc28f);
+}
+@keyframes shspin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 .sh-foot {
   position: sticky;
@@ -8852,6 +9153,32 @@ html.rest .compass .kb-glow {
 .view.in .brk-beads i {
   animation: rmgrow 0.4s var(--out) both;
   animation-delay: calc(var(--i) * 40ms + 150ms);
+}
+.brk-ask {
+  display: grid;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--s2) 62%, transparent);
+  overflow: hidden;
+}
+.brk-ask a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 14px;
+  color: var(--t1);
+  font: 600 14px/1.35 var(--f-ui);
+}
+.brk-ask a + a {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.brk-ask .ic {
+  flex: none;
+  color: var(--t3);
+}
+.fa-now {
+  margin-bottom: 18px;
 }
 .brk-chips {
   display: flex;

@@ -1,5 +1,5 @@
 /* Renders the app's pictures from their models and saves PNGs; tools/art/pack.py packs them as WebP.
-   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cloud|friday|lantern|greet|jumuah> <outdir> [jobs.json] */
+   It needs the graphics card, so it starts its own Edge: node tools/art/render.js <notebook|sections|sky|today|trees|groves|lands|cards|cloud|friday|lantern|greet|jumuah> <outdir> [jobs.json] */
 const { spawn } = require('child_process'),
   fs = require('fs'),
   path = require('path'),
@@ -10,7 +10,7 @@ const EDGE = [
 ].find(fs.existsSync);
 const set = process.argv[2],
   page =
-    { jumuah: 'friday', sections: 'notebook', today: 'sky', lands: 'sky', trees: 'palm', groves: 'palm' }[set] || set,
+    { jumuah: 'friday', sections: 'notebook', today: 'sky', lands: 'sky', cards: 'sky', trees: 'palm', groves: 'palm' }[set] || set,
   out = path.resolve(process.argv[3]),
   PORT = 9600 + (process.pid % 300);
 /* the five lights of the day, and the place in rain and in snow, by day and by night */
@@ -116,6 +116,14 @@ const JOBS = {
               }))
             : []
         )
+    ),
+  /* the same masjids drawn large, for a card that is saved at its full size: packed with XL=1 pack.py lands */
+  cards: () =>
+    Object.keys(LANDS).flatMap((land) =>
+      ['night', 'rise', 'noon'].map((light) => ({
+        name: (land || 'classic') + '_masjid-' + light,
+        args: [light, 'masjid', 2160, 2243, 150, land]
+      }))
     ),
   /* the clouds that cross it, by day, at sunset and in moonlight */
   cloud: () =>

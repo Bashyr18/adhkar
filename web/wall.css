@@ -1,0 +1,217 @@
+/* Wallpapers: the pictures alone, then one of them over the whole screen */
+.wl-seg {
+  max-width: 420px;
+  margin: 0 auto 18px;
+}
+.wl-g {
+  display: grid;
+  gap: 18px 14px;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+}
+.wl-tablet {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+.wl-desk {
+  grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+}
+.wl-c {
+  display: grid;
+  gap: 9px;
+  text-align: start;
+  color: var(--t2);
+  font: 600 13px/1.3 var(--f-ui);
+}
+.wl-c img {
+  width: 100%;
+  aspect-ratio: 9/20;
+  object-fit: cover;
+  border-radius: 22px;
+  background: var(--s2);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--t1) 8%, transparent),
+    0 18px 34px -26px rgba(0, 0, 0, 0.7);
+  transition: transform 0.35s var(--e-out);
+}
+.wl-tablet .wl-c img {
+  aspect-ratio: 1;
+}
+.wl-desk .wl-c img {
+  aspect-ratio: 16/9;
+  border-radius: 16px;
+}
+.wl-c:active img {
+  transform: scale(0.975);
+}
+.wl-c span {
+  padding-inline: 4px;
+}
+@media (hover: hover) {
+  .wl-c:hover img {
+    transform: translateY(-3px);
+  }
+  .wl-c:hover {
+    color: var(--t1);
+  }
+}
+
+html .sheet.wallv.sheet.sheet {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #05070d;
+  color: #fff;
+  overflow: hidden;
+}
+.sheet.wallv .grab {
+  display: none;
+}
+.wallv .sh-h {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 34px 20px;
+  background: linear-gradient(rgba(4, 6, 12, 0.55), transparent);
+  border: 0;
+}
+[dir='rtl'] .wallv .sh-h {
+  padding-inline: 20px 14px;
+}
+.wallv .sh-h h3 {
+  color: #fff;
+  font: 600 16px/1.3 var(--f-ui);
+}
+.wallv .sh-h .ib {
+  color: #fff;
+  background: rgba(10, 13, 24, 0.36);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.sheet.wallv .sh-b {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  max-height: none;
+}
+.wv-t {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: 0;
+}
+.wv-t::-webkit-scrollbar {
+  display: none;
+}
+.wv-t figure {
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.wv-t img {
+  max-width: min(100%, 1500px);
+  max-height: 100%;
+  object-fit: contain;
+}
+.wv-phone img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+.wv-tablet img,
+.wv-desk img {
+  width: min(100% - 28px, 1500px, (100dvh - 220px) * 16 / 9);
+  height: auto;
+  border-radius: 18px;
+}
+.wv-tablet img {
+  width: min(100% - 28px, 100dvh - 220px);
+}
+@media (min-width: 620px) {
+  .wv-phone img {
+    width: auto;
+    height: calc(100% - 190px);
+    aspect-ratio: 9/20;
+    border-radius: 34px;
+  }
+  .wv-clock {
+    display: none;
+  }
+}
+.wv-clock {
+  position: absolute;
+  z-index: 2;
+  inset: 12.5% 0 auto;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.92);
+  pointer-events: none;
+  font: 300 76px/1 var(--f-ui);
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.22);
+}
+.wv-clock b {
+  font-weight: 500;
+}
+.wv-f {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 46px 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
+  background: linear-gradient(transparent, rgba(4, 6, 12, 0.62));
+}
+.wv-px {
+  font: 600 12px/1 var(--f-ui);
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+.wv-b {
+  display: flex;
+  gap: 10px;
+  width: min(100%, 380px);
+}
+.wv-b .btn {
+  flex: 1;
+  margin: 0;
+  position: relative;
+}
+.wv-b .btn.sec {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.wv-b .busy {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.wallv .sh-h,
+.wv-f {
+  transition: opacity 0.3s var(--e-out);
+}
+.wallv.bare .sh-h,
+.wallv.bare .wv-f {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 360px) {
+  .wl-g:not(.wl-desk) {
+    grid-template-columns: 1fr 1fr;
+  }
+}

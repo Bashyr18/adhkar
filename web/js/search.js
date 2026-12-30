@@ -403,6 +403,7 @@
     ['Jumuʿah', '#/jumuah', 'minbar', 'Today', 'friday khutbah hour salawat ghusl congregation'],
     ['Sūrat al-Kahf', '#/kahf', 'quran', 'Today', 'kahf friday surah quran mushaf read'],
     ['Private notebook', '#/notebook', 'edit', 'You', 'diary notes will wasiyyah habits reflections locked دفتر وصية'],
+    ['Wallpapers', '#/wallpapers', 'image', 'You', 'background home lock screen picture 8k download خلفية خلفيات صورة'],
     ['Print and PDF', '#/print', 'copy', 'You', 'booklet timetable paper save'],
     ['Travel guide', null, 'pin', 'Ṣalāh', 'journey traveller shorten join qasr jam', 'journey'],
     [

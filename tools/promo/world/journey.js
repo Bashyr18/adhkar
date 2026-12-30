@@ -630,3 +630,6 @@ async function shoot(name, t, W, H, N, fps, i) {
   window.VEIL = !f.globe && at(1).wave ? veil() : '';
   return pic;
 }
+/* a still of its own, for the wallpaper: the edge of the earth at night, low in the picture; t: how far below the middle */
+SHOT.limb = (t) => ({ at: onEarth(24, 45, 3.1), to: [0, t / 100, 0], up: [0, 1, 0], lens: 34, sun: onEarth(-10, 178), time: 3, size: 0.42, ex: 9, con: 1.1, sat: 1.0, bloom: 0.05 });
+SHOT.limb.globe = true;

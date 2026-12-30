@@ -20,6 +20,11 @@ if KIND == 'lands':
 
     def one(f):
         land, name = os.path.basename(f)[:-4].split('_')
+        if os.environ.get('XL'):
+            # drawn 2160 wide (render.js cards), for the masjid of a card that is saved at its full size
+            to = os.path.join(base, '' if land == 'classic' else land, name + '-xl.webp')
+            Image.open(f).convert('RGBA').resize((1800, 1869), Image.LANCZOS).save(to, quality=80, method=6, alpha_quality=70)
+            return os.path.getsize(to)
         to = os.path.join(base, '' if land == 'classic' else land, name + '.webp')
         os.makedirs(os.path.dirname(to), exist_ok=True)
         im = Image.open(f).convert('RGBA')

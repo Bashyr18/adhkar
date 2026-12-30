@@ -10,9 +10,11 @@
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
     const FS = `#version 300 es
 precision highp float;precision highp int;
-uniform vec2 R;uniform int frame,layer;uniform sampler2D prev;uniform float dusk,lit,wet,snow,pool,chart;
+uniform vec2 R,from;uniform int frame,layer;uniform sampler2D prev;uniform float dusk,lit,wet,snow,pool,chart;
 uniform vec3 sunD,sunC,zen,mid,hor,fillC;
-out vec4 o;uvec4 sd;
+out vec4 o;
+#define FC (gl_FragCoord+vec4(from,0.,0.))
+uvec4 sd;
 uvec4 pcg(uvec4 v){v=v*1664525u+1013904223u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;v^=v>>16u;v.x+=v.y*v.w;v.y+=v.z*v.x;v.z+=v.x*v.y;v.w+=v.y*v.z;return v;}
 float rnd(){sd=pcg(sd);return float(sd.x>>8u)/16777216.;}
 const float PI=3.14159265;
@@ -1346,8 +1348,8 @@ vec4 cumulus(vec2 u){
     float a=1.-exp(-d*dz*8.5);L+=T*a*c;T*=1.-a;if(T<.01)break;}
   return vec4(L,1.-T);}
 void main(){
-  sd=uvec4(uvec2(gl_FragCoord.xy),uint(frame),99u);
-  vec2 px=gl_FragCoord.xy+vec2(rnd(),rnd());vec4 c;
+  sd=uvec4(uvec2(FC.xy),uint(frame),99u);
+  vec2 px=FC.xy+vec2(rnd(),rnd());vec4 c;
   if(layer==5)c=cumulus(px/R);else if(layer==2||layer==3)c=cloud(px/R);
   else{
     vec2 uv=(px-.5*R)/R.y*2.;
@@ -1574,7 +1576,7 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
     }
     /* the lands whose own masjid Today can show; 0 is the first, under the turquoise dome */
     const LANDS = ['', 'sahel', 'maghreb', 'ottoman', 'mughal', 'nusantara', 'khorasan', 'cairo', 'west', 'najd', 'gulf', 'yemen', 'swahili', 'china', 'modern'];
-    async function render(light, layer, w, h, n, place = '', trees = '') {
+    async function render(light, layer, w, h, n, place = '', trees = '', view = null) {
       const kind = '#define REG ' + LANDS.indexOf(place) + '\n' + ({
           haram: '#define HARAM\n',
           masjid: '#define TODAY\n',
@@ -1613,7 +1615,9 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
       gl.useProgram(P[kind]);
       const u = (k) => gl.getUniformLocation(P[kind], k),
         nd = Math.hypot(...L.d);
-      gl.uniform2f(u('R'), w, h);
+      /* view: a part of a larger picture, [its width, its height, from the left, from the foot] */
+      gl.uniform2f(u('R'), view ? view[0] : w, view ? view[1] : h);
+      gl.uniform2f(u('from'), view ? view[2] : 0, view ? view[3] : 0);
       gl.uniform1i(u('layer'), LAYER[layer]);
       gl.uniform1i(u('ptex'), 1);
       gl.uniform1f(u('dusk'), L.dusk);

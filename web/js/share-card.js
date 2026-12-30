@@ -1,0 +1,623 @@
+/* The pictures people send. Each is the app's own sky with the reader's own masjid along the horizon, and the words in
+   the open air above it. The words come first: they are set as large as the picture allows, and the scene takes what is
+   left, standing tall under a short verse and sinking to a line of ground under a long one. Text is never cut.
+   A.shareCard (Qurʾān, duʿāʾ, hadith), A.guidanceCard (answers, principles, days) and A.ramadanShareCard are all this. */
+(function () {
+  'use strict';
+  var A = window.A,
+    S = A.S,
+    L = function (en, ar) {
+      return A.ar() ? ar : en;
+    };
+
+  var LOOKS = {
+    night: {
+      name: ['Night', 'ليل'],
+      art: 'night',
+      cloud: ['night', 0.5],
+      sky: [0, '#050919', 0.42, '#0e1640', 0.76, '#272863', 1, '#4b3f78'],
+      glow: '255,206,140',
+      ink: '#fdf8ee',
+      soft: 'rgba(253,248,238,.82)',
+      accent: '#f3d38f',
+      stars: true,
+      tone: { ok: '#8fe6bb', no: '#ffa996', mid: '#f3d38f', dif: '#cdbcff' }
+    },
+    dawn: {
+      name: ['Dawn', 'فجر'],
+      art: 'rise',
+      cloud: ['set', 0.55],
+      sky: [0, '#141d4b', 0.38, '#3a3672', 0.66, '#7d4a78', 0.85, '#d17d6d', 1, '#f8c08c'],
+      glow: '255,226,170',
+      ink: '#fffaf1',
+      soft: 'rgba(255,250,241,.88)',
+      accent: '#ffdfa0',
+      tone: { ok: '#a6f0cb', no: '#ffc0b0', mid: '#ffdfa0', dif: '#ded0ff' }
+    },
+    day: {
+      name: ['Day', 'نهار'],
+      art: 'noon',
+      cloud: ['noon', 0.7],
+      sky: [0, '#fffdf8', 0.5, '#fbf3e4', 0.8, '#f3e3c8', 1, '#ecd3ab'],
+      glow: '255,250,230',
+      ink: '#2b2118',
+      soft: 'rgba(43,33,24,.8)',
+      accent: '#8a5d12',
+      tone: { ok: '#12694a', no: '#a5341f', mid: '#8a5d12', dif: '#5a429c' }
+    }
+  };
+  function look(hue) {
+    var p = S.prefs.cardLook;
+    return LOOKS[p] ? p : hue === 'sand' || hue === 'dawn' ? 'dawn' : 'night';
+  }
+
+  /* ---------- the pictures of the scene, kept while a sheet is open ---------- */
+  var kept = {};
+  function src(name) {
+    return A.asset('img/today/' + A.land.pic(name) + '.webp');
+  }
+  function needs(id) {
+    var l = LOOKS[id];
+    return [src('masjid-' + l.art), src('sand-' + l.art), src('cloud-' + l.cloud[0] + '-far')];
+  }
+  /* the masjid drawn large, for a picture that is kept at its full size */
+  function tall(id) {
+    return src('masjid-' + LOOKS[id].art + '-xl');
+  }
+  function fetchArt(id, big) {
+    return Promise.all(
+      (big ? [tall(id)] : needs(id)).map(function (u) {
+        if (kept[u]) return kept[u].p;
+        var i = new Image(),
+          k = (kept[u] = { i: null });
+        i.src = u;
+        k.p = (i.decode ? i.decode() : Promise.reject()).then(
+          function () {
+            k.i = i;
+          },
+          function () {
+            delete kept[u];
+          }
+        );
+        return k.p;
+      })
+    );
+  }
+
+  /* ---------- letters ---------- */
+  var UI = 'Quicksand, sans-serif',
+    AR = 'Amiri, serif',
+    QU = '"Amiri Quran", Amiri, serif';
+  /* The words of a text and how wide each is, measured once for a face and scaled to any size: a long āyah is tried at
+     many sizes before one fits, and measuring it anew each time took seconds on a phone. */
+  function words(g, text, weight, face) {
+    g.font = weight + ' 100px ' + face;
+    return {
+      gap: g.measureText(' ').width / 100,
+      paras: String(text)
+        .split('\n')
+        .map(function (p) {
+          return p
+            .split(/\s+/)
+            .filter(Boolean)
+            .map(function (t) {
+              return { t: t, w: g.measureText(t).width / 100 };
+            });
+        })
+    };
+  }
+  function lay(ws, max, size) {
+    var out = [],
+      m = max / size;
+    ws.paras.forEach(function (p) {
+      var line = [],
+        w = 0;
+      p.forEach(function (x) {
+        if (line.length && w + ws.gap + x.w > m) {
+          out.push(line.join(' '));
+          line = [];
+          w = 0;
+        }
+        w += (line.length ? ws.gap : 0) + x.w;
+        line.push(x.t);
+      });
+      if (line.length) out.push(line.join(' '));
+    });
+    return out;
+  }
+  /* lines of near the same length: the narrowest measure that takes no more of them */
+  function even(ws, max, size, whole) {
+    var lines = lay(ws, max, size);
+    if (lines.length < 2 || whole) return lines;
+    var lo = max * 0.5,
+      hi = max,
+      n = lines.length;
+    for (var i = 0; i < 9; i++) {
+      var mid = (lo + hi) / 2,
+        l = lay(ws, mid, size);
+      if (l.length <= n) {
+        lines = l;
+        hi = mid;
+      } else lo = mid;
+    }
+    return lines;
+  }
+  /* the basmalah keeps its own line; the āyāt after it flow on */
+  function flow(x) {
+    var p = String(x || '').split('\n');
+    return p.length > 1 && /^(بِسْمِ|In the Name of Allah,.*Most Merciful\.$)/.test(p[0].trim())
+      ? p[0] + '\n' + p.slice(1).join(' ')
+      : p.join(' ');
+  }
+
+  /* the parts of a card, in order; each knows its size at full scale, its face and its leading */
+  function block(b, post) {
+    var ar = A.ar(),
+      own = ar && !b.latin,
+      kinds = {
+        quran: { size: post ? 82 : 98, face: QU, weight: 400, lead: 1.86, up: 1.2, rtl: true },
+        arabic: { size: post ? 80 : 94, face: AR, weight: 400, lead: 1.72, up: 1.16, rtl: true },
+        trans: { size: post ? 39 : 45, face: UI, weight: 500, lead: 1.42, before: 1.1, soft: true },
+        title: { size: own ? 80 : post ? 68 : 80, face: own ? AR : UI, weight: 700, lead: own ? 1.45 : 1.16 },
+        maxim: { size: post ? 54 : 62, face: AR, weight: 400, lead: 1.6, before: 0.3, accent: true, rtl: true },
+        verdict: { size: own ? 46 : 38, face: own ? AR : UI, weight: 700, lead: 1.9, before: 0.95, pill: true },
+        body: {
+          size: own ? 52 : post ? 41 : 47,
+          face: own ? AR : UI,
+          weight: own ? 400 : 500,
+          lead: own ? 1.62 : 1.4,
+          before: 0.6
+        },
+        label: {
+          size: own ? 40 : post ? 28 : 31,
+          face: own ? AR : UI,
+          weight: 700,
+          lead: 1.4,
+          before: 1.35,
+          accent: true
+        },
+        more: {
+          size: own ? 47 : post ? 36 : 41,
+          face: own ? AR : UI,
+          weight: own ? 400 : 500,
+          lead: own ? 1.6 : 1.4,
+          before: 0.22,
+          soft: true
+        }
+      };
+    return Object.assign({ before: 0 }, kinds[b.k], b);
+  }
+  function measure(blocks, wide, s, centre, last) {
+    var y = 0;
+    var out = blocks.map(function (b, i) {
+      /* the largest letters give way first; the small ones keep to what can be read */
+      var size = Math.round(
+          b.size * (s >= 1 ? 1 + (s - 1) * (b.pill || b.k === 'label' ? 0.4 : 1) : Math.pow(s, b.size > 60 ? 1 : 0.8))
+        ),
+        lines = last
+          ? even(b.ws, wide * 0.99, size, !centre && (b.k === 'body' || b.k === 'more'))
+          : lay(b.ws, wide * 0.99, size),
+        step = size * b.lead,
+        o = { b: b, size: size, lines: lines, step: step, y: y + (i ? Math.round(size * b.before) : 0) };
+      y = o.y + lines.length * step;
+      return o;
+    });
+    return { parts: out, h: y, s: s };
+  }
+
+  /* ---------- the picture ---------- */
+  /* the same few stars on every card, for the same words */
+  function starry(g, W, to, clear) {
+    var x = 7;
+    var rnd = function () {
+      x = (x * 16807) % 2147483647;
+      return x / 2147483647;
+    };
+    for (var i = 0; i < 150; i++) {
+      var sx = rnd() * W,
+        sy = Math.pow(rnd(), 1.25) * to,
+        r = 0.7 + Math.pow(rnd(), 5) * 2.1,
+        a = (0.2 + rnd() * 0.6) * (1 - (sy / to) * 0.7);
+      if (sy > clear[0] && sy < clear[1]) a *= 0.28;
+      g.fillStyle = 'rgba(236,240,255,' + a.toFixed(2) + ')';
+      g.beginPath();
+      g.arc(sx, sy, r, 0, 7);
+      g.fill();
+    }
+  }
+  /* spec: { kicker, date, blocks, refs, centre, hue } */
+  function draw(spec, fmt, k, opts) {
+    opts = opts || {};
+    var W = 1080,
+      post = fmt === 'post',
+      H = post ? 1350 : 1920,
+      g = A.cardPage(W, H, k);
+    if (!g) return null;
+    var id = look(spec.hue),
+      l = LOOKS[id],
+      ar = A.ar(),
+      pics = needs(id).map(function (u) {
+        return kept[u] && kept[u].i;
+      }),
+      fine = k > 1.5 && kept[tall(id)] && kept[tall(id)].i,
+      X = 84,
+      wide = W - 2 * X,
+      big = opts.large ? 1.17 : 1,
+      start = ar ? W - X : X,
+      end = ar ? X : W - X;
+    g.textBaseline = 'alphabetic';
+
+    /* the foot: where it is from, and the name of the app, on the ground itself */
+    var refs = (spec.refs || []).filter(Boolean).join('  ·  '),
+      refSize = ar ? 35 : 30,
+      refLines = [];
+    g.direction = ar ? 'rtl' : 'ltr';
+    if (refs)
+      for (; refSize >= 24; refSize -= 1) {
+        refLines = lay(words(g, refs, 600, ar ? AR : UI), wide, refSize);
+        if (refLines.length <= (post ? 2 : 3)) break;
+      }
+    var refStep = Math.round(refSize * (ar ? 1.5 : 1.36)),
+      signY = H - (post ? 62 : 128),
+      refY = signY - 50 - Math.max(0, refLines.length - 1) * refStep,
+      ground = refY - (refLines.length ? refSize + 34 : 20) - (post ? 6 : 20);
+
+    /* the head: what it is, and the day */
+    var headY = post ? 98 : 168,
+      top = headY + (post ? 58 : 84) + (spec.blocks[0].k === 'quran' ? 24 : 0);
+
+    /* the words are tried under a tall scene, then a lower one; under the longest there is only the land */
+    var blocks = spec.blocks.map(function (b) {
+        b = block(b, post);
+        b.ws = words(g, b.t, b.weight, b.face);
+        return b;
+      }),
+      tries = post
+        ? [
+            [430, 1.02],
+            [340, 0.88],
+            [250, 0.74],
+            [0, 0]
+          ]
+        : [
+            [640, 1.04],
+            [520, 0.92],
+            [400, 0.8],
+            [290, 0.7],
+            [0, 0]
+          ],
+      fit = 0,
+      mw = 0,
+      room = 0;
+    for (var i = 0; i < tries.length && !fit; i++) {
+      mw = tries[i][0];
+      room = ground - (mw ? mw * 1.04 + (post ? 6 : 30) : 70) - top;
+      var lo = i < tries.length - 1 ? tries[i][1] * big : 0.16,
+        hi = Math.max(lo, (blocks.length > 2 ? 1.24 : 1.46) * big);
+      if (measure(blocks, wide, lo, spec.centre).h > room && i < tries.length - 1) continue;
+      if (measure(blocks, wide, hi, spec.centre).h <= room) lo = hi;
+      for (var n = 0; n < 7 && hi - lo > 0.004; n++) {
+        var mid = (lo + hi) / 2;
+        if (measure(blocks, wide, mid, spec.centre).h <= room) lo = mid;
+        else hi = mid;
+      }
+      fit = lo;
+    }
+    var laid = measure(blocks, wide, fit, spec.centre, true);
+    /* what the words leave over goes to the scene first, then to the air on either side of them */
+    var spare = Math.max(0, room - laid.h);
+    if (mw) {
+      var grow = Math.min(spare * 0.55, ((post ? 560 : 800) - mw) * 1.04);
+      if (grow > 0) {
+        mw += grow / 1.04;
+        spare -= grow;
+      }
+    }
+    var y0 = top + spare * (spec.centre ? 0.5 : 0.4);
+
+    /* sky */
+    var bg = g.createLinearGradient(0, 0, 0, ground);
+    /* the bright band near the horizon stays below the words, however long they are */
+    var low = Math.min(0.94, (y0 + laid.h) / ground);
+    for (i = 0; i < l.sky.length; i += 2) {
+      var at = l.sky[i];
+      if (id === 'dawn' && low > 0.6 && at > 0.4 && at < 1) at = at < 0.7 ? low - 0.02 : low + (1 - low) * 0.55;
+      bg.addColorStop(at, l.sky[i + 1]);
+    }
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    if (l.stars) starry(g, W, ground - (mw || 200) * 0.5, [y0 - 20, y0 + laid.h + 10]);
+    var land = mw || (post ? 300 : 420),
+      cx = spec.centre ? W / 2 : W / 2 + (ar ? -1 : 1) * Math.min(W * 0.19, Math.max(0, W / 2 - land * 0.5 - 10));
+    /* the light that comes from beyond the horizon */
+    var gl = g.createRadialGradient(cx, ground, 0, cx, ground, land * 1.5);
+    gl.addColorStop(0, 'rgba(' + l.glow + ',' + (id === 'night' ? 0.34 : 0.7) + ')');
+    gl.addColorStop(0.45, 'rgba(' + l.glow + ',' + (id === 'night' ? 0.1 : 0.22) + ')');
+    gl.addColorStop(1, 'rgba(' + l.glow + ',0)');
+    g.fillStyle = gl;
+    g.fillRect(0, 0, W, ground + 40);
+    if (pics[2] && mw) {
+      g.save();
+      g.globalAlpha = l.cloud[1];
+      var cw = Math.max(1500, land * 2.4),
+        ch = (cw * pics[2].naturalHeight) / pics[2].naturalWidth;
+      g.drawImage(pics[2], -cw * 0.2, ground - land * 0.1 - ch, cw, ch);
+      g.restore();
+    }
+    /* the land runs from edge to edge; the masjid stands in it (the measures are those of .sk-land in sky.css) */
+    g.save();
+    if (ar) {
+      g.translate(W, 0);
+      g.scale(-1, 1);
+      cx = W - cx;
+    }
+    if (pics[1]) {
+      var lw = land * 5,
+        lh = (lw * pics[1].naturalHeight) / pics[1].naturalWidth,
+        lx = cx - land / 2 - land * 3.5;
+      if (lx + lw < W) lx = W - lw;
+      /* with no masjid standing on it, the stretch that carries its shadow is left out of the picture */
+      if (!mw) lx = -lw * 0.02;
+      g.drawImage(pics[1], lx, ground + land * 0.5705 - lh, lw, lh);
+    }
+    if (pics[0] && mw) g.drawImage(fine || pics[0], cx - mw / 2, ground - mw * 1.038, mw, mw * 1.038);
+    g.restore();
+    /* the ground deepens under the names it carries */
+    var dirt = A.land.now().dirt,
+      sh = g.createLinearGradient(0, ground - 6, 0, ground + 150);
+    sh.addColorStop(0, hex(dirt, 0));
+    sh.addColorStop(0.55, hex(dirt, 0.82));
+    sh.addColorStop(1, hex(dirt, 0.97));
+    g.fillStyle = sh;
+    g.fillRect(0, ground - 6, W, H - ground + 6);
+
+    /* head */
+    g.direction = ar ? 'rtl' : 'ltr';
+    var hs = ar ? 41 : 34,
+      date = spec.date || '';
+    g.textAlign = ar ? 'left' : 'right';
+    g.font = (ar ? '400 36px ' : '600 29px ') + (ar ? AR : UI);
+    g.fillStyle = l.soft;
+    var dw = date ? g.measureText(date).width + 44 : 0;
+    if (date) g.fillText(date, end, headY);
+    g.textAlign = ar ? 'right' : 'left';
+    g.fillStyle = l.accent;
+    for (; hs > 20; hs -= 1) {
+      g.font = '700 ' + hs + 'px ' + (ar ? AR : UI);
+      if (g.measureText(spec.kicker).width <= wide - dw) break;
+    }
+    g.fillText(spec.kicker, start, headY);
+
+    /* words */
+    laid.parts.forEach(function (p) {
+      var b = p.b,
+        y = y0 + p.y;
+      g.font = b.weight + ' ' + p.size + 'px ' + b.face;
+      g.direction = b.rtl || ar ? 'rtl' : 'ltr';
+      if (b.pill) {
+        var tone = l.tone[b.tone] || l.accent,
+          pad = p.size * 0.72,
+          h = p.size * 1.72,
+          w = g.measureText(p.lines[0]).width + pad * 2,
+          x = spec.centre ? W / 2 - w / 2 : ar ? W - X - w : X;
+        g.fillStyle = hex(tone, id === 'day' ? 0.12 : 0.17);
+        A.roundRect(g, x, y, w, h, h / 2);
+        g.fill();
+        g.fillStyle = tone;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(p.lines[0], x + w / 2, y + h / 2 + (ar ? 1 : 2));
+        g.textBaseline = 'alphabetic';
+        return;
+      }
+      var mid = spec.centre || (b.rtl && !ar && b.k !== 'maxim');
+      g.textAlign = mid ? 'center' : ar ? 'right' : 'left';
+      g.fillStyle = b.accent ? l.accent : b.soft ? l.soft : l.ink;
+      p.lines.forEach(function (t, n) {
+        var base = y + n * p.step + (b.up ? p.size * b.up : (p.step + p.size * 0.68) / 2);
+        g.fillText(t, mid ? W / 2 : start, base);
+      });
+    });
+
+    /* foot */
+    g.direction = ar ? 'rtl' : 'ltr';
+    g.textAlign = spec.centre ? 'center' : ar ? 'right' : 'left';
+    g.font = '600 ' + refSize + 'px ' + (ar ? AR : UI);
+    g.fillStyle = 'rgba(255,246,230,.9)';
+    refLines.forEach(function (t, n) {
+      g.fillText(t, spec.centre ? W / 2 : start, refY + n * refStep);
+    });
+    g.font = '700 ' + (ar ? 35 : 30) + 'px ' + (ar ? AR : UI);
+    g.fillStyle = 'rgba(243,211,143,.86)';
+    g.fillText(ar ? 'أذكار' : 'Adhkār', spec.centre ? W / 2 : start, signY);
+    return g.canvas;
+  }
+  function hex(h, a) {
+    return (
+      'rgba(' +
+      [1, 3, 5]
+        .map(function (i) {
+          return parseInt(h.slice(i, i + 2), 16);
+        })
+        .join() +
+      ',' +
+      a +
+      ')'
+    );
+  }
+
+  /* ---------- the kinds ---------- */
+  A.shareCard = function (it, title, hue, fmt, k, opts) {
+    var ref = it.refs && it.refs[0] ? A.T(it.refs[0].l) : '',
+      blocks = [];
+    if (it.ar) blocks.push({ k: it.quran ? 'quran' : 'arabic', t: flow(it.ar) });
+    if (!A.ar() && it.en) blocks.push({ k: 'trans', t: '“' + flow(it.en) + '”' });
+    return draw(
+      {
+        kicker: A.T(title || 'Adhkār'),
+        date: A.hijriText(it.day || A.today()),
+        blocks: blocks,
+        refs: [ref, it.target > 1 ? '×' + A.fmtN(it.target) : ''],
+        centre: true,
+        hue: hue
+      },
+      fmt,
+      k,
+      opts
+    );
+  };
+  A.guidanceCard = function (title, parts, refs, fmt, k, opts) {
+    opts = opts || {};
+    var blocks = [{ k: 'title', t: title }];
+    if (opts.arabicTitle && !A.ar()) blocks.push({ k: 'maxim', t: opts.arabicTitle });
+    parts.forEach(function (p, i) {
+      if (!i && opts.verdict) blocks.push({ k: 'verdict', t: p.title, tone: opts.verdict });
+      else if (p.title && !(opts.arabicTitle && !i)) blocks.push({ k: 'label', t: p.title });
+      blocks.push({ k: i ? 'more' : 'body', t: p.body });
+    });
+    return draw(
+      {
+        kicker:
+          opts.kicker ||
+          (opts.verdict
+            ? L('Fiqh answer', 'جواب فقهي')
+            : opts.arabicTitle
+              ? L('Fiqh principle', 'قاعدة فقهية')
+              : L('From the Sunnah', 'من السنّة')),
+        date: opts.verdict || opts.arabicTitle ? '' : A.hijriText(A.today()),
+        blocks: blocks,
+        refs: refs
+      },
+      fmt,
+      k,
+      opts
+    );
+  };
+  /* A day of Ramaḍān: d is A.ramadanDayEntry's, badge and ref the words said of it */
+  A.ramadanDayCard = function (d, badge, ref, fmt, k, opts) {
+    var blocks = [{ k: 'title', t: d.title }];
+    if (d.ar)
+      blocks.push({ k: d.quran ? 'quran' : 'arabic', t: flow(d.ar), size: fmt === 'post' ? 66 : 78, before: 0.35 });
+    if (!A.ar() && d.en) blocks.push({ k: 'trans', t: '“' + flow(d.en) + '”' });
+    if (d.note) blocks.push({ k: 'more', t: d.note, before: 1 });
+    blocks[0].size = fmt === 'post' ? 46 : 54;
+    return draw({ kicker: badge, blocks: blocks, refs: [ref], centre: true, hue: 'night' }, fmt, k, opts);
+  };
+
+  /* ---------- the sheet ---------- */
+  /* the card's own pictures and letters are there before it is drawn */
+  A.cardArt = function (hue, big) {
+    return fetchArt(look(hue), big);
+  };
+  A.cardLooks = function () {
+    var now = look();
+    return (
+      '<div class="sh-look" role="group" aria-label="' +
+      L('Background', 'الخلفية') +
+      '">' +
+      Object.keys(LOOKS)
+        .map(function (id) {
+          return (
+            '<button type="button" data-look="' +
+            id +
+            '" aria-pressed="' +
+            (id === now) +
+            '"><i class="lk-' +
+            id +
+            '"></i>' +
+            L(LOOKS[id].name[0], LOOKS[id].name[1]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  };
+  /* A share sheet's life, the same for all: drawn, changed, made ready to send while it is being looked at, and sent.
+     card: { hue, title(), arabic(), draw(fmt, k, opts), text() } */
+  A.cardSheet = function (sh, o, card) {
+    var fmt = 'status',
+      large = false,
+      turn = 0,
+      made = null,
+      idle = 0;
+    var make = function (k) {
+      return card.draw(fmt, k, { large: large });
+    };
+    var paint = function () {
+      var mine = ++turn;
+      clearTimeout(idle);
+      made = null;
+      sh.querySelectorAll('[data-look]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.look === look(card.hue));
+      });
+      A.cardReady(card, function () {
+        if (!sh.isConnected || mine !== turn) return;
+        var cv = make(1);
+        if (!cv) return;
+        A.showCard(sh, cv, fmt, card.title());
+        /* the picture that will be sent is made now, so a press on Share has nothing to wait for */
+        idle = setTimeout(function () {
+          if (sh.isConnected && mine === turn) made = A.makeCard(make);
+        }, 420);
+      });
+    };
+    paint();
+    sh.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-fmt]'),
+        lk = e.target.closest('[data-look]'),
+        b = e.target.closest('[data-sh]');
+      if (f) {
+        fmt = f.dataset.fmt;
+        sh.querySelectorAll('[data-fmt]').forEach(function (x) {
+          x.setAttribute('aria-pressed', x === f);
+        });
+      } else if (lk) {
+        S.prefs.cardLook = lk.dataset.look;
+        A.save();
+      } else if (b && b.dataset.sh === 'size') {
+        large = !large;
+        b.setAttribute('aria-pressed', large);
+        b.classList.toggle('on', large);
+      }
+      if (f || lk || (b && b.dataset.sh === 'size')) {
+        A.N.haptic('tick');
+        return paint();
+      }
+      if (!b) return;
+      if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
+        var save = b.dataset.sh === 'save';
+        if (b.classList.contains('busy')) return;
+        b.classList.add('busy');
+        b.setAttribute('aria-busy', 'true');
+        var whole =
+          save &&
+          A.cardArt(card.hue, true).then(function () {
+            return new Promise(function (go) {
+              setTimeout(go, 60);
+            }).then(function () {
+              return A.makeCard(make, true);
+            });
+          });
+        A.sendCard(make, card.title(), save, whole || made, function (ok) {
+          b.classList.remove('busy');
+          b.removeAttribute('aria-busy');
+          if (!save) return ok && o.close();
+          /* kept: the sheet stays, for the same picture may be sent as well */
+          b.classList.toggle('did', ok);
+          setTimeout(function () {
+            b.classList.remove('did');
+          }, 2200);
+        });
+        return;
+      }
+      if (b.dataset.sh === 'txt') A.N.share(card.text());
+      else {
+        A.copy(card.arabic());
+        A.toast('Arabic copied', 'copy');
+      }
+      o.close();
+    });
+    return paint;
+  };
+})();

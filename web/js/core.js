@@ -221,6 +221,8 @@
     garment:
       'M9.2 2.8 4.8 5.2 6 10.8l2-.6-1.2 11h10.4L16 10.2l2 .6 1.2-5.6-4.4-2.4c-.5 1-1.5 1.6-2.8 1.6s-2.3-.6-2.8-1.6zM12 4.4v6',
     archive: 'M3.8 4.4h16.4v4.4H3.8zM5.2 8.8v10.8h13.6V8.8M12 11.6v5M9.8 14.6l2.2 2.2 2.2-2.2',
+    image:
+      'M5.6 4.2h12.8a1.8 1.8 0 0 1 1.8 1.8v12a1.8 1.8 0 0 1-1.8 1.8H5.6A1.8 1.8 0 0 1 3.8 18V6a1.8 1.8 0 0 1 1.8-1.8zM4 16.8l4.6-4.6 3.6 3.6 2.4-2.2 5.4 4.6M15.6 9.2h.01',
     print:
       'M7 8.6V3.4h10v5.2M7 17.2H5.2a1.8 1.8 0 0 1-1.8-1.8v-5a1.8 1.8 0 0 1 1.8-1.8h13.6a1.8 1.8 0 0 1 1.8 1.8v5a1.8 1.8 0 0 1-1.8 1.8H17M7 13.6h10v7H7zM17.2 11.2h.01',
     notebook:
@@ -3429,56 +3431,69 @@
       if (navigator.share) return navigator.share({ text: text }).catch(function () {});
       A.copy(text);
     },
-    /* a drawn canvas, made into a JPEG away from the main thread; to be kept, a PNG. done(false) asks for a smaller one */
     canSave: function () {
-      return !!(B && typeof B.saveImage === 'function' && call('canSaveImage'));
+      return !B || !!(typeof B.saveImage === 'function' && call('canSaveImage'));
     },
-    shareImage: function (cv, text, save, done) {
-      var type = save ? 'image/png' : 'image/jpeg',
-        name = 'adhkar-' + Date.now() + (save ? '.png' : '.jpg');
-      cv.toBlob(
-        function (b) {
-          if (!b || b.size < 4000) return done && done(false);
-          if (B) {
+    /* the file itself, and for the phone the same as text, which is how it is handed over; null asks for a smaller one */
+    encode: function (cv, quality) {
+      return new Promise(function (ok) {
+        cv.toBlob(
+          function (b) {
+            if (!b || b.size < 4000) return ok(null);
+            if (!B) return ok({ blob: b });
             var rd = new FileReader();
             rd.onerror = function () {
-              if (done) done(false);
+              ok(null);
             };
             rd.onload = function () {
-              var s = rd.result.slice(rd.result.indexOf(',') + 1);
-              if (save)
-                A.toast(
-                  call('saveImage', s, name) ? 'Saved to your pictures' : 'Could not save the picture',
-                  'download'
-                );
-              else call('shareImage', s, text || '', name);
-              if (done) done(true);
+              ok({ blob: b, text: rd.result.slice(rd.result.indexOf(',') + 1) });
             };
             rd.readAsDataURL(b);
-            return;
-          }
-          if (done) done(true);
-          var f = new File([b], name, { type: type });
-          var payload = { files: [f], text: text };
-          if (navigator.share && navigator.canShare && navigator.canShare(payload))
-            return navigator.share(payload).catch(function (err) {
-              if (err.name !== 'AbortError') download();
-            });
-          download();
-          function download() {
-            if (text) A.copy(text);
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(b);
-            a.download = name;
-            a.click();
-            setTimeout(function () {
-              URL.revokeObjectURL(a.href);
-            }, 4000);
-          }
-        },
-        type,
-        0.96
-      );
+          },
+          'image/jpeg',
+          quality
+        );
+      }).catch(function () {
+        return null;
+      });
+    },
+    sendImage: function (file, text, save, as) {
+      var name = as || 'adhkar-' + Date.now() + '.jpg';
+      if (B && save) return !!call('saveImage', file.text, name);
+      if (B) {
+        call('shareImage', file.text, text || '', name);
+        return true;
+      }
+      if (save) {
+        download();
+        return true;
+      }
+      var f = new File([file.blob], name, { type: 'image/jpeg' }),
+        payload = { files: [f], text: text };
+      if (navigator.share && navigator.canShare && navigator.canShare(payload)) {
+        navigator.share(payload).catch(function (err) {
+          if (err.name !== 'AbortError') keep();
+        });
+        return true;
+      }
+      keep();
+      return true;
+      /* nowhere to send it: the picture is kept, and its words are copied to go with it */
+      function keep() {
+        download();
+        Promise.resolve(text && A.copy(text)).then(function () {
+          A.toast('Picture saved, words copied', 'check');
+        });
+      }
+      function download() {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(file.blob);
+        a.download = name;
+        a.click();
+        setTimeout(function () {
+          URL.revokeObjectURL(a.href);
+        }, 4000);
+      }
     },
     open: function (url) {
       if (B) call('openUrl', url);
@@ -3862,6 +3877,7 @@
       a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       a.download = name;
       a.click();
+      A.toast('Saved to your downloads', 'check');
       setTimeout(function () {
         URL.revokeObjectURL(a.href);
       }, 4000);

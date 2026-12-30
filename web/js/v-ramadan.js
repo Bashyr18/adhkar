@@ -2279,330 +2279,10 @@
 
   A.ramadanShareCard = function (idx, fmt, k, opts) {
     var d = A.ramadanDayEntry(idx);
-    if (!d) return null;
-    var e = d.entry,
-      isAr = A.ar(),
-      post = fmt === 'post',
-      large = !!(opts && opts.large),
-      scale = large ? 1.16 : 1,
-      W = 1080,
-      H = post ? 1350 : 1920,
-      g = A.cardPage(W, H, k);
-    if (!g) return null;
-    var cv = g.canvas;
-
-    /* Phase-tailored celestial palette */
-    var pal =
-      e.p === 'eid'
-        ? {
-            c0: '#06151c',
-            c1: '#0d252e',
-            c2: '#151c30',
-            accent: '#f4dca4',
-            glow: 'rgba(94, 214, 188, 0.24)',
-            pillBg: 'rgba(244, 220, 164, 0.14)'
-          }
-        : e.p === 'odd'
-          ? {
-              c0: '#060618',
-              c1: '#121036',
-              c2: '#1d143b',
-              accent: '#f7db98',
-              glow: 'rgba(247, 219, 152, 0.28)',
-              pillBg: 'rgba(247, 219, 152, 0.16)'
-            }
-          : e.p === 'last10'
-            ? {
-                c0: '#070a1c',
-                c1: '#101536',
-                c2: '#1a1533',
-                accent: '#f1d292',
-                glow: 'rgba(176, 156, 255, 0.22)',
-                pillBg: 'rgba(241, 210, 146, 0.13)'
-              }
-            : {
-                c0: '#080c1c',
-                c1: '#111731',
-                c2: '#19142b',
-                accent: '#eecd86',
-                glow: 'rgba(238, 205, 134, 0.24)',
-                pillBg: 'rgba(238, 205, 134, 0.12)'
-              };
-
-    var bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, pal.c0);
-    bg.addColorStop(0.52, pal.c1);
-    bg.addColorStop(1, pal.c2);
-    g.fillStyle = bg;
-    g.fillRect(0, 0, W, H);
-
-    /* Soft celestial halo */
-    var gl = g.createRadialGradient(W / 2, H * 0.16, 0, W / 2, H * 0.16, W * 0.92);
-    gl.addColorStop(0, pal.glow);
-    gl.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gl;
-    g.fillRect(0, 0, W, H);
-
-    /* Subtle geometric lattice */
-    g.strokeStyle = 'rgba(244, 220, 164, 0.045)';
-    g.lineWidth = 1.3;
-    g.beginPath();
-    for (var sy = -40; sy < H + 60; sy += 96) for (var sx = -40; sx < W + 60; sx += 96) rmStarPath(g, sx, sy, 32, 23);
-    g.stroke();
-
-    /* Fine ambient stars near upper sky */
-    var starPts = [
-      [190, 155, 3.2],
-      [260, 210, 2.0],
-      [340, 132, 2.4],
-      [740, 138, 2.5],
-      [820, 205, 2.0],
-      [890, 158, 3.0],
-      [155, 310, 1.8],
-      [925, 295, 1.8],
-      [415, 175, 1.6],
-      [665, 172, 1.6]
-    ];
-    g.fillStyle = 'rgba(247, 232, 195, 0.55)';
-    starPts.forEach(function (pt) {
-      g.beginPath();
-      g.arc(pt[0], pt[1], pt[2], 0, Math.PI * 2);
-      g.fill();
-    });
-
-    /* Double architectural frame + unique pointed Ramaḍān mihrāb arch crest */
-    var M = 52;
-    g.strokeStyle = 'rgba(244, 220, 164, 0.34)';
-    g.lineWidth = 2;
-    rmRoundRect(g, M, M, W - 2 * M, H - 2 * M, 44);
-    g.stroke();
-    g.strokeStyle = 'rgba(244, 220, 164, 0.14)';
-    g.lineWidth = 1.2;
-    rmRoundRect(g, M + 12, M + 12, W - 2 * (M + 12), H - 2 * (M + 12), 34);
-    g.stroke();
-
-    /* Delicate pointed arch along upper frame — distinct Ramaḍān & ʿĪd signature */
-    var archY = fmt === 'post' ? 210 : 254,
-      archTop = M + 26;
-    g.save();
-    g.strokeStyle = 'rgba(244, 220, 164, 0.22)';
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(M + 26, archY);
-    g.quadraticCurveTo(M + 26, archTop + 34, W / 2, archTop);
-    g.quadraticCurveTo(W - M - 26, archTop + 34, W - M - 26, archY);
-    g.stroke();
-    g.restore();
-
-    /* Phase-distinct top ornaments: flanking lanterns (Days 1–20), constellation (Last Ten), starlight rays (Odd Nights), twin stars (ʿĪd) */
-    var topY = fmt === 'post' ? 164 : 206;
-    if (e.p === 'start' || e.p === 'mid') {
-      rmLantern(g, 136, M + 12, fmt === 'post' ? 30 : 48, 0.92, pal.accent);
-      rmLantern(g, W - 136, M + 12, fmt === 'post' ? 30 : 48, 0.92, pal.accent);
-    } else if (e.p === 'last10' || e.p === 'odd') {
-      var rayCy = topY - 46;
-      if (e.p === 'odd') {
-        g.save();
-        var rayGl = g.createRadialGradient(W / 2, rayCy, 0, W / 2, rayCy, 150);
-        rayGl.addColorStop(0, 'rgba(247, 219, 152, 0.26)');
-        rayGl.addColorStop(1, 'rgba(247, 219, 152, 0)');
-        g.fillStyle = rayGl;
-        g.beginPath();
-        g.arc(W / 2, rayCy, 150, 0, Math.PI * 2);
-        g.fill();
-        g.restore();
-      }
-      /* 10 delicate stars flanking the crest for the last ten nights */
-      for (var si = 0; si < 5; si++) {
-        var frac = (si + 1) / 6,
-          dxS = 115 + si * 58,
-          dyS = 8 + frac * frac * 54,
-          isOddStar = si % 2 === 0;
-        g.fillStyle = isOddStar ? 'rgba(247, 219, 152, 0.72)' : 'rgba(247, 219, 152, 0.34)';
-        rmStar(g, W / 2 - dxS, rayCy + dyS, isOddStar ? 6.5 : 4.2, isOddStar ? 2.6 : 1.8);
-        g.fill();
-        rmStar(g, W / 2 + dxS, rayCy + dyS, isOddStar ? 6.5 : 4.2, isOddStar ? 2.6 : 1.8);
-        g.fill();
-      }
-    }
-
-    /* Header emblem: razor-sharp mathematical crescent + radiant star(s) */
-    g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
-    g.fillStyle = pal.accent;
-    rmCrescent(g, W / 2 - (e.p === 'odd' ? 14 : 6), topY - 46, 24);
-    rmStar(g, W / 2 + 26, topY - 56, e.p === 'odd' ? 16 : 11, e.p === 'odd' ? 6.5 : 4.8);
-    g.fill();
-    if (e.p === 'eid') {
-      rmStar(g, W / 2 - 48, topY - 54, 10, 4.4);
-      g.fill();
-    }
-
-    /* Phase pill badge */
-    var info = A.ramadanInfo(),
-      tot = info.on ? info.len : 30,
-      badgeTxt = rmBadge(e, tot);
-    if (!isAr) badgeTxt = badgeTxt.toUpperCase();
-    g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 30px Amiri, serif' : '700 26px Quicksand, sans-serif';
-    var bw = Math.min(W - 180, g.measureText(badgeTxt).width + 68),
-      bh = 54,
-      by = topY + 6;
-    g.fillStyle = pal.pillBg;
-    rmRoundRect(g, (W - bw) / 2, by, bw, bh, 27);
-    g.fill();
-    g.strokeStyle = 'rgba(244, 220, 164, 0.38)';
-    g.lineWidth = 1.5;
-    g.stroke();
-    g.fillStyle = pal.accent;
-    g.fillText(badgeTxt, W / 2, by + 36);
-
-    /* Concise title (wrapped cleanly if long) */
-    var tw = W - 2 * M - 96;
-    var tSize = Math.round((isAr ? 46 : 40) * (large ? 1.08 : 1));
-    g.font = isAr ? '700 ' + tSize + 'px Amiri, serif' : '700 ' + tSize + 'px Quicksand, sans-serif';
-    g.fillStyle = '#faf5eb';
-    var tLines = rmWrap(g, d.title, tw).slice(0, 2),
-      tStep = Math.round(tSize * (isAr ? 1.45 : 1.24)),
-      titleY = by + (post ? 92 : 102);
-    tLines.forEach(function (tl, ti) {
-      g.fillText(tl, W / 2, titleY + ti * tStep);
-    });
-    var titleEnd = titleY + (tLines.length - 1) * tStep;
-
-    /* Footer: wrapped reference + optional nuance note + small quiet brand */
-    var sigY = H - (post ? 84 : 96),
-      refTxt = rmRefLine(d, '  ·  '),
-      refSize = isAr ? 29 : 27,
-      refLines = [];
-    g.direction = isAr ? 'rtl' : 'ltr';
-    for (; refSize >= 20; refSize -= 2) {
-      g.font = isAr ? '700 ' + refSize + 'px Amiri, serif' : '700 ' + refSize + 'px Quicksand, sans-serif';
-      refLines = rmWrap(g, refTxt, tw);
-      if (refLines.length <= 2) break;
-    }
-    var refStep = Math.round(refSize * (isAr ? 1.5 : 1.34)),
-      refFirstY = sigY - 44 - (refLines.length - 1) * refStep;
-
-    var noteLines = [],
-      noteStep = isAr ? 42 : 34,
-      noteFirstY = refFirstY;
-    if (d.note) {
-      g.font = isAr ? '400 28px Amiri, serif' : '600 25px Quicksand, sans-serif';
-      noteLines = rmWrap(g, d.note, tw).slice(0, 2);
-      noteFirstY = refFirstY - Math.round(refSize * 1.15) - 24 - (noteLines.length - 1) * noteStep;
-    }
-
-    /* Main narration body: joint Arabic + English fit, zero truncation */
-    var bodyTop = titleEnd + (post ? 28 : 40),
-      bodyBottom = noteLines.length ? noteFirstY - 34 : refFirstY - Math.round(refSize * 1.1) - 26,
-      area = Math.max(180, bodyBottom - bodyTop),
-      showEn = !isAr && !!d.en,
-      arLH = 1.74,
-      enLH = 1.44;
-
-    var maxA = Math.round((post ? (isAr ? 92 : 84) : isAr ? 104 : 94) * scale),
-      maxE = Math.round((post ? 40 : 46) * scale),
-      best = null;
-    function rmMeasure(aS, eS) {
-      g.direction = 'rtl';
-      g.font = '400 ' + aS + 'px Amiri, serif';
-      var aL = rmWrap(g, d.ar, tw),
-        aH = aL.length * aS * arLH,
-        eL = [],
-        eH = 0;
-      if (showEn) {
-        g.direction = 'ltr';
-        g.font = '500 ' + eS + 'px Quicksand, sans-serif';
-        eL = rmWrap(g, '“' + d.en + '”', tw);
-        eH = eL.length * eS * enLH;
-      }
-      var gap = showEn ? Math.max(34, Math.min(post ? 54 : 68, Math.round(eS * 1.6))) : 0;
-      return { aS: aS, eS: eS, aL: aL, eL: eL, aH: aH, eH: eH, gap: gap, total: aH + (showEn ? gap + eH : 0) };
-    }
-    var targetArea = area * (large ? 0.96 : 0.92);
-    for (var aS = maxA; aS >= 22; aS -= 2) {
-      var eTry = showEn ? Math.min(maxE, Math.max(18, Math.round(aS * 0.56))) : 0;
-      var m = rmMeasure(aS, eTry);
-      if (m.total <= targetArea) {
-        best = m;
-        break;
-      }
-      if (showEn && eTry > 18) {
-        for (var eLo = eTry - 2; eLo >= Math.max(16, Math.round(aS * 0.44)); eLo -= 2) {
-          var mt = rmMeasure(aS, eLo);
-          if (mt.total <= targetArea) {
-            best = mt;
-            break;
-          }
-        }
-        if (best) break;
-      }
-    }
-    if (!best) {
-      for (var uA = 20; uA >= 13; uA -= 1) {
-        var mu = rmMeasure(uA, showEn ? Math.max(12, Math.round(uA * 0.72)) : 0);
-        if (mu.total <= area * 0.98) {
-          best = mu;
-          break;
-        }
-      }
-      if (!best) best = rmMeasure(13, showEn ? 12 : 0);
-    }
-
-    var y0 = bodyTop + Math.max(0, (area - best.total) * 0.48);
-
-    g.direction = 'rtl';
-    g.font = '400 ' + best.aS + 'px Amiri, serif';
-    g.fillStyle = '#fbf6ec';
-    best.aL.forEach(function (line, i) {
-      g.fillText(line, W / 2, y0 + i * best.aS * arLH + best.aS * 1.16);
-    });
-
-    if (best.eL.length) {
-      g.direction = 'ltr';
-      var oy = y0 + best.aH + best.gap * 0.46;
-      g.strokeStyle = 'rgba(244, 220, 164, 0.5)';
-      g.lineWidth = 1.8;
-      g.beginPath();
-      g.moveTo(W / 2 - 96, oy);
-      g.lineTo(W / 2 - 14, oy);
-      g.moveTo(W / 2 + 14, oy);
-      g.lineTo(W / 2 + 96, oy);
-      g.stroke();
-      g.fillStyle = pal.accent;
-      g.beginPath();
-      g.moveTo(W / 2, oy - 7);
-      g.lineTo(W / 2 + 7, oy);
-      g.lineTo(W / 2, oy + 7);
-      g.lineTo(W / 2 - 7, oy);
-      g.closePath();
-      g.fill();
-      g.font = '500 ' + best.eS + 'px Quicksand, sans-serif';
-      g.fillStyle = 'rgba(248, 243, 234, 0.9)';
-      best.eL.forEach(function (line, i) {
-        g.fillText(line, W / 2, y0 + best.aH + best.gap + i * best.eS * enLH + best.eS * 0.8);
-      });
-    }
-
-    if (noteLines.length) {
-      g.direction = isAr ? 'rtl' : 'ltr';
-      g.font = isAr ? '400 28px Amiri, serif' : '600 25px Quicksand, sans-serif';
-      g.fillStyle = 'rgba(244, 220, 164, 0.88)';
-      noteLines.forEach(function (line, i) {
-        g.fillText(line, W / 2, noteFirstY + i * noteStep);
-      });
-    }
-
-    g.direction = isAr ? 'rtl' : 'ltr';
-    g.font = isAr ? '700 ' + refSize + 'px Amiri, serif' : '700 ' + refSize + 'px Quicksand, sans-serif';
-    g.fillStyle = pal.accent;
-    refLines.forEach(function (rl, ri) {
-      g.fillText(rl, W / 2, refFirstY + ri * refStep);
-    });
-
-    A.cardSignature(g, W, sigY, 'rgba(244, 220, 164, 0.28)');
-    return cv;
+    return (
+      d &&
+      A.ramadanDayCard(d, rmBadge(d.entry, A.ramadanInfo().on ? A.ramadanInfo().len : 30), rmRefLine(d), fmt, k, opts)
+    );
   };
 
   function rmShareText(idx) {
@@ -2622,9 +2302,7 @@
     return rmBadge(RM_CARDS[i], A.ramadanInfo().len);
   };
   A.openRamadanShare = function (initialIdx) {
-    var curIdx = A.clamp(initialIdx != null ? Number(initialIdx) : A.ramadanTodayIdx(), 0, RM_CARDS.length - 1),
-      fmt = 'status',
-      large = false;
+    var curIdx = A.clamp(initialIdx != null ? Number(initialIdx) : A.ramadanTodayIdx(), 0, RM_CARDS.length - 1);
     var jumps = [
       [0, 'Day 1'],
       [20, 'Last 10'],
@@ -2644,81 +2322,50 @@
           })
           .join('') +
         '</div><div class="shareprev"></div>' +
+        A.cardLooks() +
         A.shareFoot(true),
       {
-        cls: 'ample',
+        cls: 'ample pic',
         head: A.shareFmt,
         mount: function (sh, o) {
-          var draw = function () {
-            var d = A.ramadanDayEntry(curIdx);
-            var lbl = $('#rm-sh-lbl', sh);
+          var label = function () {
+            var d = A.ramadanDayEntry(curIdx),
+              lbl = $('#rm-sh-lbl', sh);
             if (lbl && d) lbl.innerHTML = '<b>' + esc(rmShortLabel(d.entry)) + '</b><span>' + esc(d.title) + '</span>';
-            Array.prototype.forEach.call(sh.querySelectorAll('[data-rm-jump]'), function (c) {
+            sh.querySelectorAll('[data-rm-jump]').forEach(function (c) {
               c.classList.toggle('on', Number(c.dataset.rmJump) === curIdx);
             });
-            var prev = $('[data-rm-step="-1"]', sh),
-              next = $('[data-rm-step="1"]', sh);
-            if (prev) prev.disabled = curIdx <= 0;
-            if (next) next.disabled = curIdx >= RM_CARDS.length - 1;
-            var run = function () {
-              var cv = A.ramadanShareCard(curIdx, fmt, 1, { large: large });
-              if (cv) A.showCard(sh, cv, fmt, d && d.title);
-            };
-            if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
-            else run();
+            $('[data-rm-step="-1"]', sh).disabled = curIdx <= 0;
+            $('[data-rm-step="1"]', sh).disabled = curIdx >= RM_CARDS.length - 1;
           };
-          draw();
+          label();
+          var draw = A.cardSheet(sh, o, {
+            hue: 'night',
+            title: function () {
+              return A.ramadanDayEntry(curIdx).title;
+            },
+            arabic: function () {
+              return A.ramadanDayEntry(curIdx).ar;
+            },
+            draw: function (fmt, k, opts) {
+              return A.ramadanShareCard(curIdx, fmt, k, opts);
+            },
+            text: function () {
+              return rmShareText(curIdx);
+            }
+          });
           sh.addEventListener('click', function (ev) {
-            var st = ev.target.closest('[data-rm-step]');
-            if (st) {
-              curIdx = A.clamp(curIdx + Number(st.dataset.rmStep), 0, RM_CARDS.length - 1);
-              A.N.haptic('tick');
-              draw();
-              return;
-            }
-            var jp = ev.target.closest('[data-rm-jump]');
-            if (jp) {
-              curIdx = A.clamp(Number(jp.dataset.rmJump), 0, RM_CARDS.length - 1);
-              A.N.haptic('tick');
-              draw();
-              return;
-            }
-            var f = ev.target.closest('[data-fmt]');
-            if (f) {
-              fmt = f.dataset.fmt;
-              Array.prototype.forEach.call(sh.querySelectorAll('[data-fmt]'), function (x) {
-                x.setAttribute('aria-pressed', x === f);
-              });
-              A.N.haptic('tick');
-              draw();
-              return;
-            }
-            var b = ev.target.closest('[data-sh]');
-            if (!b) return;
-            if (b.dataset.sh === 'size') {
-              large = !large;
-              b.setAttribute('aria-pressed', large ? 'true' : 'false');
-              b.classList.toggle('on', large);
-              A.N.haptic('tick');
-              draw();
-              return;
-            }
-            var d = A.ramadanDayEntry(curIdx);
-            if (b.dataset.sh === 'img' || b.dataset.sh === 'save') {
-              A.sendCard(
-                function (k) {
-                  return A.ramadanShareCard(curIdx, fmt, k, { large: large });
-                },
-                d ? d.title : 'Ramaḍān',
-                b.dataset.sh === 'save'
-              );
-            } else if (b.dataset.sh === 'txt') {
-              A.N.share(rmShareText(curIdx));
-            } else if (d) {
-              A.copy(d.ar);
-              A.toast('Arabic copied', 'copy');
-            }
-            o.close();
+            var st = ev.target.closest('[data-rm-step]'),
+              jp = ev.target.closest('[data-rm-jump]');
+            if (!st && !jp) return;
+            curIdx = A.clamp(
+              st ? curIdx + Number(st.dataset.rmStep) : Number(jp.dataset.rmJump),
+              0,
+              RM_CARDS.length - 1
+            );
+            A.N.haptic('tick');
+            label();
+            draw();
           });
         }
       }

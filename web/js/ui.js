@@ -1444,8 +1444,9 @@
       ')'
     );
   }
-  A.skyColors = function (n) {
-    if (!n.t) return SKY.night;
+  /* the two hours of the sky this moment lies between, and how far it has gone from one to the other */
+  A.skyBetween = function (n) {
+    if (!n.t) return { i: 0, a: SKY.night, b: SKY.night, f: 0 };
     var t = n.t,
       y = n.yesterday || A.pday(A.shift(n.key, -1)),
       H = 3600000;
@@ -1481,9 +1482,16 @@
           A.clamp((now - t.sunrise) / (1.5 * H), 0, 1) *
           A.clamp((t.maghrib - now) / H, 0, 1)
         : 0;
-    return [0, 1, 2, 3].map(function (k) {
-      var c = mix(ca[k], cb[k], f);
+    gold = Math.round(gold * 24) / 24;
+    var warm = function (c, k) {
       return gold ? mix(c, SKY.asr[k], gold) : c;
+    };
+    return { i: i + '|' + gold, a: ca.map(warm), b: cb.map(warm), f: f };
+  };
+  A.skyColors = function (n) {
+    var s = A.skyBetween(n);
+    return s.a.map(function (c, k) {
+      return mix(c, s.b[k], s.f);
     });
   };
   /* how high the sun stands at this day's noon over this place, in degrees */
@@ -1757,6 +1765,7 @@
     women: 'guide',
     answers: 'guide',
     print: 'print',
+    wallpapers: 'wall',
     desk: 'desk'
   };
   /* Tiny core-safe helpers lifted from lazy chunks so Today/Profile/Search work before chunks load. */
@@ -1772,6 +1781,81 @@
       ibnmajah: 'Ibn Mājah'
     };
     return (L[p[0]] || p[0]) + (p[1] ? ' ' + p[1] : '');
+  };
+  /* What a sister is likely to ask today, from where she is in her days: the start, the days themselves, near their end,
+     past her usual, just after, or after a birth; with Ramaḍān, ʿĪd and fasts owed counted in. Each is one of the app's own
+     answers (js/answers.js, whose words these are; tools/test.js holds them to it): the question, then two words for a tile.
+     Nothing is ruled here. */
+  var ASKS = {
+    'hayd-nifas-fast': ['Ḥayḍ or nifās begins', 'نزول دم الحيض أو النفاس', 'Your fast', 'صيامك'],
+    'quran-in-hayd': ['Reciting the Qurʾān in ḥayḍ', 'قراءة الحائض للقرآن', 'Reciting Qurʾān', 'قراءة القرآن'],
+    'eid-hayd': ['ʿĪd and the masjid in ḥayḍ', 'العيد والمسجد للحائض', 'ʿĪd, the masjid', 'العيد والمسجد'],
+    discharge: ['Yellow or brown discharge', 'الصفرة والكدرة', 'Signs of purity', 'علامات الطهر'],
+    'end-of-hayd-nifas': ['End of ḥayḍ or nifās', 'انقطاع دم الحيض أو النفاس', 'Ghusl', 'الغسل'],
+    'ghusl-braids': ['Undoing braids for ghusl', 'نقض الضفائر في الغسل', 'Braids in ghusl', 'الضفائر'],
+    istihadah: ['Bleeding outside the period', 'الاستحاضة', 'Past the usual', 'ما زاد عن العادة'],
+    'nifas-forty': [
+      'Bleeding after childbirth past forty days',
+      'استمرار دم النفاس بعد الأربعين',
+      'The forty days',
+      'الأربعون'
+    ],
+    'breastfeeding-wudu': ['Breastfeeding, or milk that leaks', 'الرضاعة أو نزول الحليب', 'Nursing', 'الرضاعة'],
+    'pregnant-nursing': ['Fasting when pregnant or nursing', 'صيام الحامل والمرضع', 'Your fast', 'صيامك'],
+    'qada-spread': ['Making up Ramaḍān fasts', 'قضاء رمضان', 'Make-up fasts', 'القضاء']
+  };
+  A.sisterAsks = function () {
+    if (S.profile.gender !== 'f') return [];
+    var t = A.today(),
+      e = S.excused,
+      c = A.cycle(),
+      ram = A.isRamadan(t),
+      eid = [0, 1, 2].some(function (i) {
+        var h = A.hijri(A.shift(t, i));
+        return (h.m === 10 && h.d === 1) || (h.m === 12 && h.d === 10);
+      }),
+      ids = [],
+      last = (e.cycles || []).slice(-1)[0];
+    if (e.on && c.nifas) {
+      if (c.day >= 33) ids = ['nifas-forty', 'end-of-hayd-nifas', 'ghusl-braids'];
+      else ids = [ram && 'hayd-nifas-fast', 'nifas-forty', 'breastfeeding-wudu', 'pregnant-nursing'];
+    } else if (e.on) {
+      if (c.long) ids = ['istihadah', 'discharge', 'end-of-hayd-nifas'];
+      else if (c.len && c.day >= c.len - 1) ids = ['end-of-hayd-nifas', 'discharge', 'ghusl-braids'];
+      else
+        ids = [
+          ram && 'hayd-nifas-fast',
+          eid && 'eid-hayd',
+          'quran-in-hayd',
+          ram && 'qada-spread',
+          'eid-hayd',
+          'discharge'
+        ];
+    } else if (last && last.to && A.daysBetween(last.to, t) <= 3)
+      ids = ['discharge', 'ghusl-braids', A.qadaOwed().owed > 0 && 'qada-spread'];
+    return ids
+      .filter(function (id, i) {
+        return id && ids.indexOf(id) === i;
+      })
+      .slice(0, 3)
+      .map(function (id) {
+        var q = ASKS[id],
+          ar = A.ar() ? 1 : 0;
+        return { id: id, q: q[ar], s: q[2 + ar], href: '#/answers/sisters/' + id };
+      });
+  };
+  A.ASKS = ASKS;
+  A.sisterRows = function () {
+    var l = A.sisterAsks();
+    return l.length
+      ? '<div class="brk-ask no-tr">' +
+          l
+            .map(function (x) {
+              return '<a href="' + x.href + '"><span>' + A.esc(x.q) + '</span>' + A.icon('right', 'xs') + '</a>';
+            })
+            .join('') +
+          '</div>'
+      : '';
   };
   /* the way into the fiqh answers from a page where one would ask */
   A.answersLink = function (topic, en, ar, sen, sar) {

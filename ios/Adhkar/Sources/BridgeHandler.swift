@@ -88,7 +88,7 @@ final class BridgeHandler {
             return nil
         case "overlayOk", "dndOk", "batteryOk":
             return true
-        case "setAlarm", "pinWidget", "canSaveImage", "saveImage", "canKeepCopy", "keepCopy", "cardHas", "cardSave", "reciteStart", "reciteCmd", "reciteState", "reciteReading", "reciteSay":
+        case "setAlarm", "pinWidget", "canSaveImage", "saveImage", "wallCan", "wallSet", "wallSave", "wallSetDesk", "canKeepCopy", "keepCopy", "cardHas", "cardSave", "reciteStart", "reciteCmd", "reciteState", "reciteReading", "reciteSay":
             return false
         case "takeNudgeTally":
             return "{}"

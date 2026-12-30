@@ -173,6 +173,7 @@
         dSelf = {
           id: id,
           title: dTitle,
+          hue: dHue,
           head: L('Reminder of the day', 'تذكير اليوم'),
           arabic: dH.ar,
           text: function () {
@@ -194,6 +195,7 @@
       return {
         id: id,
         title: e.title,
+        hue: 'night',
         head: A.ramadanLabel(i),
         text: function () {
           return A.ramadanShareText(i);
@@ -214,6 +216,7 @@
       self = {
         id: id,
         title: title,
+        hue: c.h,
         head: L(c.d[0], c.d[1]),
         arabic: H.ar,
         text: function () {
@@ -420,8 +423,10 @@
   /* the letters and, where the card has one, its picture */
   function ready(c, then) {
     var go = function () {
-      if (c && c.ready) c.ready(then);
-      else then();
+      A.cardArt(c && c.hue).then(function () {
+        if (c && c.ready) c.ready(then);
+        else then();
+      });
     };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
     else go();

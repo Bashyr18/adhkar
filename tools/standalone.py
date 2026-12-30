@@ -23,6 +23,8 @@ css = re.sub(r'url\((fonts/[^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base
 assets = {}
 for root, _, files in os.walk(os.path.join(SRC, 'img')):
     for f in files:
+        if f.endswith('-xl.webp'):  # only for a card saved at its full size, which does without it here
+            continue
         full = os.path.join(root, f); rel = os.path.relpath(full, SRC).replace(os.sep, '/')
         kind = 'svg+xml' if f.endswith('.svg') else f.rsplit('.', 1)[1]
         assets[rel] = 'data:image/%s;base64,%s' % (kind, b64(rel))

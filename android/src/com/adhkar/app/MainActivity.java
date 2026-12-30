@@ -87,6 +87,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private android.media.MediaPlayer preview;
     private synchronized void stopPreview() { if (preview != null) { try { preview.stop(); } catch (Exception ignored) { } preview.release(); preview = null; } }
     private final java.util.concurrent.ExecutorService stateExec = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private final java.util.concurrent.ExecutorService wallExec = java.util.concurrent.Executors.newSingleThreadExecutor();
     private final java.util.concurrent.ExecutorService syncExec = java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile boolean ready;
     static volatile boolean visible;
@@ -874,6 +875,24 @@ public class MainActivity extends Activity implements SensorEventListener {
                 v.clear(); v.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0);
                 return r.update(u, v, null, null) == 1;
             } catch (Exception e) { if (u != null) try { r.delete(u, null, null); } catch (Exception x) { } return false; }
+        }
+        /** the wallpapers (web/js/v-wall.js): a picture is read from the app itself, never through the page */
+        @JavascriptInterface public boolean wallCan() {
+            android.app.WallpaperManager m = android.app.WallpaperManager.getInstance(MainActivity.this);
+            return m != null && m.isWallpaperSupported() && m.isSetWallpaperAllowed();
+        }
+        /** a computer's own way: nothing to do on a phone */
+        @JavascriptInterface public boolean wallSetDesk(String b64, String file) { return false; }
+        @JavascriptInterface public boolean wallSet(String pic, String at) {
+            if (pic == null || !pic.matches("[a-z]+-[a-z]+")) return false;
+            int where = "1".equals(at) ? 1 : "2".equals(at) ? 2 : 3;
+            wallExec.execute(() -> { boolean ok = false; try { ok = Wall.set(MainActivity.this, pic, where); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("Adhkar", "Wallpaper", e); } js("__native.onWall&&__native.onWall(" + ok + ")"); });
+            return true;
+        }
+        @JavascriptInterface public boolean wallSave(String pic, String file) {
+            if (pic == null || !pic.matches("[a-z]+-[a-z]+") || file == null || !file.matches("[A-Za-z0-9._-]+")) return false;
+            wallExec.execute(() -> { boolean ok = false; try { ok = Wall.save(MainActivity.this, pic, file); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("Adhkar", "Wallpaper", e); } js("__native.onWall&&__native.onWall(" + ok + ")"); });
+            return true;
         }
         @JavascriptInterface public void openUrl(String url) { if (url == null || url.isEmpty()) return; ui.post(() -> external(Uri.parse(url))); }
         @JavascriptInterface public boolean setAlarm(int h, int m, String label) {
