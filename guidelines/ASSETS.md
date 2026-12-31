@@ -40,6 +40,9 @@ python tools/art/palms.py <folder> [grove]       # for trees and groves
 | `cloud` | `tools/art/cloud.html` | `web/img/today/cloud-*` | fair and storm cloud, near and far |
 | `notebook`, `sections` | `tools/art/notebook.html` | `web/img/desk/` | the journal by light and leather, the waṣiyyah, habits |
 | `friday` | `tools/art/friday.html` | `web/img/today/friday-*` | the miḥrāb and minbar |
+| `cards` | `tools/art/sky.html` | `web/img/today/**/masjid-{night,rise,noon}-xl.webp` | the same masjids drawn large, for a share picture that is saved (`XL=1 python tools/art/pack.py lands <folder>`) |
+| `greet`, `jumuah` | `tools/art/greet.html`, `friday.html` | `web/img/greet/` | the great days; `greetxl` and `jumuahxl` draw them large for saving (`XL=1 python tools/art/pack.py greet <folder>`) |
+| wallpapers | `tools/art/wallpapers.py` | `web/img/wall/` | ten pictures, each drawn for phone, tablet and desktop; packed by `wallpapers-pack.py` |
 | `lantern` | `tools/art/lantern.html` | `web/img/ramadan/` | the Ramaḍān lanterns, whole and broken, day and night |
 
 **Lights:** `rise`, `noon`, `set`, `blue`, `night`, and for weather `wet`, `wetn`, `snow`, `snown` (the ones ending in `n` are by night). A new land or tree needs every one.

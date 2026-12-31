@@ -501,6 +501,83 @@
     });
     if (F.tab === 'sura') A.hint('sura', 'Hold a sūrah for listening and memory options.', 'quran');
   }
+  /* the whole Muṣḥaf under the thumb: as the list of sūrahs is scrolled by touch a small handle shows at its edge; drawn
+     down it, the sūrahs run by and the one you are at is named */
+  function rail(root) {
+    var x = $('.qx', root),
+      l = $('.qx-l', root);
+    if (!x || !matchMedia('(pointer:coarse)').matches) return;
+    var r = document.createElement('div');
+    r.className = 'qx-rail';
+    r.setAttribute('aria-hidden', 'true');
+    r.innerHTML = '<div><i></i><b class="no-tr"></b></div>';
+    x.insertBefore(r, l);
+    var way = r.firstChild,
+      grip = way.firstChild,
+      says = way.lastChild,
+      held = false,
+      due = false,
+      idle = 0,
+      was = 0;
+    function put() {
+      due = false;
+      if (!r.isConnected) return removeEventListener('scroll', on);
+      if (!A.live(r) || !l.classList.contains('sura')) return r.classList.remove('on');
+      var b = l.getBoundingClientRect(),
+        room = b.height - innerHeight * 0.6,
+        f = (innerHeight * 0.3 - b.top) / room;
+      if (f < 0.015 && !held) return r.classList.remove('on');
+      f = A.clamp(f, 0, 1);
+      var y = f * (way.clientHeight - grip.offsetHeight),
+        s = Math.min(114, 1 + Math.floor(f * 114));
+      way.style.setProperty('--y', y.toFixed(1) + 'px');
+      if (held && s !== was) {
+        was = s;
+        says.innerHTML = '<small>' + N(s) + '</small>' + esc(K.name(s));
+        A.N.haptic('tick');
+      }
+      r.classList.add('on');
+      clearTimeout(idle);
+      if (!held)
+        idle = setTimeout(function () {
+          r.classList.remove('on');
+        }, 1300);
+    }
+    function on() {
+      if (due) return;
+      due = true;
+      requestAnimationFrame(put);
+    }
+    addEventListener('scroll', on, { passive: true });
+    grip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      held = true;
+      was = 0;
+      r.classList.add('held');
+      clearTimeout(idle);
+      try {
+        grip.setPointerCapture(e.pointerId);
+      } catch (z) {}
+      on();
+    });
+    grip.addEventListener('pointermove', function (e) {
+      if (!held) return;
+      var w = way.getBoundingClientRect(),
+        b = l.getBoundingClientRect(),
+        f = A.clamp((e.clientY - w.top - grip.offsetHeight / 2) / (w.height - grip.offsetHeight), 0, 1);
+      scrollTo({
+        top: scrollY + b.top - innerHeight * 0.3 + f * (b.height - innerHeight * 0.6),
+        behavior: 'instant'
+      });
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) {
+      grip.addEventListener(n, function () {
+        held = false;
+        r.classList.remove('held');
+        on();
+      });
+    });
+  }
   function suraSheet(s) {
     if (S.hints && !S.hints.sura) {
       S.hints.sura = 1;
@@ -841,6 +918,7 @@
       tab: 2,
       mount: function (el) {
         bindIndex(el);
+        rail(el);
         A.ink($('.ink', el));
       },
       back: function (el) {

@@ -43,6 +43,8 @@
       t: ['ʿĀshūrāʾ', 'عاشوراء'],
       s: ['Fast the 10th, with the 9th before it', 'صم العاشر ومعه التاسع'],
       said: ['muslim:1162#2', 'muslim:1134', 'bukhari:1294'],
+      /* the one that speaks of what was added, and stands beneath it */
+      against: 'bukhari:1294',
       was: ['The fast of the 10th, with the 9th before it.', 'صيام العاشر، ومعه التاسع.'],
       added: [
         'Making it a day of mourning, wailing and striking oneself, or a day of festivity, with special food, kohl or baths for the occasion. Neither has a sound report behind it.',
@@ -314,7 +316,7 @@
     var title = L(x.t[0], x.t[1]),
       parts = sections(x),
       refs = x.refs.map(function (r) {
-        return L(r.l, r.la);
+        return A.ar() ? A.arDigits(r.la) : r.l;
       });
     A.openCardSheet({
       title: title,
@@ -355,10 +357,11 @@
         part(parts[0]) +
         x.said
           .map(function (k) {
-            return A.saidFold(k);
+            return k === x.against ? '' : A.saidFold(k);
           })
           .join('') +
         part(parts[1]) +
+        (x.against ? A.saidFold(x.against) : '') +
         part(parts[2]) +
         '<button type="button" class="btn sec" data-a="day-share" data-id="' +
         esc(el.dataset.id) +

@@ -1729,11 +1729,25 @@
       '<div class="refs"><a href="https://sunnah.com/bukhari:6464" data-a="ext">' +
       ic('link', 'xs') +
       'Bukhārī 6464 · Ṣaḥīḥ</a></div></div>';
-    return { html: h, title: 'Small deeds', tab: 1 };
+    return {
+      html: h,
+      title: 'Small deeds',
+      tab: 1,
+      mount: function (el) {
+        A.$$('.deed-d', el).forEach(function (d) {
+          d.addEventListener('toggle', function () {
+            opened[d.dataset.id] = d.open;
+          });
+        });
+      }
+    };
   };
+  /* a line for each deed: its tick, what it is and its reward, and the way to do it. A press opens the hadith, the source
+     and the card to share; those left open stay open when a tick redraws the page. */
+  var opened = {};
   function deedRow(x, on) {
     return (
-      '<div class="li"><button type="button" class="chk' +
+      '<div class="li deed"><button type="button" class="chk' +
       (on ? ' on' : '') +
       '" data-a="deed" data-id="' +
       x.id +
@@ -1743,38 +1757,37 @@
       esc(x.t) +
       ' done">' +
       ic('check', 'xs') +
-      '</button><div class="grow"><div class="t">' +
+      '</button><details class="hd-fold more deed-d"' +
+      (opened[x.id] ? ' open' : '') +
+      ' data-id="' +
+      x.id +
+      '"><summary><span class="grow"><span class="t">' +
       esc(x.t) +
-      '</div>' +
-      A.saidMore(keyOf(x), x.r) +
-      '<div class="refs" style="margin-top:6px">' +
+      '</span>' +
+      (A.ar() ? '' : '<span class="deed-r">' + esc(x.r) + '</span>') +
+      '</span></summary><div class="deed-b">' +
+      (hasHadith(x) ? A.said(keyOf(x), '', !A.ar()) : '<p class="deed-r">' + esc(x.r) + '</p>') +
+      (hasHadith(x) && !A.ar() ? '<p class="hd-ar" lang="ar">' + esc(window.HADITH[keyOf(x)].ar) + '</p>' : '') +
+      '<div class="refs">' +
       x.refs
         .map(function (r) {
-          return (
-            '<a href="' +
-            esc(r.u) +
-            '" data-a="ext" style="min-height:26px;padding:3px 10px;font-size:11px">' +
-            esc(r.l) +
-            '</a>'
-          );
+          return '<a href="' + esc(r.u) + '" data-a="ext">' + esc(r.l) + '</a>';
         })
         .join('') +
-      (x.go
-        ? '<a href="' +
-          x.go +
-          '" style="min-height:26px;padding:3px 10px;font-size:11px;color:var(--gold2)">Do it now' +
-          ic('right', 'xs') +
-          '</a>'
-        : '') +
-      (window.HADITH && window.HADITH[keyOf(x)]
+      (hasHadith(x)
         ? '<button type="button" class="deed-sh" data-a="day-card" data-id="deed-' +
           x.id +
           '" aria-label="Share card">' +
           ic('share', 'xs') +
           '</button>'
         : '') +
-      '</div></div></div>'
+      '</div></div></details>' +
+      (x.go ? '<a class="deed-go" href="' + x.go + '" aria-label="Do it now">' + ic('right', 'xs') + '</a>' : '') +
+      '</div>'
     );
+  }
+  function hasHadith(x) {
+    return !!(window.HADITH && window.HADITH[keyOf(x)]);
   }
   A.acts.deed = function (el) {
     S.deeds = S.deeds || {};

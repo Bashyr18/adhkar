@@ -136,8 +136,7 @@
     var h =
       '<header class="top"><div class="tt"><div class="eyebrow clamp1">' +
       esc(P.METHODS[S.calc.method].name) +
-      ' · ' +
-      (S.calc.asr === 'hanafi' ? 'Ḥanafī ʿaṣr' : 'Standard ʿaṣr') +
+      (S.calc.asr === 'hanafi' ? ' · Ḥanafī ʿaṣr' : '') +
       '</div><h1>Ṣalāh</h1></div><div class="acts"><a class="ib" href="#/settings/prayer" aria-label="Calculation settings">' +
       ic('gear', 's') +
       '</a>' +
@@ -202,10 +201,11 @@
       ic('left', 's') +
       '</button><div class="grow"><b>' +
       (isToday ? 'Today' : esc(A.fmtDate(key, 'short'))) +
-      '</b><span>' +
-      (isToday ? esc(A.fmtDate(key, 'short')) + ' · ' : '') +
+      '</b>' +
+      (isToday ? '<span>' + esc(A.fmtDate(key, 'short')) + '</span>' : '') +
+      '<small>' +
       esc(A.hijriText(key)) +
-      '</span></div><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
+      '</small></div><button type="button" class="ib ghost" data-a="nav" data-href="#/salah/' +
       A.shift(key, 1) +
       '" aria-label="Next day">' +
       ic('right', 's') +
@@ -2154,6 +2154,12 @@
   A.cityByIndex = function (i) {
     return window.CITIES[i] || A.extraCity(i - window.CITIES.length);
   };
+  var worldOpen = false;
+  A.acts['city-all'] = function (el) {
+    worldOpen = true;
+    A.N.haptic('tick');
+    el.parentNode.innerHTML = A.cityList('');
+  };
   A.cityList = function (q, onboarding) {
     var f = A.fold((q || '').trim()),
       list = sorted().filter(function (c) {
@@ -2189,6 +2195,18 @@
             return row(x[0], onboarding, landOf(x[0]) + ' · ' + A.fmtN(Math.round(x[1])) + ' km');
           })
           .join('');
+      /* the whole world is searched by name; to look through it, one press */
+      if (!onboarding && !worldOpen)
+        return (
+          h +
+          '<button type="button" class="li cl-all" data-a="city-all"><span class="badge b-s">' +
+          ic('globe', 's') +
+          '</span><div class="grow"><div class="t">' +
+          esc(A.ar() ? 'كل البلدان' : 'All countries') +
+          '</div></div>' +
+          ic('down', 'xs') +
+          '</button>'
+        );
     }
     /* the first screenful paints at once; the rest arrives as the list is scrolled towards it */
     function entry(c) {
@@ -2305,6 +2323,7 @@
     }, 320);
   }
   A.V.location = function () {
+    worldOpen = false;
     var h =
       (S.profile.onboarded ? A.back('Back') : '') +
       '<header class="top"><div class="tt"><div class="eyebrow">For prayer times & qibla</div><h1>Location</h1></div></header>';

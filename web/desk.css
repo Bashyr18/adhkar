@@ -1880,12 +1880,6 @@ html.has-rail .view.dk-two .dk-ca > .sec:first-child {
 html.has-rail .ptc-more {
   display: none;
 }
-html.has-rail .ptc-day .grow b {
-  display: block;
-}
-html.has-rail .ptc-day .grow b::after {
-  display: none;
-}
 
 /* Tracker on a computer: wide sanctuary card sticky on the left, live goals + 7-day chart + recent sessions on the right */
 html.has-rail #app > .view.dk-two.dk-trk {

@@ -3668,7 +3668,14 @@ textarea.input {
   color: var(--t1);
   font-weight: 800;
 }
-.ptc-day .grow b::after {
+.ptc-day .grow span {
+  white-space: nowrap;
+}
+.ptc-day .grow small {
+  display: block;
+  font-size: 12px;
+}
+.ptc-day .grow b:has(+ span)::after {
   content: '';
   display: inline-block;
   width: 3px;
@@ -3860,12 +3867,6 @@ textarea.input {
   font-size: 20px;
 }
 @media (max-width: 345px) {
-  .ptc-day .grow b {
-    display: block;
-  }
-  .ptc-day .grow b::after {
-    display: none;
-  }
   .ptc-nm b,
   .ptc-in b {
     font-size: 23px;
@@ -13194,4 +13195,117 @@ html:not(.calm) .fa-a:is(.fa-fwd, .fa-bwd) {
 }
 .medal-c {
   padding-inline: 10px;
+}
+
+/* ---------- long pages, a line for each thing ---------- */
+.li.deed {
+  align-items: center;
+  gap: 12px;
+  padding-block: 0;
+}
+.li.deed .chk {
+  align-self: flex-start;
+  margin-top: 16px;
+}
+.deed .deed-d {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.deed .deed-d > summary {
+  display: flex;
+  padding: 14px 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.deed .deed-d > summary::after {
+  display: none;
+}
+.deed .t {
+  display: block;
+}
+.deed .deed-r {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.deed-b {
+  padding-bottom: 14px;
+}
+.deed-b > :first-child {
+  margin-top: 0;
+}
+.deed-b .refs {
+  align-items: center;
+  margin-top: 10px;
+}
+.deed-d[open] .deed-b,
+.gd-more[open] .gd-b {
+  animation: obin 0.28s var(--out);
+}
+.deed-go {
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-top: 13px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--gold2);
+}
+.gd-more {
+  display: block;
+  padding: 0;
+}
+.gd-more > summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.gd-more > summary::-webkit-details-marker {
+  display: none;
+}
+.gd-more > summary > .ic:last-child {
+  flex: none;
+  color: var(--t3);
+  transition: rotate 0.25s var(--out);
+}
+.gd-more[open] > summary > .ic:last-child {
+  rotate: 90deg;
+}
+[dir='rtl'] .gd-more[open] > summary > .ic:last-child {
+  rotate: -90deg;
+}
+.gd-b {
+  padding: 0 14px 14px;
+}
+.gd-b > :first-child {
+  margin-top: 0;
+}
+.gd-list .gd-pt:not(.gd-more) {
+  align-items: center;
+}
+.card.col > .gd-more:only-child {
+  margin: -14px;
+}
+.cl-all {
+  width: 100%;
+}
+/* the part of the body or the day being read stays named above its answers */
+.fa-g h2 {
+  position: sticky;
+  top: calc(var(--cap-y, 0px) + var(--cap-h, 0px));
+  z-index: 2;
+  margin-inline: 0;
+  padding: 8px 4px;
+  margin-block: 2px 3px;
+  background: linear-gradient(var(--bg) 82%, transparent);
 }

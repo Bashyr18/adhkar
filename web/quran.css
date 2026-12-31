@@ -1690,6 +1690,81 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
 .sheet .qx-bar .ib {
   display: none;
 }
+/* the handle of the sūrah list (rail, v-quran-home.js): it takes no room, and shows only while the list moves */
+.qx-rail {
+  position: sticky;
+  top: calc(var(--cap-y, 0px) + var(--cap-h, 0px) + 76px);
+  z-index: 3;
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.qx-rail.on {
+  opacity: 1;
+  visibility: visible;
+}
+.qx-rail > div {
+  position: absolute;
+  inset-inline-end: -12px;
+  top: 0;
+  width: 0;
+  height: calc(100vh - var(--cap-y, 0px) - var(--cap-h, 0px) - 220px);
+  pointer-events: none;
+}
+.qx-rail i {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: 40px;
+  height: 56px;
+  transform: translateY(var(--y, 0px));
+  pointer-events: auto;
+  touch-action: none;
+}
+.qx-rail i::before {
+  content: '';
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 6px;
+  width: 5px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--gold);
+  transition: width 0.2s;
+}
+.qx-rail.held i::before {
+  width: 9px;
+}
+.qx-rail b {
+  position: absolute;
+  inset-inline-end: 34px;
+  top: 7px;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 10px 16px;
+  border: 1px solid var(--gold-line);
+  border-radius: 99px;
+  background: var(--s2);
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+  color: var(--t1);
+  font: 700 15.5px/1.35 var(--f-ui);
+  white-space: nowrap;
+  transform: translateY(var(--y, 0px));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.qx-rail b small {
+  color: var(--gold2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.qx-rail.held b {
+  opacity: 1;
+}
 .qx-l:is(.sura, .juz, .saved, .found) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

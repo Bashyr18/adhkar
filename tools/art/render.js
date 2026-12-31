@@ -10,7 +10,17 @@ const EDGE = [
 ].find(fs.existsSync);
 const set = process.argv[2],
   page =
-    { jumuah: 'friday', sections: 'notebook', today: 'sky', lands: 'sky', cards: 'sky', trees: 'palm', groves: 'palm' }[set] || set,
+    {
+      jumuah: 'friday',
+      jumuahxl: 'friday',
+      greetxl: 'greet',
+      sections: 'notebook',
+      today: 'sky',
+      lands: 'sky',
+      cards: 'sky',
+      trees: 'palm',
+      groves: 'palm'
+    }[set] || set,
   out = path.resolve(process.argv[3]),
   PORT = 9600 + (process.pid % 300);
 /* the five lights of the day, and the place in rain and in snow, by day and by night */
@@ -152,7 +162,10 @@ const JOBS = {
   ],
   /* the great days: the pop-out, the notice and the card to share are cut from one square picture */
   greet: () =>
-    ['ramadan', 'fitr', 'adha', 'arafah'].map((day) => ({ name: day, args: [day, 1200, 1200, 700, { pics: GREET }] }))
+    ['ramadan', 'fitr', 'adha', 'arafah'].map((day) => ({ name: day, args: [day, 1200, 1200, 700, { pics: GREET }] })),
+  /* the same days drawn large, for a card saved at its full size: packed with XL=1 pack.py greet */
+  greetxl: () => JOBS.greet().map((x) => ({ name: x.name, args: [x.args[0], 2400, 2400, 420, x.args[4]] })),
+  jumuahxl: () => JOBS.jumuah().map((x) => ({ name: x.name, args: [x.args[0], 2400, 2400, 420, x.args[4]] }))
 };
 /* the app's own pictures that stand behind them */
 const GREET = ['cloud-night-far', 'cloud-set-far', 'cloud-set-near', 'masjid-night', 'masjid-rise'];

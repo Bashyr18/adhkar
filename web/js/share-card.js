@@ -183,6 +183,15 @@
           lead: own ? 1.6 : 1.4,
           before: 0.22,
           soft: true
+        },
+        view: { size: own ? 47 : post ? 37 : 42, face: own ? AR : UI, weight: own ? 400 : 600, lead: own ? 1.5 : 1.34 },
+        who: {
+          size: own ? 38 : post ? 29 : 33,
+          face: own ? AR : UI,
+          weight: own ? 400 : 500,
+          lead: 1.4,
+          before: 0.12,
+          soft: true
         }
       };
     return Object.assign({ before: 0 }, kinds[b.k], b);
@@ -192,10 +201,13 @@
     var out = blocks.map(function (b, i) {
       /* the largest letters give way first; the small ones keep to what can be read */
       var size = Math.round(
-          b.size * (s >= 1 ? 1 + (s - 1) * (b.pill || b.k === 'label' ? 0.4 : 1) : Math.pow(s, b.size > 60 ? 1 : 0.8))
+          b.size *
+            (s >= 1
+              ? 1 + (s - 1) * (b.pill || b.k === 'label' || b.k === 'who' ? 0.4 : 1)
+              : Math.pow(s, b.size > 60 ? 1 : 0.8))
         ),
         lines = last
-          ? even(b.ws, wide * 0.99, size, !centre && (b.k === 'body' || b.k === 'more'))
+          ? even(b.ws, wide * 0.99, size, !centre && /^(body|more|view|who)$/.test(b.k))
           : lay(b.ws, wide * 0.99, size),
         step = size * b.lead,
         o = { b: b, size: size, lines: lines, step: step, y: y + (i ? Math.round(size * b.before) : 0) };
@@ -225,6 +237,23 @@
       g.fill();
     }
   }
+  /* the references: a line turns between two of them, never inside one that fits, nor with a dot left at its head */
+  function cite(g, refs, max, size, face) {
+    var out = [],
+      line = '';
+    refs.forEach(function (r) {
+      var both = line ? line + '  ·  ' + r : r;
+      if (lay(words(g, both, 600, face), max, size).length < 2) {
+        line = both;
+        return;
+      }
+      if (line) out.push(line);
+      var own = lay(words(g, r, 600, face), max, size);
+      line = own.pop();
+      out = out.concat(own);
+    });
+    return line ? out.concat(line) : out;
+  }
   /* spec: { kicker, date, blocks, refs, centre, hue } */
   function draw(spec, fmt, k, opts) {
     opts = opts || {};
@@ -248,13 +277,13 @@
     g.textBaseline = 'alphabetic';
 
     /* the foot: where it is from, and the name of the app, on the ground itself */
-    var refs = (spec.refs || []).filter(Boolean).join('  ·  '),
+    var refs = (spec.refs || []).filter(Boolean),
       refSize = ar ? 35 : 30,
       refLines = [];
     g.direction = ar ? 'rtl' : 'ltr';
-    if (refs)
+    if (refs.length)
       for (; refSize >= 24; refSize -= 1) {
-        refLines = lay(words(g, refs, 600, ar ? AR : UI), wide, refSize);
+        refLines = cite(g, refs, wide, refSize, ar ? AR : UI);
         if (refLines.length <= (post ? 2 : 3)) break;
       }
     var refStep = Math.round(refSize * (ar ? 1.5 : 1.36)),
@@ -473,7 +502,12 @@
     parts.forEach(function (p, i) {
       if (!i && opts.verdict) blocks.push({ k: 'verdict', t: p.title, tone: opts.verdict });
       else if (p.title && !(opts.arabicTitle && !i)) blocks.push({ k: 'label', t: p.title });
-      blocks.push({ k: i ? 'more' : 'body', t: p.body });
+      /* each view on its own line, and under it those who hold it */
+      if (p.views)
+        p.views.forEach(function (v, n) {
+          blocks.push({ k: 'view', t: v[0], before: n ? 0.62 : 0.3 }, { k: 'who', t: v[1] });
+        });
+      else blocks.push({ k: i ? 'more' : 'body', t: p.body });
     });
     return draw(
       {
@@ -592,7 +626,7 @@
         b.setAttribute('aria-busy', 'true');
         var whole =
           save &&
-          A.cardArt(card.hue, true).then(function () {
+          (card.art ? card.art() : A.cardArt(card.hue, true)).then(function () {
             return new Promise(function (go) {
               setTimeout(go, 60);
             }).then(function () {

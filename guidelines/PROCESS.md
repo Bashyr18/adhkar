@@ -54,7 +54,7 @@ Raise both lines of `VERSION`.
 bash tools/build_wear.sh                     # the watch, direct
 python -I tools/build_windows.py             # the Windows app and its installer
 python -I companion/stage.py && gradle -p companion bundleRelease     # Google Play's phone and watch bundles
-python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 28000000
+python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 44000000
 ```
 
 Only the bundles from `companion/` go to Google Play: they alone join the phone and the watch.

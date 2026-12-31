@@ -2520,7 +2520,7 @@
   var MAIN = ['today', 'adhkar', 'quran', 'tracker', 'salah'];
   function sideScroller(el) {
     for (; el && el !== app; el = el.parentElement) {
-      if (el.matches('input, textarea, select, .pace, .counter, .dial, .seg, .rak, [data-noswipe]')) return true;
+      if (el.matches('input, textarea, select, .sky, .pace, .counter, .dial, .seg, .rak, [data-noswipe]')) return true;
       if (el.scrollWidth > el.clientWidth + 2) {
         var ox = getComputedStyle(el).overflowX;
         if (ox === 'auto' || ox === 'scroll') return true;

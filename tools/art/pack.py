@@ -122,6 +122,8 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.png'))):
         im = im.crop(box)
     elif KIND == 'greet':
         im, w, h, q = im.convert('RGB'), 1080, 1080, 74
+        if os.environ.get('XL'):
+            w, h, q, name = 2400, 2400, 80, name + '-xl'
     elif KIND == 'friday':
         im, w, h, q, name = im.convert('RGB'), 900, 600, 78, 'friday-' + name
     to = os.path.join(OUT, name + '.webp')

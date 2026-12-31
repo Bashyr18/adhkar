@@ -19,7 +19,7 @@
     INK = { fitr: '#23160f', adha: '#101b26', arafah: '#2a1420', jumuah: '#07211b', ramadan: '#0a0f24' },
     pics = {};
   function src(id) {
-    return 'img/greet/' + id + '.webp';
+    return A.asset('img/greet/' + id + '.webp');
   }
   /* the picture once it is here; without it the card is its own ink */
   function pic(id, then) {
@@ -33,8 +33,8 @@
     im.addEventListener('load', then, { once: true });
     im.addEventListener('error', then, { once: true });
   }
-  function paint(g, id, W, H) {
-    var im = pic(id);
+  function paint(g, id, W, H, large) {
+    var im = (large && pics[id + '-xl'] && pic(id + '-xl')) || pic(id);
     if (!im) return;
     var n = im.naturalWidth,
       k = Math.min(n / W, n / H),
@@ -158,6 +158,13 @@
       ready: function (then) {
         pic(id, then);
       },
+      /* its picture is its own: no other background to choose; drawn large for a copy that is saved */
+      own: true,
+      art: function () {
+        return new Promise(function (go) {
+          pic(id + '-xl', go);
+        });
+      },
       draw: function (fmt, k, opts) {
         return poster(id, fmt, k, opts);
       },
@@ -173,6 +180,21 @@
     };
   };
 
+  /* lines of near the same length, so no word is left alone on the last */
+  function evenly(g, text, max) {
+    var out = A.wrapText(g, text, max),
+      n = out.length,
+      lo = max * 0.5;
+    for (var i = 0; n > 1 && i < 8; i++) {
+      var mid = (lo + max) / 2,
+        l = A.wrapText(g, text, mid);
+      if (l.length <= n) {
+        out = l;
+        max = mid;
+      } else lo = mid;
+    }
+    return out;
+  }
   /* the card to send: the picture above, the greeting beneath it in its own light */
   function poster(id, fmt, k, opts) {
     var W = 1080,
@@ -184,15 +206,40 @@
       ar = A.ar(),
       large = !!(opts && opts.large),
       scale = large ? 1.15 : 1,
-      split = Math.round(H * (fmt === 'post' ? 0.56 : 0.58)),
+      split,
       ink = INK[id];
+    g.textAlign = 'center';
+    g.textBaseline = 'alphabetic';
+    /* the foot as on every card to share: where the words are from, and the app's name */
+    var post = fmt === 'post',
+      signY = H - (post ? 62 : 128),
+      foot = signY - (w.ref ? 50 : 0) - (ar ? 38 : 32) - (post ? 30 : 60),
+      least = Math.round(H * (post ? 0.5 : 0.55)),
+      head = ar ? 122 : 92,
+      lead = ar ? 1.5 : 1.4,
+      s = Math.round((d.k ? 74 : 92) * scale),
+      e = Math.round(42 * scale),
+      need,
+      al,
+      el;
+    for (; s > 28; s -= 2, e = Math.max(30, Math.round(e * 0.97))) {
+      g.font = '400 ' + s + 'px Amiri, serif';
+      al = evenly(g, w.ar, W - 150);
+      g.font = '500 ' + e + 'px Quicksand, sans-serif';
+      el = ar ? [] : evenly(g, d.k ? '“' + w.en + '”' : w.en, W - 168);
+      need = head * lead + al.length * s * 1.66 + (el.length ? 26 + el.length * e * 1.4 : 0);
+      if (need <= foot - least) break;
+    }
+    /* few words leave more of the page to the picture */
+    split = Math.round(Math.min(foot - need + (post ? 40 : 10), H * (post ? 0.64 : 0.655)));
+    var top = split - (post ? 40 : 10);
     g.fillStyle = ink;
     g.fillRect(0, 0, W, H);
     g.save();
     g.beginPath();
     g.rect(0, 0, W, split);
     g.clip();
-    paint(g, id, W, split);
+    paint(g, id, W, split, k > 1.5);
     g.restore();
     g.fillStyle = grad(g, 0, split - 230, 0, split + 2, ['rgba(0,0,0,0)', ink]);
     g.save();
@@ -205,59 +252,32 @@
     g.fillRect(0, split - 230, W, 232);
     g.restore();
     g.textAlign = 'center';
-    g.textBaseline = 'alphabetic';
-    var y = split + (fmt === 'post' ? 26 : 70);
+    var y = top + Math.max(0, foot - top - need) * 0.42;
     g.direction = ar ? 'rtl' : 'ltr';
     g.fillStyle = grad(g, W * 0.25, 0, W * 0.75, 0, ['#e8c27a', '#fff0cc', '#e0b468']);
-    g.font = ar ? '700 118px Amiri, serif' : '700 88px Quicksand, sans-serif';
-    g.fillText(L(d.t[0], d.t[1]), W / 2, y, W - 150);
-    g.strokeStyle = 'rgba(244,220,164,.5)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.moveTo(W / 2 - 120, y + 52);
-    g.lineTo(W / 2 - 18, y + 52);
-    g.moveTo(W / 2 + 18, y + 52);
-    g.lineTo(W / 2 + 120, y + 52);
-    g.stroke();
-    g.save();
-    g.translate(W / 2, y + 52);
-    g.rotate(Math.PI / 4);
-    g.fillStyle = '#f1d59e';
-    g.fillRect(-6, -6, 12, 12);
-    g.restore();
-    var top = y + 78,
-      room = H - 178 - top,
-      s = Math.round((d.k ? 66 : 86) * scale),
-      e = Math.round(38 * scale),
-      al,
-      el;
-    for (; s > 24; s -= 2, e = Math.max(20, Math.round(e * 0.96))) {
-      g.font = '400 ' + s + 'px Amiri, serif';
-      al = A.wrapText(g, w.ar, W - 180);
-      g.font = '500 ' + e + 'px Quicksand, sans-serif';
-      el = ar ? [] : A.wrapText(g, d.k ? '“' + w.en + '”' : w.en, W - 200);
-      if (al.length * s * 1.75 + el.length * e * 1.45 + 24 <= room) break;
-    }
-    var yy = top + Math.max(0, (room - al.length * s * 1.75 - el.length * e * 1.45 - 24) / 2);
+    g.font = '700 ' + head + (ar ? 'px Amiri, serif' : 'px Quicksand, sans-serif');
+    g.fillText(L(d.t[0], d.t[1]), W / 2, y + head * 0.86, W - 150);
+    y += head * lead;
     g.direction = 'rtl';
     g.font = '400 ' + s + 'px Amiri, serif';
     g.fillStyle = '#fbf6ec';
     al.forEach(function (l, i) {
-      g.fillText(l, W / 2, yy + i * s * 1.75 + s * 1.16);
+      g.fillText(l, W / 2, y + i * s * 1.66 + s * 1.14);
     });
+    y += al.length * s * 1.66 + 26;
     g.direction = 'ltr';
     g.font = '500 ' + e + 'px Quicksand, sans-serif';
-    g.fillStyle = 'rgba(248,243,234,.88)';
+    g.fillStyle = 'rgba(248,243,234,.86)';
     el.forEach(function (l, i) {
-      g.fillText(l, W / 2, yy + al.length * s * 1.75 + 24 + i * e * 1.45 + e * 0.8);
+      g.fillText(l, W / 2, y + i * e * 1.4 + e * 0.9);
     });
+    g.direction = ar ? 'rtl' : 'ltr';
     if (w.ref) {
-      g.direction = ar ? 'rtl' : 'ltr';
-      g.font = ar ? '700 28px Amiri, serif' : '700 26px Quicksand, sans-serif';
-      g.fillStyle = '#f1d59e';
-      g.fillText(w.ref, W / 2, H - 122);
+      g.font = '600 ' + (ar ? '35px Amiri, serif' : '30px Quicksand, sans-serif');
+      g.fillStyle = 'rgba(255,246,230,.9)';
+      g.fillText(ar ? A.arDigits(w.ref) : w.ref, W / 2, signY - 50);
     }
-    A.cardSignature(g, W / 2, H - 72);
+    A.cardSignature(g, W / 2, signY);
     return g.canvas;
   }
 

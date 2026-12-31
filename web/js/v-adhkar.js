@@ -634,7 +634,7 @@
   A.shareFmt =
     '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div>';
   A.openCardSheet = function (card) {
-    A.sheet('Share', '<div class="shareprev"></div>' + A.cardLooks() + A.shareFoot(card.arabic), {
+    A.sheet('Share', '<div class="shareprev"></div>' + (card.own ? '' : A.cardLooks()) + A.shareFoot(card.arabic), {
       cls: 'ample pic',
       head: A.shareFmt,
       mount: function (sh, o) {

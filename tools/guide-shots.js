@@ -497,7 +497,17 @@ function sample(now, g) {
       { theme: g.theme, lang: g.ar ? 'ar' : null },
       g.phone && { recite: { morning: { mode: 'auto', times: 'full' }, evening: { mode: 'voice', times: 'full' } } }
     ),
-    hints: { counting: 1, tracker: 1, reader: 1, today: 1, 'pace-tap': 1, fingers: 1, greet: t, lastBackupAt: now },
+    hints: {
+      counting: 1,
+      tracker: 1,
+      reader: 1,
+      today: 1,
+      sura: 1,
+      'pace-tap': 1,
+      fingers: 1,
+      greet: t,
+      lastBackupAt: now
+    },
     saved: ['morning|kursi', 'morning|ikhlas', 'sleep|z-quls'],
     done,
     prayed,

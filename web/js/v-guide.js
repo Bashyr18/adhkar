@@ -18,17 +18,29 @@
   function ref(k) {
     return '<a href="' + SN(k) + '" data-a="ext">' + ic('link', 'xs') + cite(k) + '</a>';
   }
-  function point(icon, title, note, key, extra) {
-    return (
-      '<div class="gd-pt"><span class="badge b-s">' +
+  /* the condition in a line; where a narration stands behind it, a press opens it with its source */
+  function point(icon, title, note, key, extra, open) {
+    var head =
+      '<span class="badge b-s">' +
       ic(icon, 's') +
       '</span><div class="grow"><div class="t">' +
       esc(title) +
       '</div>' +
       (note ? '<div class="s">' + esc(note) + '</div>' : '') +
       (extra ? (typeof extra === 'function' ? extra() : extra) : '') +
-      (key ? A.saidFold(key, '') + '<div class="refs">' + ref(key) + '</div>' : '') +
-      '</div></div>'
+      '</div>';
+    if (!key) return '<div class="gd-pt">' + head + '</div>';
+    return (
+      '<details class="gd-pt gd-more"' +
+      (open ? ' open' : '') +
+      '><summary>' +
+      head +
+      ic('right', 'xs') +
+      '</summary><div class="gd-b">' +
+      A.saidFold(key, '') +
+      '<div class="refs">' +
+      ref(key) +
+      '</div></div></details>'
     );
   }
   var SISTERS = [
@@ -126,6 +138,11 @@
         A.$$('details.hd-fold', el).forEach(function (d) {
           d.open = showAr;
         });
+        /* the Arabic asked for is seen: what holds it opens with it */
+        if (showAr)
+          A.$$('.gd-more', el).forEach(function (d) {
+            d.open = true;
+          });
       }
     };
   };

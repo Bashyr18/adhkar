@@ -459,6 +459,25 @@
     A.closeSheets();
     A.go(el.getAttribute('href'));
   };
+  /* a source is named once, however many of its answers are used */
+  function named(list) {
+    function t(p) {
+      return A.ar() ? A.arDigits(p[1]) : p[0];
+    }
+    var by = [],
+      at = {};
+    list.forEach(function (s) {
+      var n = t(s[0]);
+      if (!at[n]) by.push((at[n] = { n: n, w: [] }));
+      if (s[1]) at[n].w.push(t(s[1]));
+    });
+    return by.map(function (o) {
+      o.w.sort(function (a, b) {
+        return a.length - b.length;
+      });
+      return o.n + (o.w.length ? ' ' + o.w.join(A.ar() ? '، ' : ', ') : '');
+    });
+  }
   A.acts['fa-share'] = function (el) {
     var x = byId[el.dataset.id],
       rule = !x ? ruleId[el.dataset.id] : null;
@@ -474,11 +493,9 @@
       if (x.d)
         parts.push({
           title: L('Who says what', 'أقوال العلماء'),
-          body: x.d
-            .map(function (d) {
-              return t(d[0]) + ': ' + t(d[1]) + '.';
-            })
-            .join(' ')
+          views: x.d.map(function (d) {
+            return [t(d[0]), t(d[1])];
+          })
         });
       if (x.m) parts.push({ title: L('In practice', 'في العمل'), body: t(x.m) });
     } else {
@@ -494,9 +511,7 @@
           var p = v.split(':');
           return K.name(+p[0]) + ' ' + p.map(A.fmtN).join(':');
         }),
-        src.s.map(function (s) {
-          return t(s[0]) + (s[1] ? ' ' + t(s[1]) : '');
-        })
+        named(src.s)
       );
     var cardOpts = x ? { verdict: SAY[x.a][1] } : { arabicTitle: rule.n[1] };
     A.openCardSheet({
@@ -516,7 +531,17 @@
             .concat(
               rule && !A.ar() ? [rule.n[1]] : [],
               parts.map(function (p) {
-                return p.title + '\n' + p.body;
+                return (
+                  p.title +
+                  '\n' +
+                  (p.views
+                    ? p.views
+                        .map(function (v) {
+                          return '• ' + v[0] + ' (' + v[1] + ')';
+                        })
+                        .join('\n')
+                    : p.body)
+                );
               }),
               [links.join('\n')]
             )

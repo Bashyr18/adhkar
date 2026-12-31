@@ -1537,6 +1537,15 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     doc.querySelectorAll('.deed-r').length > 5 && doc.querySelectorAll('details.more').length > 5,
     'each deed shows its reward in a line, with the hadith folded'
   );
+  ok(
+    [...doc.querySelectorAll('.deed')].every((e) => e.querySelector('.chk') && !e.querySelector('.deed-d[open]')) &&
+      doc.querySelectorAll('.deed-go').length > 5,
+    'a deed is one row: its tick, its reward, the way to do it'
+  );
+  ok(
+    /matches\('[^']*\.sky,/.test(fs.readFileSync(path.join(__dirname, '../web/js/ui.js'), 'utf8')),
+    'the sky drawn sideways never turns the page, wherever it is held'
+  );
   visit(env, '#/adhkar');
   const rows = [...doc.querySelectorAll('.coll')];
   ok(
