@@ -327,6 +327,7 @@ module.exports = async (p) => {
   await p.shot('habits-ar-rtl', true);
   await ev("A.setLang('en');true");
   await p.go('notebook', 400);
+  for (let i = 0; i < 40 && !(await ev('!!window.__native.lockNotebook')); i++) await p.wait(150);
 
   // Legacy ciphertext (empty [] and populated [entry]) must still unlock with the complete original >12-char password.
   await ev(

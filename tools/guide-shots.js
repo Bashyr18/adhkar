@@ -119,7 +119,69 @@ const USED = {
   'desk-ar': 'today',
   'desk-ar-light': 'today'
 };
+/* the adverts' screens */
+const AD = {
+    today: '#/',
+    quran: '#/quran',
+    qpage: '#/q/604|.q-pg',
+    qfind: 'find',
+    reader: '#/r/evening/0',
+    salah: '#/salah',
+    'learn-fajr': '#/learn/fajr',
+    wudu: '#/purity/wudu/3',
+    ghusl: '#/purity/ghusl/1',
+    wallpapers: '#/wallpapers'
+  },
+  HER = {
+    women: '#/women',
+    'women-salah': '#/women/salah',
+    'women-purity': '#/women/purity',
+    'women-ramadan': '#/women/ramadan'
+  },
+  MONTH = { 'ramadan-today': '#/', ramadan: '#/ramadan', fasts: '#/ramadan', taraweeh: '#/ramadan' },
+  WIDE = { today: '#/' },
+  EVE = '2027-01-20T18:24:00',
+  IFTAR = '2027-02-18T19:02:00';
 const GROUPS = {
+  /* the adverts (tools/social.js): the film's evening in Fez, the person without a name, into dist/stills-4k/ad */
+  ad: { theme: 'dark', ad: true, at: EVE, dir: 'ad', shots: AD },
+  'ad-ar': { theme: 'dark', ar: true, ad: true, at: EVE, dir: 'ad', suffix: '-ar', shots: AD },
+  'ad-light': { theme: 'light', ad: true, at: '2027-01-20T10:10:00', dir: 'ad', suffix: '-light', shots: AD },
+  'ad-ar-light': {
+    theme: 'light',
+    ar: true,
+    ad: true,
+    at: '2027-01-20T10:10:00',
+    dir: 'ad',
+    suffix: '-ar-light',
+    shots: AD
+  },
+  'ad-her': { theme: 'light', ad: true, her: true, at: EVE, dir: 'ad', shots: HER },
+  'ad-her-ar': { theme: 'light', ar: true, ad: true, her: true, at: EVE, dir: 'ad', suffix: '-ar', shots: HER },
+  'ad-ramadan': { theme: 'dark', ad: true, at: IFTAR, month: true, dir: 'ad', shots: MONTH },
+  'ad-ramadan-ar': {
+    theme: 'dark',
+    ar: true,
+    ad: true,
+    at: IFTAR,
+    month: true,
+    dir: 'ad',
+    suffix: '-ar',
+    shots: MONTH
+  },
+  'ad-tab': { theme: 'dark', ad: true, play: [1280, 800, 1.5], at: EVE, dir: 'ad', suffix: '-tab', shots: WIDE },
+  'ad-tab-ar': {
+    theme: 'dark',
+    ar: true,
+    ad: true,
+    play: [1280, 800, 1.5],
+    at: EVE,
+    dir: 'ad',
+    suffix: '-tab-ar',
+    shots: WIDE
+  },
+  'ad-desk': { theme: 'dark', ad: true, desk: true, at: EVE, dir: 'ad', suffix: '-desk', shots: WIDE },
+  'ad-desk-ar': { theme: 'dark', ar: true, ad: true, desk: true, at: EVE, dir: 'ad', suffix: '-desk-ar', shots: WIDE },
   /* the app's own sky at dusk, with nothing over it: the guide opens on it */
   scene: {
     theme: 'dark',
@@ -491,8 +553,25 @@ function sample(now, g) {
   return {
     ...extra,
     v: 10,
-    profile: { name: 'Bashir', hue: 'gold', since: iso(new Date(now - 40 * 864e5)), onboarded: true, gender: 'm' },
-    loc: { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', cc: 'NG', src: 'city', tz: 1 },
+    profile: {
+      name: g.ad ? '' : 'Bashir',
+      hue: 'gold',
+      since: iso(new Date(now - 40 * 864e5)),
+      onboarded: true,
+      gender: g.her ? 'f' : 'm'
+    },
+    loc: g.ad
+      ? {
+          lat: 34.03,
+          lng: -5,
+          name: g.ar ? 'فاس' : 'Fez',
+          city: 'Fez',
+          country: 'Morocco',
+          cc: 'MA',
+          src: 'city',
+          tz: 'Africa/Casablanca'
+        }
+      : { lat: 6.5244, lng: 3.3792, name: 'Lagos', city: 'Lagos', country: 'Nigeria', cc: 'NG', src: 'city', tz: 1 },
     prefs: Object.assign(
       { theme: g.theme, lang: g.ar ? 'ar' : null },
       g.phone && { recite: { morning: { mode: 'auto', times: 'full' }, evening: { mode: 'voice', times: 'full' } } }
@@ -647,6 +726,14 @@ async function run(page) {
             hourly:{time:[n-7200,n-3600],precipitation:c>70?[0,0]:[2,3]}}));A.rerender();return 1})()`
       );
       await page.wait(7000);
+    } else if (route === 'find') {
+      /* a verse found by its meaning */
+      await page.eval("location.hash='#/search';1");
+      await page.wait(1200);
+      await page.eval(
+        `(function(){var i=document.querySelector('input');i.value=${JSON.stringify(g.ar ? 'تطمئن القلوب' : 'hearts find comfort')};i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`
+      );
+      await page.wait(2500);
     } else if (route === 'masjids') {
       /* the masjids to choose from, opened from the masjid on Today */
       await page.eval('A.closeSheets();location.hash="#/";1');

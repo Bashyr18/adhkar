@@ -11,59 +11,50 @@
 @font-face { font-family: 'Plex Arabic'; font-weight: 700; src: url(../web/fonts/PlexArabic-700.woff2) format('woff2'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #050812; overflow: hidden; font-family: 'Quicksand', sans-serif; color: #f5f0e7; }
-#card { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 30% 8%, #141d35 0%, #090e1c 50%, #050811 100%); }
+#card { position: relative; overflow: hidden; background: #0a1022; color: #fdf9f0; }
 #card.rtl { direction: rtl; font-family: 'Plex Arabic', 'Quicksand', sans-serif; }
-#card.rtl .headline, #card.rtl .sub, #card.rtl .kicker, #card.rtl .lbl, #card.rtl .brand b, #card.rtl .brand small { font-family: 'Plex Arabic', 'Quicksand', sans-serif; letter-spacing: 0; }
-.lattice {
-  position: absolute; inset: 0; opacity: .07; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23c89a4a' stroke-width='1'%3E%3Cpolygon points='48,6 60,36 90,48 60,60 48,90 36,60 6,48 36,36'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)' opacity='.6'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 96px 96px;
-  mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, #000 10%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 40%, #000 10%, transparent 82%);
-}
-.aura { position: absolute; border-radius: 50%; filter: blur(90px); pointer-events: none; }
-.stars { position: absolute; inset: 0; pointer-events: none; opacity: .6; }
+.land { position: absolute; inset: 0; }
+.land img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.veil { position: absolute; inset: 0; }
 .abs { position: absolute; z-index: 5; }
-.kicker {
-  display: inline-flex; align-items: center; padding: 8px 20px; border-radius: 99px;
-  background: rgba(241,213,158,.1); border: 1.5px solid rgba(241,213,158,.34);
-  font: 700 19px/1 'Quicksand'; letter-spacing: .22em; text-transform: uppercase; color: #f4d9a2;
-}
-.ar { font-family: 'Plex Arabic', sans-serif !important; letter-spacing: 0 !important; }
-#card.rtl .kicker { text-transform: none; letter-spacing: .04em; font-size: 21px; }
-.headline { text-wrap: balance; font: 700 62px/1.08 'Quicksand'; letter-spacing: -.025em; color: #fbf7ef; text-shadow: 0 10px 28px rgba(0,0,0,.4); }
-.headline em {
-  font-style: normal;
-  background: linear-gradient(100deg, #d7a652 0%, #f8e2b2 38%, #fff6e0 55%, #e4be73 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.sub { font: 500 27px/1.38 'Quicksand'; color: rgba(235,229,218,.84); text-wrap: balance; }
-.col { display: flex; flex-direction: column; gap: 20px; align-items: flex-start; }
-.col.center { align-items: center; text-align: center; }
-.brand { display: flex; align-items: center; gap: 18px; }
-.brand img { width: 76px; height: 76px; border-radius: 20px; box-shadow: 0 10px 26px -8px rgba(0,0,0,.7); }
-.brand b { display: block; font: 700 34px/1.1 'Quicksand'; color: #fbf7ef; }
-.brand small { display: block; font: 600 19px/1.3 'Quicksand'; color: #e9cf98; letter-spacing: .02em; }
-.qrbox { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-canvas.qr { display: block; border-radius: 26px; box-shadow: 0 24px 60px -18px rgba(0,0,0,.85), 0 0 0 1.5px rgba(241,213,158,.45); }
-.lbl { font: 700 20px/1.2 'Quicksand'; letter-spacing: .16em; text-transform: uppercase; color: #f4d9a2; }
-.row { display: flex; align-items: center; gap: 28px; }
-.dev {
-  position: relative; border-radius: 48px; padding: 10px; flex: none;
-  background: linear-gradient(155deg, #3c4252 0%, #10131c 35%, #1d2230 78%, #343948 100%);
-  box-shadow: 0 40px 90px -22px rgba(0,0,0,.92), 0 0 0 2px rgba(246,223,170,.24) inset, 0 1px 0 rgba(255,255,255,.22) inset;
-}
-.dev .scr { width: 100%; height: 100%; border-radius: 39px; overflow: hidden; background: #070a12; }
-.dev img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-.dev.sm { border-radius: 34px; padding: 7px; }
-.dev.sm .scr { border-radius: 28px; }
-/* a computer's screen: the same frame, wide */
-.pc { position: relative; border-radius: 20px; padding: 9px; flex: none; background: linear-gradient(155deg, #3c4252 0%, #10131c 35%, #1d2230 78%, #343948 100%); box-shadow: 0 40px 90px -22px rgba(0,0,0,.92), 0 0 0 2px rgba(246,223,170,.2) inset; }
-.pc .scr { width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #070a12; }
-.pc img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.rule { width: 72px; height: 2px; background: linear-gradient(90deg, transparent, #d9b26f, transparent); }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.chip { padding: 9px 18px; border-radius: 99px; background: rgba(255,255,255,.06); border: 1px solid rgba(241,213,158,.26); font: 600 20px/1 'Quicksand'; color: #f5ecdc; }
+/* the film's few words: one plain sentence, one line under it */
+.say { font: 700 72px/1.06 'Quicksand'; letter-spacing: -.022em; text-wrap: balance; text-shadow: 0 2px 26px rgba(6,10,26,.34); }
+.sub { font: 500 28px/1.4 'Quicksand'; margin-top: 20px; text-wrap: balance; text-shadow: 0 1px 16px rgba(6,10,26,.4); }
+#card.rtl .say { font-family: 'Plex Arabic', sans-serif; letter-spacing: 0; line-height: 1.32; font-size: .92em; }
+#card.rtl .sub, #card.rtl .get { font-family: 'Plex Arabic', sans-serif; line-height: 1.6; }
+#card.ink { color: #2a1f3d; }
+#card.ink .say, #card.ink .sub { text-shadow: 0 1px 22px rgba(255,244,236,.5); }
+.mid { text-align: center; }
+.foot { display: flex; align-items: center; gap: 24px; }
+.foot canvas { flex: none; }
+.get { font: 600 27px/1.25 'Quicksand'; text-shadow: 0 1px 14px rgba(6,10,26,.45); white-space: nowrap; }
+.get b { font-weight: 700; color: #ffd98e; }
+#card.ink .get { text-shadow: none; }
+#card.ink .get b { color: #8a4b10; }
+.foot .g { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+canvas.qr { display: block; box-shadow: 0 14px 34px -12px rgba(6,10,26,.6); }
+/* the devices: a thin dark metal edge, the screen's own black border, and the light of the land on the rim */
+.dev { position: relative; flex: none; border-radius: calc(var(--w) * .152); padding: calc(var(--w) * .011);
+  background: linear-gradient(138deg, #8d909b 0%, #34363f 14%, #16171c 40%, #24262d 70%, #6d7079 100%);
+  box-shadow: 0 calc(var(--w) * .1) calc(var(--w) * .2) calc(var(--w) * -.05) rgba(5,8,22,.62), 0 calc(var(--w) * .02) calc(var(--w) * .05) rgba(5,8,22,.34); }
+.dev .rim { border-radius: calc(var(--w) * .142); padding: calc(var(--w) * .022); background: #050507; }
+.dev .scr { position: relative; border-radius: calc(var(--w) * .12); overflow: hidden; background: #070a12; }
+.dev .scr > img { display: block; width: 100%; }
+.dev .bar { position: relative; display: flex; justify-content: space-between; align-items: center; direction: ltr; height: calc(var(--w) * .088); padding: calc(var(--w) * .012) calc(var(--w) * .062) 0;
+  font: 700 calc(var(--w) * .036)/1 'Quicksand'; }
+.dev .bar svg { height: calc(var(--w) * .034); display: block; }
+.dev .cam { position: absolute; left: 50%; top: calc(var(--w) * .026); width: calc(var(--w) * .038); height: calc(var(--w) * .038); margin-left: calc(var(--w) * -.019); border-radius: 50%; background: radial-gradient(circle at 40% 36%, #2a3350 0 18%, #07080c 42%); z-index: 3; }
+.dev .key { position: absolute; right: calc(var(--w) * -.007); width: calc(var(--w) * .008); border-radius: 0 3px 3px 0; background: linear-gradient(90deg, #1a1b20, #5f626b); }
+.dev.tab { border-radius: calc(var(--w) * .036); padding: calc(var(--w) * .0035); }
+.dev.tab .rim { border-radius: calc(var(--w) * .033); padding: calc(var(--w) * .0145); }
+.dev.tab .scr { border-radius: calc(var(--w) * .02); }
+.dev.pc { border-radius: calc(var(--w) * .016); padding: calc(var(--w) * .0022); }
+.dev.pc .rim { border-radius: calc(var(--w) * .0145); padding: calc(var(--w) * .009); }
+.dev.pc .scr { border-radius: calc(var(--w) * .007); }
+.set { position: absolute; z-index: 4; perspective: 2600px; transform-style: preserve-3d; }
+/* a sheet of parchment for the code */
+.leaf { background: #f8f2e4; color: #111a33; border-radius: 44px; box-shadow: 0 50px 110px -30px rgba(5,8,22,.75); display: flex; flex-direction: column; align-items: center; }
+.leaf canvas.qr { box-shadow: none; }
 </style>
 </head>
 <body>
@@ -73,7 +64,7 @@ canvas.qr { display: block; border-radius: 26px; box-shadow: 0 24px 60px -18px r
    (the app's own motif), the icon in the middle. Error correction H covers the icon; every other module is exact. */
 window.drawQR = function (cv, Q, px, icon) {
   const m = Q.m, n = m.length, q = 4, u = px / (n + 2 * q);
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = window.cardZoom || window.devicePixelRatio || 1;
   cv.width = cv.height = Math.round(px * dpr);
   cv.style.width = cv.style.height = px + 'px';
   const x = cv.getContext('2d');
@@ -126,36 +117,43 @@ window.drawQR = function (cv, Q, px, icon) {
   }
 };
 
-window.renderCard = function (cfg) {
+/* the colour a screen begins with, so that the status bar is of one piece with it */
+const top1 = (img) => {
+  const c = document.createElement('canvas'); c.width = c.height = 1;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, img.naturalWidth, 4, 0, 0, 1, 1);
+  return x.getImageData(0, 0, 1, 1).data;
+};
+window.renderCard = async function (cfg) {
   const el = document.getElementById('card');
-  el.className = cfg.rtl ? 'rtl' : '';
+  el.className = (cfg.rtl ? 'rtl ' : '') + (cfg.ink ? 'ink' : '');
   el.style.width = cfg.w + 'px';
   el.style.height = cfg.h + 'px';
-  el.innerHTML = `<div class="lattice"></div>
-    <div class="aura" style="width:720px;height:720px;left:-160px;top:-180px;background:${cfg.aura1 || 'rgba(241,213,158,.18)'}"></div>
-    <div class="aura" style="width:760px;height:760px;right:-200px;bottom:-160px;background:${cfg.aura2 || 'rgba(65,140,180,.16)'}"></div>
-    <canvas class="stars" id="sc"></canvas>${cfg.html}`;
-  const c = document.getElementById('sc');
-  const dpr = window.devicePixelRatio || 1;
-  c.width = cfg.w * dpr; c.height = cfg.h * dpr;
-  c.style.width = cfg.w + 'px'; c.style.height = cfg.h + 'px';
-  const ctx = c.getContext('2d');
-  ctx.scale(dpr, dpr);
-  let seed = cfg.seed || 1448;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 90; i++) {
-    const X = rnd() * cfg.w, Y = rnd() * cfg.h * 0.5, r = rnd() < 0.85 ? 0.8 + rnd() * 1.1 : 1.8 + rnd() * 1.2;
-    ctx.fillStyle = rnd() < 0.28 ? `rgba(127,224,187,${0.2 + rnd() * 0.6})` : `rgba(246,223,170,${0.2 + rnd() * 0.6})`;
-    ctx.beginPath(); ctx.arc(X, Y, r, 0, Math.PI * 2); ctx.fill();
-  }
-  return new Promise((done) => {
-    const icon = new Image();
-    icon.onload = icon.onerror = () => {
-      document.querySelectorAll('canvas.qr').forEach((q) => window.drawQR(q, cfg.qr, +q.dataset.px, icon.naturalWidth ? icon : null));
-      done(1);
-    };
-    icon.src = cfg.icon;
+  /* the page itself is as large as the picture: a tilted layer is otherwise drawn small and stretched, and its letters blur */
+  el.style.zoom = window.cardZoom = cfg.zoom;
+  const L = cfg.land;
+  el.innerHTML = `<div class="land"><img src="${L.src}" style="object-position:${L.at || '50% 50%'};transform:scale(${L.zoom || 1});transform-origin:${L.from || '50% 50%'}"></div>
+    <div class="veil" style="background:${cfg.veil || 'none'}"></div>${cfg.html}`;
+  await Promise.all([...el.querySelectorAll('img')].map((i) => i.decode()));
+  el.querySelectorAll('.dev .bar').forEach((b) => {
+    const d = top1(b.parentNode.querySelector('.scr > img'));
+    b.style.background = `rgb(${d[0]},${d[1]},${d[2]})`;
+    b.style.color = d[0] + d[1] + d[2] > 380 ? '#1c1a16' : '#f7f4ec';
   });
+  /* every screen brought to the very size it is shown at, once and well, before it is tilted */
+  for (const i of el.querySelectorAll('.dev .scr > img')) {
+    const st = getComputedStyle(i), W = Math.round(i.offsetWidth * cfg.zoom), H = Math.round(i.offsetHeight * cfg.zoom),
+      k = Math.max(W / i.naturalWidth, H / i.naturalHeight), sw = W / k, sh = H / k,
+      [ax, ay] = st.objectPosition.split(' ').map((v) => parseFloat(v) / 100),
+      b = await createImageBitmap(i, Math.round((i.naturalWidth - sw) * ax), Math.round((i.naturalHeight - sh) * ay), Math.round(sw), Math.round(sh), { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }),
+      c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    c.style.cssText = `display:block;width:${i.offsetWidth}px;height:${i.offsetHeight}px`;
+    c.getContext('2d').drawImage(b, 0, 0);
+    i.replaceWith(c);
+  }
+  const icon = new Image(); icon.src = cfg.icon; await icon.decode();
+  document.querySelectorAll('canvas.qr').forEach((q) => window.drawQR(q, cfg.qr, +q.dataset.px, icon));
+  return 1;
 };
 </script>
 </body>

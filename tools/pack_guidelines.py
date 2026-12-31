@@ -7,13 +7,14 @@ import os, re, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(ROOT, 'guidelines')
 DEST = os.path.join(HERE, 'islamic-app-builder')
+AWAY = {'core', 'tools'}   # the packed app and its tools: here they are the app itself and tools/foundry
 PRIVATE = [r'[\w.+-]+@(?:gmail|outlook|yahoo|icloud|hotmail)\.', r'[A-Z]:\\(?:Users|Projects)', r'BEGIN [A-Z ]*PRIVATE KEY',
            r'gh[pousr]_\w{20}', r'\b\d{10}\b', r'(?i)\b(?:claude|anthropic|openai|chatgpt)\b(?!/)']
 
 
 def texts(top):
     for d, dirs, files in os.walk(top):
-        dirs[:] = [x for x in dirs if x != '__pycache__']
+        dirs[:] = [x for x in dirs if x != '__pycache__' and not (d == top and x in AWAY)]
         for f in files:
             yield os.path.join(d, f)
 
@@ -46,7 +47,7 @@ if len(sys.argv) > 1:
     bad = faults(src)
     if not bad:
         shutil.rmtree(DEST, ignore_errors=True)
-        shutil.copytree(src, DEST, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+        shutil.copytree(src, DEST, ignore=lambda d, names: [n for n in names if n == '__pycache__' or n.endswith('.pyc') or (os.path.samefile(d, src) and n in AWAY)])
 bad = bad or faults(HERE)
 for f in ('README.md', 'PROCESS.md', 'ASSETS.md'):
     if '\u2014' in open(os.path.join(HERE, f), encoding='utf-8').read():

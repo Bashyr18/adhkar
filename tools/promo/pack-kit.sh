@@ -9,7 +9,8 @@ kit="$skill/assets/kit"
 rm -rf "$kit.new"
 put() { for f in "$@"; do mkdir -p "$kit.new/$(dirname "$f")" && cp "$f" "$kit.new/$f"; done; }
 put tools/cdp.js tools/serve.js tools/promo/{film,film-render,film-clips,launch-clips,clips,clip-list,clip-data}.js tools/promo/film.html \
-  tools/promo/{film-sound,film-sound-check}.py tools/promo/{journey,pack-kit}.sh tools/promo/JOURNEY.md
+  tools/promo/{film-sound,film-sound-check}.py tools/promo/{journey,pack-kit}.sh tools/promo/{JOURNEY,FILM-PLAN}.md
+put tools/promo/field/*.{js,py,html,sh}
 put tools/promo/world/* tools/promo/look/*.{py,sh,ps1}
 # what the world and the page take from the app: its masjids, its moon, its storm, its prayer times, its cities, its typefaces,
 # its mark, its adhan

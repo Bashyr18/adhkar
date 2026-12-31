@@ -26,7 +26,7 @@ o=Image.new('RGB',(ims[0].width,sum(i.height for i in ims)))
 y=0
 for i in ims:
     o.paste(i,(0,y)); y+=i.height
-o.save(sys.argv[1],'PNG',compress_level=9)`,
+o.save(sys.argv[1],'PNG',compress_level=6)`,
       file,
       ...parts
     ],

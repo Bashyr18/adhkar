@@ -78,7 +78,7 @@ Drawn on their own: the birds (`tools/art/flock.py`), the sun's glare (`glare.py
 | Guide and README screens | `docs/guide/shots/<group>/` | `node tools/guide-shots.js [group]` |
 | README's three wide pictures | `docs/screens/` | `tools/guide-preview.js`, then `python -I tools/readme_images.py` |
 | Google Play, 4K | `dist/play-assets/` | `GS_4K=1 node tools/guide-shots.js` with the `play-*` groups, then `node tools/cdp.js tools/play_shots.js dist/play-assets` |
-| Social cards and the QR code | `dist/social/` | `node tools/cdp.js tools/social.js dist/social` |
+| Adverts in English and Arabic, and the QR code, 4K | `dist/social/` | the `ad-*` groups of `tools/guide-shots.js` with `GS_4K=1`, then `node tools/cdp.js tools/social.js dist/social` (over frames of the film in `dist/lands/`) |
 | Watch screens | `tools/art/watch/`, `docs/guide/shots/watch/` | taken from the watch app |
 | The film's picture on the guide | `docs/guide/shots/film.webp` | one frame of the film |
 | The Mac in the fund | `docs/guide/shots/mac/` | product photographs. **They belong to Apple and are not covered by this licence.** Leave them out of a copy |

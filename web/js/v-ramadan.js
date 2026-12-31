@@ -870,8 +870,8 @@
       return info.daysTo > 0 && info.daysTo <= 30
         ? '<a class="occ slim rm-line press h-gold" href="#/ramadan"><div class="badge b-s" style="--h:var(--goldh)">' +
             ic('moonstar', 's') +
-            '</div><div class="grow"><div class="t">Ramaḍān in ' +
-            A.plural(info.daysTo, 'day') +
+            '</div><div class="grow"><div class="t">' +
+            tx('Ramaḍān in ' + A.plural(info.daysTo, 'day'), A.plural(info.daysTo, 'day') + ' حتى رمضان') +
             '</div></div><span class="faint">' +
             ic('right', 's') +
             '</span></a>'
