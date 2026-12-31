@@ -577,6 +577,8 @@
      them, the later fading in over the earlier. Each is painted once and only shown or put away. Painted over again as the
      day was moved past an hour, two at a time, they were more than a phone has room for, and the sky went dark for a blink. */
   function sheet(view, k, cols) {
+    /* the picture written anew has new sheets: the old ones are let go */
+    if (view._plates && !view.contains(view._plates)) view._plates = view._sheets = view._pair = null;
     var box = view._plates || (view._plates = $('.sk-plates', view)),
       all = view._sheets || (view._sheets = {}),
       el = all[k],
@@ -1188,7 +1190,9 @@
       shown = A.wx.look(),
       tick =
         Math.floor(n.now / 30000) + '|' + (w ? w.got + w.kind + (shown ? A.wx.held($('.sk-view', sky)) : 'clear') : '');
-    if (!first && sky._tick !== tick) {
+    /* and when the page, brought up to date, has set a new picture here that nothing is painted on yet */
+    var view = $('.sk-view', sky);
+    if (!first && (sky._tick !== tick || !view._plates || !view.contains(view._plates))) {
       dress(sky, n);
       A.dressNotebook(n);
     }

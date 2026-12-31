@@ -25,7 +25,11 @@
   /* pictures that draw themselves once and are kept: what they have added is theirs */
   function drawn(n) {
     return (
-      n.nodeType === 1 && (n.hasAttribute('data-sky') || n.classList.contains('scene') || n.hasAttribute('data-ink'))
+      n.nodeType === 1 &&
+      (n.hasAttribute('data-sky') ||
+        n.classList.contains('sk-view') ||
+        n.classList.contains('scene') ||
+        n.hasAttribute('data-ink'))
     );
   }
   function words(s) {
@@ -74,8 +78,21 @@
       k
     );
   }
+  /* The sky's picture is written with the lights of its hour. Those it takes up and puts away by itself (sky.js): when
+     nothing else in it is other than before, the picture stands as it is. */
+  function sameSky(live, was, now) {
+    if (live.nodeType !== 1 || !live.classList.contains('sk-view') || live.nodeName !== now.nodeName) return false;
+    var plain = function (n) {
+      n = n.cloneNode(true);
+      [].slice.call(n.querySelectorAll('img[data-l]')).forEach(function (i) {
+        i.remove();
+      });
+      return n;
+    };
+    return plain(was).isEqualNode(plain(now));
+  }
   function weave(live, was, now) {
-    if (was.isEqualNode(now)) {
+    if (was.isEqualNode(now) || sameSky(live, was, now)) {
       settle(live, was, now);
       return;
     }
