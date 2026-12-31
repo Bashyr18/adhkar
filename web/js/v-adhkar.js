@@ -728,7 +728,7 @@
             (g.s === 1 && g.v[0] && g.v[0][0] === 1
               ? '<p class="ayat bsm1"><span class="ay">' +
                 esc(g.v[0][1]) +
-                '</span> <span class="am" aria-label="āyah 1">۝١</span></p>'
+                '</span>\u00a0<span class="am" aria-label="āyah 1">۝١</span></p>'
               : '') +
             '<p class="ayat">' +
             g.v

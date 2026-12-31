@@ -11406,18 +11406,35 @@ body:has(.rem-hub) #toast.on {
   html:is([data-capped='month'], [data-capped='search']) {
     scroll-padding-top: calc(var(--sat) + 114px);
   }
-  .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
+  /* The bar is always there, unseen until the page is scrolled: made and taken away at the fold, it blinked. */
+  .view[data-cap] > :is(.top, .cap-summary, .sr-bar)::before {
     content: '';
     position: absolute;
     inset: calc(-4px - var(--sat)) calc(-1 * var(--g)) -3px;
+    opacity: 0;
+    will-change: opacity;
+    transition: opacity 0.2s ease-out;
     pointer-events: none;
     z-index: -1;
     border-bottom: 1px solid var(--line);
     background: linear-gradient(110deg, var(--gold-soft), transparent 58%), var(--bg);
     box-shadow: 0 8px 18px -14px rgba(0, 0, 0, 0.55);
   }
+  .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
+    opacity: 1;
+  }
   .view[data-cap='search'].compact > .sr-bar::before {
     inset-inline: 0;
+  }
+  /* Where the phone can, the scroll itself brings the bar in, so that a title never stands on the words that pass under it
+     while the page is busy. */
+  @supports (animation-timeline: scroll()) {
+    html:not(.has-rail) .view[data-cap]:not([data-cap='profile'], [data-cap='search']) > .top::before {
+      transition: none;
+      animation: cap-bar linear both;
+      animation-timeline: scroll(root);
+      animation-range: 2px 16px;
+    }
   }
   .view[data-cap] > .top .ib:focus-visible,
   .cap-summary .ib:focus-visible {
@@ -11460,9 +11477,14 @@ body:has(.rem-hub) #toast.on {
     html:not(.calm) .view[data-cap].compact > .cap-summary {
       animation: cap-show 0.2s var(--out);
     }
-    html:not(.calm) .view[data-cap].compact > :is(.top, .sr-bar)::before {
-      animation: cap-show 0.2s ease-out;
-    }
+  }
+}
+@keyframes cap-bar {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 @keyframes cap-in {

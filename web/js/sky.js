@@ -509,8 +509,9 @@
         var o = !on ? 0 : name === l[1] && l[0] !== l[1] ? l[2] : 1,
           z = name === l[1] && l[0] !== l[1] ? 2 : 1;
         if (img._o !== o) img.style.opacity = img._o = o;
-        /* the one that is clearing has a sheet of its own while the sky is moved: it fades without being drawn again */
-        var own = !!look && o > 0 && o < 1;
+        /* Each one seen has a sheet of its own, always: given one only as the sky is taken hold of, the picture went
+           dark for a moment while the sheets were made. */
+        var own = o > 0;
         if (!!img._own !== own) {
           img._own = own;
           img.style.willChange = own ? 'opacity' : '';
@@ -662,6 +663,7 @@
       own: A.ownTree(),
       seen: S.hints.tree,
       moved: moving,
+      mix: light[2],
       onOwn: stage ? null : A.ownSeen
     });
     if (!n.t) return;
@@ -670,6 +672,9 @@
       day = sp.up,
       tall = noonHeight(n),
       f = day ? fraction(sp, n.now) : n.now < t.dhuhr ? 0 : 1,
+      /* how long since the sun crossed the horizon, or until it does: a day's things and a night's change places by it */
+      edge = sp.from && sp.to ? Math.min(n.now - sp.from, sp.to - n.now) / (16 * MIN) : 1,
+      dusk = day ? 0 : A.clamp(edge, 0, 1),
       /* how near the ground the sun truly stands: large and amber there, small and white overhead */
       low = day
         ? step(
@@ -682,16 +687,18 @@
       /* for a little while on either side of the day its light still stands over the place it left */
       near = day ? 1 : 1 - A.clamp((n.now < t.sunrise ? t.sunrise - n.now : n.now - t.maghrib) / (42 * MIN), 0, 1);
     /* where the sun truly never rises that day, its light shows along the horizon and the disc does not */
-    move(sun, p[0], p[1]);
-    sun.style.opacity = day ? clear.toFixed(3) : 0;
-    sun.style.visibility = day && clear > 0.01 ? '' : 'hidden';
+    var shine = clear * (1 - dusk);
+    /* it goes down behind the land and comes up from there; it is never put out above it */
+    move(sun, p[0], p[1] + 18 * dusk);
+    sun.style.opacity = shine.toFixed(3);
+    sun.style.visibility = shine > 0.01 ? '' : 'hidden';
     view.classList.toggle('day', day);
     set(sun, '--low', low);
     /* the glare is in the eye, not in the sky: it falls over whatever stands before the sun */
     var glare = q('[data-sky-glare]');
-    move(glare, p[0], day ? p[1] : 100);
-    glare.style.opacity = day ? (clear * (0.55 + 0.45 * Math.min(1, (1 - f) * 9, f * 9))).toFixed(3) : 0;
-    view.classList.toggle('glaring', day && clear > 0.02);
+    move(glare, p[0], p[1] + 18 * dusk);
+    glare.style.opacity = (shine * (0.55 + 0.45 * Math.min(1, (1 - f) * 9, f * 9))).toFixed(3);
+    view.classList.toggle('glaring', shine > 0.02);
     set(glare, '--low', low);
     /* the air is brightest round the sun, wherever it stands */
     move(q('[data-sky-halo]'), day || near ? p[0] : A.ar() ? 20 : 80, day ? p[1] + 14 : 118);
@@ -715,17 +722,18 @@
       }
       move(box, mq[0], mq[1]);
       move(gleam, mq[0], mq[1]);
-      gleam.style.opacity = day ? 0 : (clear * 0.58).toFixed(3);
+      gleam.style.opacity = (clear * 0.58 * dusk).toFixed(3);
       gleam.style.setProperty('--earth', 0);
       /* the line of its way passes behind it */
       set(way, '--at', step(mq[0], 1).toFixed(1) + '% ' + step(mq[1], 1).toFixed(1) + '%');
       moonAt = mq[0];
-      box.style.opacity = (clear * (day ? 0.16 + 0.3 * m.lit * (1 - near * 0.2) : 1)).toFixed(3);
+      var pale = gap > 18 ? 0.16 + 0.24 * m.lit : 0;
+      box.style.opacity = (clear * (pale + (1 - pale) * dusk)).toFixed(3);
       box.style.setProperty('--full', m.lit.toFixed(2));
       /* the rest of its face shows only once the sky behind it is dark */
       box.style.setProperty('--earth', (0.03 + 0.07 * dark).toFixed(3));
       /* rising and setting it is amber, as the sun is */
-      var amber = day ? 0 : A.clamp(1 - m.alt / 16, 0, 1).toFixed(2);
+      var amber = (dusk * A.clamp(1 - m.alt / 16, 0, 1)).toFixed(2);
       box.style.setProperty('--amber', amber);
       gleam.style.setProperty('--amber', amber);
     } else box.style.opacity = gleam.style.opacity = 0;
@@ -733,7 +741,7 @@
     gleam.style.visibility = +gleam.style.opacity > 0.01 ? '' : 'hidden';
     /* a sheet that cannot be seen is not kept */
     box.style.visibility = +box.style.opacity > 0.01 ? '' : 'hidden';
-    path(q('[data-sky-path]'), q('[data-sky-marks]'), n, day, tall, f);
+    path(way, q('[data-sky-marks]'), n, day, tall, f, A.clamp(edge, 0, 1));
   }
   /* A strong wind carries the cloud over faster, always the same way: turning the weather on or off never sends it back.
      The clouds move by themselves; only their pace is set, when it changes. */
@@ -822,7 +830,9 @@
   };
   var moonAt = null;
   /* the way across: faint by day; by night set with the middle of the night and its last third, and a bead for now */
-  function path(el, over, n, day, tall, sunFraction) {
+  function path(el, over, n, day, tall, sunFraction, near) {
+    /* the sun's way fades out as it sets, and the night's way comes up in its place */
+    el.style.opacity = near.toFixed(3);
     var J = day && A.jumuah ? A.jumuah(n.now) : null,
       fri = !!(J && J.on && J.phase === 'day'),
       f = day ? 0 : nightPart(n),
@@ -911,7 +921,9 @@
         m.classList.toggle('gone', moonAt != null && Math.abs(parseFloat(m.style.left) - moonAt) < 6);
       });
       /* the night is over at Fajr, and its marks go with it */
-      over.style.opacity = n.now < n.t.dhuhr ? A.clamp(1 - (n.now - n.t.fajr) / (12 * MIN), 0, 1).toFixed(2) : 1;
+      over.style.opacity = (
+        near * (n.now < n.t.dhuhr ? A.clamp(1 - (n.now - n.t.fajr) / (12 * MIN), 0, 1) : 1)
+      ).toFixed(3);
       var u = over.querySelector('u'),
         o = spot(f);
       /* the moon itself marks the hour while it stands there */
@@ -1193,6 +1205,7 @@
       '</button>';
     /* The clock keeps one size while it runs, so a new minute never lays the page out again. */
     look.clock = $('[data-sky-cdl] b', sky).firstChild;
+    words(look.ms, true);
     return true;
   }
   function glide(to, done, span) {
@@ -1280,13 +1293,21 @@
     sky.addEventListener('pointerdown', function (e) {
       from = null;
       if (e.button || e.target.closest('a,button:not([data-a=sky-at])')) return;
-      from = { x: e.clientX, y: e.clientY, ms: 0, on: false, id: e.pointerId, way: [] };
+      from = {
+        x: e.clientX,
+        y: e.clientY,
+        ms: 0,
+        on: false,
+        id: e.pointerId,
+        way: [],
+        held: held(e.clientX, e.clientY)
+      };
     });
     sky.addEventListener('pointermove', function (e) {
       if (!from || e.pointerId !== from.id) return;
       var dx = e.clientX - from.x;
       if (!from.on) {
-        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - from.y) || !begin(sky)) return;
+        if (Math.abs(dx) < 6 || !along(dx, e.clientY - from.y) || !begin(sky)) return;
         look.leaving = false;
         letGo();
         sky._dragged = true;
@@ -1319,6 +1340,33 @@
         words(hold.at, true);
       });
     });
+    /* The sun and the moon climb and sink, so a finger that has hold of one may go up or down with it. Elsewhere a
+       slanting pull still counts as sideways, and only a plain up or down is the page's. */
+    function held(x, y) {
+      return ['[data-sky-sun] b', '[data-sky-moon] svg'].some(function (q) {
+        var n = $(q, sky),
+          r = n && +n.parentNode.style.opacity > 0.1 && n.getBoundingClientRect();
+        return !!r && Math.hypot(x - r.left - r.width / 2, y - r.top - r.height / 2) < 40;
+      });
+    }
+    function along(dx, dy) {
+      return Math.abs(dx) > Math.abs(dy) * (from.held ? 0.3 : 0.8);
+    }
+    /* said before the page begins to scroll: once it has, the finger is taken away for good */
+    sky.addEventListener(
+      'touchmove',
+      function (e) {
+        var p = e.touches[0];
+        if (
+          from &&
+          e.cancelable &&
+          e.touches.length === 1 &&
+          (from.on || along(p.clientX - from.x, p.clientY - from.y))
+        )
+          e.preventDefault();
+      },
+      { passive: false }
+    );
     function within(ms) {
       var t = look.n.t;
       return A.clamp(ms, Math.min(look.n.now, t.fajr - 40 * MIN), Math.max(look.n.now, t.nextFajr));
@@ -1403,7 +1451,9 @@
       }
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) {
-      sky.addEventListener(k, function () {
+      sky.addEventListener(k, function (e) {
+        /* A finger belongs to the part it came down on until the sky takes it: that part losing it is not a letting go. */
+        if (k === 'lostpointercapture' && e.target !== sky) return;
         var f = from;
         from = null;
         if (!f || !f.on || !look) return;

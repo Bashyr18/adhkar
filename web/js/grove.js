@@ -1186,30 +1186,170 @@
     });
     return 'rgb(' + c.map(Math.round).join() + ')';
   }
+  /* The far trees are kept drawn once in each light, and one light clears over the other. Made anew at every step of the
+     light, as the near ones are, they never had their turn while the day was moved, and stood black into the morning. */
+  var HOURS = ['night', 'blue', 'rise', 'noon', 'set'];
   function belt(g) {
-    if (!g.far.length || !g.sheet || !g.sheet.width) return;
-    /* it follows when the near ones have done */
-    if (g.belt && g.belt.width && g.late) return;
-    /* each kind is made up once, as the near ones are, at the size of the largest of it */
-    var reps = g.reps,
-      key = '';
-    if (!reps) {
-      reps = g.reps = {};
-      g.far.forEach(function (p) {
-        var id = p.kind + p.src[5][0];
-        if (!reps[id] || p.src[4][3] > reps[id].src[4][3]) reps[id] = p;
-        p.id = id;
-      });
+    if (!g.far.length) return;
+    var l = g.light,
+      all = g.belts || (g.belts = {}),
+      two = l[1] !== l[0] && l[2] > 0,
+      need = two ? [l[0], l[1]] : [l[0]],
+      n = g.night > 0.5 ? 'n' : '',
+      wet = g.snow < 0.6 ? Math.round(g.soak * 16) : 0,
+      snow = Math.round(Math.pow(g.snow, 0.7) * 16),
+      by = [
+        wet && pic(g.sheets + 'wet' + n) ? wet + n : 0,
+        snow && pic(g.sheets + 'snow' + n) ? snow + n : 0,
+        g.year ? Math.round(g.year.leaf * 20) : 0,
+        g.W,
+        g.w,
+        g.h,
+        g.dpr
+      ].join('|');
+    /* one to a frame: what is wanted now and is not there at all, then, when the near ones have done, the rest */
+    var next = need.filter(function (k) {
+      return !all[k];
+    })[0];
+    if (!next && !g.late)
+      next = (g.moved ? need.concat(HOURS) : need).filter(function (k) {
+        return !all[k] || all[k].by !== by;
+      })[0];
+    if (!next) return (g.work = null);
+    var im = pic(g.sheets + next);
+    if (!im) return;
+    /* a kind of tree to a frame, and then the line of them: all at once they held the page up for a moment */
+    var job = g.work;
+    if (!job || job.of !== next + by) job = g.work = { of: next + by, left: Object.keys(kinds(g)) };
+    inLight(g, next, im, function () {
+      if (job.left.length) return bake(g, g.reps[job.left.pop()]);
+      row(g, all[next] || (all[next] = document.createElement('canvas')));
+      all[next].by = by;
+      g.work = null;
+    });
+    g.late = true;
+  }
+  /* something drawn as it stands in one light alone, whatever the hour is */
+  function inLight(g, name, im, made) {
+    var kept = ['key', 'sheet', 'light', 'night', 'quota', 'made', 'began', 'late'].map(function (k) {
+      return [k, g[k]];
+    });
+    g.key = 'in ' + name + g.h + '|' + g.dpr;
+    g.sheet = im;
+    g.light = [name, name, 0];
+    g.night = { night: 1, blue: 0.75 }[name] || 0;
+    g.quota = 99;
+    g.made = 0;
+    g.began = Infinity;
+    made();
+    kept.forEach(function (k) {
+      g[k[0]] = k[1];
+    });
+  }
+  /* While the day is moved a tree is not made anew at each step of the light: it is drawn once in each light, and what
+     stands there is the one clearing over the other. Waiting their turn instead, some were still dark at noon. */
+  function alight(g, p, name) {
+    var all = p.lights || (p.lights = {}),
+      had = all[name],
+      by = [
+        g.snow < 0.6 ? Math.round(g.soak * p.held * 16) : 0,
+        Math.round(Math.pow(g.snow * p.held, 0.7) * 16),
+        p.gone ? p.gone.length : 0,
+        g.w,
+        g.h,
+        g.dpr
+      ].join('|');
+    if (had && had.by === by) return had.im;
+    var im = pic(g.sheets + name);
+    if (!im || g.quota-- <= 0) {
+      g.late = true;
+      return had ? had.im : null;
     }
-    for (var one in reps) {
-      bake(g, reps[one]);
-      key += reps[one].key;
+    var q = Object.create(p);
+    q.im = null;
+    q.key = '';
+    inLight(g, name, im, function () {
+      bake(g, q);
+    });
+    ['cut', 'cut2', 'at'].forEach(function (k) {
+      if (p[k] == null && q[k] != null) p[k] = q[k];
+    });
+    if (had) had.im.width = had.im.height = 0;
+    all[name] = { im: q.im, by: by };
+    return q.im;
+  }
+  function blend(g, p) {
+    var l = g.light,
+      two = l[1] !== l[0] && g.mix > 0,
+      a = alight(g, p, l[0]),
+      b = two ? alight(g, p, l[1]) : null,
+      k = !a ? 1 : g.mix,
+      of = a || b;
+    if (!of) return;
+    var key = ['of', l[0], !!a && p.lights[l[0]].by, b ? l[1] + p.lights[l[1]].by + k.toFixed(2) : ''].join();
+    if (p.key === key) return;
+    var c = p.im || (p.im = document.createElement('canvas')),
+      x = c.getContext('2d');
+    if (c.width !== of.width || c.height !== of.height) {
+      c.width = of.width;
+      c.height = of.height;
     }
-    if (g.late) return;
-    key += g.W + '|' + g.w;
-    if (g.beltKey === key) return;
-    var c = g.belt || (g.belt = document.createElement('canvas')),
-      d = g.dpr,
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = 1;
+    x.clearRect(0, 0, c.width, c.height);
+    if (a) x.drawImage(a, 0, 0);
+    if (b) {
+      x.globalAlpha = k;
+      x.drawImage(b, 0, 0);
+      x.globalAlpha = 1;
+    }
+    p.key = key;
+  }
+  /* and some time after it has come to rest, only the light it stands in is kept */
+  function dim(g) {
+    g.trees.forEach(function (p) {
+      for (var k in p.lights) p.lights[k].im.width = p.lights[k].im.height = 0;
+      p.lights = null;
+    });
+    for (var k in g.belts)
+      if (g.light.indexOf(k) < 0) {
+        g.belts[k].width = g.belts[k].height = 0;
+        delete g.belts[k];
+      }
+  }
+  function far(g, x) {
+    var l = g.light,
+      lay = function (c, k) {
+        if (!c || !c.width) return false;
+        x.globalAlpha = k;
+        x.drawImage(c, -g.x0, c.top, c.width / g.dpr, c.height / g.dpr);
+        x.globalAlpha = 1;
+        return true;
+      },
+      all = g.belts;
+    if (!all) return;
+    var one = lay(all[l[0]], 1);
+    if (l[1] !== l[0] && g.mix > 0) lay(all[l[1]], one ? g.mix : 1);
+  }
+  function unbelt(g) {
+    for (var k in g.belts) g.belts[k].width = g.belts[k].height = 0;
+    g.belts = null;
+  }
+  /* each kind is made up once, as the near ones are, at the size of the largest of it */
+  function kinds(g) {
+    if (g.reps) return g.reps;
+    var reps = (g.reps = {});
+    g.far.forEach(function (p) {
+      var id = p.kind + p.src[5][0];
+      if (!reps[id] || p.src[4][3] > reps[id].src[4][3]) reps[id] = p;
+      p.id = id;
+    });
+    return reps;
+  }
+  function row(g, c) {
+    var reps = kinds(g);
+    var d = g.dpr,
       top = 1e9,
       low = 0;
     g.far.forEach(function (p) {
@@ -1223,7 +1363,7 @@
       c.width = w;
       c.height = h;
     }
-    g.beltTop = top;
+    c.top = top;
     var x = c.getContext('2d'),
       sky = air(g),
       deep = g.far[0].src[1],
@@ -1281,8 +1421,6 @@
     });
     veil(0.1);
     x.globalAlpha = 1;
-    g.beltKey = g.key ? key : '';
-    g.late = true;
   }
   /* A palm is a stem with a head of fronds that turns on it. Every other tree is one body: a single curve from the root
      to the topmost leaf, and the trunk, the boughs and the crown are all laid along it, so a push at any height moves
@@ -1334,7 +1472,8 @@
     }
   }
   function tree(g, x, p) {
-    bake(g, p);
+    if (g.moved) blend(g, p);
+    else bake(g, p);
     var s = p.src,
       t = s[4],
       f = s[6],
@@ -1840,7 +1979,7 @@
   }
   function draw(g) {
     var was = g.key;
-    sheet(g);
+    if (!g.moved || !g.sheet) sheet(g);
     /* the sheet in one frame, then three trees to a frame, then the far line */
     g.late = !!was && was !== g.key;
     g.quota = g.late ? 0 : 3;
@@ -1854,7 +1993,7 @@
       x.setTransform(g.dpr, 0, 0, g.dpr, -c._l * g.dpr, -c._t * g.dpr);
       if (!i) {
         birds(g, x);
-        if (g.belt && g.belt.width) x.drawImage(g.belt, -g.x0, g.beltTop, g.belt.width / g.dpr, g.belt.height / g.dpr);
+        far(g, x);
       } else lamps(g, x);
       if (g.sheet && g.sheet.width)
         g.trees.forEach(function (p) {
@@ -2168,11 +2307,13 @@
             if (o.view.isConnected) return true;
             if (eyes) eyes.unobserve(o.view);
             if (sizes) sizes.unobserve(o.view);
-            [o.back, o.front, o.sheet, o.belt].forEach(function (c) {
+            [o.back, o.front, o.sheet].forEach(function (c) {
               if (c) c.width = c.height = 0;
             });
+            unbelt(o);
             (o.all || []).concat(o.far).forEach(function (t) {
               if (t && t.im) t.im.width = t.im.height = 0;
+              if (t) for (var k in t.lights) t.lights[k].im.width = 0;
             });
             return false;
           });
@@ -2190,6 +2331,14 @@
         if (!g.perch) g.seen = 0;
       }
       g.light = light;
+      g.mix = o.mix == null ? light[2] : o.mix;
+      if (g.moved && !moved) {
+        clearTimeout(g.dims);
+        g.dims = setTimeout(function () {
+          if (!g.moved) dim(g);
+        }, 15000);
+      }
+      g.moved = moved;
       g.day = !!o.day;
       g.night = o.night || 0;
       g.wetNow = !!o.wet;
@@ -2236,10 +2385,10 @@
         groves.splice(groves.indexOf(g), 1);
         (g.all || []).concat(g.far).forEach(function (p) {
           if (p.im) p.im.width = p.im.height = 0;
+          for (var k in p.lights) p.lights[k].im.width = 0;
         });
-        [g.sheet, g.belt].forEach(function (c) {
-          if (c) c.width = c.height = 0;
-        });
+        if (g.sheet) g.sheet.width = g.sheet.height = 0;
+        unbelt(g);
       }
       Object.keys(pics).forEach(function (k) {
         if (k !== 'flock' && k.indexOf(sheets) !== 0) delete pics[k];
@@ -2366,10 +2515,10 @@
       dark = soft = glow = null;
       forms = {};
       groves.forEach(function (g) {
-        g.key = g.beltKey = '';
-        g.sheet = g.belt = g.reps = g.lit = null;
+        g.key = '';
+        g.sheet = g.belts = g.reps = g.lit = g.work = null;
         (g.all || []).concat(g.far || []).forEach(function (p) {
-          p.im = null;
+          p.im = p.lights = null;
           p.key = '';
         });
       });

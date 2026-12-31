@@ -94,22 +94,71 @@
     g.font = weight + ' 100px ' + face;
     return {
       gap: g.measureText(' ').width / 100,
+      ends: /\u06DD/.test(text),
       paras: String(text)
         .split('\n')
         .map(function (p) {
+          /* the number of an āyah, and a pause mark, stay with the word they follow: neither ever begins a line */
           return p
-            .split(/\s+/)
+            .replace(/\s+(?=[\u06D6-\u06DE\uFD3E])/g, '\u00a0')
+            .split(/[^\S\u00a0]+/)
             .filter(Boolean)
             .map(function (t) {
-              return { t: t, w: g.measureText(t).width / 100 };
+              return { t: t, w: g.measureText(t).width / 100, end: /\u06DD/.test(t) };
             });
         })
     };
+  }
+  /* Lines of the Qurʾān: of all the ways to set the āyāt, the one whose lines are full and end where an āyah ends. */
+  function verses(p, gap, m) {
+    var n = p.length,
+      best = [0],
+      from = [0],
+      cut = [],
+      begun = 0,
+      long = 0;
+    /* an āyah that has room on a line is hardly ever divided; a longer one may be, anywhere */
+    p.forEach(function (x, k) {
+      long += x.w + gap;
+      if (!x.end && k < n - 1) return;
+      for (; begun < k; begun++) cut[begun] = long - gap <= m ? 0.8 : 0.16;
+      cut[k] = 0;
+      begun = k + 1;
+      long = 0;
+    });
+    for (var j = 1; j <= n; j++) {
+      best[j] = Infinity;
+      for (var i = j - 1, w = 0; i >= 0; i--) {
+        w += p[i].w + (i < j - 1 ? gap : 0);
+        if (w > m && i < j - 1) break;
+        var slack = Math.max(0, 1 - w / m),
+          cost = best[i] + 0.07 + slack * slack * (j === n ? 0.5 : 1) + cut[j - 1];
+        if (cost < best[j]) {
+          best[j] = cost;
+          from[j] = i;
+        }
+      }
+    }
+    var out = [];
+    for (var k = n; k > 0; k = from[k])
+      out.unshift(
+        p
+          .slice(from[k], k)
+          .map(function (x) {
+            return x.t;
+          })
+          .join(' ')
+      );
+    return out;
   }
   function lay(ws, max, size) {
     var out = [],
       m = max / size;
     ws.paras.forEach(function (p) {
+      if (ws.ends && p.length && p[p.length - 1].end) {
+        out.push.apply(out, verses(p, ws.gap, m));
+        return;
+      }
       var line = [],
         w = 0;
       p.forEach(function (x) {
@@ -128,7 +177,7 @@
   /* lines of near the same length: the narrowest measure that takes no more of them */
   function even(ws, max, size, whole) {
     var lines = lay(ws, max, size);
-    if (lines.length < 2 || whole) return lines;
+    if (lines.length < 2 || whole || ws.ends) return lines;
     var lo = max * 0.5,
       hi = max,
       n = lines.length;
@@ -142,14 +191,6 @@
     }
     return lines;
   }
-  /* the basmalah keeps its own line; the āyāt after it flow on */
-  function flow(x) {
-    var p = String(x || '').split('\n');
-    return p.length > 1 && /^(بِسْمِ|In the Name of Allah,.*Most Merciful\.$)/.test(p[0].trim())
-      ? p[0] + '\n' + p.slice(1).join(' ')
-      : p.join(' ');
-  }
-
   /* the parts of a card, in order; each knows its size at full scale, its face and its leading */
   function block(b, post) {
     var ar = A.ar(),
@@ -439,6 +480,16 @@
         g.textBaseline = 'alphabetic';
         return;
       }
+      /* between two sūrahs, a fine line that fades at both ends */
+      if (b.rule) {
+        var ry = y - (p.size * b.before) / 2 - p.size * 0.06,
+          fade = g.createLinearGradient(W / 2 - 150, 0, W / 2 + 150, 0);
+        fade.addColorStop(0, hex(l.accent, 0));
+        fade.addColorStop(0.5, hex(l.accent, 0.75));
+        fade.addColorStop(1, hex(l.accent, 0));
+        g.fillStyle = fade;
+        g.fillRect(W / 2 - 150, ry, 300, 2);
+      }
       var mid = spec.centre || (b.rtl && !ar && b.k !== 'maxim');
       g.textAlign = mid ? 'center' : ar ? 'right' : 'left';
       g.fillStyle = b.accent ? l.accent : b.soft ? l.soft : l.ink;
@@ -477,8 +528,18 @@
   A.shareCard = function (it, title, hue, fmt, k, opts) {
     var ref = it.refs && it.refs[0] ? A.T(it.refs[0].l) : '',
       blocks = [];
-    if (it.ar) blocks.push({ k: it.quran ? 'quran' : 'arabic', t: flow(it.ar) });
-    if (!A.ar() && it.en) blocks.push({ k: 'trans', t: '“' + flow(it.en) + '”' });
+    if (it.ar)
+      A.passages(it.ar).forEach(function (t, i) {
+        blocks.push(Object.assign({ k: it.quran ? 'quran' : 'arabic', t: t }, i ? { before: 0.72, rule: true } : null));
+      });
+    if (!A.ar() && it.en)
+      A.passages(it.en).forEach(function (t, i, all) {
+        /* one that has speech of its own within it takes no marks about it */
+        if (!/“/.test(it.en)) t = (i ? '' : '“') + t + (i === all.length - 1 ? '”' : '');
+        /* an āyah's number stays with the words after it */
+        t = t.replace(/(\(\d+\)) /g, '$1\u00a0');
+        blocks.push(Object.assign({ k: 'trans', t: t }, i ? { before: 0.8 } : null));
+      });
     return draw(
       {
         kicker: A.T(title || 'Adhkār'),
@@ -529,8 +590,13 @@
   A.ramadanDayCard = function (d, badge, ref, fmt, k, opts) {
     var blocks = [{ k: 'title', t: d.title }];
     if (d.ar)
-      blocks.push({ k: d.quran ? 'quran' : 'arabic', t: flow(d.ar), size: fmt === 'post' ? 66 : 78, before: 0.35 });
-    if (!A.ar() && d.en) blocks.push({ k: 'trans', t: '“' + flow(d.en) + '”' });
+      blocks.push({
+        k: d.quran ? 'quran' : 'arabic',
+        t: A.passages(d.ar).join('\n'),
+        size: fmt === 'post' ? 66 : 78,
+        before: 0.35
+      });
+    if (!A.ar() && d.en) blocks.push({ k: 'trans', t: '“' + A.passages(d.en).join('\n') + '”' });
     if (d.note) blocks.push({ k: 'more', t: d.note, before: 1 });
     blocks[0].size = fmt === 'post' ? 46 : 54;
     return draw({ kicker: badge, blocks: blocks, refs: [ref], centre: true, hue: 'night' }, fmt, k, opts);

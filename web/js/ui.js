@@ -452,6 +452,32 @@
         '</div></section>';
     return h ? '<div class="tx' + (compact ? ' sm' : '') + '">' + h + '</div>' : '';
   };
+  /* A text for a picture or a sheet: the basmalah keeps its own line, and the āyāt after it flow on. Where several sūrahs
+     are recited together each begins with its own, and each is a passage by itself. */
+  A.passages = function (x) {
+    var out = [],
+      open = false;
+    String(x || '')
+      .split('\n')
+      .forEach(function (l) {
+        l = l.trim();
+        if (!l) return;
+        var bare = l.replace(/ٱ/g, 'ا').replace(/[^\u0621-\u063A\u0641-\u064A]/g, '');
+        if (
+          bare === 'بسماللهالرحمنالرحيم'
+            ? !/[٠-٩]/.test(l)
+            : /^(Bismill.{2,34}m\.|In the Name of Allah,.*Most Merciful\.)$/.test(l)
+        ) {
+          out.push(l);
+          open = true;
+        } else if (open) {
+          out[out.length - 1] += '\n' + l;
+          open = false;
+        } else if (out.length) out[out.length - 1] += ' ' + l;
+        else out.push(l);
+      });
+    return out;
+  };
   A.back = function (label, href) {
     var t = A.backTarget && A.backTarget();
     if (t) {
@@ -1488,18 +1514,17 @@
     var ca = SKY[a[1]],
       cb = SKY[b[1]];
     /* where the noon sun stands low, as over a northern winter, the light stays gold all day */
-    var gold =
-      S.loc && now > t.sunrise && now < t.maghrib
-        ? 0.7 *
-          A.clamp(1 - A.noonSun(t.dhuhr) / 26, 0, 1) *
-          A.clamp((now - t.sunrise) / (1.5 * H), 0, 1) *
-          A.clamp((t.maghrib - now) / H, 0, 1)
-        : 0;
-    gold = Math.round(gold * 24) / 24;
-    var warm = function (c, k) {
-      return gold ? mix(c, SKY.asr[k], gold) : c;
-    };
-    return { i: i + '|' + gold, a: ca.map(warm), b: cb.map(warm), f: f };
+    /* Each hour has its own share of it, so that the colours do not change on the way from one hour to the next. */
+    var deep = S.loc ? 0.7 * A.clamp(1 - A.noonSun(t.dhuhr) / 26, 0, 1) : 0,
+      warm = function (cols, at) {
+        var gold = deep * A.clamp((at - t.sunrise) / (1.5 * H), 0, 1) * A.clamp((t.maghrib - at) / H, 0, 1);
+        return gold
+          ? cols.map(function (c, k) {
+              return mix(c, SKY.asr[k], gold);
+            })
+          : cols;
+      };
+    return { i: i + '|' + deep.toFixed(2), a: warm(ca, a[0]), b: warm(cb, b[0]), f: f };
   };
   A.skyColors = function (n) {
     var s = A.skyBetween(n);

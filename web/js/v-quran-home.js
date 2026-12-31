@@ -573,7 +573,9 @@
       });
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) {
-      grip.addEventListener(n, function () {
+      grip.addEventListener(n, function (e) {
+        /* its own figure giving the finger up to it is not a letting go */
+        if (n === 'lostpointercapture' && e.target !== grip) return;
         held = false;
         r.classList.remove('held');
         on();

@@ -1895,6 +1895,12 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       A.pace.rep(Object.assign({ rd: D.items.kursi.rd }, D.items.kursi)) >= D.items.kursi.rd * 1000 * 0.7,
     'a recorded passage is paced against its recording'
   );
+  ok(
+    ['ar', 'en', 'tr'].every(
+      (k) => A.passages(D.items['z-quls'][k]).length === 3 && A.passages(D.items.ikhlas[k]).length === 1
+    ) && A.passages(D.items['w-imran'].ar).length === 1,
+    'on a picture or a sheet, sūrahs recited together are three passages, each under its own basmalah'
+  );
   const tx = A.txSections(D.items['z-quls']);
   ok(
     (tx.match(/class="ln v"/g) || []).length === 30 && (tx.match(/bsm-l/g) || []).length === 6,

@@ -1586,6 +1586,7 @@
       'Sūrah Al-Ikhlāṣ': 'سورة الإخلاص',
       'Sūrah Al-Falaq': 'سورة الفلق',
       'Sūrah An-Nās': 'سورة الناس',
+      'The three Quls, blown into the palms': 'المعوّذات والنفث في الكفين',
       'Last two verses of Al-Baqarah': 'خواتيم سورة البقرة',
       'Closing verses of Āl ʿImrān': 'خواتيم سورة آل عمران',
       'Ṣalawāt Ibrāhīmiyyah': 'الصلاة الإبراهيمية',

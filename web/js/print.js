@@ -84,12 +84,23 @@
   }
   /* a waqf mark stays with the word before it, never alone at the head of a line */
   function arText(s) {
-    return esc(s).replace(/ (?=[\u06D6-\u06DC])/g, '\u00a0');
+    return apart(esc(s).replace(/ (?=[\u06D6-\u06DE])/g, '\u00a0'));
+  }
+  /* each sūrah a passage by itself, under its own basmalah */
+  function apart(s) {
+    var p = A.passages(s);
+    return p.length > 1 || /\n/.test(p[0] || '')
+      ? p
+          .map(function (t) {
+            return '<span class="pp-su">' + t.replace('\n', '<br>') + '</span>';
+          })
+          .join('')
+      : p.join('');
   }
   /* how it is said and what it means, side by side when both are shown; a sūrah runs on, its verse numbers between */
   function meaning(it, tr, en) {
     var run = function (s) {
-      return esc(s.replace(/\s*\n\s*/g, ' ')).replace(/\((\d+)\) /g, '<i>$1</i>\u00a0');
+      return apart(esc(s)).replace(/\((\d+)\) /g, '<i>$1</i>\u00a0');
     };
     tr = tr && it.tr ? '<p class="pp-tr">' + run(it.tr) + '</p>' : '';
     en = en && it.en ? '<p class="pp-en">' + run(it.en) + '</p>' : '';
