@@ -21,6 +21,9 @@ const data = (more) => (at) => {
 const go = (hash, ms, then) => async (p) => {
   await p.eval(`location.hash=${JSON.stringify(hash)};1`);
   await p.adv(ms || 1500);
+  /* its pictures take their own time to come, whatever the clock says */
+  await p.wait(900);
+  await p.adv(160);
   if (then) {
     await p.eval(then + ';1');
     await p.adv(ms || 1500);
@@ -142,18 +145,18 @@ const L = {
     t: 57.6,
     ms: 3800,
     at: '2027-02-18T22:00:00Z',
-    go: go('#/answers'),
+    go: go('#/answers/fast'),
     part: '.sr-field',
-    frame: `var q='camel milk',n=Math.max(0,Math.min(q.length,Math.floor((T-250)/95)));if(window.__q!==n){window.__q=n;var i=document.querySelector('#faQ');i.value=q.slice(0,n);i.dispatchEvent(new Event('input',{bubbles:true}))}`
+    frame: `var q='forgetting',n=Math.max(0,Math.min(q.length,Math.floor((T-250)/95)));if(window.__q!==n){window.__q=n;var i=document.querySelector('#faQ');i.value=q.slice(0,n);i.dispatchEvent(new Event('input',{bubbles:true}))}`
   },
   answer: {
     t: 58.9,
     ms: 2600,
     at: '2027-02-18T22:00:00Z',
     go: async (p) => {
-      await go('#/answers')(p);
+      await go('#/answers/fast')(p);
       await p.eval(
-        `(function(){var i=document.querySelector('#faQ');i.focus();i.value='camel milk';i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`
+        `(function(){var i=document.querySelector('#faQ');i.focus();i.value='forgetting';i.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`
       );
       await p.adv(1200);
     },
@@ -166,9 +169,9 @@ const L = {
     ms: 5400,
     at: '2027-02-18T22:00:00Z',
     go: async (p) => {
-      await go('#/answers')(p);
+      await go('#/answers/fast')(p);
       await p.eval(
-        `(function(){var i=document.querySelector('#faQ');i.focus();i.value='camel milk';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()`
+        `(function(){var i=document.querySelector('#faQ');i.focus();i.value='forgetting';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()`
       );
       await p.adv(1200);
     },
@@ -280,15 +283,146 @@ const L = {
     on: [[900, tap('.li.deed .chk[data-id="twowords"]')]]
   }
 };
+/* the whole app on a screen, for the ones that stand in the film (stage.js) */
+const HOUR = [
+    [19, 13.1],
+    [20, 14.1],
+    [21.2, 15.6],
+    [22.2, 17.62],
+    [23, 18.6],
+    [23.8, 19.2],
+    [25.4, 20.7]
+  ],
+  SIZE = {
+    phone: { size: [400, 860], dpr: 4 },
+    tablet: { size: [1112, 834], dpr: 2.5 },
+    desk: { size: [1360, 850], dpr: 2.2, desk: true }
+  };
+for (const k in SIZE) {
+  const all = { ...SIZE[k], whole: true, alpha: false };
+  /* the same hour on all three, from noon to the night */
+  L['sync-' + k] = {
+    ...all,
+    t: 19,
+    ms: 6400,
+    at: '2027-01-20T13:06:00Z',
+    go: go('#/', 2500),
+    frame: `var K=${JSON.stringify(HOUR)},s=19+T/1000,i=0;while(i<K.length-2&&s>K[i+1][0])i++;
+      __wall(Date.UTC(2027,0,20)+(K[i][1]+(K[i+1][1]-K[i][1])*Math.min(1,(s-K[i][0])/(K[i+1][0]-K[i][0])))*36e5);`,
+    /* the band of the day on a wide screen is drawn with the page */
+    after: k === 'phone' ? L.day.after : `if(Math.round(T*.03)%3===0){A.rerender();__skip()}` + L.day.after
+  };
+}
+const NIGHTS = data((m, day) => {
+    m.ramadan = { skip: {}, taraweeh: {}, khatm: { juz: {}, done: 0 }, fitr: {} };
+    m.fasts = {};
+    for (let i = 1; i <= 10; i++) {
+      m.fasts[back(day, i)] = 'ramadan';
+      m.ramadan.taraweeh[back(day, i)] = 11;
+      m.ramadan.khatm.juz[i] = Date.parse(back(day, 11 - i) + 'T20:00:00Z');
+    }
+    m.ramadan.taraweeh[back(day, 11)] = 11;
+  }),
+  LAST = 'document.scrollingElement',
+  down = (steps) =>
+    `var S=${JSON.stringify(steps)},y=S[0][2],i;for(i=0;i<S.length;i++)if(T>=S[i][0])y+=(S[i][3]-S[i][2])*__ease(T,S[i][0],S[i][1]);${LAST}.scrollTop=y;`,
+  night11 = `(function(){__tap([].slice.call(document.querySelectorAll('.rm-tw button')).filter(function(b){return b.textContent.trim()==='11'})[0])})()`;
+/* an evening of it: the fast is kept, tarawih prayed, a juz read, and the days that were fasted */
+L.ramadan = {
+  ...SIZE.phone,
+  whole: true,
+  alpha: false,
+  t: 105,
+  ms: 6500,
+  at: '2027-02-18T21:00:00.400Z',
+  data: NIGHTS,
+  go: go('#/ramadan', 2500),
+  frame: down([
+    [1750, 2500, 0, 430],
+    [3350, 4100, 430, 800],
+    [4950, 5700, 800, 1240]
+  ]),
+  on: [
+    [1150, tap('[data-a="rm-fast"]')],
+    [2700, night11],
+    [
+      4250,
+      `__tap([].slice.call(document.querySelectorAll('.view button,main button')).filter(function(b){return b.textContent.trim()==='11'&&b.getBoundingClientRect().top>60&&b.getBoundingClientRect().top<innerHeight-120&&!b.closest('.rm-tw')})[0])`
+    ]
+  ]
+};
+/* Cairo, the last seconds before Maghrib, and Maghrib */
+L.iftar = {
+  ...SIZE.phone,
+  whole: true,
+  alpha: false,
+  t: 119.2,
+  ms: 5500,
+  at: '2027-02-18T15:40:00Z',
+  tz: 'Africa/Cairo',
+  data: (at) => {
+    const m = NIGHTS(at);
+    m.loc = {
+      lat: 30.0444,
+      lng: 31.2357,
+      name: 'Cairo',
+      city: 'Cairo',
+      country: 'Egypt',
+      cc: 'EG',
+      src: 'city',
+      tz: 'Africa/Cairo'
+    };
+    return m;
+  },
+  go: async (p) => {
+    await go('#/ramadan', 1500)(p);
+    await p.eval('__wall(A.pday(A.today()).maghrib-4600);A.rerender();1');
+    await p.adv(1000);
+  },
+  on: [[4100, tap('[data-a="rm-fast"]')]]
+};
+/* the end: the same person's app on a computer and in the hand, from one place in it to the next */
+const TOUR = {
+  'end-desk': [
+    [3000, '#/quran'],
+    [5000, '#/ramadan'],
+    [7000, '#/salah'],
+    [8600, '#/']
+  ],
+  'end-phone': [
+    [2700, '#/q/582'],
+    [4700, '#/ramadan'],
+    [6700, '#/adhkar'],
+    [8400, '#/']
+  ]
+};
+for (const k in TOUR)
+  L[k] = {
+    ...(k === 'end-desk' ? SIZE.desk : SIZE.phone),
+    whole: true,
+    alpha: false,
+    t: 194.2,
+    ms: 16600,
+    at: '2027-02-18T17:12:00Z',
+    data: (at) => {
+      const m = NIGHTS(at);
+      m.profile.name = 'Bashir';
+      m.hints.quranPage = m.hints.sura = 1;
+      return m;
+    },
+    /* the page as it is by day, and its one hint already read */
+    go: go('#/', 2500, 'A.S.quran.hint=1;A.S.quran.night="off"'),
+    on: TOUR[k].map(([ms, h]) => [ms, `location.hash='${h}'`])
+  };
 for (const k in L)
   Object.assign(L[k], {
     data: L[k].data || data(),
     theme: L[k].theme || 'dark',
-    tz: 'Africa/Casablanca',
+    tz: L[k].tz || 'Africa/Casablanca',
     size: L[k].size || [400, 860],
-    dpr: 4,
+    dpr: L[k].dpr || 4,
     fps: 30,
-    alpha: true,
-    nobar: true
+    alpha: L[k].alpha !== false,
+    nobar: L[k].alpha !== false
   });
 module.exports = L;

@@ -1,0 +1,130 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  html,
+  body {
+    margin: 0;
+    background: transparent;
+  }
+</style>
+<canvas id="c"></canvas>
+<script>
+  /* Devices that stand in the film: thin slabs of metal and glass with the app itself on them, worked out ray by ray, and nothing behind
+     them (stage.js says where each is, and keeps the pictures). One unit is a pixel of a 1280 x 720 picture, at the depth of 0. */
+  const N = 4,
+    F = 1700,
+    VERT = '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}',
+    FRAG = `#version 300 es
+precision highp float;out vec4 o;
+uniform vec2 res;uniform int count;uniform vec3 pos[${N}],half_[${N}],shape[${N}],sky,low;uniform mat3 rot[${N}];uniform float gain[${N}],see[${N}];
+uniform sampler2D t0,t1,t2,t3;
+const float F=${F}.;
+float rr(vec2 q,vec2 h,float r){vec2 d=abs(q)-h+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+float slab(vec3 q,int i){float e=min(half_[i].z*.75,2.6);vec2 d=vec2(rr(q.xy,half_[i].xy,shape[i].x)+e,abs(q.z)-half_[i].z+e);return length(max(d,0.))+min(max(d.x,d.y),0.)-e;}
+vec3 tex(int i,vec2 u){float lod=gain[i];u.y=1.-u.y;return i==0?textureLod(t0,u,lod).rgb:i==1?textureLod(t1,u,lod).rgb:i==2?textureLod(t2,u,lod).rgb:textureLod(t3,u,lod).rgb;}
+float hit(vec3 a,vec3 d,int i,out vec3 q){vec3 A=(a-pos[i])*rot[i],D=d*rot[i];float b=dot(A,D),R=length(half_[i])+2.,c=dot(A,A)-R*R,h=b*b-c;if(h<0.)return -1.;h=sqrt(h);float t=max(0.,-b-h),e=-b+h;
+  for(int k=0;k<72;k++){q=A+D*t;float s=slab(q,i);if(s<.02)return t;t+=s;if(t>e)break;}return -1.;}
+vec3 around(vec3 r){vec3 c=mix(low,sky,smoothstep(-.35,.8,r.y));
+  float s=smoothstep(.80,.985,dot(r,normalize(vec3(-.55,.62,.56)))),u=smoothstep(.90,.99,dot(r,normalize(vec3(.92,.18,.35))));return c+vec3(1.,.95,.86)*s*1.25+vec3(.75,.85,1.)*u*.6;}
+float shade(vec3 a,int me){vec3 L=normalize(vec3(-.30,.52,.80));float s=1.;for(int i=0;i<count;i++){if(i==me||see[i]<.5)continue;vec3 A=(a-pos[i])*rot[i],D=L*rot[i];float t=3.;
+  for(int k=0;k<18;k++){float h=slab(A+D*t,i);s=min(s,mix(1.,clamp(.5+3.2*h/t,0.,1.),see[i]));t+=clamp(h,5.,70.);if(t>520.)break;}}return s*s*(3.-2.*s);}
+vec4 ray(vec2 px){vec3 a=vec3(0.,0.,F),d=normalize(vec3(px.x-640.,360.-px.y,-F));float best=1e9;int w=-1;vec3 q;
+  for(int i=0;i<count;i++){if(see[i]<=0.)continue;vec3 k;float t=hit(a,d,i,k);if(t>0.&&t<best){best=t;w=i;q=k;}}
+  if(w<0)return vec4(0.);
+  vec2 e=vec2(.05,0.);vec3 n=normalize(vec3(slab(q+e.xyy,w)-slab(q-e.xyy,w),slab(q+e.yxy,w)-slab(q-e.yxy,w),slab(q+e.yyx,w)-slab(q-e.yyx,w))),
+    P=a+d*best,wn=rot[w]*n,r=reflect(d,wn),env=around(r);float f=pow(1.-max(0.,dot(-d,wn)),5.),sh=shade(P,w),face=smoothstep(.7,.98,n.z);
+  vec2 h=half_[w].xy-shape[w].y;vec2 uv=q.xy/(2.*h)+.5;vec3 c;
+  if(shape[w].z>.5){vec3 pa=n.z>.5?tex(w,clamp(uv,0.,1.)):vec3(.97);float lit=.80+.20*clamp(dot(wn,normalize(vec3(-.3,.5,.8)))*1.25,0.,1.);c=pa*vec3(1.,.985,.95)*lit*mix(.6,1.,sh);}
+  else{vec3 metal=vec3(.055,.058,.068)+env*vec3(.30,.31,.34);
+    float in_=rr(q.xy,h,max(1.,shape[w].x-shape[w].y));vec3 glass=vec3(.008,.009,.012);if(in_<0.)glass=tex(w,uv)*mix(.42,1.,sh);
+    glass+=env*(.018+.55*f);float ed=rr(q.xy,half_[w].xy,shape[w].x);c=mix(metal*mix(.6,1.,sh)+vec3(.20,.205,.22)*face*step(-1.5,ed),glass,face*step(ed,-1.5));}
+  return vec4(min(c,1.),1.)*min(1.,see[w]);}
+void main(){vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec4 s=vec4(0.);float k=1280./res.x;
+  const vec2 J[8]=vec2[8](vec2(.0625,-.1875),vec2(-.0625,.1875),vec2(.3125,.0625),vec2(-.1875,-.3125),vec2(-.3125,.3125),vec2(-.4375,-.0625),vec2(.1875,.4375),vec2(.4375,-.4375));
+  for(int i=0;i<8;i++)s+=ray((p+J[i])*k);o=s/8.;}`;
+  const cv = document.getElementById('c'),
+    g = cv.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      preserveDrawingBuffer: true
+    }),
+    U = {},
+    tx = [];
+  let P;
+  window.start = (w, h) => {
+    cv.width = w;
+    cv.height = h;
+    P = g.createProgram();
+    for (const [k, s] of [
+      [g.VERTEX_SHADER, VERT],
+      [g.FRAGMENT_SHADER, FRAG]
+    ]) {
+      const o = g.createShader(k);
+      g.shaderSource(o, s);
+      g.compileShader(o);
+      if (!g.getShaderParameter(o, g.COMPILE_STATUS)) return g.getShaderInfoLog(o);
+      g.attachShader(P, o);
+    }
+    g.linkProgram(P);
+    g.useProgram(P);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0);
+    g.bindAttribLocation(P, 0, 'p');
+    g.vertexAttribPointer(g.getAttribLocation(P, 'p'), 2, g.FLOAT, false, 0, 0);
+    g.viewport(0, 0, w, h);
+    const X = g.getExtension('EXT_texture_filter_anisotropic');
+    for (let i = 0; i < N; i++) {
+      tx[i] = { t: g.createTexture(), of: '' };
+      g.activeTexture(g.TEXTURE0 + i);
+      g.bindTexture(g.TEXTURE_2D, tx[i].t);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      if (X) g.texParameterf(g.TEXTURE_2D, X.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    }
+    return '';
+  };
+  const u = (n) => (n in U ? U[n] : (U[n] = g.getUniformLocation(P, n)));
+  /* s: { sky, low, to: where the picture goes, b: [{ pic, x, y, z, rot (its three columns), w, h, r, edge, thick, paper, see }] } */
+  window.draw = async (s) => {
+    await Promise.all(
+      s.b.map(async (b, i) => {
+        if (tx[i].of === b.pic) return;
+        const r = await fetch(b.pic);
+        if (!r.ok) throw Error(b.pic);
+        const m = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+        g.activeTexture(g.TEXTURE0 + i);
+        g.bindTexture(g.TEXTURE_2D, tx[i].t);
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, g.RGBA, g.UNSIGNED_BYTE, m);
+        g.generateMipmap(g.TEXTURE_2D);
+        tx[i].of = b.pic;
+        tx[i].w = m.width;
+        m.close();
+      })
+    );
+    g.uniform2f(u('res'), cv.width, cv.height);
+    g.uniform1i(u('count'), s.b.length);
+    g.uniform3fv(u('sky'), s.sky);
+    g.uniform3fv(u('low'), s.low);
+    s.b.forEach((b, i) => {
+      const A = '[' + i + ']';
+      g.uniform1i(u('t' + i), i);
+      g.uniform3f(u('pos' + A), b.x, b.y, b.z);
+      g.uniformMatrix3fv(u('rot' + A), false, b.rot);
+      g.uniform3f(u('half_' + A), b.w / 2 + b.edge, b.h / 2 + b.edge, b.thick / 2);
+      g.uniform3f(u('shape' + A), b.r, b.edge, b.paper ? 1 : 0);
+      g.uniform1f(u('see' + A), b.see);
+      /* so many of its own pixels fall on one of ours */
+      const near = F / (F - b.z);
+      g.uniform1f(u('gain' + A), Math.max(0, Math.log2(tx[i].w / ((b.w * near * cv.width) / 1280)) - 0.45));
+    });
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    const e = g.getError();
+    if (e) throw Error('gl ' + e);
+    const b = await new Promise((k) => cv.toBlob(k, 'image/png'));
+    await fetch(s.to, { method: 'POST', body: b });
+    return b.size;
+  };
+</script>

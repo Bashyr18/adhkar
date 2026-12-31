@@ -11,7 +11,7 @@ sys.argv[1] = os.path.join(world, "film")
 exec(compile(open(os.path.join(HERE, "film.py"), encoding="utf8").read().split('if __name__ == "__main__":')[0].replace("FPS, LEAD, END = 30, 360, 92.0", f"FPS, LEAD, END = {FPS}, {12 * FPS}, 92.0").replace("Z = W / 1280", f"W, H = W // {SMALL}, H // {SMALL}\nZ = W / 1280"), "film.py", "exec"))
 
 sys.argv[1] = world
-RIVER, PLAIN, HOME, END = 36.1, 53.9, 108.2, 206.0
+RIVER, PLAIN, HOME, END = 36.1, 53.9, 108.2, 210.5
 # piece, its own clock is so far behind, from, to, and how it comes over the one before: seconds of a slow passing over (only where both are
 # out of focus or in cloud), or "front": the change itself comes down the valley
 PIECES = [
@@ -37,36 +37,28 @@ CLOUD = (175.1, 0.5)  # the last cloud we come down through
 P = {p[0]: p for p in PARTS}
 at = lambda name, d, **k: tuple(k.get(q, v) for q, v in zip(("name", "clip", "on", "off", "x", "y", "w", "kind"), (P[name][0], P[name][1] + d, P[name][2] + d, P[name][3] + d) + P[name][4:]))
 PARTS = [
-    at("phrase", 0), at("count", 0), at("day", 0),
+    at("phrase", 0), at("count", 0), at("day", 0, off=19.62),
     at("pages", PLAIN, off=91.1),
     ("plan", 87.3, 87.5, 91.1, 292, 268, 400, None),
     at("verse", PLAIN),
-    ("month", 106.5, 106.7, 111.1, 254, 170, 330, None),
-    ("fast", 106.9, 107.1, 111.1, 254, 368, 330, ""),
-    ("night", 108.5, 108.8, 111.1, 254, 500, 330, None),
     ("ask", 111.5, 111.6, 114.1, 316, 140, 440, None),
     ("answer", 112.7, 112.9, 114.1, 316, 292, 440, None),
-    ("open", 113.6, 113.7, 118.9, 960, 345, 276, "phone"),
-    ("rest", 119.4, 119.5, 124.2, 1040, 312, 390, None),
-    ("print", 126.2, 126.4, 130.2, 985, 316, 260, "phone"),
     at("road", 0, clip=130.8, on=131.2, off=134.1),
     at("qibla", 0, clip=135.4, on=135.7, off=139.2),
+    ("rest", 139.6, 139.8, 143.3, 1010, 226, 390, None),
     ("tick", 180.0, 180.2, 182.7, 330, 262, 470, None),
 ]
-# the page leaves the app where it stands in it (its own pixels), and is paper
-SHEET = dict(on=127.65, off=130.4, x=199.6, y=372.2, w=336.6, to=(520, 322), wide=392, turn=-3.2)
-# the pictures for every screen: what kind, from when, middle x, middle y; and when they change
-SCREENS = [("phone", 146.8, 211, 196), ("tablet", 146.95, 461, 196), ("laptop", 147.1, 867, 196)]
-CHANGE, GONE, TALL = (148.75, 150.5), 152.5, 232
+# the devices that stand in the film: from when, till when (stages.js; stage.js drew them, as large as the film)
+STAGE = [("everywhere", 19.2, 25.35), ("ramadan", 105.0, 111.45), ("answer", 113.6, 119.1), ("iftar", 119.2, 124.6), ("print", 126.1, 130.5), ("walls", 146.6, 152.75), ("end", 194.2, 210.6)]
 ASK_AT = ASK + PLAIN
 SAID = [
-    (0, 8.6, 14.4), (1, 15.4, 21.6), (2, 75.2, 79.6), (3, 85.1, 90.8), (4, 107.1, 110.9), (5, 111.8, 114.8),
-    (6, 115.3, 118.7), (7, 119.8, 124.2), (8, 126.8, 129.9), (9, 131.4, 141.6), (10, 147.2, 152.4),
+    (0, 8.6, 14.4), (1, 15.4, 19.5), (11, 20.6, 23.9), (2, 75.2, 79.6), (3, 85.1, 90.8), (4, 106.3, 111.0), (5, 111.8, 114.8),
+    (6, 115.3, 118.7), (12, 119.9, 124.1), (8, 126.8, 129.9), (9, 131.4, 139.2), (7, 139.9, 143.2), (10, 147.4, 152.3),
 ]
 # each land's name and its own time, small, at the lower right
 NAMED = [("Jakarta", 42.0, 47.0), ("Samarkand", 53.3, 56.0), ("Istanbul", 61.3, 69.5), ("Cairo", 120.6, 124.6), ("Toronto", 127.2, 129.4), ("Timbuktu", 131.8, 133.9), ("Lahore", 136.2, 138.4), ("Zanzibar", 140.8, 142.8), ("Trondheim", 146.4, 152.6)]
 MIDDLE = [("cities", 158.3, 161.2, 590), ("line", 161.7, 165.2, 380), ("hadith", 165.6, 171.0, 380)]
-TITLE_AT = 86.2 + HOME
+TITLE_AT = 203.4
 
 
 @lru_cache(2)
@@ -162,94 +154,52 @@ def said(n):
     return [((q := p[:, a:b]), glow(q, 9 * Z, 0.5), glow(q, 2.2 * Z, 0.4), (a + b) / 2) for a, b in zip(c, c[1:])]
 
 
-@lru_cache(8)
-def held(w, h, r):
-    """the thin dark edge of the thing it is seen on, with a little light along its rim"""
-    b = round(4.5 * Z)
-    m = np.asarray(shape(w + 2 * b, h + 2 * b, r + b), np.float32) / 255
-    e = max(1, round(0.9 * Z))
-    n = np.zeros_like(m)
-    n[e:-e, e:-e] = np.asarray(shape(w + 2 * b - 2 * e, h + 2 * b - 2 * e, r + b - e), np.float32) / 255
-    c = 0.30 * (m - n) + 0.022 * n
-    return np.dstack([c, c, c * 1.04, m])
-
-
-def device(a, p, r, x, y, g):
-    f = held(p.shape[1], p.shape[0], r)
-    _, m = shade(f.shape[1], f.shape[0], r, 19 * Z, 0.55)
-    dark(a, m, x, y, g)
-    lay(a, f, x, y, g)
-    lay(a, p, x, y, g)
-
-
-@lru_cache(None)
-def wall(kind, k):
-    im = Image.open(os.path.join(A, "walls", f"{kind}-{k}.png")).convert("RGBA")
-    h = round(TALL * Z)
-    im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-    r = round({"phone": 13, "tablet": 11, "laptop": 7}[kind] * Z)
-    im.putalpha(shape(im.width, h, r))
-    return arr(im), r
-
-
-def screens(a, t):
-    for i, (kind, on, x, y) in enumerate(SCREENS):
-        if not on <= t < GONE:
+def stage(a, t):
+    for name, on, off in STAGE:
+        if not on <= t < off:
             continue
-        g = ease((t - on) / 0.5) * ease((GONE - t) / 0.4)
-        k = sum(t >= c + i * 0.12 for c in CHANGE)
-        p, r = wall(kind, k)
-        if k:
-            u = ease((t - CHANGE[k - 1] - i * 0.12) / 0.7)
-            p = p if u >= 1 else wall(kind, k - 1)[0] * (1 - u) + p * u
-        y = y * Z + (1 - out((t - on) / 0.7)) * 18 * Z
-        device(a, p, r, x * Z, y, g)
-        if kind == "laptop":
-            f = np.zeros((round(7 * Z), round(p.shape[1] * 1.17), 4), np.float32)
-            f[..., :3], f[..., 3] = np.linspace(0.34, 0.07, f.shape[0], dtype=np.float32)[:, None, None], 1
-            f *= np.asarray(shape(f.shape[1], f.shape[0], round(3 * Z)), np.float32)[..., None] / 255
-            lay(a, f, x * Z, y + p.shape[0] / 2 + 7.5 * Z, g)
+        im = Image.open(os.path.join(A, "stage", name, f"{round((t - on) * 30):05d}.png")).convert("RGBa")
+        if im.size != (W, H):
+            im = im.resize((W, H), Image.LANCZOS)
+        box = im.getbbox()
+        if not box:
+            continue
+        p = np.asarray(im, np.float32) / 255
+        # what stands in front of the land takes from its light: a wide soft dark, a little lower than itself
+        q = 8
+        m = im.getchannel(3).resize((W // q, H // q), Image.BOX)
+        m = Image.fromarray(np.roll(np.asarray(m.filter(ImageFilter.GaussianBlur(26 * Z / q))), round(12 * Z / q), 0)).resize((W, H), Image.BICUBIC)
+        a *= 1 - np.asarray(m, np.float32)[..., None] / 255 * 0.5
+        a *= 1 - p[..., 3:]
+        a += p[..., :3]
+
+
+RISE = 194.3
 
 
 @lru_cache(1)
-def leaf():
-    """the printed page itself, with nothing round it"""
-    im = Image.open(os.path.join(A, "app", "paper", "0000.png")).convert("RGB")
-    w = round(SHEET["wide"] * Z * 1.25)
-    im = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
-    q = Image.new("RGBa", (im.width + 8, im.height + 8))
-    q.paste(im.convert("RGBA").convert("RGBa"), (4, 4))
-    return q
+def far():
+    v, u = np.mgrid[0:H, 0:W].astype(np.float32)
+    v, u = v / H, u / W
+    warm = np.exp(-(((u - 0.42) / 0.42) ** 2 + ((v + 0.05) / 0.42) ** 2))[..., None] * np.array([0.300, 0.205, 0.095], np.float32)
+    cool = np.exp(-(((u - 1.02) / 0.34) ** 2 + ((v - 0.9) / 0.5) ** 2))[..., None] * np.array([0.110, 0.070, 0.215], np.float32)
+    # a grain finer than the steps of light, so that the dark has no rings in it
+    return warm + cool + np.array([0.014, 0.014, 0.020], np.float32) + np.random.default_rng(5).uniform(-0.5, 0.5, (H, W, 1)).astype(np.float32) / 255
 
 
-def paper(a, t):
-    """out of the app, nearer to us, and turned a little, as a page lies in the hand"""
-    s = SHEET
-    _, _, _, _, px, py, pw, _ = next(p for p in PARTS if p[0] == "print")
-    c = pw / 400
-    u, g = ease((t - s["on"] - 0.15) / 1.05), ease((t - s["on"]) / 0.12) * ease((s["off"] - t) / 0.34)
-    x = (px + (s["x"] - 200) * c) * (1 - u) + s["to"][0] * u
-    y = (py + (s["y"] - 430) * c) * (1 - u) + s["to"][1] * u - 26 * np.sin(np.pi * u)
-    w, q = (s["w"] * c * (1 - u) + s["wide"] * u) * Z, leaf()
-    k, r = (q.width - 8) / w, np.radians(s["turn"] * u)
-    co, si = np.cos(r) * k, np.sin(r) * k
-    n = round(np.hypot(w, w * 1.4143) / 2 + 60 * Z)
-    x0, y0 = round(x * Z) - n, round(y * Z) - n
-    dx, dy = x * Z - x0, y * Z - y0
-    im = q.transform((2 * n, 2 * n), Image.AFFINE, (co, -si, q.width / 2 - co * dx + si * dy, si, co, q.height / 2 - si * dx - co * dy), Image.BICUBIC)
-    m = np.asarray(im.getchannel(3).filter(ImageFilter.GaussianBlur((5 + 15 * u) * Z)), np.float32) / 255 * 0.5 * ease(u * 4)
-    dark(a, m, x0 + n, y0 + n + (3 + 13 * u) * Z, g)
-    p = np.array(im, np.float32) / 255
-    p[..., :3] *= np.array([0.985, 0.965, 0.925], np.float32) * (1 - 0.06 * u)
-    lay(a, p, x0 + n, y0 + n, g)
+@lru_cache(1)
+def room(i):
+    b = Image.fromarray((np.clip(ground(i / FPS)[:: 3, :: 3], 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(20 * Z / 3))
+    return np.asarray(b.resize((W, H), Image.BICUBIC), np.float32) / 255 * 0.26 + far()
 
 
 def whole(i):
     t = i / FPS
     a = ground(t)
-    if t >= TITLE_AT - 0.6:
-        x = np.linspace(0, 1, W, dtype=np.float32)[None, :, None]
-        a *= 1 - ease((t - TITLE_AT + 0.6) / 1.2) * (0.22 + 0.42 * np.clip((x - 0.46) / 0.3, 0, 1))
+    if t >= RISE:
+        # the room goes soft and dark behind what is held up in it, with a little of its own warmth left above
+        k = ease((t - RISE) / 1.8)
+        a += (room(i) - a) * k
     for name, clip, on, off, x, y, w, kind in PARTS:
         if not on <= t < off:
             continue
@@ -261,10 +211,6 @@ def whole(i):
         if name == "pages":
             turned(a, k, x * Z, y * Z + up, w, kind, g)
             continue
-        if kind == "phone":
-            p, r = cut(name, max(0, k), w, 38)
-            device(a, p, round(r), x * Z, y * Z + up, g)
-            continue
         p, r = cut(name, max(0, k), w, kind)
         if kind == "":
             dark(a, glow(p, 16 * Z, 0.62), x * Z, y * Z + up, g)
@@ -275,9 +221,7 @@ def whole(i):
             s, m = shade(p.shape[1], p.shape[0], r, 17 * Z, 0.55)
             dark(a, m, x * Z, y * Z + up, g)
         lay(a, p, x * Z, y * Z + up, g)
-    if SHEET["on"] <= t < SHEET["off"]:
-        paper(a, t)
-    screens(a, t)
+    stage(a, t)
     s = t - ASK_AT
     if WHEN[0] <= s < 7.9:
         g = ease((s - WHEN[0]) / 0.45) * (1 - ease((s - 7.4) / 0.5))
@@ -305,7 +249,7 @@ def whole(i):
             put(a, named(n), W / 2, y * Z, g)
     if t >= TITLE_AT:
         p, _, _ = word("end")
-        lay(a, p, 1100 * Z, 344 * Z + (1 - out((t - TITLE_AT) / 1.2)) * 12 * Z, ease((t - TITLE_AT) / 0.9))
+        lay(a, p, 1096 * Z, 338 * Z + (1 - out((t - TITLE_AT) / 1.2)) * 12 * Z, ease((t - TITLE_AT) / 0.9))
     a *= ease((t + 0.05) / 0.5) * ease((END - t) / 1.4)
     return np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8).tobytes()
 

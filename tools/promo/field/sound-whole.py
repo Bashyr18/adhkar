@@ -1,16 +1,16 @@
 """The sound of the whole film: python sound-whole.py RECORDINGS_DIR OUT.wav     (MUSIC=path: the maintainer's own copy, never committed)
 One soundtrack from the first frame to the last. The plain keeps the sounds sound.py gave it, the journey keeps those of film-sound.py,
-each moved to where it now stands. The song is one recording, one
-unbroken run from its first note: in as the sun comes over Samarkand, once the words of the adhān are over, and on without a stop to its own
-pause (156.4), which falls on the name.
-While the rain's duʿāʾ and the verse stand to be read it goes on far off, under them, and comes near again."""
+each moved to where it now stands. The song is there from the first second, near but not in front; it goes before the first word of the adhān,
+and once the last one is over it comes back at the start of a line and sings on without a stop, to a breath of its own under the name.
+While the rain's duʿāʾ and the verse stand to be read it goes on far off, under them, and comes near again.
+Everything that is neither the adhān nor the song is kept a little under them, and most of all while the Qurʾān is searched."""
 import json, os, re, sys, wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 old = open(os.path.join(HERE, "../film-sound.py"), encoding="utf8").read()
 new = open(os.path.join(HERE, "sound.py"), encoding="utf8").read()
 CLOCK = json.load(open(os.path.join(HERE, "../../../build/field/clock.json")))
-END_AT = 206.2
+END_AT = 210.7
 RIVER, PLAIN, HOME = 36.1, 53.9, 108.2  # what each part's own clock is behind the film's
 exec(compile(old.split("# ---- the last of the night")[0].replace("48000, 12.0, 80.0", f"48000, 0.0, {END_AT}").replace("__file__", repr(os.path.join(HERE, "../film-sound.py"))), "film-sound.py", "exec"))
 # from here HERE is tools/promo, as film-sound.py has it
@@ -69,11 +69,15 @@ bed("windtrees", 174.4, 180, [[174.4, -52], [176.6, -31], [178, -30], [180, -50]
 # ---- a finger on the glass, small and close, each time one is seen: the plan, the fast, the night, the answer, its picture, its light, the
 # card at dusk, the page, the road, the deed. The page that leaves the app is paper, and is heard to be
 LOUD = db(FIELD + 5)
-for t, p in ((88.53, -0.35), (108.03, -0.4), (109.53, -0.35), (113.7, -0.35), (115.03, 0.35), (116.73, 0.35), (117.73, 0.4), (122.83, 0.35), (127.5, 0.35), (132.93, 0.5), (181.03, -0.4)):
+for t, p in ((88.53, -0.35), (106.28, -0.35), (107.83, -0.35), (109.38, -0.35), (113.7, -0.35), (115.03, 0.3), (116.73, 0.3), (117.73, 0.35), (123.43, 0.4), (127.43, 0.35), (132.93, 0.5), (181.03, -0.4), (197.03, 0.35), (199.03, 0.35), (201.03, 0.35)):
     again("drops2", 4.51, t, -25, 4.45, 0.34, rate=1.22 + 0.1 * R.random(), lo=180, hi=3400, pan=p, air=0.08, secs=0.5, fin=0.003, fout=0.2)
 again("page2", 0.74, 128.05, -21, 0.18, 1.9, rate=0.9, lo=130, hi=9000, pan=[[127.6, 0.45], [128.9, -0.25]], air=0.1, fin=0.04, fout=0.35)
 again("page1", 0.72, 128.95, -27, 0.03, 1.6, rate=0.86, lo=120, hi=6000, pan=-0.25, air=0.1, fin=0.04, fout=0.4)
 LOUD = 1.0
+# ---- what stands in the air moves the air: a breath of real wind as each one comes and as it goes, nearer for the three together
+for a, b, d, l, r in ((19.3, 21.6, -31, 0.7, -0.5), (19.5, 21.8, -33, -0.8, -0.1), (23.7, 25.4, -30, -0.5, 0), (24, 25.4, -32, 0.6, 0), (105, 106.7, -38, -0.8, -0.4), (110.8, 111.8, -41, -0.3, -0.8), (113.6, 115, -40, 0.8, 0.4), (118.4, 119.4, -42, 0.4, 0.8), (119.3, 120.6, -40, 0.8, 0.5), (123.9, 124.9, -42, 0.5, 0.8), (126.1, 127.4, -40, 0.8, 0.4), (146.7, 148.6, -39, -0.7, 0.3), (151.9, 153, -40, 0.3, -0.6), (194.2, 196.6, -34, -0.3, 0.4), (202.3, 204.4, -34, -0.8, -0.4)):
+    m = a + (b - a) * 0.45
+    bed("windtrees", a, b, [[a, -56], [m, d], [b, -58]], start=30 + a % 9, lo=140, hi=2400, fin=0.3, fout=0.4, pan=[[a, l], [b, r]])
 # ---- the two long falls have weight under them; the rain stands on both sides of us, and the birds of two mornings further apart
 bed("windtrees", 116.2, 120.2, [[116.2, -50], [117.8, -30], [118.6, -29], [120.2, -52]], start=44, lo=45, hi=420, fin=0.8, fout=1.2, pan=[[116.2, -0.3], [120.2, 0.3]])
 bed("windtrees", 153.8, 157.2, [[153.8, -50], [155.8, -29], [156.5, -29], [157.2, -50]], start=8, lo=45, hi=420, fin=0.8, fout=0.6)
@@ -100,11 +104,18 @@ def sung(rec, to, at, fin, fout):
 
 
 IN = 48.9
-FAR = ((0, 0), (73.6, 0), (75.6, -8), (79.6, -8), (81.8, 0), (99, 0), (100.9, -8), (104.8, -8), (106.8, 0))
-sung(0.3, 157.4, IN, 0.05, 0.9)
+FAR = ((0, -5), (13.5, -5), (17, 0), (73.6, 0), (75.6, -8), (79.6, -8), (81.8, 0), (99, 0), (100.9, -8), (104.8, -8), (106.8, 0))
+# from its first note until the call; then from the start of a line (20.65), so that it swells on Istanbul's lightning and falls quiet, and
+# bursts out, as the devices rise
+sung(0.3, 27.9, 0.0, 0.25, 3.6)
+sung(20.65, 180.7, IN, 0.05, 0.9)
 music *= db(-17) / level(music[:, int(90 * SR) : int(200 * SR)])
 music *= db(np.interp(np.arange(N) / SR, *zip(*FAR)))
 
+# a quarter less of everything round them; the search the quietest of all
+LESS = db(np.interp(np.arange(N) / SR, (0, 89.6, 91.0, 100.4, 102.0), (-2.5, -2.5, -5.5, -5.5, -2.5)))
+mix *= LESS
+hits *= LESS
 # the places step back from the singing, only in the voice's own range
 voice = 20 * np.log10(slow(band(music, 400, 3600).mean(0), 0.09, 0.45) + 1e-7)
 back = np.clip((voice + 34) / 12, 0, 1) * 5

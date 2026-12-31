@@ -114,7 +114,7 @@ module.exports = async (page) => {
     if (c.part)
       clip = JSON.parse(
         await page.eval(`(function(){var q=${JSON.stringify(c.part)},e=document.querySelector(q),s=document.createElement('style'),p=${c.pad || 0};
-          s.textContent='html,body{background:transparent!important}body *{visibility:hidden!important}'+q+','+q+' *{visibility:visible!important}${c.less ? c.less + '{display:none!important}' : ''}';document.head.appendChild(s);
+          s.textContent='html,body{background:transparent!important}body *:not('+q+'):not('+q+' *){visibility:hidden!important}'+q+'{visibility:visible!important}${c.less ? c.less + '{display:none!important}' : ''}';document.head.appendChild(s);
           e.scrollIntoView({block:'center'});var r=e.getBoundingClientRect();
           return JSON.stringify({x:r.left+scrollX-p,y:r.top+scrollY-p,width:r.width+2*p,height:r.height+2*p,scale:1,round:parseFloat(getComputedStyle(e).borderTopLeftRadius)||0})})()`)
       );
