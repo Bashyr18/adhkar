@@ -1,4 +1,4 @@
-"""The ten wallpapers. Each is composed three times, for a phone (4320 x 9600), a tablet (6400 x 6400, which survives being
+"""The eleven wallpapers. Each is composed three times, for a phone (4320 x 9600), a tablet (6400 x 6400, which survives being
 turned) and a desktop (7680 x 4320): never one picture cut to fit another. The masjids, the dome and the lantern are the
 app's own models, drawn large by tools/art/render.js into build/wall/raw; everything else is made here.
 
@@ -202,7 +202,7 @@ def sm(a, b, x):
     return t * t * (3 - 2 * t)
 
 
-# ---------- the ten ----------
+# ---------- the eleven ----------
 FOOT = 1.0  # a masjid's picture ends at its foot
 
 
@@ -477,6 +477,160 @@ def layl(p):
     return p.done(vignette=0.10)
 
 
+def cone(x, y, ax, ay, bx, by, ra, rb, pads=0.0):
+    """how far from a finger: ra thick at its tip and rb at its root, a little fuller between the joints"""
+    vx, vy = bx - ax, by - ay
+    t = np.clip(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1)
+    return np.hypot(x - ax - t * vx, y - ay - t * vy) - (ra + (rb - ra) * t + pads * np.cos(t * 6.28 * 2.6))
+
+
+def oval(x, y, cx, cy, rx, ry, turn=0.0):
+    c, n = np.cos(np.deg2rad(turn)), np.sin(np.deg2rad(turn))
+    u, v = (x - cx) * c + (y - cy) * n, (y - cy) * c - (x - cx) * n
+    k = np.hypot(u / rx, v / ry)
+    return (k - 1) * min(rx, ry)
+
+
+def join(a, b, k):
+    """two shapes run together, as flesh does"""
+    h = np.clip(0.5 + 0.5 * (b - a) / k, 0, 1)
+    return b + (a - b) * h - k * h * (1 - h)
+
+
+def moved(h, x, y):
+    """what lies x to the right and y below each place, the edge going on as it is"""
+    H, W = h.shape
+    return h[np.clip(np.arange(H) + y, 0, H - 1)][:, np.clip(np.arange(W) + x, 0, W - 1)]
+
+
+def seven(x, y):
+    """The seven places, from above, facing up: how far each point is from the nearest (below 0 within), and how much of its
+    weight rests there. x from the middle line; the whole is about 680 across and 1,250 long."""
+    side = np.abs(x)
+    # the outline of a hand laid flat, its fingers together
+    palm = np.hypot(side - 227, y - 316) - 19
+    for cx, cy, r in [(254, 311, 20), (282, 313, 20), (307, 322, 18)]:
+        palm = join(palm, np.hypot(side - cx, y - cy) - r, 14)
+    palm = join(palm, oval(side, y, 231, 380, 30, 44, 16), 28)
+    palm = join(palm, oval(side, y, 299, 374, 28, 50, -14), 28)
+    palm = join(palm, oval(side, y, 263, 402, 36, 32), 34)
+    palm = join(palm, np.hypot(side - 266, y - 356) - 40, 20)
+    hand = join(palm, cone(side, y, 184, 312, 208, 374, 12.5, 18, 0.6), 14)
+    pads = []
+    for x0, tip, base, r in [(225, 203, 332, 12.2), (254, 184, 328, 12.8), (283, 200, 330, 12.2), (311, 238, 340, 10.8)]:
+        x1 = x0 + (x0 - 262) * 0.10
+        hand = join(hand, cone(side, y, x1, tip, x0, base, r, r + 1.4, 0.6), 6)
+        n = base - tip - 20
+        # the tip rests hardest, then each joint's own pad, with the crease between them hardly touching
+        for f, l, w in [(0.05, 0.17, 1.0), (0.44, 0.15, 0.72), (0.80, 0.14, 0.66)]:
+            pads.append((x1 + (x0 - x1) * f, tip + n * f, r * 0.92, n * l, 0, w))
+    pads += [(189, 324, 11, 19, -20, 0.9), (211, 372, 17, 30, -16, 0.95), (228, 384, 27, 36, 14, 1.0), (301, 378, 24, 44, -14, 1.0)]
+    pads += [(266, 418, 40, 17, 0, 0.86), (229, 318, 15, 13, 0, 0.74), (255, 313, 15, 13, 0, 0.8), (281, 315, 15, 13, 0, 0.8), (306, 325, 14, 13, 0, 0.74)]
+    weigh = np.zeros_like(side)
+    for cx, cy, rx, ry, turn, w in pads:
+        c, n = np.cos(np.deg2rad(turn)), np.sin(np.deg2rad(turn))
+        u, v = (side - cx) * c + (y - cy) * n, (y - cy) * c - (side - cx) * n
+        weigh = np.maximum(weigh, w * np.exp(-(((u / rx) ** 2 + (v / ry) ** 2) ** 1.5) * 0.7))
+    hollow = np.exp(-((((side - 266) / 21) ** 2 + ((y - 352) / 20) ** 2) ** 1.2))
+    hands = (0.50 + 0.50 * weigh) * (1 - 0.52 * hollow)
+    # the three lines of the palm, where the sand was left standing
+    t = (side - 214) / 100
+    for line, wide, a in [(334 + 20 * t - 24 * t * t, 2.2, 0.15), (346 + 40 * t, 2.0, 0.11)]:
+        hands *= 1 - a * np.exp(-(((y - line) / wide) ** 2)) * sm(-0.02, 0.12, t) * sm(1.0, 0.78, t)
+    r = np.hypot(side - 214, y - 392)
+    hands *= 1 - 0.16 * np.exp(-(((r - 48) / 2.3) ** 2)) * sm(338, 352, y) * sm(430, 404, y) * (side > 214)
+    # the forehead, and the nose under it
+    q = np.abs(x / 49) ** 2.5 + np.abs((y - 150) / 44) ** 2.5
+    brow = (q ** (1 / 2.5) - 1) * 44
+    nose = oval(x, y, 0, 252, 13, 18)
+    knee = join(oval(side, y, 231, 758, 43, 50), oval(side, y, 229, 796, 34, 38), 22)
+    foot = oval(side, y, 66, 1316, 43, 20, 9)
+    foot = join(foot, np.hypot(side - 43, y - 1309) - 25, 24)
+    foot = join(foot, np.hypot(side - 112, y - 1327) - 15, 24)
+    for cx, cy, rx, ry in [(38, 1238, 19, 24), (72, 1240, 12.4, 15.5), (97, 1250, 11.6, 14), (119, 1264, 10.8, 12.6), (138, 1281, 10, 11.4)]:
+        foot = join(foot, oval(side, y, cx, cy, rx, ry, (cx - 38) * 0.18), 3)
+    d = np.minimum.reduce([hand, brow, nose, knee, foot])
+    return d, np.where(y > 1100, 0.78, np.where((y < 480) & (side > 140), hands * 1.08, np.where(y < 230, 0.94, 1.0)))
+
+
+def sujud(p):
+    """The seven places of sujūd, left in the sand (al-Bukhārī 812)."""
+    span = p.pick(1.12, 0.78, 0.78) * p.m  # forehead to toes
+    k = span / 1250
+    cx, top = p.pick(0.5, 0.5, 0.665) * p.W, p.pick(0.345, 0.125, 0.125) * p.H
+    X = (np.arange(p.W, dtype=np.float32)[None] - cx) / k
+    Y = (np.arange(p.H, dtype=np.float32)[:, None] - top) / k + 105
+    q = p.m / k
+    wob = lambda cells, seed, a, o=3: (p.noise(q / cells, seed, o) - 0.5) * a
+    # no mark is ruled, and an edge of sand crumbles
+    # (the toes are small: there it crumbles less, or they would be lost)
+    firm = 1 - 0.72 * sm(1150, 1200, Y)
+    x = X + (wob(60, 501, 10) + wob(13, 502, 3.4) + wob(3.2, 505, 1.9, 2)) * firm
+    y = Y + (wob(60, 503, 10) + wob(13, 504, 3.4) + wob(3.2, 506, 1.9, 2)) * firm
+    d, press = seven(x, y)
+    del x, y
+    near = np.exp(-np.clip(d, 0, None) / 46)
+    # wind-smoothed ground: slow swells, and the faintest ripples, which stop short of where someone knelt
+    az, el = np.deg2rad(p.pick(218, 214, 206)), np.deg2rad(22)
+    lx, ly = np.cos(az), np.sin(az)
+    way = X * np.cos(az + 0.5) + Y * np.sin(az + 0.5) + wob(210, 521, 230) + wob(60, 522, 34)
+    ripple = np.sin(way * 6.2832 / 41)
+    ripple = (ripple + 0.28 * np.sin(way * 12.5664 / 41 + 0.9)) * 0.40 * sm(0.38, 0.70, p.noise(q / 330, 523, 2)) * (1 - near) ** 2
+    ground = wob(520, 511, 26) + wob(150, 512, 4) + ripple
+    del way, ripple
+    floor = 13.5 * (1 - np.exp(-np.clip(np.logaddexp(0, -d / 1.5) * 1.5, 0, 60) / 6.0)) * press
+    floor *= 0.90 + 0.20 * p.noise(q / 70, 515, 2)
+    # what was pushed aside stands round it, broken
+    lump = p.noise(q / 9, 516, 3)
+    rim = 3.0 * np.exp(-(((d - 6.5) / 6.5) ** 2)) * sm(0.30, 0.72, lump) * 1.5 * (0.45 + 0.55 * firm)
+    h = ground + gaussian_filter(rim - floor, 1.5 * k)
+    # grains, coarser where the sand was broken
+    broken = np.exp(-((d / 10) ** 2))
+    h += (p.noise(q / 2.0, 513, 2) - 0.5) * (0.34 + 0.55 * broken) + (p.noise(q / 5.5, 514, 2) - 0.5) * (0.42 + 1.5 * broken)
+    r = np.random.default_rng(77)
+    crumbs = np.zeros_like(h)
+    for _ in range(int(2600 * p.W * p.H / p.m / p.m)):
+        i, j = int(r.random() * p.H), int(r.random() * p.W)
+        if r.random() > 0.003 + 0.25 * near[i, j] ** 5:
+            continue
+        a = (0.6 + 1.5 * r.random() ** 3) * k
+        n = int(a) + 2
+        i0, i1, j0, j1 = max(0, i - n), min(p.H, i + n + 1), max(0, j - n), min(p.W, j + n + 1)
+        yy, xx = np.mgrid[i0:i1, j0:j1]
+        bump = np.sqrt(np.clip(1 - ((yy - i) ** 2 + ((xx - j) * (0.65 + 0.7 * r.random()) + (yy - i) * (r.random() - 0.5)) ** 2) / (a * a), 0, None)) * a / k * 0.42
+        crumbs[i0:i1, j0:j1] = np.maximum(crumbs[i0:i1, j0:j1], bump)
+    h += crumbs
+    del crumbs, lump, rim, floor
+    # the light is low, from the upper left
+    gy, gx = np.gradient(h, 1 / k)
+    lam = np.clip((-gx * lx * np.cos(el) - gy * ly * np.cos(el) + np.sin(el)) / np.sqrt(1 + gx * gx + gy * gy), 0, None) / np.sin(el)
+    del gx, gy
+    # what stands between a place and the light: near things throw a hard shadow, far ones a soft one
+    steep = np.full_like(h, -9)
+    r = 0.7
+    while r < 44:
+        steep = np.maximum(steep, (moved(h, int(round(lx * r * k)), int(round(ly * r * k))) - h) / r)
+        r *= 1.17
+    lit = sm(np.tan(el) + 0.085, np.tan(el) - 0.085, steep)
+    del steep
+    # how much of the sky a place sees, and the warm light its lit side gives back
+    small = max(1, int(round(4 * k)))
+    lo = h[::small, ::small]
+    up = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((p.W, p.H), Image.BICUBIC))
+    open_ = up(np.clip(1 - 0.075 * np.clip(gaussian_filter(lo, 9 * k / small) - lo, 0, None) - 0.045 * np.clip(gaussian_filter(lo, 26 * k / small) - lo, 0, None), 0.30, 1))
+    edge = np.clip(lam - 0.92, 0, None) ** 1.15 * lit
+    back = up(gaussian_filter((edge * (d < 2))[::small, ::small], 11 * k / small))
+    fall = 0.07 + 0.93 * np.exp(-(p.dist(cx / p.W, (top + 330 * k) / p.H, p.pick(0.66, 0.64, 0.74), p.pick(1.0, 0.72, 0.74)) ** 2))
+    # sand is not one colour: each grain has its own, and here and there one of quartz
+    tone = 1 + (p.noise(q / 1.5, 531, 2) - 0.5) * 0.42 + (p.noise(q / 70, 532, 3) - 0.5) * 0.22
+    sky = ramp(p.y, [(0, "#0b1128"), (0.5, "#141d3e"), (1, "#090e22")])[:, None]
+    flat = np.minimum(lam, 1) ** 1.4 * lit * fall
+    p.im = sky * (open_ * tone)[..., None]
+    p.im = p.im + (flat * tone)[..., None] * lin(hx("#959bb8")) * 0.088
+    p.im += (edge * fall * tone)[..., None] * lin(hx("#ffc588")) * 0.56 + (back * open_ * fall * tone)[..., None] * lin(hx("#e59a5c")) * 0.10
+    return p.done(0.0045, 0.16)
+
+
 # where the camera stood for the earth (SHOT.limb in tools/promo/world/journey.js): 3.1 radii out, looking past its edge
 LIMB = {"phone": 118, "tablet": 118, "desk": 108}
 
@@ -505,7 +659,7 @@ def ard(p):
     return p.done(0.003)
 
 
-ALL = [fajr, hilal, badr, layl, dabab, sahel, thalj, matar, fanus, ard]
+ALL = [fajr, hilal, badr, layl, dabab, sahel, thalj, matar, fanus, ard, sujud]
 if __name__ == "__main__":
     q = argparse.ArgumentParser()
     q.add_argument("names", nargs="*")

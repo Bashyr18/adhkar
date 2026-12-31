@@ -435,7 +435,7 @@ shown.forEach(([f, src]) => {
   const js = fs.readFileSync(path.join(__dirname, '../web/js/v-wall.js'), 'utf8'),
     dir = path.join(__dirname, '../web/img/wall'),
     names = [...js.matchAll(/^\s*\['([a-z]+)', '[^']+', '[^']+'/gm)].map((m) => m[1]);
-  ok(names.length === 10, 'ten wallpapers: ' + names.length);
+  ok(names.length === 11, 'eleven wallpapers: ' + names.length);
   for (const n of names)
     for (const f of ['phone', 'tablet', 'desk'])
       ok(

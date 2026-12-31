@@ -1,4 +1,4 @@
-/* Wallpapers: ten quiet pictures, each composed on its own for a phone, a tablet and a desktop (tools/art/wallpapers.py).
+/* Wallpapers: eleven quiet pictures, each composed on its own for a phone, a tablet and a desktop (tools/art/wallpapers.py).
    img/wall/<name>-<form>.webp is the picture itself, up to 9,600 across its longer side; view/ holds what is looked at
    here, so the large one is opened only to be saved or set. */
 (function () {
@@ -12,6 +12,7 @@
     };
   var ALL = [
       ['fajr', 'Fajr', 'الفجر'],
+      ['sujud', 'Sujūd', 'السجود'],
       ['hilal', 'New moon', 'الهلال'],
       ['dabab', 'Mist', 'الضباب'],
       ['badr', 'Full moon', 'البدر'],

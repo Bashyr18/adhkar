@@ -7,12 +7,13 @@ Adhkar
 Morning & evening adhkar, offline Quran, duas, prayer times, Qibla and widgets
 
 ## What's new in v14.25.0 (500 chars max)
-• Wallpapers: ten quiet pictures, each made for phone, tablet and desktop, to save or set
-• New share cards in Night, Dawn or Day. Sharing opens at once, and saving keeps the largest picture your device can make
-• The Today sky follows your finger again, and marking a prayer is instant
-• Salah page: the next prayer first, the rest one tap away
-• For sisters: the questions asked most in your days, where you need them
-• Faster search, and reminders set again after a restart
+• Forgot to log a prayer? One quiet evening note, one tap logs them all. Log a fast from the Iftar reminder
+• Wallpapers for phone, tablet and desktop, and new share cards in Night, Dawn or Day
+• A Quran reminder that stays until you have read, if you wish
+• The Quran home shows what is due to revise
+• The floating dhikr answers a gentle shake
+• Lighter on the battery, faster search, and Back returns to your place
+• Correct Isha in Ramadan with the Umm al-Qura method
 
 ## Full description (4000 chars max)
 Adhkar is an Islamic app for every day: the full Quran to read, hear and memorise, morning and evening adhkar (also written athkar or azkar), duas, prayer times and the Qibla in one calm place. It works offline, with no ads, no account and no tracking.
@@ -73,7 +74,7 @@ FRIDAY, RAMADAN AND FOR SISTERS
 • For sisters: excused days pause prayer reminders, keep your streak and count the fasts to make up, privately on-device
 
 PRINTABLES, WALLPAPERS & EVERY SCREEN
-• Ten quiet wallpapers for phone, tablet and desktop
+• Eleven quiet wallpapers for phone, tablet and desktop
 • Phones, tablets, foldables and Wear OS watches; light, dark and auto themes, 5 accents and full Arabic UI
 • Printable 1-Year Wall Planner, Masjid Adhkar After Salah, Masjid Salah Timetable, Morning/Evening booklets and AES-256-GCM password-sealed Wasiyyah
 • Encrypted LAN Wi-Fi sync with Adhkar for Windows and weekly local backups
@@ -93,12 +94,13 @@ Open source (GPL-3.0).
 
 
 ### What's new in v14.25.0 (500 chars max)
-• خلفيات: عشر صور هادئة، لكل من الهاتف واللوحي والحاسوب، تحفظها أو تعيّنها
-• بطاقات مشاركة جديدة: ليل وفجر ونهار، تُفتح المشاركة فورًا، ويُحفظ أكبر مقاس يستطيعه جهازك
-• سماء صفحة اليوم تتبع إصبعك من جديد، وتسجيل الصلاة فوري
-• صفحة الصلاة: الصلاة التالية أولًا، والبقية بلمسة
-• للأخوات: أكثر ما يُسأل عنه في أيامكِ، حيث تحتاجينه
-• بحث أسرع، وتعود التذكيرات بعد إعادة تشغيل الهاتف
+• نسيت تسجيل صلاة؟ إشعار هادئ في المساء، ولمسة تسجّلها كلها. وسجّل صيامك من تذكير الإفطار
+• خلفيات للهاتف واللوحي والحاسوب، وبطاقات مشاركة جديدة: ليل وفجر ونهار
+• تذكير للقرآن يبقى حتى تقرأ إن أردت
+• صفحة القرآن تعرض ما حان للمراجعة
+• الذكر العائم يستجيب لهزّة خفيفة
+• استهلاك أقل للبطارية، وبحث أسرع، والرجوع يعيدك إلى مكانك
+• العشاء في رمضان على طريقة أم القرى في وقتها
 
 ### Full description (4000 chars max)
 أذكار تطبيق إسلامي هادئ يجمع القرآن الكريم وأذكار الصباح والمساء والأدعية ومواقيت الصلاة والقبلة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.

@@ -175,9 +175,9 @@ final class Overlay {
         LinearLayout.LayoutParams under = new LinearLayout.LayoutParams(-1, -2);
         under.topMargin = -dp(c, 3);
         words.addView(line, under);
-        /* the marks above the letters weigh less than the letters: the pair sits a little lower to look centred */
-        ar.setTranslationY(dp(c, L.ar ? 3 : 1));
-        line.setTranslationY(dp(c, L.ar ? 3 : 1));
+        /* the marks below the letters keep clear of the line under them */
+        ar.setTranslationY(dp(c, L.ar ? 1 : -1));
+        line.setTranslationY(dp(c, L.ar ? 4 : 2));
 
         Ring ring = new Ring(c, dress.acc);
         ring.setContentDescription(auto ? L.t("Count 33 at your pace", "عُدّ ٣٣ على مهلك") : ask);
