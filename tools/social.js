@@ -42,6 +42,8 @@ const phone = (img, w, time, style = '') =>
   `<div class="dev" style="--w:${w}px;width:${w}px;${style}"><i class="key" style="top:24%;height:12%"></i><i class="key" style="top:39%;height:7%"></i><div class="rim"><div class="scr">${time ? `<div class="bar"><span>${time}</span>${SIGNS}</div>` : ''}<i class="cam"></i><img src="${img}" alt="${time ? '' : 'wall'}" ${time ? '' : 'style="aspect-ratio:360/778;object-fit:cover"'}></div></div></div>`;
 const slab = (kind, img, w, style = '', at = '50% 0') =>
   `<div class="dev ${kind}" style="--w:${w}px;width:${w}px;${style}"><div class="rim"><div class="scr"><img src="${img}" alt="" style="aspect-ratio:16/10;object-fit:cover;object-position:${at}"></div></div></div>`;
+const watch = (img, w, style = '') =>
+  `<div class="watch" style="--w:${w}px;${style}"><div class="band"></div><i class="crown"></i><div class="case"><div class="face"><img src="${img}" alt=""></div></div></div>`;
 const set = (style, inner) => `<div class="set" style="${style}">${inner}</div>`;
 
 /* Google's own badge, unaltered, with at least a quarter of its height clear round it */
@@ -99,8 +101,8 @@ const T = {
     ar: ['يومك كلُّه في مكان واحد', 'مجانًا وبلا إعلانات']
   },
   '04-every-screen': {
-    en: ['On every screen', 'Phone, tablet and computer'],
-    ar: ['على كل شاشة', 'الهاتف واللوحي والحاسوب']
+    en: ['On every screen', 'Phone, tablet, computer and watch'],
+    ar: ['على كل شاشة', 'الهاتف واللوحي والحاسوب والساعة']
   },
   '05-quran': {
     en: ['The whole Qurʾān, to read, hear and keep', 'Find any verse by a few words of it'],
@@ -175,7 +177,8 @@ const card = (id, ar) => {
           foot(ar, 112, `${L}:54px;bottom:50px`) +
           set(`${R}:118px;top:44px`, slab('pc', still('today-desk' + s), 640, `transform:rotateY(${k * -5}deg)`)) +
           set(`${R}:418px;top:336px`, slab('tab', still('today-tab' + s), 356, `transform:rotateY(${k * 9}deg)`)) +
-          set(`${R}:44px;top:156px`, phone(still('today' + s), 202, '5:24', `transform:rotateY(${k * -9}deg)`))
+          set(`${R}:44px;top:156px`, phone(still('today' + s), 202, '5:24', `transform:rotateY(${k * -9}deg)`)) +
+          set(`${R}:263px;top:352px`, watch(`../docs/guide/shots/watch/wear-tasbih${s}.webp`, 138))
       };
     case '05':
       return {

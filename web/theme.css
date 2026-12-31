@@ -12125,6 +12125,12 @@ body:has(.rem-hub) #toast.on {
   text-align: center;
   overflow-wrap: anywhere;
 }
+@media (max-width: 345px) {
+  .yo-m b {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
+}
 .yo-m[aria-pressed='true'] {
   background: var(--gold-soft);
 }

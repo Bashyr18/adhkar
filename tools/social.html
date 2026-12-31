@@ -52,6 +52,17 @@ canvas.qr { display: block; box-shadow: 0 14px 34px -12px rgba(6,10,26,.6); }
 .dev.pc .rim { border-radius: calc(var(--w) * .0145); padding: calc(var(--w) * .009); }
 .dev.pc .scr { border-radius: calc(var(--w) * .007); }
 .set { position: absolute; z-index: 4; perspective: 2600px; transform-style: preserve-3d; }
+/* a round watch on its strap */
+.watch { position: relative; width: var(--w); height: calc(var(--w) * 1.86); display: flex; align-items: center; justify-content: center; }
+.watch .band { position: absolute; left: 17%; right: 17%; top: 0; bottom: 0; border-radius: calc(var(--w) * .16) / calc(var(--w) * .1);
+  background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, rgba(0,0,0,.55)), linear-gradient(90deg, #15161b, #3a3d47 10%, #24262d 28%, #24262d 72%, #3a3d47 90%, #15161b);
+  box-shadow: 0 calc(var(--w) * .1) calc(var(--w) * .2) rgba(5,8,22,.55), inset 0 calc(var(--w) * .12) calc(var(--w) * .12) rgba(0,0,0,.35), inset 0 calc(var(--w) * -.12) calc(var(--w) * .12) rgba(0,0,0,.35); }
+.watch .case { position: relative; width: 100%; aspect-ratio: 1; border-radius: 50%; padding: calc(var(--w) * .035);
+  background: conic-gradient(from 210deg, #5c5f69, #a9acb6 12%, #4a4d57 26%, #1d1e24 46%, #34363f 62%, #8d909b 80%, #5c5f69);
+  box-shadow: 0 calc(var(--w) * .12) calc(var(--w) * .24) rgba(5,8,22,.7), 0 0 0 calc(var(--w) * .008) rgba(0,0,0,.5); }
+.watch .face { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #000; padding: calc(var(--w) * .03); }
+.watch .face img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.watch .crown { position: absolute; right: calc(var(--w) * -.035); top: 50%; width: calc(var(--w) * .05); height: calc(var(--w) * .13); margin-top: calc(var(--w) * -.065); border-radius: 0 4px 4px 0; background: linear-gradient(180deg, #3b3d46, #a0a3ad 50%, #3b3d46); }
 /* a sheet of parchment for the code */
 .leaf { background: #f8f2e4; color: #111a33; border-radius: 44px; box-shadow: 0 50px 110px -30px rgba(5,8,22,.75); display: flex; flex-direction: column; align-items: center; }
 .leaf canvas.qr { box-shadow: none; }
@@ -140,14 +151,14 @@ window.renderCard = async function (cfg) {
     b.style.color = d[0] + d[1] + d[2] > 380 ? '#1c1a16' : '#f7f4ec';
   });
   /* every screen brought to the very size it is shown at, once and well, before it is tilted */
-  for (const i of el.querySelectorAll('.dev .scr > img')) {
+  for (const i of el.querySelectorAll('.dev .scr > img, .watch .face img')) {
     const st = getComputedStyle(i), W = Math.round(i.offsetWidth * cfg.zoom), H = Math.round(i.offsetHeight * cfg.zoom),
       k = Math.max(W / i.naturalWidth, H / i.naturalHeight), sw = W / k, sh = H / k,
       [ax, ay] = st.objectPosition.split(' ').map((v) => parseFloat(v) / 100),
       b = await createImageBitmap(i, Math.round((i.naturalWidth - sw) * ax), Math.round((i.naturalHeight - sh) * ay), Math.round(sw), Math.round(sh), { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }),
       c = document.createElement('canvas');
     c.width = W; c.height = H;
-    c.style.cssText = `display:block;width:${i.offsetWidth}px;height:${i.offsetHeight}px`;
+    c.style.cssText = `display:block;border-radius:${i.closest('.watch') ? '50%' : '0'};width:${i.offsetWidth}px;height:${i.offsetHeight}px`;
     c.getContext('2d').drawImage(b, 0, 0);
     i.replaceWith(c);
   }

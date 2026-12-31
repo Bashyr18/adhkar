@@ -844,6 +844,8 @@
     'White Day': 'من الأيام البيض',
     'Six of Shawwāl': 'ست من شوال',
     'Day of ʿArafah': 'يوم عرفة',
+    'Days of Tashrīq': 'أيام التشريق',
+    Tāsūʿāʾ: 'تاسوعاء',
     'The Day of ʿArafah': 'يوم عرفة',
     'ʿĪd al-Fiṭr': 'عيد الفطر',
     'ʿĪd al-Aḍḥā': 'عيد الأضحى',
