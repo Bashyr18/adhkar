@@ -24,6 +24,7 @@ final class Dial {
         o.tz=s.getString("faceTz","");o.method=s.getString("faceMethod","mwl");
         o.asr=s.getString("faceAsr","std");o.highLat=s.getString("faceHigh","angle");
         for(int i=0;i<6;i++)o.adj[i]=s.getInt("faceAdj"+i,0);
+        o.hijriAdj=s.getInt("hijriAdj",0);
         city=s.getString("faceCity","");
         SimpleDateFormat fmt=new SimpleDateFormat(android.text.format.DateFormat.is24HourFormat(c)?"HH:mm":"h:mm a",ar?new Locale("ar"):Locale.US);
         fmt.setTimeZone(PrayerCalc.zone(o));

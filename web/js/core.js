@@ -467,6 +467,8 @@
         duha: { on: false },
         white: { on: false },
         cards: { on: true },
+        /* once in the evening, when a prayer of the day is not written down (logging.js) */
+        log: { on: true },
         friday: { on: true },
         ramadan: { suhoor: true, suhoorMin: 45, iftar: true, ten: true, fitr: true, qada: true },
         smart: true
@@ -562,7 +564,8 @@
         lead: { len: 'usual', plan: {} },
         /* qiyām al-layl / tarāwīḥ: behind an imam, leading or at home, rakʿahs, and the quarter reached each night */
         tw: { way: '', rak: 8, part: 0, end: 0, to: {} },
-        rem: { khatm: '', tw: '', hifz: '' },
+        /* stay: the notice waits among the notices until its share is done */
+        rem: { khatm: '', tw: '', hifz: '', stay: false },
         home: '',
         night: '',
         till: 'on',
@@ -720,6 +723,8 @@
     } else if (s.excused.on) {
       s.excused.on = false;
     }
+    /* hers alone: a brother's record never holds one, whatever a backup says */
+    if (s.excused.on && s.profile && s.profile.gender === 'm') s.excused.on = false;
     /* sanitize free-form map & array entries so totals and views never throw on damaged backups */
     (function (q) {
       if (!q || typeof q !== 'object') return;
@@ -878,6 +883,7 @@
       ['khatm', 'tw', 'hifz'].forEach(function (k) {
         if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(q.rem[k]) < 0) q.rem[k] = '';
       });
+      q.rem.stay = q.rem.stay === true;
       if (['khatm', 'hifz', 'off'].indexOf(q.home) < 0) q.home = '';
       if ([2, 4, 6, 8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
       Object.keys(q.tw.to).forEach(function (k) {
@@ -1363,6 +1369,7 @@
       ['khatm', 'tw', 'hifz'].forEach(function (k) {
         if (!a.rem[k] && b.rem[k]) a.rem[k] = b.rem[k];
       });
+      if (b.rem.stay === true) a.rem.stay = true;
     }
     if (!a.home && b.home) a.home = b.home;
     if (!a.night && b.night) a.night = b.night;
@@ -2293,6 +2300,7 @@
     /* a finished session stays finished when a number is raised later, or a remembrance added: only taking away opens it */
     if (!was || n < had) markIfDone(S, date, ck);
     var is = !!S.done[date + '|' + ck];
+    if (is && !was && ck.indexOf('salah-') === 0 && A.logBySaying) A.logBySaying(date, ck.slice(6));
     A.save();
     return { completed: !was && is };
   };
@@ -3109,7 +3117,7 @@
   A.notYet = function (day, p) {
     A.N.haptic('tick');
     if (A.prayerExcused(day, p)) {
-      A.toast('This prayer fell during your break');
+      A.toast('This prayer fell in your excused days');
       return;
     }
     A.toast(P.NAMES[p] + ' begins at ' + A.fmtTxt(A.pday(day)[p]), 'clock');
@@ -3562,8 +3570,12 @@
             evening: dd.evening,
             sleep: dd.sleep,
             salah: dd.salah,
-            duha: dd.duha
+            duha: dd.duha,
+            /* answered either way: fasted, or marked as not fasted */
+            fast: !!(S.fasts[key] || S.ramadan.skip[key])
           },
+          /* the last day with a prayer written down: how long the evening's question has gone unanswered */
+          logged: A.lastLogged ? A.lastLogged() || S.profile.since || '' : '',
           yesterday: (function () {
             var yk = A.shift(key, -1);
             return {
@@ -3814,6 +3826,15 @@
       ev = receive('wEvents', ev);
       var changed = 0;
       ev.forEach(function (x) {
+        /* a fast, from the notice at ifṭār or in the evening */
+        if (x && x.p === 'fast' && x.d && x.on) {
+          if (x.d > A.today() || A.fastExcused(x.d) || S.fasts[x.d]) return;
+          S.fasts[x.d] = A.isRamadan(x.d) ? 'ramadan' : S.fastPlan[x.d] || 'sunnah';
+          delete S.fastPlan[x.d];
+          delete S.ramadan.skip[x.d];
+          changed++;
+          return;
+        }
         if (!x || !x.d || !x.p || A.PRAYERS.indexOf(x.p) < 0) return;
         if (x.on) {
           if (S.prefs.trackPrayers === false || !A.canLog(x.d, x.p)) return;

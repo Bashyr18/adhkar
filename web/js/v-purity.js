@@ -408,7 +408,7 @@
     nx.setAttribute('data-a', done ? 'pu-close' : 'pu-next');
     /* the address follows the step, so back and a reopened app land where you were */
     try {
-      history.replaceState(null, '', route(K, idx));
+      history.replaceState(history.state, '', route(K, idx));
     } catch (e) {}
     pb.setAttribute('aria-valuetext', document.getElementById('puR').textContent);
     /* the step's heading takes focus as the lesson opens and on each move, so a screen reader starts there */

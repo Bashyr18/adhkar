@@ -1937,7 +1937,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   ok(/Jumuʿah or Ẓuhr/.test(visit(fri, '#/salah')), 'a sister’s Ṣalāh list names Jumuʿah or Ẓuhr');
   A.S.excused.on = true;
   ok(
-    /On a break from ṣalāh/.test(visit(fri, '#/jumuah')) && !/data-a="fr-prayed"/.test(visit(fri, '#/jumuah')),
+    /Excused from ṣalāh/.test(visit(fri, '#/jumuah')) && !/data-a="fr-prayed"/.test(visit(fri, '#/jumuah')),
     'on a break, the Friday prayer is not asked of her'
   );
   A.S.excused.on = false;
@@ -2162,6 +2162,54 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   visit(kenv, '#/settings/toString');
   visit(kenv, '#/learn/toString');
   ok(!kenv.errors.length, 'Object.prototype route names never crash router or views');
+
+  /* Being excused from ṣalāh is a sister's alone: nobody else is ever offered it, shown it, or can start it */
+  for (const g of ['m', '', 'f']) {
+    const st = JSON.parse(JSON.stringify(settled));
+    st.profile.gender = g;
+    st.excused = { on: true, since: '2026-11-12' };
+    if (g !== 'm') st.excused.on = false;
+    const e = boot('2026-11-13T07:00:00Z', st),
+      seen = ['#/', '#/salah', '#/profile', '#/ramadan', '#/jumuah', '#/learn', '#/tracker']
+        .map((h) => visit(e, h))
+        .join('');
+    ok(!e.w.A.S.excused.on, 'no one is excused by a stray record: ' + g);
+    ok(/data-a="break-o/.test(seen) === (g === 'f'), 'offered to sisters alone: "' + g + '"');
+    if (g !== 'f') {
+      ok(!/Excused/.test(seen), 'and named to no one else: "' + g + '"');
+      e.w.A.acts['break-on']();
+      visit(e, '#/break');
+      ok(
+        !e.w.A.S.excused.on && !e.w.document.querySelector('.sheet [data-kind]'),
+        'nor can it be started: "' + g + '"'
+      );
+    }
+  }
+  /* the sheet asks about the period; a birth is a quiet link, and is not offered again within nine months of the last */
+  for (const [last, offered] of [
+    ['', true],
+    ['2026-06-01', false],
+    ['2026-01-10', true]
+  ]) {
+    const st = JSON.parse(JSON.stringify(settled));
+    st.profile.gender = 'f';
+    st.excused = { on: false, since: null, nifas: last ? [{ from: last, to: last }] : [] };
+    const e = boot('2026-11-13T07:00:00Z', st);
+    visit(e, '#/profile');
+    e.w.A.acts['break-on']();
+    const sh = e.w.document.querySelector('.sheet'),
+      link = sh.querySelector('.brk-birth');
+    ok(/Has your period begun/.test(sh.textContent), 'the period is what is asked');
+    ok(!!link === offered, 'childbirth after "' + last + '": ' + offered);
+    if (link) link.click();
+    sh.querySelector('[data-from="t"]').click();
+    ok(e.w.A.S.excused.on && e.w.A.S.excused.kind === (offered ? 'nifas' : 'hayd'), 'and is kept as what it was');
+    if (offered) {
+      visit(e, '#/profile');
+      e.w.A.acts['brk-birth']();
+      ok(e.w.A.S.excused.kind === 'hayd', 'a second tap takes it back');
+    }
+  }
 
   /* 6. International Date Line location aligns noon to civil date */
   const idl = JSON.parse(JSON.stringify(settled));
@@ -4871,7 +4919,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   A.S.quran.lead.len = 'long';
   A.S.quran.lead.plan['maghrib:long'] = [112, 114];
   A.S.quran.tw = { way: 'lead', rak: 20, part: 1, end: 27, to: { [yest]: 16 } };
-  A.S.quran.rem = { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr' };
+  A.S.quran.rem = { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr', stay: true };
   A.S.quran.home = 'khatm';
   A.S.quran.night = 'on';
   A.S.quran.till = 'sura';
@@ -5624,6 +5672,68 @@ setTimeout(function () {
     );
 
     env.w.close();
+  }
+  /* writing down what was prayed: one tap for several, yesterday's until Dhuhr, the adhkār that write their prayer */
+  {
+    const yest = '2026-11-16',
+      today = '2026-11-17',
+      lg = boot('2026-11-17T09:00:00Z', { ...settled, prayed: { [yest]: { fajr: 1, dhuhr: 1 } } }),
+      B = lg.w.A,
+      doc = lg.w.document,
+      row = () => doc.querySelector('.log-row');
+    visit(lg, '#/');
+    ok(
+      row() && /ʿAṣr, Maghrib and ʿIshāʾ/.test(row().textContent),
+      'in the morning Today asks after yesterday’s prayers by name'
+    );
+    ok(!/missed/i.test(row().textContent), 'and never says that one was missed');
+    B.acts['log-all'](row().querySelector('[data-a="log-all"]'));
+    ok(Object.keys(B.S.prayed[yest]).length === 5 && !row(), 'one tap writes them down and the line goes');
+    B.acts['log-undo']();
+    ok(Object.keys(B.S.prayed[yest]).length === 2 && !!row(), 'and undo takes back only those');
+    B.acts['log-later']();
+    ok(!row(), 'put aside, it does not come back that day');
+    B.setCnt(today, 'salah-fajr', '', 0);
+    B.items('salah', 'fajr').forEach((it) => B.setCnt(today, 'salah-fajr', it.id, it.target || 1));
+    ok(!!(B.S.prayed[today] || {}).fajr, 'the adhkār after Fajr, finished, write Fajr down');
+    ok(
+      B.logAsks(today) && !B.logAsks('2026-11-24') && B.logAsks('2026-11-27'),
+      'unanswered, the evening asks on Fridays alone'
+    );
+    ok(!B.logAsks('2027-01-01'), 'and after five weeks not at all');
+    lg.w.close();
+    const eve = boot('2026-11-17T21:30:00Z', { ...settled, prayed: { [today]: { fajr: 1 } } }),
+      E = eve.w.A;
+    visit(eve, '#/');
+    const all = eve.w.document.querySelector('.pd-all');
+    ok(
+      all && E.logAsk(today) && /Prayed them all/.test(E.logAsk(today).t),
+      'in the evening the four still open have one button'
+    );
+    E.acts['log-all'](all);
+    ok(!eve.w.document.querySelector('.pd-all') && !E.logAsk(today), 'which leaves with them, and nothing is asked');
+    /* the Qurʾān's own reminder: pages being learnt are asked for each day, and kept among the notices only by choice */
+    E.S.quran.rem.hifz = 'fajr';
+    ok(!E.quran.rings(3).some((x) => /^qhifz/.test(x.id)), 'nothing memorised or learnt: nothing to be reminded of');
+    E.quran.setLevel(582, 583, 1);
+    let rings = E.quran.rings(3).filter((x) => /^qhifz/.test(x.id));
+    ok(
+      rings.length === 3 && /2 pages/.test(rings[0].b) && rings[0].stay === false,
+      'pages being learnt ring every day'
+    );
+    E.S.quran.rem.stay = true;
+    rings = E.quran.rings(3).filter((x) => /^qhifz/.test(x.id));
+    ok(
+      rings.every((x) => x.stay === true),
+      'and wait until done when that is chosen'
+    );
+    E.S.prayed = {};
+    E.S.excused.on = true;
+    E.S.excused.since = today;
+    E.S.profile.gender = 'f';
+    ok(!E.unlogged(today).length && !E.logAsk(today), 'nothing is asked during a break');
+    ok(!eve.errors.length && !lg.errors.length, 'logging runs cleanly ' + eve.errors.concat(lg.errors).join(' | '));
+    eve.w.close();
   }
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

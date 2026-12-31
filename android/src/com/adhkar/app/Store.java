@@ -38,6 +38,7 @@ final class Store {
             JSONObject a = calc.optJSONObject("adj");
             if (a != null) for (int i = 0; i < 6; i++) o.adj[i] = a.optInt(PrayerCalc.ORDER[i], 0);
         }
+        o.hijriAdj = cfg.optInt("hijriAdj", 0);
         JSONObject off = cfg.optJSONObject("offsets");
         if (off != null) { o.ds = off.optInt("ds", 20); o.de = off.optInt("de", 15); }
         return o;
@@ -284,6 +285,21 @@ final class Store {
             sp.edit().putString("wPrayed", w.toString()).putString("wEvents", ev.toString()).apply();
             return on;
         } catch (Exception e) { return current; }
+    }
+    /** The last day with a prayer written down, counting what the widgets and notices hold for the app. */
+    static String lastLogged(Context c, String known) {
+        try {
+            JSONObject w = new JSONObject(prefs(c).getString("wPrayed", "{}"));
+            for (java.util.Iterator<String> it = w.keys(); it.hasNext(); ) {
+                String day = it.next();
+                if (day.compareTo(known) > 0 && w.optJSONObject(day).toString().contains("true")) known = day;
+            }
+        } catch (Exception ignored) { }
+        return known;
+    }
+    static int daysApart(String from, String to) {
+        try { return (int) java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.parse(from), java.time.LocalDate.parse(to)); }
+        catch (RuntimeException e) { return 0; }
     }
     /** null = no widget override for that prayer */
     static Boolean widgetPrayed(Context c, String day, String p) {

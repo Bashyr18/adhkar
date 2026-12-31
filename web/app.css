@@ -274,7 +274,7 @@ svg {
 .calm *::after {
   animation-duration: 0.001s !important;
   animation-delay: 0s !important;
-  transition-duration: 0.001s !important;
+  transition-duration: 0s !important;
 }
 
 /* ---------- shell ---------- */
@@ -3185,7 +3185,7 @@ body.reciting .ans-float {
   *::after {
     animation-duration: 0.001s !important;
     animation-delay: 0s !important;
-    transition-duration: 0.001s !important;
+    transition-duration: 0s !important;
   }
 }
 

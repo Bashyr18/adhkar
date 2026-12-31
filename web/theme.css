@@ -4816,9 +4816,6 @@ html.calm .dnudge.dn-island.in {
 .hd-quran {
   font-family: var(--f-q);
 }
-.brk-kind {
-  margin-bottom: 8px;
-}
 
 .third-card {
   gap: 12px;
@@ -13308,4 +13305,37 @@ html:not(.calm) .fa-a:is(.fa-fwd, .fa-bwd) {
   padding: 8px 4px;
   margin-block: 2px 3px;
   background: linear-gradient(var(--bg) 82%, transparent);
+}
+/* the quiet way to say it was a birth */
+.brk-q {
+  margin: 0 2px 2px;
+  font-weight: 700;
+  color: var(--t1);
+}
+.brk-birth {
+  align-self: center;
+  margin: 10px auto 0;
+  display: block;
+  min-height: 40px;
+  padding: 0 14px;
+  font: 600 12.5px/1 var(--f-ui);
+  color: var(--t3);
+}
+.cyc-top {
+  flex-wrap: nowrap;
+}
+.cyc-top .grow {
+  flex-basis: 0;
+}
+.card > .brk-birth {
+  align-self: flex-start;
+  margin: -4px 0 0;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--t2);
+}
+.brk-birth[aria-pressed='true'] {
+  border-color: var(--gold-line);
+  color: var(--gold-ink);
 }

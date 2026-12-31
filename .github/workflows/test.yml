@@ -91,7 +91,7 @@ jobs:
           CDP_PROFILE="$PWD/build/ci-desk-prof" CDP_ORIGIN="file://$PWD/build/ci-bundle/index.html?desk" node tools/cdp.js tools/desk-header-check.js build/ci-desk 9481
           node tools/serve.js web 8931 >/dev/null 2>&1 &
           CDP_PROFILE="$PWD/build/ci-place-prof" CDP_ORIGIN="http://localhost:8931/index.html" node tools/cdp.js tools/place-check.js build/ci-place 9476
-          i=1; for c in listen-check mend-check; do i=$((i+1)); CDP_PROFILE="$PWD/build/ci-$c-prof" CDP_ORIGIN="file://$PWD/web/index.html" node tools/cdp.js tools/$c.js build/ci-$c $((9475+i)); done
+          i=1; for c in listen-check mend-check back-check; do i=$((i+1)); CDP_PROFILE="$PWD/build/ci-$c-prof" CDP_ORIGIN="file://$PWD/web/index.html" node tools/cdp.js tools/$c.js build/ci-$c $((9475+i)); done
 
   play:
     runs-on: ubuntu-latest

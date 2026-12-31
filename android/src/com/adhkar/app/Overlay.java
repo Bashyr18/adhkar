@@ -279,6 +279,7 @@ final class Overlay {
         Runnable gone = () -> {
             if (shown != pill || pill.closing) return;
             pill.closing = true;
+            pill.rest();
             words.setClickable(false);
             ring.setClickable(false);
             morph.close(soft[0]);
@@ -645,19 +646,21 @@ final class Overlay {
         private final android.graphics.RectF rim = new android.graphics.RectF();
         private final Dress dress;
         private final android.graphics.Paint motifPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.Path tile = new android.graphics.Path();
+        private final android.graphics.Path tile = new android.graphics.Path(), tiles = new android.graphics.Path();
         private final android.graphics.Matrix step = new android.graphics.Matrix();
         private float tileW;
         boolean drift = ValueAnimator.areAnimatorsEnabled(), closing, paused, interactive;
         int beads;
         float gone;
-        private long born, scattered = -2000, previous;
-        private float phase, originX, originY, fill, tileTop;
-        private static final int GRAINS = 240, FADE = 16;
-        private final float[] seeds = new float[GRAINS * 4];
-        private final android.graphics.Paint dust = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private long born, previous;
+        private float fill, tileTop;
+        private static final int FADE = 16;
+        private final StarDust grains = new StarDust();
+        private final android.graphics.Paint dust = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG | android.graphics.Paint.FILTER_BITMAP_FLAG);
         private final android.graphics.Paint wash = new android.graphics.Paint();
-        private final android.graphics.Path one = new android.graphics.Path();
+        /* the brightest few are stars with a glow about them, drawn once at the screen's own sharpness */
+        private android.graphics.Bitmap star, starTeal;
+        private final android.graphics.RectF spot = new android.graphics.RectF();
         private IslandShake shake;
 
         @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
@@ -679,20 +682,20 @@ final class Overlay {
             android.graphics.RectF bounds = new android.graphics.RectF();
             tile.computeBounds(bounds, true);
             tileTop = (h - bounds.height()) / 2f - bounds.top;
+            /* the whole row as one shape, moved along as one */
+            tiles.reset();
+            for (float x = -tileW; x < w + 2 * tileW; x += tileW) {
+                step.setTranslate(x, tileTop);
+                tiles.addPath(tile, step);
+            }
         }
         Island(Context c, Dress d) {
             super(c);
             dress = d;
             setWillNotDraw(false);
-            java.util.Random random = new java.util.Random(431);
-            for (int i = 0; i < seeds.length; i += 4) {
-                seeds[i] = random.nextFloat();
-                float y = random.nextFloat();
-                seeds[i+1] = random.nextFloat() < .24f ? y*y*.46f : 1 - y*y*.88f;
-                seeds[i+2] = random.nextFloat() * 6.283f;
-                seeds[i+3] = random.nextFloat();
-            }
             float u = c.getResources().getDisplayMetrics().density;
+            star = star(d.acc, u, d.light);
+            starTeal = star(d.light ? 0xff006f73 : 0xff70e3d5, u, d.light);
             if (d.motif == 1) {
                 /* a crescent and a small star, as on the app's Ramaḍān page */
                 tileW = 30 * u;
@@ -718,11 +721,40 @@ final class Overlay {
                 motifPaint.setStrokeWidth(2 * k);
             }
         }
+        /** A four-pointed star in its own soft light. */
+        private static android.graphics.Bitmap star(int color, float u, boolean light) {
+            int px = Math.max(24, Math.round(14 * u));
+            float m = px / 2f, arm = px * .3f, waist = px * .035f;
+            android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas cv = new android.graphics.Canvas(b);
+            android.graphics.Paint q = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            q.setShader(new android.graphics.RadialGradient(m, m, m, new int[]{alpha(color, light ? .24f : .5f), alpha(color, light ? .07f : .14f), alpha(color, 0)},
+                    new float[]{0, .38f, 1}, android.graphics.Shader.TileMode.CLAMP));
+            cv.drawCircle(m, m, m, q);
+            q.setShader(null);
+            q.setColor(color);
+            android.graphics.Path s = new android.graphics.Path();
+            for (int i = 0; i < 4; i++) {
+                double a = Math.PI / 2 * i, n = a + Math.PI / 4;
+                float ax = m + arm * (float) Math.cos(a), ay = m + arm * (float) Math.sin(a), nx = m + waist * 1.9f * (float) Math.cos(n), ny = m + waist * 1.9f * (float) Math.sin(n);
+                if (i == 0) s.moveTo(ax, ay); else s.lineTo(ax, ay);
+                s.lineTo(nx, ny);
+            }
+            s.close();
+            cv.drawPath(s, q);
+            return b;
+        }
         @Override protected void onAttachedToWindow() {
             super.onAttachedToWindow();
             born = previous = android.os.SystemClock.uptimeMillis();
             if (drift && interactive) {
-                shake = new IslandShake(getContext(), () -> scatter(-1, 0));
+                shake = new IslandShake(getContext(), getDisplay(), (x, y, flick) -> {
+                    if (!drift || closing) return;
+                    boolean still = grains.stir == 0;
+                    grains.sway(x, y);
+                    if (flick > 0) grains.flick(x, y, flick);
+                    if (still) { previous = android.os.SystemClock.uptimeMillis(); invalidate(); }
+                });
                 shake.listen(true);
             }
         }
@@ -731,15 +763,18 @@ final class Overlay {
             if (state == SCREEN_STATE_OFF) post(() -> { if (shown == this) remove(); });
         }
         @Override protected void onDetachedFromWindow() {
-            if (shake != null) shake.listen(false);
+            rest();
             if (dispose != null) dispose.run();
             super.onDetachedFromWindow();
         }
+        /* nothing to follow any more: the sensor sleeps */
+        void rest() { if (shake != null) shake.listen(false); }
+        /* the finger comes down on the glass */
         private void scatter(float x, float y) {
             if (!drift || closing) return;
-            scattered = android.os.SystemClock.uptimeMillis();
-            originX = x;
-            originY = y;
+            float u = getResources().getDisplayMetrics().density;
+            if (grains.stir == 0) previous = android.os.SystemClock.uptimeMillis();
+            grains.press(x / u, y / u);
             invalidate();
         }
         @Override protected void onDraw(android.graphics.Canvas cv) {
@@ -747,14 +782,11 @@ final class Overlay {
             long now = android.os.SystemClock.uptimeMillis();
             float dt = Math.min(.065f, (now - previous) / 1000f);
             previous = now;
-            float age = (now - scattered) / 1000f;
-            boolean moving = drift && !closing && isAttachedToWindow()
-                    && ((!paused && now - born < 300_000) || age < 1.3f);
-            if (moving) phase += dt;
-            float burst = age < 1.3f ? (float) (16*age*Math.exp(-6*age)) : 0;
+            boolean alive = drift && !closing && isAttachedToWindow(), moving = alive && !paused && now - born < 300_000,
+                    astir = alive && grains.stir > 0;
             float w = getWidth(), h = getHeight(), u = getResources().getDisplayMetrics().density;
             boolean rtl = getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
-            fill += (Math.max(gone, beads / (float) SET) - fill) * (moving ? 1 - (float) Math.exp(-9*dt) : 1);
+            fill += (Math.max(gone, beads / (float) SET) - fill) * (moving || astir ? 1 - (float) Math.exp(-9*dt) : 1);
             float edge = w * fill;
             if (edge > 0) {
                 /* the light runs out softly ahead of the count, never as a line across the words */
@@ -767,29 +799,37 @@ final class Overlay {
                     cv.drawRect(rtl ? w-from-slice : from, 0, rtl ? w-from : from+slice, h, wash);
                 }
             }
-            for (int i = 0; i < seeds.length; i += 4) {
-                float d = seeds[i+3], a = seeds[i+2] + phase*(.5f+d);
-                float x = seeds[i]*w + (float)Math.sin(a)*8*u, y = seeds[i+1]*h + (float)Math.cos(a*1.4)*3*u;
-                if (burst > 0) {
-                    double angle = originX < 0 ? a : Math.atan2(y-originY, x-originX) + d - .5;
-                    x += Math.cos(angle)*burst*(.25+d)*46*u;
-                    y += Math.sin(angle)*burst*(.25+d)*h*.52;
-                }
+            grains.step(alive ? dt : 0, w / u, h / u, moving || astir);
+            float stir = grains.stir;
+            for (int i = 0; i < StarDust.N; i++) {
+                float d = grains.depth[i], x = grains.x[i]*u, y = grains.y[i]*u;
+                if (x < -4*u || x > w+4*u) continue;
                 float at = rtl ? w-x : x, rim = Math.abs(2*y/h-1);
                 float bright = edge > 0 ? Math.max(0, 1-Math.abs(at-edge)/(26*u)) : 0;
-                float opacity = (dress.light ? .65f : 1)*(.12f+rim*rim*.65f)*(.55f+d*.45f+bright+burst*.55f+(at<edge?.55f:0));
-                dust.setColor(alpha(i%20 == 0 ? (dress.light ? 0xff006f73 : 0xff70e3d5) : dress.acc, Math.min(.92f, opacity)));
-                cv.drawCircle(x, y, u*(.3f+d*d*.55f)*(1+bright*.48f+burst*.27f), dust);
+                float opacity = Math.min(.95f, (dress.light ? .65f : 1)*(.12f+rim*rim*.65f)*(.55f+d*.45f+bright+stir*.6f+(at<edge?.55f:0))*grains.shine(i));
+                float r = u*(.3f+d*d*.55f)*(1+bright*.48f+stir*.25f);
+                boolean teal = i%20 == 0;
+                if (d > .9f) {
+                    float half = r*4.6f;
+                    dust.setColor(alpha(0xffffffff, Math.min(1, opacity*1.25f)));
+                    spot.set(x-half, y-half, x+half, y+half);
+                    cv.drawBitmap(teal ? starTeal : star, null, spot, dust);
+                } else {
+                    dust.setColor(alpha(teal ? (dress.light ? 0xff006f73 : 0xff70e3d5) : dress.acc, opacity));
+                    cv.drawCircle(x, y, r, dust);
+                }
             }
-            if (lapping(now)) postInvalidateOnAnimation();
-            else if (moving) postInvalidateDelayed(age < 1.3f ? 33 : 50);
+            /* every frame the screen has while something is astir; a slow drift needs half of them, and rest needs none */
+            if (lapping(now) || astir) postInvalidateOnAnimation();
+            else if (moving) postInvalidateDelayed(interactive ? 32 : 50);
             if (tileW <= 0) return;
-            float shift = (phase / 15f % 1f) * tileW * (rtl ? -1 : 1);
-            for (float x = shift - tileW; x < w + tileW; x += tileW) {
-                step.setTranslate(x, tileTop);
-                tile.transform(step, one);
-                cv.drawPath(one, motifPaint);
-            }
+            float shift = (grains.phase / 15f % 1f) * tileW * (rtl ? -1 : 1);
+            step.setTranslate(-shift, 0);
+            motifPaint.getShader().setLocalMatrix(step);
+            cv.save();
+            cv.translate(shift, 0);
+            cv.drawPath(tiles, motifPaint);
+            cv.restore();
         }
         /** One lap of light along the edge: as it arrives, and when what it counts is whole. */
         void lap(long wait) {

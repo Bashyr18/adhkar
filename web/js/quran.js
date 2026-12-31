@@ -572,8 +572,10 @@
      A level-two page is due again the following day, as in K.due. */
   function ringPlan() {
     var d = D(),
-      due = '';
+      due = '',
+      learn = 0;
     if (d.rem.hifz) {
+      learn = K.known().learning;
       const seen = new Set();
       const pages = new Set(Object.keys(d.hifz).map(Number));
       for (const key of Object.keys(d.verses)) pages.add(K.pageOf(...key.split(':').map(Number)));
@@ -586,7 +588,7 @@
           if (!due || k < due) due = k;
         });
     }
-    return { kh: d.rem.khatm && K.khatm(), due: due };
+    return { kh: d.rem.khatm && K.khatm(), due: due, learn: learn };
   }
   K.ring = function (k, t, plan) {
     plan = plan || ringPlan();
@@ -600,7 +602,7 @@
       N = A.fmtN;
     function add(id, title, text, route) {
       if (t && isFinite(t[r[id]]))
-        out.push({ id: 'q' + id + '-' + k, at: t[r[id]] + 20 * 60000, t: title, b: text, r: route });
+        out.push({ id: 'q' + id + '-' + k, at: t[r[id]] + 20 * 60000, t: title, b: text, r: route, stay: !!r.stay });
     }
     function pages(n) {
       return L(
@@ -646,13 +648,16 @@
         L('Pages you have memorised', 'صفحات مما تحفظ'),
         '#/quran/known'
       );
+    /* nothing to go over, but pages being learnt: they are what the day is for */
+    else if (plan.learn)
+      add('hifz', L('Your memorising for today', 'حفظك لهذا اليوم'), pages(plan.learn), '#/quran/known');
     return out;
   };
   K.rings = function (days) {
     var out = [],
       plan = ringPlan(),
       today = A.today();
-    if (!S.loc || (!plan.due && !(plan.kh && plan.kh.on) && !D().rem.tw)) return out;
+    if (!S.loc || (!plan.due && !plan.learn && !(plan.kh && plan.kh.on) && !D().rem.tw)) return out;
     for (var i = 0; i < days; i++) {
       var k = A.shift(today, i);
       out = out.concat(K.ring(k, A.pday(k), plan));
@@ -668,7 +673,7 @@
       up = [],
       lead = {},
       nights = {};
-    for (var i = 0, p = at; i < PAGES && up.length < 60; i++, p = (p % PAGES) + 1)
+    for (var i = 0, p = at; i < PAGES && up.length < Math.max(60, (kh.togo || 0) + 20); i++, p = (p % PAGES) + 1)
       if (!kh.on || !D().khatm.read[p]) {
         var s = K.suraOf(p);
         for (var o = s + 1; o <= 114 && Q.s[o - 1][5] <= p; o++) if (Q.s[o - 1][5] === p) s = up.length ? s : o;

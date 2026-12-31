@@ -343,7 +343,7 @@
       h +=
         '<div class="occ h-rose"><div class="badge b-s" style="--h:var(--rose)">' +
         ic('moonstar', 's') +
-        '</div><div class="grow"><div class="t">On a break from ṣalāh</div><div class="d">Learning is still rewarded, and there is nothing to make up.</div></div></div>';
+        '</div><div class="grow"><div class="t">Excused from ṣalāh</div><div class="d">Learning is still rewarded, and there is nothing to make up.</div></div></div>';
     h +=
       '<div class="sec"><h2>Choose a prayer</h2></div><div class="lp-grid">' +
       ORDER.map(function (k) {

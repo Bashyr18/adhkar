@@ -26,7 +26,7 @@ import java.util.Set;
 final class Scheduler {
     private Scheduler() {}
 
-    static final String CH_PRAYER = "prayer_tap", CH_ADHAN = "prayer_adhan", CH_ADHKAR = "adhkar", CH_SUNNAH = "sunnah", CH_DAYS = "days";
+    static final String CH_PRAYER = "prayer_tap", CH_ADHAN = "prayer_adhan", CH_ADHKAR = "adhkar", CH_SUNNAH = "sunnah", CH_DAYS = "days", CH_LOG = "log";
     static boolean prayerCh(String ch) { return CH_PRAYER.equals(ch) || CH_ADHAN.equals(ch); }
     static final String ACTION_TICK = "com.adhkar.app.TICK", ACTION_SUN = "com.adhkar.app.SUN", ACTION_SEEN = "com.adhkar.app.SEEN", ACTION_SNOOZE = "com.adhkar.app.SNOOZE", ACTION_SNOOZED = "com.adhkar.app.SNOOZED";
     private static final long MIN = 60000L;
@@ -41,6 +41,10 @@ final class Scheduler {
         String clockTitle;
         /* a card to share: the name of its picture, and the words sent with it */
         String card, words;
+        /* the evening's question: whether prayers, and the day's fast, are still to be written down, and whether a break may be */
+        int prayers; boolean fast, rest;
+        /* the reader's own ring for the Qurʾān; kept: it waits among the notices until its share is done */
+        boolean ring, stay, quiet;
         /* Jumuʿah has a picture of its own too */
         Ev friday(JSONObject cfg) {
             words = cfg.optString("friday", "");
@@ -84,6 +88,12 @@ final class Scheduler {
             g.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + R.raw.tap), att);
             g.enableVibration(true); g.setVibrationPattern(new long[]{0, 60, 120, 60});
             nm.createNotificationChannel(g);
+        }
+        if (nm.getNotificationChannel(CH_LOG) == null) {
+            /* it only lies among the notices: no sound, nothing over the screen */
+            NotificationChannel l = new NotificationChannel(CH_LOG, L.t("Evening question", "سؤال المساء"), NotificationManager.IMPORTANCE_LOW);
+            l.setDescription(L.t("One silent notice when a prayer is not logged", "إشعار صامت واحد إن بقيت صلاة لم تُسجَّل"));
+            nm.createNotificationChannel(l);
         }
         if (nm.getNotificationChannel(CH_PRAYER) != null && nm.getNotificationChannel(CH_ADHKAR) != null
                 && nm.getNotificationChannel(CH_SUNNAH) != null) { renameChannels(nm); return; }
@@ -130,11 +140,86 @@ final class Scheduler {
             {CH_PRAYER, L.t("Prayer times", "مواقيت الصلاة"), L.t("A soft tap when each prayer begins", "نقرة هادئة عند دخول كل صلاة")},
             {CH_ADHKAR, L.t("Adhkār reminders", "تذكير الأذكار"), L.t("Morning, evening and sleep remembrance", "أذكار الصباح والمساء والنوم")},
             {CH_DAYS, L.t("Great days", "الأيام العظيمة"), L.t("ʿĪd, the first of Ramaḍān and ʿArafah", "العيدان وأول رمضان ويوم عرفة")},
+            {CH_LOG, L.t("Evening question", "سؤال المساء"), L.t("One silent notice when a prayer is not logged", "إشعار صامت واحد إن بقيت صلاة لم تُسجَّل")},
             {CH_SUNNAH, L.t("Sunnah & night", "السنن والليل"), L.t("Ḍuḥā, the last third of the night and Jumuʿah", "الضحى، وثلث الليل الآخر، والجمعة")}};
         for (String[] n : names) {
             NotificationChannel ch = nm.getNotificationChannel(n[0]);
             if (ch != null && !n[1].contentEquals(ch.getName())) { ch.setName(n[1]); ch.setDescription(n[2]); nm.createNotificationChannel(ch); }
         }
+    }
+
+    /** The evening's question, an hour after ʿIshāʾ: the prayers of the day not written down, and its fast. Nothing when all
+     *  is logged, during a break, or when it has gone unanswered (AlarmPlan.asks). It never says that a prayer was missed. */
+    private static Ev question(Context c, JSONObject cfg, JSONObject n, PrayerCalc.Opts o, PrayerCalc.Day d, String key, int wd, boolean sis, boolean fasting) {
+        JSONObject log = n.optJSONObject("log"), today = cfg.optJSONObject("today");
+        if (log != null && !log.optBoolean("on", true) || !cfg.optBoolean("trackPrayers", true) || cfg.optBoolean("excused", false)) return null;
+        String last = Store.lastLogged(c, cfg.optString("logged", ""));
+        if (!AlarmPlan.asks(last.isEmpty() ? 0 : Store.daysApart(last, key), wd == Calendar.FRIDAY)) return null;
+        boolean same = today != null && key.equals(today.optString("key"));
+        JSONObject free = same ? today.optJSONObject("excused") : null;
+        List<String> left = new ArrayList<>();
+        for (String k : PrayerCalc.PRAYERS)
+            if (!(free != null && free.optBoolean(k)) && !Widgets.isPrayed(c, key, k))
+                left.add(wd == Calendar.FRIDAY && k.equals("dhuhr") ? (sis ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")) : Store.name(k));
+        boolean fast = fasting && !(same && cfg.optBoolean("fastOff")) && !(same && today.optBoolean("fast")) && !Boolean.TRUE.equals(Store.widgetPrayed(c, key, "fast"));
+        if (left.isEmpty() && !fast) return null;
+        String who = cfg.optString("name", "").trim().split("\\s+")[0], to = who.isEmpty() ? "" : L.t(", ", "، ") + who, title;
+        StringBuilder list = new StringBuilder();
+        for (int i = 0; i < left.size(); i++)
+            list.append(i == 0 ? "" : i == left.size() - 1 ? L.t(" and ", " و") : L.t(", ", " و")).append(left.get(i));
+        if (left.isEmpty()) title = L.t("Did you fast today", "هل صمت اليوم") + to + L.t("?", "؟");
+        else title = (left.size() == 1 ? L.t("Prayed ", "هل صلّيت ") + left.get(0) : L.t("Prayed them all", "هل صلّيتها كلها")) + to + L.t("?", "؟");
+        Calendar late = Calendar.getInstance(PrayerCalc.zone(o)); late.clear(); late.set(d.y, d.m - 1, d.d, 23, 15, 0);
+        long at = Math.min(d.isha + 60 * MIN, Math.max(d.isha + 15 * MIN, late.getTimeInMillis()));
+        String text = left.isEmpty() ? L.t("One tap logs the fast.", "لمسة واحدة تسجّل الصيام.")
+                : L.t("Not logged yet: ", "لم تُسجَّل بعد: ") + list + L.t(". One tap is enough.", ". لمسة واحدة تكفي.");
+        Ev e = new Ev("lg-" + key, at, CH_LOG, title, text, "#/", null, null, false);
+        e.prayers = left.size(); e.fast = fast; e.rest = sis;
+        return e.through(d.nextFajr);
+    }
+    /** The Qurʾān's own notices after they have rung: one whose share is done leaves, one kept says how much is left, and
+     *  one kept but swiped away comes back, without a sound, when the phone next wakes for a prayer or a reminder. */
+    private static void keep(Context c, List<Ev> evs, Set<String> fired, long now, boolean alarm) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        try {
+            java.util.Map<Integer, CharSequence> up = new java.util.HashMap<>();
+            int ask = noticeId("lg-0000-00-00"), offered = 0;
+            for (android.service.notification.StatusBarNotification s : nm.getActiveNotifications()) {
+                Notification shown = s.getNotification();
+                up.put(s.getId(), shown.extras.getCharSequence(Notification.EXTRA_TEXT, ""));
+                if (s.getId() == ask && shown.actions != null) offered = shown.actions.length;
+            }
+            for (String kind : new String[]{"qkhatm", "qhifz", "qtw"}) {
+                int id = noticeId(kind + "-0000-00-00");
+                Ev is = null;
+                for (Ev e : evs) if (e.id.startsWith(kind + "-") && e.at <= now && now < e.expires) is = e;
+                if (is == null) { if (up.containsKey(id)) nm.cancel(id); continue; }
+                if (!is.stay || !fired.contains(is.id)) continue;
+                if (up.containsKey(id) ? !is.text.contentEquals(up.get(id)) : alarm) { is.quiet = !up.containsKey(id); post(c, is); }
+            }
+            /* the evening's question names what is still open: written down since, in the app or on a widget, it says less
+               or leaves */
+            if (up.containsKey(ask)) {
+                Ev is = null;
+                for (Ev e : evs) if (e.id.startsWith("lg-") && e.at <= now && now < e.expires) is = e;
+                if (is == null) nm.cancel(ask);
+                else if (!is.text.contentEquals(up.get(ask)) || offered != (is.prayers > 0 ? 1 : 0) + (is.fast ? 1 : 0) + (is.rest ? 1 : 0)) post(c, is);
+            }
+        } catch (RuntimeException ex) { android.util.Log.w("Adhkar", "kept notices", ex); }
+    }
+    /** Something was logged from the question: what is left of it stays, silently, and otherwise it goes. */
+    static synchronized void asked(Context c) {
+        JSONObject cfg = Store.config(c); PrayerCalc.Opts o = Store.opts(cfg);
+        long now = System.currentTimeMillis();
+        if (o != null) for (int off = -1; off <= 0; off++) for (Ev e : events(c, cfg, o, off))
+            if (e.id.startsWith("lg-") && e.at <= now && now < e.expires) { post(c, e); return; }
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(noticeId("lg-0000-00-00"));
+    }
+    private static Notification.Action log(Context c, String label, String day, String what, int nid, int req) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_PRAYED_N).putExtra("d", day).putExtra("p", what).putExtra("nid", nid);
+        return new Notification.Action.Builder(null, label, PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
     }
 
     /** All reminder events for the civil day containing `ref` shifted by `off` days. */
@@ -186,6 +271,8 @@ final class Scheduler {
                     out.add(new Ev("p-maghrib-" + key, at, atTime, L.t("Maghrib & Ifṭār · ", "المغرب والإفطار · ") + Store.fmtTime(cfg, o, at),
                             L.t("Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ"),
                             isRamadanDay ? "#/ramadan" : "#/", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false).through(end).until(close));
+                    /* the fast is complete at this very moment: one tap writes it down */
+                    out.get(out.size() - 1).fast = !(smart && today.optBoolean("fast")) && !Boolean.TRUE.equals(Store.widgetPrayed(c, key, "fast"));
                 } else {
                     out.add(new Ev("p-" + k + "-" + key, at, atTime, nm + " · " + Store.fmtTime(cfg, o, at),
                             L.t("It is time for " + nm + (place.isEmpty() ? "" : " in " + place) + ". Then the adhkār after the prayer.", "حان وقت " + nm + (place.isEmpty() ? "" : " في " + place) + "، ثم أذكار بعد الصلاة."),
@@ -203,7 +290,10 @@ final class Scheduler {
             if (r == null || !r.optString("id").endsWith(key)) continue;
             /* a share finished from the widget is not asked for again */
             if (r.optString("id").startsWith("qkhatm") && off == 0) { Shelf.Reading x = Shelf.reading(c, key); if (x.on && !x.late && x.togo() == 0) continue; }
-            out.add(new Ev(r.optString("id"), r.optLong("at"), CH_ADHKAR, r.optString("t"), r.optString("b"), r.optString("r", "#/quran"), null, null, false).through(d.nextFajr));
+            if (Shelf.ringDone(c, r.optString("id"))) continue;
+            Ev ring = new Ev(r.optString("id"), r.optLong("at"), CH_ADHKAR, r.optString("t"), r.optString("b"), r.optString("r", "#/quran"), null, null, false);
+            ring.ring = true; ring.stay = r.optBoolean("stay");
+            out.add(ring.through(d.nextFajr));
         }
         /* the day's card to share, worded and timed by the page (cards.js) five weeks ahead */
         org.json.JSONArray cards = cfg.optJSONArray("cards");
@@ -317,6 +407,8 @@ final class Scheduler {
                 out.add(new Ev("ri-" + key, d.maghrib, CH_PRAYER, L.t("Ifṭār · ", "الإفطار · ") + Store.fmtTime(cfg, o, d.maghrib),
                         L.t("Dhahabaẓ-ẓama’u wabtallatil-ʿurūq, wa thabatal-ajru in shā’ Allāh.", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ العُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ"), isRamadanDay ? "#/ramadan" : "#/", L.t("Ifṭār duʿāʾ", "دعاء الإفطار"), "#/r/ramadan/1", false));
         }
+        Ev ask = question(c, cfg, n, o, d, key, dw0.get(Calendar.DAY_OF_WEEK), sis, isRamadanDay || key.equals(cfg.optString("fastToday")));
+        if (ask != null) out.add(ask);
         JSONObject fr = n.optJSONObject("friday");
         Calendar dow = Calendar.getInstance(PrayerCalc.zone(o)); dow.setTimeInMillis(d.dhuhr);
         boolean friday = dow.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY;
@@ -581,6 +673,7 @@ final class Scheduler {
                     !sp.getBoolean("dndOurs", false) && (floating == null || e.expires < floating.expires))
                 floating = e;
         }
+        keep(c, evs, fired, now, alarm);
         if (floating != null) Overlay.countdown(c, floating.title, floating.expires, floating.route);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         // Use the real schedule, before adding widget, silent-mode and overlay wake-ups.
@@ -771,8 +864,8 @@ final class Scheduler {
         if (nm == null || !nm.areNotificationsEnabled()) return false;
         NotificationChannel channel = nm.getNotificationChannel(e.ch);
         if (channel == null || channel.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
-        String chosen = e.ch;
-        try { chosen = voice(c, nm, e); }
+        String chosen = e.quiet ? CH_LOG : e.ch;
+        if (!e.quiet) try { chosen = voice(c, nm, e); }
         catch (RuntimeException ex) { android.util.Log.w("Adhkar", "voice channel", ex); }
         int id = noticeId(e.id);
         Notification.Builder b = new Notification.Builder(c, chosen)
@@ -823,9 +916,24 @@ final class Scheduler {
         if (prayerCh(e.ch) && e.id.matches("p-[a-z]+-\\d{4}-\\d{2}-\\d{2}")) {
             /* log the prayer straight from the notification or mirrored smartwatch */
             String k = e.id.substring(2, e.id.length() - 11), day = e.id.substring(e.id.length() - 10);
-            Intent pr = new Intent(c, AlarmReceiver.class).setAction(ACTION_PRAYED_N).putExtra("d", day).putExtra("p", k).putExtra("nid", id);
-            Notification.Action ap = new Notification.Action.Builder(null, L.t("Prayed", "صلّيت"), PendingIntent.getBroadcast(c, id + 3, pr, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)).build();
+            if (e.fast) { Notification.Action af = log(c, L.t("Fasted", "صُمت"), day, "fast", id, id + 5); b.addAction(af); wear.addAction(af); }
+            Notification.Action ap = log(c, L.t("Prayed", "صلّيت"), day, k, id, id + 3);
             b.addAction(ap); wear.addAction(ap);
+        }
+        if (e.ring) {
+            Notification.Action go = new Notification.Action.Builder(null, L.t("Open", "افتح"), open(c, e.route, id)).build(),
+                done = log(c, L.t("Done", "تم"), e.id.substring(e.id.length() - 10), "ring:" + e.id, id, id + 9);
+            b.addAction(go); b.addAction(done); wear.addAction(done);
+            if (e.stay) b.setAutoCancel(false).setOngoing(true).setOnlyAlertOnce(true);
+        }
+        if (e.id.startsWith("lg-")) {
+            String day = e.id.substring(3);
+            b.setOnlyAlertOnce(true);
+            Notification.Action[] all = {
+                e.prayers > 0 ? log(c, e.prayers > 1 ? L.t("All prayed", "صلّيتها كلها") : L.t("Prayed", "صلّيت"), day, "*", id, id + 6) : null,
+                e.fast ? log(c, L.t("Fasted", "صُمت"), day, "fast", id, id + 7) : null,
+                e.rest ? new Notification.Action.Builder(null, L.t("Excused", "في عذر"), open(c, "#/break", id + 8)).build() : null};
+            for (Notification.Action a : all) if (a != null) { b.addAction(a); wear.addAction(a); }
         }
         String own = Recital.kind(e.id);
         if (own != null && Recital.auto(Store.config(c), e.id)) {

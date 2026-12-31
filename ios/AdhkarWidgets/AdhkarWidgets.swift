@@ -109,6 +109,7 @@ struct PrayerProvider: TimelineProvider {
                 }
             }
         }
+        o.hijriAdj = (cfg["hijriAdj"] as? NSNumber)?.intValue ?? 0
         if let off = cfg["offsets"] as? [String: Any] {
             if let ds = off["ds"] as? NSNumber { o.ds = ds.intValue }
             if let de = off["de"] as? NSNumber { o.de = de.intValue }

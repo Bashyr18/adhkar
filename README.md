@@ -209,7 +209,7 @@ What Adhkār does and how to use it, on one page that is quick to read on a phon
 <td><img src="docs/guide/shots/ramadan/month-eid.webp" alt="The page on ʿĪd morning"></td>
 </tr>
 <tr>
-<td><b>Your fasts</b><br>Every day in its place. Missed and break days go to your make-up fasts, with a weekly reminder after the month.</td>
+<td><b>Your fasts</b><br>Every day in its place. Missed and excused days go to your make-up fasts, with a weekly reminder after the month.</td>
 <td><b>The last ten nights</b><br>The odd nights, the duʿāʾ of Laylat al-Qadr and a reminder each night if you want it.</td>
 <td><b>ʿĪd and Shawwāl</b><br>The Sunnah of ʿĪd morning, zakāt al-fiṭr, then the six of Shawwāl.</td>
 </tr>

@@ -152,7 +152,7 @@
       h +=
         '<div class="occ h-rose"><div class="badge b-s" style="--h:var(--rose)">' +
         ic('moonstar', 's') +
-        '</div><div class="grow"><div class="t">On a break from ṣalāh</div><div class="d">Tracking and reminders paused.</div></div></div>';
+        '</div><div class="grow"><div class="t">Excused from ṣalāh</div><div class="d">Tracking and reminders paused.</div></div></div>';
     /* the phone itself blocks notifications: the bells say so, and keep the choices for when it allows them again */
     var ns = A.N.has && A.N.notifState ? A.N.notifState() : null,
       osBlocked = !!S.notif.enabled && ns && ns.granted === false;
@@ -367,7 +367,7 @@
         ? '<button type="button" class="card coll press h-rose" data-a="break-off"><div class="badge">' +
           ic('moonstar') +
           '</div><div class="grow"><div class="t">' +
-          A.T('End your break') +
+          A.T('Praying again?') +
           '</div><div class="s">' +
           (A.ar()
             ? 'اليوم ' + A.fmtN(A.excusedDay()) + ' · استئناف متابعة الصلاة'
@@ -377,7 +377,7 @@
           '</button>'
         : '<button type="button" class="card coll press h-rose" data-a="break-on"><div class="badge">' +
           ic('moonstar') +
-          '</div><div class="grow"><div class="t">Not praying today?</div><div class="s">Start a break. Your streak stays safe.</div></div>' +
+          '</div><div class="grow"><div class="t">Not praying today?</div><div class="s">Log your period. Your streak stays safe.</div></div>' +
           ic('right', 's') +
           '</button>';
     var ask = isToday && A.sisterAsks()[0];

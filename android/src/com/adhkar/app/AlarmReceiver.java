@@ -12,9 +12,14 @@ public class AlarmReceiver extends BroadcastReceiver {
         String a = i.getAction() == null ? "" : i.getAction();
         if (Scheduler.ACTION_PRAYED_N.equals(a)) {
             String d = i.getStringExtra("d"), p = i.getStringExtra("p");
-            if (Widgets.canLogPrayer(c, d, p) && !Widgets.isPrayed(c, d, p)) Store.togglePrayed(c, d, p, false);
+            if (p != null && p.startsWith("ring:")) Shelf.ringMark(c, p.substring(5), d);
+            else if ("fast".equals(p)) { if (d != null && !Store.config(c).optBoolean("excused", false)) Store.togglePrayed(c, d, p, false); }
+            else for (String k : "*".equals(p) ? PrayerCalc.PRAYERS : new String[]{p})
+                if (Widgets.canLogPrayer(c, d, k) && !Widgets.isPrayed(c, d, k)) Store.togglePrayed(c, d, k, false);
             NotificationManager nm = c.getSystemService(NotificationManager.class);
             if (nm != null) nm.cancel(i.getIntExtra("nid", 0));
+            /* from the evening's question: the fast may still be asked for, or the prayers */
+            if (i.getIntExtra("nid", 0) == Scheduler.noticeId("lg-0000-00-00")) Scheduler.asked(c);
             Widgets.updateAllAsync(c, goAsync());
             return;
         }

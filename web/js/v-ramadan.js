@@ -16,7 +16,7 @@
       'Suḥūr ends in': 'ينتهي السحور بعد',
       'Suḥūr ended': 'انتهى السحور',
       'Suḥūr ends': 'ينتهي السحور',
-      'On a break': 'في فترة العذر',
+      Excused: 'في فترة العذر',
       'Not fasting': 'لست صائمًا',
       'Fast logged': 'سُجّل الصيام',
       Unlogged: 'غير مسجّل',
@@ -30,7 +30,7 @@
         'السحور في الثلث الأخير من الليل، وقتِ إجابة الدعاء',
       'The duʿāʾ for breaking the fast': 'دعاء الإفطار',
       fasted: 'صيام',
-      'on a break': 'عذر',
+      excused: 'عذر',
       missed: 'فائت',
       'to come': 'قادم',
       Missed: 'فائت',
@@ -40,14 +40,14 @@
       'Maghrib in': 'المغرب بعد',
       'Fajr in': 'الفجر بعد',
       'Tonight’s tarāwīḥ is logged after ʿIshāʾ': 'تُسجَّل تراويح الليلة بعد العشاء',
-      'End your break': 'إنهاء العذر',
+      'Praying again?': 'إنهاء العذر',
       'Set your location for suḥūr and ifṭār times': 'حدّد موقعك لمواقيت السحور والإفطار',
       'Not during Ramaḍān': 'ليس في رمضان',
       'Not a day to fast': 'لا يُصام هذا اليوم',
-      'On a break today': 'في العذر اليوم',
+      'Excused today': 'في العذر اليوم',
       'Already logged': 'مسجّل مسبقًا',
       'Fasting is not done on this day': 'لا يُصام هذا اليوم',
-      'You are on a break today': 'أنتِ في فترة العذر اليوم',
+      'You are excused today': 'أنتِ في فترة العذر اليوم',
       'Today is already logged as a fast. Change it in the calendar.': 'اليوم مسجّل صيامًا بالفعل. غيّره من التقويم.',
       'Log night prayer outside Ramaḍān under Qiyām al-layl': 'سجّل قيام الليل خارج رمضان في صفحة قيام الليل',
       'The last night of Ramaḍān.': 'آخر ليلة من رمضان.',
@@ -370,7 +370,7 @@
             '</div><div class="num rm-cd" data-rm-cd>' +
             clock(ph.at - now)) +
         '</div></div>' +
-        (exc ? '<span class="chip">On a break</span>' : '') +
+        (exc ? '<span class="chip">Excused</span>' : '') +
         '</div>' +
         arcSvg(ph, f) +
         '<div class="rm-ends"><span><b class="num">' +
@@ -497,7 +497,7 @@
         'fast',
         tx('Fast ' + n, 'صيام ' + dg(n)),
         exc
-          ? tx('On a break', 'عذر')
+          ? tx('Excused', 'عذر')
           : kept
             ? tx('Logged', 'مسجّل')
             : r.skip[fd]
@@ -919,7 +919,7 @@
             (st === 'on'
               ? ', fasted'
               : st === 'ex'
-                ? ', break'
+                ? ', excused'
                 : st === 'off'
                   ? ', not fasted'
                   : st === 'unlogged'
@@ -961,13 +961,13 @@
       tx(n.on + ' of ' + info.len, dg(n.on) + ' من ' + dg(info.len)) +
       '</span></div><div class="card col rm-fasts"><div class="rm-stats">' +
       stat(n.on, 'on', 'fasted') +
-      (n.ex ? stat(n.ex, 'ex', 'on a break') : '') +
+      (n.ex ? stat(n.ex, 'ex', 'excused') : '') +
       stat(n.off, 'off', 'missed') +
       (n.unlogged ? stat(n.unlogged, 'unlogged', 'unlogged') : '') +
       (past ? '' : stat(Math.max(0, info.len - info.day), 'fut', 'to come')) +
       '</div><div class="rmgrid">' +
       cells +
-      '</div><div class="legend"><span><i class="lg-on"></i>Fasted</span><span><i class="lg-ex"></i>Break</span><span><i class="lg-off"></i>Missed</span>' +
+      '</div><div class="legend"><span><i class="lg-on"></i>Fasted</span><span><i class="lg-ex"></i>Excused</span><span><i class="lg-off"></i>Missed</span>' +
       (past ? '' : '<span><i class="lg-today"></i>Today</span>') +
       '</div></div>'
     );
@@ -1111,7 +1111,7 @@
     var k = A.today(),
       logged = S.fasts[k] === 'qada',
       why = [];
-    if (q.brk) why.push(tx(A.plural(q.brk, 'day') + ' on a break', A.plural(q.brk, 'day') + ' من العذر'));
+    if (q.brk) why.push(tx(A.plural(q.brk, 'day') + ' excused', A.plural(q.brk, 'day') + ' من العذر'));
     if (q.skipped) why.push(tx(q.skipped + ' missed', dg(q.skipped) + ' فائتة'));
     /* the button logs today as a make-up fast, and stays (pressed) once it has, so a slip can be undone here */
     var why0 = qadaBlock(k),
@@ -1172,7 +1172,7 @@
       })
     )
       return ['Fasting is not done on this day', 'Not a day to fast'];
-    if (A.fastExcused(k)) return ['You are on a break today', 'On a break today'];
+    if (A.fastExcused(k)) return ['You are excused today', 'Excused today'];
     if (S.fasts[k]) return ['Today is already logged as a fast. Change it in the calendar.', 'Already logged'];
     return null;
   }
@@ -1431,7 +1431,7 @@
       '</div><div class="faint small">' +
       sub +
       (info.on && A.prayerExcused(k, 'isha')
-        ? ' ' + tx('On a break, duʿāʾ and dhikr continue.', 'ومع العذر يستمر الدعاء والذكر.')
+        ? ' ' + tx('While excused, duʿāʾ and dhikr continue.', 'ومع العذر يستمر الدعاء والذكر.')
         : '') +
       '</div></div>' +
       '<div class="rm-folds">' +
@@ -1522,7 +1522,7 @@
           tx('Worship for sisters in Ramaḍān', 'عبادة المرأة في رمضان') +
           '</div><div class="d">' +
           tx(
-            'Break days, Laylat al-Qadr, feeding those who fast & qaḍāʾ',
+            'Excused days, Laylat al-Qadr, feeding those who fast & qaḍāʾ',
             'أيام العذر وليلة القدر وإفطار الصائمين والقضاء'
           ) +
           '</div></div><span class="faint">' +
@@ -2137,8 +2137,12 @@
         '</span><div class="grow"><div class="t">Daily cards · Day 1 to Shawwāl</div><div class="faint small">Authentic daily reminders from Day 1 to the last ten nights, ʿĪd al-Fiṭr and Shawwāl</div></div><button type="button" class="btn sec sm" data-a="rm-share" data-i="0">Browse cards</button></div>'
       );
     }
-    var idx = A.ramadanTodayIdx(),
-      d = A.ramadanDayEntry(idx);
+    var idx = A.ramadanTodayIdx();
+    /* a sister on a break is not told what the one fasting or praying at night says and does: giving, duʿāʾ and kindness
+       are hers these days */
+    if (!inPage && S.excused.on && [4, 5, 6, 7, 8, 9, 17, 19].indexOf(idx + 1) >= 0)
+      idx = [12, 14, 16, 18][idx % 4] - 1;
+    var d = A.ramadanDayEntry(idx);
     if (!d || !d.ar) return '';
     var e = d.entry,
       cls = e.p === 'odd' ? ' is-odd' : e.p === 'eid' ? ' is-eid' : e.p === 'last10' ? ' is-l10' : '';

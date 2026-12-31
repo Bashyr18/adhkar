@@ -39,6 +39,8 @@ public final class PrayerCalc {
 
     public static final class Opts {
         public double lat, lng; public String method = "mwl", asr = "std", highLat = "angle"; public int[] adj = new int[6]; public int ds = 20, de = 15; public String tz = "";
+        /** the user's correction of the Hijri date, in days: Ramaḍān moves a time (day) */
+        public int hijriAdj;
     }
 
     public static final class Day {
@@ -77,7 +79,7 @@ public final class PrayerCalc {
         long[] r = computeAt(y, m, d, o);
         if ((r[1] == Long.MIN_VALUE || r[4] == Long.MIN_VALUE) && Math.abs(o.lat) > 65) {
             Opts o2 = new Opts();
-            o2.lat = o.lat > 0 ? 65 : -65; o2.lng = o.lng; o2.method = o.method; o2.asr = o.asr; o2.highLat = o.highLat; o2.adj = o.adj; o2.ds = o.ds; o2.de = o.de; o2.tz = o.tz;
+            o2.lat = o.lat > 0 ? 65 : -65; o2.lng = o.lng; o2.method = o.method; o2.asr = o.asr; o2.highLat = o.highLat; o2.adj = o.adj; o2.ds = o.ds; o2.de = o.de; o2.tz = o.tz; o2.hijriAdj = o.hijriAdj;
             r = computeAt(y, m, d, o2);
         }
         return r;
@@ -138,11 +140,24 @@ public final class PrayerCalc {
 
     static Day day(int y, int m, int d, Opts o) {
         long[] t = compute(y, m, d, o);
-        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC")); c.clear(); c.set(y, m - 1, d); c.add(Calendar.DATE, 1);
+        Calendar c = Calendar.getInstance(TimeZone.getTimeZone("UTC")); c.clear(); c.set(y, m - 1, d);
+        /* where the clock and the sun stand on two sides of the date line (Samoa, Tonga, Kiribati) the sun's day is a day
+           off: the times wanted are those whose noon falls on this date there, as placeDay has it in core.js */
+        if (o.tz != null && !o.tz.isEmpty() && t[2] != Long.MIN_VALUE) {
+            Calendar noon = Calendar.getInstance(zone(o)); noon.setTimeInMillis(t[2]);
+            int off = (y * 372 + m * 31 + d) - (noon.get(Calendar.YEAR) * 372 + (noon.get(Calendar.MONTH) + 1) * 31 + noon.get(Calendar.DAY_OF_MONTH));
+            if (off != 0) {
+                c.add(Calendar.DATE, off > 0 ? 1 : -1);
+                t = compute(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), o);
+            }
+        }
+        c.add(Calendar.DATE, 1);
         long[] tn = compute(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH), o);
         Day r = new Day();
         r.y = y; r.m = m; r.d = d;
         r.fajr = t[0]; r.sunrise = t[1]; r.dhuhr = t[2]; r.asr = t[3]; r.maghrib = t[4]; r.isha = t[5]; r.nextFajr = tn[0];
+        /* Umm al-Qurā's ʿIshāʾ is two hours after Maghrib in Ramaḍān, and an hour and a half otherwise (prayer.js) */
+        if ("makkah".equals(o.method) && r.isha != Long.MIN_VALUE && ramadan(y, m, d, o.hijriAdj)) r.isha += 30 * 60000L;
         long night = r.nextFajr - r.maghrib;
         r.midnight = r.maghrib + night / 2;
         r.sunset = t[6];
@@ -150,6 +165,13 @@ public final class PrayerCalc {
         r.fridayStart = r.asr > 0 && r.sunset > r.asr ? Math.max(r.asr, r.sunset - 60 * 60000L) : Long.MIN_VALUE;
         r.duhaStart = r.sunrise + o.ds * 60000L; r.duhaEnd = r.dhuhr - o.de * 60000L;
         return r;
+    }
+
+    /** Whether a civil date is in Ramaḍān by the calendar of Umm al-Qurā, with the user's correction. */
+    static boolean ramadan(int y, int m, int d, int adjust) {
+        try {
+            return java.time.chrono.HijrahDate.from(java.time.LocalDate.of(y, m, d).plusDays(adjust)).get(java.time.temporal.ChronoField.MONTH_OF_YEAR) == 9;
+        } catch (RuntimeException e) { return false; }
     }
 
     public static TimeZone zone(Opts o) { return o.tz == null || o.tz.isEmpty() ? TimeZone.getDefault() : TimeZone.getTimeZone(o.tz); }

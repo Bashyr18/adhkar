@@ -4,22 +4,22 @@
 Adhkar
 
 ## Short description (80 chars max — 78 chars)
-Qurʾān, morning and evening dhikr, prayer times, Qibla, Wear OS & live widgets
+Morning & evening adhkar, offline Quran, duas, prayer times, Qibla and widgets
 
 ## What's new in v14.25.0 (500 chars max)
 • Wallpapers: ten quiet pictures, each made for phone, tablet and desktop, to save or set
 • New share cards in Night, Dawn or Day. Sharing opens at once, and saving keeps the largest picture your device can make
 • The Today sky follows your finger again, and marking a prayer is instant
-• Ṣalāh page: the next prayer first, the rest one tap away
+• Salah page: the next prayer first, the rest one tap away
 • For sisters: the questions asked most in your days, where you need them
 • Faster search, and reminders set again after a restart
 
 ## Full description (4000 chars max)
-Adhkar brings daily remembrance, the full Qurʾān and prayer together offline, with no ads, no account and no tracking. Read your adhkār, follow a recitation or see the next prayer at a glance.
+Adhkar is an Islamic app for every day: the full Quran to read, hear and memorise, morning and evening adhkar (also written athkar or azkar), duas, prayer times and the Qibla in one calm place. It works offline, with no ads, no account and no tracking.
 
-THE HOLY QURʾĀN
-• All 604 pages in Madinah Muṣḥaf script, with a khatm plan paced across your daily prayers
-• Memorise, revise on time, pick passages for each rakʿah, and follow Qiyām al-layl all year or Tarāwīḥ in Ramaḍān for the imam, behind the imam or at home
+THE HOLY QURAN
+• All 604 pages in Madinah Mushaf script, with a khatm plan paced across your daily prayers
+• Memorise, revise on time, pick passages for each rakah, and follow Qiyam al-layl all year or Tarawih in Ramadan for the imam, behind the imam or at home
 • 36 selectable recitations with verse-by-verse highlighting, infinite verse-range looping and speed controls
 • Optional floating recitation player over other apps with one-tap return to your page
 • Share any verse as a clean Post (4:5) or Status (9:16) image card
@@ -31,52 +31,52 @@ FLOATING REMINDER
 
 WIDGETS
 • Prayer: next prayer countdown and today's times — tap to mark prayed
-• Adhkār: read, turn and count the adhkār of the hour
-• Tasbīḥ: count right from the home screen
+• Adhkar: read, turn and count the adhkar of the hour
+• Tasbih: count right from the home screen
 • Calendar: Hijri month, white days and fasts
-• Qurʾān page and Tonight's passages widgets
+• Quran page and Tonight's passages widgets
 • Light, dark or matched to the app, in every size, plus a Quick Settings tile
 
-DAILY ADHKĀR
-• Morning, evening, after prayer, before sleep, on waking, at the adhān, in distress, and through the day
-• Every dhikr rests on the Qurʾān or a sound narration from Ḥiṣn al-Muslim, with transliteration, translation and hadith grade
+DAILY ADHKAR
+• Morning, evening, after prayer, before sleep, on waking, at the adhan, in distress, and through the day
+• Every dhikr rests on the Quran or a sound narration from Hisn al-Muslim, with transliteration, translation and hadith grade
 • Hands-free mode recites each dhikr in turn, even with the screen off; memorisation mode hides words gradually
 • Share any dhikr or greeting as a picture in a night, dawn or day sky
 
-TIMES TO MAKE DUʿĀʾ
-• A 24-hour dial of the times named in authentic hadith for your city: between adhān and iqāmah, last third of the night, last hour of Friday and more, with a private duʿāʾ journal
+TIMES TO MAKE DUA
+• A 24-hour dial of the times named in authentic hadith for your city: between adhan and iqamah, last third of the night, last hour of Friday and more, with a private dua journal
 
 PRIVATE NOTEBOOK
-• Waṣiyyah, Habit tracker and Reflections, encrypted on this device with optional biometric unlock on supported Android devices
+• Wasiyyah, Habit tracker and Reflections, encrypted on this device with optional biometric unlock on supported Android devices
 • Excluded from standard backups and Wi-Fi sync, with its own encrypted backup and single-note encrypted handoff
-• Passwords use at least 6 characters and cannot be recovered; waṣiyyah entries are personal notes, not a legal document
+• Passwords use at least 6 characters and cannot be recovered; wasiyyah entries are personal notes, not a legal document
 
 PRAYER TIMES AND QIBLA
-• Accurate offline prayer times for 34,000+ cities across 18 calculation methods
-• Live sun and moon above 15 masjids, with optional local weather, masjid iqāmah times, optional Masjid an-Nabawī takbīr and auto-silence during prayer
+• Accurate offline prayer times (salah, or namaz) for 34,000+ cities across 18 calculation methods
+• Live sun and moon above 15 masjids, with optional local weather, masjid iqamah times, optional Masjid an-Nabawi takbir and auto-silence during prayer
 • Tactile Qibla compass and Sun mode; Travel mode with shortening/joining guidance and make-up log
 
 WEAR OS
-• Next prayer, today's times, tasbīḥ, Qibla and the moon on your wrist
-• Tiles for the next prayer and your tasbīḥ
-• Watch face complications: next prayer, time remaining, sunrise, Hijri date, ifṭār and tasbīḥ
+• Next prayer, today's times, tasbih, Qibla and the moon on your wrist
+• Tiles for the next prayer and your tasbih
+• Six watch face complications
 • 34,000+ cities with search, watch location or follow your phone
 
 FIQH ANSWERS
 • 166 questions on purity, fasting, prayer, sisters' fiqh and festivals, each with the scholars' words and a link to the source
 
 LEARN THE PRAYER
-• Every prayer from Fajr to Witr step by step with pillars, obligations, sunnahs and evidence, plus illustrated wuḍūʾ, ghusl and a short quiz
+• Every prayer from Fajr to Witr step by step with pillars, obligations, sunnahs and evidence, plus illustrated wudu, ghusl and a short quiz
 
-FRIDAY, RAMAḌĀN AND FOR SISTERS
-• Friday sunnahs, the hour of duʿāʾ and Sūrat al-Kahf; Ramaḍān suḥūr/ifṭār countdowns, fasts, tarāwīḥ, juzʾ, last ten nights, Shawwāl and make-up fasts
-• Sisters' break mode pauses prayer reminders without breaking your streak and tracks fasts to make up privately on-device
+FRIDAY, RAMADAN AND FOR SISTERS
+• Friday sunnahs, the hour of dua and Surat al-Kahf; Ramadan suhur/iftar countdowns, fasts, tarawih, juz, last ten nights, Shawwal and make-up fasts
+• For sisters: excused days pause prayer reminders, keep your streak and count the fasts to make up, privately on-device
 
 PRINTABLES, WALLPAPERS & EVERY SCREEN
 • Ten quiet wallpapers for phone, tablet and desktop
 • Phones, tablets, foldables and Wear OS watches; light, dark and auto themes, 5 accents and full Arabic UI
-• Printable 1-Year Wall Planner, Masjid Adhkār After Ṣalāh, Masjid Ṣalāh Timetable, Morning/Evening booklets and AES-256-GCM password-sealed Waṣiyyah
-• Encrypted LAN Wi-Fi sync with Adhkār for Windows and weekly local backups
+• Printable 1-Year Wall Planner, Masjid Adhkar After Salah, Masjid Salah Timetable, Morning/Evening booklets and AES-256-GCM password-sealed Wasiyyah
+• Encrypted LAN Wi-Fi sync with Adhkar for Windows and weekly local backups
 
 Open source (GPL-3.0).
 
@@ -88,8 +88,8 @@ Open source (GPL-3.0).
 ### App name (30 chars max — 20 chars)
 أذكار: الصلاة والذكر
 
-### Short description (80 chars max — 76 chars)
-القرآن الكريم، أذكار صحيحة، مواقيت الصلاة، القبلة، ساعة Wear OS وودجت مباشرة.
+### Short description (80 chars max — 71 chars)
+أذكار الصباح والمساء، القرآن الكريم، أدعية، مواقيت الصلاة، القبلة وودجت
 
 
 ### What's new in v14.25.0 (500 chars max)
@@ -101,7 +101,7 @@ Open source (GPL-3.0).
 • بحث أسرع، وتعود التذكيرات بعد إعادة تشغيل الهاتف
 
 ### Full description (4000 chars max)
-أذكار تطبيق هادئ يجمع القرآن الكريم وأذكار اليوم والصلاة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
+أذكار تطبيق إسلامي هادئ يجمع القرآن الكريم وأذكار الصباح والمساء والأدعية ومواقيت الصلاة والقبلة في مكان واحد، ويعمل دون إنترنت بلا إعلانات ولا حساب ولا تتبّع.
 
 القرآن الكريم
 • المصحف كاملًا (٦٠٤ صفحات) برسم مصحف المدينة، مع خطة ختم موزّعة على صلواتك اليومية
@@ -178,7 +178,7 @@ Open source (GPL-3.0).
 ## Data Safety (Google Play Console form)
 - **Does the app collect or share user data?** Only approximate location, optional and processed ephemerally, for real weather (off by default). Nothing else.
   - Location is used on-device to calculate prayer times and Qibla direction. It is never sent to servers of ours. Only with real weather switched on, a rounded area goes to Open-Meteo.com.
-  - Counts, prayer logs, duʿāʾ journal entries, break history, and preferences remain on the device.
+  - Counts, prayer logs, duʿāʾ journal entries, excused days, and preferences remain on the device.
   - The private notebook (daily journal, personal waṣiyyah notes and personal habits) is encrypted on-device only, excluded from regular backups and Wi-Fi sync, with its own encrypted backup and single-entry handoff for saved notes using a separate password (at least 6 characters; passwords cannot be recovered).
 - **Encrypted local Wi-Fi sync (optional, user-initiated):** Transfers an encrypted regular backup (excluding the private notebook) directly between the user's phone and Windows PC over the same local Wi-Fi network using an ephemeral 10-character pairing code (PBKDF2-SHA256 key & auth derivation + AES-256-GCM with mutual desktop proof). No internet server or cloud relay is involved.
 - **Network use:** Only when requested by the user:

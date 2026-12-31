@@ -329,7 +329,7 @@
         : c.inDays === 0
           ? 'Your days may begin today'
           : 'Your days may have begun') +
-      '</div><div class="faint small">When they do, start your break</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="cyc-later">Not yet</button><button type="button" class="btn pri sm" data-a="break-on">Start break</button></div></div>'
+      '</div><div class="faint small">When they do, note it here</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="cyc-later">Not yet</button><button type="button" class="btn pri sm" data-a="break-on">They have begun</button></div></div>'
     );
   }
   function breakCard() {
@@ -383,7 +383,7 @@
     return (
       '<div class="card col brk-card"><div class="row" style="align-items:flex-start"><span class="badge">' +
       ic('moonstar') +
-      '</span><div class="grow"><div class="eyebrow">Break from ṣalāh · day ' +
+      '</span><div class="grow"><div class="eyebrow">Excused from ṣalāh · day ' +
       d +
       '</div><div class="brk-t">Your remembrance continues</div><div class="muted small" style="margin-top:3px">Adhkār, duʿāʾ and dhikr are still yours.</div></div></div>' +
       (beads ? '<div class="brk-beads" aria-hidden="true">' + beads + '</div>' : '') +
@@ -400,7 +400,7 @@
       (A.isRamadan && A.isRamadan(A.today()) ? '#/women/ramadan' : '#/women/purity') +
       '">' +
       (A.ar() ? 'فقه المرأة والعبادة' : 'Fiqh &amp; worship') +
-      '</a><button type="button" class="btn pri sm" data-a="break-off">End break</button></div></div>'
+      '</a><button type="button" class="btn pri sm" data-a="break-off">I am pure</button></div></div>'
     );
   }
   function stat(href, icon, text) {
@@ -466,7 +466,9 @@
       '<div class="pd-main">';
     if (track) {
       h +=
-        '<div class="eyebrow">Today’s prayers</div><div class="pdots">' +
+        '<div class="eyebrow"><span>Today’s prayers</span>' +
+        A.logAllButton(k) +
+        '</div><div class="pdots">' +
         activeP
           .map(function (p) {
             var due = n.t && n.t[p] <= n.now,
@@ -504,7 +506,7 @@
         '<div style="font-weight:700;font-size:16px">' +
         (done === goals.length ? 'All done today' : 'Today’s sessions') +
         '</div><div class="muted small">' +
-        (exc ? 'Prayer tracking is paused during your break.' : 'Morning, evening and sleep adhkār.') +
+        (exc ? 'Prayer tracking is paused while you are excused.' : 'Morning, evening and sleep adhkār.') +
         '</div>';
     }
     /* only figures that mean something yet */
@@ -994,7 +996,7 @@
         '</a>';
     if (!rm.on && A.ramadanCard)
       h += A.rmRows([A.ramadanCard(), eid ? '' : A.sightingRow(), eid ? '' : A.gapsRow(), A.qadaRow(), A.sixRow()]);
-    h += (recentReading ? '' : quranLine()) + dash(k, n, st);
+    h += (recentReading ? '' : quranLine()) + A.logRow(n) + dash(k, n, st);
     var pair = tilePair(n);
     h += quick(n, pair);
     h += A.answeredCard ? A.answeredCard() : '';

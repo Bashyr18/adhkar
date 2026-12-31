@@ -138,12 +138,15 @@
   A.dustBand = function (c, w, h, ink, progress) {
     islandDust(c).draw(w, h, ink, document.documentElement.dataset.theme === 'light', 1, progress * 33, 0, true);
   };
-  // Reuse the same seeds through rotation. A tap pushes grains away from the
-  // fingertip; a shake releases the whole field. Neither is a counting event.
+  /* The dust in the glass. Each grain has a place of its own, drifts about it and is held there by a soft spring: a
+     movement of the hand carries it along, a flick or a fingertip throws it, the edge of the glass turns it back, and it
+     settles home. The same seeds through a rotation, the same numbers as StarDust.java; none of it is ever a count. */
   function islandDust(c, small) {
     var seed = 431,
       size = small ? 270 : 510,
-      data = new Float32Array(size * 5);
+      data = new Float32Array(size * 5),
+      at = new Float32Array(size * 2),
+      go = new Float32Array(size * 4); /* how far from its place, and how fast */
     function random() {
       seed = (seed * 16807) % 2147483647;
       return seed / 2147483647;
@@ -156,27 +159,151 @@
       data[i + 3] = random();
       data[i + 4] = random();
     }
-    var age = 2,
-      ox,
-      oy,
-      wide,
+    var stir = 0,
+      ax = 0,
+      ay = 0,
+      W = 0,
+      H = 0,
       progress = 0,
+      stars = {},
       rtl = document.documentElement.dir === 'rtl';
+    /* where each grain belongs at this moment of the drift */
+    function home(w, h, phase) {
+      for (var n = 0; n < size; n++) {
+        var i = n * 5,
+          a = data[i + 2] + phase * (0.5 + data[i + 3]);
+        at[n * 2] = data[i] * w + Math.sin(a) * 8;
+        at[n * 2 + 1] = data[i + 1] * h + Math.cos(a * 1.4) * 3;
+      }
+    }
+    function soft(a) {
+      return a / (1 + Math.abs(a) / 12);
+    }
+    function step(w, h, dt) {
+      var parts = Math.max(1, Math.ceil(dt / 0.017)),
+        s = dt / parts,
+        fast = 0;
+      for (var n = 0; n < size; n++) {
+        var i = n * 5,
+          j = n * 4,
+          depth = data[i + 3],
+          k = 30 + 22 * data[i + 4],
+          drag = 5.2 + 1.6 * (1 - depth),
+          light = 0.35 + depth,
+          x = go[j],
+          y = go[j + 1],
+          vx = go[j + 2],
+          vy = go[j + 3],
+          hx = at[n * 2],
+          hy = at[n * 2 + 1];
+        for (var p = 0; p < parts; p++) {
+          vx += (ax * light - k * x - drag * vx) * s;
+          vy += (ay * light - k * y - drag * vy) * s;
+          x += vx * s;
+          y += vy * s;
+        }
+        /* one that lives just past the edge has its own place for a wall */
+        var l = Math.min(0, hx),
+          r = Math.max(w, hx),
+          t = Math.min(0, hy),
+          b = Math.max(h, hy);
+        if (hx + x < l) {
+          x = l - hx;
+          vx = Math.abs(vx) * 0.5;
+        } else if (hx + x > r) {
+          x = r - hx;
+          vx = -Math.abs(vx) * 0.5;
+        }
+        if (hy + y < t) {
+          y = t - hy;
+          vy = Math.abs(vy) * 0.5;
+        } else if (hy + y > b) {
+          y = b - hy;
+          vy = -Math.abs(vy) * 0.5;
+        }
+        go[j] = x;
+        go[j + 1] = y;
+        go[j + 2] = vx;
+        go[j + 3] = vy;
+        fast = Math.max(fast, Math.abs(vx) + Math.abs(vy) + 4 * (Math.abs(x) + Math.abs(y)));
+      }
+      var fade = Math.exp(-14 * dt);
+      ax *= fade;
+      ay *= fade;
+      stir = fast < 5 ? 0 : Math.max(0.02, stir * Math.exp(-1.9 * dt));
+      if (!stir) go.fill(0);
+    }
+    /* the brightest few are stars in their own soft light, drawn once and set down */
+    function star(color) {
+      if (stars[color]) return stars[color];
+      var px = 56,
+        m = px / 2,
+        s = document.createElement('canvas'),
+        q = s.getContext('2d');
+      s.width = s.height = px;
+      q.globalAlpha = document.documentElement.dataset.theme === 'light' ? 0.24 : 0.5;
+      flare(q, m, m, m, color);
+      q.globalAlpha = 1;
+      q.fillStyle = color;
+      q.beginPath();
+      for (var i = 0; i < 4; i++) {
+        var a = (tau / 4) * i;
+        q.lineTo(m + px * 0.3 * Math.cos(a), m + px * 0.3 * Math.sin(a));
+        q.lineTo(m + px * 0.066 * Math.cos(a + tau / 8), m + px * 0.066 * Math.sin(a + tau / 8));
+      }
+      q.fill();
+      return (stars[color] = s);
+    }
     return {
-      scatter: function (x, y) {
-        wide = x == null;
-        ox = wide ? 0.5 : x;
-        oy = wide ? 0.5 : y;
-        age = 0;
+      astir: function () {
+        return stir > 0;
+      },
+      /* the hand moved: the dust is left a little behind */
+      sway: function (x, y) {
+        ax = soft(rtl ? -x : x) * -560;
+        ay = soft(y) * -360;
+        stir = Math.min(1, stir + Math.min(0.12, (Math.abs(x) + Math.abs(y)) * 0.02));
+      },
+      /* a flick: all of it, each grain its own way but on the whole against the hand */
+      flick: function (x, y, firm) {
+        var far = Math.max(0.01, Math.hypot(x, y)),
+          dx = (rtl ? x : -x) / far,
+          dy = -y / far;
+        for (var n = 0; n < size; n++) {
+          var i = n * 5,
+            g = (150 + 470 * data[i + 3]) * firm,
+            a = data[i + 4] * tau + data[i + 2];
+          go[n * 4 + 2] += g * (0.55 * dx + 0.8 * Math.cos(a));
+          go[n * 4 + 3] += g * 0.5 * (0.55 * dy + 0.8 * Math.sin(a));
+        }
+        stir = 1;
+      },
+      /* a fingertip, from 0 to 1 across and down: what lies near it is pushed away, less the further it is */
+      press: function (x, y) {
+        x = (rtl ? 1 - x : x) * W;
+        y *= H;
+        for (var n = 0; n < size; n++) {
+          var i = n * 5,
+            dx = at[n * 2] + go[n * 4] - x,
+            dy = at[n * 2 + 1] + go[n * 4 + 1] - y,
+            a = Math.atan2(dy, dx) + (data[i + 4] - 0.5) * 1.1,
+            g = (140 + 430 * data[i + 3]) * (0.12 + 0.88 / (1 + (dx * dx + dy * dy) / 3600));
+          go[n * 4 + 2] += g * Math.cos(a);
+          go[n * 4 + 3] += g * 0.6 * Math.sin(a);
+        }
+        stir = 1;
       },
       reduce: function () {
         size = Math.min(size, 270);
       },
       draw: function (w, h, ink, light, phase, count, dt, still) {
-        age += dt;
+        W = w;
+        H = h;
+        home(w, h, phase);
+        if (stir && !still && dt) step(w, h, dt);
         progress += (count / 33 - progress) * (still ? 1 : 1 - Math.exp(-9 * dt));
-        var burst = age < 1.25 && !still ? 16 * age * Math.exp(-6 * age) : 0;
         var edge = progress * w,
+          shine = still ? 0 : stir,
           teal = light ? '#006f73' : '#70e3d5';
         c.save();
         if (rtl) {
@@ -200,37 +327,33 @@
           c.globalAlpha = light ? 0.24 : 0.47;
           flare(c, edge, h, h * 0.46, ink);
         }
-        for (var i = 0; i < size * 5; i += 5) {
-          var depth = data[i + 3],
-            a = data[i + 2] + phase * (0.5 + depth);
-          var x = data[i] * w + Math.sin(a) * 8,
-            y = data[i + 1] * h + Math.cos(a * 1.4) * 3;
-          if (burst) {
-            var dx = x - (rtl ? 1 - ox : ox) * w,
-              dy = y - oy * h;
-            var impulse = burst * (0.25 + depth);
-            var angle = wide ? a : Math.atan2(dy, dx) + (data[i + 4] - 0.5) * 1.15;
-            x += Math.cos(angle) * impulse * (wide ? 56 : 42);
-            y += Math.sin(angle) * impulse * h * 0.52;
-          }
+        for (var n = 0; n < size; n++) {
+          var i = n * 5,
+            depth = data[i + 3],
+            x = at[n * 2] + (still ? 0 : go[n * 4]),
+            y = at[n * 2 + 1] + (still ? 0 : go[n * 4 + 1]);
           if (y < 0 || y > h || x < 0 || x > w) continue;
           var bright = progress > 0 ? Math.max(0, 1 - Math.abs(x - edge) / 26) : 0;
           var rim = Math.abs((2 * y) / h - 1);
-          var r = (0.48 + depth * depth * 0.99) * (1 + bright * 0.48 + burst * 0.27);
+          var r = (0.48 + depth * depth * 0.99) * (1 + bright * 0.48 + shine * 0.25);
           c.globalAlpha = Math.min(
-            0.92,
+            0.95,
             (light ? 0.62 : 1) *
               (0.1 + rim * rim * 0.67) *
-              (0.5 + 0.5 * data[i + 4] + bright + burst * 0.55 + (x < edge ? 0.55 : 0))
+              (0.5 + 0.5 * data[i + 4] + bright + shine * 0.6 + (x < edge ? 0.55 : 0)) *
+              (0.82 + 0.18 * Math.sin(phase * (0.8 + data[i + 4]) + data[i + 2] * 3))
           );
-          c.fillStyle = data[i + 4] < 0.23 ? teal : ink;
-          c.fillRect(x, y, r, r);
+          var color = data[i + 4] < 0.23 ? teal : ink;
           if (depth > 0.942 && rim > 0.48) {
-            c.fillRect(x - r, y + r * 0.32, r * 3, r * 0.36);
-            c.fillRect(x + r * 0.32, y - r, r * 0.36, r * 3);
-            c.globalAlpha *= 0.18;
+            c.globalAlpha = Math.min(1, c.globalAlpha * 1.25);
+            c.drawImage(star(color), x - r * 3.6, y - r * 3.6, r * 7.2, r * 7.2);
+            continue;
+          }
+          c.fillStyle = color;
+          if (r < 0.62) c.fillRect(x - r / 2, y - r / 2, r, r);
+          else {
             c.beginPath();
-            c.arc(x + r * 0.5, y + r * 0.5, r * 1.9, 0, tau);
+            c.arc(x, y, r * 0.56, 0, tau);
             c.fill();
           }
         }
@@ -276,7 +399,8 @@
     }
     function refresh() {
       if (stopped || !A.live(host)) return;
-      var d = Math.min(Math.max(1.5, devicePixelRatio || 1), small ? 1.5 : 2.5);
+      /* the island is small enough to be drawn as sharp as the screen is */
+      var d = Math.min(Math.max(1.5, devicePixelRatio || 1), small ? 2 : dust ? 4 : 2.5);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       if (!w || !h) return;
@@ -297,7 +421,8 @@
       frame = 0;
       if (stopped || document.hidden || !A.live(host) || quiet()) return;
       var dt = Math.min(0.06, (now - last) / 1000);
-      if (dt >= (dust && !small ? 0.03 : 0.05)) {
+      /* every frame while something is astir, and half of them for a slow drift */
+      if (dt >= (dust && dust.astir() ? 0.01 : dust && !small ? 0.03 : 0.05)) {
         last = now;
         if (now > release) aim = target = 0;
         velocity += ((aim - tilt) * 65 - velocity * 12) * dt;
@@ -314,7 +439,7 @@
         }
       }
       /* the island's band keeps drifting for as long as it is on screen, not only after a touch or a count */
-      if (!paused || now < settle) frame = requestAnimationFrame(tick);
+      if (!paused || now < settle || (dust && dust.astir())) frame = requestAnimationFrame(tick);
     }
     function wake() {
       if (stopped || quiet() || document.hidden || !w || !h) return;
@@ -336,7 +461,7 @@
         target = 1;
         release = performance.now() + 240;
         if (e.type === 'pointerdown') {
-          if (dust) scatter(pointer.x, pointer.y);
+          if (dust) dust.press(pointer.x, pointer.y);
           pointer.tapX = pointer.x;
           pointer.tapY = pointer.y;
           pulse = 1;
@@ -344,25 +469,47 @@
       }
       wake();
     }
-    function scatter(x, y) {
+    /* m/s² across and down the screen, and how firm a flick it was (IslandShake.java has the same bounds) */
+    function stir(x, y, firm) {
       if (!dust || stopped || quiet()) return;
-      dust.scatter(x, y);
-      settle = performance.now() + 1350;
+      dust.sway(x, y);
+      if (firm) dust.flick(x, y, firm);
+      settle = performance.now() + 1700;
       wake();
     }
-    var nextShake = 0;
+    var nextShake = 0,
+      base = null;
     function motion(e) {
       var lin = e.acceleration,
-        hasLin = lin && (lin.x != null || lin.y != null || lin.z != null),
-        v = hasLin ? lin : e.accelerationIncludingGravity,
-        thresh = hasLin ? 144 : 320;
-      if (!v || performance.now() < nextShake) return;
+        v = lin && (lin.x != null || lin.y != null || lin.z != null) ? lin : e.accelerationIncludingGravity;
+      if (!v) return;
       var x = v.x || 0,
         y = v.y || 0,
         z = v.z || 0;
-      if (x * x + y * y + z * z < thresh) return;
-      nextShake = performance.now() + 700;
-      scatter();
+      if (v !== lin) {
+        /* gravity is what stays the same */
+        if (!base) return void (base = [x, y, z]);
+        var g = base;
+        g[0] += (x - g[0]) * 0.08;
+        g[1] += (y - g[1]) * 0.08;
+        g[2] += (z - g[2]) * 0.08;
+        x -= g[0];
+        y -= g[1];
+        z -= g[2];
+      }
+      var far = Math.sqrt(x * x + y * y + z * z),
+        now = performance.now(),
+        firm = 0;
+      if (far < 0.35) return;
+      if (far >= 3.6 && now >= nextShake) {
+        nextShake = now + 420;
+        firm = 0.3 + 0.7 * Math.min(1, (far - 3.6) / 12.4);
+      }
+      var turn = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+      if (turn === 90) stir(-y, -x, firm);
+      else if (turn === 180) stir(-x, y, firm);
+      else if (turn === 270 || turn === -90) stir(y, x, firm);
+      else stir(x, -y, firm);
     }
     var sense = dust && !quiet() && (!A.N.has || window.ADHKAR_IOS);
     if (sense) window.addEventListener('devicemotion', motion);
@@ -376,7 +523,10 @@
     refresh();
     wake();
     return {
-      scatter: scatter,
+      stir: stir,
+      scatter: function () {
+        stir(6, 0, 0.7);
+      },
       pause: function (value) {
         paused = value;
         if (!paused) wake();

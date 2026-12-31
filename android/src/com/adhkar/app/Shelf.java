@@ -187,6 +187,25 @@ final class Shelf {
     static int between(String a, String b) {
         try { return (int) (java.time.LocalDate.parse(b).toEpochDay() - java.time.LocalDate.parse(a).toEpochDay()); } catch (RuntimeException e) { return 0; }
     }
+    /** "Done" on one of the Qurʾān's notices: the day's share of the khatm is read, the others are put away for the day. */
+    static synchronized void ringMark(Context c, String id, String day) {
+        if (id.startsWith("qkhatm-")) {
+            /* only pages the app has handed over: never one made up when they run out */
+            Reading r = reading(c, day);
+            JSONArray up = read(c, "quran").optJSONArray("up"), ev = events(c);
+            java.util.Set<Integer> had = new java.util.HashSet<>();
+            for (int i = 0; i < ev.length(); i++) { JSONObject e = ev.optJSONObject(i); if (e != null && "qp".equals(e.optString("k"))) had.add(e.optInt("p")); }
+            for (int i = 0, n = r.on ? Math.min(r.togo(), r.left) : 0; up != null && i < up.length() && n > 0; i++) {
+                JSONArray p = up.optJSONArray(i);
+                if (p == null || !had.add(p.optInt(0))) continue;
+                try { event(c, new JSONObject().put("k", "qp").put("d", day).put("p", p.optInt(0))); n--; } catch (org.json.JSONException e) { break; }
+            }
+        }
+        Store.prefs(c).edit().putString("ringDone-" + id.substring(0, id.length() - 11), id).commit();
+    }
+    static boolean ringDone(Context c, String id) {
+        return id.length() > 11 && id.equals(Store.prefs(c).getString("ringDone-" + id.substring(0, id.length() - 11), ""));
+    }
     /** The last page marked here is taken back, while the app has not yet been told of it. */
     static synchronized void unread(Context c) {
         SharedPreferences sp = Store.prefs(c);

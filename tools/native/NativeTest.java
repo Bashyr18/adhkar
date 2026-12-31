@@ -34,8 +34,74 @@ public final class NativeTest {
         public void rescue(long at, boolean wake) { rescue = at; this.wake = wake; }
     }
 
+    /** The dust in the island's glass: it stays inside, follows the hand, settles, and moves alike at any frame rate. */
+    static void dust() {
+        float w = 300, h = 52;
+        StarDust d = new StarDust();
+        d.step(.016f, w, h, true);
+        float[] x0 = d.x.clone();
+        d.flick(8, 0, 1);
+        float most = 0, sum = 0;
+        boolean in = true;
+        for (int f = 0; f < 60; f++) {
+            d.step(1 / 60f, w, h, false);
+            for (int i = 0; i < StarDust.N; i++) {
+                in &= d.y[i] > -4 && d.y[i] < h + 4 && d.x[i] > -9 && d.x[i] < w + 9 && !Float.isNaN(d.x[i]);
+                most = Math.max(most, Math.abs(d.x[i] - x0[i]));
+                if (f == 8) sum += d.x[i] - x0[i];
+            }
+        }
+        ok(in, "the grains stay in the glass");
+        ok(most > 25 && most < 120, "a flick throws them, but not away: " + most);
+        ok(sum < 0, "on the whole against the hand");
+        for (int f = 0; f < 240; f++) d.step(1 / 60f, w, h, false);
+        ok(d.stir == 0, "and they come to rest");
+        boolean home = true;
+        for (int i = 0; i < StarDust.N; i++) home &= Math.abs(d.x[i] - x0[i]) < .01f;
+        ok(home, "each in its own place");
+        /* a gentle movement, three times a second and a third of what a shake used to need */
+        float sway = 0;
+        for (int f = 0; f < 90; f++) {
+            d.sway(4 * (float) Math.sin(f / 60f * 6.283f * 3), 0);
+            d.step(1 / 60f, w, h, false);
+            for (int i = 0; i < StarDust.N; i++) sway = Math.max(sway, Math.abs(d.x[i] - x0[i]));
+        }
+        ok(sway > 3 && sway < 40, "a gentle hand sways them: " + sway);
+        StarDust slow = new StarDust(), quick = new StarDust();
+        slow.step(.001f, w, h, false); quick.step(.001f, w, h, false);
+        slow.press(80, 26); quick.press(80, 26);
+        for (int f = 0; f < 10; f++) slow.step(1 / 30f, w, h, false);
+        for (int f = 0; f < 40; f++) quick.step(1 / 120f, w, h, false);
+        float apart = 0;
+        for (int i = 0; i < StarDust.N; i++) apart = Math.max(apart, Math.abs(slow.x[i] - quick.x[i]));
+        ok(apart < 6, "30 and 120 frames a second agree: " + apart);
+    }
     public static void main(String[] a) throws Exception {
         String today = "m-2026-11-05";
+        dust();
+        /* Umm al-Qurā's ʿIshāʾ: 120 minutes after Maghrib in Ramaḍān 1448 (from 8 February 2027), 90 before and after */
+        for (Object[] w : new Object[][]{{2027, 2, 7, 90}, {2027, 2, 8, 120}, {2027, 3, 8, 120}, {2027, 3, 10, 90}}) {
+            PrayerCalc.Opts o = new PrayerCalc.Opts(); o.lat = 21.4225; o.lng = 39.8262; o.tz = "Asia/Riyadh"; o.method = "makkah";
+            PrayerCalc.Day d = PrayerCalc.day((Integer) w[0], (Integer) w[1], (Integer) w[2], o);
+            ok(Math.abs((d.isha - d.maghrib) / 60000 - (Integer) w[3]) <= 1, "ʿIshāʾ in Makkah on " + PrayerCalc.key(d) + ": " + (d.isha - d.maghrib) / 60000);
+            o.hijriAdj = -1;
+            ok((Integer) w[2] != 8 || (Integer) w[1] != 2 || (PrayerCalc.day(2027, 2, 8, o).isha - PrayerCalc.day(2027, 2, 8, o).maghrib) / 60000 <= 91, "and by the corrected date");
+        }
+        /* the date line: noon falls on the date it is asked for */
+        for (Object[] w : new Object[][]{{-13.83, -171.75, "Pacific/Apia"}, {-21.13, -175.2, "Pacific/Tongatapu"}, {1.87, -157.4, "Pacific/Kiritimati"}, {48.85, 2.35, "Europe/Paris"}, {21.3, -157.8, "Pacific/Honolulu"}, {-36.85, 174.76, "Pacific/Auckland"}}) {
+            PrayerCalc.Opts o = new PrayerCalc.Opts(); o.lat = (Double) w[0]; o.lng = (Double) w[1]; o.tz = (String) w[2];
+            for (String k : new String[]{"2026-12-31", "2027-01-01", "2027-02-28", "2026-06-15"}) {
+                String[] q = k.split("-");
+                java.util.Calendar c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(o.tz)); c.clear();
+                c.set(Integer.parseInt(q[0]), Integer.parseInt(q[1]) - 1, Integer.parseInt(q[2]), 9, 0);
+                PrayerCalc.Day d = PrayerCalc.dayAt(c.getTimeInMillis(), 0, o);
+                java.util.Calendar n = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(o.tz)); n.setTimeInMillis(d.dhuhr);
+                ok(PrayerCalc.key(d).equals(k) && n.get(java.util.Calendar.DAY_OF_MONTH) == Integer.parseInt(q[2]) && d.nextFajr > d.isha && d.nextFajr - d.fajr < 25 * 3600_000L, "noon on its own date: " + w[2] + " " + k);
+            }
+        }
+        ok(AlarmPlan.asks(0, false) && AlarmPlan.asks(3, false), "the evening's question is asked while it is answered");
+        ok(!AlarmPlan.asks(4, false) && AlarmPlan.asks(4, true) && AlarmPlan.asks(35, true), "unanswered for three days it is asked on Fridays alone");
+        ok(!AlarmPlan.asks(36, true), "and after five of them not at all");
         ok(AlarmPlan.snoozeAt(today, today, T, T - M, T + M) == T, "a dated snooze survives a fresh plan");
         ok(AlarmPlan.snoozeAt(today, "m-2026-11-04", T, T - M, T + M) == 0, "a snooze never repeats tomorrow");
         ok(AlarmPlan.snoozeAt(today, today, T, T - M, T) == 0, "a changed window cannot snooze past its end");

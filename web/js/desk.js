@@ -471,7 +471,7 @@
   /* The blocks between one place and the next stay together; each such part goes left or right, in the order it was
      written, so that the two columns end as near each other as they can. Reading down one column and then the other is
      kept where it costs little: every further crossing has to earn its place. Gives the parts of the right column. */
-  function balance(flat, cands) {
+  function balance(flat, cands, anew) {
     var parts = [[]],
       high = [0],
       best = 0,
@@ -502,11 +502,21 @@
         best = m;
       }
     }
+    /* laid once, a page keeps its cards where they are: one tick on it must not send them across the screen */
+    var was = parts.reduce(function (o, p) {
+      return o.concat(p[0] && p[0]._cb ? p : []);
+    }, []);
+    if (!anew && was.length && parts[0][0] && parts[0][0]._cb === false) {
+      var side = was.reduce(function (x, e) {
+        return x + e.getBoundingClientRect().height + 18;
+      }, 0);
+      if (Math.abs(all - 2 * side) < least + 240) return was;
+    }
     return parts.reduce(function (out, p, n) {
       return (best >> n) & 1 ? out.concat(p) : out;
     }, []);
   }
-  function lay(v, name) {
+  function lay(v, name, anew) {
     var f = SPLIT[name],
       ca = v.querySelector(':scope > .dk-ca'),
       cb = v.querySelector(':scope > .dk-cb'),
@@ -523,7 +533,7 @@
       /* already laid out: measured now in its final columns, move the split only if another balances better */
       var c0 = f && f(v);
       if (!c0 || c0.length === undefined) return;
-      b0 = balance(flat, c0);
+      b0 = balance(flat, c0, anew);
       var now = [].slice.call(cb.children);
       if (
         !b0.length ||
@@ -542,7 +552,7 @@
       if (e.parentElement !== v) v.appendChild(e);
     });
     var split = f && f(v);
-    if (split && split.length !== undefined) split = b0 || balance(flat, split);
+    if (split && split.length !== undefined) split = b0 || balance(flat, split, anew);
     else if (split) split = flat.slice(flat.indexOf(split));
     if (split && !split.length) split = null;
     if (!split) {
@@ -558,7 +568,9 @@
     cb = document.createElement('div');
     cb.className = 'dk-cb';
     flat.forEach(function (e) {
-      if (!across(e)) (split.indexOf(e) >= 0 ? cb : ca).appendChild(e);
+      if (across(e)) return;
+      e._cb = split.indexOf(e) >= 0;
+      (e._cb ? cb : ca).appendChild(e);
     });
     v.appendChild(ca);
     v.appendChild(cb);
@@ -840,9 +852,12 @@
       }
     }
     var splitName = SPLIT[name] && COLS[name] ? name : '';
-    lay(v, splitName);
+    var anew = ![].some.call(v.children, function (e) {
+      return e._cb !== undefined || /\bdk-cb\b/.test(e.className);
+    });
+    lay(v, splitName, anew);
     /* Second synchronous pass measures real column widths before first paint so columns stay balanced with zero jump */
-    if (splitName && v.classList.contains('dk-two')) lay(v, splitName);
+    if (splitName && v.classList.contains('dk-two')) lay(v, splitName, anew);
     deal(v.querySelector('.dk-grid'));
   }
   /* a window made wider or narrower: the columns are balanced again */
@@ -862,7 +877,7 @@
       if (!roomy()) return;
       var v = $('#app > .view'),
         n = pageKey();
-      if (v && SPLIT[n] && COLS[n]) lay(v, n);
+      if (v && SPLIT[n] && COLS[n]) lay(v, n, true);
       if (v) deal(v.querySelector('.dk-grid'));
     }, 250);
   });
@@ -1636,6 +1651,8 @@
           body: L('Make your intention tonight, and eat suḥūr before Fajr', 'انوِ الليلة، وتسحّر قبل الفجر'),
           route: 'calendar'
         });
+      var ask = key === todayKey && isFinite(t.isha) && A.logAsk(key);
+      if (ask) out.push({ t: t.isha + 60 * 60000, title: ask.t, body: ask.b, route: '' });
       var smart = N.smart !== false && key <= todayKey,
         dd = smart ? A.dayDone(key) : {},
         jn = S.journal.nudge,

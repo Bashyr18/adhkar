@@ -23,6 +23,8 @@ enum PrayerCalc {
         var ds: Int = 20
         var de: Int = 15
         var tz: String = ""
+        /// the user's correction of the Hijri date, in days: Ramaḍān moves a time (day)
+        var hijriAdj: Int = 0
     }
 
     struct Day {
@@ -222,9 +224,22 @@ enum PrayerCalc {
     }
 
     static func day(y: Int, m: Int, d: Int, opts o: Opts) -> Day {
-        let t = compute(y: y, m: m, d: d, opts: o)
+        var t = compute(y: y, m: m, d: d, opts: o)
         let cal = utcCalendar()
-        let curDate = cal.date(from: DateComponents(year: y, month: m, day: d))!
+        var curDate = cal.date(from: DateComponents(year: y, month: m, day: d))!
+        // Where the clock and the sun stand on two sides of the date line (Samoa, Tonga, Kiribati) the sun's day is a
+        // day off: the times wanted are those whose noon falls on this date there, as placeDay has it in core.js.
+        if !o.tz.isEmpty, t[2] != Int64.min {
+            var local = Calendar(identifier: .gregorian)
+            local.timeZone = zone(o)
+            let noon = local.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: Double(t[2]) / 1000.0))
+            let off = (y * 372 + m * 31 + d) - (noon.year! * 372 + noon.month! * 31 + noon.day!)
+            if off != 0 {
+                curDate = cal.date(byAdding: .day, value: off > 0 ? 1 : -1, to: curDate)!
+                let nc = cal.dateComponents([.year, .month, .day], from: curDate)
+                t = compute(y: nc.year!, m: nc.month!, d: nc.day!, opts: o)
+            }
+        }
         let nextDate = cal.date(byAdding: .day, value: 1, to: curDate)!
         let nc = cal.dateComponents([.year, .month, .day], from: nextDate)
         let tn = compute(y: nc.year!, m: nc.month!, d: nc.day!, opts: o)
@@ -240,6 +255,8 @@ enum PrayerCalc {
         r.maghrib = t[4]
         r.isha = t[5]
         r.nextFajr = tn[0]
+        // Umm al-Qurā's ʿIshāʾ is two hours after Maghrib in Ramaḍān, and an hour and a half otherwise (prayer.js).
+        if o.method == "makkah", r.isha != Int64.min, ramadan(y: y, m: m, d: d, adjust: o.hijriAdj) { r.isha += 30 * 60_000 }
         let night = r.nextFajr - r.maghrib
         r.midnight = r.maghrib + night / 2
         r.sunset = t[6]
@@ -248,6 +265,15 @@ enum PrayerCalc {
         r.duhaStart = r.sunrise + Int64(o.ds) * 60_000
         r.duhaEnd = r.dhuhr - Int64(o.de) * 60_000
         return r
+    }
+
+    /// Whether a civil date is in Ramaḍān by the calendar of Umm al-Qurā, with the user's correction.
+    static func ramadan(y: Int, m: Int, d: Int, adjust: Int) -> Bool {
+        let cal = utcCalendar()
+        guard let noon = cal.date(from: DateComponents(year: y, month: m, day: d + adjust, hour: 12)) else { return false }
+        var hijri = Calendar(identifier: .islamicUmmAlQura)
+        hijri.timeZone = cal.timeZone
+        return hijri.component(.month, from: noon) == 9
     }
 
     static func zone(_ o: Opts) -> TimeZone {

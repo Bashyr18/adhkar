@@ -80,8 +80,71 @@
   background: linear-gradient(transparent, var(--line2) 22% 78%, transparent);
 }
 .pday .pd-main > .eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 22px;
   margin-bottom: 8px;
   color: var(--gold2);
+}
+/* the prayers still open, written down together (logging.js); its reach is taller than it looks */
+.pd-all {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-block: -3px;
+  padding: 5px 11px;
+  border: 1px solid var(--gold-line);
+  border-radius: 99px;
+  color: var(--gold2);
+  font: 700 12px/1.3 var(--f-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.pd-all::after {
+  content: '';
+  position: absolute;
+  inset: -9px -6px;
+}
+/* yesterday's open prayers, until Dhuhr */
+.log-row {
+  gap: 8px;
+}
+.log-row > a {
+  min-width: 0;
+  color: inherit;
+}
+/* with two answers beside it the question keeps a line of its own, and what puts it aside stands at its end */
+.log-row.two {
+  flex-wrap: wrap;
+}
+.log-row.two > a {
+  flex: 1 1 calc(100% - 60px);
+}
+.log-row.two .log-x {
+  order: 1;
+}
+.log-row.two .btn.sm {
+  order: 2;
+  flex: 1 1 40%;
+}
+.log-row:not(.two) .btn.sm {
+  flex: none;
+}
+.log-row .btn.sm {
+  padding-inline: 13px;
+  white-space: nowrap;
+}
+.log-row .log-x {
+  flex: none;
+  width: 34px;
+  height: 40px;
+  margin-inline: -4px -8px;
+  color: var(--t3);
 }
 /* the five sit in equal columns, the first under the title's first letter */
 .pday .pdots {

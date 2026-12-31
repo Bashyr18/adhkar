@@ -635,7 +635,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
         boolean h24 = DateFormat.is24HourFormat(this);
         String sig = cityIdx + "|" + asrOverride + "|" + h24 + "|" + isAr() + "|"
                 + sp.getFloat("gps_lat", 0f) + "|" + sp.getFloat("gps_lng", 0f) + "|"
-                + sp.getString("gps_method", "") + "|" + sp.getString("gps_asr", "");
+                + sp.getString("gps_method", "") + "|" + sp.getString("gps_asr", "") + "|" + sp.getInt("hijriAdj", 0);
         if (!sig.equals(cachedSig) || cachedOpts == null) {
             PrayerCalc.Opts o = new PrayerCalc.Opts();
             if (cityIdx == -1 && sp.contains("gps_lat")) {
@@ -652,6 +652,7 @@ public final class WearActivity extends Activity implements SensorEventListener 
                 o.method = c.method;
                 o.asr = asrOverride.isEmpty() ? c.asr : asrOverride;
             }
+            o.hijriAdj = sp.getInt("hijriAdj", 0);
             if (sp.getBoolean("paired",false)) {
                 o.highLat=sp.getString("highLat","angle");
                 for(int i=0;i<6;i++)o.adj[i]=sp.getInt("adj"+i,0);

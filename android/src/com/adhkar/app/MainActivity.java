@@ -250,14 +250,19 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* the dhikr island: while it shows, the status bar steps aside so it can grow out of the camera */
     private IslandShake shake;
+    private long stirred;
     private boolean island;
     private void setIsland(boolean on) {
         island = on && visible;
         if (island && android.animation.ValueAnimator.areAnimatorsEnabled()) {
             JSONObject nudge = Store.config(this).optJSONObject("nudge");
             if (nudge == null || nudge.optBoolean("motion", true)) {
-                if (shake == null) shake = new IslandShake(this, () -> {
-                    if (island && visible) js("window.A&&A.scatterNudge&&A.scatterNudge()");
+                if (shake == null) shake = new IslandShake(this, getWindowManager().getDefaultDisplay(), (x, y, flick) -> {
+                    /* the page draws it: what the hand did is handed over some sixteen times a second, a flick at once */
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (!island || !visible || flick == 0 && now - stirred < 60) return;
+                    stirred = now;
+                    js(String.format(java.util.Locale.US, "window.A&&A.stirNudge&&A.stirNudge(%.1f,%.1f,%.2f)", x, y, flick));
                 });
                 shake.listen(true);
             }

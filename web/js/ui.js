@@ -69,13 +69,20 @@
   }
   /* Nothing moves on a page that waits: an animation of a part not drawn cannot run by itself, and would wake the whole page
      at every frame. Each is brought to a stand, whatever its own styles say, and goes on at its own pace from there. */
-  function doze(node) {
+  function doze(node, endless) {
     if (!node.getAnimations) return;
-    node._still = node.getAnimations({ subtree: true }).map(function (a) {
-      var pace = a.playbackRate;
-      a.playbackRate = 0;
-      return [a, pace];
-    });
+    node._still = (node._still || []).concat(
+      node
+        .getAnimations({ subtree: true })
+        .filter(function (a) {
+          return a.playbackRate && (!endless || a.effect.getComputedTiming().endTime === Infinity);
+        })
+        .map(function (a) {
+          var pace = a.playbackRate;
+          a.playbackRate = 0;
+          return [a, pace];
+        })
+    );
   }
   function rouse(node) {
     (node._still || []).forEach(function (x) {
@@ -1523,9 +1530,24 @@
   }
   /* own navigation stack: deep links cold-start with no browser history, so Back needs a fallback */
   var stack = [],
+    /* how far down each page was left, by its place in the browser's own history. Going back lands there: a long list read
+       halfway is not begun again after one thing in it was opened. A page newly opened has no place yet, and a tab pressed
+       is always new, so both start at the top. */
+    left = {},
+    entry = Date.now(),
+    here = entry,
+    land = 0,
     replacing = false;
   function track() {
-    var h = location.hash || '#/';
+    var h = location.hash || '#/',
+      at = history.state && history.state.at;
+    left[here] = window.scrollY; /* the page left is still laid out as it was: this measures nothing anew */
+    land = (at && left[at]) || 0;
+    here = at || ++entry;
+    if (!at)
+      try {
+        history.replaceState({ at: here }, '');
+      } catch (e) {}
     if (replacing) {
       replacing = false;
       stack[stack.length - 1] = h;
@@ -1605,6 +1627,15 @@
         if (r.name === 'greet') A.greet(card);
         else A.openDayCard(card);
       }, 420);
+      return;
+    }
+    /* "Excused", from a sister’s evening question: Today, and the sheet for her days */
+    if (r.name === 'break') {
+      A.go('#/', true);
+      if (S.profile.gender === 'f' && !S.excused.on)
+        setTimeout(function () {
+          A.acts['break-on']();
+        }, 420);
       return;
     }
     /* a tip belongs to the screen it was said on */
@@ -1990,10 +2021,10 @@
     if (A.ar()) A.localize(d);
     return d;
   }
-  function inPlace(v, name, top) {
+  function inPlace(v, name, at) {
     if (!bringUp(cur, v, name)) return false;
     if (mast && mast.top !== v.view.querySelector(':scope > .top'))
-      mobileHeader(name, v.view, top ? 0 : window.scrollY);
+      mobileHeader(name, v.view, at != null ? at : window.scrollY);
     return true;
   }
   /* `old` is the page as it was written, on the screen or waiting behind it; `v` the same page as it reads now */
@@ -2149,6 +2180,7 @@
       var had = kept[key];
       if (had && had.node.classList.contains('parked') && key !== 'tracker/' && mended(had.v, v, name)) {
         kept[key] = { node: had.node, v, rev: A.rev, at: Date.now(), day: A.today(), phase: phaseNow(), fresh: true };
+        settle(had.node);
         return readySoon(350);
       }
       drop(key);
@@ -2183,8 +2215,15 @@
         n.classList.remove('unlaid');
         void n.offsetHeight;
       }
-      if (n) layOut(node);
-      else readySoon(350);
+      if (n) return layOut(node);
+      settle(node);
+      readySoon(350);
+    });
+  }
+  /* a page made ready and not yet seen: what has an end reaches it, and what never ends waits to be looked at */
+  function settle(node) {
+    idle(function () {
+      if (node.isConnected && node.classList.contains('parked')) doze(node, true);
     });
   }
   /* a page taken up before all of it was laid out */
@@ -2236,7 +2275,7 @@
       key = r.name + '/' + r.a.join('/');
     var same = lastKey === key,
       /* asking where the page stands makes the browser lay it out: a tab just shown is at its top */
-      y = !same || opts.top ? 0 : window.scrollY;
+      y = !same ? land : opts.at != null ? opts.at : window.scrollY;
     if (!opts.keep) A.wake();
     /* keep the tab being left so switching back is instant */
     if (!same && A.skyNow) A.skyNow();
@@ -2312,7 +2351,7 @@
     if (same && opts.keep && r.name !== 'q' && !v.still && !reuse && cur && cur.key === key && cur.line) {
       var fit = false;
       try {
-        fit = inPlace(v, r.name, opts.top);
+        fit = inPlace(v, r.name, opts.at);
       } catch (e) {
         try {
           console.error(e);
@@ -2389,8 +2428,9 @@
       else a.removeAttribute('aria-current');
     });
     $('.pill', nav).style.opacity = tab < 0 ? 0 : 1;
-    /* keep scroll only when re-painting the same view; every new page starts cleanly at the top */
-    var back = same ? y : 0;
+    /* the same view keeps its place, a page returned to has its own again, and a new one starts cleanly at the top */
+    var back = y;
+    if (!same) land = 0;
     mast = null;
     if (!v.bare && A.capHeader()) mobileHeader(r.name, app.querySelector('.view'), back);
     /* said on <html> itself: asking with :has() restyled the whole page at every change inside it */
@@ -2410,10 +2450,10 @@
       if (back) resetScroll(back); /* at the top already: nothing to put back, and nothing to measure */
     } else
       requestAnimationFrame(function () {
-        if (lastKey === key) resetScroll(0);
+        if (lastKey === key) resetScroll(back);
       });
     lastKey = key;
-    if (old) return paint(r, { keep: true, top: true });
+    if (old) return paint(r, { keep: true, at: back });
     readySoon();
     if (reuse && !hit.fresh) {
       if (v.reactivate) v.reactivate();

@@ -450,7 +450,7 @@
           var kind = b.dataset.fast,
             fasted = !!kind && kind !== 'missed';
           if (fasted && A.fastExcused(d)) {
-            A.toast('This day is already recorded as a break day');
+            A.toast('This day is already recorded as an excused day');
             return;
           }
           if (kind === 'missed' && !A.isRamadan(d)) return;

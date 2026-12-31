@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">الأذكار</string>
+    <string name="app_name">أذكار</string>
     <string name="w_prayer_pill">الآن والتالية</string>
     <string name="w_pill_current">الصلاة الحالية</string>
     <string name="w_pill_preview">الصلاة التالية</string>

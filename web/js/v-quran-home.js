@@ -370,7 +370,7 @@
     });
     return h;
   }
-  function indexHTML() {
+  function indexHTML(home) {
     return (
       '<div class="qx-bar"><label class="search qx-s">' +
       ic('search', 's') +
@@ -401,7 +401,9 @@
       L('Search', 'بحث') +
       '">' +
       ic('search', 's') +
-      '</button></div><div class="qx-l ' +
+      '</button></div>' +
+      (home ? '<div class="qx-rail" aria-hidden="true"><div><i></i><b class="no-tr"></b></div></div>' : '') +
+      '<div class="qx-l ' +
       F.tab +
       '">' +
       list() +
@@ -504,14 +506,9 @@
   /* the whole Muṣḥaf under the thumb: as the list of sūrahs is scrolled by touch a small handle shows at its edge; drawn
      down it, the sūrahs run by and the one you are at is named */
   function rail(root) {
-    var x = $('.qx', root),
-      l = $('.qx-l', root);
-    if (!x || !matchMedia('(pointer:coarse)').matches) return;
-    var r = document.createElement('div');
-    r.className = 'qx-rail';
-    r.setAttribute('aria-hidden', 'true');
-    r.innerHTML = '<div><i></i><b class="no-tr"></b></div>';
-    x.insertBefore(r, l);
+    var r = $('.qx-rail', root);
+    if (!r || r._on || !matchMedia('(pointer:coarse)').matches) return;
+    r._on = true;
     var way = r.firstChild,
       grip = way.firstChild,
       says = way.lastChild,
@@ -521,7 +518,11 @@
       was = 0;
     function put() {
       due = false;
-      if (!r.isConnected) return removeEventListener('scroll', on);
+      if (!r.isConnected) {
+        r._on = false;
+        return removeEventListener('scroll', on);
+      }
+      var l = r.nextElementSibling;
       if (!A.live(r) || !l.classList.contains('sura')) return r.classList.remove('on');
       var b = l.getBoundingClientRect(),
         room = b.height - innerHeight * 0.6,
@@ -533,7 +534,8 @@
       way.style.setProperty('--y', y.toFixed(1) + 'px');
       if (held && s !== was) {
         was = s;
-        says.innerHTML = '<small>' + N(s) + '</small>' + esc(K.name(s));
+        says.dataset.n = N(s);
+        says.dataset.s = K.name(s);
         A.N.haptic('tick');
       }
       r.classList.add('on');
@@ -563,7 +565,7 @@
     grip.addEventListener('pointermove', function (e) {
       if (!held) return;
       var w = way.getBoundingClientRect(),
-        b = l.getBoundingClientRect(),
+        b = r.nextElementSibling.getBoundingClientRect(),
         f = A.clamp((e.clientY - w.top - grip.offsetHeight / 2) / (w.height - grip.offsetHeight), 0, 1);
       scrollTo({
         top: scrollY + b.top - innerHeight * 0.3 + f * (b.height - innerHeight * 0.6),
@@ -832,50 +834,79 @@
   function pct(f) {
     return N(Math.floor(f * 100)) + (A.ar() ? '٪' : '%');
   }
-  function pill(href, icon, t, n) {
+  /* a way on: what it is, and in a few words how it stands today */
+  function pill(href, icon, t, sub, due) {
     return (
-      '<a href="' +
-      href +
-      '">' +
+      (href ? '<a href="' + href + '">' : '<button type="button" data-a="q-voice">') +
       ic(icon, 'solid') +
-      '<span>' +
+      '<span><b>' +
       t +
-      '</span>' +
-      (n ? '<em class="num">' + N(n) + '</em>' : '') +
-      '</a>'
+      '</b><small' +
+      (due ? ' class="due"' : '') +
+      '>' +
+      sub +
+      '</small></span>' +
+      (href ? '</a>' : '</button>')
     );
   }
   /* what else is worth a tap, the nearest to hand first */
   function strip(ways) {
     var due = count(K.due()),
+      knows = K.known().all,
       tw = K.tarawih(),
+      rak = K.nightRak(A.now().nightKey || A.today()),
+      kh = K.khatm(),
       inRam = A.isRamadanNow && A.isRamadanNow();
-    var all = [pill('#/quran/tarawih', 'moonstar', twName(), inRam && tw && !tw.over ? tw.n : 0)]
+    var all = [
+      pill(
+        '#/quran/tarawih',
+        'moonstar',
+        twName(),
+        rak
+          ? A.T(A.plural(rak, 'rakʿah'))
+          : inRam && tw && !tw.over
+            ? L('Night ' + tw.n, 'الليلة ' + N(tw.n))
+            : L('Tonight', 'الليلة'),
+        inRam && tw && !tw.over && !rak
+      )
+    ]
       .concat(
         ways.map(function (w) {
           return w.id === 'kahf'
-            ? pill(link(w), 'sun', esc(K.name(18)))
+            ? pill(link(w), 'sun', esc(K.name(18)), L('For Friday', 'ليوم الجمعة'), true)
             : w.id === 'mulk'
-              ? pill(link(w), 'moon', esc(K.name(67)))
+              ? pill(link(w), 'moon', esc(K.name(67)), L('Before sleep', 'قبل النوم'), true)
               : w.id === 'khatm'
-                ? pill(link(w), 'quran', L('Khatm', 'الختمة'))
+                ? pill(
+                    link(w),
+                    'quran',
+                    L('Khatm', 'الختمة'),
+                    U.pagesWord(kh.togo || kh.left) + L(' left', ' متبقية'),
+                    true
+                  )
                 : '';
         }),
-        pill('#/quran/known', 'star', L('Memorised', 'الحفظ'), due),
-        pill('#/quran/lead', 'mosque', L('For prayer', 'للصلاة')),
+        pill(
+          '#/quran/known',
+          'star',
+          L('Memorised', 'الحفظ'),
+          due
+            ? L('Revise ', 'مراجعة ') + U.pagesWord(due)
+            : knows
+              ? U.pagesWord(knows)
+              : L('Begin with a page', 'ابدأ بصفحة'),
+          !!due
+        ),
+        pill('#/quran/lead', 'mosque', L('For prayer', 'للصلاة'), L('What to recite', 'ماذا تقرأ')),
         ways.map(function (w) {
-          return w.id === 'resume' ? pill(link(w), 'clock', L('Page ', 'صفحة ') + N(w.p)) : '';
+          return w.id === 'resume'
+            ? pill(link(w), 'clock', L('Page ', 'صفحة ') + N(w.p), esc(K.name(K.suraOf(w.p))))
+            : '';
         }),
-        '<button type="button" data-a="q-voice">' +
-          ic('phones', 'solid') +
-          '<span>' +
-          L('Recitation', 'التلاوة') +
-          '</span></button>'
+        pill('', 'phones', L('Recitation', 'التلاوة'), esc(U.voice()))
       )
       .filter(Boolean);
-    return (
-      '<nav class="qh-ways n' + all.length + '" aria-label="' + L('More', 'المزيد') + '">' + all.join('') + '</nav>'
-    );
+    return '<nav class="qh-ways" aria-label="' + L('More', 'المزيد') + '">' + all.join('') + '</nav>';
   }
   A.V.quran = function (a) {
     if (a[0] === 'khatm' && K.khatm().on) return { redirect: '#/q/khatm' };
@@ -912,7 +943,7 @@
             '</small></button>'
           : '') +
         '</div><section class="qx qh-b">' +
-        indexHTML() +
+        indexHTML(true) +
         '</section></div>',
       title: L('Qurʾān', 'القرآن'),
       tab: 2,
@@ -922,6 +953,7 @@
         A.ink($('.ink', el));
       },
       back: function (el) {
+        rail(el);
         A.ink($('.ink', el));
       },
       unmount: A.inkRest
@@ -981,6 +1013,7 @@
         '</div></div>' +
         '<div class="card pad0 tw-sets">' +
         setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.khatm), 'khatm') +
+        stayRow('khatm') +
         setRow('q-home', 'home', L('Show on Today', 'إظهار في «اليوم»'), onToday()) +
         '</div>' +
         '<button type="button" class="btn pri wide" data-a="q-gs">' +
@@ -1338,9 +1371,10 @@
         '</h1></div></header><section class="card q-know" aria-live="polite" aria-atomic="true">' +
         knownSum() +
         '</section>' +
-        (due.length || D().rem.hifz
+        (due.length || D().rem.hifz || K.known().learning
           ? '<div class="card pad0 tw-sets">' +
             setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.hifz), 'hifz') +
+            stayRow('hifz') +
             '</div>'
           : '') +
         (due.length
@@ -1756,6 +1790,24 @@
   function afterName(p) {
     return p ? L('After ', 'بعد ') + A.T(prayer(p)) : L('Off', 'متوقف');
   }
+  /* on the phone a reminder can wait among the notices until its share is done, or is marked done from there */
+  function stayRow(id) {
+    return D().rem[id] && A.N.has && !window.ADHKAR_DESKTOP
+      ? '<div class="tw-set q-stay">' +
+          ic('pin', 's') +
+          '<span class="grow">' +
+          L('Keep it until done', 'يبقى حتى يُنجز') +
+          '</span>' +
+          A.sw(D().rem.stay, 'q-stay') +
+          '</div>'
+      : '';
+  }
+  A.acts['q-stay'] = function (el) {
+    D().rem.stay = !D().rem.stay;
+    A.save(true);
+    el.setAttribute('aria-checked', D().rem.stay);
+    A.N.haptic('tick');
+  };
   /* a reminder follows a prayer: its hour moves with the sun, and so does this */
   A.acts['q-rem'] = function (el) {
     var id = el.dataset.v || 'tw';
@@ -1773,6 +1825,9 @@
         A.rerender();
         $$('.sheet [data-a="q-rem"][data-v="' + id + '"] b').forEach(function (b) {
           b.textContent = afterName(v);
+          var row = b.parentNode;
+          if (row.nextSibling && row.nextSibling.classList.contains('q-stay')) row.nextSibling.remove();
+          row.insertAdjacentHTML('afterend', stayRow(id));
         });
         if (v && A.N.has && !A.remindersOn()) A.acts.reminders(el);
       }
@@ -1784,6 +1839,7 @@
     return (
       '<div class="card pad0 tw-sets">' +
       setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.tw)) +
+      stayRow('tw') +
       (way === 'home'
         ? ''
         : setRow(

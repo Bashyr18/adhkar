@@ -441,7 +441,7 @@
         esc(
           A.T(
             exc
-              ? 'On a break from ṣalāh'
+              ? 'Excused from ṣalāh'
               : sis
                 ? 'Not required of women: pray it with the imam, or Ẓuhr at home'
                 : 'Two rakʿahs after the khuṭbah, in congregation, in place of Ẓuhr'
@@ -934,7 +934,7 @@
       'The last hour begins at': 'تبدأ آخر ساعة',
       'Seek the hour of response with duʿāʾ before Maghrib': 'تحرَّ ساعة الإجابة بالدعاء قبل المغرب',
       'Ṣalāt al-Jumuʿah': 'صلاة الجمعة',
-      'On a break from ṣalāh': 'في فترة انقطاع عن الصلاة',
+      'Excused from ṣalāh': 'في فترة العذر',
       'Not required of women: pray it with the imam, or Ẓuhr at home':
         'لا تجب على المرأة: صلّيها مع الإمام، أو صلّي الظهر في البيت',
       'Two rakʿahs after the khuṭbah, in congregation, in place of Ẓuhr': 'ركعتان بعد الخطبة في جماعة، بدل الظهر',

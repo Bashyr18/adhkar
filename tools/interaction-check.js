@@ -120,7 +120,7 @@ module.exports = async function (page) {
   await page.shot('pause');
   await page.wait(1400);
   await ev(
-    "window.__before=document.querySelector('.dn-island canvas').toDataURL();window.dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{x:23,y:2,z:1}}));true"
+    "window.__before=document.querySelector('.dn-island canvas').toDataURL();window.dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{x:0,y:9.8,z:0}}));window.dispatchEvent(Object.assign(new Event('devicemotion'),{accelerationIncludingGravity:{x:5,y:9.8,z:1}}));true"
   );
   const changed = "window.__before!==document.querySelector('.dn-island canvas').toDataURL()";
   const paintBy = Date.now() + 1800;

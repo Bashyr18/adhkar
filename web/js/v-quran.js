@@ -2599,6 +2599,7 @@
     night: night,
     askLevel: askLevel,
     hear: hear,
+    voice: recName,
     at: function () {
       return R ? R.p : 0;
     },

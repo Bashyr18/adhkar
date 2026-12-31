@@ -854,6 +854,10 @@
   A.scatterNudge = function () {
     if (el && el.light && el.light.scatter) el.light.scatter();
   };
+  /* the phone's own sense of the hand (IslandShake.java): m/s² across and down the screen, and how firm a flick */
+  A.stirNudge = function (x, y, flick) {
+    if (el && el.light && el.light.stir) el.light.stir(x, y, flick);
+  };
   A.hideNudge = hide;
   A.nudgeNow = show;
   /* dhikr counted from the floating reminder while the app was closed. Each count comes with the minute it was made

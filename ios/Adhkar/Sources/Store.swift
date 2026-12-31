@@ -273,6 +273,7 @@ final class Store {
                 }
             }
         }
+        o.hijriAdj = intVal(cfg["hijriAdj"], default: 0)
         if let off = cfg["offsets"] as? [String: Any] {
             o.ds = intVal(off["ds"], default: 20)
             o.de = intVal(off["de"], default: 15)

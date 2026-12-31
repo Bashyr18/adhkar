@@ -494,7 +494,7 @@
   // App attribution travels with the caption. Saved pictures only carry the wordmark.
   A.withAppLink = function (text) {
     var link = window.ADHKAR_DESKTOP ? 'https://bashyr18.github.io/adhkar/guide/#get' : A.playLink;
-    return text.trim() + '\n\n' + (A.ar() ? 'تطبيق الأذكار' : 'Adhkār') + '\n' + link;
+    return text.trim() + '\n\n' + (A.ar() ? 'تطبيق أذكار' : 'Adhkār') + '\n' + link;
   };
   /* A picture to send, drawn at one and a half times its page (1620 across: sharper than any status or story is shown)
      and made into a file. One to keep is drawn as large as this device has the memory for: up to 6480 × 11520. */

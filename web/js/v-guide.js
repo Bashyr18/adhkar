@@ -364,7 +364,7 @@
       items: [
         [
           'moonstar',
-          'In your break',
+          'In your excused days',
           'في أيام العذر',
           'Allah decreed it for the daughters of Ādam. Duʿāʾ, dhikr and charity stay open.',
           'شيء كتبه الله على بنات آدم. والدعاء والذكر والصدقة أبوابها مفتوحة.',

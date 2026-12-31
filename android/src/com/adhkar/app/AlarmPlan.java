@@ -14,6 +14,12 @@ final class AlarmPlan {
         return id.equals(stored) && at >= start && at < expires ? at : 0;
     }
 
+    /* Whether the evening's question is asked, `gap` days after a prayer was last written down: every evening at first,
+       then on Fridays alone, and after five of them not at all (the same rule as A.logAsks in logging.js). */
+    static boolean asks(int gap, boolean friday) {
+        return gap <= 3 || friday && gap <= 35;
+    }
+
     static void arm(Clock clock, long next, long seen, boolean exact) {
         boolean wake = next != Long.MAX_VALUE;
         try {

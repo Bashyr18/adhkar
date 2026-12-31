@@ -21,7 +21,11 @@ module.exports = async function (p) {
     var W = window.W = { parts: A.mend.parts, wrote: 0 };
     /* as it reads, without what time, drawing or a script's own marks put there */
     W.read = function () {
-      var v = document.querySelector('#app > .view:not(.parked)').cloneNode(true);
+      var real = document.querySelector('#app > .view:not(.parked)'), v = real.cloneNode(false), line = [];
+      /* in the order it was written, whichever column of a computer each block stands in */
+      Array.from(real.children).forEach(function (n) { if (/\\bdk-c[ab]\\b/.test(n.className)) line = line.concat(Array.from(n.children)); else line.push(n); });
+      if (real.querySelector(':scope > .dk-cb')) line.sort(function (a, b) { return a._n - b._n; });
+      line.forEach(function (n) { v.appendChild(n.cloneNode(true)); });
       v.querySelectorAll('canvas,svg,img,.pr-prev,[data-sky],.scene,.cap-summary,[data-ink]').forEach(function (n) { n.remove(); });
       return Array.from(v.querySelectorAll('*')).filter(function (n) { return !n.children.length || n.hasAttribute('data-a') || n.matches('.card,.set,input,header'); })
         .map(function (n) {

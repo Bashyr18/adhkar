@@ -1690,6 +1690,11 @@
               A.sw(N.friday.on, 'notif-on', ' data-k="friday"')
             ),
             row(
+              A.ar() ? 'سؤال المساء' : 'Evening question',
+              A.ar() ? 'إشعار صامت واحد إن بقيت صلاة لم تُسجَّل' : 'One silent notice when a prayer is not logged',
+              A.sw(N.log.on !== false, 'notif-on', ' data-k="log"')
+            ),
+            row(
               'Cards to share',
               'Key days, and each day of Ramaḍān',
               A.sw(A.cardsOn(), 'notif-on', ' data-k="cards"')
@@ -2543,7 +2548,7 @@
         esc(S.profile.name) +
         '" autocomplete="given-name" autocapitalize="words" enterkeyhint="done"><span>Your name</span></label><div class="grid2">' +
         who('m', 'mosque', 'Brother', 'Prayer tracking every day') +
-        who('f', 'moonstar', 'Sister', 'Includes break days') +
+        who('f', 'moonstar', 'Sister', 'Includes excused days') +
         '</div></div>' +
         obFoot(
           '<button type="button" class="btn pri wide" data-a="ob-name"' +
@@ -2637,7 +2642,7 @@
           (A.N.has && N.enabled
             ? row(
                 'Prayer times',
-                S.profile.gender === 'f' ? 'Paused automatically on break days' : 'All five prayers',
+                S.profile.gender === 'f' ? 'Paused automatically on excused days' : 'All five prayers',
                 A.sw(
                   A.PRAYERS.some(function (p) {
                     return N.prayers[p];
@@ -2926,6 +2931,7 @@
   A.acts['ob-gender'] = function (el) {
     if (!['m', 'f'].includes(el.dataset.v)) return;
     S.profile.gender = el.dataset.v;
+    if (S.profile.gender !== 'f' && S.excused.on) A.setExcused(false);
     A.save();
     A.N.haptic('tick');
     el.parentNode.querySelectorAll('.choice').forEach(function (b) {
@@ -3496,21 +3502,37 @@
   };
   A.acts['ob-done'] = obFinish;
 
-  /* ================= break from ṣalāh ================= */
+  /* ================= excused from ṣalāh ================= */
+  /* a birth is asked about only when there can have been one: not again within nine months of the last */
+  function birthLately() {
+    var last = (S.excused.nifas || []).slice(-1)[0];
+    return !!last && A.daysBetween(last.from, A.today()) < 270;
+  }
+  /* what was begun as a period, and was not one (Profile, while it lasts); a second tap takes it back */
+  A.acts['brk-birth'] = function () {
+    if (!S.excused.on || birthLately()) return;
+    S.excused.kind = S.excused.kind === 'nifas' ? 'hayd' : 'nifas';
+    A.save();
+    A.N.haptic('tick');
+    A.rerender();
+  };
   A.acts['break-on'] = function () {
+    if (S.profile.gender !== 'f') return;
     var kind = 'hayd';
     var sh = A.sheet(
-      'Start your break',
-      '<div class="seg brk-kind"><button type="button" data-kind="hayd" aria-pressed="true">My period</button><button type="button" data-kind="nifas" aria-pressed="false">After childbirth</button></div><p class="muted small" style="margin:0 2px 4px">Prayer tracking pauses. Your streak is safe.</p><div class="grid2"><button type="button" class="btn sec" data-from="y">Since yesterday</button><button type="button" class="btn pri" data-from="t">From today</button></div>',
+      'Excused from ṣalāh',
+      '<p class="brk-q">Has your period begun?</p><p class="muted small" style="margin:0 2px 4px">Prayer tracking pauses. Your streak is safe.</p><div class="grid2"><button type="button" class="btn sec" data-from="y">Since yesterday</button><button type="button" class="btn pri" data-from="t">From today</button></div>' +
+        (birthLately() ? '' : '<button type="button" class="brk-birth" data-kind="nifas">After childbirth</button>'),
       {
         mount: function (el) {
           el.addEventListener('click', function (e) {
             var kb = e.target.closest('[data-kind]');
             if (kb) {
               kind = kb.dataset.kind;
-              Array.prototype.forEach.call(el.querySelectorAll('[data-kind]'), function (x) {
-                x.setAttribute('aria-pressed', x === kb);
-              });
+              el.querySelector('.brk-q').textContent = A.T('After childbirth');
+              kb.remove();
+              A.N.haptic('tick');
+              el.querySelector('[data-from]').focus({ preventScroll: true });
               return;
             }
             var b = e.target.closest('[data-from]');
@@ -3551,7 +3573,7 @@
         'Only ' + gap + ' days since your last period. Ask a scholar whether this is a period or istiḥāḍah.',
         'info'
       );
-    else A.toast('Break started. Your remembrance continues.', 'moonstar');
+    else A.toast('Noted. Your remembrance continues.', 'moonstar');
   }
   A.acts['cyc-later'] = function () {
     S.excused.snooze = A.today();
@@ -3590,7 +3612,7 @@
       cur = n && n.cur && A.PRAYERS.indexOf(n.cur) >= 0 ? n.cur : null;
     var also = cur === 'asr' ? 'dhuhr' : cur === 'isha' ? 'maghrib' : null;
     A.confirm(
-      'End your break?',
+      'Praying again?',
       'After ' +
         A.plural(d, 'day') +
         '.' +
@@ -3600,7 +3622,7 @@
             ': its time is in.' +
             (also ? ' Many scholars, including Ibn Bāz, say to pray ' + P.NAMES[also] + ' with it.' : '')
           : ''),
-      'End break',
+      'Yes, resume',
       function () {
         A.setExcused(false);
         A.N.haptic('success');
@@ -3632,33 +3654,39 @@
           )
         : 0;
     var h =
-      '<div class="sec"><h2>Break days</h2><span class="aside">Private</span></div><div class="card col h-rose' +
+      '<div class="sec"><h2>Excused days</h2><span class="aside">Private</span></div><div class="card col h-rose' +
       (e.on ? ' glowcard' : '') +
       '">';
     h +=
-      '<div class="set" style="padding:0"><span class="badge">' +
+      '<div class="set cyc-top" style="padding:0"><span class="badge">' +
       ic('moonstar') +
       '</span><div class="grow"><div class="t">' +
-      (e.on ? 'On a break · day ' + A.excusedDay() : 'Break from ṣalāh') +
+      (e.on ? 'Excused · day ' + A.excusedDay() : 'Excused from ṣalāh') +
       '</div><div class="s">' +
       (e.on
         ? 'Since ' + esc(A.fmtDate(e.since, 'short'))
         : 'Pauses prayer tracking and reminders, protects your streak') +
       '</div></div><div class="ctl">' +
       A.sw(e.on, e.on ? 'break-off' : 'break-on') +
-      '</div></div>';
+      '</div></div>' +
+      (e.on && !birthLately()
+        ? '<button type="button" class="brk-birth" data-a="brk-birth" aria-pressed="' +
+          (e.kind === 'nifas') +
+          '">After childbirth</button>'
+        : '');
     var c = A.cycle(),
       hist = (e.cycles || []).slice(-6);
-    h +=
-      '<div class="divider"></div><div class="cyc-stats"><div><b class="num">' +
-      (c.len || '·') +
-      '</b><span>usual days</span></div><div><b class="num">' +
-      (c.gap || '·') +
-      '</b><span>day cycle</span></div><div><b>' +
-      (c.next ? esc(A.fmtDate(c.next, 'short')) : '·') +
-      '</b><span>' +
-      (e.on ? 'next after this' : 'next expected') +
-      '</span></div></div>';
+    if (c.len || c.gap || c.next)
+      h +=
+        '<div class="divider"></div><div class="cyc-stats"><div><b class="num">' +
+        (c.len || '·') +
+        '</b><span>usual days</span></div><div><b class="num">' +
+        (c.gap || '·') +
+        '</b><span>day cycle</span></div><div><b>' +
+        (c.next ? esc(A.fmtDate(c.next, 'short')) : '·') +
+        '</b><span>' +
+        (e.on ? 'next after this' : 'next expected') +
+        '</span></div></div>';
     if (hist.length)
       h +=
         '<div class="cyc-strip" aria-label="Recent cycles">' +
@@ -3672,10 +3700,11 @@
         '</div>';
     if (!c.learned)
       h +=
+        (c.len || c.gap || c.next ? '' : '<div class="divider"></div>') +
         '<div class="set" style="padding:0"><div class="grow"><div class="t">Your usual days</div><div class="s">Until the app learns from two cycles</div></div><div class="ctl">' +
-        A.stepper(((e.habit || {}).len || 7) + ' d', 'cyc-habit', ' data-k="len"') +
+        A.stepper(A.plural((e.habit || {}).len || 7, 'day'), 'cyc-habit', ' data-k="len"') +
         '</div></div><div class="set" style="padding:0"><div class="grow"><div class="t">Usually every</div><div class="s">From one start to the next</div></div><div class="ctl">' +
-        A.stepper(((e.habit || {}).gap || 28) + ' d', 'cyc-habit', ' data-k="gap"') +
+        A.stepper(A.plural((e.habit || {}).gap || 28, 'day'), 'cyc-habit', ' data-k="gap"') +
         '</div></div>';
     if (A.N.has)
       h +=
@@ -3704,7 +3733,7 @@
         '</dl>';
     h +=
       '<div class="divider"></div><div class="spread"><div class="grow"><div style="font-weight:700">Ramaḍān make-up fasts</div><div class="faint small">' +
-      (q.missed ? q.made + ' of ' + q.missed + ' made up' : 'Days of Ramaḍān on a break are counted here') +
+      (q.missed ? q.made + ' of ' + q.missed + ' made up' : 'Excused days of Ramaḍān are counted here') +
       '</div></div><div class="num" style="font-size:var(--fs-num);font-weight:700;color:var(--rose)">' +
       q.owed +
       '</div></div>' +
