@@ -2595,6 +2595,13 @@
     return s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
   }
   A.daysBetween = daysBetween;
+  /* the first day after the birth that day d still belongs to: bleeding may stop and return within forty days of it */
+  A.birthOf = function (d) {
+    var b = (S.excused.nifas || []).filter(function (x) {
+      return x.from <= d && daysBetween(x.from, d) < 40;
+    })[0];
+    return b ? b.from : '';
+  };
   A.cycle = function () {
     var e = S.excused,
       cy = (e.cycles || [])
@@ -2629,7 +2636,7 @@
       out.due = !e.on && out.inDays <= 1 && out.inDays >= -7 && e.snooze !== t;
     }
     if (e.on && e.kind === 'nifas') {
-      out.day = A.excusedDay();
+      out.day = daysBetween(A.birthOf(e.since) || e.since, t) + 1;
       out.nifas = true;
       out.usualDone = out.day >= 40;
       out.next = null;

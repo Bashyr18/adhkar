@@ -2195,7 +2195,8 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   for (const [last, offered] of [
     ['', true],
     ['2026-06-01', false],
-    ['2026-01-10', true]
+    ['2026-01-10', true],
+    ['2026-10-24', true] /* bleeding that comes back within forty days */
   ]) {
     const st = JSON.parse(JSON.stringify(settled));
     st.profile.gender = 'f';
@@ -2210,6 +2211,10 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     if (link) link.click();
     sh.querySelector('[data-from="t"]').click();
     ok(e.w.A.S.excused.on && e.w.A.S.excused.kind === (offered ? 'nifas' : 'hayd'), 'and is kept as what it was');
+    if (last === '2026-10-24') {
+      ok(e.w.A.cycle().day === 21, 'the forty days go on from the birth: day ' + e.w.A.cycle().day);
+      ok(/After childbirth · day 21/.test(visit(e, '#/')), 'and Today says so');
+    }
     if (offered) {
       visit(e, '#/profile');
       e.w.A.acts['brk-birth']();

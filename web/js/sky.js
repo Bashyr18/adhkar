@@ -392,9 +392,9 @@
     return (
       '<div class="sk-view" aria-hidden="true" data-season="' +
       A.season(n.key) +
-      '"><div class="sk-plates"><i></i><i></i></div><div class="stars"><canvas></canvas><canvas></canvas><canvas></canvas><div class="sparks"></div></div><i class="sk-fall"></i><div class="sk-box sk-far"><div class="sk-orb sk-halo" data-sky-halo><i></i></div></div>' +
+      '"><div class="sk-plates"><i><b></b></i><i><b></b></i></div><div class="stars"><canvas></canvas><canvas></canvas><canvas></canvas><div class="sparks"></div></div><i class="sk-fall"></i><div class="sk-box sk-far"><div class="sk-orb sk-halo" data-sky-halo><i></i></div></div>' +
       cloud('far') +
-      '<div class="sk-box"><div class="sk-path" data-sky-path></div><div class="sk-orb sk-moon" data-sky-moon></div><div class="sk-orb sk-sun" data-sky-sun><i class="glow"></i><b></b></div></div><i class="wx-over"></i>' +
+      '<div class="sk-box"><div class="sk-path" data-sky-path></div><div class="sk-orb sk-moon" data-sky-moon></div><div class="sk-orb sk-sun" data-sky-sun><i class="glow"></i><b></b></div></div><i class="wx-over"><b></b></i>' +
       cloud('near') +
       '<div class="sk-box"><div class="sk-orb sk-moon sk-gleam" data-sky-gleam></div></div><div class="wx-back"></div>' +
       '<div class="sk-flock"></div>' +
@@ -573,26 +573,85 @@
     had[name] = v;
     el.style.setProperty(name, v);
   }
-  /* The colour of the hour is two still sheets, one for each of the hours this moment lies between, the second fading in
-     over the first. Between two hours nothing is painted. */
-  function colours(sky, view, s, moving) {
-    var box = view._plates || (view._plates = $('.sk-plates', view).children),
-      paint = function (el, cols) {
-        set(el, '--k1', cols[0]);
-        set(el, '--k2', cols[1]);
-        set(el, '--k3', cols[2]);
-      },
-      /* the light round the sun follows in twelve steps */
-      f = moving ? Math.round(s.f * 12) / 12 : s.f,
-      glow = A.mixColor(s.a[3], s.b[3], f);
-    if (view._pair !== s.i) {
-      view._pair = s.i;
-      paint(box[0], s.a);
-      paint(box[1], s.b);
+  /* The colour of the hour is still sheets, one for each hour of the day that changes it: this moment lies between two of
+     them, the later fading in over the earlier. Each is painted once and only shown or put away. Painted over again as the
+     day was moved past an hour, two at a time, they were more than a phone has room for, and the sky went dark for a blink. */
+  function sheet(view, k, cols) {
+    var box = view._plates || (view._plates = $('.sk-plates', view)),
+      all = view._sheets || (view._sheets = {}),
+      el = all[k],
+      sig = cols.slice(0, 3).join();
+    if (!el) {
+      el = all[k] = [].filter.call(box.children, function (c) {
+        return !c._hour;
+      })[0];
+      if (!el) {
+        el = all[k] = box.appendChild(document.createElement('i'));
+        el.appendChild(document.createElement('b'));
+      }
+      el._hour = true;
+      el.style.zIndex = k;
     }
-    box[1].style.opacity = s.f.toFixed(4);
-    set($('[data-sky-sun]', view), '--k4', glow);
-    set($('[data-sky-halo]', view), '--k4', glow);
+    if (el._sig !== sig) {
+      el._sig = sig;
+      set(el, '--k1', cols[0]);
+      set(el, '--k2', cols[1]);
+      set(el, '--k3', cols[2]);
+    }
+    return el;
+  }
+  function colours(view, s) {
+    var k = parseInt(s.i, 10),
+      under = sheet(view, k, s.a),
+      over = sheet(view, k + 1, s.b);
+    if (view._pair !== k) {
+      view._pair = k;
+      Object.keys(view._sheets).forEach(function (j) {
+        view._sheets[j].style.display = +j === k || +j === k + 1 ? '' : 'none';
+      });
+    }
+    under.style.opacity = 1;
+    over.style.opacity = s.f.toFixed(4);
+  }
+  /* The lights round the sun are wide and soft, and dear to paint. While the day is moved they follow it one at a time, a
+     few in a second, and nobody sees that they are a moment late; when it comes to rest each is made right, one to a frame. */
+  function soft(view, list, moving) {
+    var now = performance.now(),
+      next = function () {
+        for (var i = 0; i < list.length; i++) {
+          var x = list[(view._turn = ((view._turn || 0) + 1) % list.length)];
+          if ((x[0]._vars || {})[x[1]] !== x[2]) {
+            set(x[0], x[1], x[2]);
+            return true;
+          }
+        }
+        return false;
+      };
+    cancelAnimationFrame(view._softRaf);
+    if (moving) {
+      if (now - (view._softAt || 0) < 55) return;
+      view._softAt = now;
+      next();
+    } else if (view._softAt) {
+      view._softAt = 0;
+      (function on() {
+        if (next()) view._softRaf = requestAnimationFrame(on);
+      })();
+    } else
+      list.forEach(function (x) {
+        set(x[0], x[1], x[2]);
+      });
+  }
+  /* The weather is this minute's. As the day is taken hold of it clears away in half a second, and the phone is spared its
+     sheets while the hours go by; on the way back it returns with the last of them. */
+  function airNow(sky, n, moving) {
+    var off = A.clamp(Math.abs(n.now - Date.now()) / (110 * MIN), 0, 1),
+      k = 1 - off * off * (3 - 2 * off);
+    if (!look || look.sky !== sky || look.leaving) return k;
+    var t = performance.now();
+    if (moving) look.air = Math.max(0, look.air - Math.min(50, t - (look.airAt || t)) / 480);
+    look.airAt = t;
+    return Math.min(k, look.air * look.air * (3 - 2 * look.air));
   }
   /* all that the hour changes, put on the picture */
   function dress(sky, n) {
@@ -604,7 +663,14 @@
         var e = kept[s];
         return e && e.isConnected ? e : (kept[s] = $(s, view));
       };
-    colours(sky, view, A.skyBetween(seenBy), moving);
+    var hour = A.skyBetween(seenBy),
+      glow = A.mixColor(hour.a[3], hour.b[3], moving ? Math.round(hour.f * 12) / 12 : hour.f),
+      lights = [
+        [q('[data-sky-halo]'), '--k4', glow],
+        [q('[data-sky-sun]'), '--k4', glow]
+      ];
+    colours(view, hour);
+    if (!n.t) soft(view, lights, moving);
     /* Moved by hand or by a touch, the hour changes sixty times a second. What the graphics card can do by itself (place,
        turn, fade) is told every frame; what would have to be painted again goes by small steps. */
     var step = function (v, of) {
@@ -613,11 +679,18 @@
       lit = step(A.lampLight(seenBy), 12),
       eve = step(evening(seenBy), 12),
       dark = starLight(seenBy),
-      /* the weather is this minute's: as the sky is moved to another hour it clears away */
-      wx = A.wx.look(1 - A.clamp(Math.abs(n.now - Date.now()) / (25 * MIN), 0, 1)),
+      wx = A.wx.look(airNow(sky, n, moving)),
       clear = wx ? wx.clear : 1;
-    set(sky, '--lit', lit);
-    set(sky, '--eve', eve);
+    /* Told to the whole sky, each step of the light would have every sheet in it painted again at once. It is told to those
+       that show it. The weather keeps the light it had when the day was taken hold of: by then it is clearing. */
+    view.querySelectorAll('.cl, .sk-veil, .sk-lamps').forEach(function (e) {
+      set(e, '--lit', lit);
+      set(e, '--eve', eve);
+    });
+    if (!moving || !view._vars) {
+      set(view, '--wl', lit);
+      set(view, '--we', eve);
+    }
     q('.sk-shade i').style.opacity = lit;
     /* only the clouds of this light are drawn, or two kinds while one turns into the other */
     var deck = !!wx && wx.deck;
@@ -693,13 +766,13 @@
     sun.style.opacity = shine.toFixed(3);
     sun.style.visibility = shine > 0.01 ? '' : 'hidden';
     view.classList.toggle('day', day);
-    set(sun, '--low', low);
     /* the glare is in the eye, not in the sky: it falls over whatever stands before the sun */
     var glare = q('[data-sky-glare]');
     move(glare, p[0], p[1] + 18 * dusk);
     glare.style.opacity = (shine * (0.55 + 0.45 * Math.min(1, (1 - f) * 9, f * 9))).toFixed(3);
     view.classList.toggle('glaring', shine > 0.02);
-    set(glare, '--low', low);
+    lights.push([sun, '--low', low], [glare, '--low', low]);
+    soft(view, lights, moving);
     /* the air is brightest round the sun, wherever it stands */
     move(q('[data-sky-halo]'), day || near ? p[0] : A.ar() ? 20 : 80, day ? p[1] + 14 : 118);
     /* the moon where it is, if it is up */
@@ -760,15 +833,14 @@
       });
     });
   }
+  function fade(el, v) {
+    if (el && el._fade !== (v = v.toFixed(3))) el.style.opacity = el._fade = v;
+  }
   /* the weather's own layers, drawn by weather.js; the picture only says how strong they are */
   function weather(view, wx, lit) {
     var w = wx && wx.w,
       front = $('.sk-wx', view),
-      st = view.style;
-    st.setProperty('--over', wx ? wx.over.toFixed(3) : 0);
-    st.setProperty('--haze', wx ? wx.haze.toFixed(3) : 0);
-    st.setProperty('--cv', wx ? wx.cloud.toFixed(3) : 1);
-    st.setProperty('--wk', wx ? wx.k.toFixed(3) : 0);
+      cv = wx ? wx.cloud : 1;
     view.classList.toggle('wx', !!w);
     view.classList.toggle('dusty', !!(w && w.kind === 'dust'));
     view.classList.toggle('wet', !!(w && (w.kind === 'rain' || w.kind === 'snow')));
@@ -781,6 +853,14 @@
         i.remove();
       });
     }
+    /* How strong each sheet is goes on the sheet itself, and what is painted lies on a leaf inside it. Told to the whole
+       picture, or to the painted leaf, every hour of the day would paint the sky again. */
+    fade($('.wx-over', view), wx ? wx.over : 0);
+    fade(front, wx ? wx.k : 0);
+    fade($('.wx-haze', view), wx ? wx.haze : 0);
+    view.querySelectorAll('.cl').forEach(function (c) {
+      fade(c, (c.classList.contains('far') ? 0.84 : 0.77) * cv);
+    });
     A.wx.air(view, wx, lit);
     drift(view, w && A.wx.storm.strength(w) > 0 ? 1 + w.wind / 24 : 1);
     var bar = $('[data-sky-try]', view.parentNode);
@@ -1195,7 +1275,7 @@
     if (!n.t) return false;
     var words0 = $('.next', sky);
     words0.setAttribute('aria-live', 'polite');
-    look = { sky: sky, n: n, ms: n.now, keep: words0.innerHTML };
+    look = { sky: sky, n: n, ms: n.now, air: 1, keep: words0.innerHTML };
     readyArt($('.sk-view', sky));
     sky.classList.add('looking');
     $('[data-sky-lbl]', sky).textContent = A.T('The sky at');
@@ -1291,6 +1371,7 @@
     /* taken hold of anywhere in the picture, the sun and the row of times as well: a press there is still a press, and
        only a pull moves the day. Its other buttons and links keep their own. */
     sky.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary) return; /* one finger moves the day: a second one resting on the picture changes nothing */
       from = null;
       if (e.button || e.target.closest('a,button:not([data-a=sky-at])')) return;
       from = {
@@ -1382,6 +1463,7 @@
       };
     /* a mouse that takes hold of the picture slowly is not asking for the list */
     sky.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary) return letGo();
       sky._dragged = false;
       letGo();
       if (e.button || e.target.closest('button,a')) return;
@@ -1453,7 +1535,7 @@
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (k) {
       sky.addEventListener(k, function (e) {
         /* A finger belongs to the part it came down on until the sky takes it: that part losing it is not a letting go. */
-        if (k === 'lostpointercapture' && e.target !== sky) return;
+        if ((k === 'lostpointercapture' && e.target !== sky) || (from && e.pointerId !== from.id)) return;
         var f = from;
         from = null;
         if (!f || !f.on || !look) return;

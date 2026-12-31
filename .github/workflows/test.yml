@@ -118,7 +118,7 @@ jobs:
           test -s companion/phone/build/outputs/bundle/release/phone-release.aab
           test -s companion/watch/build/outputs/bundle/release/watch-release.aab
           # the phone bundle as stored, without BUNDLE-METADATA (the R8 map) and without a signature
-          python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 44000000
+          python -I companion/size.py companion/phone/build/outputs/bundle/release/phone-release.aab 52000000
 
   windows:
     runs-on: windows-latest

@@ -1797,8 +1797,10 @@
       folded = mast.folded;
     if (folded ? y > mast.at - 10 : y < mast.at) return;
     /* Preserve the exact footprint, including wrapped titles, so the viewport
-       never jumps or oscillates at the threshold on a short page. */
-    if (!folded && mast.top) mast.top.style.setProperty('--cap-rest', getComputedStyle(mast.top).height);
+       never jumps or oscillates at the threshold on a short page. It is asked for to the last fraction: rounded by a
+       hundredth of a pixel, everything below would move by as much and be drawn afresh as the scroll begins. */
+    if (!folded && mast.top)
+      mast.top.style.setProperty('--cap-rest', (mast.top.getBoundingClientRect().height + 0.002).toFixed(5) + 'px');
     mast.folded = !folded;
     v.classList.toggle('compact', !folded);
     v.classList.toggle('unfolding', folded);
@@ -3042,32 +3044,6 @@
           f.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }, 60);
     });
-    /* tactile ripple on pressable surfaces */
-    document.addEventListener(
-      'pointerdown',
-      function (e) {
-        var t = e.target.closest('.btn, a.card, button.card, .li, .chip, .jr, .seg button, .rak button, .choice');
-        if (!t || !A.motionOn()) return;
-        var r = t.getBoundingClientRect(),
-          box = document.createElement('span'),
-          dot = document.createElement('i'),
-          size = Math.max(r.width, r.height) * 2.2;
-        box.className = 'rpl';
-        dot.style.width = dot.style.height = size + 'px';
-        dot.style.left = e.clientX - r.left - size / 2 + 'px';
-        dot.style.top = e.clientY - r.top - size / 2 + 'px';
-        box.appendChild(dot);
-        if (!t.dataset.rp) {
-          t.dataset.rp = 1;
-          if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
-        }
-        t.appendChild(box);
-        setTimeout(function () {
-          box.remove();
-        }, 650);
-      },
-      { passive: true }
-    );
     // Only paint() commits selection. A cancelled press, a lost pointer or a
     // pending lazy route must leave the pill on the page still on screen.
     nav.addEventListener('click', function (e) {
@@ -3117,7 +3093,6 @@
       { passive: true, capture: true }
     );
     swipeTabs();
-    document.addEventListener('pointerdown', A.wake, { passive: true, capture: true });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var t = e.target;
@@ -3125,30 +3100,91 @@
       e.preventDefault();
       t.click();
     });
+    /* What is pressed answers the finger: it gives a little, and light runs over it. A finger set down to scroll presses
+       nothing, so in a page the answer waits a moment to see which it is; were it given at once, the page would be drawn
+       again just as it begins to move. A tap quicker than that is answered as it is let go. The bar and a mouse never wait. */
     var pressed = null,
+      soon = null,
+      soonT = 0,
+      downAt = null,
       unpress = function () {
         if (pressed) {
           pressed.classList.remove('is-pressed');
           pressed = null;
         }
+      },
+      forget = function () {
+        clearTimeout(soonT);
+        soon = null;
+        unpress();
+      },
+      answer = function () {
+        clearTimeout(soonT);
+        var f = soon;
+        soon = null;
+        if (f) f();
       };
+    function ripple(t, x, y) {
+      var r = t.getBoundingClientRect(),
+        box = document.createElement('span'),
+        dot = document.createElement('i'),
+        size = Math.max(r.width, r.height) * 2.2;
+      box.className = 'rpl';
+      dot.style.width = dot.style.height = size + 'px';
+      dot.style.left = x - r.left - size / 2 + 'px';
+      dot.style.top = y - r.top - size / 2 + 'px';
+      box.appendChild(dot);
+      if (!t.dataset.rp) {
+        t.dataset.rp = 1;
+        if (getComputedStyle(t).position === 'static') t.style.position = 'relative';
+      }
+      t.appendChild(box);
+      setTimeout(function () {
+        box.remove();
+      }, 650);
+    }
     document.addEventListener(
       'pointerdown',
       function (e) {
+        forget();
         var t = e.target.closest(
-          'button, a, .set, .li, .chip, .feature, .counter, .sw, .opt, .jr, .jp, .rmd, .rm-do, .qx-r, .q-k, .st-r, .xp-i, .dr, .tw-set, [data-a]'
-        );
-        if (!t || t.disabled || t.getAttribute('aria-disabled') === 'true') return;
-        unpress();
-        pressed = t;
-        t.classList.add('is-pressed');
+            'button, a, .set, .li, .chip, .feature, .counter, .sw, .opt, .jr, .jp, .rmd, .rm-do, .qx-r, .q-k, .st-r, .xp-i, .dr, .tw-set, [data-a]'
+          ),
+          rp = e.target.closest('.btn, a.card, button.card, .li, .chip, .jr, .seg button, .rak button, .choice'),
+          x = e.clientX,
+          y = e.clientY;
+        if (t && (t.disabled || t.getAttribute('aria-disabled') === 'true')) t = null;
+        if (!t && !rp) return;
+        downAt = [x, y];
+        soon = function () {
+          if (t && t.isConnected) (pressed = t).classList.add('is-pressed');
+          if (rp && rp.isConnected && A.motionOn()) ripple(rp, x, y);
+        };
+        if (e.pointerType !== 'touch' || e.target.closest('.nav')) answer();
+        else soonT = setTimeout(answer, 80);
       },
       { passive: true }
     );
-    ['pointerup', 'pointercancel', 'dragstart'].forEach(function (ev) {
-      document.addEventListener(ev, unpress, { passive: true });
+    document.addEventListener(
+      'pointermove',
+      function (e) {
+        if (soon && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 7) forget();
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      'pointerup',
+      function () {
+        if (!soon) return unpress();
+        answer();
+        setTimeout(unpress, 110);
+      },
+      { passive: true }
+    );
+    ['pointercancel', 'dragstart'].forEach(function (ev) {
+      document.addEventListener(ev, forget, { passive: true });
     });
-    document.addEventListener('scroll', unpress, { passive: true, capture: true });
+    document.addEventListener('scroll', forget, { passive: true, capture: true });
     track();
     window.addEventListener('hashchange', function (e) {
       if (e.newURL && (e.newURL !== location.href || shownHash === (location.hash || '#/'))) return;
@@ -3203,9 +3239,36 @@
         setTimeout(A.keepCopy, 6000);
       }
     });
-    /* ambient motion wakes on any input and rests cleanly after REST_MS (one timer) */
-    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(function (t) {
-      addEventListener(t, A.wake, { passive: true, capture: true });
+    /* Ambient motion wakes on any input and rests cleanly after REST_MS (one timer). A finger or a wheel that scrolls wakes it
+       only once the page has come to a stand: set going at the first touch, everything that moves was drawn anew just as the
+       page began to. */
+    var stirT = 0,
+      down = false;
+    function stir(e) {
+      if (!document.documentElement.classList.contains('rest')) return A.wake();
+      clearTimeout(stirT);
+      if (e.type === 'click' || e.type === 'keydown' || (e.pointerType === 'mouse' && e.type !== 'wheel'))
+        return A.wake();
+      stirT = setTimeout(function still() {
+        if (down || performance.now() - touchedAt < 240) stirT = setTimeout(still, 120);
+        else A.wake();
+      }, 240);
+    }
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'click'].forEach(function (t) {
+      addEventListener(t, stir, { passive: true, capture: true });
+    });
+    [
+      ['pointerdown', true],
+      ['pointerup', false],
+      ['pointercancel', false]
+    ].forEach(function (k) {
+      addEventListener(
+        k[0],
+        function () {
+          down = k[1];
+        },
+        { passive: true, capture: true }
+      );
     });
     var day = A.today(),
       clockTimer;

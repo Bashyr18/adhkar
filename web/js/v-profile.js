@@ -3503,10 +3503,13 @@
   A.acts['ob-done'] = obFinish;
 
   /* ================= excused from ṣalāh ================= */
-  /* a birth is asked about only when there can have been one: not again within nine months of the last */
+  /* a birth is asked about only when there can have been one: not again within nine months of the last. Bleeding that comes
+     back within the forty days is hers to call what it is, and the days go on from the birth (A.cycle) */
   function birthLately() {
     var last = (S.excused.nifas || []).slice(-1)[0];
-    return !!last && A.daysBetween(last.from, A.today()) < 270;
+    if (!last) return false;
+    var d = A.daysBetween(A.birthOf(A.today()) || last.from, A.today());
+    return d >= 40 && d < 270;
   }
   /* what was begun as a period, and was not one (Profile, while it lasts); a second tap takes it back */
   A.acts['brk-birth'] = function () {

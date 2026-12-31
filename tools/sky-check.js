@@ -50,6 +50,18 @@ module.exports = async function (p) {
     await ev('A.skyNow();1');
     await p.wait(300);
   }
+  /* a second finger resting on the picture changes nothing: when both are lifted, the day comes back to now by itself */
+  const two = (type, ...at) =>
+    p.send('Input.dispatchTouchEvent', { type, touchPoints: at.map(([x, y], id) => ({ x, y, id })) });
+  await two('touchStart', [sun.x, sun.y]);
+  for (let i = 1; i <= 10; i++) await two('touchMove', [sun.x + i * 8, sun.y]);
+  await two('touchStart', [sun.x + 80, sun.y], [sun.x + 20, sun.y + 60]);
+  await two('touchMove', [sun.x + 90, sun.y], [sun.x + 20, sun.y + 60]);
+  await two('touchEnd');
+  assert.ok(await ev(`!!document.querySelector('.sky.looking')`), 'two fingers: another hour is shown');
+  for (let i = 0; i < 24 && (await ev(`!!document.querySelector('.sky.looking')`)); i++) await p.wait(500);
+  assert.ok(!(await ev(`!!document.querySelector('.sky.looking')`)), 'two fingers: the day came back to now');
+
   const sky = await box('[data-sky]'),
     plain = await pull(sky.l + sky.w * 0.2, sky.t + sky.h * 0.6, 4, -160, 16);
   assert.ok(plain.hours <= 1 && plain.moved > 40, `up and down is the page's: ${JSON.stringify(plain)}`);

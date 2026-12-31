@@ -3267,7 +3267,8 @@ body.reciting .ans-float {
   display: none !important;
 }
 
-/* resting: after a minute with no touch, key or pointer, the decorative loops hold still where they are (the sky's
+/* resting: after a while with no touch, key or pointer, the decorative loops hold still where they are, and go on from
+   there: begun again, the clouds jumped to another place at the rest and again at the next touch (the sky's
    stars, the scene cards' clouds, birds and rays, lanterns, glows, the count's halo), so an app left open costs the device nothing; any
    input sets them going again. The counting cues, the pace and spinners are never held. (ui.js sets .rest) */
 html.rest .sky .stars canvas,
@@ -3290,7 +3291,7 @@ html.rest .fr-art i,
 html.rest .rmd.today::after,
 html.rest .rm-arc .halo,
 html.rest .rn.now svg {
-  animation: none !important;
+  animation-play-state: paused !important;
 }
 
 /* a tall sheet scrolls; its parts are never squashed to fit */

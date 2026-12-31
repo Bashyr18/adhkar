@@ -200,9 +200,9 @@ Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.21.5 · build 87)
-- **App Bundle:** `dist/v14.21.5/play/phone-release.aab` (versionName `14.21.5`, versionCode `87`, Play package `com.b3labs.adhkar`)
-- **Wear OS App Bundle:** `dist/v14.21.5/play/watch-release.aab` (versionName `14.21.5`, versionCode `100087`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.25.0 · build 94)
+- **App Bundle:** `dist/v14.25.0/play-phone.aab` (versionName `14.25.0`, versionCode `94`, Play package `com.b3labs.adhkar`)
+- **Wear OS App Bundle:** `dist/v14.25.0/play-watch.aab` (versionName `14.25.0`, versionCode `100094`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Feature Graphic (1024×500):** `dist/play-assets/listing/feature-graphic-1024x500.png`
 - **Phone screenshots (8 × 2160×3840):** `dist/play-assets/v14215/phone/01-today-14215.png` … `08-arabic-watch-14215.png`

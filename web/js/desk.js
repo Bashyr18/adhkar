@@ -1652,7 +1652,17 @@
           route: 'calendar'
         });
       var ask = key === todayKey && isFinite(t.isha) && A.logAsk(key);
-      if (ask) out.push({ t: t.isha + 60 * 60000, title: ask.t, body: ask.b, route: '' });
+      /* an hour after ʿIshāʾ, and where nights are short by a quarter past eleven: as on the phone (Scheduler.java) */
+      if (ask) {
+        var ip = A.parts(t.isha),
+          late = t.isha + (23 * 60 + 15 - ip.h * 60 - ip.min - (A.keyAt(t.isha) > key ? 1440 : 0)) * 60000;
+        out.push({
+          t: Math.min(t.isha + 60 * 60000, Math.max(t.isha + 15 * 60000, late)),
+          title: ask.t,
+          body: ask.b,
+          route: ''
+        });
+      }
       var smart = N.smart !== false && key <= todayKey,
         dd = smart ? A.dayDone(key) : {},
         jn = S.journal.nudge,

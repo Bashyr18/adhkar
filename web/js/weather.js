@@ -449,8 +449,8 @@
     front._key = key;
     front.innerHTML =
       (w.kind === 'dust'
-        ? '<div class="wx-dust"><i class="wx-haze"></i><div class="wx-fog"><i></i><i></i></div></div>'
-        : '<i class="wx-haze"></i>') +
+        ? '<div class="wx-dust"><i class="wx-haze"><b></b></i><div class="wx-fog"><i></i><i></i></div></div>'
+        : '<i class="wx-haze"><b></b></i>') +
       (w.kind === 'fog' ? '<div class="wx-fog"><i></i><i></i></div>' : '') +
       (w.kind === 'rain' || w.kind === 'snow' ? '<canvas></canvas>' : '');
     back.innerHTML = w.thunder ? '<i class="wx-dark"></i><canvas></canvas>' : '';
@@ -697,7 +697,7 @@
     st.setProperty('--gw', (first ? 0.5 + rnd() * 3 : 1 + Math.min(20, -Math.log(rnd() || 1) * 7)).toFixed(1) + 's');
     st.setProperty('--gp', (0.4 + rnd() * 0.6).toFixed(2));
     if (old) old.remove();
-    haze.replaceWith(haze.cloneNode());
+    haze.replaceWith(haze.cloneNode(true));
     air.appendChild(gust('wx-gust'));
   }
 

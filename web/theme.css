@@ -6284,6 +6284,9 @@ html[dir='rtl'] body .trk-phrase .tr {
   margin-top: 18px;
   gap: 10px;
 }
+.sr-tips + .xp-l {
+  margin-top: 8px;
+}
 .sr-tip {
   display: flex;
   align-items: center;

@@ -341,7 +341,7 @@
         '<div class="card col h-rose glowcard"><div class="row" style="align-items:flex-start"><span class="badge">' +
         ic('heart') +
         '</span><div class="grow"><div class="eyebrow" style="color:var(--h)">After childbirth · day ' +
-        d +
+        c.day +
         '</div><div style="font-weight:700;font-size:16px;margin-top:4px">' +
         (c.usualDone ? 'Forty days have passed' : 'Your remembrance continues') +
         '</div>' +

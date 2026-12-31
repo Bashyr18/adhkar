@@ -23,11 +23,17 @@
 /* The colour of the hour (js/sky.js, colours): two sheets, one for each of the hours this moment lies between. Deep
    overhead, paler as you look down through more and more air, with a pale band along the ground where it is thickest. */
 .sk-plates,
-.sk-plates i {
+.sk-plates i,
+.sk-plates b,
+.wx-over b,
+.wx-haze b {
   position: absolute;
   inset: 0;
 }
-.sk-plates i {
+.sk-plates {
+  isolation: isolate; /* the sheets are laid in the order of the day */
+}
+.sk-plates b {
   background:
     linear-gradient(
       to top,
@@ -50,6 +56,15 @@
 /* while the day is being moved, nothing else in the sky moves by itself */
 .sky.looking :is(.glow, .sparks i, .sk-veil, .stars canvas, .sk-fall) {
   animation-play-state: paused;
+}
+/* its clock runs on a slip of its own, and the card behind it is not painted again at every minute */
+.sky.looking .sk-clock {
+  will-change: transform;
+}
+/* the sheets of the weather only fade */
+.wx > :is(.wx-over, .sk-wx),
+.wx .wx-haze {
+  will-change: opacity;
 }
 /* the light in the air round the sun goes with it */
 .sk-halo > i {
@@ -1331,10 +1346,10 @@
 
 /* Keep the small sky textures legible on a wide, high-density display. */
 .sky .cl.near {
-  opacity: calc(0.77 * var(--cv, 1));
+  opacity: 0.77;
 }
 .sky .cl.far {
-  opacity: calc(0.84 * var(--cv, 1));
+  opacity: 0.84;
 }
 /* ---------- what is not seen is not drawn ---------- */
 /* A layer at no opacity still costs the phone a full sheet of memory and a pass each frame. Only the clouds of this
@@ -1367,31 +1382,31 @@
 .sk-view {
   --wg: color-mix(
     in srgb,
-    color-mix(in srgb, #8b96a3, #a8958b calc(var(--eve, 0) * 46%)),
-    #161b26 calc(var(--lit, 0) * 100%)
+    color-mix(in srgb, #8b96a3, #a8958b calc(var(--we, 0) * 46%)),
+    #161b26 calc(var(--wl, 0) * 100%)
   );
 }
 /* dust: tawny by day, copper at sunset, brown by night */
 .sk-view.dusty {
   --wg: color-mix(
     in srgb,
-    color-mix(in srgb, #d3b98f, #c9895a calc(var(--eve, 0) * 60%)),
-    #241c17 calc(var(--lit, 0) * 100%)
+    color-mix(in srgb, #d3b98f, #c9895a calc(var(--we, 0) * 60%)),
+    #241c17 calc(var(--wl, 0) * 100%)
   );
 }
-.dusty .wx-over {
+.dusty .wx-over b {
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--wg), #f3e6cd calc(46% - var(--lit, 0) * 42%)) var(--hl),
+    color-mix(in srgb, var(--wg), #f3e6cd calc(46% - var(--wl, 0) * 42%)) var(--hl),
     var(--wg) calc(var(--hl) + 40cqi),
     color-mix(in srgb, var(--wg) 78%, #6d7f94)
   );
 }
-.dusty .wx-haze {
+.dusty .wx-haze b {
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--wg) 40%, transparent),
-    color-mix(in srgb, var(--wg), #f0e0c2 calc(30% - var(--lit, 0) * 28%)) calc(var(--hl) + 1cqi),
+    color-mix(in srgb, var(--wg), #f0e0c2 calc(30% - var(--wl, 0) * 28%)) calc(var(--hl) + 1cqi),
     color-mix(in srgb, var(--wg) 62%, transparent) calc(var(--hl) + 26cqi),
     color-mix(in srgb, var(--wg) 20%, transparent)
   );
@@ -1404,11 +1419,13 @@
 .wx-over {
   position: absolute;
   inset: 0;
-  opacity: var(--over, 0);
+  opacity: 0;
   transition: opacity 1.2s linear;
+}
+.wx-over b {
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--wg), #dfe5ec calc(34% - var(--lit, 0) * 28%)) var(--hl),
+    color-mix(in srgb, var(--wg), #dfe5ec calc(34% - var(--wl, 0) * 28%)) var(--hl),
     var(--wg) calc(var(--hl) + 26cqi),
     color-mix(in srgb, var(--wg) 66%, #18202b)
   );
@@ -1421,7 +1438,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  opacity: var(--wk, 0);
+  opacity: 0;
 }
 .sky.looking .wx-over {
   transition: none;
@@ -1432,11 +1449,13 @@
 /* the air between: thickest at the horizon, so the far desert goes first */
 .wx-haze {
   inset: 0;
-  opacity: var(--haze, 0);
+  opacity: 0;
+}
+.wx-haze b {
   background: linear-gradient(
     to top,
     color-mix(in srgb, var(--wg) 34%, transparent),
-    color-mix(in srgb, var(--wg), #dfe5ec calc(20% - var(--lit, 0) * 16%)) calc(var(--hl) + 1cqi),
+    color-mix(in srgb, var(--wg), #dfe5ec calc(20% - var(--wl, 0) * 16%)) calc(var(--hl) + 1cqi),
     color-mix(in srgb, var(--wg) 44%, transparent) calc(var(--hl) + 26cqi),
     color-mix(in srgb, var(--wg) 12%, transparent)
   );
@@ -1453,7 +1472,7 @@
 }
 .sk-wx > .wx-frost {
   /* white shows more against the night */
-  opacity: calc(1 - var(--lit, 0) * 0.4);
+  opacity: calc(1 - var(--wl, 0) * 0.4);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1477,7 +1496,7 @@
   height: 150px;
   bottom: calc(var(--hl) - 84px);
   background-size: 900px 100%;
-  opacity: calc(0.66 - var(--lit, 0) * 0.4);
+  opacity: calc(0.66 - var(--wl, 0) * 0.4);
   animation: wxDrift 130s linear infinite;
 }
 .wx-fog i + i {
@@ -1487,7 +1506,7 @@
   animation-direction: reverse;
 }
 .dusty .wx-fog i {
-  opacity: calc(0.5 - var(--lit, 0) * 0.3);
+  opacity: calc(0.5 - var(--wl, 0) * 0.3);
   animation-duration: 58s;
 }
 .dusty .wx-fog i + i {
@@ -1499,7 +1518,7 @@
   position: absolute;
   inset: 0;
 }
-.dusty .wx-haze {
+.dusty .wx-haze b {
   animation: wxClear calc(var(--gd, 9s) * 1.8) ease-in-out var(--gw, 0s) both;
 }
 .wx-gust {
@@ -1547,18 +1566,18 @@
   0%,
   12%,
   100% {
-    opacity: var(--haze, 0);
+    opacity: 1;
   }
   48%,
   62% {
-    opacity: calc(var(--haze, 0) * (1 - 0.62 * var(--gp, 1)));
+    opacity: calc(1 - 0.62 * var(--gp, 1));
   }
 }
 /* rain on the glass (js/weather.js) */
 .wx-run {
   position: absolute;
   width: 48px;
-  opacity: calc(0.8 - var(--lit, 0) * 0.34);
+  opacity: calc(0.8 - var(--wl, 0) * 0.34);
   pointer-events: none;
 }
 .wx-run div {

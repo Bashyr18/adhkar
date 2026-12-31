@@ -169,6 +169,20 @@ class Page:
         g = a * min(1, (q / 0.45) ** 2) * (np.exp(-d * d * 0.8) + 0.05 * np.exp(-d * 0.9))
         s.im[Y0:Y1, X0:X1] += g[..., None].astype(np.float32) * np.array(tone, np.float32)
 
+    def moon(s, cx, cy, R, turn=-14):
+        """how light each part of the moon's face is, from the app's own picture of it"""
+        im = Image.open(os.path.join(ROOT, "web", "img", "today", "moon.webp")).convert("RGBA").rotate(turn, Image.BICUBIC)
+        a = np.asarray(im).astype(np.float32) / 255
+        al = (a[..., 3] > 0.98).astype(np.float32)
+        # beyond the rim the light of the rim goes on, so no dark ring is drawn in
+        wide = gaussian_filter(a[..., :3].mean(2) * al, 6) / np.maximum(gaussian_filter(al, 6), 1e-3)
+        g = gaussian_filter(np.where(al > 0, a[..., :3].mean(2), wide), 0.8)
+        k = g.shape[0] / (2 * R * s.m)
+        yy = (np.arange(s.H, dtype=np.float32) + 0.5 - cy * s.H) * k + g.shape[0] / 2 - 0.5
+        xx = (np.arange(s.W, dtype=np.float32) + 0.5 - cx * s.W) * k + g.shape[1] / 2 - 0.5
+        rows = zoom_axis(g, np.clip(yy, 1, g.shape[0] - 3), 0)
+        return zoom_axis(rows, np.clip(xx, 1, g.shape[1] - 3), 1)
+
     def done(s, grain=0.0045, vignette=0.0):
         # the app keeps them without grain, which cannot be packed small, and lays it on as one is saved (Wall.java, v-wall.js)
         if s.clean:
@@ -266,7 +280,9 @@ def hilal(p):
     p.im[near] = bare[near]
     p.glow(cx + 0.45 * R / p.W, cy + 0.6 * R / p.H, 0.16, "#ffdcae", 0.16, 1.1, mask=near)
     p.glow(cx, cy, 0.40, "#8a7bd0", 0.07, 1.4, mask=near)
-    p.mix(disc, p.im * 0.55 + lin(hx("#2a3160")) * (0.34 + 0.5 * relief)[..., None])
+    # the dark of it still shows its seas, faintly, by the light the earth sends back
+    ash = p.moon(cx, cy, R / p.m, 20) - 0.66
+    p.mix(disc, p.im * 0.55 + lin(hx("#2a3160")) * np.clip(0.34 + 0.25 * relief + 1.05 * ash, 0.06, 1.2)[..., None])
     p.im += (disc * lit)[..., None] * np.array([1.12, 0.98, 0.80], np.float32)
     # three folds of dune, each with a lit back
     base = p.pick(0.865, 0.83, 0.80)
@@ -289,18 +305,21 @@ def sahel(p):
     sy = hz - p.pick(0.36, 0.25, 0.31) * p.m / p.H
     d = p.dist(cx, sy)
     p.glow(cx, sy, R * 2.2, "#ffd9a0", 0.12, 1.4)
-    disc = np.clip((R - d) * p.m / 1.6 + 0.5, 0, 1)
+    # through the dust its edge is soft, and it melts towards the ground
+    p.glow(cx, sy, R * 1.16, "#ffdfae", 0.10, 5)
+    low = np.clip((p.y[:, None] - sy) / (R * p.m / p.H), 0, 1)
+    disc = sm(0, 1, (R - d) / (0.0022 + 0.012 * low) + 0.5) * (1 - 0.42 * low**1.6)
     sun = ramp(np.clip((p.y - (sy - R * p.m / p.H)) / (2 * R * p.m / p.H), 0, 1), [(0, "#fff0cf"), (0.55, "#ffd79d"), (1, "#f8bd82")])
     p.mix(disc * 0.92, np.repeat(sun[:, None], p.W, 1))
     # the ground, rising a little to either side
-    e = hz + 0.010 * p.m / p.H * p.line(1.1, 8, 2, 0.3)
+    e = hz + 0.010 * p.m / p.H * p.line(1.1, 8, 2, 0.3) * sm(0.55, 1.1, np.abs(p.x - cx) * p.W / w)  # level where the masjid stands
     t = np.clip((p.y[:, None] - e[None]) / (1 - hz), 0, 1)
     g = ramp(t.ravel(), [(0, "#d58a57"), (0.10, "#bd6a40"), (0.5, "#7b3727"), (1, "#3f1a17")]).reshape(p.H, p.W, 3)
     sand = p.noise(5, 61, 5, 5.0)
     g *= (0.97 + 0.06 * sand)[..., None]
     p.mix(p.below(e, 2), g)
     a = p.art("sahel-set", w)
-    fy = hz * p.H + 0.010 * p.m
+    fy = hz * p.H + 0.012 * p.m
     # its shadow comes towards us
     sh = np.exp(-(((p.x[None] * p.W - cx * p.W) / (w * 0.50)) ** 6)) * np.exp(-(((p.y[:, None] * p.H - fy) / (0.030 * p.m)) ** 2)) * (p.y[:, None] * p.H > fy - 0.01 * p.m)
     p.mix(sh * 0.55, "#5a2419")
@@ -418,21 +437,20 @@ def badr(p):
     yy, xx = np.mgrid[0 : p.H, 0 : p.W].astype(np.float32)
     rr = np.hypot((xx - cx * p.W) / p.m, (yy - cy * p.H) / p.m) / R
     p.glow(cx, cy, R * 2.0, "#a9c6d2", 0.14, 1.5)
-    # its seas, soft
-    sea = p.noise(1.5 / R, 131, 4)
-    fine = p.noise(8 / R, 135, 3) - 0.5
-    face = 0.82 - 0.085 * sm(0.40, 0.72, sea) + 0.02 * fine
-    face = face * (1 - 0.10 * np.clip(rr, 0, 1) ** 4)
+    p.glow(cx, cy, R * 1.18, "#e8e4d2", 0.07, 5)
+    # its own seas, as the app's moon has them, kept soft
+    face = p.moon(cx, cy, R)
+    face = 0.73 + 0.85 * (face - 0.62) + 0.016 * (p.noise(9 / R, 135, 3) - 0.5)
+    face = face * (1 - 0.13 * np.clip(rr, 0, 1) ** 5)
     p.mix(np.clip((1 - rr) * R * p.m / 1.6 + 0.5, 0, 1), face[..., None] * np.array([1.0, 0.965, 0.885], np.float32))
     for k, (h, c, s1, a) in enumerate([(0.10, "#6f8b95", 71, 0.55)]):
         e = hz - h * p.m / p.H * (0.45 + 1.0 * np.abs(p.line(0.9, s1, 6, 0.42)))
         t = np.clip((p.y[:, None] - e[None]) / (h * p.m / p.H), 0, 1)
         p.mix(p.below(e, 2) * (1 - t) * a, c)
-    e = hz + 0.014 * p.m / p.H * p.line(0.9, 88, 2, 0.3)
+    x, w = p.pick(0.5, 0.5, 0.66), p.pick(0.40, 0.28, 0.35) * p.m
+    e = hz + 0.014 * p.m / p.H * p.line(0.9, 88, 2, 0.3) * sm(0.55, 1.1, np.abs(p.x - x) * p.W / w)  # level where the masjid stands
     t = np.clip((p.y[:, None] - e[None]) / (1 - hz), 0, 1)
     p.mix(p.below(e, 2), ramp(t.ravel(), [(0, "#5f7a82"), (0.10, "#41606c"), (0.5, "#1c3341"), (1, "#0a1520")]).reshape(p.H, p.W, 3))
-    w = p.pick(0.40, 0.28, 0.35) * p.m
-    x = p.pick(0.5, 0.5, 0.66)
     a = p.art("cairo-night", w)
     fy = (e[int(x * p.W)]) * p.H + 0.008 * p.m
     p.put(a, x * p.W - w / 2, fy - a.shape[0], tint=("#1c3442", 0.55), light=1.3)

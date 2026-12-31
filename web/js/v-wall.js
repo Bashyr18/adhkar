@@ -48,6 +48,11 @@
     return !!A.N.call('wallCan') && f === mine();
   }
 
+  /* Android before 10 lets no app keep a picture without a wide permission, which this one never asks for */
+  function canSave() {
+    return !A.N.has || window.ADHKAR_DESKTOP || window.ADHKAR_IOS || A.N.canSave();
+  }
+
   A.V.wallpapers = function () {
     form = form || mine();
     return {
@@ -128,12 +133,15 @@
         (canSet(f)
           ? '<button type="button" class="btn pri" data-w="set">' + ic('image', 's') + L('Set', 'تعيين') + '</button>'
           : '') +
-        '<button type="button" class="btn ' +
-        (canSet(f) ? 'sec' : 'pri') +
-        '" data-w="save">' +
-        ic('download', 's') +
-        L('Save', 'حفظ') +
-        '</button></div></div>',
+        (canSave()
+          ? '<button type="button" class="btn ' +
+            (canSet(f) ? 'sec' : 'pri') +
+            '" data-w="save">' +
+            ic('download', 's') +
+            L('Save', 'حفظ') +
+            '</button>'
+          : '') +
+        '</div></div>',
       {
         cls: 'wallv',
         mount: function (sh) {
