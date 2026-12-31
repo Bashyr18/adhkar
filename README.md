@@ -71,7 +71,7 @@ One calm place for the Qurʾān and the whole day's remembrance. Today leads wit
 Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
 
 <p align="center">
-  <a href="https://youtu.be/fNdoeClLh3Q"><img src="docs/guide/shots/film.webp" width="840" alt="Watch the film"></a>
+  <a href="https://youtu.be/9dSHZHIBaWA"><img src="docs/guide/shots/film.webp" width="840" alt="Watch the film"></a>
 </p>
 
 The [guide](https://bashyr18.github.io/adhkar/guide/#install) shows how to install it, step by step.

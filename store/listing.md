@@ -211,5 +211,5 @@ Open source (GPL-3.0).
 - **Foldable screenshots (6):** `dist/play-assets/v14215/fold/`: opened 1:1 (3840×3840), opened 4:3 (3840×2880) including Madinah Muṣḥaf Qurʾān, closed 10:16 (2400×3840), plus Learn & Arabic
 - **Wear OS screenshots (8 × 480×480, 1:1 RGB PNG, frameless, captured from the watch app):** `dist/play-assets/v14215/wear/01-wear-prayer-14215.png` … `08-wear-moon-14215.png`
 - **Rebuild them:** `GS_4K=1 node tools/guide-shots.js dark light ar handsfree-light island friday-light ramadan-light play-tab-light play-tab play-tab-ar play-tab-ramadan play-fold play-fold-light play-fold-ar`, then `node tools/cdp.js tools/play_shots.js dist/play-assets`
-- **Promo video:** https://www.youtube.com/watch?v=fNdoeClLh3Q (Sunnah Tidings), from `dist/Adhkar-film-wide.mp4`
+- **Promo video:** https://www.youtube.com/watch?v=9dSHZHIBaWA (Sunnah Tidings), from `build/field/the-field-4k.mp4`. In the listing after 14.25.0 is approved
 - **Hands-free demo (foreground service declaration):** https://bashyr18.github.io/adhkar/media/hands-free.mp4
