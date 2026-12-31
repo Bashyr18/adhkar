@@ -28,7 +28,7 @@ const STAGES = {
         clip: 'sync-phone',
         at: 19,
         key: [
-          [19.2, { x: 1020, y: 412, z: near(414 / 200), yaw: 0, pitch: 0, roll: 0, see: 0 }],
+          [19.2, { x: 1020, y: 375, z: near(414 / 200), yaw: 0, pitch: 0, roll: 0, see: 0 }],
           [19.45, { see: 1 }],
           [20.95, { x: 1012, y: 388, z: 190, yaw: -20, pitch: 3, ease: 'both' }],
           [23.7, { x: 1000, y: 380, z: 215, yaw: -11, pitch: 1, ease: 'drift' }],

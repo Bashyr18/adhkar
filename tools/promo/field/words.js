@@ -39,7 +39,7 @@ module.exports = async (page) => {
     .w i{font-style:normal}.w{position:absolute;left:0;height:60px;line-height:60px;padding:0 6px;font-size:36px;font-weight:600;white-space:nowrap;letter-spacing:.002em}
     #e{position:absolute;left:0;top:940px;width:440px;padding:6px}#e img{width:92px;display:block;border-radius:22px}
     #e b{display:block;font-size:68px;line-height:76px;font-weight:700;margin:20px 0 10px;letter-spacing:-.01em}
-    #e p{margin:0;font-size:25px;line-height:36px;font-weight:500;color:#eee3cb}#e p+p{color:#e9c784;font-weight:600;margin-top:8px}#e .q{display:flex;align-items:center;gap:18px;margin-top:26px;font-size:23px;font-weight:600}#e .q svg{width:150px;height:150px;border-radius:12px}</style>
+    #e p{margin:0;font-size:25px;line-height:36px;font-weight:500;color:#eee3cb}#e p+p{color:#e9c784;font-weight:600;margin-top:8px}#e .q{display:flex;align-items:center;gap:18px;margin-top:26px;font-size:23px;font-weight:600}#e .q svg{width:166px;height:166px;border-radius:12px}</style>
     ${WORDS.map(
       (w, i) =>
         `<div class="w" id="w${i}" style="top:${i * 70}px">${w
@@ -47,7 +47,7 @@ module.exports = async (page) => {
           .map((x) => `<i>${x}</i>`)
           .join(' ')}</div>`
     ).join('')}
-    <div id="e"><img src="${at('docs/guide/logo.webp')}"><b>Adhkār</b><p>Qurʾān, adhkār and<br>what you need to know.</p><p>Free, and yours.</p><div class="q"><svg viewBox="-2 -2 37 37" shape-rendering="crispEdges"><path fill="#fff" d="M-2-2h37v37h-37z"/><path fill="#14110b" d="${QR}"/></svg><span>Scan to begin</span></div></div>`;
+    <div id="e"><img src="${at('docs/guide/logo.webp')}"><b>Adhkār</b><p>Qurʾān, adhkār and<br>what you need to know.</p><p>Free, and yours.</p><div class="q"><svg viewBox="-4 -4 41 41" shape-rendering="crispEdges"><path fill="#fff" d="M-4-4h41v41h-41z"/><path fill="#14110b" d="${QR}"/></svg><span>Scan to begin</span></div></div>`;
   const f = path.join(OUT, 'words.html');
   fs.writeFileSync(f, html);
   await page.size(700, 1700, 3);
