@@ -101,7 +101,16 @@ module.exports = async (page) => {
     if (c.go) await c.go({ ...page, adv, notebook: (tab) => notebook(page, adv, tab, at) });
     if (!c.enter) await page.eval('__skip();1');
     /* one part of the screen, alone and cut out: { part: selector, pad: css px round it, less: what to leave out }; { data(at) } gives it another person's use */
-    let clip;
+    let clip = c.whole ? { x: 0, y: 0, width: w, height: h, scale: 1, round: 0 } : undefined;
+    /* a part that is still on its way is waited for */
+    for (
+      let i = 0;
+      c.part && i < 60 && !(await page.eval(`!!document.querySelector(${JSON.stringify(c.part)})`));
+      i++
+    ) {
+      await page.wait(150);
+      await adv(160);
+    }
     if (c.part)
       clip = JSON.parse(
         await page.eval(`(function(){var q=${JSON.stringify(c.part)},e=document.querySelector(q),s=document.createElement('style'),p=${c.pad || 0};
@@ -128,6 +137,7 @@ module.exports = async (page) => {
       );
       if (SHEET && f % 30) continue;
       await page.eval('__ready().then(function(){return 1})');
+      if (c.whole) clip.y = await page.eval('scrollY');
       const r = await page.send(
         'Page.captureScreenshot',
         c.alpha ? { format: 'png', optimizeForSpeed: true, clip } : { format: 'jpeg', quality: 94 }

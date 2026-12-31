@@ -40,6 +40,8 @@ part(new, "for t, r, p in ((30.3", "# ---- the road: air", PLAIN, FIELD)
 part(new, "# ---- one ear of wheat", "hits, _ = under(hits", HOME, FIELD)
 
 # ---- in Fez the light goes; insects; then the first stars, and nothing
+# (never nothing: the far river of the next land is there under the hush, until the call)
+bed("foreststream", 24.2, 29.6, [[24.2, -50], [25.6, -39], [27.8, -39], [29.6, -54]], start=140, lo=170, hi=2600, fin=1, fout=1.4, pan=0.2)
 bed("crickets", 21.6, 26.4, [[21.6, -52], [23.4, -38], [24.6, -40], [26.4, -62]], start=22, lo=1500, fin=0.8, fout=1.4, pan=0.2)
 
 # ---- the rain behind the glass, quiet, while its duʿāʾ stands there; then through the glass and out into it, on another plain
@@ -63,6 +65,23 @@ bed("whistle", 153.4, 157, [[153.4, -52], [155.6, -36], [156.4, -35], [157, -50]
 # and down again into it, a year later
 bed("whistle", 173.4, 179.4, [[173.4, -56], [175.4, -34], [177.4, -29], [178.4, -36], [179.4, -56]], start=54, hi=6000, fin=1, fout=0.7, pan=[[174, 0.3], [177, -0.3], [179, 0]])
 bed("windtrees", 174.4, 180, [[174.4, -52], [176.6, -31], [178, -30], [180, -50]], start=1, lo=90, hi=2600, fin=1, fout=1)
+
+# ---- a finger on the glass, small and close, each time one is seen: the plan, the fast, the night, the answer, its picture, its light, the
+# card at dusk, the page, the road, the deed. The page that leaves the app is paper, and is heard to be
+LOUD = db(FIELD + 5)
+for t, p in ((88.53, -0.35), (108.03, -0.4), (109.53, -0.35), (113.7, -0.35), (115.03, 0.35), (116.73, 0.35), (117.73, 0.4), (122.83, 0.35), (127.5, 0.35), (132.93, 0.5), (181.03, -0.4)):
+    again("drops2", 4.51, t, -25, 4.45, 0.34, rate=1.22 + 0.1 * R.random(), lo=180, hi=3400, pan=p, air=0.08, secs=0.5, fin=0.003, fout=0.2)
+again("page2", 0.74, 128.05, -21, 0.18, 1.9, rate=0.9, lo=130, hi=9000, pan=[[127.6, 0.45], [128.9, -0.25]], air=0.1, fin=0.04, fout=0.35)
+again("page1", 0.72, 128.95, -27, 0.03, 1.6, rate=0.86, lo=120, hi=6000, pan=-0.25, air=0.1, fin=0.04, fout=0.4)
+LOUD = 1.0
+# ---- the two long falls have weight under them; the rain stands on both sides of us, and the birds of two mornings further apart
+bed("windtrees", 116.2, 120.2, [[116.2, -50], [117.8, -30], [118.6, -29], [120.2, -52]], start=44, lo=45, hi=420, fin=0.8, fout=1.2, pan=[[116.2, -0.3], [120.2, 0.3]])
+bed("windtrees", 153.8, 157.2, [[153.8, -50], [155.8, -29], [156.5, -29], [157.2, -50]], start=8, lo=45, hi=420, fin=0.8, fout=0.6)
+bed("windtrees", 173.6, 179.2, [[173.6, -50], [175.4, -28], [177.2, -28], [179.2, -52]], start=60, lo=45, hi=420, fin=1, fout=1.2, pan=[[173.6, 0.3], [179.2, -0.3]])
+bed("rain1", 76, 85.4, [[76, -52], [80.4, -42], [82.6, -31], [85.4, -50]], start=90, lo=200, hi=9000, fin=1.4, fout=1.4, pan=-0.8, shut=GLASS)
+bed("rain2", 80.8, 86, [[80.8, -48], [82.8, -31], [86, -54]], start=30, lo=200, hi=9000, fin=1, fout=1.6, pan=0.8)
+bed("dawn-bryce", 118, 125.6, [[118, -54], [120.4, -41], [124, -42], [125.6, -54]], start=6, lo=1400, hi=8000, fin=1, fout=1.2, pan=-0.7)
+bed("dawn-yell", 135, 140.4, [[135, -54], [136.6, -40], [139, -41], [140.4, -54]], start=20, lo=1400, hi=8000, fin=1, fout=1.2, pan=-0.7)
 
 # ---- the song
 song = read(os.environ.get("MUSIC", os.path.join(HERE, "ramadan-track.mp3")))

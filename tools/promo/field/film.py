@@ -205,7 +205,7 @@ def frame(i):
     return np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8).tobytes()
 
 
-TURN = [63, 126]
+TURN = [45, 90]
 
 
 def turned(a, k, x, y, w, kind, g):

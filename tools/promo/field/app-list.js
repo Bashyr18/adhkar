@@ -18,10 +18,20 @@ const data = (more) => (at) => {
   if (more) more(m, day);
   return m;
 };
-const go = (hash, ms) => async (p) => {
+const go = (hash, ms, then) => async (p) => {
   await p.eval(`location.hash=${JSON.stringify(hash)};1`);
   await p.adv(ms || 1500);
+  if (then) {
+    await p.eval(then + ';1');
+    await p.adv(ms || 1500);
+  }
 };
+/* a fingertip on it (clips.js) */
+const tap = (q) => `__tap(${JSON.stringify(q)})`,
+  named = (q, t) =>
+    `[].slice.call(document.querySelectorAll('${q}')).filter(function(b){return b.textContent.trim()==='${t}'&&b.offsetParent})[0]`,
+  look = (t) => `__tap(${named('.sheet button', t)})`,
+  YEAR = named('[data-a="pr-what"]', 'Year') + '.click()';
 const back = (iso, n) => new Date(Date.parse(iso + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
 const L = {
   /* one touch to each count: the moments the birds leave */
@@ -59,10 +69,11 @@ const L = {
     },
     part: '.rain-card'
   },
-  /* a page, and the next, and the next, by day */
+  /* a page, and the next, and the next, by day; then the last one hides its words and gives them back a verse at a time, as one who
+     learns it by heart asks it to */
   pages: {
     t: 30.5,
-    ms: 6300,
+    ms: 7300,
     at: '2027-04-10T09:30:00Z',
     theme: 'light',
     data: data((m) => {
@@ -72,9 +83,24 @@ const L = {
     go: go('#/q/582', 2500),
     part: '.q-pg',
     on: [
-      [2100, "location.hash='#/q/583'"],
-      [4200, "location.hash='#/q/584'"]
+      [1500, "location.hash='#/q/583'"],
+      [3000, "location.hash='#/q/584'"],
+      [4200, "A.acts['q-hide']();document.querySelectorAll('.toast').forEach(function(e){e.remove()})"],
+      /* the first few slowly, then all the rest: the page is whole again before it goes */
+      ...Array.from({ length: 30 }, (_, i) => [
+        i < 6 ? 4600 + i * 150 : 5400 + (i - 6) * 34,
+        `document.querySelectorAll('.qr-track [data-s="79"][data-a="${17 + i}"]').forEach(function(x){x.classList.add('see')})`
+      ])
     ]
+  },
+  /* the whole Quran in thirty days, on one touch */
+  plan: {
+    t: 33.4,
+    ms: 3900,
+    at: '2027-04-10T09:30:00Z',
+    go: go('#/quran', 2500),
+    part: '.qh-a>:first-child',
+    on: [[1100, tap('[data-a="q-begin"][data-d="30"]')]]
   },
   verse: {
     t: 46.6,
@@ -89,7 +115,15 @@ const L = {
     },
     part: '.qf-l'
   },
-  month: { t: 52.6, ms: 2600, at: '2027-02-18T21:00:00Z', go: go('#/ramadan'), part: '.rm-hero' },
+  month: { t: 52.6, ms: 4700, at: '2027-02-18T21:00:00Z', go: go('#/ramadan'), part: '.rm-hero' },
+  fast: {
+    t: 53,
+    ms: 4400,
+    at: '2027-02-18T21:00:00.400Z',
+    go: go('#/ramadan'),
+    part: '.rm-now',
+    on: [[1000, tap('[data-a="rm-fast"]')]]
+  },
   night: {
     t: 54.6,
     ms: 3000,
@@ -100,7 +134,7 @@ const L = {
     on: [
       [
         900,
-        `[].slice.call(document.querySelectorAll('.rm-tw button')).filter(function(b){return b.textContent.trim()==='11'})[0].click()`
+        `__tap([].slice.call(document.querySelectorAll('.rm-tw button')).filter(function(b){return b.textContent.trim()==='11'})[0])`
       ]
     ]
   },
@@ -123,11 +157,32 @@ const L = {
       );
       await p.adv(1200);
     },
-    part: '.fa-hero'
+    part: '.fa-hero',
+    on: [[900, "__tap('.fa-hero',{dry:1})"]]
+  },
+  /* opened under the finger, with who said it; then made a picture to send, by night, at dawn, by day */
+  open: {
+    t: 59.9,
+    ms: 5400,
+    at: '2027-02-18T22:00:00Z',
+    go: async (p) => {
+      await go('#/answers')(p);
+      await p.eval(
+        `(function(){var i=document.querySelector('#faQ');i.focus();i.value='camel milk';i.dispatchEvent(new Event('input',{bubbles:true}));i.blur();return 1})()`
+      );
+      await p.adv(1200);
+    },
+    whole: true,
+    on: [
+      [100, "document.querySelector('.fa-hero').click()"],
+      [1300, tap('[data-a="fa-share"]')],
+      [3000, look('Dawn')],
+      [4000, look('Day')]
+    ]
   },
   rest: {
     t: 61.2,
-    ms: 2900,
+    ms: 5000,
     at: '2027-03-24T21:00:00Z',
     data: data((m, day) => {
       m.profile.gender = 'f';
@@ -145,7 +200,9 @@ const L = {
       };
     }),
     go: go('#/'),
-    part: '.brk-card'
+    part: '.brk-card',
+    less: '.brk-ask',
+    on: [[3300, "__tap('.brk-card .btn.sec',{dry:1})"]]
   },
   road: {
     t: 63.9,
@@ -157,7 +214,27 @@ const L = {
       m.prayed[day] = { fajr: 1 };
     }),
     go: go('#/salah'),
-    part: '.trv-card'
+    part: '.trv-card',
+    on: [[2000, "__tap('.trv-log',{dry:1})"]]
+  },
+  /* the year on one sheet of paper: the page in the app, and the paper itself */
+  print: {
+    t: 72,
+    ms: 2200,
+    at: '2027-01-20T14:10:00Z',
+    go: go('#/print', 1500, YEAR),
+    whole: true,
+    frame:
+      'var y=document.scrollingElement;window.__h=window.__h||y.scrollHeight-innerHeight;y.scrollTop=window.__h*__ease(T,150,1050)',
+    on: [[1200, '__tap(\'[data-a="pr-go"]\',{dry:1})']]
+  },
+  paper: {
+    t: 72,
+    ms: 34,
+    at: '2027-01-20T14:10:00Z',
+    go: go('#/print', 1500, YEAR),
+    part: '.pr-prev .pp-page',
+    size: [900, 1300]
   },
   qibla: {
     t: 68.2,
@@ -187,6 +264,20 @@ const L = {
       await p.adv(1200);
     },
     part: '.rem-card'
+  },
+  tick: {
+    t: 72.3,
+    ms: 2600,
+    at: '2027-05-01T09:10:00Z',
+    /* the row takes along the card it stands on */
+    go: go(
+      '#/deeds',
+      1500,
+      `(function(){var r=document.querySelector('.li.deed:has(.chk[data-id="twowords"])'),e=r,c;while((e=e.parentElement)&&(c=getComputedStyle(e)).backgroundColor==='rgba(0, 0, 0, 0)'&&c.backgroundImage==='none');
+        var s=document.createElement('style');s.textContent='.li.deed{border:0!important;border-radius:20px!important;padding-inline:14px!important;background:'+c.backgroundImage+','+c.backgroundColor+'!important}';document.head.appendChild(s)})()`
+    ),
+    part: '.li.deed:has(.chk[data-id="twowords"])',
+    on: [[900, tap('.li.deed .chk[data-id="twowords"]')]]
   }
 };
 for (const k in L)
@@ -194,7 +285,7 @@ for (const k in L)
     data: L[k].data || data(),
     theme: L[k].theme || 'dark',
     tz: 'Africa/Casablanca',
-    size: [400, 860],
+    size: L[k].size || [400, 860],
     dpr: 4,
     fps: 30,
     alpha: true,
