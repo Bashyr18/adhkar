@@ -164,7 +164,9 @@
       sky(Date.now()) +
       '"><div class="rl-top"><a class="rl-brand" href="#/" aria-label="Adhkār">' +
       mark() +
-      '<span class="rl-word"><b>Adhkār</b>' +
+      '<span class="rl-word"><b>' +
+      L('Adhkār', 'أذكار') +
+      '</b>' +
       (A.ar && A.ar() ? '' : '<small lang="ar" dir="rtl">أذكار</small>') +
       '</span></a><button class="rl-fold" data-desk="fold" title="' +
       esc(L(mini ? 'Widen the rail' : 'Narrow the rail', mini ? 'وسّع الشريط' : 'ضيّق الشريط')) +

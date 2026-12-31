@@ -140,6 +140,24 @@ const AD = {
   },
   MONTH = { 'ramadan-today': '#/', ramadan: '#/ramadan', fasts: '#/ramadan', taraweeh: '#/ramadan' },
   WIDE = { today: '#/' },
+  /* and what the pictures on Google Play add to them (tools/social.js, SET=play) */
+  MORE = {
+    dark: { qibla: '#/qibla' },
+    light: { answer: '#/answers/fast/eating-forgetfully', qibla: '#/qibla', handsfree: 'handsfree' },
+    tab: { salah: '#/salah', wallpapers: '#/wallpapers' },
+    tabLight: {
+      quran: '#/q/603|.q-pg',
+      reader: '#/r/morning/0',
+      answers: '#/answers/prayer/nosebleed-during-prayer'
+    },
+    tabMonth: { ramadan: '#/ramadan' },
+    fold: { today: '#/', salah: '#/salah' },
+    foldLight: {
+      quran: '#/q/604|.q-pg',
+      learn: '#/learn/fajr',
+      answers: '#/answers/prayer/nosebleed-during-prayer'
+    }
+  },
   EVE = '2027-01-20T18:24:00',
   IFTAR = '2027-02-18T19:02:00';
 const GROUPS = {
@@ -182,6 +200,25 @@ const GROUPS = {
   },
   'ad-desk': { theme: 'dark', ad: true, desk: true, at: EVE, dir: 'ad', suffix: '-desk', shots: WIDE },
   'ad-desk-ar': { theme: 'dark', ar: true, ad: true, desk: true, at: EVE, dir: 'ad', suffix: '-desk-ar', shots: WIDE },
+  ...Object.fromEntries(
+    [false, true].flatMap((ar) => {
+      const s = ar ? '-ar' : '',
+        dark = { theme: 'dark', ar, ad: true, at: EVE, dir: 'ad' },
+        light = { theme: 'light', ar, ad: true, at: '2027-01-20T10:10:00', dir: 'ad' },
+        TAB = [1280, 800, 1.5],
+        FOLD = [860, 820, 2];
+      return [
+        ['more', { ...dark, suffix: s, shots: MORE.dark }],
+        ['more-light', { ...light, suffix: s + '-light', shots: MORE.light }],
+        ['island', { ...dark, touch: true, suffix: s, shots: { island: 'island' } }],
+        ['tab-more', { ...dark, play: TAB, suffix: '-tab' + s, shots: MORE.tab }],
+        ['tab-light', { ...light, play: TAB, suffix: '-tab' + s, shots: MORE.tabLight }],
+        ['tab-month', { ...dark, play: TAB, at: IFTAR, month: true, suffix: '-tab' + s, shots: MORE.tabMonth }],
+        ['fold', { ...dark, play: FOLD, suffix: '-fold' + s, shots: MORE.fold }],
+        ['fold-light', { ...light, play: FOLD, suffix: '-fold' + s, shots: MORE.foldLight }]
+      ].map(([k, g]) => ['ad-' + k + s, g]);
+    })
+  ),
   /* the app's own sky at dusk, with nothing over it: the guide opens on it */
   scene: {
     theme: 'dark',
