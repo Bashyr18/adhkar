@@ -212,8 +212,8 @@
     g.textBaseline = 'alphabetic';
     /* the foot as on every card to share: where the words are from, and the app's name */
     var post = fmt === 'post',
-      signY = H - (post ? 62 : 128),
-      foot = signY - (w.ref ? 50 : 0) - (ar ? 38 : 32) - (post ? 30 : 60),
+      signY = H - (post ? 58 : 122),
+      foot = signY - (w.ref ? 64 : 0) - (ar ? 38 : 32) - (post ? 30 : 60),
       least = Math.round(H * (post ? 0.5 : 0.55)),
       head = ar ? 122 : 92,
       lead = ar ? 1.5 : 1.4,
@@ -275,7 +275,7 @@
     if (w.ref) {
       g.font = '600 ' + (ar ? '35px Amiri, serif' : '30px Quicksand, sans-serif');
       g.fillStyle = 'rgba(255,246,230,.9)';
-      g.fillText(ar ? A.arDigits(w.ref) : w.ref, W / 2, signY - 50);
+      g.fillText(ar ? A.arDigits(w.ref) : w.ref, W / 2, signY - 64);
     }
     A.cardSignature(g, W / 2, signY);
     return g.canvas;

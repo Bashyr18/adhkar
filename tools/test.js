@@ -36,6 +36,19 @@ const mins = (s) => +s.slice(0, 2) * 60 + +s.slice(3);
 /* the version is defined once */
 const [vName, vCode] = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').replace(/\r/g, '').trim().split('\n');
 ok(/^\d+\.\d+(\.\d+)?$/.test(vName) && /^\d+$/.test(vCode), 'VERSION holds a name and a code');
+/* Android gives the page its room by --sat and --sab; env() is 0 there, so a screen measured by it goes under the clock */
+ok(
+  fs
+    .readdirSync(path.join(ROOT, 'web'))
+    .filter((f) => f.endsWith('.css'))
+    .every((f) =>
+      fs
+        .readFileSync(path.join(ROOT, 'web', f), 'utf8')
+        .split('\n')
+        .every((l) => !/env\(safe-area/.test(l) || /--sa[tblr]/.test(l))
+    ),
+  "every screen keeps clear of the phone's own bars by --sat and --sab"
+);
 ok(
   !/versionCode|versionName/.test(fs.readFileSync(path.join(ROOT, 'android/AndroidManifest.xml'), 'utf8')),
   'the manifest does not carry its own version'

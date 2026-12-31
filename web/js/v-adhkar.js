@@ -566,13 +566,40 @@
       .then(done, done);
   };
 
-  /* the app's name at the foot of a picture */
-  A.cardSignature = function (g, x, y, colour) {
-    var ar = A.ar();
+  /* the foot of a picture: where to get the app, its name larger and in gold, the words about it quiet.
+     side: 0 centred on x; otherwise x is where the line begins */
+  A.cardSignature = function (g, x, y, side) {
+    var ar = A.ar(),
+      face = ar ? 'Amiri, serif' : 'Quicksand, sans-serif',
+      quiet = (ar ? '400 33px ' : '600 28px ') + face,
+      name = (ar ? '700 46px ' : '700 40px ') + face,
+      parts = ar
+        ? [
+            ['حمّل تطبيق ', quiet],
+            ['أذكار', name]
+          ]
+        : [
+            ['Get the ', quiet],
+            ['Adhkār', name],
+            [' app', quiet]
+          ],
+      wide = 0,
+      dir = ar ? -1 : 1;
+    parts.forEach(function (p) {
+      g.font = p[1];
+      wide += p[2] = g.measureText(p[0]).width;
+    });
+    g.save();
     g.direction = ar ? 'rtl' : 'ltr';
-    g.font = ar ? '700 32px Amiri, serif' : '700 27px Quicksand, sans-serif';
-    g.fillStyle = colour || 'rgba(243,211,143,.86)';
-    g.fillText(ar ? 'أذكار' : 'Adhkār', x, y);
+    g.textAlign = ar ? 'right' : 'left';
+    if (!side) x -= (dir * wide) / 2;
+    parts.forEach(function (p) {
+      g.font = p[1];
+      g.fillStyle = p[1] === name ? '#f3d38f' : 'rgba(255,246,230,.74)';
+      g.fillText(p[0], x, y);
+      x += dir * p[2];
+    });
+    g.restore();
   };
 
   /* the drawn card is its own preview: it is only turned into a picture file when it is shared */

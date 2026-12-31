@@ -1042,7 +1042,7 @@
 }
 .pr-go {
   position: sticky;
-  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 22px);
+  bottom: calc(var(--nav-h) + var(--sab, 0px) + 22px);
   z-index: 2;
   display: grid;
   gap: 8px;

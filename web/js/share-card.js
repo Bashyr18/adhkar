@@ -287,8 +287,8 @@
         if (refLines.length <= (post ? 2 : 3)) break;
       }
     var refStep = Math.round(refSize * (ar ? 1.5 : 1.36)),
-      signY = H - (post ? 62 : 128),
-      refY = signY - 50 - Math.max(0, refLines.length - 1) * refStep,
+      signY = H - (post ? 58 : 122),
+      refY = signY - 64 - Math.max(0, refLines.length - 1) * refStep,
       ground = refY - (refLines.length ? refSize + 34 : 20) - (post ? 6 : 20);
 
     /* the head: what it is, and the day */
@@ -456,9 +456,7 @@
     refLines.forEach(function (t, n) {
       g.fillText(t, spec.centre ? W / 2 : start, refY + n * refStep);
     });
-    g.font = '700 ' + (ar ? 35 : 30) + 'px ' + (ar ? AR : UI);
-    g.fillStyle = 'rgba(243,211,143,.86)';
-    g.fillText(ar ? 'أذكار' : 'Adhkār', spec.centre ? W / 2 : start, signY);
+    A.cardSignature(g, spec.centre ? W / 2 : start, signY, spec.centre ? 0 : 1);
     return g.canvas;
   }
   function hex(h, a) {
