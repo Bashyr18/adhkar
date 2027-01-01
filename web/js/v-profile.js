@@ -2265,6 +2265,9 @@
     );
   };
   window.__native.onExported = function (ok) {
+    /* a sealed waṣiyyah is not a backup of the record */
+    if (/\.html$/.test(A.exporting || ''))
+      return A.toast(ok ? 'Sealed. Tell them the passphrase yourself.' : 'Not saved', ok ? 'lock' : null);
     if (ok) {
       S.hints.lastBackupAt = Date.now();
       A.save();

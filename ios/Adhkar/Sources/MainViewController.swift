@@ -446,7 +446,7 @@ final class MainViewController: UIViewController,
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.pickerIsExport = false
-            let types: [UTType] = [.json, .plainText, .data]
+            let types: [UTType] = [.json, .plainText, .html, .data]
             let picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
             picker.delegate = self
             picker.allowsMultipleSelection = false

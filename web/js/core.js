@@ -3922,6 +3922,8 @@
       }
     },
     exportFile: function (name, text) {
+      /* what is being saved, for the answer that comes when it has been (onExported) */
+      A.exporting = name;
       if (B) return call('exportFile', name, text);
       var a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -3936,7 +3938,7 @@
       if (B) return call('importFile');
       var i = document.createElement('input');
       i.type = 'file';
-      i.accept = 'application/json,.json';
+      i.accept = 'application/json,.json,text/html,.html';
       i.onchange = function () {
         var f = i.files[0];
         if (!f) return;

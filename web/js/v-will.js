@@ -1570,8 +1570,8 @@
               A.print
                 .sealWasiyyah(flat(), p, r)
                 .then(function () {
+                  /* whether it was saved is said when the device answers (v-profile.js, onExported) */
                   o.close();
-                  A.toast(L('Sealed. Tell them the passphrase yourself.', 'خُتمت. أبلغهم كلمة المرور بنفسك.'), 'lock');
                 })
                 .catch(function () {
                   b.disabled = false;

@@ -1058,7 +1058,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
         @JavascriptInterface public void importFile() {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream"});
+                    .putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain", "application/octet-stream", "text/html"});
             /* opened where the weekly copies are kept; where there are none yet, the picker opens as it always has */
             if (Build.VERSION.SDK_INT >= 26) i.putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,
                     android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download/Adhkar"));

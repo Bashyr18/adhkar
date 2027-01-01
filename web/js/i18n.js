@@ -2905,6 +2905,8 @@
     'Laylat al-Qadr': 'ليلة القدر',
     'Sūrat al-Kahf': 'سورة الكهف',
     'Backup saved': 'حُفظت النسخة الاحتياطية',
+    'Sealed. Tell them the passphrase yourself.': 'خُتمت. أبلغهم كلمة المرور بنفسك.',
+    'Not saved': 'لم يُحفظ',
     'Backup not saved': 'لم تُحفظ النسخة الاحتياطية',
     'Your own phrase': 'ذكرك الخاص',
     Clear: 'مسح',

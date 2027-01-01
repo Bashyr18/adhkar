@@ -5708,6 +5708,12 @@ setTimeout(function () {
     );
     A.will.erase();
     ok(A.will.read() === null, 'erased');
+    A.exporting = 'Adhkar-Wasiyyah-Sealed.html';
+    env.w.__native.onExported(true);
+    ok(!A.S.hints.lastBackupAt, 'a sealed waṣiyyah does not count as a backup');
+    A.exporting = 'adhkar-backup-2026-12-28.json';
+    env.w.__native.onExported(true);
+    ok(A.S.hints.lastBackupAt > 0, 'a backup does');
 
     /* Hands-free / Adhkār audio floating speed glass pill (fast & slow speeds + persistence) */
     A.audio.setRate(1);

@@ -244,7 +244,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         }
         "importFile" => {
             ac::later(move || {
-                let Some(p) = dialogs::open(hwnd, &[("Adhkār backup", "*.json"), ("All files", "*.*")], &dialogs::documents()) else { return };
+                let Some(p) = dialogs::open(hwnd, &[("Adhkār backup or sealed waṣiyyah", "*.json;*.html"), ("All files", "*.*")], &dialogs::documents()) else { return };
                 if let Some(a) = app() { crate::web::open_file(&a, &p); }
             });
             None

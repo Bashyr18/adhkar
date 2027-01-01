@@ -282,7 +282,9 @@ fn message(args: &ICoreWebView2WebMessageReceivedEventArgs) {
 pub fn open_file(a: &App, path: &Path) {
     if a.queue_file(path.to_path_buf()) { return; }
     if !path.is_file() { return; }
-    if !path.to_string_lossy().to_lowercase().ends_with(".json") { a.toast("Adhkār opens its own backup files (.json)", "يفتح أذكار ملفات النسخ الاحتياطي الخاصة به (.json)"); return; }
+    let low = path.to_string_lossy().to_lowercase();
+    /* a sealed waṣiyyah is a page of its own (.html): the app tells it by what is in it, and refuses any other */
+    if !low.ends_with(".json") && !low.ends_with(".html") { a.toast("Adhkār opens its own backup files (.json)", "يفتح أذكار ملفات النسخ الاحتياطي الخاصة به (.json)"); return; }
     let p = path.to_path_buf();
     std::thread::spawn(move || {
         let t = store::read_text(&p);

@@ -2826,8 +2826,9 @@ html.fold-v .ob {
 }
 
 /* ---------- Windows desktop-unique scrollbar & pointer polish ---------- */
-html.is-desk:not(.is-tab),
-html.is-desk:not(.is-tab) * {
+/* of no weight, so that a row which hides its bar (chips, tabs, wallpapers) keeps it hidden */
+:where(html.is-desk:not(.is-tab)),
+:where(html.is-desk:not(.is-tab) *) {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--t3) 34%, transparent) transparent;
 }

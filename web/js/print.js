@@ -904,7 +904,7 @@
       '</span>' +
       esc(L('Funeral & Burial Wishes (Janāzah)', 'وصايا التجهيز والجنازة والدفن')) +
       '</h3>' +
-      filledOrLines(d.janazah, (d.debts || '').trim() && (d.trusts || '').trim() ? 11 : 4) +
+      filledOrLines(d.janazah, 4 + ((d.debts || '').trim() ? 3 : 0) + ((d.trusts || '').trim() ? 4 : 0)) +
       '</section><section class="was-sec"><h3><span>' +
       A.fmtN(4) +
       '</span>' +
