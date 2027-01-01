@@ -24,6 +24,7 @@ module.exports = async (p) => {
     await p.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `window.__e=[];addEventListener('error',e=>__e.push(e.message));addEventListener('unhandledrejection',e=>__e.push('rej '+e.reason));localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(st))});`
     });
+    await p.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await p.size(390, 844, 1);
     await p.send('Page.navigate', { url: e.CDP_ORIGIN + '?farz=' + l + '#/wasiyyah/other' });
     await p.wait(1700);
@@ -36,7 +37,7 @@ module.exports = async (p) => {
       const schools=['evidence','hanafi','maliki','shafii','hanbali','own'];
       for(let i=0;i<2600;i++){
         const r=W.blank();r.sex=rnd(2)?'m':'f';r.sch=schools[i%6];r.cur='GBP';r.id='t'+i;
-        if(r.sch==='own')r.pt={grandfather:rnd(2)?'zayd':'father',mushtarakah:rnd(2)?'share':'none',gmWithFather:!!rnd(2),radd:!!rnd(2),raddSpouse:!!rnd(2),malikiyyah:!!rnd(2)};
+        if(r.sch==='own')r.pt={grandfather:['zayd','father','egypt'][rnd(3)],mushtarakah:rnd(2)?'share':'none',gmWithFather:!!rnd(2),radd:!!rnd(2),raddSpouse:[true,false,'all'][rnd(3)],malikiyyah:!!rnd(2)};
         M.ORDER.forEach(x=>{if(rnd(4)===0)r.fam[x]=M.PEOPLE[x][3]==='one'?1:1+rnd(3)});
         if(!rnd(9))r.womb=['child','grand','sib'][rnd(3)];
         Object.keys(r.fam).forEach(x=>{if(!rnd(14))r.lost[x]=1;if(!rnd(12))r.non[x]=1});
@@ -103,7 +104,7 @@ module.exports = async (p) => {
     /* no news of one of two sons */
     await put([{ id: 'a', sex: 'm', fam: { wife: 1, son: 2, daughter: 1 } }], '#/wasiyyah/other/family');
     await click('[data-a=ws-lost]');
-    await click('.sheet [data-l=son][data-n="1"]');
+    await click('.sheet [data-l=son][data-i="0"]');
     await is('held', '7/20', 'a missing son');
     ok(await p.eval(`document.querySelectorAll('.sheet:not(.out)').length`), l + ' the sheet stays open');
     await p.eval('A.closeSheets();1');
@@ -111,6 +112,7 @@ module.exports = async (p) => {
     /* a child expected (Ibn Bāz, 7922) */
     await put([{ id: 'a', sex: 'm', fam: { wife: 1, son: 1 } }], '#/wasiyyah/other/family');
     await click('[data-a=ws-womb]');
+    await click('.sheet [data-w=grand]');
     await click('.sheet [data-w=child]');
     await is('son', '7/24', 'a child expected');
     await p.eval('A.closeSheets();1');
@@ -203,6 +205,131 @@ module.exports = async (p) => {
     ok((await school('MY', 'Malaysia')) === 'shafii zayd false', l + ' Malaysia');
     ok((await school('TR', 'Turkey')) === 'hanafi father true', l + ' Turkey');
     ok((await school('GB', 'United Kingdom')) === 'evidence father true', l + ' the United Kingdom');
+    /* Egypt's own grandfather (77/1943, 22): beside a sister alone her half is hers; beside a brother he is one more */
+    await p.eval(`A.S.loc.cc='EG';1`);
+    await put([{ id: 'a', sex: 'm', fam: { grandfather: 1, fullSister: 1 } }], '#/wasiyyah/other/shares');
+    await is('fullSister', '1/2', 'Egypt');
+    await put([{ id: 'a', sex: 'm', fam: { grandfather: 1, fullBrother: 2 } }], '#/wasiyyah/other/shares');
+    await is('grandfather', '1/3', 'Egypt');
+    ok(
+      await p.eval(`/Egyptian law|القانون المصري/.test(document.querySelector('.ws-main').textContent)`),
+      l + ' Egyptian law is named'
+    );
+    /* Morocco (349): what is left over goes to the wife too */
+    await p.eval(`A.S.loc.cc='MA';1`);
+    await put([{ id: 'a', sex: 'm', fam: { wife: 1, daughter: 1 } }], '#/wasiyyah/other/shares');
+    await is('wife', '1/5', 'Morocco');
+    await p.eval(`A.S.loc.cc='GB';1`);
+    /* an amount is read as it was written */
+    for (const [cur, write, want] of [
+      ['EUR', '1250,5', '1,250.5'],
+      ['EUR', '1.250,50', '1,250.50'],
+      ['GBP', '1,250', '1,250'],
+      ['GBP', '12,5', '12.5'],
+      ['SAR', '١٬٢٥٠٫٥', '1,250.5'],
+      ['IDR', '1.250.000', '1,250,000']
+    ]) {
+      await put([{ id: 'a', sex: 'm', cur, fam: { son: 1 }, own: [{ n: 'x', v: '1,000' }] }], '#/wasiyyah/other/money');
+      await p.eval(
+        `(()=>{const e=document.querySelector('[data-ws="own.0.v"]');e.focus();window.__w=e.value;e.value=${JSON.stringify(write)};e.dispatchEvent(new Event('input',{bubbles:true}));e.blur();return 1})()`
+      );
+      const r = await p.eval(
+        `__w+' '+A.will.kit.rec().own[0].v+' '+document.querySelector('[data-ws="own.0.v"]').value`
+      );
+      ok(r === '1000 ' + want + ' ' + want, l + ' ' + cur + ' ' + write + ' read as ' + r);
+    }
+    /* the one named is the one left out, and what was given goes on belonging to the same people */
+    await put(
+      [
+        {
+          id: 'a',
+          sex: 'm',
+          fam: { son: 3 },
+          nm: { son: ['Aa', 'Bb', 'Cc'] },
+          own: [{ n: 'House', v: '900', to: 'son.2' }]
+        },
+        { id: 'b', name: 'Cc', sex: 'm', fam: { son: 1 }, from: { id: 'a', k: 'son', i: 2 } }
+      ],
+      '#/wasiyyah/other/family'
+    );
+    await click('[data-a=ws-non]');
+    await click('.sheet [data-l=son][data-i="0"]');
+    const named = await p.eval(
+      `JSON.stringify([A.will.kit.rec().nm.son,A.will.kit.rec().own[0].to,A.will.others().all[1].from.i,A.will.kit.rec().non.son])`
+    );
+    ok(named === '[["Bb","Cc","Aa"],"son.1",1,1]', l + ' the first son is not Muslim ' + named);
+    await click('.sheet [data-l=son][data-i="0"]');
+    ok(!(await p.eval(`A.will.kit.rec().non.son||0`)), l + ' and is counted again');
+    await p.eval('A.closeSheets();1');
+    await p.wait(300);
+    /* an estate that gave to another is erased: what it gave stays written there */
+    const linked = (await p.eval(`A.will.others().all[1].from.i`)) >= 0;
+    await p.eval(`location.hash='#/wasiyyah/other';1`);
+    await p.wait(600);
+    await click('[data-a=ws-erase]');
+    ok(linked && /Cc/.test(await p.eval(`document.querySelector('.sheet').textContent`)), l + ' the other is named');
+    await click('.sheet [data-ok]');
+    await p.wait(400);
+    const left = await p.eval(`JSON.stringify(A.will.others().all.map(x=>[x.id,x.from,x.own.map(y=>y.v)]))`);
+    ok(left === '[["b",null,["300"]]]', l + ' what came stays ' + left);
+    /* none of the family is Muslim: all of it may be willed, and the page says where it goes */
+    await put(
+      [
+        {
+          id: 'a',
+          sex: 'm',
+          cur: 'GBP',
+          fam: { son: 1 },
+          non: { son: 1 },
+          own: [{ n: 'x', v: '900' }],
+          third: [{ n: 'Masjid', v: '100', u: '%' }]
+        }
+      ],
+      '#/wasiyyah/other/shares'
+    );
+    ok((await p.eval(`String(A.will.kit.state().bequest)`)) === '90000', l + ' all of it is willed');
+    ok(await p.eval(`!!document.querySelector('.ws-lone .ws-lines')`), l + ' the page without an heir');
+    /* more is owed than there is */
+    await put(
+      [
+        {
+          id: 'a',
+          sex: 'm',
+          cur: 'GBP',
+          fam: { son: 1 },
+          own: [{ n: 'x', v: '100' }],
+          debts: [
+            { n: 'P', v: '100' },
+            { n: 'Q', v: '200' }
+          ]
+        }
+      ],
+      '#/wasiyyah/other/shares'
+    );
+    ok(
+      await p.eval(
+        `(()=>{const t=document.querySelector('.ws-main').textContent.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');return /33\.33/.test(t)&&/66\.67/.test(t)&&/200/.test(t)})()`
+      ),
+      l + ' each is paid in proportion'
+    );
+    /* the Ḥanafīs: what is owed to Allah is paid from the third, if it was asked for */
+    await put(
+      [
+        {
+          id: 'a',
+          sex: 'm',
+          sch: 'hanafi',
+          cur: 'GBP',
+          fam: { son: 1 },
+          own: [{ n: 'x', v: '900' }],
+          allah: [{ n: 'Z', v: '100' }]
+        }
+      ],
+      '#/wasiyyah/other/money'
+    );
+    ok((await p.eval(`String(A.will.kit.state().net)`)) === '90000', l + ' not asked for');
+    await click('[data-a=ws-willed]');
+    ok((await p.eval(`String(A.will.kit.state().net)`)) === '80000', l + ' asked for');
     await put([{ id: 'a', sex: 'm', fam: { grandfather: 1, fullBrother: 1 } }], '#/wasiyyah/other/shares');
     await is('grandfather', '1', 'he comes first');
     await click('[data-a=ws-pt][data-k=grandfather][data-v="1"]');

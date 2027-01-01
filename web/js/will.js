@@ -6,6 +6,7 @@
   var A = window.A,
     KEY = 'adhkar.wasiyyah.v1',
     OTHER = 'adhkar.estate.v1',
+    MOST = 40,
     PARTS = ['me', 'family', 'money', 'trusts', 'third', 'janazah', 'papers'];
   function blank() {
     return {
@@ -34,6 +35,7 @@
       due: [],
       debts: [],
       allah: [],
+      willed: false,
       funeral: '',
       trusts: [],
       third: [],
@@ -50,11 +52,11 @@
   /* the school followed ('' is that of the country), and where one's own choice may differ point by point */
   var SCHOOL = ['', 'evidence', 'hanafi', 'maliki', 'shafii', 'hanbali', 'own'],
     POINT = {
-      grandfather: ['father', 'zayd'],
+      grandfather: ['father', 'zayd', 'egypt'],
       mushtarakah: ['none', 'share'],
       gmWithFather: [false, true],
       radd: [true, false],
-      raddSpouse: [true, false],
+      raddSpouse: [true, false, 'all'],
       malikiyyah: [false, true],
       allah: ['estate', 'third'],
       short: ['equal', 'allah', 'people'],
@@ -126,7 +128,7 @@
     try {
       x = JSON.parse(localStorage.getItem(OTHER));
     } catch (e) {}
-    var all = (x && Array.isArray(x.all) ? x.all : x ? [x] : []).slice(0, 40).map(clean);
+    var all = (x && Array.isArray(x.all) ? x.all : x ? [x] : []).slice(0, MOST).map(clean);
     return { at: Math.max(0, Math.min(all.length - 1, Math.floor(x && +x.at) || 0)), all: all };
   }
   function put(key, v) {
@@ -170,6 +172,7 @@
   }
   function add(r) {
     var o = others();
+    if (o.all.length >= MOST) return false;
     r.id = newId();
     r.made = A.today();
     o.all.push(r);
@@ -191,6 +194,45 @@
       });
     }
     return put(OTHER, { v: 2, at: o.at, all: o.all });
+  }
+  /* One of several of a kind is taken out of the count, put into it, or changes places with another: the names, what each
+     was given and the estates that follow from theirs go with them. to(i) is the new place of i, or -1. */
+  function move(r, other, k, to) {
+    var old = r.nm[k] || [],
+      nm = [];
+    old.forEach(function (n, i) {
+      var j = to(i);
+      if (j >= 0) nm[j] = n;
+    });
+    for (var i = 0; i < nm.length; i++) nm[i] = nm[i] || '';
+    if (nm.length) r.nm[k] = nm;
+    else delete r.nm[k];
+    r.own.forEach(function (x) {
+      var p = (x.to || '').split('.');
+      if (p[0] === k) {
+        var j = to(+p[1]);
+        x.to = j < 0 ? '' : k + '.' + j;
+      }
+    });
+    if (!other || !r.id) return;
+    var o = others(),
+      any = false;
+    o.all.forEach(function (x) {
+      if (!x.from || x.from.id !== r.id || x.from.k !== k) return;
+      var j = to(x.from.i);
+      if (j === x.from.i) return;
+      any = true;
+      x.from.i = j < 0 ? 29 : j;
+    });
+    if (any) put(OTHER, { v: 2, at: o.at, all: o.all });
+  }
+  /* the estates that take from this one */
+  function after(id) {
+    return id
+      ? others().all.filter(function (x) {
+          return x.from && x.from.id === id;
+        })
+      : [];
   }
   function some(list) {
     return list.some(function (i) {
@@ -238,6 +280,11 @@
     if (count(r) < PARTS.length) return days(r.seen) >= 7 ? 'go' : '';
     return days(r.seen) >= 354 ? 'still' : '';
   }
+  /* the same record open in two windows: the one that did not write takes up what was written */
+  window.addEventListener('storage', function (e) {
+    if ((e.key !== KEY && e.key !== OTHER) || !/^#\/wasiyyah/.test(location.hash)) return;
+    A.render({ keep: true, preserveSheets: true });
+  });
   A.will = {
     PARTS: PARTS,
     blank: blank,
@@ -253,9 +300,18 @@
     money: money,
     add: add,
     /* one's own, or the estate that is open; those that came from it stay, as estates of their own */
-    erase: function (other) {
+    move: move,
+    after: after,
+    /* sums: what had come from it to each of those, by its id, now written down in them */
+    erase: function (other, sums) {
       if (other && other !== 'all') {
-        var o = others();
+        var o = others(),
+          id = (o.all[o.at] || {}).id;
+        o.all.forEach(function (x) {
+          if (!x.from || x.from.id !== id) return;
+          x.from = null;
+          if (sums && sums[x.id]) x.own.unshift(Object.assign({ n: '', v: '', q: '', to: '' }, sums[x.id]));
+        });
         o.all.splice(o.at, 1);
         if (o.all.length) return put(OTHER, { v: 2, at: Math.max(0, o.at - 1), all: o.all });
       }

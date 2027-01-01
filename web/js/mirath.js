@@ -12,11 +12,14 @@
      opts.grandfather  'father' (Abū Bakr, Ibn ʿAbbās: he excludes the brothers and sisters, as a father does)
                        'zayd'   (Zayd ibn Thābit, the majority: he shares with them, never below the better of a third
                                  or a sixth; with muʿādah and the akdariyyah)
+                       'egypt'  (Egyptian Law 77/1943, 22: he shares as a brother with those who take the residue; beside
+                                 sisters alone he takes what their fixed shares leave; never less than a sixth)
      opts.mushtarakah  'none'   (Abū Bakr, ʿAlī: full brothers take only as residuaries; nothing is left, so nothing)
                        'share'  (ʿUmar, Zayd: they share the maternal third as maternal siblings)
      opts.raddSpouse   true     (when no one else inherits and no public treasury is run on the Sharīʿah, the
                                 remainder returns to the spouse: a later Ḥanafī and contemporary position; Saudi
-                                Personal Status Law 231/2)
+                                Personal Status Law 231/2; Egyptian Law 77/1943, 30)
+                       'all'    (Moroccan Family Code 349: what is over returns to every sharer, the spouse with them)
      opts.radd         true     (ʿUmar, ʿAlī, Ibn Masʿūd; Abū Ḥanīfah, Aḥmad; the Moroccan Family Code 349 and the
                                  later Shāfiʿīs: what is over returns to the sharers)
                        false    (Zayd; Mālik and ash-Shāfiʿī of old: it goes to the treasury, as in Malaysia today)
@@ -135,6 +138,39 @@
     var c = BigInt(p[0] || '0') * 10n ** BigInt(d) + BigInt(((p[1] || '') + '000').slice(0, d) || '0');
     return neg ? -c : c;
   }
+  /* An amount as a person writes it, as plain digits with a point: "1.250,50", "1,250.50", "1250,5", "١٬٢٥٠٫٥".
+     comma: a land where the comma is the decimal mark. part: never thousands (a percentage). */
+  function amount(x, d, comma, part) {
+    if (d === undefined) d = digits;
+    var s = String(x === undefined || x === null ? '' : x)
+        .replace(/[٠-٩]/g, function (c) {
+          return c.charCodeAt(0) - 1632;
+        })
+        .replace(/[۰-۹]/g, function (c) {
+          return c.charCodeAt(0) - 1776;
+        })
+        .replace(/،/g, ',')
+        .replace(/[^\d.,٫]/g, ''),
+      dot = s.split('.').length - 1,
+      com = s.split(',').length - 1,
+      at = s.indexOf('٫');
+    if (at < 0 && dot && com) {
+      at = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+      if (s.indexOf(s[at]) !== at) at = -1;
+    } else if (at < 0 && dot + com === 1) {
+      at = dot ? s.indexOf('.') : s.indexOf(',');
+      var after = s.length - at - 1,
+        /* three digits after the only mark: thousands, unless that is how the land writes a decimal */
+        whole = dot ? comma && d !== 3 : !comma || d !== 3;
+      if (!part && /[1-9]/.test(s.slice(0, at)) && (after === 3 ? whole || !d : after > 3 && !dot && !comma)) at = -1;
+    }
+    if (at < 0) return s.replace(/\D/g, '');
+    var b = s
+      .slice(at + 1)
+      .replace(/\D/g, '')
+      .slice(0, d);
+    return (s.slice(0, at).replace(/\D/g, '') || '0') + (b ? '.' + b : '');
+  }
   function settle(e) {
     /* e = { assets, funeral, debts, allahDebts, bequest, bequestConsent, allah, short, whole }, money in major units */
     var gross = money(e.assets),
@@ -193,7 +229,7 @@
      Returns { groups:[{key,count,kind,share(F),each(F),why,ev}], blocked:[{key,by,why}], base, awl, radd, notes } */
   function solve(c0, sex, opts) {
     opts = opts || {};
-    var gfView = opts.grandfather === 'zayd' ? 'zayd' : 'father';
+    var gfView = opts.grandfather === 'zayd' || opts.grandfather === 'egypt' ? opts.grandfather : 'father';
     var c = {};
     ORDER.forEach(function (k) {
       var v = Math.max(0, Math.floor(+(c0 || {})[k] || 0));
@@ -376,7 +412,7 @@
     var zaydCase =
       c.grandfather &&
       !c.father &&
-      gfView === 'zayd' &&
+      gfView !== 'father' &&
       c.fullBrother + c.fullSister + c.patBrother + c.patSister > 0 &&
       !maleDesc;
     if (parentKey && !zaydCase) {
@@ -393,6 +429,8 @@
           ev: EV.parents.concat(EV.residue)
         });
     }
+    /* under Zayd's method the sisters are not sharers beside him; under the other they are */
+    var noFard = zaydCase && gfView === 'zayd';
     /* daughters */
     if (c.daughter && !c.son)
       fard(
@@ -419,7 +457,7 @@
         );
     }
     /* sisters as sharers (not with a brother, not with daughters, not with the grandfather under Zayd's method) */
-    if (c.fullSister && !c.fullBrother && !femDesc && !zaydCase)
+    if (c.fullSister && !c.fullBrother && !femDesc && !noFard)
       fard(
         'fullSister',
         c.fullSister === 1 ? F(1, 2) : F(2, 3),
@@ -428,7 +466,7 @@
           : 'Two-thirds, shared by the sisters (an-Nisāʾ 4:176).',
         EV.sisters
       );
-    if (c.patSister && !c.patBrother && !femDesc && !zaydCase) {
+    if (c.patSister && !c.patBrother && !femDesc && !noFard) {
       if (!c.fullSister)
         fard(
           'patSister',
@@ -542,7 +580,56 @@
        his sisters take the rest; with 2+ daughters likewise (they are not excluded when he is with them) */
 
     /* ---- the grandfather with brothers and sisters, by Zayd's method ---- */
-    if (asaba && asaba.zayd) solveZayd();
+    if (asaba && asaba.zayd) {
+      if (gfView === 'zayd') solveZayd();
+      else solveEgypt();
+    }
+
+    /* Egyptian Law 77/1943, 22. Those who are kept from it by a nearer one are not counted against him. */
+    function solveEgypt() {
+      var rest = sub(ONE, fixedSum()),
+        mem = [];
+      if (c.fullBrother) {
+        mem.push(['fullBrother', 2]);
+        if (c.fullSister) mem.push(['fullSister', 1]);
+      } else if (fullSisAsaba) mem.push(['fullSister', 1]);
+      else if (c.patBrother) {
+        mem.push(['patBrother', 2]);
+        if (c.patSister) mem.push(['patSister', 1]);
+      } else if (patSisAsaba) mem.push(['patSister', 1]);
+      var heads = mem.reduce(function (t, m) {
+          return t + c[m[0]] * m[1];
+        }, 0),
+        share = mem.length ? div(mul(rest, F(2)), F(2 + heads)) : rest,
+        least = cmp(share, F(1, 6)) < 0,
+        his = least ? F(1, 6) : share,
+        left = sub(rest, his);
+      G.push({
+        key: 'grandfather',
+        count: 1,
+        kind: least ? 'fard' : 'asaba',
+        fard: his,
+        share: his,
+        why: least
+          ? 'A sixth: the least he can take.'
+          : mem.length
+            ? 'He shares as a brother (Egyptian Law 77/1943, 22).'
+            : 'What the sisters’ fixed shares leave (Egyptian Law 77/1943, 22).',
+        ev: EV.parents
+      });
+      if (cmp(left, Z) > 0) distribute(mem, left, 'They share what is left with the grandfather.', EV.sisters);
+      else
+        mem.forEach(function (m) {
+          blocked.push({
+            key: m[0],
+            count: c[m[0]],
+            by: ['grandfather'],
+            why: 'Nothing remains for them after the grandfather’s sixth.'
+          });
+          c[m[0]] = 0;
+        });
+      asaba = null;
+    }
 
     function solveZayd() {
       /* sharers other than siblings already in G (spouse, mother, grandmothers, daughters, son's daughters) */
@@ -881,10 +968,12 @@
       });
       if (raddTo.length && opts.radd !== false) {
         /* radd: the remainder returns to the sharers (not the spouse) in proportion to their shares */
+        var every = opts.raddSpouse === 'all';
+        if (every) raddTo = G.slice();
         var spG = G.filter(function (g) {
           return g.key === 'husband' || g.key === 'wife';
         });
-        var spShare = spG.length ? spG[0].share : Z;
+        var spShare = spG.length && !every ? spG[0].share : Z;
         var rs = raddTo.reduce(function (s, g) {
           return add(s, g.share);
         }, Z);
@@ -896,7 +985,8 @@
           to: raddTo.map(function (g) {
             return g.key;
           }),
-          spouse: !!spG.length
+          spouse: !!spG.length,
+          all: every
         };
       } else if (G.length && !raddTo.length && opts.raddSpouse !== false) {
         G[0].share = ONE;
@@ -962,6 +1052,57 @@
       ok: cmp(sum, ONE) === 0 || (!groups.length && !!treasury),
       sum: sum
     };
+  }
+
+  /* one sum among those owed it, in proportion, to the last unit */
+  function among(total, owed) {
+    var all = owed.reduce(function (t, x) {
+      return t + x;
+    }, 0n);
+    if (all <= 0n) return owed;
+    if (total > all) total = all;
+    var out = owed.map(function (x) {
+        return (total * x) / all;
+      }),
+      left = out.reduce(function (t, x) {
+        return t - x;
+      }, total);
+    owed
+      .map(function (x, i) {
+        return [(total * x) % all, i];
+      })
+      .sort(function (a, b) {
+        return a[0] === b[0] ? a[1] - b[1] : a[0] < b[0] ? 1 : -1;
+      })
+      .forEach(function (x) {
+        if (left > 0n) {
+          out[x[1]] += 1n;
+          left--;
+        }
+      });
+    return out;
+  }
+  /* each share as a whole percentage, a hundred together */
+  function percents(res) {
+    var f = res.groups
+        .map(function (g) {
+          return [g.key, g.share];
+        })
+        .concat(res.treasury ? [['treasury', res.treasury]] : [], res.held ? [['held', res.held]] : []),
+      d = f.reduce(function (b, x) {
+        return lcm(b, x[1].d);
+      }, 1n),
+      n = among(
+        100n,
+        f.map(function (x) {
+          return (100n * x[1].n * d) / x[1].d;
+        })
+      ),
+      out = {};
+    f.forEach(function (x, i) {
+      out[x[0]] = x[1].n ? Number(n[i]) : null;
+    });
+    return out;
   }
 
   /* money for each person: floor, then the leftover minor units by largest remainder (ties: listed order) */
@@ -1101,8 +1242,8 @@
 
   /* ---------------- the schools, where they differ in what is reckoned here ----------------
      grandfather, mushtarakah, the father's mother, what is left over: al-Mughnī; islamqa.info 240582 and 496015.
-     Mālikīs of today return what is over to the sharers (Moroccan Family Code 349), and so do the later Shāfiʿīs where there
-     is no rightly run treasury (Mughnī al-Muḥtāj).
+     Mālikīs of today return what is over to the sharers (Moroccan Family Code 349, which leaves out no spouse), and so do
+     the later Shāfiʿīs where there is no rightly run treasury (Mughnī al-Muḥtāj).
      A will for the whole where there is no heir: Dār al-Iftāʾ 22098. Debts to Allah: see settle(). */
   var SCHOOLS = {
     evidence: { grandfather: 'father', mushtarakah: 'none', short: 'equal', whole: true },
@@ -1151,6 +1292,7 @@
     gcd: gcd,
     lcm: lcm,
     money: money,
+    amount: amount,
     digits: function (d) {
       if (d !== undefined) digits = d;
       return digits;
@@ -1162,6 +1304,8 @@
     same: same,
     SCHOOLS: SCHOOLS,
     allocate: allocate,
+    among: among,
+    percents: percents,
     PEOPLE: PEOPLE,
     ORDER: ORDER
   };

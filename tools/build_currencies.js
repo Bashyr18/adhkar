@@ -37,11 +37,19 @@ Object.keys(by)
     const a = sign('ar', c, 'symbol').replace(/\.$/, '');
     const cldr = new Intl.NumberFormat('en', { style: 'currency', currency: c }).resolvedOptions()
       .maximumFractionDigits;
-    out[c] = [s, /[ء-ي]/.test(a) ? a : '', Math.min(x.d, cldr), x.cc.join(' ')];
+    /* the comma before the decimals, as it is written in half of its lands or more */
+    const comma = x.cc.filter((cc) => {
+      const l = new Intl.Locale('und-' + cc).maximize();
+      const parts = new Intl.NumberFormat(l.language + '-' + l.region).formatToParts(1.5);
+      return parts.find((p) => p.type === 'decimal').value === ',';
+    });
+    out[c] = [s, /[ء-ي]/.test(a) ? a : '', Math.min(x.d, cldr), x.cc.join(' ')].concat(
+      comma.length * 2 >= x.cc.length ? 1 : []
+    );
   });
 fs.writeFileSync(
   path.join(__dirname, '../web/js/currency.js'),
-  '/* Written by tools/build_currencies.js. code: [its sign, its sign in Arabic, decimals, the countries that use it] */\nwindow.CURRENCY = {\n' +
+  '/* Written by tools/build_currencies.js. code: [its sign, its sign in Arabic, decimals, the countries that use it, 1 where 1,5 is one and a half] */\nwindow.CURRENCY = {\n' +
     Object.keys(out)
       .map((c) => '  ' + c + ': ' + JSON.stringify(out[c]).replace(/"/g, "'"))
       .join(',\n') +

@@ -22,6 +22,7 @@ module.exports = async (p) => {
     await p.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `window.__e=[];addEventListener('error',e=>__e.push(e.message));addEventListener('unhandledrejection',e=>__e.push('rej '+e.reason));localStorage.setItem('adhkar.v10',${JSON.stringify(JSON.stringify(st))});`
     });
+    await p.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await p.size(390, 844, 2);
     await p.send('Page.navigate', { url: e.CDP_ORIGIN + '?will=' + l + '#/' });
     await p.wait(1800);
@@ -41,6 +42,7 @@ module.exports = async (p) => {
         `(()=>{const e=document.querySelector(${JSON.stringify(q)});e.focus();e.value=${JSON.stringify(v)};e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));return 1})()`
       );
       await p.wait(60);
+      await p.eval(`document.activeElement.blur();1`);
     };
     const go = async (h) => {
       await p.eval(`location.hash='${h}';1`);
@@ -125,7 +127,10 @@ module.exports = async (p) => {
     );
     await p.eval(`document.querySelector('#wsP1').value='date palm 7';1`);
     await click('.sheet [data-go]');
-    await p.wait(1800);
+    for (let i = 0; i < 25 && !(await p.eval(`!!document.querySelector('.sheet [data-do=mine]')`)); i++)
+      await p.wait(200);
+    await click('.sheet [data-do=mine]');
+    await p.wait(500);
     const after = await p.eval(`localStorage.getItem('adhkar.wasiyyah.v1')`);
     ok(after === before, 'came back the same\n' + before + '\n' + after);
     await go('#/print/wasiyyah');

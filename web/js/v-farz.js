@@ -37,6 +37,12 @@
       'قانون الوصية المصري ١٩٤٦، ٧٦ إلى ٧٩',
       'https://hrmars.com/papers_submitted/16945/a-comparative-study-on-legislative-provisions-for-obligatory-bequest-in-egypt-and-malaysia.pdf'
     ],
+    egypt77: [
+      'Egyptian Law of Inheritance 77/1943',
+      'قانون المواريث المصري ٧٧ لسنة ١٩٤٣',
+      'https://www.mohamah.net/law/?p=47665'
+    ],
+    debts: ['Debts of the estate, Mohamah', 'ديون التركة، محاماة نت', 'https://www.mohamah.net/law/?p=109828'],
     web84788: [
       'Islamweb 84788',
       'إسلام ويب ٨٤٧٨٨',
@@ -97,7 +103,13 @@
   var LAW = {
     SA: [{ grandfather: 'father' }, 'saudi/212'],
     MY: [{ radd: false }, 'malaysia'],
-    MA: [{}, 'morocco/349–368']
+    MA: [{ raddSpouse: 'all' }, 'morocco/349–368'],
+    /* Ḥanafī on the whole, but its grandfather and its full brothers are its own */
+    EG: [
+      { grandfather: 'egypt', mushtarakah: 'share', gmWithFather: false, raddSpouse: true },
+      'egypt77/10, 22, 30',
+      ['Egyptian law', 'القانون المصري']
+    ]
   };
   function place() {
     var S = A.S,
@@ -106,6 +118,7 @@
         return LANDS[x].split(' ').indexOf(cc) >= 0;
       })[0];
     if (k) return { k: k, cc: cc, by: A.landOf(S.loc), law: LAW[cc] };
+    if (LAW[cc]) return { k: 'evidence', cc: cc, by: '', law: LAW[cc], n: LAW[cc][2] };
     if (S.calc && S.calc.asr === 'hanafi') return { k: 'hanafi', cc: cc, by: L('your ʿAṣr time', 'وقت العصر لديك') };
     return { k: 'evidence', cc: cc, by: '' };
   }
@@ -119,6 +132,9 @@
   function name(k) {
     return L(NAME[k][0], NAME[k][1]);
   }
+  function named(p) {
+    return p.n ? L(p.n[0], p.n[1]) : name(p.k);
+  }
   function solved(r, o) {
     return K().using(r, function () {
       return K().reckon(o);
@@ -130,14 +146,19 @@
     grandfather: [
       ['Grandfather with brothers and sisters', 'الجد مع الإخوة'],
       [
-        ['father', ['They get nothing', 'يحجبهم'], ['Abū Bakr, Ibn ʿAbbās · Ḥanafī', 'أبو بكر وابن عباس · الحنفية']],
+        [
+          'father',
+          ['They get nothing', 'يحجبهم'],
+          ['Abū Bakr, Ibn ʿAbbās · Ḥanafī · Ibn Bāz', 'أبو بكر وابن عباس · الحنفية · ابن باز']
+        ],
         [
           'zayd',
           ['They share', 'يقاسمهم'],
           ['ʿAlī, Zayd · Mālikī, Shāfiʿī, Ḥanbalī', 'علي وزيد · المالكية والشافعية والحنابلة']
-        ]
+        ],
+        ['egypt', ['As a brother', 'كالأخ'], ['Egyptian law', 'القانون المصري']]
       ],
-      ['iqaar:240582']
+      ['iqaar:240582', 'egypt77/22']
     ],
     malikiyyah: [
       ['Grandfather where the mother’s children are two or more', 'الجد مع إخوة لأم'],
@@ -192,12 +213,17 @@
       ['mughni', 'morocco/349', 'malaysia']
     ],
     raddSpouse: [
-      ['What is left, with a spouse alone', 'الباقي مع أحد الزوجين وحده'],
+      ['What is left, and the husband or wife', 'الباقي وأحد الزوجين'],
       [
-        [true, ['To the spouse', 'لأحد الزوجين'], ['Where there is no other relative', 'إذا لم يوجد قريب غيره']],
-        [false, ['To other relatives', 'لذوي الأرحام'], ['Where there are any', 'إن وُجدوا']]
+        [
+          true,
+          ['If alone', 'إن انفرد'],
+          ['To the spouse only where there is no other relative', 'يُردّ عليه إذا لم يوجد قريب غيره']
+        ],
+        [false, ['Never', 'لا يُردّ'], ['It goes to other relatives', 'يكون لذوي الأرحام']],
+        ['all', ['With the others', 'مع غيره'], ['Moroccan law', 'القانون المغربي']]
       ],
-      ['saudi/231']
+      ['saudi/231', 'mughni', 'morocco/349']
     ],
     allah: [
       ['What is owed to Allah', 'ديون الله'],
@@ -214,7 +240,7 @@
         ['allah', ['Allah’s first', 'دين الله أولًا'], ['Shāfiʿī', 'الشافعية']],
         ['people', ['People’s first', 'دين الناس أولًا'], ['Ḥanafī, Mālikī', 'الحنفية والمالكية']]
       ],
-      []
+      ['iqaar:645244', 'debts']
     ]
   };
   var SHARES = ['grandfather', 'malikiyyah', 'mushtarakah', 'gmWithFather', 'radd', 'raddSpouse'];
@@ -383,8 +409,8 @@
     }
     return (
       '<div class="ws-schools"><div class="card pad0 st-c">' +
-      row('', L('Automatic', 'تلقائي'), name(p.k) + (p.by ? ' · ' + esc(p.by) : '')) +
-      row('evidence', name('evidence'), L('Ibn Bāz, Ibn ʿUthaymīn', 'ابن باز وابن عثيمين')) +
+      row('', L('Automatic', 'تلقائي'), named(p) + (p.by ? ' · ' + esc(p.by) : '')) +
+      row('evidence', name('evidence')) +
       ['hanafi', 'maliki', 'shafii', 'hanbali']
         .map(function (k) {
           return row(k, name(k));
@@ -564,7 +590,9 @@
               : L('What is left, ', 'الباقي، وهو ') +
                 num(base - got) +
                 L(', goes back to them in the same proportions.', '، يُردّ عليهم بنسبة فروضهم.') +
-                (res.radd.spouse ? ' ' + L('None of it to the spouse.', 'ولا يُردّ على أحد الزوجين.') : '')
+                (res.radd.spouse && !res.radd.all
+                  ? ' ' + L('None of it to the spouse.', 'ولا يُردّ على أحد الزوجين.')
+                  : '')
             : res.treasury
               ? L('What is left: ', 'الباقي: ') + k.frac(res.treasury)
               : '';
@@ -572,7 +600,13 @@
           2,
           L('Divide it into ', 'أصل المسألة ') + num(base) + L(' parts', ''),
           lines(rows) + (said ? '<p>' + said + '</p>' : ''),
-          res.awl ? ['morocco/367–368'] : res.radd && !res.radd.spouseOnly ? ['quran:8:75'] : null
+          res.awl
+            ? ['morocco/367–368']
+            : res.radd && res.radd.all
+              ? ['morocco/349']
+              : res.radd && !res.radd.spouseOnly
+                ? ['quran:8:75']
+                : null
         );
       } else
         h += step(
@@ -584,19 +618,30 @@
             '.</p>',
           ['bukhari:6732']
         );
-      var fin = res.final;
-      h += step(
-        3,
-        L('So that each person has a whole number: ', 'تصحيح المسألة: ') + num(fin) + L(' parts', ''),
-        lines(
-          res.groups
-            .map(function (g) {
-              return [label(g), g.count > 1 ? num(g.partsEach) + L(' each', ' لكل واحد') : '', num(g.parts)];
-            })
-            .concat(res.treasury ? [[esc(k.who('treasury', 1)), '', num((res.treasury.n * fin) / res.treasury.d)]] : [])
-            .concat([[L('Total', 'المجموع'), '', num(fin), 'sum']])
-        )
-      );
+      var fin = res.final,
+        /* said only where the parts of the step before do not already give each person theirs */
+        more =
+          fin > 1n &&
+          (rest.length > 1 ||
+            fin !== (res.awl ? got : base) ||
+            res.groups.some(function (g) {
+              return g.count > 1;
+            }));
+      if (more)
+        h += step(
+          3,
+          L('To give each person whole parts, divide it into ', 'تصحيح المسألة: ') + num(fin),
+          lines(
+            res.groups
+              .map(function (g) {
+                return [label(g), g.count > 1 ? num(g.partsEach) + L(' each', ' لكل واحد') : '', num(g.parts)];
+              })
+              .concat(
+                res.treasury ? [[esc(k.who('treasury', 1)), '', num((res.treasury.n * fin) / res.treasury.d)]] : []
+              )
+              .concat([[L('Total', 'المجموع'), '', num(fin), 'sum']])
+          )
+        );
     }
     if (money && st.net > 0n) {
       var pays = {},
@@ -606,7 +651,7 @@
         all += x.amt;
       });
       h += step(
-        res.waiting ? 3 : 4,
+        res.waiting || !more ? 3 : 4,
         L('In money', 'بالمال'),
         (res.waiting || res.final === 1n
           ? ''
@@ -695,8 +740,11 @@
     ],
     [
       ['One who killed the deceased', 'القاتل'],
-      ['Not counted if it was deliberate.', 'لا يُحسب إذا تعمّد.'],
-      ['tirmidhi:2109', 'saudi/200', 'morocco/333']
+      [
+        'Not counted. If it was by mistake, some scholars, Saudi law and Moroccan law count them, but not in the blood money. Egyptian law counts them too.',
+        'لا يُحسب. فإن كان خطأً ورّثه بعض العلماء والنظام السعودي والقانون المغربي من المال دون الدية، وورّثه القانون المصري كذلك.'
+      ],
+      ['tirmidhi:2109', 'mughni', 'saudi/200', 'morocco/333', 'egypt77/5']
     ],
     [
       ['No relatives who inherit', 'من لا وارث له'],
@@ -815,6 +863,8 @@
         sh.addEventListener('click', function (e) {
           var b = e.target.closest('[data-w]');
           if (!b) return;
+          /* the page under the sheet has read the record again since it was last pressed */
+          r = K().rec();
           r.womb = b.dataset.w;
           K().again();
           $('.ws-wb', sh).outerHTML = body();
@@ -828,56 +878,71 @@
   A.acts['ws-non'] = function () {
     mark('non', L('Who is not Muslim?', 'من ليس مسلمًا؟'), ['bukhari:6764', 'iqaar:246673'], K().rec().fam);
   };
-  /* which of the family, and how many of them */
+  /* Which of the family. Of several of a kind those who are not Muslim stand last and the missing just before them, so that
+     whoever is pressed goes to that place with their name and what was given to them. */
   function mark(f, title, refs, from) {
-    var r = K().rec();
+    var r = K().rec(),
+      ord = {};
+    Object.keys(from).forEach(function (k) {
+      r[f][k] = Math.min(r[f][k] || 0, from[k]);
+      if (!r[f][k]) delete r[f][k];
+      ord[k] = [];
+      for (var i = 0; i < from[k]; i++) ord[k].push(i);
+    });
+    function press(k, row) {
+      r = K().rec();
+      var n = from[k],
+        was = r[f][k] || 0,
+        p = ord[k][row],
+        on = p < n - was,
+        lost = Math.min(r.lost[k] || 0, n - (f === 'non' ? was : 0)),
+        /* taken from among the missing, or given back to the rest */
+        t = on ? n - 1 - (f === 'non' ? was : 0) : f === 'non' ? n - was - lost : n - was;
+      if (f === 'non' && on && p >= n - was - lost) {
+        if (lost > 1) r.lost[k] = lost - 1;
+        else delete r.lost[k];
+      }
+      var to = function (i) {
+        return i === p ? t : p < t ? (i > p && i <= t ? i - 1 : i) : i >= t && i < p ? i + 1 : i;
+      };
+      W.move(r, K().other(), k, to);
+      ord[k] = ord[k].map(to);
+      if (was + (on ? 1 : -1) > 0) r[f][k] = was + (on ? 1 : -1);
+      else delete r[f][k];
+    }
+    function line(k, i, t, on) {
+      return (
+        '<button type="button" class="st-r" data-l="' +
+        k +
+        '" data-i="' +
+        i +
+        '" aria-pressed="' +
+        on +
+        '"><span><bdi' +
+        (r.nm[k] && r.nm[k][ord[k][i]] ? ' class="no-tr"' : '') +
+        '>' +
+        esc(t) +
+        '</bdi></span><i class="ws-tick">' +
+        ic('check', 'xs') +
+        '</i></button>'
+      );
+    }
     function body() {
       return (
         '<div class="col ws-f ws-wb"><div class="card pad0 st-c">' +
         Object.keys(from)
           .map(function (k) {
-            var n = Math.min(r[f][k] || 0, from[k]);
-            return (
-              '<div class="st-r"><span>' +
-              esc(K().who(k, from[k])) +
-              '</span>' +
-              (from[k] > 1
-                ? '<span class="wn-s"><button type="button" data-l="' +
-                  k +
-                  '" data-n="' +
-                  (n - 1) +
-                  '"' +
-                  (n ? '' : ' disabled') +
-                  ' aria-label="' +
-                  L('Fewer', 'أقل') +
-                  '">' +
-                  ic('minus', 'xs') +
-                  '</button><b class="num">' +
-                  A.fmtN(n) +
-                  '</b><button type="button" data-l="' +
-                  k +
-                  '" data-n="' +
-                  (n + 1) +
-                  '"' +
-                  (n < from[k] ? '' : ' disabled') +
-                  ' aria-label="' +
-                  L('More', 'أكثر') +
-                  '">' +
-                  ic('plus', 'xs') +
-                  '</button></span>'
-                : '<button type="button" class="ws-tick" data-l="' +
-                  k +
-                  '" data-n="' +
-                  (n ? 0 : 1) +
-                  '" aria-pressed="' +
-                  !!n +
-                  '" aria-label="' +
-                  esc(K().who(k, 1)) +
-                  '">' +
-                  ic('check', 'xs') +
-                  '</button>') +
-              '</div>'
-            );
+            return ord[k]
+              .map(function (at, i) {
+                var nm = (r.nm[k] || [])[at];
+                return line(
+                  k,
+                  i,
+                  nm || K().who(k, 1) + (from[k] > 1 ? ' ' + A.fmtN(i + 1) : ''),
+                  at >= from[k] - (r[f][k] || 0)
+                );
+              })
+              .join('');
           })
           .join('') +
         '</div>' +
@@ -891,9 +956,9 @@
         sh.addEventListener('click', function (e) {
           var b = e.target.closest('[data-l]');
           if (!b) return;
-          if (+b.dataset.n > 0) r[f][b.dataset.l] = +b.dataset.n;
-          else delete r[f][b.dataset.l];
+          press(b.dataset.l, +b.dataset.i);
           K().again();
+          r = K().rec();
           $('.ws-wb', sh).outerHTML = body();
         });
       }
@@ -918,7 +983,7 @@
   function things() {
     var r = K().rec(),
       k = K();
-    if (!r.sex || !k.has() || !r.own.length)
+    if (!r.sex || !k.has() || (!r.own.length && !k.state().any))
       return (
         '<div class="card empty"><h3>' +
         L('Add the family and what was left first', 'أضف الأسرة والتركة أولًا') +
@@ -950,7 +1015,8 @@
       (bal < 0n ? owe : bal > 0n ? due : even).push({ p: x, t: t, bal: bal });
     });
     return (
-      '<div class="ws-cols wt-2"><div class="card pad0 st-c">' +
+      '<div class="' +
+      (r.own.length ? 'ws-cols wt-2"><div class="card pad0 st-c">' : 'wt-1">') +
       r.own
         .map(function (x, i) {
           var who = p.list.filter(function (y) {
@@ -973,7 +1039,8 @@
           );
         })
         .join('') +
-      '</div><div class="col wt-s">' +
+      (r.own.length ? '</div>' : '') +
+      '<div class="col wt-s">' +
       [
         [L('Pays the others', 'يدفع لغيره'), owe],
         [owe.length ? L('Still to receive', 'بقي له') : L('To receive', 'لكل وارث'), due],
@@ -1019,9 +1086,9 @@
     );
   }
   function part(q, each) {
-    var m = /^\s*([\d.,٠-٩٫]+)\s*(.*)$/.exec(q || '');
+    var m = /^\s*([\d.,٠-٩۰-۹٫٬،]+)\s*(.*)$/.exec(q || '');
     if (!m) return '';
-    var n = +K().typed(m[1]).replace(/,/g, '');
+    var n = +M.amount(m[1], 3, false);
     if (!n) return '';
     n = Math.round(((n * Number(each.n)) / Number(each.d)) * 100) / 100;
     return A.fmtN(n) + (m[2] ? ' <bdi>' + esc(m[2]) + '</bdi>' : '');
@@ -1091,6 +1158,7 @@
           h.classList.add('no-tr');
           h.textContent = x.n || L('Something', 'شيء');
           $('#wsQ', sh).addEventListener('input', function (e) {
+            x = K().rec().own[+el.dataset.i];
             x.q = e.target.value;
             K().keep();
             $('.ws-to', sh).outerHTML = body();
@@ -1101,8 +1169,10 @@
           sh.addEventListener('click', function (e) {
             var b = e.target.closest('[data-to]');
             if (!b) return;
+            x = K().rec().own[+el.dataset.i];
             x.to = b.dataset.to;
             K().again();
+            x = K().rec().own[+el.dataset.i];
             $('.ws-to', sh).outerHTML = body();
           });
         }
@@ -1138,8 +1208,11 @@
     W.pick(+el.dataset.i);
     A.rerender();
   };
+  function full() {
+    A.toast(L('There is room for 40 estates. Erase one first.', 'تتسع لأربعين تركة، فامحُ واحدة أولًا.'), 'info');
+  }
   A.acts['ws-est-new'] = function () {
-    W.add(W.blank());
+    if (!W.add(W.blank())) return full();
     A.go('#/wasiyyah/other/who');
     A.rerender();
   };
@@ -1186,7 +1259,7 @@
       b.sch = r.sch;
       b.pt = Object.assign({}, r.pt);
       b.from = { id: r.id, k: k, i: i };
-      W.add(b);
+      if (!W.add(b)) return full();
     }
     A.go(at >= 0 ? '#/wasiyyah/other/shares' : '#/wasiyyah/other/family');
     if (A.route().args && A.route().args[1] === 'shares') A.rerender();
@@ -1225,7 +1298,7 @@
     school: school,
     schoolName: function (r) {
       var s = school(r);
-      return name(s.k) + (s.auto && s.auto.by ? ' · ' + s.auto.by : '');
+      return (s.auto ? named(s.auto) : name(s.k)) + (s.auto && s.auto.by ? ' · ' + s.auto.by : '');
     },
     matters: matters,
     differ: differ,

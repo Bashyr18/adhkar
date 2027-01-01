@@ -852,14 +852,7 @@
       esc(L('My Waṣiyyah', 'وصيتي الشرعية')) +
       '</h2>' +
       (ar ? '' : '<p class="was-ar-h" lang="ar" dir="rtl">الوصية الشرعية وسجلّ الحقوق والأمانات</p>') +
-      '</header><div class="was-notice">' +
-      esc(
-        L(
-          'This document records personal wishes, debts, trusts and key contacts for your family. Inheritance shares (farāʾiḍ) are fixed by Islamic law; verify with a qualified scholar and fulfil local witness and legal formalities.',
-          'تُدوِّن هذه الوثيقة الوصايا الشخصية والديون والأمانات وجهات الاتصال لأهلك. أنصبة الميراث (الفرائض) محددة شرعًا؛ راجع أهل العلم واستوفِ الشروط النظامية والشهود في بلدك.'
-        )
-      ) +
-      '</div><section class="was-sec"><h3><span>' +
+      '</header><section class="was-sec"><h3><span>' +
       A.fmtN(1) +
       '</span>' +
       esc(L('Personal Details', 'البيانات الشخصية')) +
@@ -886,7 +879,9 @@
       '</div></div><div class="was-f"><label>' +
       esc(L('Phone / contact', 'الهاتف / وسيلة التواصل')) +
       '</label><div class="was-in">' +
+      '<bdi dir="ltr">' +
       esc(d.phone || '') +
+      '</bdi>' +
       '</div></div><div class="was-f"><label>' +
       esc(L('Secondary trusted contact', 'جهة اتصال احتياطية')) +
       '</label><div class="was-in">' +
@@ -1059,7 +1054,9 @@
       iter: 600000,
       salt: b64Pack(salt),
       iv: b64Pack(iv),
-      ct: b64Pack(cipher)
+      ct: b64Pack(cipher),
+      /* so that a file broken on the way is not taken for a wrong passphrase */
+      sum: b64Pack(await crypto.subtle.digest('SHA-256', cipher))
     };
   }
 
@@ -1067,7 +1064,7 @@
     return (
       ':root{--bg:#07080d;--bg2:#11131b;--bg3:#171a24;--ink:#f4efe6;--mut:#a7a093;--faint:#7b7569;--line:rgba(255,255,255,.085);--acc:#dfb96f;--acc2:#c59641;--acc-soft:rgba(223,185,111,.11);--acc-line:rgba(223,185,111,.26);--btn-ink:#17130b}' +
       '@media(prefers-color-scheme:light){:root{--bg:#f5f1e9;--bg2:#fffdf9;--bg3:#f4efe5;--ink:#1c1914;--mut:#645c50;--faint:#857c6d;--line:rgba(28,25,20,.09);--acc:#b8873a;--acc2:#9a6d25;--acc-soft:rgba(184,135,58,.1);--acc-line:rgba(184,135,58,.28);--btn-ink:#fff}}' +
-      '*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}' +
+      '*{box-sizing:border-box}[hidden]{display:none !important}html,body{margin:0;padding:0;font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}' +
       'body{background-image:radial-gradient(620px 380px at 50% 0%,rgba(223,185,111,.09),transparent 70%)}' +
       '.gate{min-height:100vh;display:grid;place-items:center;padding:24px 18px}' +
       '.box{width:100%;max-width:400px;background:var(--bg2);border:1px solid var(--line);border-radius:28px;padding:28px 22px 24px;box-shadow:0 28px 70px -24px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.06);text-align:center}' +
@@ -1096,7 +1093,6 @@
       '.was-head h2{margin:.6mm 0 0;font-size:18.5pt;color:#1d352e}' +
       '.was-ar-h{margin:.5mm 0 0;font-size:13pt;color:#6c5c42}' +
       '.was-p2-name{font-size:9.5pt;font-weight:700;color:#1d352e}' +
-      '.was-notice{background:#faf5ea;border:.28mm solid #d9c59a;border-radius:1.6mm;padding:1.8mm 2.8mm;font-size:7.8pt;line-height:1.4;color:#4f4638}' +
       '.was-sec h3{margin:0 0 1.4mm;font-size:9.8pt;color:#1d352e;display:flex;align-items:center;gap:2mm}' +
       '.was-sec h3 span{display:inline-grid;place-items:center;width:4.6mm;height:4.6mm;border-radius:99px;background:#1d352e;color:#f4e6c4;font-size:7.5pt;font-weight:700}' +
       '.was-grid2{display:grid;grid-template-columns:1fr 1fr;gap:2mm 4.5mm}' +
@@ -1119,6 +1115,17 @@
       '.was-ho-grid{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:2.5mm;font-size:8pt}' +
       '.was-ho-grid small{display:block;font-size:6.8pt;color:#7a6c54;margin-bottom:.4mm}' +
       '.was-foot{margin-top:auto;display:flex;justify-content:space-between;font-size:7.3pt;color:#7a6f5e;padding-top:1.2mm;border-top:.2mm solid #e5dac4}' +
+      /* read on a phone: one column as wide as the screen, in letters that can be read there; on paper it stays A4 */
+      '@media screen and (max-width:840px){#doc{align-items:stretch;padding:10px 8px;gap:10px}' +
+      '.pp-page{width:auto;min-height:0;padding:12px 8px;border-radius:14px}.was-frame{padding:16px 12px;gap:20px;border-width:1px;outline:0}' +
+      '.was-head h2{font-size:25px}.was-ar-h{font-size:17px}.was-head small{font-size:11px}.was-p2-name{font-size:15px}.was-head.sm{display:grid;gap:4px}' +
+      '.was-sec h3{font-size:16px;gap:9px;margin-bottom:10px}.was-sec h3 span{flex:none;width:22px;height:22px;font-size:12px}' +
+      '.was-grid2,.was-sigs,.was-ho-grid{grid-template-columns:minmax(0,1fr);gap:12px}.was-f label,.was-ho-grid small{font-size:12.5px}' +
+      '.was-in,.was-val,.was-ho-grid{font-size:16px;line-height:1.5;overflow-wrap:anywhere}.was-val{padding:10px 12px}.was-line{min-height:30px}' +
+      '.was-tbl,.was-tbl tbody,.was-tbl tr{display:block}.was-tbl thead,.was-tbl td:empty{display:none}' +
+      '.was-tbl tr{display:flex;flex-wrap:wrap;gap:2px 12px;padding:10px 0;border-bottom:1px solid #e5d8bd}.was-tbl td,.was-sh td{border:0;padding:0;height:auto;font-size:15px;line-height:1.45}' +
+      '.was-sh td:first-child{flex:1 1 40%;font-weight:700}.was-sh td:nth-child(3)::before{content:"("}.was-sh td:nth-child(3)::after{content:")"}.was-sh td:nth-child(n+4){flex:1 0 100%;font-size:13.5px;color:#5c5343}' +
+      '.was-by,.was-ho-h{font-size:13.5px}.was-ho-h{display:grid;gap:2px}.was-ho-h span,.was-foot{font-size:12px}.was-handoff{padding:12px}.was-sig{padding:12px}.was-sig b{font-size:13.5px}.was-foot{gap:12px}}' +
       '@page{size:A4;margin:0}@media print{html,body{background:#fff !important}.bar,.gate{display:none !important}#doc{padding:0;gap:0}.pp-page{box-shadow:none;break-after:page}.pp-page:last-child{break-after:auto}}'
     );
   }
@@ -1193,9 +1200,9 @@
       ';var AAD="' +
       WAS_AAD +
       '";var ERR=' +
-      JSON.stringify(
-        ar ? 'كلمة المرور غير صحيحة أو الملف تالف.' : 'Incorrect passphrase, or the sealed file was altered.'
-      ) +
+      JSON.stringify(ar ? 'كلمة المرور غير صحيحة.' : 'The passphrase is not right.') +
+      ';var BROKEN=' +
+      JSON.stringify(ar ? 'الملف تالف، فاطلبه مرة أخرى.' : 'This file is damaged. Ask for it again.') +
       ';var WAIT=' +
       JSON.stringify(ar ? 'جارٍ فك التشفير…' : 'Unlocking…') +
       ';var OPEN=' +
@@ -1203,12 +1210,13 @@
       ';function u(b){var s=atob(b),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}' +
       'var f=document.getElementById("f"),pw=document.getElementById("pw"),err=document.getElementById("err"),go=document.getElementById("go");' +
       'var gate=document.getElementById("gate"),view=document.getElementById("view"),doc=document.getElementById("doc");' +
-      'f.addEventListener("submit",async function(e){e.preventDefault();err.textContent="";go.disabled=true;go.textContent=WAIT;try{' +
+      'f.addEventListener("submit",async function(e){e.preventDefault();err.textContent="";go.disabled=true;go.textContent=WAIT;var bad=ERR;try{' +
+      'bad=BROKEN;var ct=u(D.ct),h=new Uint8Array(await crypto.subtle.digest("SHA-256",ct));if(D.sum&&u(D.sum).some(function(x,i){return x!==h[i];}))throw 0;bad=ERR;' +
       'var enc=new TextEncoder(),km=await crypto.subtle.importKey("raw",enc.encode(pw.value),"PBKDF2",false,["deriveKey"]);' +
       'var k=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:u(D.salt),iterations:D.iter||600000},km,{name:"AES-GCM",length:256},false,["decrypt"]);' +
-      'var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(D.iv),additionalData:enc.encode(AAD)},k,u(D.ct));' +
+      'var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:u(D.iv),additionalData:enc.encode(AAD)},k,ct);' +
       'var data=JSON.parse(new TextDecoder().decode(pt));pw.value="";doc.innerHTML=data.html||"";gate.hidden=true;view.hidden=false;' +
-      '}catch(ex){err.textContent=ERR;}finally{go.disabled=false;go.textContent=OPEN;}});' +
+      '}catch(ex){err.textContent=bad;}finally{go.disabled=false;go.textContent=OPEN;}});' +
       'document.getElementById("pr").onclick=function(){window.print();};' +
       'document.getElementById("lk").onclick=function(){doc.innerHTML="";view.hidden=true;gate.hidden=false;pw.focus();};' +
       '})();</script></body></html>'
@@ -1239,17 +1247,26 @@
     downloadOrExport('Adhkar-Wasiyyah-Sealed.html', html);
     return html;
   }
-  /* The record out of a sealed file: null from one made before the record was kept in it. A wrong passphrase, or a file
-     that was changed, is refused by the cipher itself. */
+  /* The record out of a sealed file: null from one made before the record was kept in it. A wrong passphrase is refused by
+     the cipher itself; a file broken on the way is told apart by its sum. */
   async function unsealWasiyyah(html, passphrase) {
-    var m = /var D=(\{[^{}]*\});/.exec(html),
-      d = JSON.parse(m[1]),
-      enc = new TextEncoder(),
-      raw = function (b) {
+    var raw = function (b) {
         return Uint8Array.from(atob(b), function (c) {
           return c.charCodeAt(0);
         });
       },
+      d,
+      ct;
+    try {
+      d = JSON.parse(/var D=(\{[^{}]*\});/.exec(html)[1]);
+      ct = raw(d.ct);
+      if (d.sum && d.sum !== b64Pack(await crypto.subtle.digest('SHA-256', ct))) throw 0;
+      raw(d.salt);
+      raw(d.iv);
+    } catch (e) {
+      throw { damaged: true };
+    }
+    var enc = new TextEncoder(),
       iter = Math.min(2000000, Math.max(100000, +d.iter || 600000)),
       mat = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']),
       key = await crypto.subtle.deriveKey(
@@ -1262,7 +1279,7 @@
       out = await crypto.subtle.decrypt(
         { name: 'AES-GCM', iv: raw(d.iv), additionalData: enc.encode(WAS_AAD) },
         key,
-        raw(d.ct)
+        ct
       );
     return JSON.parse(new TextDecoder().decode(out)).data || null;
   }

@@ -218,6 +218,14 @@ button.st-r {
   max-width: 420px;
   font: 700 16px/1.3 var(--f-ui);
 }
+.ws-two1 {
+  display: grid;
+  gap: 10px;
+}
+.ws-qn {
+  font: 600 14px/1.3 var(--f-ui);
+  color: var(--t2);
+}
 .ws-sex button,
 .ws-ch .seg button {
   flex: 1 1 0;
@@ -432,7 +440,7 @@ button.wn-o:active {
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  margin: -2px -12px 0;
+  margin: -4px -16px 0;
   border-radius: 99px;
   background: var(--s3);
   box-shadow:
@@ -449,8 +457,8 @@ button.wn-o:active {
 .wn-s button {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   color: var(--t1);
 }
 .wn-s button:disabled {
@@ -741,9 +749,9 @@ button.wn-o:active {
 .ws-sum b {
   display: block;
   margin-top: 4px;
-  font: 700 clamp(27px, 8.4cqw, 36px) / 1.1 var(--f-ui);
+  font: 700 min(clamp(27px, 8.4cqw, 36px), calc((100cqw - 130px) / (var(--n, 1) * 0.56))) / 1.1 var(--f-ui);
   letter-spacing: -0.025em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .ws-total > .ws-track,
 .ws-total > p {
@@ -804,6 +812,7 @@ button.wn-o:active {
   line-height: 1.45;
 }
 .ws-l > .row > b {
+  flex: none;
   white-space: nowrap;
   font: 700 14px/1.3 var(--f-ui);
   color: var(--t2);
@@ -838,6 +847,9 @@ button.wn-o:active {
   background: none;
   color: var(--t1);
   font: 500 16px/1.2 var(--f-ui);
+}
+.ws-i input:not(:focus) {
+  text-overflow: ellipsis;
 }
 .ws-i input::placeholder {
   color: var(--t3);
@@ -1266,7 +1278,7 @@ button.wn-o:active {
   border: 1.5px solid var(--line2);
   color: transparent;
 }
-.ws-tick[aria-pressed='true'] {
+:is(.ws-tick[aria-pressed='true'], [aria-pressed='true'] > .ws-tick) {
   border-color: var(--gold);
   color: var(--on-gold);
   background: var(--gold);
@@ -1282,7 +1294,7 @@ button.wn-o:active {
 .ws-since {
   justify-self: start;
   padding: 0;
-  min-height: 30px;
+  min-height: 44px;
 }
 .ws-nm input {
   min-height: 42px;
@@ -1404,6 +1416,85 @@ button.wn-o:active {
   background: var(--gold-soft);
 }
 
+/* ---------- no heir; what is left unpaid ---------- */
+.wt-b .ws-left b {
+  color: var(--bad);
+  font-size: 14px;
+}
+.ws-lone .ws-fig {
+  display: grid;
+  gap: 4px;
+  padding: 0 4px;
+}
+.ws-lone .ws-fig small {
+  color: var(--t3);
+  font: 600 13px/1.3 var(--f-ui);
+}
+.ws-lone .ws-fig b {
+  font: 700 28px/1.15 var(--f-ui);
+  letter-spacing: -0.025em;
+}
+.ws-lone .ws-acts {
+  grid-template-columns: 1fr;
+}
+/* ---------- a relative's, read as it was written ---------- */
+.ws-rd {
+  display: grid;
+  gap: 18px;
+}
+.ws-rd p {
+  margin: 0;
+}
+.ws-rd section {
+  display: grid;
+  gap: 5px;
+}
+.ws-rd section + section {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ws-rd h3 {
+  margin: 0;
+  color: var(--t3);
+  font: 700 12.5px/1.3 var(--f-ui);
+}
+.ws-rd section p {
+  color: var(--t1);
+  font-size: 15.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- small to look at, a whole fingertip to press ---------- */
+.ws-unk button,
+.ws-q button,
+.ws .ws-new,
+.ws-cur,
+.ws-tap button,
+.ws-ests button,
+.ws-x,
+.ws-m > button,
+:is(.ws, .ws-ev, .ws-sh) .refs :is(a, button) {
+  position: relative;
+}
+.ws-unk button::after,
+.ws-q button::after,
+.ws-cur::after,
+.ws-tap button::after,
+.ws-ests button::after,
+:is(.ws, .ws-ev, .ws-sh) .refs :is(a, button)::after {
+  content: '';
+  position: absolute;
+  inset: -5px -2px;
+}
+.ws-m > button::after,
+.ws-x::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
 /* ---------- a phone in the hand: less to scroll ---------- */
 @container wsq (max-width: 599px) {
   .ws,
@@ -1436,6 +1527,17 @@ button.wn-o:active {
   }
   .ws-in .ws-strip {
     display: grid;
+  }
+  .ws-i.lg {
+    grid-template-columns: minmax(0, 1fr) 28px;
+    row-gap: 0;
+  }
+  .ws-i.lg > input {
+    grid-column: 1 / -1;
+    min-height: 40px;
+  }
+  .ws-i.lg > .ws-m input {
+    min-height: 38px;
   }
   .ws-big.sums {
     grid-template-columns: minmax(0, 1fr) 104px;
@@ -1472,9 +1574,9 @@ button.wn-o:active {
     font: 600 12.5px/1.3 var(--f-ui);
   }
   .ws-fig b {
-    font: 700 clamp(23px, 7.4cqw, 30px) / 1.15 var(--f-ui);
+    font: 700 min(clamp(23px, 7.4cqw, 30px), calc((100cqw - 160px) / (var(--n, 1) * 0.56))) / 1.15 var(--f-ui);
     letter-spacing: -0.025em;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .ws-big.sums .ws-lines {
     grid-column: 1;
@@ -1523,6 +1625,104 @@ button.wn-o:active {
   .ws-tiles .st-r:last-child:nth-child(odd) {
     grid-column: 1 / -1;
     min-height: 46px;
+  }
+}
+
+/* a phone with larger letters: a sum goes under its name, and no word or number is broken */
+@container wsq (max-width: 599px) {
+  .tz .ws-big.sums {
+    grid-template-columns: 1fr;
+  }
+  .tz .ws-big.sums .wr {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: center;
+    margin-top: 10px;
+  }
+  .tz .ws-total {
+    align-items: center;
+  }
+  .tz .ws-sum {
+    grid-column: 1 / -1;
+  }
+  .tz .ws-sum b {
+    font-size: min(27px, calc((100cqw - 50px) / (var(--n, 1) * 0.76)));
+  }
+  .tz .ws-fig b {
+    font-size: min(25px, calc((100cqw - 50px) / (var(--n, 1) * 0.76)));
+  }
+  .tz .ws-cur {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .tz :is(.ws-h > summary, .ws-row) {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .tz :is(.ws-h > summary, .ws-row) > .ws-amt {
+    grid-area: 2 / 2;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tz .ws-h > summary > .ic {
+    grid-area: 1 / 3 / 3;
+  }
+  .tz .wt-b > div {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .tz .wt-b > div > .grow {
+    flex: 1 1 70%;
+  }
+  .tz .wt-b > div > i ~ .num {
+    margin-inline-start: 20px;
+  }
+  .tz .ws-thing {
+    flex-wrap: wrap;
+  }
+  .tz .ws-thing > span {
+    flex: 1 1 100%;
+  }
+  .tz .ws-thing > small {
+    max-width: none;
+    flex: 1;
+  }
+  .tz .ws-l > .row {
+    flex-wrap: wrap;
+  }
+  .tz .ws-l > .row > h3 {
+    flex: 1 1 60%;
+  }
+  .tz .ws-l > .row > b {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .tz .ws-lines div {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .tz .ws-strip > span:not(.ws-bar) {
+    display: grid;
+  }
+  .tz .ws-strip b {
+    margin: 0;
+  }
+  .tz .wn-t {
+    font-size: 10px;
+  }
+  .tz .wn-p {
+    font-size: 9px;
+  }
+  .tz .wn-v {
+    font-size: 11px;
+  }
+  .tz .ws-nm {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding-bottom: 8px;
   }
 }
 

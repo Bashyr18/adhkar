@@ -438,7 +438,7 @@ for (let t = 0; t < 20000; t++) {
   });
   ['grandfather', 'zayd'].forEach(() => {});
   const opts = {
-    grandfather: rnd(2) ? 'zayd' : 'father',
+    grandfather: ['zayd', 'father', 'egypt'][rnd(3)],
     mushtarakah: rnd(2) ? 'share' : 'none',
     raddSpouse: rnd(3) !== 0
   };
@@ -483,5 +483,60 @@ for (let t = 0; t < 20000; t++) {
   } else pass++;
   const rows = M.allocate(r, BigInt(rnd(10000000)));
 }
+/* amounts as they are written: [written, decimals, a land of decimal commas, a percentage, read] */
+[
+  ['1250,5', 2, 1, 0, '1250.5'],
+  ['1250,5', 2, 0, 0, '1250.5'],
+  ['1,25', 2, 0, 0, '1.25'],
+  ['1,250', 2, 0, 0, '1250'],
+  ['1,250', 2, 1, 0, '1250'],
+  ['1.250,50', 2, 1, 0, '1250.50'],
+  ['1.250,50', 2, 0, 0, '1250.50'],
+  ['1,250.50', 2, 1, 0, '1250.50'],
+  ['1.250', 2, 1, 0, '1250'],
+  ['1.250', 2, 0, 0, '1.25'],
+  ['1.250', 3, 1, 0, '1.250'],
+  ['1,250', 3, 1, 0, '1.250'],
+  ['1,250', 3, 0, 0, '1250'],
+  ['1.250.000', 0, 1, 0, '1250000'],
+  ['1,250,000', 2, 0, 0, '1250000'],
+  ['1,250,000.5', 2, 0, 0, '1250000.5'],
+  ['١٬٢٥٠٫٥', 2, 0, 0, '1250.5'],
+  ['۱۲۵۰٫۵', 2, 0, 0, '1250.5'],
+  ['١٢٥٠،٥', 2, 0, 0, '1250.5'],
+  ['1250.', 2, 0, 0, '1250'],
+  ['0,5', 2, 0, 0, '0.5'],
+  [',5', 2, 0, 0, '0.5'],
+  ['33,333', 2, 0, 1, '33.33'],
+  ['33,3', 2, 1, 1, '33.3'],
+  ['0,250', 2, 1, 0, '0.25'],
+  ['', 2, 0, 0, ''],
+  ['1 250 000', 2, 1, 0, '1250000'],
+  ['£1,250', 2, 0, 0, '1250'],
+  ['1,250000', 2, 0, 0, '1250000'],
+  ['1250,5', 0, 1, 0, '1250'],
+  ["1'250.50", 2, 1, 0, '1250.50']
+].forEach(([x, d, c, p, w]) => {
+  const g = M.amount(x, d, !!c, !!p);
+  if (g === w) pass++;
+  else {
+    fail++;
+    console.log('AMOUNT', x, d, c, p, 'read', g, 'not', w);
+  }
+});
+/* a hundred together */
+[
+  { son: 3 },
+  { wife: 1, son: 1, daughter: 1 },
+  { husband: 1, fullSister: 2, mother: 1 },
+  { daughter: 6, wife: 3, mother: 1 }
+].forEach((h) => {
+  const n = Object.values(M.percents(M.solve(h, h.husband ? 'f' : 'm', {}))).reduce((a, b) => a + b, 0);
+  if (n === 100) pass++;
+  else {
+    fail++;
+    console.log('PERCENT', JSON.stringify(h), n);
+  }
+});
 console.log((fail ? 'mirath: FAILED ' + fail + ', passed ' : 'mirath: all passed, ') + pass);
 process.exit(fail ? 1 : 0);
