@@ -523,10 +523,12 @@
   scale: -1 1;
 }
 .sk-land,
-.sk-stone {
+.sk-stone,
+.sk-dim > div {
   position: absolute;
   inset: 0;
 }
+.sk-dim .dl,
 .sk-land {
   isolation: isolate;
   inset: auto -50% calc(var(--mw) * -0.5705) -350%;
@@ -535,6 +537,7 @@
 .sk-stone {
   isolation: isolate;
 }
+.sk-dim img,
 .sk-land img,
 .sk-stone img {
   position: absolute;
@@ -674,6 +677,80 @@
 }
 .cl.far .n {
   background-image: url(img/today/cloud-night-far.webp);
+}
+/* A cloud before the sun (js/cover.js). Its light is fades on the cloud's own clock, and a round window that goes with the
+   sun: in it the same cloud, lit from behind, its edge burning and its depth gone grey. */
+.sk-thru,
+.sk-cov,
+.sk-dim {
+  will-change: opacity;
+}
+.covers .sk-thru {
+  animation: skThru 156s linear infinite;
+}
+.covers .sk-cov {
+  animation: skHalo 156s linear infinite;
+}
+.covers .sk-dim {
+  animation: skDim 156s linear infinite;
+}
+.sk-dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.sk-dim img {
+  filter: brightness(0);
+}
+.sk-rim {
+  position: absolute;
+  inset: 0 0 var(--hl);
+  overflow: hidden;
+  opacity: 0;
+  --cw: clamp(620px, 172cqi, 1700px);
+  --rw: clamp(118px, 38cqi, 260px);
+}
+[dir='rtl'] .sk-rim {
+  scale: -1 1;
+}
+.sk-rim > div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--rw);
+  height: var(--rw);
+  margin: calc(var(--rw) / -2);
+  overflow: hidden;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.5) 52%, transparent);
+  mask: radial-gradient(closest-side, #000 22%, rgba(0, 0, 0, 0.5) 52%, transparent);
+  will-change: transform;
+}
+/* a point, kept on the foot of the sky, that the strip hangs from as the near cloud does */
+.sk-rim > div > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  will-change: transform;
+}
+.sk-rim i {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: calc(var(--cw) * 2);
+  height: calc(var(--cw) * 0.4);
+  transform-origin: bottom center;
+  animation: skDrift 156s linear infinite;
+}
+.sk-rim b {
+  position: absolute;
+  inset: 0;
+  background: 0 0/50% 100% url(img/today/cloud-back-noon.webp);
+  opacity: calc(1 - var(--eve, 0) * (1 - var(--lit, 0)));
+}
+.sk-rim .s {
+  background-image: url(img/today/cloud-back-set.webp);
+  opacity: calc(var(--eve, 0) * (1 - var(--lit, 0)));
 }
 @keyframes skDrift {
   from {
@@ -1358,6 +1435,9 @@
 .sky .sk-view:not(.c-s) .cl .s,
 .sky .sk-view:not(.c-n) .cl .n,
 .sk-view:not(.c-o) .cl .o,
+.sk-view:not(.c-d, .c-n) .sk-rim .d,
+.sk-view:not(.c-s) .sk-rim .s,
+.sk-view:not(.day) .sk-dim,
 .sky .sk-view:not(.glaring) .sk-glare > *,
 .sky .sk-view:not(.wx) .wx-back,
 .sky .sk-view.wet :is(.sk-veil, .sk-fall) {

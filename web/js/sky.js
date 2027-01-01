@@ -385,21 +385,27 @@
       box('sk-stone', haram ? 'haram' : 'masjid') +
       (season === 'friday' ? '<div class="sk-door"><i></i></div>' : '') +
       (haram ? '' : A.grove.html(1) + (land.sandy ? '<div class="sk-veil"><i></i></div>' : '')) +
-      '<i class="sk-lamps"></i></div>'
+      /* the shade a cloud before the sun throws on the place: the same two pictures, black */
+      '<div class="sk-dim"><div class="dl">' +
+      art(haram ? 'court' : 'sand', 'noon') +
+      '</div><div class="ds">' +
+      art(haram ? 'haram' : 'masjid', 'noon') +
+      '</div></div><i class="sk-lamps"></i></div>'
     );
   }
   function scene(n) {
     return (
       '<div class="sk-view" aria-hidden="true" data-season="' +
       A.season(n.key) +
-      '"><div class="sk-plates"><i><b></b></i><i><b></b></i></div><div class="stars"><canvas></canvas><canvas></canvas><canvas></canvas><div class="sparks"></div></div><i class="sk-fall"></i><div class="sk-box sk-far"><div class="sk-orb sk-halo" data-sky-halo><i></i></div></div>' +
+      '"><div class="sk-plates"><i><b></b></i><i><b></b></i></div><div class="stars"><canvas></canvas><canvas></canvas><canvas></canvas><div class="sparks"></div></div><i class="sk-fall"></i><div class="sk-box sk-far sk-cov"><div class="sk-orb sk-halo" data-sky-halo><i></i></div></div>' +
       cloud('far') +
       '<div class="sk-box"><div class="sk-path" data-sky-path></div><div class="sk-orb sk-moon" data-sky-moon></div><div class="sk-orb sk-sun" data-sky-sun><i class="glow"></i><b></b></div></div><i class="wx-over"><b></b></i>' +
       cloud('near') +
-      '<div class="sk-box"><div class="sk-orb sk-moon sk-gleam" data-sky-gleam></div></div><div class="wx-back"></div>' +
+      A.cover.html +
+      '<div class="sk-box sk-thru"><div class="sk-orb sk-moon sk-gleam" data-sky-gleam></div></div><div class="wx-back"></div>' +
       '<div class="sk-flock"></div>' +
       place(n) +
-      '<div class="sk-wx"></div><div class="sk-box"><div class="sk-orb sk-glare" data-sky-glare><i></i><b></b><b></b></div><div class="sk-marks" data-sky-marks></div></div><div class="sk-shade" style="--dirt:' +
+      '<div class="sk-wx"></div><div class="sk-box sk-thru"><div class="sk-orb sk-glare" data-sky-glare><i></i><b></b><b></b></div></div><div class="sk-box"><div class="sk-marks" data-sky-marks></div></div><div class="sk-shade" style="--dirt:' +
       (A.season(n.key) === 'hajj' ? '#2b1b10' : A.land.now().dirt) +
       '"><i></i></div></div>'
     );
@@ -731,7 +737,7 @@
       clear = wx ? wx.clear : 1;
     /* Told to the whole sky, each step of the light would have every sheet in it painted again at once. It is told to those
        that show it. The weather keeps the light it had when the day was taken hold of: by then it is clearing. */
-    view.querySelectorAll('.cl, .sk-veil, .sk-lamps').forEach(function (e) {
+    view.querySelectorAll('.cl, .sk-rim, .sk-veil, .sk-lamps').forEach(function (e) {
       set(e, '--lit', lit);
       set(e, '--eve', eve);
     });
@@ -863,6 +869,21 @@
     /* a sheet that cannot be seen is not kept */
     box.style.visibility = +box.style.opacity > 0.01 ? '' : 'hidden';
     path(way, q('[data-sky-marks]'), n, day, tall, f, A.clamp(edge, 0, 1));
+    /* what a cloud does as it goes before the sun, or the moon */
+    var bySun = shine > 0.02;
+    A.cover.set(
+      view,
+      deck || !(bySun || show)
+        ? null
+        : {
+            x: bySun ? p[0] : mq[0],
+            y: bySun ? p[1] + 18 * dusk : mq[1],
+            day: bySun ? shine : 0,
+            rim: bySun ? shine : clear * dusk * 0.7 * m.lit,
+            much: wx ? wx.cloud : 1
+          },
+      moving
+    );
   }
   /* A strong wind carries the cloud over faster, always the same way: turning the weather on or off never sends it back.
      The clouds move by themselves; only their pace is set, when it changes. */
@@ -880,6 +901,7 @@
         view._cloud = a;
       });
     });
+    A.cover.sync(view);
   }
   function fade(el, v) {
     if (el && el._fade !== (v = v.toFixed(3))) el.style.opacity = el._fade = v;
@@ -1599,9 +1621,9 @@
       else if (!still() && view.animate) {
         A.grove.gust(view);
         // Add to the running drift, preserving its phase and depth.
-        view.querySelectorAll('.cl i, .sk-veil i').forEach(function (layer, i) {
+        view.querySelectorAll('.cl i, .sk-rim i, .sk-veil i').forEach(function (layer, i) {
           if (layer._gust && layer._gust.playState === 'running') return;
-          var depth = [4, 12, 19][i] || 4;
+          var depth = [4, 12, 12, 19][i] || 4;
           layer._gust = layer.animate(
             [{ translate: '0 0' }, { translate: depth + 'px -1px', offset: 0.42 }, { translate: '0 0' }],
             { duration: 7200, easing: 'ease-in-out' }
@@ -1665,10 +1687,11 @@
     } else if (e.type === 'animationstart' && /^(skDrift|rays)$/.test(e.animationName)) {
       /* the clouds and the rays keep going while the app is shut: they are never found where they always begin.
          The second delay is for the flare a touch lays over the rays. */
-      if (el._set || e.pseudoElement) return;
+      if (el._set || e.pseudoElement || el.closest('.sk-rim')) return;
       el._set = true;
       var turn = e.animationName === 'rays' ? (el.nextElementSibling ? 150 : 110) : el.closest('.far') ? 472 : 156;
       el.style.animationDelay = (-((Date.now() / 1000) % turn)).toFixed(2) + 's, 0s';
+      if (turn === 156) A.cover.sync(el.closest('.sk-view'));
     } else if (e.animationName === 'skGust') {
       el.style.setProperty('--v1', (0.3 + rnd() * 0.85).toFixed(2));
       el.style.setProperty('--v2', (0.2 + rnd() * 1.05).toFixed(2));

@@ -142,16 +142,22 @@ const AD = {
   WIDE = { today: '#/' },
   /* and what the pictures on Google Play add to them (tools/social.js, SET=play) */
   MORE = {
-    dark: { qibla: '#/qibla' },
-    light: { answer: '#/answers/fast/eating-forgetfully', qibla: '#/qibla', handsfree: 'handsfree' },
-    tab: { salah: '#/salah', wallpapers: '#/wallpapers' },
+    dark: { qibla: '#/qibla', family: 'estate:family', shares: 'estate:shares' },
+    light: {
+      answer: '#/answers/fast/eating-forgetfully',
+      qibla: '#/qibla',
+      handsfree: 'handsfree',
+      family: 'estate:family',
+      shares: 'estate:shares'
+    },
+    tab: { salah: '#/salah', wallpapers: '#/wallpapers', shares: 'estate:shares' },
     tabLight: {
       quran: '#/q/603|.q-pg',
       reader: '#/r/morning/0',
       answers: '#/answers/prayer/nosebleed-during-prayer'
     },
     tabMonth: { ramadan: '#/ramadan' },
-    fold: { today: '#/', salah: '#/salah' },
+    fold: { today: '#/', salah: '#/salah', shares: 'estate:shares' },
     foldLight: {
       quran: '#/q/604|.q-pg',
       learn: '#/learn/fajr',
@@ -763,6 +769,23 @@ async function run(page) {
             hourly:{time:[n-7200,n-3600],precipitation:c>70?[0,0]:[2,3]}}));A.rerender();return 1})()`
       );
       await page.wait(7000);
+    } else if (route.indexOf('estate:') === 0) {
+      /* an estate divided among a family that is nobody's */
+      const one = {
+        id: 'a',
+        sex: 'm',
+        cur: g.ar ? 'SAR' : 'GBP',
+        fam: { wife: 1, son: 2, daughter: 1, mother: 1 },
+        own: [
+          { n: g.ar ? 'البيت' : 'Home', v: '180,000' },
+          { n: g.ar ? 'مدخرات' : 'Savings', v: '64,000' }
+        ],
+        debts: [{ n: g.ar ? 'قرض' : 'Loan', v: '4,000' }]
+      };
+      await page.eval(
+        `localStorage.setItem('adhkar.estate.v1',${JSON.stringify(JSON.stringify({ v: 2, at: 0, all: [one] }))});location.hash='#/wasiyyah/other/${route.slice(7)}';1`
+      );
+      await page.wait(1500);
     } else if (route === 'find') {
       /* a verse found by its meaning */
       await page.eval("location.hash='#/search';1");

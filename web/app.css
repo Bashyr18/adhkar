@@ -2679,6 +2679,26 @@ button.card:active,
 .set > .grow {
   flex: 1 1 150px;
 }
+/* a control stays beside its words while they fit, and drops under them only when they do not */
+.set > .grow:has(+ :is(.ctl, .v, .seg)) {
+  flex-basis: 104px;
+}
+.set > .grow:has(+ :is(.ctl, .v, .seg)):not(:has(> .s)) {
+  flex-basis: min-content;
+  overflow-wrap: break-word;
+}
+.set > .ctl > .seg.sm:has(> :nth-child(4)) button {
+  padding-inline: 7px;
+}
+.set:has(> .ctl > .stepper + .sw) {
+  column-gap: 10px;
+}
+.set > .ctl:has(> .stepper + .sw) {
+  gap: 8px;
+}
+.set > .ctl > .stepper:has(+ .sw) b.num {
+  min-width: 34px;
+}
 .set .badge {
   width: 34px;
   height: 34px;
@@ -3295,6 +3315,7 @@ html.rest .sky .sparks i,
 html.rest .sky .glow,
 html.rest .sky .hr-ans,
 html.rest .sky .cl i,
+html.rest .sky :is(.sk-thru, .sk-cov, .sk-dim, .sk-rim i),
 html.rest .sky .sk-fall,
 html.rest .sky :is(.sk-veil, .sk-veil i),
 html.rest .sk-lamps::before,

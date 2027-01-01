@@ -418,8 +418,20 @@ final class Overlay {
         /* sideways, before the counting begins: the words go with the finger, and another dhikr comes in their place */
         pill.words = words;
         pill.free = () -> shown == pill && !pill.closing && count[0] == 0 && pacing[0] == 0;
+        /* the one that follows is read before it is asked for, its letters already shaped: a swipe waits for nothing */
+        final JSONObject[] after = {null};
+        final Runnable ready = () -> {
+            after[0] = next(app, prefs);
+            if (after[0] == null) return;
+            ar.getPaint().measureText(after[0].optString("ar"));
+            line.getPaint().measureText(after[0].optString("tr"));
+        };
+        h.postDelayed(ready, 900);
         pill.onSide = dir -> {
-            JSONObject other = next(app, Store.config(app).optJSONObject("nudge"));
+            h.removeCallbacks(ready);
+            if (after[0] == null) after[0] = next(app, prefs);
+            final JSONObject other = after[0];
+            after[0] = null;
             if (other == null) { pill.settle(); return; }
             if (haptics) words.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
             h.removeCallbacks(gone);
@@ -430,19 +442,22 @@ final class Overlay {
                 remaining[0] = say.rep;
                 int was = lp.x, had = lp.width;
                 wide[0] = say.set(ctx, now.width, had, words, ar, line);
-                pill.onResize.run();
+                if (wide[0] != had) pill.onResize.run(); else { ar.setMaxLines(3); line.setMaxLines(2); }
                 if (motion && lp.width > had) morph.grow(was - lp.x, lp.x + lp.width - was - had, ring, close, words);
                 Store.prefs(app).edit().putInt("nudgeTurn", other.optInt("turn") + 1).putLong("nudgeLast", System.currentTimeMillis()).apply();
                 words.animate().cancel();
-                words.setTranslationX(motion ? -dir * dp(ctx, 26) : 0);
-                words.setAlpha(motion ? 0f : 1f);
-                words.animate().translationX(0).alpha(1f).setDuration(motion ? 165 : 0)
+                words.setTranslationX(motion ? -dir * dp(ctx, 16) : 0);
+                words.setAlpha(motion ? .3f : 1f);
+                /* the wait and the softness it opened with are not for this */
+                if (Build.VERSION.SDK_INT >= 31) words.setRenderEffect(null);
+                words.setTranslationY(0f);
+                words.animate().setUpdateListener(null).setStartDelay(0).translationX(0).alpha(1f).setDuration(motion ? 90 : 0)
                         .setInterpolator(new android.view.animation.PathInterpolator(0.18f, 0.92f, 0.28f, 1f)).start();
                 h.postDelayed(gone, 14000);
+                h.postDelayed(ready, 120);
             };
-            if (motion) words.animate().translationX(dir * dp(ctx, 56)).alpha(0f).setDuration(55)
-                    .setInterpolator(new android.view.animation.AccelerateInterpolator(1.3f)).withEndAction(swap).start();
-            else swap.run();
+            /* the finger has already carried the old words off: the new ones come at once */
+            swap.run();
         };
     }
 
@@ -559,7 +574,7 @@ final class Overlay {
             boolean rtl = pill.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             if (wider != null) wider.cancel();
             wider = ValueAnimator.ofFloat(1f, 0f);
-            wider.setDuration(280);
+            wider.setDuration(150);
             wider.setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f));
             wider.addUpdateListener(a -> {
                 more = (float) a.getAnimatedValue();
@@ -855,7 +870,7 @@ final class Overlay {
         void settle() {
             android.view.animation.Interpolator back = new android.view.animation.OvershootInterpolator(1.6f);
             animate().scaleX(1f).scaleY(1f).setDuration(280).setInterpolator(back).start();
-            if (words != null) words.animate().translationX(0).alpha(1f).setDuration(240).setInterpolator(back).start();
+            if (words != null) words.animate().setStartDelay(0).translationX(0).alpha(1f).setDuration(200).setInterpolator(back).start();
         }
         @Override protected void onConfigurationChanged(Configuration config) {
             super.onConfigurationChanged(config);
@@ -877,6 +892,8 @@ final class Overlay {
             }
             return false;
         }
+        /* a finger on its way sideways presses nothing: no glow behind a swipe */
+        @Override public boolean shouldDelayChildPressedState() { return true; }
         @Override public boolean onTouchEvent(android.view.MotionEvent e) {
             switch (e.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN: return true;
@@ -915,8 +932,10 @@ final class Overlay {
                 }
                 if (far >= 1 && onFlick != null) { y0 = Float.NaN; onFlick.run(); }
             } else if (words != null && free != null && free.getAsBoolean()) {
+                /* far enough, the next one comes under the finger: it need not be lifted first */
+                if (Math.abs(dx) > 48 * u && onSide != null) { y0 = Float.NaN; onSide.accept(dx < 0 ? -1 : 1); return true; }
                 words.setTranslationX(dx * .7f);
-                words.setAlpha(Math.max(.12f, 1 - Math.abs(dx) / (110 * u)));
+                words.setAlpha(Math.max(.12f, 1 - Math.abs(dx) / (64 * u)));
             }
             return true;
         }

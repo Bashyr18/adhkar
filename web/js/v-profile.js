@@ -1243,11 +1243,11 @@
                   ].concat(nudgeLook())
                 : [],
               [
-                '<div class="set"><span class="grow">' +
+                '<div class="set"><div class="grow"><div class="t">' +
                   A.T('On-screen dhikr') +
-                  '</span><span data-rem-quiet>' +
+                  '</div></div><div class="ctl" data-rem-quiet>' +
                   quietControl(true) +
-                  '</span></div>',
+                  '</div></div>',
                 '<button type="button" class="set" data-a="nudge-test"><div class="grow"><div class="t">Show one now</div></div>' +
                   ic('right', 's') +
                   '</button>'
@@ -1409,7 +1409,7 @@
                   })(),
                   A.audio.usage() ? '<button type="button" class="btn sec sm" data-a="au-clear">Remove</button>' : ''
                 ),
-                '<p class="faint" style="font-size:12px;line-height:1.55;margin:4px 6px">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</p>'
+                '<p class="faint" style="font-size:12px;line-height:1.55;margin:0;padding:12px 16px 14px">Ḥiṣn al-Muslim recordings · Qurʾān by Mishary al-ʿAfāsī</p>'
               ])
             : '')
       ];
@@ -1598,7 +1598,7 @@
             ),
             row(
               'Before sleep',
-              'At ' + esc(N.sleep.at),
+              '',
               '<input type="time" class="input time" value="' +
                 esc(N.sleep.at) +
                 '" data-sleep-at aria-label="Sleep reminder time">' +

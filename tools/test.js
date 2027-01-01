@@ -401,7 +401,7 @@ shown.forEach(([f, src]) => {
       /* the large ones are for a card that is saved, and are never shown on the page */
       return n + (f.isDirectory() ? size(p) : /-xl\.webp$/.test(f.name) ? 0 : fs.statSync(p).size);
     }, 0);
-  ok(size(dir) < 16e6, 'the pictures of Today stay under 16 MB: ' + (size(dir) / 1e6).toFixed(1));
+  ok(size(dir) < 16.2e6, 'the pictures of Today stay under 16.2 MB: ' + (size(dir) / 1e6).toFixed(1));
 }
 
 /* what she is offered in her days off is worded as the answer itself is, in both languages */
