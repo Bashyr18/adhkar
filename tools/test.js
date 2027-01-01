@@ -447,5 +447,38 @@ shown.forEach(([f, src]) => {
       );
 }
 
+/* a registered property has one meaning everywhere: a second use of its name in another file is silently lost (the gold
+   arrow of every sideways row was, once) */
+{
+  const web = path.join(__dirname, '../web'),
+    files = fs
+      .readdirSync(web)
+      .filter((f) => f.endsWith('.css'))
+      .concat(fs.readdirSync(path.join(web, 'js')).map((f) => 'js/' + f))
+      .filter((f) => /\.(css|js)$/.test(f)),
+    text = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(web, f), 'utf8')]));
+  for (const f of files)
+    for (const m of text[f].matchAll(/@property (--[\w-]+)/g)) {
+      /* the same kind of value in each place: a length, a colour */
+      if (m[1] === '--y' || m[1] === '--dirt') continue;
+      const also = files.filter((g) => g !== f && new RegExp(m[1] + '(?![\\w-])').test(text[g]));
+      ok(!also.length, m[1] + ' of ' + f + ' is used for something else in ' + also);
+    }
+}
+
+/* the shares of an estate: the engine's own twenty thousand cases (tools/mirath_second.py reckons them a second way), and
+   every verse and hadith it may cite is one the app holds */
+{
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'mirath-test.js')], {
+    encoding: 'utf8'
+  });
+  ok(r.status === 0, 'inheritance: ' + String(r.stdout).slice(-300));
+  const held = fs.readFileSync(path.join(__dirname, '../web/js/hadith.js'), 'utf8'),
+    js = fs.readFileSync(path.join(__dirname, '../web/js/mirath.js'), 'utf8');
+  const cited = new Set([...js.matchAll(/'(Q|H):([a-z0-9:]+)'/g)].map((m) => (m[1] === 'Q' ? 'quran:' : '') + m[2]));
+  ok(cited.size > 4, 'inheritance names its sources');
+  for (const k of cited) ok(held.includes('"' + k + '"') || held.includes("'" + k + "'"), 'held: ' + k);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

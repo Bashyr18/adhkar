@@ -917,12 +917,12 @@
                 );
               })
               .join('') +
-            '</div><a class="card nb-print-bar press" href="#/print/wasiyyah"><span class="nb-tpl-ic">' +
-            A.icon('print', 's') +
+            '</div><a class="card nb-print-bar press" href="#/wasiyyah"><span class="nb-tpl-ic">' +
+            A.icon('notebook', 's') +
             '</span><span class="grow"><b>' +
-            txt('Print or seal a copy for family', 'طباعة أو تشفير نسخة للأهل') +
+            txt('Write your waṣiyyah', 'اكتب وصيتك') +
             '</b><small>' +
-            txt('A4 printable & password-protected offline file', 'ورقة A4 وملف مشفّر بكلمة مرور دون إنترنت') +
+            txt('Step by step, with each heir’s share', 'خطوة خطوة، مع نصيب كل وارث') +
             '</small></span>' +
             A.icon('right', 's') +
             '</a>'
@@ -1021,10 +1021,10 @@
         '<div class="nb-foot">' +
         biometricSettings() +
         '<div class="nb-foot-row">' +
-        '<a class="btn ghost nb-foot-btn" href="#/print/wasiyyah">' +
-        A.icon('print', 's') +
+        '<a class="btn ghost nb-foot-btn" href="#/wasiyyah">' +
+        A.icon('notebook', 's') +
         '<span>' +
-        txt('Print & seal Waṣiyyah', 'طباعة وتشفير الوصية') +
+        txt('Waṣiyyah', 'الوصية') +
         '</span></a>' +
         btn('backup', A.icon('download', 's') + txt('Encrypted backup', 'نسخة مشفّرة'), 'ghost nb-foot-btn') +
         '</div><p class="nb-vault-note">' +

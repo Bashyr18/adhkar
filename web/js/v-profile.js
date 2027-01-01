@@ -76,6 +76,7 @@
       ],
       [
         ['#/settings/data', 'archive', 'Backup & data', kept ? A.fmtDate(A.keyAt(kept), 'short') : ''],
+        ['#/wasiyyah', 'notebook', 'Waṣiyyah & inheritance'],
         ['#/wallpapers', 'image', 'Wallpapers'],
         ['#/print', 'print', 'Print and PDF']
       ],
@@ -423,6 +424,7 @@
                 : 'Home-screen widgets, shortcuts, haptics'
         ],
         ['data', 'archive', 'sand', 'Backup & data', 'Export, import, reset'],
+        ['wasiyyah', 'notebook', 'gold', 'Waṣiyyah & inheritance', 'Your will, and each heir’s share'],
         ['wallpapers', 'image', 'indigo', 'Wallpapers', 'Phone, tablet and desktop'],
         ['print', 'print', 'dawn', 'Print and PDF', 'Booklets, timetables, year planner & waṣiyyah'],
         ['answers', 'fork', 'teal', 'Fiqh answers', 'Wuḍūʾ, ghusl, fasting, prayer, festivals'],
@@ -435,7 +437,12 @@
             '<a class="set h-' +
             r[2] +
             '" href="' +
-            (r[0] === 'modesty' || r[0] === 'women' || r[0] === 'answers' || r[0] === 'print' || r[0] === 'wallpapers'
+            (r[0] === 'modesty' ||
+            r[0] === 'women' ||
+            r[0] === 'answers' ||
+            r[0] === 'print' ||
+            r[0] === 'wallpapers' ||
+            r[0] === 'wasiyyah'
               ? '#/' + r[0]
               : '#/settings/' + r[0]) +
             '"><span class="badge">' +
@@ -1522,7 +1529,7 @@
     notifications: function () {
       var wasRow = row(
         'Waṣiyyah reminder',
-        'Subtle prompt to prepare your written will',
+        'On Today, until it is written, then once a year',
         A.sw(S.prefs.wasiyyahReminder !== false, 'wasiyyah-rem-on')
       );
       if (!A.N.has)
@@ -2102,7 +2109,7 @@
   A.acts['wasiyyah-rem-on'] = function (el) {
     var on = S.prefs.wasiyyahReminder === false;
     S.prefs.wasiyyahReminder = on;
-    if (on && S.hints) delete S.hints.wasiyyahSeen;
+    if (on && S.hints) delete S.hints.willLater;
     A.save();
     el.setAttribute('aria-checked', on);
     A.N.haptic('tick');
@@ -2214,6 +2221,13 @@
     A.rerender();
   }
   window.__native.onImport = function (text) {
+    /* a sealed waṣiyyah, chosen from either place */
+    if (String(text).indexOf('ADHKAR-WASIYYAH-V1') > 0) {
+      A.loadChunk('will').then(function () {
+        A.will.opens(text);
+      });
+      return;
+    }
     try {
       A.readBackup(text);
     } catch (e) {
@@ -2291,6 +2305,8 @@
         } catch (e) {}
         if (A.quran && A.quran.dropPages) A.quran.dropPages();
         A.eraseNotebook();
+        A.will.erase();
+        A.will.erase(true);
         A.reset();
         if (A.applyLang) A.applyLang();
         A.applyTheme();

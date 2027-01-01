@@ -810,7 +810,12 @@
     d = d || emptyWasiyyah();
     var ar = A.ar(),
       today = d.date || '',
-      hasCustodian = !!(d.custodian || '').trim();
+      hasCustodian = !!(d.custodian || '').trim(),
+      more = (d.owned || '').trim() || d.shares,
+      of = more ? 3 : 2,
+      leaf = function (n) {
+        return esc(L('Page ' + n + ' of ' + of, 'صفحة ' + A.fmtN(n) + ' من ' + A.fmtN(of)));
+      };
 
     var debtsBlock = (d.debts || '').trim()
       ? '<div class="was-val">' + esc(d.debts.trim()) + '</div>'
@@ -886,12 +891,20 @@
       esc(L('Secondary trusted contact', 'جهة اتصال احتياطية')) +
       '</label><div class="was-in">' +
       esc(d.backupContact || '') +
-      '</div></div></div></section><section class="was-sec"><h3><span>' +
+      '</div></div>' +
+      (d.guardian
+        ? '<div class="was-f"><label>' +
+          esc(L('Guardian for young children', 'الوصي على الصغار')) +
+          '</label><div class="was-in">' +
+          esc(d.guardian) +
+          '</div></div>'
+        : '') +
+      '</div></section><section class="was-sec"><h3><span>' +
       A.fmtN(3) +
       '</span>' +
       esc(L('Funeral & Burial Wishes (Janāzah)', 'وصايا التجهيز والجنازة والدفن')) +
       '</h3>' +
-      filledOrLines(d.janazah, 4) +
+      filledOrLines(d.janazah, (d.debts || '').trim() && (d.trusts || '').trim() ? 11 : 4) +
       '</section><section class="was-sec"><h3><span>' +
       A.fmtN(4) +
       '</span>' +
@@ -912,7 +925,7 @@
         )
       ) +
       '</span><span>' +
-      esc(L('Page 1 of 2', 'صفحة ١ من ٢')) +
+      leaf(1) +
       '</span></footer></div></div>';
 
     var page2 =
@@ -933,13 +946,13 @@
       '</span>' +
       esc(L('Important Documents, Accounts & Keys', 'الوثائق المهمة والحسابات والمفاتيح')) +
       '</h3>' +
-      filledOrLines(d.docs, 6) +
+      filledOrLines(d.docs, (d.bequest || '').trim() ? 8 : 6) +
       '</section><section class="was-sec"><h3><span>' +
       A.fmtN(8) +
       '</span>' +
       esc(L('Personal Message to My Family', 'رسالة خاصة لأهلي')) +
       '</h3>' +
-      filledOrLines(d.message, 8) +
+      filledOrLines(d.message, (d.bequest || '').trim() ? 10 : 8) +
       '</section><section class="was-sec"><h3><span>' +
       A.fmtN(9) +
       '</span>' +
@@ -967,10 +980,44 @@
       '</div></div></div></aside><footer class="was-foot"><span>' +
       esc(L('Free, offline-first, from the Adhkār app.', 'مجانًا ودون إنترنت من تطبيق أذكار.')) +
       '</span><span>' +
-      esc(L('Page 2 of 2', 'صفحة ٢ من ٢')) +
+      leaf(2) +
       '</span></footer></div></div>';
 
-    return page1 + page2;
+    if (!more) return page1 + page2;
+    return (
+      page1 +
+      page2 +
+      '<div class="pp-page pp-was"><div class="was-frame"><header class="was-head sm"><small>' +
+      esc(L('Adhkār', 'أذكار')) +
+      ' · ' +
+      esc(L('What I own, and the shares', 'ما أملك والأنصبة')) +
+      '</small><div class="was-p2-name">' +
+      esc(d.name || '') +
+      '</div></header>' +
+      ((d.owned || '').trim()
+        ? '<section class="was-sec"><h3><span>' +
+          A.fmtN(10) +
+          '</span>' +
+          esc(L('What I own', 'ما أملك')) +
+          '</h3><div class="was-val">' +
+          esc(d.owned.trim()) +
+          '</div></section>'
+        : '') +
+      (d.shares
+        ? '<section class="was-sec"><h3><span>' +
+          A.fmtN((d.owned || '').trim() ? 11 : 10) +
+          '</span>' +
+          esc(L('The shares, if it were ', 'الأنصبة لو كان ') + today) +
+          '</h3>' +
+          d.shares +
+          '</section>'
+        : '') +
+      '<footer class="was-foot"><span>' +
+      esc(L('Reckoned again from those alive on the day.', 'تُحسب من جديد بحسب الأحياء يوم الوفاة.')) +
+      '</span><span>' +
+      leaf(3) +
+      '</span></footer></div></div>'
+    );
   }
 
   /* ---------- Password-Encrypted Self-Contained Offline Waṣiyyah HTML Vault ---------- */
@@ -981,7 +1028,7 @@
     return btoa(s);
   }
 
-  async function encryptWasiyyahPayload(draft, passphrase) {
+  async function encryptWasiyyahPayload(draft, passphrase, rec) {
     if (!window.crypto || !window.crypto.subtle) throw new Error('Web Crypto unavailable');
     var enc = new TextEncoder(),
       salt = crypto.getRandomValues(new Uint8Array(16)),
@@ -998,7 +1045,9 @@
         v: 1,
         ar: A.ar(),
         created: A.today(),
-        html: wasiyyahSheets(draft)
+        html: wasiyyahSheets(draft),
+        /* the record itself, so that the same file brings it back into the app on another device */
+        data: rec || null
       }),
       cipher = await crypto.subtle.encrypt(
         { name: 'AES-GCM', iv: iv, additionalData: enc.encode(WAS_AAD) },
@@ -1058,6 +1107,7 @@
       '.was-tbl{width:100%;border-collapse:collapse;font-size:8.2pt}' +
       '.was-tbl th{background:#f3ecdc;color:#5c4518;border:.25mm solid #cbb68a;padding:1.2mm 1.8mm;text-align:start;font-size:7.5pt}' +
       '.was-tbl td{border:.25mm solid #d8cbb0;height:7.4mm;padding:.8mm 1.8mm}' +
+      '.was-sh td{height:auto;padding:1.5mm 1.8mm;font-size:8.6pt;line-height:1.35}.was-sh i{font-style:normal}' +
       '.was-sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}' +
       '.was-sig{border:.28mm solid #d8cbb0;border-radius:1.6mm;padding:1.6mm 2mm;background:#fdfbf7}' +
       '.was-sig b{display:block;font-size:7.5pt;color:#5f5546;margin-bottom:6.5mm}' +
@@ -1072,9 +1122,9 @@
     );
   }
 
-  async function buildSealedWasiyyahHtml(draft, passphrase) {
+  async function buildSealedWasiyyahHtml(draft, passphrase, rec) {
     var ar = A.ar(),
-      sealed = await encryptWasiyyahPayload(draft, passphrase),
+      sealed = await encryptWasiyyahPayload(draft, passphrase, rec),
       custodian = (draft.custodian || '').trim(),
       hint = (draft.hint || '').trim(),
       title = ar ? 'وصية مشفّرة · أذكار' : 'Sealed Waṣiyyah · Adhkār',
@@ -1183,10 +1233,37 @@
     }, 1500);
   }
 
-  async function sealAndSaveWasiyyah(draft, passphrase) {
-    var html = await buildSealedWasiyyahHtml(draft, passphrase);
+  async function sealAndSaveWasiyyah(draft, passphrase, rec) {
+    var html = await buildSealedWasiyyahHtml(draft, passphrase, rec);
     downloadOrExport('Adhkar-Wasiyyah-Sealed.html', html);
     return html;
+  }
+  /* The record out of a sealed file: null from one made before the record was kept in it. A wrong passphrase, or a file
+     that was changed, is refused by the cipher itself. */
+  async function unsealWasiyyah(html, passphrase) {
+    var m = /var D=(\{[^{}]*\});/.exec(html),
+      d = JSON.parse(m[1]),
+      enc = new TextEncoder(),
+      raw = function (b) {
+        return Uint8Array.from(atob(b), function (c) {
+          return c.charCodeAt(0);
+        });
+      },
+      iter = Math.min(2000000, Math.max(100000, +d.iter || 600000)),
+      mat = await crypto.subtle.importKey('raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']),
+      key = await crypto.subtle.deriveKey(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: raw(d.salt), iterations: iter },
+        mat,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      ),
+      out = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: raw(d.iv), additionalData: enc.encode(WAS_AAD) },
+        key,
+        raw(d.ct)
+      );
+    return JSON.parse(new TextDecoder().decode(out)).data || null;
   }
 
   /* ---------- File Names & Print Dispatch ---------- */
@@ -1275,12 +1352,13 @@
     go: go,
     ink: ink,
     sealWasiyyah: sealAndSaveWasiyyah,
+    unsealWasiyyah: unsealWasiyyah,
     buildSealedWasiyyah: buildSealedWasiyyahHtml,
     emptyWasiyyah: emptyWasiyyah
   };
 
   /* ---------- Phone view: choose, see the real A4 paper, print, or seal a Waṣiyyah ---------- */
-  var P = { what: 'morning', month: 0, yearOff: 0, was: emptyWasiyyah(), sealOpen: false };
+  var P = { what: 'morning', month: 0, yearOff: 0, blank: false };
   var VALID_WHAT = {
     morning: 1,
     evening: 1,
@@ -1293,130 +1371,53 @@
     wasiyyah: 1
   };
 
-  function wasiyyahEditorHtml() {
-    var w = P.was;
+  /* the paper is filled from the record (js/will.js, set out by v-will.js), or left blank to be written by hand */
+  function written() {
+    var r = A.will && A.will.read();
+    return !!(r && A.will.count(r));
+  }
+  function filled() {
+    return !P.blank && written() && A.will.flat ? A.will.flat() : null;
+  }
+  function paperOpt() {
+    return { yearOff: P.yearOff, wasiyyah: P.what === 'wasiyyah' ? filled() : null };
+  }
+  A.print.filled = filled;
+  A.print.wasiyyahBar = wasiyyahBar;
+  function wasiyyahBar() {
+    var has = written();
     return (
-      '<details class="card pr-was-box"' +
-      (P.sealOpen ? ' open' : '') +
-      '><summary class="row">' +
-      ic('lock', 's') +
-      '<span class="grow"><b>' +
-      esc(L('Fill & encrypt for family', 'تعبئة وتشفير للأهل')) +
-      '</b></span><span class="pr-was-tag">' +
-      esc(L('Optional', 'اختياري')) +
-      '</span>' +
-      ic('down', 's') +
-      '</summary><div class="pr-was-form">' +
-      '<p class="faint small pr-was-mem">' +
-      esc(
-        L('Stays in memory only and is never saved to backups.', 'يبقى في الذاكرة فقط ولا يُحفظ في النسخ الاحتياطية.')
-      ) +
-      '</p>' +
-      '<div class="pr-was-grid">' +
-      '<label><span>' +
-      esc(L('Full name', 'الاسم الكامل')) +
-      '</span><input type="text" data-wf="name" value="' +
-      esc(w.name) +
-      '" autocomplete="off"></label>' +
-      '<label><span>' +
-      esc(L('Date', 'التاريخ')) +
-      '</span><input type="text" data-wf="date" value="' +
-      esc(w.date || A.today()) +
-      '" autocomplete="off"></label>' +
-      '<label><span>' +
-      esc(L('Trusted family member', 'فرد العائلة المؤتمن')) +
-      '</span><input type="text" data-wf="custodian" value="' +
-      esc(w.custodian) +
-      '" placeholder="' +
-      esc(L('Name of custodian / executor', 'اسم الوصي أو المؤتمن')) +
-      '" autocomplete="off"></label>' +
-      '<label><span>' +
-      esc(L('Relationship', 'صلة القرابة')) +
-      '</span><input type="text" data-wf="relation" value="' +
-      esc(w.relation) +
-      '" autocomplete="off"></label>' +
-      '<label><span>' +
-      esc(L('Phone / contact', 'الهاتف / التواصل')) +
-      '</span><input type="text" data-wf="phone" value="' +
-      esc(w.phone) +
-      '" autocomplete="off"></label>' +
-      '<label><span>' +
-      esc(L('Secondary contact', 'جهة اتصال احتياطية')) +
-      '</span><input type="text" data-wf="backupContact" value="' +
-      esc(w.backupContact) +
-      '" autocomplete="off"></label>' +
-      '</div>' +
-      '<label><span>' +
-      esc(L('Funeral & burial wishes (Janāzah)', 'وصايا الجنازة والدفن')) +
-      '</span><textarea rows="2" data-wf="janazah">' +
-      esc(w.janazah) +
-      '</textarea></label>' +
-      '<label><span>' +
-      esc(L('Debts owed & debts due', 'الديون والحقوق')) +
-      '</span><textarea rows="2" data-wf="debts">' +
-      esc(w.debts) +
-      '</textarea></label>' +
-      '<label><span>' +
-      esc(L('Trusts & belongings to return (Amānāt)', 'الأمانات والودائع')) +
-      '</span><textarea rows="2" data-wf="trusts">' +
-      esc(w.trusts) +
-      '</textarea></label>' +
-      '<label><span>' +
-      esc(L('Charitable bequest (up to 1/3, non-heirs)', 'الوصية الخيرية (حتى الثلث لغير الوارث)')) +
-      '</span><textarea rows="2" data-wf="bequest">' +
-      esc(w.bequest) +
-      '</textarea></label>' +
-      '<label><span>' +
-      esc(L('Important documents & accounts', 'الوثائق المهمة والحسابات')) +
-      '</span><textarea rows="2" data-wf="docs">' +
-      esc(w.docs) +
-      '</textarea></label>' +
-      '<label><span>' +
-      esc(L('Personal message to family', 'رسالة خاصة للأهل')) +
-      '</span><textarea rows="2" data-wf="message">' +
-      esc(w.message) +
-      '</textarea></label>' +
-      '<div class="pr-seal-box"><h4>' +
-      ic('lock', 's') +
-      '<span>' +
-      esc(L('Password-encrypted copy for your family member', 'نسخة مشفّرة بكلمة مرور لفرد العائلة')) +
-      '</span></h4><p class="faint small">' +
-      esc(
-        L(
-          'Creates a single offline AES-256-GCM file (Adhkar-Wasiyyah-Sealed.html) that opens in any browser with the passphrase you share privately.',
-          'يُنشئ ملفًا مشفّرًا واحدًا بتقنية AES-256-GCM يعمل دون إنترنت في أي متصفح بكلمة المرور التي تسلّمها سرًّا.'
-        )
-      ) +
-      '</p><div class="pr-was-grid">' +
-      '<label><span>' +
-      esc(L('Passphrase (min. 8 characters)', 'كلمة المرور (٨ أحرف فأكثر)')) +
-      '</span><input type="password" id="prWasPw" autocomplete="new-password"></label>' +
-      '<label><span>' +
-      esc(L('Confirm passphrase', 'تأكيد كلمة المرور')) +
-      '</span><input type="password" id="prWasPw2" autocomplete="new-password"></label>' +
-      '</div><label><span>' +
-      esc(
-        L(
-          'Optional hint shown on sealed envelope (never the password)',
-          'تلميح اختياري يظهر على الغلاف (وليس كلمة المرور)'
-        )
-      ) +
-      '</span><input type="text" data-wf="hint" value="' +
-      esc(w.hint) +
-      '" autocomplete="off"></label>' +
-      '<div class="pr-was-acts"><button type="button" class="btn pri sm" data-a="pr-was-seal">' +
-      ic('lock', 's') +
-      '<span>' +
-      esc(L('Save encrypted file', 'حفظ الملف المشفّر')) +
-      '</span></button><button type="button" class="btn ghost sm" data-a="pr-was-clear">' +
-      esc(L('Clear fields', 'مسح الحقول')) +
-      '</button></div><a class="pr-nb-link" href="#/notebook">' +
-      ic('notebook', 's') +
-      '<span>' +
-      esc(
-        L('Or keep ongoing notes in your encrypted Private notebook', 'أو احتفظ بملاحظات دائمة في دفترك الخاص المشفّر')
-      ) +
-      '</span></a></div></div></details>'
+      (has
+        ? '<div class="seg pr-seg sm pr-seg-2" role="group">' +
+          [
+            [0, L('Filled', 'مكتوبة')],
+            [1, L('Blank', 'فارغة')]
+          ]
+            .map(function (o) {
+              return (
+                '<button type="button" data-a="pr-was" data-v="' +
+                o[0] +
+                '" aria-pressed="' +
+                (!!P.blank === !!o[0]) +
+                '">' +
+                esc(o[1]) +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
+      '<div class="pr-was-two"><a class="btn sec" href="#/wasiyyah">' +
+      ic('edit', 's') +
+      esc(has ? L('Edit', 'تعديل') : L('Fill it in', 'تعبئة الوصية')) +
+      '</a>' +
+      (has
+        ? '<button type="button" class="btn sec" data-a="pr-was-seal">' +
+          ic('lock', 's') +
+          esc(L('Seal for family', 'ختم للأهل')) +
+          '</button>'
+        : '') +
+      '</div>'
     );
   }
 
@@ -1515,7 +1516,7 @@
           .join('') +
         '</div>';
     } else if (P.what === 'wasiyyah') {
-      h += wasiyyahEditorHtml();
+      h += wasiyyahBar();
     }
 
     h +=
@@ -1538,9 +1539,6 @@
       mount: function (el) {
         var box = $('.pr-prev', el),
           w = box && $('.pr-wrap', box);
-        var currentOpt = function () {
-          return { yearOff: P.yearOff, wasiyyah: P.was };
-        };
         var fit = function () {
           if (!w || !box.isConnected || !box.clientWidth) return;
           var z = (box.clientWidth - 24) / 794;
@@ -1550,7 +1548,7 @@
         };
         var redraw = function () {
           if (w && box.isConnected) {
-            w.innerHTML = sheetsFor(P.what, P.month, currentOpt());
+            w.innerHTML = sheetsFor(P.what, P.month, paperOpt());
             fit();
           }
         };
@@ -1558,28 +1556,13 @@
         var inked = new Promise(function (done) {
           requestAnimationFrame(function () {
             setTimeout(function () {
-              ink().then(function () {
+              Promise.all([ink(), P.what === 'wasiyyah' && written() && A.loadChunk('will')]).then(function () {
                 redraw();
                 done();
               });
             }, 0);
           });
         });
-
-        var wasBox = $('.pr-was-box', el);
-        if (wasBox) {
-          wasBox.addEventListener('toggle', function () {
-            P.sealOpen = wasBox.open;
-          });
-          var timer = 0;
-          wasBox.addEventListener('input', function (e) {
-            var f = e.target && e.target.dataset && e.target.dataset.wf;
-            if (!f) return;
-            P.was[f] = e.target.value;
-            clearTimeout(timer);
-            timer = setTimeout(redraw, 140);
-          });
-        }
 
         if (window.ResizeObserver && box) {
           var width = box.clientWidth;
@@ -1603,11 +1586,6 @@
       },
       unmount: function () {
         if (this.stopFit) this.stopFit();
-        /* Wipe in-memory waṣiyyah fields when leaving Print & PDF */
-        if (A.route().name !== 'print') {
-          P.was = emptyWasiyyah();
-          P.sealOpen = false;
-        }
       }
     };
   };
@@ -1624,47 +1602,21 @@
     P.yearOff = +el.dataset.yo || 0;
     A.rerender();
   };
-  A.acts['pr-was-clear'] = function () {
-    P.was = emptyWasiyyah();
+  A.acts['pr-was'] = function (el) {
+    P.blank = el.dataset.v === '1';
     A.rerender();
-    A.toast(L('Waṣiyyah fields cleared.', 'مُسحت حقول الوصية.'), 'notebook');
   };
-  A.acts['pr-was-seal'] = async function (el) {
-    var pw1 = $('#prWasPw'),
-      pw2 = $('#prWasPw2'),
-      pass = pw1 ? pw1.value : '',
-      conf = pw2 ? pw2.value : '';
-    if (!pass || pass.length < 8) {
-      A.toast(L('Use a passphrase of at least 8 characters.', 'اختر كلمة مرور من ٨ أحرف على الأقل.'), 'lock');
-      if (pw1) pw1.focus();
-      return;
-    }
-    if (pass !== conf) {
-      A.toast(L('Passphrases do not match.', 'كلمتا المرور غير متطابقتين.'), 'lock');
-      if (pw2) pw2.focus();
-      return;
-    }
-    if (el) el.disabled = true;
-    try {
-      await sealAndSaveWasiyyah(P.was, pass);
-      if (pw1) pw1.value = '';
-      if (pw2) pw2.value = '';
-      A.toast(
-        L('Sealed Waṣiyyah saved. Share the passphrase privately.', 'حُفظت الوصية المشفّرة. سلّم كلمة المرور سرًّا.'),
-        'lock'
-      );
-    } catch (e) {
-      A.toast(L('Could not encrypt the file on this device.', 'تعذّر تشفير الملف على هذا الجهاز.'), 'info');
-    } finally {
-      if (el) el.disabled = false;
-    }
+  A.acts['pr-was-seal'] = function (el) {
+    A.loadChunk('will').then(function () {
+      A.acts['ws-seal'](el);
+    });
   };
   A.acts['pr-go'] = function () {
     if (P.what === 'times' && !S.loc) {
       A.toast(T('Choose your place first, under Ṣalāh.'), 'pin');
       return;
     }
-    go(P.what, P.month, false, { yearOff: P.yearOff, wasiyyah: P.was });
+    go(P.what, P.month, false, paperOpt());
   };
 
   if (A.addAr)

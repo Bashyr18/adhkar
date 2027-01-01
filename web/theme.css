@@ -13611,3 +13611,18 @@ html:not(.calm) .fa-a:is(.fa-fwd, .fa-bwd) {
   border-color: var(--gold-line);
   color: var(--gold-ink);
 }
+
+/* the waṣiyyah on Today: one small cross to turn it off */
+.wasiyyah-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -8px auto 0;
+  border-radius: 50%;
+  color: var(--t3);
+}
+[dir='rtl'] .wasiyyah-x {
+  margin: -6px 0 auto -8px;
+}

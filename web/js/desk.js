@@ -2470,7 +2470,7 @@
   }
 
   function printOpt() {
-    return { yearOff: yearOff };
+    return { yearOff: yearOff, wasiyyah: printWhat === 'wasiyyah' ? A.print.filled() : null };
   }
   function sheetsFor(what) {
     return A.print.sheets(what, month, printOpt());
@@ -2659,13 +2659,7 @@
             .join('') +
           '</div>'
         : '') +
-      (printWhat === 'wasiyyah'
-        ? '<a class="btn ghost" href="#/print/wasiyyah" style="margin-top:8px">' +
-          A.icon('lock', 's') +
-          '<span>' +
-          esc(L('Fill & seal encrypted copy', 'تعبئة وتشفير نسخة للأهل')) +
-          '</span></a>'
-        : '') +
+      (printWhat === 'wasiyyah' ? A.print.wasiyyahBar() : '') +
       '<h3>' +
       esc(L('On the paper', 'على الورق')) +
       '</h3><ul class="dk-incl">' +
@@ -2720,6 +2714,12 @@
         });
         fit();
         requestAnimationFrame(fit);
+        if (printWhat === 'wasiyyah' && !A.will.flat)
+          A.loadChunk('will').then(function () {
+            var wrap = $('#dk-preview .dk-paper-wrap');
+            if (wrap && printWhat === 'wasiyyah') wrap.innerHTML = sheetsFor(printWhat);
+            fit();
+          });
         /* drawn before its letters had come: laid out again with them */
         if (!Desk._inked)
           A.print.ink().then(function () {

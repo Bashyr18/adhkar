@@ -405,7 +405,28 @@
     ['Backup & data', '#/settings/data', 'archive', 'Settings', 'export import backup restore erase'],
     ['Jumuʿah', '#/jumuah', 'minbar', 'Today', 'friday khutbah hour salawat ghusl congregation'],
     ['Sūrat al-Kahf', '#/kahf', 'quran', 'Today', 'kahf friday surah quran mushaf read'],
-    ['Private notebook', '#/notebook', 'edit', 'You', 'diary notes will wasiyyah habits reflections locked دفتر وصية'],
+    ['Private notebook', '#/notebook', 'edit', 'You', 'diary notes habits reflections locked دفتر'],
+    [
+      'Waṣiyyah',
+      '#/wasiyyah',
+      'notebook',
+      'You',
+      'will testament wasiyyah wasiyya wasi executor debts trusts وصية الوصية ديون أمانات'
+    ],
+    [
+      'Who inherits, and how much',
+      '#/wasiyyah/family',
+      'people',
+      'You',
+      'inheritance faraid mirath estate shares heirs calculator الميراث الفرائض المواريث التركة الورثة'
+    ],
+    [
+      'Divide someone’s estate',
+      '#/wasiyyah/other',
+      'people',
+      'You',
+      'inheritance deceased died estate mirath faraid قسمة التركة المتوفى ميراث'
+    ],
     ['Wallpapers', '#/wallpapers', 'image', 'You', 'background home lock screen picture 8k download خلفية خلفيات صورة'],
     ['Print and PDF', '#/print', 'copy', 'You', 'booklet timetable paper save'],
     ['Travel guide', null, 'pin', 'Ṣalāh', 'journey traveller shorten join qasr jam', 'journey'],

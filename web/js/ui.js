@@ -1926,6 +1926,7 @@
     answers: 'guide',
     print: 'print',
     wallpapers: 'wall',
+    wasiyyah: 'will',
     desk: 'desk'
   };
   /* Tiny core-safe helpers lifted from lazy chunks so Today/Profile/Search work before chunks load. */

@@ -24,6 +24,7 @@ CHUNKS = {
     'guide': ['js/v-guide.js', 'js/answers.js', 'js/v-answers.js'],
     'print': ['print.css', 'js/print.js'],
     'wall': ['wall.css', 'js/v-wall.js'],
+    'will': ['will.css', 'js/mirath.js', 'js/v-will.js'],
     'desk': ['desk.css', 'js/desk.js', 'js/pill.js'],
 }
 LAZY_FILES = {p for files in CHUNKS.values() for p in files}
@@ -36,7 +37,7 @@ if len(scripts) < 40 or len(styles) < 8:
 
 
 def esbuild(src, loader):
-    r = subprocess.run([ESB, '--loader=' + loader, '--minify', '--target=es2017', '--charset=utf8', '--legal-comments=none'],
+    r = subprocess.run([ESB, '--loader=' + loader, '--minify', '--target=es2017', '--supported:bigint=true', '--charset=utf8', '--legal-comments=none'],
                        input=src.encode('utf-8'), capture_output=True)
     if r.returncode:
         sys.exit(r.stderr.decode('utf-8', 'replace'))

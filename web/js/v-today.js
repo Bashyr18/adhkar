@@ -284,37 +284,61 @@
       '</a></div></div>'
     );
   }
-  /* Subtle first-open reminder to record a waṣiyyah; can be turned off in one tap or from Settings. */
+  /* The waṣiyyah, spoken of at the right time only (A.will.ask): to begin it, to go on with it, or to read it over once a
+     year. Later is thirty days; the small cross turns it off. */
   function wasiyyahCard() {
-    if (!S.profile.onboarded || S.prefs.wasiyyahReminder === false || (S.hints && S.hints.wasiyyahSeen)) return '';
+    var at = A.will ? A.will.ask() : '';
+    if (!at) return '';
+    var n = at === 'go' ? A.will.count(A.will.read()) : 0;
     return (
-      '<div class="card col wasiyyah-card h-gold"><div class="row"><span class="badge b-s">' +
+      '<div class="card col wasiyyah-card h-gold" data-at="' +
+      at +
+      '"><div class="row"><span class="badge b-s">' +
       ic('notebook', 's') +
       '</span><div class="grow"><div style="font-weight:700">' +
-      A.T('Prepare your Waṣiyyah') +
+      A.T(
+        at === 'still' ? 'Is your waṣiyyah still true?' : at === 'go' ? 'Finish your waṣiyyah' : 'Write your waṣiyyah'
+      ) +
       '</div><div class="faint small">' +
-      A.T('Record debts, trusts and wishes privately.') +
-      '</div></div></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="wasiyyah-off">' +
+      (at === 'go'
+        ? A.fmtN(n) + ' / ' + A.fmtN(A.will.PARTS.length)
+        : A.T(at === 'still' ? 'A year since you last read it' : 'What you owe, whom you trust, what you wish')) +
+      '</div></div><button type="button" class="wasiyyah-x" data-a="wasiyyah-off" aria-label="' +
       A.T('Turn off') +
+      '">' +
+      ic('close', 's') +
+      '</button></div><div class="grid2"><button type="button" class="btn ghost sm" data-a="wasiyyah-later">' +
+      A.T(at === 'still' ? 'Still true' : 'Later') +
       '</button><button type="button" class="btn pri sm" data-a="wasiyyah-open">' +
-      A.T('Record') +
+      A.T(at === 'still' ? 'Read it' : at === 'go' ? 'Continue' : 'Begin') +
       '</button></div></div>'
     );
   }
-  A.acts['wasiyyah-open'] = function () {
-    if (S.hints) S.hints.wasiyyahSeen = 1;
-    A.save();
-    A.N.haptic('tick');
-    A.go('#/notebook/will');
-  };
-  A.acts['wasiyyah-off'] = function (el) {
-    S.prefs.wasiyyahReminder = false;
-    if (S.hints) S.hints.wasiyyahSeen = 1;
-    A.save();
+  function wasiyyahGone(el) {
     A.N.haptic('tick');
     var card = el && el.closest && el.closest('.wasiyyah-card');
     if (card) card.remove();
-    A.toast(A.T('Waṣiyyah reminder turned off. Re-enable anytime in Settings.'), 'notebook');
+  }
+  A.acts['wasiyyah-open'] = function () {
+    A.N.haptic('tick');
+    A.go('#/wasiyyah');
+  };
+  A.acts['wasiyyah-later'] = function (el) {
+    var card = el && el.closest && el.closest('.wasiyyah-card');
+    if (card && card.dataset.at === 'still') {
+      /* written again as it is: read today */
+      A.will.write(A.will.read());
+    } else {
+      S.hints.willLater = A.today();
+      A.save();
+    }
+    wasiyyahGone(el);
+  };
+  A.acts['wasiyyah-off'] = function (el) {
+    S.prefs.wasiyyahReminder = false;
+    A.save();
+    wasiyyahGone(el);
+    A.toast(A.T('Turned off. It is under Settings, Notifications.'), 'notebook');
   };
   function cycleNudge() {
     if (S.profile.gender !== 'f' || S.excused.on) return '';

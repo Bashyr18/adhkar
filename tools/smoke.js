@@ -5646,28 +5646,68 @@ setTimeout(function () {
       iqama: { on: true, mode: 'offset', masjid: 'Al-Noor Masjid', fajr: 20, dhuhr: 15, asr: 15, maghrib: 5, isha: 15 }
     });
     const A = env.w.A;
-    /* Subtle first-open Waṣiyyah reminder on Today -> routes to Private Notebook Waṣiyyah + Turn off + Settings toggle */
+    /* the waṣiyyah is spoken of at the right time only: not in the first days; then to begin, to finish, and once a year */
+    const wCard = () => env.w.document.querySelector('.wasiyyah-card');
     visit(env, '#/');
-    const wCard = env.w.document.querySelector('.wasiyyah-card');
-    ok(!!wCard, 'first-open Waṣiyyah reminder shows on Today after onboarding');
+    ok(!wCard(), 'the waṣiyyah is not spoken of on the first day');
+    A.S.profile.since = '2026-12-01';
+    ok(A.will.ask() === 'begin', 'after the first days it is offered');
+    visit(env, '#/settings');
+    visit(env, '#/');
+    ok(wCard() && wCard().dataset.at === 'begin', 'the waṣiyyah card offers to begin');
     A.acts['wasiyyah-open']();
-    ok(env.w.location.hash === '#/notebook/will', 'Waṣiyyah prompt routes to Private Notebook Waṣiyyah section');
-    A.S.hints.wasiyyahSeen = 0;
+    ok(env.w.location.hash === '#/wasiyyah', 'the card opens the waṣiyyah');
     visit(env, '#/');
-    const wCard2 = env.w.document.querySelector('.wasiyyah-card');
-    A.acts['wasiyyah-off'](wCard2.querySelector('[data-a="wasiyyah-off"]'));
-    ok(
-      A.S.prefs.wasiyyahReminder === false && !env.w.document.querySelector('.wasiyyah-card'),
-      'turning off Waṣiyyah reminder persists pref and removes card'
-    );
+    A.acts['wasiyyah-later'](wCard().querySelector('[data-a="wasiyyah-later"]'));
+    ok(!wCard() && A.will.ask() === '' && A.S.hints.willLater === '2026-12-28', 'Later is quiet');
+    A.S.hints.willLater = '2026-11-20';
+    ok(A.will.ask() === 'begin', 'and is over after thirty days');
+    const wRec = Object.assign(A.will.blank(), { name: 'Test User', custodian: 'Yusuf', made: '2026-12-01' });
+    const keepRec = (seen) =>
+      env.w.localStorage.setItem('adhkar.wasiyyah.v1', JSON.stringify(Object.assign({}, wRec, { seen })));
+    keepRec('2026-12-26');
+    ok(A.will.ask() === '', 'just left half done: nothing is said');
+    keepRec('2026-12-10');
+    ok(A.will.ask() === 'go' && A.will.count(A.will.read()) === 1, 'after a week: to go on with it');
+    A.will.PARTS.forEach((p) => (wRec.none[p] = 1));
+    keepRec('2026-12-10');
+    ok(A.will.ask() === '', 'complete: nothing is said');
+    keepRec('2025-12-20');
+    ok(A.will.ask() === 'still', 'a year on: is it still true?');
+    visit(env, '#/settings');
+    visit(env, '#/');
+    A.acts['wasiyyah-later'](wCard().querySelector('[data-a="wasiyyah-later"]'));
+    ok(A.will.ask() === '' && A.will.read().seen === '2026-12-28', 'still true: read today');
+    keepRec('2025-12-20');
+    visit(env, '#/settings');
+    visit(env, '#/');
+    A.acts['wasiyyah-off'](wCard().querySelector('[data-a="wasiyyah-off"]'));
+    ok(A.S.prefs.wasiyyahReminder === false && !wCard(), 'the small cross turns it off');
     visit(env, '#/settings/notifications');
     const wSw = env.w.document.querySelector('[data-a="wasiyyah-rem-on"]');
     ok(!!wSw && wSw.getAttribute('aria-checked') === 'false', 'Settings shows Waṣiyyah reminder switch off');
     A.acts['wasiyyah-rem-on'](wSw);
+    ok(A.S.prefs.wasiyyahReminder === true && !A.S.hints.willLater, 'turned on again in Settings');
+    /* what is read from a file is never trusted as it stands */
+    const odd = A.will.clean({
+      name: 5,
+      fam: { son: 1e9, '<b>': 2, wife: -1 },
+      own: 'x',
+      gf: 'z',
+      none: { me: 1, q: 1 }
+    });
     ok(
-      A.S.prefs.wasiyyahReminder === true && !A.S.hints.wasiyyahSeen,
-      're-enabling Waṣiyyah reminder in Settings resets hint so it can appear again'
+      odd.name === '' && odd.fam.son === 30 && Object.keys(odd.fam).length === 1 && odd.own.length === 0 && !odd.none.q,
+      'a waṣiyyah from elsewhere is put into shape'
     );
+    /* never in the plain backup */
+    keepRec('2026-12-10');
+    ok(
+      !/Yusuf/.test(JSON.stringify(A.S)) && !(A.backup && /Yusuf/.test(String(A.backup()))),
+      'not in the plain backup'
+    );
+    A.will.erase();
+    ok(A.will.read() === null, 'erased');
 
     /* Hands-free / Adhkār audio floating speed glass pill (fast & slow speeds + persistence) */
     A.audio.setRate(1);

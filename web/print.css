@@ -920,107 +920,11 @@
   }
 }
 
-/* Optional in-memory Waṣiyyah fill & encrypt bar (compact 1-line collapsed state) */
-.pr-was-box {
-  margin-bottom: 8px;
-  padding: 9px 13px;
-  border-radius: 16px;
-}
-.pr-was-box > summary {
-  list-style: none;
-  cursor: pointer;
-  gap: 8px;
-  align-items: center;
-}
-.pr-was-box > summary::-webkit-details-marker {
-  display: none;
-}
-.pr-was-box > summary b {
-  display: block;
-  font-size: 13.5px;
-  line-height: 1.25;
-}
-.pr-was-tag {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--mut);
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-.pr-was-mem {
-  margin: 0;
-}
-.pr-was-form {
+.pr-was-two {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.pr-was-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (max-width: 460px) {
-  .pr-was-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.pr-was-form label {
-  display: grid;
-  gap: 4px;
-}
-.pr-was-form label span {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--mut);
-}
-.pr-was-form input,
-.pr-was-form textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 9px 11px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--bg2);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-}
-.pr-seal-box {
-  margin-top: 4px;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--acc) 36%, var(--line));
-  background: color-mix(in srgb, var(--acc) 6%, var(--bg));
-  display: grid;
-  gap: 9px;
-}
-.pr-seal-box h4 {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-}
-.pr-was-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.pr-was-acts .btn {
-  flex: 1 1 140px;
-}
-.pr-nb-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-  color: var(--acc);
-  text-decoration: none;
-  padding-top: 2px;
+  margin: 10px 0;
 }
 
 .pr-prev {
