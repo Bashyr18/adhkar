@@ -154,14 +154,14 @@ const AD = {
     tabLight: {
       quran: '#/q/603|.q-pg',
       reader: '#/r/morning/0',
-      answers: '#/answers/prayer/nosebleed-during-prayer'
+      answers: '#/answers/prayer'
     },
     tabMonth: { ramadan: '#/ramadan' },
     fold: { today: '#/', salah: '#/salah', shares: 'estate:shares' },
     foldLight: {
       quran: '#/q/604|.q-pg',
       learn: '#/learn/fajr',
-      answers: '#/answers/prayer/nosebleed-during-prayer'
+      answers: '#/answers/prayer'
     }
   },
   EVE = '2027-01-20T18:24:00',
