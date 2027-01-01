@@ -897,6 +897,16 @@ public class MainActivity extends Activity implements SensorEventListener {
             wallExec.execute(() -> { boolean ok = false; try { ok = Wall.save(MainActivity.this, pic, file); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("Adhkar", "Wallpaper", e); } js("__native.onWall&&__native.onWall(" + ok + ")"); });
             return true;
         }
+        /** one the person has made their own; at: 0 keeps it, 1 home, 2 lock, 3 both */
+        @JavascriptInterface public boolean wallMine(String pic, int at, String file, String look) {
+            if (pic == null || !pic.matches("[a-z]+-[a-z]+") || at < 0 || at > 3 || file == null || !file.matches("[A-Za-z0-9._-]+") || look == null) return false;
+            wallExec.execute(() -> {
+                int[] z = null;
+                try { z = Wall.mine(MainActivity.this, pic, at, file, new JSONObject(look)); } catch (Exception | OutOfMemoryError e) { android.util.Log.w("Adhkar", "Wallpaper", e); }
+                js("__native.onWall&&__native.onWall(" + (z == null ? "false" : "true," + z[0] + "," + z[1]) + ")");
+            });
+            return true;
+        }
         @JavascriptInterface public void openUrl(String url) { if (url == null || url.isEmpty()) return; ui.post(() -> external(Uri.parse(url))); }
         @JavascriptInterface public boolean setAlarm(int h, int m, String label) {
             Intent i = new Intent(AlarmClock.ACTION_SET_ALARM).putExtra(AlarmClock.EXTRA_HOUR, h).putExtra(AlarmClock.EXTRA_MINUTES, m)

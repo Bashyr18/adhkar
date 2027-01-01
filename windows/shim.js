@@ -116,6 +116,7 @@
     'wallSetDesk',
     'wallSet',
     'wallSave',
+    'wallMine',
     'canKeepCopy',
     'keepCopy',
     'cardHas',

@@ -215,3 +215,461 @@ html .sheet.wallv.sheet.sheet {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------- a picture made one's own ---------- */
+.wv-l {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 380px);
+  min-height: 32px;
+}
+.wv-px:only-child {
+  margin: auto;
+}
+.wv-own {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.86);
+  font: 600 13px/1 var(--f-ui);
+}
+/* a finger is given more than is drawn */
+.wv-own::before {
+  content: '';
+  position: absolute;
+  inset: -14px -8px -8px;
+}
+.wv-own i {
+  position: relative;
+  width: 36px;
+  height: 21px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: background-color 0.22s var(--e-out);
+}
+.wv-own i::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 2.5px;
+  inset-inline-start: 2.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.26s var(--e-spring);
+}
+.wv-own[aria-checked='true'] i {
+  background: #d9b96a;
+}
+.wv-own[aria-checked='true'] i::after {
+  transform: translateX(15px);
+}
+[dir='rtl'] .wv-own[aria-checked='true'] i::after {
+  transform: translateX(-15px);
+}
+.wv-t figure {
+  position: relative;
+}
+.wv-t {
+  transition: transform 0.34s var(--e-out);
+}
+.wv-l,
+.wv-b {
+  translate: var(--dx, 0) 0;
+  transition: translate 0.34s var(--e-out);
+}
+/* the one being made comes up over the picture as it was, and only then does that one make way */
+.wv-t canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  border-radius: 0;
+  transition: opacity 0.22s linear;
+}
+.wv-t canvas.in {
+  opacity: 1;
+}
+.wv-t figure:has(canvas.in) img {
+  opacity: 0;
+  transition: opacity 0s 0.24s;
+}
+.wv-tablet canvas,
+.wv-desk canvas {
+  border-radius: 18px;
+}
+@media (min-width: 620px) {
+  .wv-phone canvas {
+    border-radius: 34px;
+  }
+}
+.wallv.own .wv-t {
+  overflow: hidden;
+}
+.wallv.own .wv-t canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.wallv.own .wv-t canvas:active {
+  cursor: grabbing;
+}
+.we {
+  width: min(100%, 420px);
+  padding: 6px;
+  border-radius: 22px;
+  color: #fff;
+  background: rgba(13, 15, 22, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    background-color 0.18s,
+    border-color 0.18s;
+}
+.we:not([hidden]) {
+  animation: we-in 0.26s var(--e-out);
+}
+@keyframes we-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.we-t {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.we-t [role='tab'] {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  border-radius: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  font: 600 13.5px/1.2 var(--f-ui);
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+.we-t [aria-selected='true'] {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.11);
+}
+.we-t .we-r {
+  flex: 0 0 44px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: #e7cf92;
+  transition: opacity 0.2s;
+}
+.we:not(.changed) .we-r {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+/* every group stands as high as the others, so nothing jumps between them */
+.we-b {
+  display: none;
+  align-content: center;
+  gap: 2px;
+  height: 120px;
+  padding: 4px 8px 2px;
+}
+.we-b.now {
+  display: grid;
+}
+.we-b h4 {
+  display: none;
+}
+.we-s {
+  display: grid;
+  grid-template-columns: minmax(46px, auto) 1fr 38px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font: 600 13px/1.2 var(--f-ui);
+  color: rgba(255, 255, 255, 0.78);
+}
+.we-s output {
+  text-align: end;
+  color: rgba(255, 255, 255, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+.we-s input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  background: none;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.we-s input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #e7cf92 var(--p, 0%), rgba(255, 255, 255, 0.2) 0);
+}
+[dir='rtl'] .we-s input::-webkit-slider-runnable-track {
+  background: linear-gradient(-90deg, #e7cf92 var(--p, 0%), rgba(255, 255, 255, 0.2) 0);
+}
+.we-s input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+}
+.we-c {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.we-c::-webkit-scrollbar {
+  display: none;
+}
+.we-words {
+  margin-inline: -8px;
+  padding-inline: 8px;
+}
+.we-words button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.07);
+  font: 600 13.5px/1.2 var(--f-ui);
+  white-space: nowrap;
+}
+.we-words button.ar {
+  font: 400 19px/1.5 var(--f-ar);
+}
+.we-c [aria-pressed='true'] {
+  color: #17130a;
+  background: #e7cf92;
+}
+.we-tones {
+  overflow: visible;
+}
+.we-tones button,
+.we-tones [aria-pressed='true'] {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: rgba(255, 255, 255, 0.66);
+  background: none;
+  font: 600 11.5px/1.2 var(--f-ui);
+}
+.we-tones canvas {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: box-shadow 0.18s;
+}
+.we-tones [aria-pressed='true'] {
+  color: #fff;
+}
+.we-tones [aria-pressed='true'] canvas {
+  box-shadow:
+    0 0 0 2px #14161f,
+    0 0 0 4px #e7cf92;
+}
+.we-at {
+  display: flex;
+  gap: 8px;
+  min-height: 52px;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s;
+}
+.worded .we-at {
+  opacity: 1;
+  visibility: visible;
+}
+.we-n.input {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.named .we-n.input {
+  display: block;
+}
+/* where the words stand, drawn instead of said */
+.we-places {
+  flex: 1;
+  gap: 4px;
+  justify-content: center;
+}
+.named .we-places {
+  flex: none;
+}
+.we-places button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+.we-places [aria-pressed='true'] {
+  color: #e7cf92;
+  background: rgba(255, 255, 255, 0.11);
+}
+.we-p {
+  display: grid;
+  width: 16px;
+  height: 24px;
+  padding: 3.5px 3px;
+  border: 1.6px solid currentColor;
+  border-radius: 5px;
+  opacity: 0.75;
+}
+.we-p::after {
+  content: '';
+  height: 2.4px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.we-p1::after {
+  align-self: center;
+}
+.we-p2::after {
+  align-self: end;
+}
+[aria-pressed='true'] .we-p {
+  opacity: 1;
+}
+/* while the picture moves, all but the control in hand steps back */
+.we > *,
+.we-b > *,
+.wv-l,
+.wv-b {
+  transition-property: opacity, translate;
+  transition-duration: 0.18s, 0.34s;
+}
+.moving .we {
+  background-color: transparent;
+  border-color: transparent;
+}
+.moving .we-t,
+.moving .we-b > :not(.held),
+.moving .wv-l,
+.moving .wv-b,
+.moving .we-b:not(:has(.held)) {
+  opacity: 0;
+}
+.moving .we-s.held {
+  padding-inline: 12px;
+  margin-inline: -4px;
+  border-radius: 16px;
+  background: rgba(13, 15, 22, 0.66);
+}
+/* where there is room, everything stands beside the picture at once */
+@media (min-width: 900px), (min-width: 620px) and (max-height: 520px) {
+  .wv-f:has(.we:not([hidden])) {
+    inset: 0;
+    align-content: end;
+    pointer-events: none;
+    background: none;
+  }
+  .wv-f:has(.we:not([hidden])) > * {
+    pointer-events: auto;
+  }
+  .we:not([hidden]) {
+    position: absolute;
+    inset-block: 72px 24px;
+    inset-inline-end: 28px;
+    width: 320px;
+    height: fit-content;
+    max-height: calc(100dvh - 96px);
+    margin-block: auto;
+    padding: 8px 18px 20px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    animation-name: we-side;
+  }
+  .we-t {
+    height: 0;
+    justify-content: flex-end;
+  }
+  .we-t [role='tab'] {
+    display: none;
+  }
+  .we-t .we-r {
+    translate: 10px 22px;
+    z-index: 1;
+  }
+  [dir='rtl'] .we-t .we-r {
+    translate: -10px 22px;
+  }
+  .we-b,
+  .we-b.now {
+    display: grid;
+    height: auto;
+    gap: 6px;
+    padding: 14px 0 12px;
+  }
+  .we-b + .we-b {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .we-b h4 {
+    display: block;
+    margin: 0 0 2px;
+    color: #fff;
+    font: 600 14px/1.3 var(--f-ui);
+  }
+  .we-words {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+  }
+  .we-tones {
+    padding-block: 4px 2px;
+  }
+  .we-tones canvas {
+    width: 56px;
+    height: 56px;
+  }
+}
+@keyframes we-side {
+  from {
+    opacity: 0;
+  }
+}
+.wallv.bare .wv-f > * {
+  pointer-events: none;
+}
+@media (max-width: 360px) {
+  .wv-f {
+    padding-inline: 14px;
+  }
+  .we-tones canvas {
+    width: 42px;
+    height: 42px;
+  }
+}
+html.calm .we,
+html.calm .wv-t,
+html.calm .wv-l,
+html.calm .wv-b {
+  animation: none !important;
+  transition: none !important;
+}

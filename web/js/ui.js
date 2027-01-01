@@ -873,6 +873,60 @@
     function room() {
       return body.scrollHeight - body.clientHeight > 4;
     }
+    /* a sheet that needs only a little more than its half takes it, and is not offered a handle for the difference */
+    function fit() {
+      if (sh.classList.contains('tall')) return;
+      sh.style.removeProperty('--fit');
+      var need = sh.offsetHeight + body.scrollHeight - body.clientHeight;
+      if (room() && need <= innerHeight * 0.66) sh.style.setProperty('--fit', Math.ceil(need) + 1 + 'px');
+    }
+    /* Drawn up or let down: the sheet slides between its two heights. from: where the finger has left it. */
+    var slide = null,
+      land = null;
+    function setTall(on, from) {
+      if (land) land();
+      if (sh.classList.contains('tall') === on) return;
+      from = from || 0;
+      sh.style.transition = 'none';
+      sh.style.transform = '';
+      /* by where its top stands, for on a tablet a sheet may stand in the middle and grow both ways */
+      var t1 = sh.getBoundingClientRect().top,
+        /* from a finger it goes on at once; from a press it starts gently, while the phone draws the rest of it */
+        ease = {
+          duration: from ? 300 : 340,
+          easing: from ? 'cubic-bezier(0.22, 0.9, 0.3, 1)' : 'cubic-bezier(0.4, 0, 0.1, 1)',
+          fill: 'forwards'
+        },
+        y = function (v) {
+          return { transform: 'translate3d(0,' + v.toFixed(1) + 'px,0)' };
+        },
+        done;
+      sh.classList.toggle('tall', on);
+      var d = t1 - sh.getBoundingClientRect().top;
+      sh.style.transition = '';
+      if (!A.motionOn() || !sh.animate) return edge();
+      if (on) {
+        edge();
+        slide = sh.animate([y(d + from), y(0)], ease);
+        done = function () {};
+      } else {
+        /* it keeps its height until it is down, or its words would jump */
+        sh.classList.add('tall');
+        grab.setAttribute('aria-expanded', 'false');
+        slide = sh.animate([y(from), y(-d)], ease);
+        done = function () {
+          sh.classList.remove('tall');
+        };
+      }
+      var mine = slide;
+      land = function () {
+        land = slide = mine.onfinish = null;
+        done();
+        mine.cancel();
+        edge();
+      };
+      mine.onfinish = land;
+    }
     var edgeRaf = 0;
     function edge() {
       edgeRaf = 0;
@@ -899,6 +953,7 @@
     }
     function start(e, isBody) {
       if (e.touches.length !== 1) return;
+      if (land) land();
       if (isBody) {
         if (
           body.scrollTop > 2 ||
@@ -934,9 +989,8 @@
         }
         if (dy < -12) {
           if (!sh.classList.contains('tall') && room()) {
-            sh.classList.add('tall');
+            setTall(true);
             A.N.haptic('tick');
-            setTimeout(edge, 280);
           }
           y0 = null;
           return;
@@ -982,8 +1036,8 @@
         scrim.style.transition = '';
         scrim.style.opacity = '';
       }
-      if ((flickOpen || (!fromBody && dy < -40)) && room()) sh.classList.add('tall');
-      else if (tall && dy > 56) sh.classList.remove('tall');
+      if (!tall && (flickOpen || (!fromBody && dy < -40)) && room()) return setTall(true, Math.max(-28, dy * 0.22));
+      if (tall && dy > 56) return setTall(false, dy);
       sh.style.transform = '';
       setTimeout(edge, 280);
     }
@@ -1018,10 +1072,10 @@
       end();
     });
     grab.addEventListener('click', function () {
+      if (land) land();
       if (!room() && !sh.classList.contains('tall')) return;
-      sh.classList.toggle('tall');
+      setTall(!sh.classList.contains('tall'));
       A.N.haptic('tick');
-      setTimeout(edge, 280);
     });
     body.addEventListener('scroll', onSheetScroll, { passive: true });
     /* Reset any mid-drag inline transforms on rotation/resize and keep scroll cues accurate when content swaps */
@@ -1038,15 +1092,22 @@
           scrim.style.opacity = '';
         }
       }
+      fit();
       onSheetScroll();
     }
     window.addEventListener('resize', onResize, { passive: true });
     var mo = null;
     if (window.MutationObserver) {
-      mo = new MutationObserver(onSheetScroll);
+      mo = new MutationObserver(function () {
+        fit();
+        onSheetScroll();
+      });
       mo.observe(body, { childList: true });
     }
-    requestAnimationFrame(edge);
+    requestAnimationFrame(function () {
+      fit();
+      edge();
+    });
     return function () {
       window.removeEventListener('resize', onResize);
       if (mo) mo.disconnect();
@@ -1093,7 +1154,7 @@
         else {
           p.inert = true;
           p.classList.add('out');
-          setTimeout(() => p.remove(), 110);
+          setTimeout(() => p.remove(), 125);
           if (from.isConnected) from.focus({ preventScroll: true });
         }
       }

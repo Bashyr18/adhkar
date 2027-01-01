@@ -146,6 +146,7 @@
     'wallCan',
     'wallSet',
     'wallSave',
+    'wallMine',
     'wallSetDesk',
     'canKeepCopy',
     'keepCopy',

@@ -236,6 +236,13 @@ SPEC = {
     'tirmidhi:610': (('ينضح بول', 'بول الجارية'), ('The urine of the boy is sprinkled', "the girl's urine is washed.")),
     'ibnmajah:2045': (('إن الله وضع', 'وما استكرهوا عليه'), ('Allah has forgiven my nation', None)),
     'ibnmajah:2340': (('لا ضرر', 'ولا ضرار'), ('There should be neither', 'reciprocating harm.')),
+    # The waṣiyyah and the estate: that it is written, its third, no bequest to an heir, the order of the shares, a debt to Allah
+    'bukhari:2738': (('مَا حَقُّ امْرِئٍ', 'مَكْتُوبَةٌ عِنْدَهُ'), ('It is not permissible for any Muslim', None)),
+    'bukhari:2742': (('قُلْتُ يَا رَسُولَ اللَّهِ، أُوصِي', 'يَتَكَفَّفُونَ النَّاسَ', '+'), ('I said, "O Allah', 'begging others', '+')),
+    'abudawud:2870': (('إِنَّ اللَّهَ قَدْ أَعْطَى', None), ('Allah has appointed', None)),
+    'bukhari:6732': (('أَلْحِقُوا الْفَرَائِضَ', None), ("Give the Fara'id", None)),
+    'bukhari:6736': (('سُئِلَ أَبُو مُوسَى', 'وَمَا بَقِيَ فَلِلأُخْتِ'), ('Abu Musa was asked', 'the rest is for the sister.')),
+    'bukhari:1852': (('أَنَّ امْرَأَةً', None), ('A woman from the tribe of Juhaina', None)),
 }
 # typing errors in the source English, corrected (the sunnah.com page reads as fixed here)
 FIX = {'muslim:1162#2': [('whereupon be said', 'whereupon he said')],
@@ -361,6 +368,13 @@ H['say:taslim'] = {'ar': _q[:_j], 'en': 'Peace be upon you, and mercy of Allah',
 QX = json.load(io.open(os.path.join(ROOT, 'src', 'quran-extra.json'), encoding='utf-8'))
 for k, v in QX.items():
     H['quran:' + k] = {'ar': v['ar'], 'en': v['en'].replace(' — ', ', ').replace('—', ', '), 'g': ''}
+
+# the verses of inheritance, whole, from the app's own muṣḥaf and translation
+_js = lambda f, n: json.loads(re.search(r'window\.' + n + r'=(.*);', io.open(os.path.join(ROOT, '..', 'web', 'js', f), encoding='utf-8').read(), re.S).group(1))
+_ar, _en = _js('quran-text.js', 'QURAN_TEXT'), _js('quran-en.js', 'QURAN_EN')
+for k in ('4:11', '4:12', '4:176', '8:75'):
+    su, ay = map(int, k.split(':'))
+    H['quran:' + k] = {'ar': _ar[k].replace('۞ ', ''), 'en': _en[su - 1][ay - 1].replace(' — ', ', ').replace('—', ', '), 'g': ''}
 
 # a narration that is not in the six books: copied from the page it names (tools/src/hadith-extra.json), with its own reference and link
 for k, v in json.load(io.open(os.path.join(ROOT, 'src', 'hadith-extra.json'), encoding='utf-8')).items():

@@ -2818,6 +2818,12 @@ button.card:active,
 }
 
 /* ---------- sheet ---------- */
+/* the fade at the foot of a sheet comes and goes by degrees: a mask put on or taken off at once is a flash */
+@property --fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
 .scrim {
   position: fixed;
   inset: 0;
@@ -2838,7 +2844,7 @@ button.card:active,
   bottom: 0;
   z-index: 81;
   /* half the page at most; drawn up by its handle, or while words are typed in it, it may take more */
-  max-height: max(50vh, 340px);
+  max-height: max(50vh, 340px, var(--fit, 0px));
   transition: transform var(--t-slow) var(--e-out);
   display: flex;
   flex-direction: column;
@@ -2855,7 +2861,7 @@ button.card:active,
 }
 /* a picture or a route to look at needs a little more */
 .sheet.ample {
-  max-height: max(60vh, 400px);
+  max-height: max(60vh, 400px, var(--fit, 0px));
 }
 .sheet.tall,
 .sheet:has(:is(input:not([type='range'], [type='checkbox']), textarea):focus) {
@@ -2955,9 +2961,13 @@ button.card:active,
   overscroll-behavior: contain;
 }
 /* more below: soft fade and a quiet downward chevron at the foot until the end is reached */
+.sheet.can-tall .sh-b {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(#000 calc(100% - var(--fade)), transparent);
+  transition: --fade 0.22s;
+}
 .sheet.more .sh-b {
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
-  mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+  --fade: 34px;
 }
 .sheet .sh-more-cue {
   pointer-events: none;

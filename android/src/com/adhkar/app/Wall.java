@@ -25,10 +25,7 @@ final class Wall {
 
     /** where: 1 the home screen, 2 the lock screen, 3 both */
     static boolean set(Context c, String pic, int where) throws IOException {
-        Point p = new Point();
-        WindowManager wm = c.getSystemService(WindowManager.class);
-        if (Build.VERSION.SDK_INT >= 30) { Rect b = wm.getMaximumWindowMetrics().getBounds(); p.set(b.width(), b.height()); }
-        else wm.getDefaultDisplay().getRealSize(p);
+        Point p = screen(c);
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         try (InputStream in = open(c, pic)) { BitmapFactory.decodeStream(in, null, o); }
@@ -54,6 +51,149 @@ final class Wall {
         boolean ok = WallpaperManager.getInstance(c).setBitmap(b, null, true, flags) != 0;
         b.recycle();
         return ok;
+    }
+
+    /** One made the person's own (v-wall.js, told()): cut from the large picture itself, softened, coloured, grained, and the
+        words laid on last. at: 0 keeps it among their pictures, else where it is set. Answers the size it came to, or null. */
+    static int[] mine(Context c, String pic, int at, String file, org.json.JSONObject k) throws Exception {
+        if (at == 0 && Build.VERSION.SDK_INT < 29) return null;
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = open(c, pic)) { BitmapFactory.decodeStream(in, null, o); }
+        int w = o.outWidth, h = o.outHeight;
+        double q = Math.max(0.2, Math.min(5, k.getDouble("q"))), z = Math.max(1, Math.min(2.5, k.optDouble("z", 1)));
+        double cw = Math.min(w, h * q) / z, ch = cw / q;
+        int x = (int) Math.round((w - cw) * unit(k, "x")), y = (int) Math.round((h - ch) * unit(k, "y"));
+        Rect cut = new Rect(Math.max(0, x), Math.max(0, y), Math.min(w, x + (int) cw), Math.min(h, y + (int) ch));
+        int sample = 1;
+        if (at != 0) {
+            Point p = screen(c);
+            int need = Math.abs(q - 1) < 0.01 ? Math.max(p.x, p.y) : Math.min(p.x, p.y);
+            while (Math.min(cut.width(), cut.height()) / (sample * 2) >= need) sample *= 2;
+        }
+        /* where a device has not the memory for the whole, half of it is still more than its screen shows */
+        for (; sample <= 8; sample *= 2) {
+            Bitmap b = null;
+            try {
+                b = made(c, pic, cut, sample, k);
+                int[] size = { b.getWidth(), b.getHeight() };
+                if (at == 0) return keep(c, b, file.replaceAll("[0-9]+x[0-9]+$", size[0] + "x" + size[1])) ? size : null;
+                int flags = (at & 1) != 0 ? WallpaperManager.FLAG_SYSTEM : 0;
+                if ((at & 2) != 0) flags |= WallpaperManager.FLAG_LOCK;
+                return WallpaperManager.getInstance(c).setBitmap(b, null, true, flags) != 0 ? size : null;
+            } catch (OutOfMemoryError e) {
+                android.util.Log.w("Adhkar", "Wallpaper at " + sample, e);
+            } finally {
+                if (b != null) b.recycle();
+            }
+        }
+        return null;
+    }
+    private static double unit(org.json.JSONObject k, String n) { return Math.max(0, Math.min(1, k.optDouble(n, 0.5))); }
+    private static Point screen(Context c) {
+        Point p = new Point();
+        WindowManager wm = c.getSystemService(WindowManager.class);
+        if (Build.VERSION.SDK_INT >= 30) { Rect b = wm.getMaximumWindowMetrics().getBounds(); p.set(b.width(), b.height()); }
+        else wm.getDefaultDisplay().getRealSize(p);
+        return p;
+    }
+    @SuppressWarnings("deprecation")
+    private static Bitmap made(Context c, String pic, Rect cut, int sample, org.json.JSONObject k) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inSampleSize = sample;
+        o.inMutable = true;
+        Bitmap src;
+        try (InputStream in = open(c, pic)) {
+            android.graphics.BitmapRegionDecoder d = android.graphics.BitmapRegionDecoder.newInstance(in, false);
+            try { src = d.decodeRegion(cut, o); } finally { d.recycle(); }
+        }
+        if (src == null) throw new IOException("region");
+        org.json.JSONArray m = k.optJSONArray("m");
+        float soft = (float) Math.max(0, Math.min(1, k.optDouble("soft", 0)));
+        Bitmap b = src;
+        if (src.isMutable() && soft == 0) {
+            if (m != null && m.length() == 9) tint(src, m);
+        } else {
+            Bitmap from = soft > 0 ? soften(src, soft) : src;
+            if (from != src) src.recycle();
+            b = Bitmap.createBitmap((int) (cut.width() / sample), (int) (cut.height() / sample), Bitmap.Config.ARGB_8888);
+            android.graphics.Paint t = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+            if (m != null && m.length() == 9) {
+                float[] f = new float[20];
+                for (int r = 0; r < 3; r++) for (int i = 0; i < 3; i++) f[r * 5 + i] = (float) m.getDouble(r * 3 + i);
+                f[18] = 1;
+                t.setColorFilter(new android.graphics.ColorMatrixColorFilter(f));
+            }
+            float in = from != src ? 0.5f : 0;
+            android.graphics.Matrix a = new android.graphics.Matrix();
+            a.setRectToRect(new android.graphics.RectF(in, in, from.getWidth() - in, from.getHeight() - in), new android.graphics.RectF(0, 0, b.getWidth(), b.getHeight()), android.graphics.Matrix.ScaleToFit.FILL);
+            new android.graphics.Canvas(b).drawBitmap(from, a, t);
+            from.recycle();
+        }
+        finish(b, 90 / sample);
+        String words = k.optString("words", "");
+        if (!words.isEmpty()) {
+            byte[] raw = android.util.Base64.decode(words, android.util.Base64.DEFAULT);
+            Bitmap w = BitmapFactory.decodeByteArray(raw, 0, raw.length);
+            if (w != null) {
+                float s = b.getWidth() / (float) w.getWidth(), top = (float) k.optDouble("top", 0.4) * b.getHeight();
+                new android.graphics.Canvas(b).drawBitmap(w, null, new android.graphics.RectF(0, top, b.getWidth(), top + w.getHeight() * s), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+                w.recycle();
+            }
+        }
+        return b;
+    }
+    /** in its own place, a strip at a time: a second picture of this size would be more than many phones can hold */
+    private static void tint(Bitmap b, org.json.JSONArray m) throws org.json.JSONException {
+        float[] f = new float[9];
+        for (int i = 0; i < 9; i++) f[i] = (float) m.getDouble(i);
+        int w = b.getWidth(), h = b.getHeight(), strip = 256;
+        int[] d = new int[w * strip];
+        for (int y = 0; y < h; y += strip) {
+            int n = Math.min(strip, h - y);
+            b.getPixels(d, 0, w, 0, y, w, n);
+            for (int i = 0; i < w * n; i++) {
+                int v = d[i], r = v >> 16 & 255, g = v >> 8 & 255, c = v & 255;
+                d[i] = 0xff000000 | byt(r * f[0] + g * f[1] + c * f[2]) << 16 | byt(r * f[3] + g * f[4] + c * f[5]) << 8 | byt(r * f[6] + g * f[7] + c * f[8]);
+            }
+            b.setPixels(d, 0, w, 0, y, w, n);
+        }
+    }
+    private static int byt(float v) { return v <= 0 ? 0 : v >= 255 ? 255 : (int) (v + 0.5f); }
+    /** made small by halves, smoothed there, and drawn up again by doubles; v-wall.js does the same */
+    private static Bitmap soften(Bitmap src, float soft) {
+        int to = Math.max(40, Math.round(54 / (soft * soft * 0.9f + 0.1f)));
+        if (to >= Math.min(src.getWidth(), src.getHeight())) return src;
+        Bitmap b = src;
+        while (Math.min(b.getWidth(), b.getHeight()) / 2 > to) b = scaled(b, b.getWidth() / 2, b.getHeight() / 2, src);
+        float n = to / (float) Math.min(b.getWidth(), b.getHeight());
+        b = scaled(b, Math.round(b.getWidth() * n), Math.round(b.getHeight() * n), src);
+        if (b == src) return src;
+        int w = b.getWidth(), h = b.getHeight();
+        int[] d = new int[w * h];
+        b.getPixels(d, 0, w, 0, 0, w, h);
+        for (int i = 0; i < 2; i++) d = box(d, w, h);
+        b.recycle();
+        b = Bitmap.createBitmap(d, w, h, Bitmap.Config.ARGB_8888);
+        for (int i = 0; i < 3 && b.getWidth() * 4 < src.getWidth(); i++) b = scaled(b, b.getWidth() * 2, b.getHeight() * 2, src);
+        return b;
+    }
+    private static Bitmap scaled(Bitmap b, int w, int h, Bitmap keep) {
+        Bitmap k = Bitmap.createScaledBitmap(b, Math.max(1, w), Math.max(1, h), true);
+        if (k != b && b != keep) b.recycle();
+        return k;
+    }
+    private static int[] box(int[] s, int w, int h) {
+        int[] o = new int[s.length];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int r = 0, g = 0, b = 0;
+            for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) {
+                int v = s[Math.max(0, Math.min(h - 1, y + j)) * w + Math.max(0, Math.min(w - 1, x + i))];
+                r += v >> 16 & 255; g += v >> 8 & 255; b += v & 255;
+            }
+            o[y * w + x] = 0xff000000 | r / 9 << 16 | g / 9 << 8 | b / 9;
+        }
+        return o;
     }
 
     /** the largest part of w by h in the shape sw by sh; what stands in these pictures is below their middle, so more goes from the top */
@@ -111,6 +251,11 @@ final class Wall {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inMutable = true;
         try (InputStream in = open(c, pic)) { b = BitmapFactory.decodeStream(in, null, o); if (b != null) finish(b, 90); } catch (OutOfMemoryError e) { b = null; }
+        try { return put(c, pic, b, file); } finally { if (b != null) b.recycle(); }
+    }
+    /** one that has been made, as a JPEG */
+    private static boolean keep(Context c, Bitmap b, String file) throws IOException { return put(c, null, b, file); }
+    private static boolean put(Context c, String pic, Bitmap b, String file) throws IOException {
         ContentResolver r = c.getContentResolver();
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, file + (b != null ? ".jpg" : ".webp"));
@@ -129,7 +274,6 @@ final class Wall {
                 ok = true;
             }
         } finally {
-            if (b != null) b.recycle();
             if (!ok) r.delete(u, null, null);
         }
         v.clear();

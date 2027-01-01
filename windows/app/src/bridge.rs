@@ -156,7 +156,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
         }
         /* a phone's alarm clock has no counterpart here */
         "reciteStart" | "reciteCmd" | "reciteState" | "reciteReading" | "reciteSay" => Some(json!(false)),
-        "setAlarm" | "pinWidget" | "cardHas" | "cardSave" | "wallSet" | "wallSave" | "canKeepCopy" | "keepCopy" => Some(json!(false)),
+        "setAlarm" | "pinWidget" | "cardHas" | "cardSave" | "wallSet" | "wallSave" | "wallMine" | "canKeepCopy" | "keepCopy" => Some(json!(false)),
 
         /* recitations: downloaded here, played by the page (shim.js) from https://adhkar.example/rec/ */
         "audioHave" => {

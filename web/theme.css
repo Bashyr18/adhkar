@@ -10840,25 +10840,27 @@ html.has-rail .view:not([data-cap='today']) > .top .me-btn {
   border: 1px solid var(--line2);
   box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.55);
   outline: 0;
-  animation: drop-in 120ms ease-out;
+  animation: drop-in 220ms cubic-bezier(0.22, 0.9, 0.3, 1);
 }
+/* It unrolls from its button and is solid from the first moment: let through, its words and those beneath it were mixed
+   for a blink, and that was seen as a flash. The room about it is for its shadow. */
 .drop.out {
-  animation: none;
-  opacity: 0;
-  transform: scale(0.96);
+  animation: drop-in 130ms ease-in reverse forwards;
   pointer-events: none;
-  transition:
-    opacity 90ms,
-    transform 90ms;
 }
 @keyframes drop-in {
   from {
-    opacity: 0.65;
-    transform: translateY(-3px);
+    clip-path: inset(0 0 100% 0 round 22px);
+  }
+  to {
+    clip-path: inset(-64px -64px -90px round 22px);
   }
 }
 html.calm .drop {
   animation: none;
+}
+html.calm .drop.out {
+  visibility: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
   .drop {

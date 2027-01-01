@@ -1554,8 +1554,29 @@
     sky.addEventListener('contextmenu', function (e) {
       if (!e.target.closest('a')) e.preventDefault();
     });
+    /* two quick taps at the masjid's door offer the other masjids, as holding does; the first tap is answered as ever */
+    var tap = null;
+    function door(e) {
+      var was = tap,
+        r = $('.sk-scene:not(.was) .sk-stone', sky);
+      r = r && r.getBoundingClientRect();
+      tap =
+        r &&
+        Math.abs(e.clientX - r.left - r.width / 2) < r.width * 0.42 &&
+        e.clientY > r.top + r.height * 0.3 &&
+        e.clientY < r.bottom + 8
+          ? [e.timeStamp, e.clientX, e.clientY]
+          : null;
+      if (!tap || !was || tap[0] - was[0] > 360 || Math.hypot(tap[1] - was[1], tap[2] - was[2]) > 32) return false;
+      tap = null;
+      return true;
+    }
     sky.addEventListener('click', function (e) {
-      if (e.target.closest('button,a') || sky._dragged) return;
+      if (e.target.closest('button,a') || sky._dragged) return void (tap = null);
+      if (door(e)) {
+        A.N.haptic('tick');
+        return A.land.sheet();
+      }
       var far = function (el) {
           var r = el && el.getBoundingClientRect();
           return r ? Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) : 1e9;
