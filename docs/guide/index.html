@@ -1533,11 +1533,18 @@
         position: absolute;
         inset-block-end: var(--at);
         inset-inline-start: var(--at);
-        width: clamp(50px, 6vw, 76px);
+        width: clamp(58px, 7.5vw, 96px);
         aspect-ratio: 1;
         border-radius: 50%;
-        background: rgb(9 10 15 / 0.7);
-        border: 1px solid rgb(255 255 255 / 0.35);
+        background: #e3bd7c;
+        box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+        transition: scale 0.25s var(--ease);
+      }
+      .film button:is(:hover, :focus-visible) i {
+        scale: 1.06;
+      }
+      .film button:active i {
+        scale: 0.96;
       }
       .film i::after {
         content: '';
@@ -1547,7 +1554,7 @@
         translate: 6% 0;
         width: 27%;
         height: 32%;
-        background: #e3bd7c;
+        background: #16120a;
         clip-path: polygon(0 0, 100% 50%, 0 100%);
       }
 
