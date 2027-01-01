@@ -106,3 +106,45 @@
   src: url(fonts/PlexArabic-700.woff2) format('woff2');
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
+
+/* the hands a wallpaper's words can be written in; each is fetched only when it is chosen */
+@font-face {
+  font-family: 'Wall Ruqaa';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Wall-ArefRuqaa.woff2) format('woff2');
+  unicode-range: U+0020, U+0600-06FF, U+200C-200F, U+FDF2, U+FDFA-FDFB;
+}
+@font-face {
+  font-family: 'Wall Kufi';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Wall-ReemKufi.woff2) format('woff2');
+  unicode-range: U+0020, U+0600-06FF, U+200C-200F, U+FDF2, U+FDFA-FDFB;
+}
+@font-face {
+  font-family: 'Wall Nastaliq';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Wall-Gulzar.woff2) format('woff2');
+  unicode-range: U+0020, U+0600-06FF, U+200C-200F, U+FDF2, U+FDFA-FDFB;
+}
+@font-face {
+  font-family: 'Wall Kano';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Wall-Alkalami.woff2) format('woff2');
+  unicode-range: U+0020, U+0600-06FF, U+200C-200F, U+FDF2, U+FDFA-FDFB;
+}
+@font-face {
+  font-family: 'Wall Katiba';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/Wall-Katibeh.woff2) format('woff2');
+  unicode-range: U+0020, U+0600-06FF, U+200C-200F, U+FDF2, U+FDFA-FDFB;
+}

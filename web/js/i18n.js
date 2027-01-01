@@ -3018,7 +3018,6 @@
     'The three Quls': 'المعوّذات الثلاث',
     'Three Quls after ṣalāh, 1 or 3 times': 'المعوّذات بعد الصلاة، مرة أو ثلاثًا',
     'Subḥānallāhi wa bi-ḥamdih (by the number of His creation)': 'سبحان الله وبحمده عدد خلقه',
-    'After Fajr · 3×': 'بعد الفجر · ٣×',
     'Seeking forgiveness a hundred times': 'الاستغفار مئة مرة',
     'The Prophet ﷺ told Juwayriyah these four phrases said three times after Fajr outweigh a whole morning of remembrance.':
       'أخبر النبي ﷺ جويرية أن هذه الكلمات الأربع ثلاث مرات بعد الفجر تزن ذكر صباح كامل.',

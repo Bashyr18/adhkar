@@ -23,7 +23,7 @@
   }
   function label(kind) {
     return kind === 'will'
-      ? txt('Waṣiyyah', 'الوصية')
+      ? txt('Waṣiyyah notes', 'ملاحظات الوصية')
       : kind === 'note'
         ? txt('Private notes', 'ملاحظات خاصة')
         : txt('Reflections', 'تأملات يومية');
@@ -566,7 +566,7 @@
       var rows = rowsOf(type);
       if (!rows.length)
         return type === 'will'
-          ? txt('Debts, trusts & records', 'ديون وأمانات ووثائق')
+          ? txt('Kept under your lock', 'محفوظة خلف قفلك')
           : txt('A moment to look back', 'وقفة مع النفس');
       var last = rows[0].entry.day,
         when = last === today ? txt('today', 'اليوم') : A.fmtDate(last, 'short');
@@ -903,17 +903,18 @@
       return (
         banner(section, addButton(section, will ? txt('New', 'جديد') : txt('Write', 'اكتب'))) +
         (will
-          ? '<div class="nb-templates">' +
+          ? /* a debt or a trust is written once, in the waṣiyyah itself, where it is counted before the shares */
+            '<div class="nb-templates">' +
             list
               .map(function (p, i) {
                 return (
-                  '<button type="button" data-nb="starter" data-template="' +
-                  i +
+                  '<a href="#/wasiyyah/' +
+                  ['money', 'trusts', 'papers'][i] +
                   '"><span class="nb-tpl-ic">' +
                   A.icon(['table', 'lock', 'book'][i], 's') +
                   '</span><span>' +
                   p[0] +
-                  '</span></button>'
+                  '</span></a>'
                 );
               })
               .join('') +
@@ -939,7 +940,7 @@
           ? (rows.length > 5 ? finder() : '') + '<div class="nb-list">' + byMonth(rows) + '</div>'
           : will
             ? '<p class="nb-none">' +
-              txt('What is owed, and where your signed will is held.', 'الحقوق، ومكان حفظ وصيتك الموقّعة.') +
+              txt('Anything more that you want kept under lock.', 'ما تريد حفظه خلف القفل فوق ذلك.') +
               '</p>'
             : '')
       );

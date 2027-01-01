@@ -1486,6 +1486,9 @@ void main(){vec4 c=texelFetch(t,ivec2(gl_FragCoord.xy),0)/n;vec3 k=c.a>1e-4?c.rg
     LIGHT.mirror = { ...LIGHT.wet, pool: 1 };
     LIGHT.mirrorn = { ...LIGHT.wetn, pool: 1 };
     LIGHT.chart = { ...LIGHT.wet, chart: 1 };
+    /* the night with every lamp out, for the wallpapers whose lights can be turned down */
+    LIGHT.nightoff = { ...LIGHT.night, lit: 0 };
+    LIGHT.blueoff = { ...LIGHT.blue, lit: 0 };
     const LAYER = { sky: 0, land: 1, clouds: 2, mist: 3, masjid: 4, haram: 4, sand: 4, court: 4, cloud: 5 };
     /* x, height, lean and a seed for each palm */
     const PALMS = {

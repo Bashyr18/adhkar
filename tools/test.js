@@ -440,7 +440,7 @@ shown.forEach(([f, src]) => {
     names = [
       ...js.slice(js.indexOf('ALL = ['), js.indexOf('FORMS = {')).matchAll(/^\s*\['([a-z]+)', '[^']+', '[^']+'/gm)
     ].map((m) => m[1]);
-  ok(names.length === 11, 'eleven wallpapers: ' + names.length);
+  ok(names.length === 15, 'fifteen wallpapers: ' + names.length);
   for (const n of names)
     for (const f of ['phone', 'tablet', 'desk'])
       ok(
@@ -448,6 +448,36 @@ shown.forEach(([f, src]) => {
           fs.existsSync(path.join(dir, 'view', n + '-' + f + '.webp')),
         n + ' for a ' + f
       );
+  /* and where a masjid stands in one, all that another needs to take its place */
+  const lands = Object.keys(
+      Object.fromEntries(
+        [
+          ...fs
+            .readFileSync(path.join(__dirname, '../web/js/land.js'), 'utf8')
+            .split('var LANDS = {')[1]
+            .split('};')[0]
+            .matchAll(/^\s*(''|[a-z]+): \[/gm)
+        ].map((m) => [m[1].replace(/'/g, ''), 1])
+      )
+    ),
+    scenes = [...js.slice(js.indexOf('SCENES = {'), js.indexOf('STAND = {')).matchAll(/^\s*([a-z]+): \{/gm)].map(
+      (m) => m[1]
+    );
+  ok(lands.length === 15 && scenes.length === 10, lands.length + ' masjids for ' + scenes.length + ' wallpapers');
+  for (const s of scenes)
+    for (const f of ['phone', 'tablet', 'desk'])
+      ok(
+        fs.existsSync(path.join(dir, 'bare', s + '-' + f + '.webp')) && js.includes("'" + s + '-' + f + "': ["),
+        s + ' for a ' + f + ' can take another masjid'
+      );
+  for (const l of lands) {
+    const at = path.join(__dirname, '../web/img/today', l);
+    ok(
+      ['lamp', 'snow'].every((d) => fs.existsSync(path.join(dir, d, (l || 'classic') + '.webp'))) &&
+        ['rise', 'night'].every((d) => fs.existsSync(path.join(at, 'masjid-' + d + '-xl.webp'))),
+      (l || 'classic') + ' can stand in a wallpaper'
+    );
+  }
 }
 
 /* a registered property has one meaning everywhere: a second use of its name in another file is silently lost (the gold

@@ -337,7 +337,7 @@ add('morning:adad', title='Subḥānallāhi wa bi-ḥamdih (by the number of His
     tr='Subḥānallāhi wa bi-ḥamdihī ʿadada khalqihī wa riḍā nafsihī wa zinata ʿarshihī wa midāda kalimātih.',
     en='Hallowed be Allah and praise is due to Him according to the number of His creation, according to the pleasure of His Self, according to the weight of His Throne, and according to the ink used in recording His words.',
     note='The Prophet ﷺ told Juwayriyah these four phrases said three times after Fajr outweigh a whole morning of remembrance.',
-    refs=[sunnah('Ṣaḥīḥ Muslim 2726', 'muslim:2726'), hisn(94)], tag='After Fajr · 3×')
+    refs=[sunnah('Ṣaḥīḥ Muslim 2726', 'muslim:2726'), hisn(94)], tag='After Fajr')
 add('istighfar100', title='Seeking forgiveness a hundred times',
     ar=between(96, 'أَسْتَغْفِرُ', 'إِلَيْهِ'), count=100,
     tr='Astaghfirullāha wa atūbu ilayh.',

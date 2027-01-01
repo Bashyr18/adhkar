@@ -579,6 +579,51 @@
     had[name] = v;
     el.style.setProperty(name, v);
   }
+  /* A sheet coloured through a property is, to the browser, another picture every time it is styled, however little has
+     changed: it paints the whole of it again. With the menu let down, the header folding or the first touch after a rest,
+     every sheet of the sky was painted again at once, and on a phone a part of it was missing for a blink. So while the
+     day stands still each sheet carries its picture written out in full, and is painted once. `by` is all its colours and
+     measures come from: when that is another, it is written out again. */
+  function keepFull(view) {
+    if (!view.isConnected || (view.parentNode && view.parentNode.classList.contains('looking'))) return;
+    var by = [
+        view.classList.contains('dusty'),
+        (view._vars || {})['--wl'],
+        (view._vars || {})['--we'],
+        innerWidth,
+        innerHeight,
+        document.documentElement.className.replace(/\brest\b/, ''),
+        document.documentElement.dataset.theme,
+        document.documentElement.dataset.season
+      ].join(),
+      list = [];
+    view.querySelectorAll('.sk-plates b, .sk-halo > i, .wx-over b, .wx-haze b').forEach(function (e) {
+      var p = e.parentNode,
+        v = p._vars || {},
+        key = by + [v['--k1'], v['--k2'], v['--k3'], v['--k4']].join();
+      if (e._full === key) return;
+      if (e._full) e.style.backgroundImage = '';
+      list.push([e, key]);
+    });
+    list
+      .map(function (x) {
+        return getComputedStyle(x[0]).backgroundImage;
+      })
+      .forEach(function (v, i) {
+        /* not on the page yet, or not shown: it is asked again the next time */
+        if (!v || v === 'none') return;
+        list[i][0].style.backgroundImage = v;
+        list[i][0]._full = list[i][1];
+      });
+  }
+  /* its colours are about to be told anew */
+  function renew(el) {
+    for (var e = el.firstElementChild; e; e = e.nextElementSibling)
+      if (e._full) {
+        e._full = '';
+        e.style.backgroundImage = '';
+      }
+  }
   /* The colour of the hour is still sheets, one for each hour of the day that changes it: this moment lies between two of
      them, the later fading in over the earlier. Each is painted once and only shown or put away. Painted over again as the
      day was moved past an hour, two at a time, they were more than a phone has room for, and the sky went dark for a blink. */
@@ -602,6 +647,7 @@
     }
     if (el._sig !== sig) {
       el._sig = sig;
+      renew(el);
       set(el, '--k1', cols[0]);
       set(el, '--k2', cols[1]);
       set(el, '--k3', cols[2]);
@@ -675,6 +721,7 @@
         for (var i = 0; i < list.length; i++) {
           var x = list[(view._turn = ((view._turn || 0) + 1) % list.length)];
           if ((x[0]._vars || {})[x[1]] !== x[2]) {
+            renew(x[0]);
             set(x[0], x[1], x[2]);
             return true;
           }
@@ -690,9 +737,11 @@
       view._softAt = 0;
       (function on() {
         if (next()) view._softRaf = requestAnimationFrame(on);
+        else keepFull(view);
       })();
     } else
       list.forEach(function (x) {
+        if ((x[0]._vars || {})[x[1]] !== x[2]) renew(x[0]);
         set(x[0], x[1], x[2]);
       });
   }
@@ -724,7 +773,10 @@
         [q('[data-sky-sun]'), '--k4', glow]
       ];
     colours(view, hour, moving);
-    if (!n.t) soft(view, lights, moving);
+    if (!n.t) {
+      soft(view, lights, moving);
+      if (!moving) keepFull(view);
+    }
     /* Moved by hand or by a touch, the hour changes sixty times a second. What the graphics card can do by itself (place,
        turn, fade) is told every frame; what would have to be painted again goes by small steps. */
     var step = function (v, of) {
@@ -827,6 +879,7 @@
     view.classList.toggle('glaring', shine > 0.02);
     lights.push([sun, '--low', low], [glare, '--low', low]);
     soft(view, lights, moving);
+    if (!moving && !view._softAt) keepFull(view);
     /* the air is brightest round the sun, wherever it stands */
     move(q('[data-sky-halo]'), day || near ? p[0] : A.ar() ? 20 : 80, day ? p[1] + 14 : 118);
     /* the moon where it is, if it is up */

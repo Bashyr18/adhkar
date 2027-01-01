@@ -509,7 +509,9 @@
               esc(name) +
               '"><b>' +
               ic('check', 'xs') +
-              '</b><span>' +
+              '</b><span' +
+              (name.indexOf(' ') > 0 ? ' class="two"' : '') +
+              '>' +
               esc(name) +
               '</span></button>'
             );

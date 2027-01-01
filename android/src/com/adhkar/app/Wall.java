@@ -108,6 +108,18 @@ final class Wall {
             try { src = d.decodeRegion(cut, o); } finally { d.recycle(); }
         }
         if (src == null) throw new IOException("region");
+        org.json.JSONArray bare = k.optJSONArray("bare");
+        if (bare != null) {
+            /* the place as it is without its masjid, for another to stand in */
+            if (!src.isMutable()) { Bitmap n = src.copy(Bitmap.Config.ARGB_8888, true); src.recycle(); src = n; }
+            BitmapFactory.Options half = new BitmapFactory.Options();
+            half.inSampleSize = sample;
+            Bitmap p;
+            try (InputStream in = open(c, "bare/" + bare.getString(0))) { p = BitmapFactory.decodeStream(in, null, half); }
+            if (p == null) throw new IOException("bare");
+            float on = src.getWidth() / (float) cut.width(), l = (bare.getInt(1) - cut.left) * on, t = (bare.getInt(2) - cut.top) * on;
+            lay(src, p, l, t, l + bare.getInt(3) * on, t + bare.getInt(4) * on);
+        }
         org.json.JSONArray m = k.optJSONArray("m");
         float soft = (float) Math.max(0, Math.min(1, k.optDouble("soft", 0)));
         Bitmap b = src;
@@ -131,17 +143,20 @@ final class Wall {
             from.recycle();
         }
         finish(b, 90 / sample);
-        String words = k.optString("words", "");
-        if (!words.isEmpty()) {
-            byte[] raw = android.util.Base64.decode(words, android.util.Base64.DEFAULT);
+        org.json.JSONArray over = k.optJSONArray("over");
+        for (int i = 0; over != null && i < over.length(); i++) {
+            org.json.JSONObject a = over.getJSONObject(i);
+            byte[] raw = android.util.Base64.decode(a.getString("p"), android.util.Base64.DEFAULT);
             Bitmap w = BitmapFactory.decodeByteArray(raw, 0, raw.length);
-            if (w != null) {
-                float s = b.getWidth() / (float) w.getWidth(), top = (float) k.optDouble("top", 0.4) * b.getHeight();
-                new android.graphics.Canvas(b).drawBitmap(w, null, new android.graphics.RectF(0, top, b.getWidth(), top + w.getHeight() * s), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
-                w.recycle();
-            }
+            if (w == null) throw new IOException("over");
+            float l = (float) a.getDouble("l") * b.getWidth(), top = (float) a.getDouble("t") * b.getHeight();
+            lay(b, w, l, top, l + (float) a.getDouble("w") * b.getWidth(), top + (float) a.getDouble("h") * b.getHeight());
         }
         return b;
+    }
+    private static void lay(Bitmap on, Bitmap p, float l, float t, float r, float b) {
+        new android.graphics.Canvas(on).drawBitmap(p, null, new android.graphics.RectF(l, t, r, b), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+        p.recycle();
     }
     /** in its own place, a strip at a time: a second picture of this size would be more than many phones can hold */
     private static void tint(Bitmap b, org.json.JSONArray m) throws org.json.JSONException {

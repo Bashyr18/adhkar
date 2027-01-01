@@ -163,9 +163,13 @@ module.exports = async (p) => {
       "window.__tabs===document.querySelector('.nb-tabs') && document.querySelector('[role=tab][aria-selected=true]').dataset.kind==='will'"
     )
   );
-  await click('starter');
-  assert.ok(await ev("document.getElementById('note').placeholder.includes('amount')"));
-  await click('home');
+  /* what the waṣiyyah already holds is opened there, and never asked for a second time here */
+  assert.deepEqual(
+    JSON.parse(
+      await ev("JSON.stringify([].map.call(document.querySelectorAll('.nb-templates a'),a=>a.getAttribute('href')))")
+    ),
+    ['#/wasiyyah/money', '#/wasiyyah/trusts', '#/wasiyyah/papers']
+  );
   await click('will');
   await p.shot('waṣiyyah');
   await click('prompt', { note: 'draft survives changing prompts' });

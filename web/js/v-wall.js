@@ -1,4 +1,4 @@
-/* Wallpapers: eleven quiet pictures, each composed on its own for a phone, a tablet and a desktop (tools/art/wallpapers.py).
+/* Wallpapers: fifteen quiet pictures, each composed on its own for a phone, a tablet and a desktop (tools/art/wallpapers.py).
    img/wall/<name>-<form>.webp is the picture itself, up to 9,600 across its longer side; view/ holds what is looked at
    here, so the large one is opened only to be saved or set. */
 (function () {
@@ -12,6 +12,9 @@
     };
   var ALL = [
       ['fajr', 'Fajr', 'الفجر'],
+      ['shafaq', 'Northern lights', 'الشفق القطبي'],
+      ['sahab', 'Above the clouds', 'فوق السحاب'],
+      ['majarra', 'Milky Way', 'درب التبانة'],
       ['sujud', 'Sujūd', 'السجود'],
       ['hilal', 'New moon', 'الهلال'],
       ['dabab', 'Mist', 'الضباب'],
@@ -21,7 +24,8 @@
       ['thalj', 'Snow', 'الثلج'],
       ['matar', 'Rain', 'المطر'],
       ['fanus', 'Lantern', 'الفانوس'],
-      ['ard', 'Earth', 'الأرض']
+      ['mihrab', 'Miḥrāb', 'المحراب'],
+      ['maa', 'Water', 'الماء']
     ],
     FORMS = {
       phone: [4320, 9600, 'Phone', 'هاتف'],
@@ -60,23 +64,351 @@
     TONES = [
       { id: 'own', en: 'Natural', ar: 'طبيعي', m: [1, 0, 0, 0, 1, 0, 0, 0, 1] },
       { id: 'warm', en: 'Warm', ar: 'دافئ', m: [1.07, 0.02, 0, 0, 1, 0, 0, 0.02, 0.84] },
+      { id: 'amber', en: 'Amber', ar: 'كهرماني', m: [1.08, 0.08, 0, 0.04, 0.95, 0, 0, 0.1, 0.56] },
+      { id: 'rose', en: 'Rose', ar: 'وردي', m: [1.04, 0.05, 0.03, 0.02, 0.88, 0.04, 0.05, 0.05, 0.9] },
+      { id: 'sage', en: 'Sage', ar: 'زيتي', m: [0.84, 0.08, 0, 0.04, 0.99, 0.01, 0.02, 0.16, 0.7] },
       { id: 'cool', en: 'Cool', ar: 'بارد', m: [0.86, 0, 0.02, 0, 0.98, 0.02, 0, 0.02, 1.07] },
+      { id: 'dusk', en: 'Dusk', ar: 'غسق', m: [0.84, 0.05, 0.08, 0.04, 0.84, 0.07, 0.08, 0.1, 0.98] },
+      { id: 'night', en: 'Night', ar: 'ليلي', m: [0.52, 0.08, 0.02, 0.06, 0.66, 0.06, 0.1, 0.16, 0.78] },
+      { id: 'sepia', en: 'Sepia', ar: 'بنّي', m: [0.4, 0.55, 0.12, 0.33, 0.49, 0.1, 0.24, 0.38, 0.08] },
       { id: 'grey', en: 'Grey', ar: 'رمادي', m: [0.3, 0.59, 0.11, 0.3, 0.59, 0.11, 0.3, 0.59, 0.11] }
     ],
+    /* six hands for the words. Each is shown by its own name; only: the letters it has, where it has not all of them */
+    HANDS = [
+      { id: 'naskh', en: 'Naskh', ar: 'نسخ', face: 'Amiri', k: 1 },
+      { id: 'ruqaa', en: 'Ruqʿah', ar: 'رقعة', face: 'Wall Ruqaa', k: 1.02, only: /^[\s\u0621-\u063a\u0640-\u0652]*$/ },
+      { id: 'kufi', en: 'Kūfī', ar: 'كوفي', face: 'Wall Kufi', k: 0.92, bare: true },
+      { id: 'nastaliq', en: 'Nastaʿlīq', ar: 'نستعليق', face: 'Wall Nastaliq', k: 0.86, wide: true },
+      { id: 'kano', en: 'Kano', ar: 'كانو', face: 'Wall Kano', k: 0.82, wide: true },
+      { id: 'thuluth', en: 'Katība', ar: 'كتيبة', face: 'Wall Katiba', k: 1.16 }
+    ],
+    INKS = [
+      ['ivory', '#fbf8f3', 'Ivory', 'عاجي'],
+      ['gold', '#ecd29a', 'Gold', 'ذهبي'],
+      ['sky', '#c9dcea', 'Sky', 'سماوي'],
+      ['dark', '#1d1a1c', 'Dark', 'داكن']
+    ],
+    /* the pictures in which something stands before the sky, that words can be laid behind (img/wall/front/) */
+    FRONT = [
+      'fajr',
+      'hilal',
+      'dabab',
+      'badr',
+      'sahel',
+      'layl',
+      'thalj',
+      'matar',
+      'fanus',
+      'maa',
+      'majarra',
+      'shafaq',
+      'sahab'
+    ],
+    STEP = 2.8 /* how far the ruler runs for each part of a hundred */,
+    taught = false,
     WORDS = ['subhanallah', 'alhamdulillah', 'allahuakbar', 'lailaha', 'astaghfirullah', 'salawat'],
     PLACES = [
       [0.37, 'Top', 'أعلى'],
       [0.56, 'Middle', 'وسط'],
       [0.8, 'Low', 'أسفل']
     ];
-  function plain() {
-    return { z: 1, x: 0.5, y: 0.6, light: 0, tone: 'own', soft: 0, words: '', text: A.S.profile.name || '', at: 0 };
+  /* ---------- another masjid in the same place ----------
+     land: whose masjid the picture was made with; day: drawn by daylight, its lamps out, and how bright they are when lit; m: how the scene colours what
+     stands in it; fade: where its foot is lost in mist or cloud; water: how dark it is given back, near and far; glow: the
+     lamplight about it. tools/art/wallpapers-swap.py makes what this is laid on, and tells where (STAND). */
+  var SCENES = {
+      fajr: {
+        land: '',
+        m: [0.973, -0.455, 0.42, 27.4, 0.021, 0.589, 0.344, 21.7, 0.013, -0.35, 1.307, 30.9],
+        water: [0.8, 0.46]
+      },
+      sahel: {
+        land: 'sahel',
+        day: 0.9,
+        m: [0.249, -0.167, 0.069, 83.5, 0.062, -0.001, 0.109, 40.2, 0.046, -0.212, 0.392, 24]
+      },
+      matar: {
+        land: 'nusantara',
+        day: 0.9,
+        m: [0.409, -0.45, 0.338, 76.2, 0.038, -0.101, 0.36, 89.3, -0.022, -0.162, 0.516, 82.5],
+        water: [0.66, 0.26]
+      },
+      dabab: {
+        land: 'maghreb',
+        day: 0.5,
+        m: [0.26, 0.191, -0.097, 147.1, -0.015, 0.408, -0.059, 137.9, -0.01, 0.05, 0.269, 132.5],
+        fade: [0.42, 0.86]
+      },
+      badr: { land: 'cairo', m: [0.67, 0.146, -0.063, 7.7, -0.039, 0.762, -0.053, 21.7, -0.005, 0.025, 0.578, 33.3] },
+      layl: {
+        land: 'najd',
+        m: [1.066, 0.052, -0.025, 2.5, 0.003, 1.108, -0.013, 1.5, -0.007, 0.04, 1.062, 1.7],
+        glow: 0.09
+      },
+      thalj: {
+        land: 'ottoman',
+        day: 0.6,
+        snow: 1,
+        m: [0.56, 0.032, 0.026, 84.8, 0.039, 0.427, 0.133, 89.9, 0.069, -0.239, 0.742, 96.6]
+      },
+      majarra: {
+        land: 'khorasan',
+        m: [1.024, 0.064, -0.028, 1.6, 0.002, 1.071, -0.013, 0.9, -0.007, 0.039, 1.026, 1.2],
+        glow: 0.12
+      },
+      shafaq: {
+        land: 'modern',
+        m: [1.013, 0.065, -0.028, 1.4, 0.002, 1.059, -0.013, 0.8, -0.007, 0.038, 1.015, 1],
+        glow: 0.1,
+        water: [0.78, 0.5]
+      },
+      sahab: {
+        land: 'gulf',
+        m: [1.111, 0.024, -0.014, 3.5, 0.004, 1.141, -0.013, 2.1, -0.007, 0.041, 1.097, 2.2],
+        fade: [0.6, 0.9],
+        glow: 0.2
+      }
+    },
+    /* the middle of its foot and its width, in parts of the picture; then, in pixels, the part kept bare */
+    STAND = {
+      'badr-desk': [0.66, 0.758, 0.19687, 4320, 1888, 1536, 1392],
+      'badr-phone': [0.5, 0.7486, 0.4, 1312, 5600, 1728, 1600],
+      'badr-tablet': [0.5, 0.718, 0.28, 2320, 2960, 1792, 1648],
+      'dabab-desk': [0.64, 0.86, 0.30378, 3904, 1632, 2208, 1664],
+      'dabab-phone': [0.5, 0.755, 0.61991, 1008, 4864, 2512, 1904],
+      'dabab-tablet': [0.5, 0.76, 0.42, 2048, 2480, 2512, 1904],
+      'fajr-desk': [0.5, 0.63418, 0.20247, 3072, 1184, 1568, 3088],
+      'fajr-phone': [0.5, 0.65727, 0.41991, 1280, 4496, 1808, 3600],
+      'fajr-tablet': [0.5, 0.63348, 0.29, 2288, 2192, 1856, 3696],
+      'layl-desk': [0.68, 0.80386, 0.1181, 3088, 1184, 4272, 2320],
+      'layl-phone': [0.5, 0.80129, 0.24005, 256, 5344, 3808, 2368],
+      'layl-tablet': [0.5, 0.78286, 0.17, 16, 1440, 6368, 3584],
+      'sahel-desk': [0.64, 0.752, 0.2362, 4032, 1536, 1808, 1712],
+      'sahel-phone': [0.5, 0.7404, 0.5, 1104, 5088, 2160, 2016],
+      'sahel-tablet': [0.5, 0.712, 0.34, 2144, 2512, 2160, 2048],
+      'thalj-desk': [0.5, 0.732, 0.2194, 3024, 1504, 1680, 1664],
+      'thalj-phone': [0.5, 0.7054, 0.45995, 1200, 4816, 1984, 1968],
+      'thalj-tablet': [0.5, 0.682, 0.31, 2240, 2400, 1968, 1968]
+    };
+  function moved(k) {
+    var c = SCENES[k.of];
+    return !!c && (k.land !== c.land || k.lamps !== (c.day ? 0 : 1));
+  }
+  var kept = {};
+  function pic(u) {
+    return (kept[u] =
+      kept[u] ||
+      new Promise(function (ok, no) {
+        var i = new Image();
+        i.onload = function () {
+          ok(i);
+        };
+        i.onerror = function () {
+          delete kept[u];
+          no(Error(u));
+        };
+        i.src = A.asset(u);
+      }));
+  }
+  /* what is needed to put it there */
+  function kitOf(k, f) {
+    if (!moved(k)) return Promise.resolve(null);
+    var c = SCENES[k.of],
+      n = k.land || 'classic';
+    return Promise.all([
+      pic('img/wall/bare/' + k.of + '-' + f + '.webp'),
+      pic(
+        c.snow
+          ? 'img/wall/snow/' + n + '.webp'
+          : 'img/today/' + (k.land ? k.land + '/' : '') + 'masjid-' + (c.day ? 'rise' : 'night') + '-xl.webp'
+      ),
+      pic('img/wall/lamp/' + n + '.webp')
+    ]).then(function (o) {
+      return { land: k.land, form: f, at: STAND[k.of + '-' + f], bare: o[0], body: o[1], lamp: o[2] };
+    });
+  }
+  /* the masjid itself, its lamps as high as they were set, in the light of this scene */
+  function masjidOf(k, kit, w) {
+    var c = SCENES[k.of],
+      cv = canvas(
+        Math.min(w, kit.body.naturalWidth),
+        (Math.min(w, kit.body.naturalWidth) * kit.body.naturalHeight) / kit.body.naturalWidth
+      ),
+      g = cv.getContext('2d', { willReadFrequently: true }),
+      lamps = function (how, a) {
+        if (!a) return;
+        g.globalAlpha = a;
+        g.globalCompositeOperation = how;
+        g.drawImage(kit.lamp, 0, 0, cv.width, cv.height);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(kit.body, 0, 0, cv.width, cv.height);
+        g.globalCompositeOperation = 'source-over';
+      };
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(kit.body, 0, 0, cv.width, cv.height);
+    /* by night it was drawn with its lamps lit, and what they give is taken from it */
+    if (!c.day) lamps('difference', 1 - k.lamps);
+    var d = g.getImageData(0, 0, cv.width, cv.height),
+      p = d.data,
+      m = c.m;
+    for (var i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      var R = p[i],
+        G = p[i + 1],
+        B = p[i + 2];
+      p[i] = R * m[0] + G * m[1] + B * m[2] + m[3];
+      p[i + 1] = R * m[4] + G * m[5] + B * m[6] + m[7];
+      p[i + 2] = R * m[8] + G * m[9] + B * m[10] + m[11];
+    }
+    g.putImageData(d, 0, 0);
+    /* by day they are lit over it */
+    if (c.day) lamps('lighter', k.lamps * c.day);
+    if (tinted(k)) {
+      d = g.getImageData(0, 0, cv.width, cv.height);
+      grade(d.data, matrix(k));
+      g.putImageData(d, 0, 0);
+    }
+    if (c.fade) {
+      var l = g.createLinearGradient(0, 0, 0, cv.height);
+      for (i = 0; i <= 8; i++) {
+        var t = i / 8;
+        l.addColorStop(c.fade[0] + (c.fade[1] - c.fade[0]) * t, 'rgba(0,0,0,' + (1 - t * t * (3 - 2 * t)) + ')');
+      }
+      g.globalCompositeOperation = 'destination-in';
+      g.fillStyle = l;
+      g.fillRect(0, 0, cv.width, cv.height);
+    }
+    return cv;
+  }
+  function blurred(c, r) {
+    if (r < 0.4) return c;
+    var o = canvas(c.width, c.height),
+      g = o.getContext('2d');
+    g.filter = 'blur(' + r + 'px)';
+    g.drawImage(c, 0, 0);
+    return o;
+  }
+  /* what is laid over the bare place, each with its left, top, width and height in parts of the picture w by h */
+  function standing(k, kit, w, h, q) {
+    var c = SCENES[k.of],
+      F = FORMS[kit.form],
+      r = cutOf(k, F[0], F[1], q),
+      on = w / r[2],
+      mw = kit.at[2] * F[0] * on,
+      mh = (mw * kit.body.naturalHeight) / kit.body.naturalWidth,
+      cx = (kit.at[0] * F[0] - r[0]) * on,
+      foot = (kit.at[1] * F[1] - r[1]) * on,
+      soft = k.soft * k.soft * w * 0.02,
+      all = [],
+      add = function (c, x, y, ww, hh) {
+        all.push({ c: c, l: x / w, t: y / h, w: ww / w, h: hh / h });
+      };
+    var key = [k.land, k.lamps, Math.round(mw), matrix(k)].join();
+    if (kit.key !== key) {
+      kit.one = masjidOf(k, kit, Math.round(mw));
+      kit.key = key;
+    }
+    var one = kit.one,
+      s = one.width / mw;
+    if (c.glow && k.lamps) {
+      var gl = canvas(256, 256),
+        gg = gl.getContext('2d'),
+        m = matrix(k),
+        rg = gg.createRadialGradient(128, 128, 0, 128, 128, 128),
+        hue = [0, 3, 6].map(function (i) {
+          return A.clamp(Math.round(255 * m[i] + 178 * m[i + 1] + 104 * m[i + 2]), 0, 255);
+        });
+      for (var i = 0; i <= 10; i++)
+        rg.addColorStop(i / 10, 'rgba(' + hue + ',' + c.glow * k.lamps * Math.pow(1 - i / 10, 2) + ')');
+      gg.fillStyle = rg;
+      gg.fillRect(0, 0, 256, 256);
+      add(gl, cx - mw * 1.05, foot - mw * 1.0, mw * 2.1, mw * 1.7);
+    }
+    if (c.water) {
+      var line = foot - 0.011 * mw,
+        deep = h - line,
+        wh = Math.min(one.height, Math.ceil(deep * s)),
+        edge = Math.round(one.width * 0.04);
+      if (wh > 4) {
+        var wa = canvas(one.width + edge * 2, wh),
+          wg = wa.getContext('2d'),
+          step = Math.max(1, Math.round(one.width / 900));
+        for (var y = 0; y < wh; y += step) {
+          var d = y / one.width,
+            sway = (Math.sin(y / step / 2.3) + Math.sin(y / step / 5.1 + 1.7)) * one.width * (0.0006 + 0.0042 * d);
+          wg.drawImage(one, 0, one.height - y - step, one.width, step, edge + sway, y, one.width, step + 0.5);
+        }
+        wg.globalCompositeOperation = 'source-atop';
+        var sh = wg.createLinearGradient(0, 0, 0, wh),
+          far = c.water[0] - (c.water[0] - c.water[1]) * Math.min(1, wh / s / deep);
+        sh.addColorStop(0, 'rgba(4,10,20,' + (1 - c.water[0]) + ')');
+        sh.addColorStop(1, 'rgba(4,10,20,' + (1 - far) + ')');
+        wg.fillStyle = sh;
+        wg.fillRect(0, 0, wa.width, wh);
+        add(
+          blurred(wa, Math.max(one.width * 0.0007, soft * s)),
+          cx - mw / 2 - edge / s,
+          line,
+          mw + (edge * 2) / s,
+          wh / s
+        );
+      }
+    }
+    if (soft) {
+      /* room for what spreads beyond its edge */
+      var out = Math.ceil(soft * s * 2.5),
+        big = canvas(one.width + out * 2, one.height + out * 2);
+      big.getContext('2d').drawImage(one, out, out);
+      add(blurred(big, soft * s), cx - mw / 2 - out / s, foot - mh - out / s, mw + (out * 2) / s, mh + (out * 2) / s);
+    } else add(one, cx - mw / 2, foot - mh, mw, mh);
+    return all;
+  }
+  function layAll(g, all, w, h) {
+    g.imageSmoothingQuality = 'high';
+    all.forEach(function (o) {
+      g.drawImage(o.c, o.l * w, o.t * h, o.w * w, o.h * h);
+    });
+  }
+  function bareOn(g, k, kit, w, q) {
+    var F = FORMS[kit.form],
+      r = cutOf(k, F[0], F[1], q),
+      on = w / r[2],
+      a = kit.at;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(kit.bare, (a[3] - r[0]) * on, (a[4] - r[1]) * on, a[5] * on, a[6] * on);
+  }
+  function plain(of) {
+    var c = SCENES[of];
+    return {
+      of: of,
+      land: c ? c.land : '',
+      lamps: c && !c.day ? 1 : 0,
+      z: 1,
+      x: 0.5,
+      y: 0.6,
+      light: 0,
+      tone: 'own',
+      force: 1,
+      heat: 0,
+      rich: 0,
+      soft: 0,
+      words: '',
+      text: A.S.profile.name || '',
+      hand: 'naskh',
+      ink: 'ivory',
+      size: 1,
+      at: 0,
+      wx: 0.5,
+      wy: PLACES[0][0],
+      behind: false
+    };
   }
   function same(k) {
     return (
       !k ||
       !k.on ||
-      (k.z === 1 && k.x === 0.5 && k.y === 0.6 && !k.light && k.tone === 'own' && !k.soft && !(k.words && said(k)))
+      (k.z === 1 && k.x === 0.5 && k.y === 0.6 && !tinted(k) && !moved(k) && !k.soft && !(k.words && said(k)))
     );
   }
   function said(k) {
@@ -102,12 +434,28 @@
       ch = cw / q;
     return [(w - cw) * k.x, (h - ch) * k.y, cw, ch];
   }
+  function tinted(k) {
+    return !!(k.light || k.heat || k.rich || (k.tone !== 'own' && k.force));
+  }
+  /* one matrix for all of it: the tone as strong as it was asked for, then how rich, how warm and how light */
   function matrix(k) {
     var t = TONES.filter(function (x) {
-      return x.id === k.tone;
-    })[0].m;
-    return t.map(function (v) {
-      return v * (1 + k.light);
+        return x.id === k.tone;
+      })[0].m,
+      grey = TONES[TONES.length - 1].m,
+      one = TONES[0].m,
+      rich = 1 + k.rich,
+      heat = [1 + 0.13 * k.heat, 1 + 0.015 * k.heat, 1 - 0.2 * k.heat],
+      a = t.map(function (v, i) {
+        return one[i] + (v - one[i]) * k.force;
+      }),
+      b = one.map(function (v, i) {
+        return grey[i] + (v - grey[i]) * rich;
+      });
+    return a.map(function (v, i) {
+      var r = Math.floor(i / 3) * 3,
+        c = i % 3;
+      return (b[r] * a[c] + b[r + 1] * a[c + 3] + b[r + 2] * a[c + 6]) * heat[r / 3] * (1 + k.light);
     });
   }
   function grade(d, m) {
@@ -166,61 +514,162 @@
           d[(y * w + x) * 4 + c] = v / 9;
         }
   }
-  /* the words alone, on glass: [canvas, how far down its top stands]; w and h are of the whole picture */
-  function wordsOf(k, w, h) {
+  function isAr(t) {
+    return /[\u0600-\u06ff]/.test(t);
+  }
+  function handOf(k, t) {
+    var h = HANDS.filter(function (x) {
+      return x.id === k.hand;
+    })[0];
+    return h.only && !h.only.test(t) ? HANDS[0] : h;
+  }
+  /* the words alone, on glass: { c: canvas, top: how far down it stands, box: where the words are }; w and h are of the
+     whole picture. front: what they pass behind, already cut to the picture's frame */
+  function wordsOf(k, w, h, front) {
     var t = k.words && said(k);
     if (!t) return null;
-    var ar = /[\u0600-\u06ff]/.test(t),
-      u = Math.min(w, h),
-      size = u * (ar ? (k.words === 'name' ? 0.1 : 0.115) : 0.072),
-      c = canvas(w, size * 2.6),
+    var ar = isAr(t),
+      hand = handOf(k, t);
+    /* the old hand was written without its vowels, and is clearer so */
+    if (hand.bare) t = t.replace(/[\u064b-\u0652\u0670]/g, '');
+    /* this one sets the marks within the great Name itself: given them as well, it puts them on its last letter */
+    if (hand.id === 'nastaliq')
+      t = t.replace(/\u0627\u0644\u0644\u064e?\u0651\u064e?\u0647/g, '\u0627\u0644\u0644\u0647');
+    if (hand.wide) t = t.replace(/ /g, '\u2002');
+    var u = Math.min(w, h),
+      size = u * (ar ? (k.words === 'name' ? 0.1 : 0.115) * hand.k : 0.072) * k.size,
+      c = canvas(1, 1),
       g = c.getContext('2d'),
-      face = function () {
-        g.font = (ar ? '400 ' : '500 ') + size + 'px ' + (ar ? 'Amiri' : 'Quicksand') + ', serif';
-      };
-    face();
-    var wide = g.measureText(t).width;
-    if (wide > w * 0.84) {
-      size *= (w * 0.84) / wide;
-      face();
+      dark = k.ink === 'dark',
+      set = function () {
+        g.font = (ar ? '400 ' : '500 ') + size + "px '" + (ar ? hand.face : 'Quicksand') + "', Amiri, serif";
+        g.direction = ar ? 'rtl' : 'ltr';
+        g.textAlign = 'center';
+        g.textBaseline = 'alphabetic';
+        return g.measureText(t);
+      },
+      m = set();
+    if (m.width > w * 0.9) {
+      size *= (w * 0.9) / m.width;
+      m = set();
     }
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.direction = ar ? 'rtl' : 'ltr';
-    g.shadowColor = 'rgba(0,0,0,.34)';
+    var up = m.actualBoundingBoxAscent,
+      down = m.actualBoundingBoxDescent,
+      l = m.actualBoundingBoxLeft,
+      r = m.actualBoundingBoxRight,
+      wide = l + r,
+      tall = up + down,
+      edge = u * 0.025,
+      room = size * 0.9,
+      /* the middle of the ink itself, kept within the picture */
+      x = A.clamp(k.wx * w, Math.min(w / 2, edge + wide / 2), Math.max(w / 2, w - edge - wide / 2)),
+      y = A.clamp(k.wy * h, edge + tall / 2, h - edge - tall / 2),
+      top = Math.round(y - tall / 2 - room);
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.ceil(tall + room * 2));
+    set();
+    g.shadowColor = dark ? 'rgba(255,255,255,.34)' : 'rgba(0,0,0,.34)';
     g.shadowBlur = size * 0.34;
     /* solid: where two letters join, glass over glass would show */
-    g.fillStyle = '#fbf8f3';
-    g.fillText(t, w / 2, c.height / 2);
-    return [c, Math.round(h * PLACES[k.at][0] - c.height / 2)];
+    g.fillStyle = INKS.filter(function (i) {
+      return i[0] === k.ink;
+    })[0][1];
+    g.fillText(t, x + (l - r) / 2, room + up);
+    if (front) {
+      g.shadowColor = 'transparent';
+      g.globalCompositeOperation = 'destination-out';
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(front, 0, 0, front.width, front.height, 0, -top, w, h);
+    }
+    return { c: c, top: top, box: [(x - wide / 2) / w, (y - tall / 2) / h, wide / w, tall / h], x: x / w, y: y / h };
   }
-  function faces() {
-    return document.fonts && document.fonts.load
-      ? Promise.all([
-          document.fonts.load('400 40px Amiri', 'الله'),
-          document.fonts.load('500 40px Quicksand', 'A')
-        ]).catch(function () {})
-      : Promise.resolve();
-  }
-  /* what is looked at while choosing: the same steps, on the small picture */
-  function look(cv, im, k, q) {
-    var c = cutOf(k, im.naturalWidth, im.naturalHeight, q),
-      w = cv.width,
-      h = cv.height,
+  /* what stands before the sky in this picture, in the frame it is cut to and as soft as it is */
+  function frontOf(k, mask, q, w, all) {
+    /* only a person's own name: the remembrance of Allah is never covered */
+    if (!k.behind || k.words !== 'name' || !said(k)) return null;
+    /* another masjid: its own shape, which is the last that was laid */
+    if (all) {
+      var own = canvas(w, w / q);
+      layAll(own.getContext('2d'), all.slice(-1), own.width, own.height);
+      return own;
+    }
+    if (!mask || !mask.naturalWidth) return null;
+    var c = cutOf(k, mask.naturalWidth, mask.naturalHeight, q),
+      cv = canvas(w, w / q),
       g = cv.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high';
-    g.drawImage(im, c[0], c[1], c[2], c[3], 0, 0, w, h);
-    soften(g, w, h, k.soft);
-    if (k.light || k.tone !== 'own') {
-      var d = g.getImageData(0, 0, w, h);
-      grade(d.data, matrix(k));
-      g.putImageData(d, 0, 0);
+    g.drawImage(mask, c[0], c[1], c[2], c[3], 0, 0, cv.width, cv.height);
+    if (k.soft) {
+      var dim = canvas(cv.width, cv.height),
+        d = dim.getContext('2d');
+      d.filter = 'blur(' + Math.max(0.5, k.soft * k.soft * cv.width * 0.02) + 'px)';
+      d.drawImage(cv, 0, 0);
+      return dim;
     }
-    var t = wordsOf(k, w, h);
-    if (t) g.drawImage(t[0], 0, t[1]);
+    return cv;
+  }
+  var masks = {};
+  function maskOf(x, f) {
+    if (FRONT.indexOf(x) < 0) return Promise.resolve(null);
+    var n = x + '-' + f;
+    return (masks[n] =
+      masks[n] ||
+      new Promise(function (ok) {
+        var i = new Image();
+        i.onload = function () {
+          ok(i);
+        };
+        i.onerror = function () {
+          delete masks[n];
+          ok(null);
+        };
+        i.src = A.asset('img/wall/front/' + n + '.webp');
+      }));
+  }
+  function faces(k) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var want = [document.fonts.load('400 40px Amiri', 'الله'), document.fonts.load('500 40px Quicksand', 'A')];
+    if (k && k.hand !== 'naskh') want.push(document.fonts.load("400 40px '" + handOf(k, '').face + "'", 'الله'));
+    return Promise.all(want).catch(function () {});
+  }
+  /* what is looked at while choosing: the same steps, on the small picture. The picture under the words is kept, so that
+     words being moved cost nothing but themselves */
+  function look(cv, im, k, q, mask, lines, kit) {
+    var w = cv.width,
+      h = cv.height,
+      g = cv.getContext('2d'),
+      told = [w, h, im.src, k.z, k.x, k.y, k.soft, matrix(k), kit ? [k.land, k.lamps] : ''].join();
+    if (cv._told !== told) {
+      var c = cutOf(k, im.naturalWidth, im.naturalHeight, q),
+        base = (cv._base = cv._base && cv._base.width === w && cv._base.height === h ? cv._base : canvas(w, h)),
+        b = base.getContext('2d', { willReadFrequently: true });
+      b.imageSmoothingQuality = 'high';
+      b.drawImage(im, c[0], c[1], c[2], c[3], 0, 0, w, h);
+      if (kit) bareOn(b, k, kit, w, q);
+      soften(b, w, h, k.soft);
+      if (tinted(k)) {
+        var d = b.getImageData(0, 0, w, h);
+        grade(d.data, matrix(k));
+        b.putImageData(d, 0, 0);
+      }
+      cv._all = kit ? standing(k, kit, w, h, q) : null;
+      if (kit) layAll(b, cv._all, w, h);
+      cv._told = told;
+    }
+    g.drawImage(cv._base, 0, 0);
+    var t = wordsOf(k, w, h, frontOf(k, mask, q, w, cv._all));
+    if (t) g.drawImage(t.c, 0, t.top);
+    /* the middle, shown as the words come to it */
+    if (lines) {
+      g.fillStyle = 'rgba(236,210,154,.85)';
+      var line = Math.max(1, Math.round(w / 420));
+      if (lines[0]) g.fillRect(Math.round(w / 2 - line / 2), 0, line, h);
+      if (lines[1]) g.fillRect(0, Math.round(h / 2 - line / 2), w, line);
+    }
+    return t;
   }
   /* the whole of it at its full size, for a browser and a computer */
-  async function whole(im, k, q) {
+  async function whole(im, k, q, mask, kit) {
     var c = cutOf(k, im.width, im.height, q),
       cv = canvas(Math.floor(c[2]), Math.floor(c[3])),
       g = cv.getContext('2d', { willReadFrequently: true }),
@@ -228,8 +677,9 @@
       h = cv.height;
     g.drawImage(im, Math.round(c[0]), Math.round(c[1]), w, h, 0, 0, w, h);
     im.close();
+    if (kit) bareOn(g, k, kit, w, q);
     soften(g, w, h, k.soft);
-    if (k.light || k.tone !== 'own')
+    if (tinted(k))
       for (var y = 0; y < h; y += 384) {
         var d = g.getImageData(0, y, w, Math.min(384, h - y));
         grade(d.data, matrix(k));
@@ -239,27 +689,34 @@
         });
       }
     await finish(g, w, h);
-    await faces();
-    var t = wordsOf(k, w, h);
-    if (t) g.drawImage(t[0], 0, t[1]);
+    await faces(k);
+    var all = kit ? standing(k, kit, w, h, q) : null;
+    if (kit) layAll(g, all, w, h);
+    var t = wordsOf(k, w, h, frontOf(k, mask, q, Math.min(w, 2160), all));
+    if (t) g.drawImage(t.c, 0, t.top);
     return cv;
   }
   /* the same choices for the phone to carry out */
-  function told(k, f) {
+  function told(k, f, mask, kit) {
     var q = shape(f),
       c = cutOf(k, FORMS[f][0], FORMS[f][1], q),
       w = Math.min(Math.floor(c[2]), 4320),
       h = w / q,
-      t = wordsOf(k, w, h);
+      all = kit ? standing(k, kit, w, h, q) : null,
+      t = wordsOf(k, w, h, frontOf(k, mask, q, Math.min(w, 2160), all)),
+      over = all || [];
+    if (t) over.push({ c: t.c, l: 0, t: t.top / h, w: 1, h: t.c.height / h });
     return JSON.stringify({
       q: q,
       z: k.z,
       x: k.x,
       y: k.y,
       soft: k.soft,
-      m: k.light || k.tone !== 'own' ? matrix(k) : null,
-      words: t ? t[0].toDataURL('image/png').split(',')[1] : '',
-      top: t ? t[1] / h : 0
+      m: tinted(k) ? matrix(k) : null,
+      bare: kit ? [k.of + '-' + f].concat(kit.at.slice(3)) : null,
+      over: over.map(function (o) {
+        return { p: o.c.toDataURL('image/png').split(',')[1], l: o.l, t: o.t, w: o.w, h: o.h };
+      })
     });
   }
   function sizeOf(k, f) {
@@ -354,7 +811,12 @@
         FORMS[f][1] +
         '</span>' +
         (canMake()
-          ? '<button type="button" class="wv-own" role="switch" data-w="own" aria-checked="false"><span>' +
+          ? '<button type="button" class="we-r" data-e="reset" aria-label="' +
+            L('Start again', 'البدء من جديد') +
+            '">' +
+            ic('reset', 's') +
+            '</button>' +
+            '<button type="button" class="wv-own" role="switch" data-w="own" aria-checked="false"><span>' +
             L('Customise', 'تخصيص') +
             '</span><i></i></button>'
           : '') +
@@ -447,30 +909,95 @@
       key,
       k,
       raf = 0,
+      mask = null,
+      kit = null,
+      laid = null,
+      lines = null,
       me = { on: false, moved: 0 };
     function draw() {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function () {
         if (!cv || !im.naturalWidth) return;
-        look(cv, im, k, q);
+        laid = look(cv, im, k, q, mask, lines, moved(k) ? kit : null);
         cv.classList.add('in');
         size();
-        pane.classList.toggle('changed', !same(k));
+        sh.classList.toggle('changed', !same(k));
       });
     }
-    function slider(n, label, min, max) {
+    /* a ruler under the thumb: it runs beneath a needle that stays, so the hand never hides what it sets. Underneath it is
+       an ordinary slider, for the keyboard and for those who listen. */
+    var DIALS = {
+      z: [L('Zoom', 'تكبير'), 0, 150, 0],
+      soft: [L('Blur', 'تمويه'), 0, 100, 0],
+      force: [L('Strength', 'القوة'), 0, 100, 100],
+      light: [L('Light', 'الإضاءة'), -65, 25, 0],
+      heat: [L('Warmth', 'الدفء'), -100, 100, 0],
+      rich: [L('Vivid', 'التشبّع'), -100, 60, 0],
+      size: [L('Size', 'الحجم'), 50, 180, 100],
+      lamps: [L('Lights', 'الأنوار'), 0, 100, 100]
+    };
+    /* the masjid that was chosen comes when its pictures have; what was there stays until then */
+    function bring() {
+      var of = key,
+        land = k.land;
+      if (!moved(k) || (kit && kit.land === land)) return draw();
+      kitOf(k, f).then(
+        function (o) {
+          if (!me.on || key !== of || k.land !== land) return;
+          kit = o;
+          draw();
+        },
+        function () {}
+      );
+    }
+    function dial(n, now) {
+      var d = DIALS[n];
       return (
-        '<label class="we-s"><span>' +
-        label +
-        '</span><input type="range" data-r="' +
+        '<div class="we-d' +
+        (now ? ' now' : '') +
+        '" data-dial="' +
+        n +
+        '"><span>' +
+        d[0] +
+        '</span><div class="we-ruler" dir="ltr"><i style="width:' +
+        (d[2] - d[1]) * STEP +
+        'px;--o:' +
+        (d[3] - d[1]) * STEP +
+        'px"></i><input type="range" data-r="' +
         n +
         '" min="' +
-        min +
+        d[1] +
         '" max="' +
-        max +
+        d[2] +
         '" aria-label="' +
-        label +
-        '"><output></output></label>'
+        d[0] +
+        '"></div><output></output></div>'
+      );
+    }
+    /* several things on one ruler: which of them it sets */
+    function dials(list) {
+      return (
+        '<div class="we-which">' +
+        list
+          .map(function (n, i) {
+            return (
+              '<button type="button" data-e="dial" data-v="' +
+              n +
+              '" aria-pressed="' +
+              !i +
+              '">' +
+              DIALS[n][0] +
+              '<b></b></button>'
+            );
+          })
+          .join('') +
+        '</div><div class="we-ds">' +
+        list
+          .map(function (n, i) {
+            return dial(n, !i);
+          })
+          .join('') +
+        '</div>'
       );
     }
     function picks(list, act, cls) {
@@ -497,26 +1024,51 @@
       );
     }
     function build() {
+      var scene = SCENES[k.of];
+      DIALS.lamps[3] = scene && scene.day ? 0 : 100;
       var parts = [
-        [
-          'frame',
-          L('Frame', 'الإطار'),
-          slider('z', L('Zoom', 'تكبير'), 0, 150) + slider('soft', L('Blur', 'تمويه'), 0, 100)
+        scene && [
+          'masjid',
+          L('Masjid', 'المسجد'),
+          'M12 3v2.2M6 20v-7.500c0-3.800 6-3.900 6-7.300 0 3.400 6 3.500 6 7.300V20M3.500 20h17M10 20v-3.500a2 2 0 0 1 4 0V20',
+          picks(
+            Object.keys(A.land.all).map(function (l) {
+              return [
+                l,
+                '<img src="' +
+                  A.asset('img/today/' + (l ? l + '/' : '') + 'masjid-night.webp') +
+                  '" alt="" loading="lazy" decoding="async"><span>' +
+                  A.T(A.land.all[l][0]) +
+                  '</span>'
+              ];
+            }),
+            'land',
+            'we-lands'
+          ) + dial('lamps', true)
         ],
+        ['frame', L('Frame', 'الإطار'), 'M7 3v14h14M3 7h14v14', dials(['z', 'soft'])],
         [
-          'colour',
-          L('Colour', 'اللون'),
+          'tone',
+          L('Tone', 'الدرجة'),
+          'M12 3.5s6 6.3 6 10.6a6 6 0 0 1-12 0c0-4.3 6-10.6 6-10.6zM9.2 14.5a2.8 2.8 0 0 0 2.8 2.8',
           picks(
             TONES.map(function (x) {
               return [x.id, '<canvas width="112" height="112"></canvas><span>' + L(x.en, x.ar) + '</span>'];
             }),
             'tone',
             'we-tones'
-          ) + slider('light', L('Light', 'الإضاءة'), -65, 25)
+          ) + dial('force', true)
+        ],
+        [
+          'light',
+          L('Light', 'الضوء'),
+          'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+          dials(['light', 'heat', 'rich'])
         ],
         [
           'words',
           L('Words', 'الكلمات'),
+          'M4 7h16M4 12h10M4 17h13',
           picks(
             [
               ['', L('None', 'بدون')],
@@ -529,38 +1081,71 @@
             'words',
             'we-words'
           ) +
-            '<div class="we-at"><input class="input we-n" type="text" maxlength="28" aria-label="' +
+            '<div class="we-at"><button type="button" class="we-place" data-e="at"><i></i></button><input class="input we-n" type="text" maxlength="28" aria-label="' +
             L('Name', 'الاسم') +
-            '" autocomplete="off">' +
+            '" autocomplete="off"><span class="we-say">' +
+            (matchMedia('(pointer: coarse)').matches
+              ? L('Drag the words. Pinch to resize.', 'اسحب الكلمات، وباعد بين إصبعيك لتكبيرها.')
+              : L('Drag the words. Scroll to resize.', 'اسحب الكلمات، وكبّرها بعجلة الفأرة.')) +
+            '</span>' +
+            (FRONT.indexOf(key.split('-')[0]) < 0
+              ? ''
+              : '<button type="button" class="we-behind" data-e="behind" aria-label="' +
+                L('Behind', 'خلف') +
+                '"><i></i></button>') +
+            '</div>'
+        ],
+        [
+          'font',
+          L('Font', 'الخط'),
+          'M17.5 7.5c-1-2-3-3-5-2.7-2.6.400-3.6 3.2-1.6 4.6 1.3.900 3.3.800 5 .1-5.4 1.2-8.9 3.7-8.9 6.6 0 2.6 2.9 3.9 6.3 3.4 1.7-.2 3.2-.8 4.4-1.7',
+          picks(
+            HANDS.map(function (x) {
+              return [
+                x.id,
+                x.ar,
+                ' lang="ar" aria-label="' + L(x.en, x.ar) + '" style="font-family:\'' + x.face + '\',Amiri"'
+              ];
+            }),
+            'hand',
+            'we-words we-hands'
+          ) +
+            '<div class="we-pair">' +
             picks(
-              PLACES.map(function (p, i) {
-                return [i, '<i class="we-p we-p' + i + '"></i>', ' aria-label="' + L(p[1], p[2]) + '"'];
+              INKS.map(function (x) {
+                return [x[0], '<i style="background:' + x[1] + '"></i>', ' aria-label="' + L(x[2], x[3]) + '"'];
               }),
-              'at',
-              'we-places'
+              'ink',
+              'we-inks'
             ) +
+            dial('size', true) +
             '</div>'
         ]
-      ];
+      ].filter(Boolean);
       pane.innerHTML =
+        parts
+          .map(function (o) {
+            return '<section class="we-b" data-tab="' + o[0] + '"><h4>' + o[1] + '</h4>' + o[3] + '</section>';
+          })
+          .join('') +
         '<div class="we-t" role="tablist">' +
         parts
           .map(function (o) {
-            return '<button type="button" role="tab" data-e="tab" data-v="' + o[0] + '">' + o[1] + '</button>';
+            return (
+              '<button type="button" role="tab" data-e="tab" data-v="' +
+              o[0] +
+              '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+              o[2] +
+              '"/></svg>' +
+              o[1] +
+              '</button>'
+            );
           })
           .join('') +
-        '<button type="button" class="we-r" data-e="reset" aria-label="' +
-        L('Start again', 'البدء من جديد') +
-        '">' +
-        ic('reset', 's') +
-        '</button></div>' +
-        parts
-          .map(function (o) {
-            return '<section class="we-b" data-tab="' + o[0] + '"><h4>' + o[1] + '</h4>' + o[2] + '</section>';
-          })
-          .join('');
+        '</div>';
+      $('.we-say', pane).hidden = taught;
       $('.we-n', pane).value = k.text;
-      tab('frame');
+      tab(scene ? 'masjid' : 'frame');
     }
     function tab(n) {
       pane.querySelectorAll('[role="tab"]').forEach(function (b) {
@@ -569,23 +1154,46 @@
       pane.querySelectorAll('section').forEach(function (s) {
         s.classList.toggle('now', s.dataset.tab === n);
       });
+      place();
+    }
+    function turn(box, n) {
+      box.querySelectorAll('[data-dial]').forEach(function (d) {
+        d.classList.toggle('now', d.dataset.dial === n);
+      });
+      box.querySelectorAll('[data-e="dial"]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.dataset.v === n));
+      });
     }
     /* every control says what the picture is now */
     function tell() {
       pane.querySelectorAll('[data-r]').forEach(function (r) {
         var n = r.dataset.r,
-          v = Math.round((n === 'z' ? k.z - 1 : k[n]) * 100);
+          v = Math.round((n === 'z' ? k.z - 1 : k[n]) * 100),
+          say = n === 'z' ? A.fmtN(k.z.toFixed(1)) + '×' : (v < 0 ? '\u2212' : '') + A.fmtN(Math.abs(v)),
+          b = $('[data-e="dial"][data-v="' + n + '"] b', pane);
         r.value = v;
-        r.style.setProperty('--p', ((v - r.min) / (r.max - r.min)) * 100 + '%');
-        r.nextElementSibling.textContent = n === 'z' ? A.fmtN(k.z.toFixed(1)) + '×' : A.fmtN(v);
+        r.setAttribute('aria-valuetext', say);
+        r.previousElementSibling.style.transform = 'translateX(' + -(v - r.min) * STEP + 'px)';
+        r.parentNode.nextElementSibling.textContent = say;
+        if (b) b.textContent = v ? say : '';
       });
-      ['tone', 'words', 'at'].forEach(function (n) {
+      ['tone', 'words', 'hand', 'ink', 'land'].forEach(function (n) {
         pane.querySelectorAll('[data-e="' + n + '"]').forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.dataset.v === String(k[n])));
         });
       });
       pane.classList.toggle('worded', !!k.words);
       pane.classList.toggle('named', k.words === 'name');
+      pane.classList.toggle('latin', !!k.words && !isAr(said(k)));
+      pane.classList.toggle('toned', k.tone !== 'own');
+      var b = $('.we-behind', pane);
+      if (b) b.setAttribute('aria-pressed', String(k.behind));
+      b = $('.we-place', pane);
+      b.dataset.at = k.at;
+      b.setAttribute(
+        'aria-label',
+        L('Place', 'الموضع') + (PLACES[k.at] ? ': ' + L(PLACES[k.at][1], PLACES[k.at][2]) : '')
+      );
     }
     /* each tone is shown on this very picture */
     function tones() {
@@ -629,7 +1237,15 @@
         s = Math.min(1, fw / iw, Math.max(80, fh) / ih);
         dx = side ? ((A.ar() ? 1 : -1) * (pane.offsetWidth + 28)) / 2 : 0;
         dy = top + fh / 2 - H / 2;
+      } else if (me.on && cv && SCENES[k.of] && $('section[data-tab="masjid"]', pane).classList.contains('now')) {
+        /* one that stands low is brought up from behind its controls */
+        var F = FORMS[f],
+          r = cutOf(k, F[0], F[1], q),
+          foot_ = (H - cv.offsetHeight) / 2 + ((STAND[k.of + '-' + f][1] * F[1] - r[1]) / r[3]) * cv.offsetHeight,
+          room = pane.getBoundingClientRect().top - sh.getBoundingClientRect().top - 14;
+        dy = -A.clamp(foot_ - room, 0, H * 0.3);
       }
+      sh.classList.toggle('lift', dy < 0 && !dx && s === 1);
       sh.style.setProperty('--dx', dx + 'px');
       strip.style.transform =
         me.on && (s !== 1 || dx || dy) ? 'translate(' + dx + 'px,' + dy + 'px) scale(' + s + ')' : '';
@@ -638,7 +1254,8 @@
       fig = figure;
       im = $('img', fig);
       key = x + '-' + f;
-      k = mine_[key] = mine_[key] || plain();
+      mask = laid = kit = null;
+      k = mine_[key] = mine_[key] || plain(x);
       k.on = me.on = true;
       own.setAttribute('aria-checked', 'true');
       pane.hidden = false;
@@ -658,7 +1275,12 @@
         measure();
         place();
         tones();
-        faces().then(draw);
+        maskOf(x, f).then(function (o) {
+          if (!me.on || key !== x + '-' + f) return;
+          mask = o;
+          draw();
+        });
+        faces(k).then(bring);
       };
       if (im.complete && im.naturalWidth) begin();
       else im.addEventListener('load', begin, { once: true });
@@ -670,7 +1292,7 @@
       k.on = me.on = false;
       cv = null;
       own.setAttribute('aria-checked', 'false');
-      sh.classList.remove('own', 'moving', 'bare');
+      sh.classList.remove('own', 'moving', 'bare', 'changed');
       pane.hidden = true;
       A.N.haptic('tick');
       place();
@@ -684,15 +1306,54 @@
     /* while something is being moved the rest steps back, so the picture is what is seen */
     function moving(on, only) {
       sh.classList.toggle('moving', on);
-      pane.querySelectorAll('.we-s').forEach(function (s) {
+      pane.querySelectorAll('.we-d').forEach(function (s) {
         s.classList.toggle('held', on && s === only);
       });
     }
-    /* one finger moves it, two make it larger; the wheel too. It never leaves an edge bare. */
+    /* one finger moves it, two make it larger; the wheel too. It never leaves an edge bare. A finger that comes down on the
+       words takes the words, and two there make them larger. */
     function hold(c) {
       var pts = new Map(),
         far = 0,
-        way = 0;
+        way = 0,
+        held = false,
+        from = [0, 0],
+        wait = 0;
+      /* held still, the picture is shown as it was made, for as long as it is held */
+      function asMade(on) {
+        clearTimeout(wait);
+        if (c.parentNode) c.parentNode.classList.toggle('was', on);
+        $('.sh-h h3', sh).textContent = on ? L('Original', 'الأصل') : im.alt;
+        sh.classList.toggle('moving', on);
+      }
+      c.tabIndex = 0;
+      function onWords(e) {
+        if (!laid) return false;
+        var b = c.getBoundingClientRect(),
+          x = (e.clientX - b.left) / b.width,
+          y = (e.clientY - b.top) / b.height,
+          /* never a smaller mark than a finger needs */
+          px = Math.max(14 / b.width, (48 / b.width - laid.box[2]) / 2),
+          py = Math.max(12 / b.height, (48 / b.height - laid.box[3]) / 2);
+        return (
+          x > laid.box[0] - px &&
+          x < laid.box[0] + laid.box[2] + px &&
+          y > laid.box[1] - py &&
+          y < laid.box[1] + laid.box[3] + py
+        );
+      }
+      /* the middle takes hold of words that come near it */
+      function lay(x, y, snap) {
+        var b = c.getBoundingClientRect(),
+          was = lines,
+          nx = snap && Math.abs(x - 0.5) * b.width < 7,
+          ny = snap && Math.abs(y - 0.5) * b.height < 7;
+        k.wx = A.clamp(nx ? 0.5 : x, 0, 1);
+        k.wy = A.clamp(ny ? 0.5 : y, 0, 1);
+        k.at = -1;
+        lines = nx || ny ? [nx, ny] : null;
+        if (lines && !(was && was[0] === nx && was[1] === ny)) A.N.haptic('tick');
+      }
       function by(dx, dy) {
         var b = c.getBoundingClientRect(),
           r = cutOf(k, im.naturalWidth, im.naturalHeight, q),
@@ -706,6 +1367,11 @@
         if (k.z < 1.015) k.z = 1;
         tell();
       }
+      function grow(z) {
+        k.size = A.clamp(z, 0.5, 1.8);
+        if (Math.abs(k.size - 1) < 0.02) k.size = 1;
+        tell();
+      }
       function gap() {
         var a = Array.from(pts.values());
         return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]);
@@ -713,73 +1379,165 @@
       c.addEventListener('pointerdown', function (e) {
         if (!me.on || e.button) return;
         c.setPointerCapture(e.pointerId);
-        if (!pts.size) way = 0;
+        if (!pts.size) {
+          way = 0;
+          held = onWords(e);
+          if (held) {
+            /* from where they are seen, which the picture's edge may have decided */
+            k.wx = laid.x;
+            k.wy = laid.y;
+            from = [k.wx, k.wy];
+          }
+        }
         pts.set(e.pointerId, [e.clientX, e.clientY]);
-        if (pts.size === 2) far = gap() / k.z;
+        clearTimeout(wait);
+        if (pts.size < 2 && !held && !same(k))
+          wait = setTimeout(function () {
+            way = 6;
+            asMade(true);
+            A.N.haptic('tick');
+          }, 420);
+        if (pts.size === 2) far = gap() / (held ? k.size : k.z);
       });
       c.addEventListener('pointermove', function (e) {
         var p = pts.get(e.pointerId);
-        if (!p || !me.on) return;
-        way += Math.hypot(e.clientX - p[0], e.clientY - p[1]);
+        if (!p || !me.on) {
+          if (!p) c.classList.toggle('onw', onWords(e));
+          return;
+        }
+        var dx = e.clientX - p[0],
+          dy = e.clientY - p[1];
+        way += Math.hypot(dx, dy);
         pts.set(e.pointerId, [e.clientX, e.clientY]);
+        if (held) {
+          var b = c.getBoundingClientRect();
+          from[0] = A.clamp(from[0] + dx / pts.size / b.width, 0, 1);
+          from[1] = A.clamp(from[1] + dy / pts.size / b.height, 0, 1);
+        }
         if (way < 6 && pts.size < 2) return;
+        if (c.parentNode.classList.contains('was')) return;
+        clearTimeout(wait);
         moving(true);
-        by((e.clientX - p[0]) / pts.size, (e.clientY - p[1]) / pts.size);
-        if (pts.size === 2) zoom(gap() / far);
+        if (held) lay(from[0], from[1], pts.size < 2);
+        else by(dx / pts.size, dy / pts.size);
+        if (pts.size === 2) (held ? grow : zoom)(gap() / far);
         draw();
       });
       ['pointerup', 'pointercancel'].forEach(function (n) {
         c.addEventListener(n, function (e) {
           pts.delete(e.pointerId);
           if (pts.size) return;
+          asMade(false);
           if (way >= 6) me.moved = e.timeStamp;
+          if (held) {
+            if (way >= 6) {
+              taught = true;
+              $('.we-say', pane).hidden = true;
+            }
+            held = false;
+            lines = null;
+            tell();
+            draw();
+          }
           moving(false);
         });
+      });
+      c.addEventListener('keydown', function (e) {
+        var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!d || !laid || !me.on) return;
+        e.preventDefault();
+        lay(laid.x + d[0] * 0.01, laid.y + d[1] * 0.01);
+        tell();
+        draw();
       });
       c.addEventListener(
         'wheel',
         function (e) {
           if (!me.on) return;
           e.preventDefault();
-          zoom(k.z * Math.exp(-e.deltaY / 600));
+          var by_ = Math.exp(-e.deltaY / 600);
+          if (onWords(e)) grow(k.size * by_);
+          else zoom(k.z * by_);
           draw();
         },
         { passive: false }
       );
     }
+    function put(r, v) {
+      var n = r.dataset.r;
+      v = A.clamp(v, +r.min, +r.max) / 100;
+      /* it rests where it was made */
+      if (Math.abs(v * 100 - DIALS[n][3]) < 3 && n !== 'z' && n !== 'soft') v = DIALS[n][3] / 100;
+      k[n] = n === 'z' ? 1 + v : v;
+      tell();
+      if (n === 'lamps') bring();
+      else draw();
+    }
     pane.addEventListener('input', function (e) {
-      var r = e.target.dataset.r;
-      if (r) {
-        var v = +e.target.value / 100;
-        /* it rests where it was made */
-        if (r === 'light' && Math.abs(v) < 0.035) v = 0;
-        k[r] = r === 'z' ? 1 + v : v;
+      if (e.target.dataset.r) return put(e.target, +e.target.value);
+      if (e.target.classList.contains('we-n')) {
+        k.text = e.target.value;
         tell();
-      } else if (e.target.classList.contains('we-n')) k.text = e.target.value;
-      draw();
+        draw();
+      }
     });
-    pane.addEventListener('pointerdown', function (e) {
-      if (e.target.dataset.r) moving(true, e.target.parentNode);
-    });
-    ['pointerup', 'pointercancel', 'change'].forEach(function (n) {
-      pane.addEventListener(n, function () {
-        moving(false);
+    /* the ruler goes with the finger; each fifth mark is felt */
+    (function () {
+      var at = null;
+      pane.addEventListener('pointerdown', function (e) {
+        var d = e.target.closest('.we-ruler');
+        if (!d || e.button) return;
+        var r = $('input', d);
+        at = { r: r, x: e.clientX, v: +r.value, notch: Math.round(+r.value / 5), id: e.pointerId };
+        d.setPointerCapture(e.pointerId);
+        moving(true, d.closest('.we-d'));
       });
-    });
-    pane.addEventListener('click', function (e) {
+      pane.addEventListener('pointermove', function (e) {
+        if (!at || e.pointerId !== at.id) return;
+        at.v = A.clamp(at.v - (e.clientX - at.x) / STEP, +at.r.min, +at.r.max);
+        at.x = e.clientX;
+        put(at.r, Math.round(at.v));
+        var n = Math.round(at.v / 5);
+        if (n !== at.notch) A.N.haptic('tick');
+        at.notch = n;
+      });
+      ['pointerup', 'pointercancel'].forEach(function (n) {
+        pane.addEventListener(n, function (e) {
+          if (!at || e.pointerId !== at.id) return;
+          at = null;
+          moving(false);
+        });
+      });
+    })();
+    sh.addEventListener('click', function (e) {
       var b = e.target.closest('[data-e]');
-      if (!b) return;
+      if (!b || !me.on) return;
       var a = b.dataset.e,
         v = b.dataset.v;
       A.N.haptic('tick');
       if (a === 'tab') return tab(v);
+      if (a === 'dial') return turn(b.closest('section'), v);
       if (a === 'reset') {
-        Object.assign(k, plain(), { on: true });
+        Object.assign(k, plain(k.of), { on: true });
         $('.we-n', pane).value = k.text;
-      } else k[a] = a === 'at' ? +v : v;
+      } else if (a === 'behind') k.behind = !k.behind;
+      else if (a === 'at') {
+        k.at = (k.at + 1) % PLACES.length;
+        k.wx = 0.5;
+        k.wy = PLACES[k.at][0];
+      } else k[a] = v;
       tell();
-      draw();
-      if (a === 'words') b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      bring();
+      if (a === 'hand') faces(k).then(draw);
+      if (a === 'words' || a === 'hand' || a === 'tone' || a === 'land')
+        b.parentNode.scrollBy({
+          left:
+            b.getBoundingClientRect().left +
+            b.offsetWidth / 2 -
+            b.parentNode.getBoundingClientRect().left -
+            b.parentNode.offsetWidth / 2,
+          behavior: 'smooth'
+        });
     });
     window.addEventListener('resize', function again() {
       if (!sh.isConnected) return window.removeEventListener('resize', again);
@@ -946,9 +1704,13 @@
     }, 45000);
     if (A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS) {
       if (!asIs) {
-        faces().then(function () {
-          if (!A.N.call('wallMine', x + '-' + f, what === 'save' ? 0 : at, file, told(k, f))) over(false);
-        });
+        Promise.all([maskOf(x, f), kitOf(k, f), faces(k)])
+          .then(function (o) {
+            if (!A.N.call('wallMine', x + '-' + f, what === 'save' ? 0 : at, file, told(k, f, o[0], o[1]))) over(false);
+          })
+          .catch(function () {
+            over(false);
+          });
         return;
       }
       if (!A.N.call(what === 'save' ? 'wallSave' : 'wallSet', x + '-' + f, what === 'save' ? file : String(at)))
@@ -964,7 +1726,7 @@
       .then(createImageBitmap)
       .then(async function (im) {
         if (!asIs)
-          return whole(im, k, shape(f)).then(function (cv) {
+          return whole(im, k, shape(f), await maskOf(x, f), await kitOf(k, f)).then(function (cv) {
             return A.N.encode(cv, 0.97).then(function (o) {
               cv.width = cv.height = 0;
               return o;

@@ -235,9 +235,23 @@ final class Overlay {
         pill.setClipChildren(false);
 
         Metrics m = metrics(c, wm);
+        /* A window that is moved and widened is moved first and drawn a moment later: the whole island jumped to the side and
+           back as a longer dhikr came. Where the phone can be told which part of a window takes the touch (Android 13), the
+           window is as wide as any dhikr may need from the beginning and never moves, and only the island in it does. */
+        final boolean fixed = Build.VERSION.SDK_INT >= 33;
         int width = say.set(c, m.width, 0, words, ar, line);
         int left = Math.max(dp(c, 8), Math.min(m.width - width - dp(c, 8), Math.round(m.cameraX - width / 2f)));
         morph.bead = Math.max(dp(c, 15), Math.min(width - dp(c, 15), Math.round(m.cameraX - left)));
+        final int[] at = {left, width};
+        final android.widget.FrameLayout stage = fixed ? new android.widget.FrameLayout(c) : null;
+        final View root = fixed ? stage : pill;
+        if (fixed) {
+            stage.setClipChildren(false);
+            stage.setOutlineProvider(null);
+            stage.setElevation(baseElev);   /* only so that the window leaves room for the island's shadow */
+            android.widget.FrameLayout.LayoutParams in = new android.widget.FrameLayout.LayoutParams(width, -2, Gravity.TOP | Gravity.LEFT);
+            stage.addView(pill, in);
+        }
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(width, WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
@@ -251,19 +265,48 @@ final class Overlay {
 
         line.setMaxLines(2);
         final int[] wide = {width};
+        /* the window: from the left edge of the widest island to its right */
+        final java.util.function.Consumer<Metrics> room = now -> {
+            int most = Math.min(dp(ctx, 352), now.width - dp(ctx, 16));
+            lp.width = Math.max(most, at[1]);
+            lp.x = Math.max(dp(ctx, 8), Math.min(now.width - lp.width - dp(ctx, 8), Math.round(now.cameraX - lp.width / 2f)));
+        };
+        final Runnable put = () -> {
+            android.widget.FrameLayout.LayoutParams in = (android.widget.FrameLayout.LayoutParams) pill.getLayoutParams();
+            in.width = at[1];
+            in.leftMargin = Math.max(0, at[0] - lp.x);
+            pill.setLayoutParams(in);
+        };
+        if (fixed) {
+            room.accept(m);
+            put.run();
+            pill.addOnLayoutChangeListener((v, l, t, r, b, a1, a2, a3, a4) -> touchOnly(stage, l, t, r, b));
+            pill.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) {
+                    v.post(() -> touchOnly(stage, v.getLeft(), v.getTop(), v.getRight(), v.getBottom()));
+                }
+                @Override public void onViewDetachedFromWindow(View v) { }
+            });
+        }
         pill.onResize = () -> {
-            if (shown != pill || !pill.isAttachedToWindow()) return;
+            if (shown != root || !pill.isAttachedToWindow()) return;
             Metrics changed = metrics(ctx, wm);
-            lp.width = Math.min(wide[0], changed.width - dp(ctx, 16));
-            lp.x = Math.max(dp(ctx, 8), Math.min(changed.width - lp.width - dp(ctx, 8), Math.round(changed.cameraX - lp.width / 2f)));
-            morph.bead = Math.max(dp(ctx, 15), Math.min(lp.width - dp(ctx, 15), Math.round(changed.cameraX - lp.x)));
+            at[1] = Math.min(wide[0], changed.width - dp(ctx, 16));
+            at[0] = Math.max(dp(ctx, 8), Math.min(changed.width - at[1] - dp(ctx, 8), Math.round(changed.cameraX - at[1] / 2f)));
+            morph.bead = Math.max(dp(ctx, 15), Math.min(at[1] - dp(ctx, 15), Math.round(changed.cameraX - at[0])));
             ar.setMaxLines(3);
             line.setMaxLines(2);
-            try { wm.updateViewLayout(pill, lp); } catch (RuntimeException e) { remove(); }
+            if (fixed) {
+                int x = lp.x, w = lp.width;
+                room.accept(changed);
+                put.run();
+                if (lp.x == x && lp.width == w) return;   /* the same screen: nothing but the island changes */
+            } else { lp.x = at[0]; lp.width = at[1]; }
+            try { wm.updateViewLayout(root, lp); } catch (RuntimeException e) { remove(); }
         };
-        wm.addView(pill, lp);
+        wm.addView(root, lp);
         owner = wm;
-        shown = pill;
+        shown = root;
         /* on screen now: the turn moves on and the clock starts from here, shared with the app */
         if (phrase.has("turn"))
             Store.prefs(app).edit().putInt("nudgeTurn", phrase.optInt("turn") + 1).putLong("nudgeLast", System.currentTimeMillis()).apply();
@@ -277,7 +320,7 @@ final class Overlay {
            flicked away or closed, it goes at once */
         final boolean[] soft = {true};
         Runnable gone = () -> {
-            if (shown != pill || pill.closing) return;
+            if (!on(pill) || pill.closing) return;
             pill.closing = true;
             pill.rest();
             words.setClickable(false);
@@ -292,13 +335,13 @@ final class Overlay {
         pill.onFlick = () -> { h.removeCallbacks(gone); soft[0] = false; gone.run(); };
         close.setOnClickListener(v -> { h.removeCallbacks(gone); soft[0] = false; gone.run(); });
         ring.setOnLongClickListener(v -> {
-            if (shown != pill) return false;
+            if (!on(pill)) return false;
             h.removeCallbacks(gone);
             /* Start activity while this authorised overlay is still visible (required for Android 14-16 BAL);
                MainActivity.onResume() dismisses it immediately, with a short fallback if launch is cancelled. */
             try { app.startActivity(Scheduler.routeIntent(app, "#/tracker")); }
             catch (RuntimeException e) { android.util.Log.w("Adhkar", "open tracker", e); }
-            h.postDelayed(() -> { if (shown == pill) remove(); }, 300);
+            h.postDelayed(() -> { if (on(pill)) remove(); }, 300);
             return true;
         });
         /* every tap on the words counts one more, up to a set of 33: the ring fills and shows how many, the island
@@ -309,7 +352,7 @@ final class Overlay {
         final int[] pacing = {0};
         final Runnable[] beat = new Runnable[1];
         final Runnable countOne = () -> {
-            if (shown != pill || pill.closing || count[0] >= SET) return;
+            if (!on(pill) || pill.closing || count[0] >= SET) return;
             int n = ++count[0];
             boolean full = n >= SET;
             if (!auto) Store.bumpNudge(app, say.id, 1);
@@ -362,7 +405,7 @@ final class Overlay {
             words.setContentDescription(say.arabic + " · " + label);
         };
         beat[0] = () -> {
-            if (pacing[0] != 1 || shown != pill || pill.closing) return;
+            if (pacing[0] != 1 || !on(pill) || pill.closing) return;
             if (!onScreen(app) || MainActivity.visible || !allowed(app)) { remove(); return; }
             countOne.run();
             if (pacing[0] == 1 && count[0] < SET) {
@@ -396,7 +439,7 @@ final class Overlay {
             describe.run();
         };
         ring.setOnClickListener(v -> {
-            if (shown == pill && !pill.closing && pacing[0] == 3) {
+            if (on(pill) && !pill.closing && pacing[0] == 3) {
                 pacing[0] = 0;
                 Store.bumpNudge(app, say.id, count[0]);
                 line.setText(L.t("Counted", "حُسبت"));
@@ -404,7 +447,7 @@ final class Overlay {
                 h.postDelayed(gone, 700);
                 return;
             }
-            if (shown != pill || pill.closing || count[0] >= SET) return;
+            if (!on(pill) || pill.closing || count[0] >= SET) return;
             if (pacing[0] == 0 && !auto) { countOne.run(); return; }
             if (haptics && pacing[0] == 0) v.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
             toggle.run();
@@ -412,12 +455,12 @@ final class Overlay {
         });
         words.setOnClickListener(v -> {
             if (pacing[0] == 3) { ring.performClick(); return; }
-            if (shown != pill || pill.closing || count[0] >= SET) return;
+            if (!on(pill) || pill.closing || count[0] >= SET) return;
             if (auto || pacing[0] != 0) ring.performClick(); else countOne.run();
         });
         /* sideways, before the counting begins: the words go with the finger, and another dhikr comes in their place */
         pill.words = words;
-        pill.free = () -> shown == pill && !pill.closing && count[0] == 0 && pacing[0] == 0;
+        pill.free = () -> on(pill) && !pill.closing && count[0] == 0 && pacing[0] == 0;
         /* the one that follows is read before it is asked for, its letters already shaped: a swipe waits for nothing */
         final JSONObject[] after = {null};
         final Runnable ready = () -> {
@@ -436,14 +479,14 @@ final class Overlay {
             if (haptics) words.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
             h.removeCallbacks(gone);
             Runnable swap = () -> {
-                if (shown != pill || pill.closing) return;
+                if (!on(pill) || pill.closing) return;
                 Metrics now = metrics(ctx, wm);
                 say.of(other, auto, ask);
                 remaining[0] = say.rep;
-                int was = lp.x, had = lp.width;
+                int was = at[0], had = at[1];
                 wide[0] = say.set(ctx, now.width, had, words, ar, line);
                 if (wide[0] != had) pill.onResize.run(); else { ar.setMaxLines(3); line.setMaxLines(2); }
-                if (motion && lp.width > had) morph.grow(was - lp.x, lp.x + lp.width - was - had, ring, close, words);
+                if (motion && at[1] > had) morph.grow(was - at[0], at[0] + at[1] - was - had, ring, close, words);
                 Store.prefs(app).edit().putInt("nudgeTurn", other.optInt("turn") + 1).putLong("nudgeLast", System.currentTimeMillis()).apply();
                 words.animate().cancel();
                 words.setTranslationX(motion ? -dir * dp(ctx, 16) : 0);
@@ -608,7 +651,7 @@ final class Overlay {
             run.addListener(new android.animation.AnimatorListenerAdapter() {
                 private boolean cut;
                 @Override public void onAnimationCancel(android.animation.Animator a) { cut = true; }
-                @Override public void onAnimationEnd(android.animation.Animator a) { if (!cut && shown == pill) remove(); }
+                @Override public void onAnimationEnd(android.animation.Animator a) { if (!cut && on(pill)) remove(); }
             });
             run.start();
         }
@@ -775,7 +818,7 @@ final class Overlay {
         }
         @Override public void onScreenStateChanged(int state) {
             super.onScreenStateChanged(state);
-            if (state == SCREEN_STATE_OFF) post(() -> { if (shown == this) remove(); });
+            if (state == SCREEN_STATE_OFF) post(() -> { if (on(this)) remove(); });
         }
         @Override protected void onDetachedFromWindow() {
             rest();
@@ -1133,7 +1176,7 @@ final class Overlay {
         label.setMaxWidth(lp.width);
         fit(label, title, lp.width - (need - (int) label.getPaint().measureText(title)), 11);
         pill.onResize = () -> {
-            if (shown != pill || !pill.isAttachedToWindow()) return;
+            if (!on(pill) || !pill.isAttachedToWindow()) return;
             place.run();
             try { wm.updateViewLayout(pill, lp); } catch (RuntimeException e) { remove(); }
         };
@@ -1146,7 +1189,7 @@ final class Overlay {
         Handler h = new Handler(Looper.getMainLooper());
         Runnable clock = new Runnable() {
             @Override public void run() {
-                if (shown != pill) return;
+                if (!on(pill)) return;
                 long remaining = end - System.currentTimeMillis();
                 if (!allowed(app) || !onScreen(app) || MainActivity.visible) { remove(); return; }
                 if (remaining <= 0) {
@@ -1169,7 +1212,7 @@ final class Overlay {
             }
         };
         pill.onFlick = () -> {
-            if (shown != pill || pill.closing) return;
+            if (!on(pill) || pill.closing) return;
             pill.closing = true;
             h.removeCallbacks(clock);
             morph.close(false);
@@ -1183,6 +1226,15 @@ final class Overlay {
             catch (RuntimeException e) { android.util.Log.w("Adhkar", "open countdown", e); }
         });
     }
+
+    /** Only the island takes the touch: what lies beside it in its window belongs to the app beneath. */
+    private static void touchOnly(View stage, int l, int t, int r, int b) {
+        if (Build.VERSION.SDK_INT < 33 || stage.getRootSurfaceControl() == null) return;
+        stage.getRootSurfaceControl().setTouchableRegion(new android.graphics.Region(l, t, r, b));
+    }
+
+    /** the island on screen now, whether it is the window itself or stands inside one */
+    private static boolean on(View pill) { return shown != null && (shown == pill || (Object) shown == pill.getParent()); }
 
     private static void remove() {
         View v = shown;

@@ -4523,9 +4523,10 @@ html[dir='rtl'] .dnudge.dn-island .dn-progress .dn-fill {
     transform 0.15s cubic-bezier(0.4, 0, 1, 1),
     opacity 0.13s linear;
 }
+/* the next words come in close and already half there: from nothing they would blink */
 .dnudge.dn-island.from .dn-main > * {
-  transform: translateX(calc(var(--dir, 1) * -34px));
-  opacity: 0;
+  transform: translateX(calc(var(--dir, 1) * -16px));
+  opacity: 0.35;
   transition: none;
 }
 .dnudge.dn-island.fit {
@@ -5412,6 +5413,14 @@ html.calm .dnudge.dn-island.in {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* "Jumuʿah or Dhuhr" stands on two lines under its own circle */
+.pdots .pdot span.two {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
 }
 .pdot.later {
   opacity: 1;
@@ -11574,7 +11583,8 @@ body:has(.rem-hub) #toast.on {
     width: 44px;
     height: 44px;
   }
-  .view[data-cap].compact .me-btn > i {
+  /* by its own name: asked for as "i", every sheet of the sky was styled, and painted, again with the header */
+  .view[data-cap].compact .me-i {
     inset-inline-end: 0;
     bottom: 1px;
     width: 16px;
@@ -11627,6 +11637,16 @@ body:has(.rem-hub) #toast.on {
   }
   .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
     opacity: 1;
+  }
+  /* Under the title the bar keeps the one size, and is only moved up as the title draws in: made anew at another size in
+     the very moment it shows, a part of it was missing for a blink. */
+  html:not(.has-rail) .view[data-cap] > .top::before {
+    bottom: auto;
+    height: calc(var(--cap-rest, 100%) + 7px + var(--sat));
+    will-change: opacity, transform;
+  }
+  html:not(.has-rail) .view[data-cap].compact > .top::before {
+    transform: translateY(calc(var(--cap-h) - var(--cap-rest)));
   }
   .view[data-cap='search'].compact > .sr-bar::before {
     inset-inline: 0;

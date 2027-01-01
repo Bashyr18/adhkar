@@ -1157,6 +1157,7 @@
     from.setAttribute('aria-expanded', 'true');
     var o = {
       el: p,
+      light: true,
       close: function (silent) {
         if (o.closed) return;
         o.closed = true;
@@ -1222,7 +1223,7 @@
       (A.nudgeQuiet() ? ' is-quiet' : '') +
       '" data-a="me" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false">' +
       A.avatar(42) +
-      '<i>' +
+      '<i class="me-i">' +
       ic('down', 'xs') +
       '</i></button>'
     );
@@ -2865,7 +2866,8 @@
      reader, and the bar steps out on full-screen pages */
   /* What lies under a sheet is hidden from the screen reader at once, and then put out of reach altogether. That last makes the browser style the whole
      page again, so it is done once the sheet has come up: until then the scrim takes every touch and the sheet holds the
-     focus. A reader open over the page is as before. */
+     focus. A reader open over the page is as before. The small panel (A.drop) never goes that far: its pane takes the touches
+     and it holds the focus itself, and the whole page styled again for it was seen on the phone as a blink of the sky. */
   var layT = 0;
   A.syncLayers = function (now) {
     clearTimeout(layT);
@@ -2879,11 +2881,18 @@
   };
   function layers() {
     var reader = $('.reader:not(.out)'),
-      over = !!sheetStack.length || A.readerOpen(),
+      held = sheetStack.some(function (s) {
+        return !s.light;
+      }),
+      over = held || A.readerOpen(),
       bare = nav.classList.contains('hide');
-    if (reader) under(reader, !!sheetStack.length);
+    if (reader) under(reader, held);
     under(app, over);
     under(nav, over || bare);
+    if (sheetStack.length)
+      [app, nav, reader].forEach(function (e) {
+        if (e) e.setAttribute('aria-hidden', 'true');
+      });
   }
   function under(el, on) {
     if (el.inert !== on) el.inert = on;

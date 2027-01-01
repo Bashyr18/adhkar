@@ -294,7 +294,7 @@
       main.style.removeProperty('--dx');
       main.style.removeProperty('--fade');
     }
-    function another(dir) {
+    function another(dir, carried) {
       if (el !== mine || !island || n || pacing || swapT) return;
       var next = phrase();
       if (!next) return;
@@ -333,7 +333,8 @@
           release();
           shown();
         },
-        quick ? 0 : 55
+        /* a finger has already carried the old words off */
+        quick || carried ? 0 : 55
       );
     }
     /* the first tap: the prompt gives its place back to the words */
@@ -565,7 +566,7 @@
       drop();
       if (el !== mine) return;
       if (was === 'x' && !n && !pacing && (Math.abs(dx) > 46 || (Math.abs(dx) > 18 && Math.abs(dx) / ms > 0.4)))
-        return another(dx < 0 ? -1 : 1);
+        return another(dx < 0 ? -1 : 1, true);
       undrag();
     });
     mine.addEventListener('pointercancel', function () {

@@ -42,7 +42,7 @@ python tools/art/palms.py <folder> [grove]       # for trees and groves
 | `friday` | `tools/art/friday.html` | `web/img/today/friday-*` | the miḥrāb and minbar |
 | `cards` | `tools/art/sky.html` | `web/img/today/**/masjid-{night,rise,noon}-xl.webp` | the same masjids drawn large, for a share picture that is saved (`XL=1 python tools/art/pack.py lands <folder>`) |
 | `greet`, `jumuah` | `tools/art/greet.html`, `friday.html` | `web/img/greet/` | the great days; `greetxl` and `jumuahxl` draw them large for saving (`XL=1 python tools/art/pack.py greet <folder>`) |
-| wallpapers | `tools/art/wallpapers.py` | `web/img/wall/` | ten pictures, each drawn for phone, tablet and desktop; packed by `wallpapers-pack.py` |
+| wallpapers | `tools/art/wallpapers.py` | `web/img/wall/` | fifteen pictures, each drawn for phone, tablet and desktop; packed by `wallpapers-pack.py`. `wallpapers-swap.py` makes what lets any masjid stand in those that have one (`bare/`, `lamp/`, `snow/`), and prints `STAND` for `v-wall.js` |
 | `lantern` | `tools/art/lantern.html` | `web/img/ramadan/` | the Ramaḍān lanterns, whole and broken, day and night |
 
 **Lights:** `rise`, `noon`, `set`, `blue`, `night`, and for weather `wet`, `wetn`, `snow`, `snown` (the ones ending in `n` are by night). A new land or tree needs every one.
@@ -67,7 +67,7 @@ Drawn on their own: the birds (`tools/art/flock.py`), the sun's glare (`glare.py
 
 | What | Where | Made by |
 |---|---|---|
-| Quicksand, Amiri, Amiri Quran, Plex Arabic | `web/fonts/` | all under the Open Font License |
+| Quicksand, Amiri, Amiri Quran, Plex Arabic; for wallpapers Reem Kufi, Gulzar, Alkalami, Katibeh, Aref Ruqaa (`Wall-*`) | `web/fonts/` | all under the Open Font License |
 | The same for Android's own views | `android/res/font/` | `python -I tools/build_android_fonts.py` |
 | 34,000 places | `web/js/cities.js`, `web/cities-extra.js` | `python tools/build_cities.py cities15000.zip countryInfo.txt`, from GeoNames |
 

@@ -36,7 +36,8 @@ Bundled in `web/fonts/` and `docs/guide/fonts/`, each under the SIL Open Font Li
 - Quicksand, by Andrew Paglinawan
 - Amiri and Amiri Quran, by Khaled Hosny
 - IBM Plex Sans Arabic, by IBM
-- Aref Ruqaa, by the Aref Ruqaa Project Authors, and Alyamama, by the Alyamama Project Authors (the guide's Arabic page)
+- Aref Ruqaa, by the Aref Ruqaa Project Authors, and Alyamama, by the Alyamama Project Authors (the guide's Arabic page; Aref Ruqaa also on wallpapers)
+- Reem Kufi, by the Reem Kufi Project Authors; Gulzar, by the Gulzar Project Authors; Alkalami, by SIL International; and Katibeh, by KB-Studio, Lasse Fister and Eduardo Tunni (wallpapers)
 
 The Qurʾān's pages are the Madinah Muṣḥaf of the King Fahd Glorious Qurʾān Printing Complex. Their words are the Complex's own page fonts of the 1405 printing (`web/quran/`, `web/fonts/mushaf-head.woff2`, `mushaf-num.woff2`, and `verses.quran.foundation` for the pages fetched when they are opened), served by Quran.com and used unaltered, each checked against its SHA-256. The sūrahs' titles, the bismillāh and the two opening pages (`web/fonts/mushaf-art.woff2`, `web/img/quran-1.svg`, `quran-2.svg`) are outlines from the Complex's digital muṣḥaf of 1441 (qurancomplex.gov.sa), copied point for point. The frame, the medallions and the banners are drawn by the app after page images supplied by the project's owner. The Complex has no part in this app.
 
