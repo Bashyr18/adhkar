@@ -137,7 +137,7 @@ urls = ['guide/', 'about/', 'ar/', 'privacy.html']
 g = DOCS / 'guide' / 'index.html'
 s = g.read_text(encoding='utf-8')
 mark = '<!-- facts: tools/site.py -->'
-block = f'{mark}\n    {ld(app("en"), film)}\n    <!-- /facts -->'
+block = f'{mark}\n    <!-- prettier-ignore -->\n    {ld(app("en"), film)}\n    <!-- /facts -->'
 s = re.sub(re.escape(mark) + r'.*?<!-- /facts -->', lambda m: block, s, flags=re.S) if mark in s else s.replace('    <link rel="icon" href="logo.webp"', f'    {block}\n    <link rel="icon" href="logo.webp"', 1)
 g.write_text(s, encoding='utf-8', newline='\n')
 print('docs/about, docs/ar, sitemap.xml, llms.txt and the guide\u2019s facts, for', VERSION)

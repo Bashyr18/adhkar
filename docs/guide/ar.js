@@ -6,7 +6,8 @@
   const join = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join('، ') + ' و' + a.at(-1));
   window.AR = {
     text: {
-      'Adhkar: Free Islamic App for Quran, Adhkar & Prayer Times': 'أذكار: تطبيق إسلامي مجاني للقرآن والأذكار ومواقيت الصلاة',
+      'Adhkar: Free Islamic App for Quran, Adhkar & Prayer Times':
+        'أذكار: تطبيق إسلامي مجاني للقرآن والأذكار ومواقيت الصلاة',
       'All it holds': 'كل ما فيه',
       Adhkār: 'أذكار',
       Donate: 'تبرّع',
