@@ -419,15 +419,23 @@
   var eye =
     window.IntersectionObserver &&
     new IntersectionObserver(function (l) {
-      listen(l[l.length - 1].isIntersecting);
+      listen((sight = l[l.length - 1].isIntersecting));
     });
+  var sight = false;
   /* the sensor is read only while they are in sight */
   function listen(on) {
-    on = on && !document.hidden && !still();
+    on = on && !document.hidden && !still() && !document.documentElement.classList.contains('rest');
     if (on === seen) return;
     seen = on;
     window[on ? 'addEventListener' : 'removeEventListener']('devicemotion', moved);
   }
+  /* nor while the app rests: each reading wakes the page */
+  document.addEventListener('app-rest', function () {
+    listen(false);
+  });
+  document.addEventListener('app-wake', function () {
+    if (sight) listen(true);
+  });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) listen(false);
     else if (box && A.live(box) && box.offsetParent) listen(true);

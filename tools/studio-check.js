@@ -36,6 +36,9 @@ module.exports = async (p) => {
     await p.size(w, h, 1);
     await p.send('Page.navigate', { url: process.env.CDP_ORIGIN + '?' + lang + w + '#/' });
     await p.wait(1900);
+    /* on a Friday its card stands above the sky, and the door may be below the fold */
+    await p.eval("document.querySelector('.sk-scene:not(.was) .sk-stone').scrollIntoView({block:'center'});1");
+    await p.wait(200);
     const r = await J(
       "(r=>[r.left,r.top,r.width,r.height])(document.querySelector('.sk-scene:not(.was) .sk-stone').getBoundingClientRect())"
     );

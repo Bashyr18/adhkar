@@ -2804,6 +2804,7 @@
     if (r.classList.contains('rest')) {
       r.classList.remove('rest');
       A.grove.wake();
+      document.dispatchEvent(new Event('app-wake'));
     }
     restAt = performance.now() + REST_MS;
     if (restT !== null) return;
@@ -2815,6 +2816,7 @@
       }
       restT = null;
       r.classList.add('rest');
+      document.dispatchEvent(new Event('app-rest'));
     }, REST_MS);
   };
   A.cur = function () {

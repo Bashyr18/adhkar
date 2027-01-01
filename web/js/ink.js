@@ -339,6 +339,19 @@
       true
     );
   }
+  /* the sensor wakes the whole page sixty times a second: it is heard only while the app is being used */
+  function hear(on) {
+    removeEventListener('deviceorientation', lean);
+    if (on && !document.documentElement.classList.contains('rest')) addEventListener('deviceorientation', lean);
+  }
+  document.addEventListener('app-rest', function () {
+    hear(false);
+  });
+  document.addEventListener('app-wake', function () {
+    if (!X || !X.on) return;
+    X.held = null;
+    hear(true);
+  });
   function lean(e) {
     var x = X;
     if (!x || !x.on || e.gamma == null) return;
@@ -412,6 +425,7 @@
         if (x.eye) x.eye.disconnect();
         x.eye = new IntersectionObserver(function (l) {
           x.on = l[l.length - 1].isIntersecting && !document.hidden;
+          hear(x.on);
           if (x.on) wake(x);
         });
         x.eye.observe(host);
@@ -423,8 +437,7 @@
           }
         });
         x.sized.observe(host);
-        removeEventListener('deviceorientation', lean);
-        addEventListener('deviceorientation', lean);
+        hear(true);
       },
       function () {
         host.classList.remove('soon');
@@ -445,7 +458,7 @@
   }
   /* left behind with its page: nothing listens */
   A.inkRest = function () {
-    removeEventListener('deviceorientation', lean);
+    hear(false);
     if (!X) return;
     X.on = false;
     if (X.eye) X.eye.disconnect();

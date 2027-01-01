@@ -6,6 +6,9 @@ module.exports = async function (p) {
   await p.send('Page.addScriptToEvaluateOnNewDocument', {
     source: `(()=>{
       if(!localStorage.getItem('adhkar.v10'))localStorage.setItem('adhkar.v10', JSON.stringify({v:10,profile:{name:'Test',onboarded:true,since:'2026-01-01'},loc:{lat:6.52,lng:3.38,name:'Lagos',country:'Nigeria',tz:1},prefs:{lang:'${process.env.LANG_ === 'ar' ? 'ar' : 'en'}',motion:true},hints:{today:1,tracker:1},quran:{hint:1,at:{p:100,t:1}}}));
+      window.__tilt=0;const on=window.addEventListener,off=window.removeEventListener,had=new Set();
+      window.addEventListener=function(t,f,o){if(t==='deviceorientation'&&!had.has(f)){had.add(f);__tilt++}return on.call(this,t,f,o)};
+      window.removeEventListener=function(t,f,o){if(t==='deviceorientation'&&had.delete(f))__tilt--;return off.call(this,t,f,o)};
       const add=EventTarget.prototype.addEventListener;window.__heard=new WeakMap();
       EventTarget.prototype.addEventListener=function(t,f,o){const n=this||window;if(n.nodeType===1&&n.classList.contains('ink'))__heard.set(n,(__heard.get(n)||0)+1);return add.call(this,t,f,o)};
     })()`
@@ -106,6 +109,15 @@ module.exports = async function (p) {
   );
   const lays = (await roll).lays;
   if (lays > 20) bad.push('the sūrahs are laid out ' + lays + ' times over as they scroll');
+  /* the name on the Qurʾān's page leans with the phone; the sensor is let go while the app rests, and heard again at a touch */
+  await p.eval(`document.scrollingElement.scrollTop=0;1`);
+  await p.wait(500);
+  const tilt = [await p.eval('__tilt')];
+  await p.eval(`document.documentElement.classList.add('rest');document.dispatchEvent(new Event('app-rest'));1`);
+  tilt.push(await p.eval('__tilt'));
+  await p.eval(`A.wake();1`);
+  tilt.push(await p.eval('__tilt'));
+  if (tilt.join() !== '1,0,1') bad.push('the tilt sensor, in use, at rest, touched: ' + tilt.join());
   await p.eval(`location.hash='#/';1`);
   await p.wait(17000);
   const count2 = await count(1000);
