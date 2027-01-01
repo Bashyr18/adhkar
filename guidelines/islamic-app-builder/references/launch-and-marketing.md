@@ -1,6 +1,6 @@
 # Launch and marketing
 
-We give these apps away as ṣadaqah jāriyah, so marketing is daʿwah. It's sincere, specific and
+We give these apps away as ṣadaqah jāriyah, so marketing is daʿwah. Public copy does not say so: "free" is enough. It's sincere, specific and
 modest: no hype, no claims we can't stand behind, and the user's own voice and intention at its heart.
 
 ## Contents
@@ -25,7 +25,7 @@ modest: no hype, no claims we can't stand behind, and the user's own voice and i
    (for example counting on the fingers); one calm place for the whole day. Phrase it as "what makes
    it different", **not** "no other app does this": we can't check every app, and absolute claims
    invite challenge.
-5. **Why it's free:** no ads, no account, no tracking; ṣadaqah jāriyah; a request for duʿāʾ for the
+5. **Why it's free:** no ads, no account, no tracking; a request for duʿāʾ for the
    user, their family and everyone whose work went into the sources.
 6. **The call:** the store link, the tester link, "share it and you may share in the reward", and a
    few hashtags.
@@ -50,7 +50,7 @@ Give the agent `dist/<App>.html` and this brief, with the details filled in from
 - **The set of images:**
   - a hero (1200×630 for the link preview, plus a 1080×1350 post);
   - 4 to 5 feature posts at 1080×1350, each with one line of copy;
-  - a "Free as ṣadaqah jāriyah" post, plus a 1080×1920 story.
+  - a "Free" post, plus a 1080×1920 story.
 - **Hard rules:**
   - **No human faces** anywhere; figures are faceless and modest (a loose jilbāb for sisters, a loose
     thobe for brothers). No faces of prophets, ever.

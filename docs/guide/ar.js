@@ -29,7 +29,7 @@
       'Try an amount': 'جرّب مبلغًا',
       Amounts: 'مبالغ',
       Share: 'مشاركة',
-      'Share as Ṣadaqah Jāriyah': 'مشاركة كصدقة جارية',
+      'Share Adhkār': 'شارك أذكار',
       'Card shape': 'شكل البطاقة',
       'Card theme': 'مظهر البطاقة',
       Post: 'منشور',

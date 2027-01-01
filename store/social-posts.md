@@ -41,7 +41,7 @@ If it benefits you, please leave a review on Play, share it with someone who wou
 
 https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 
-#Muslim #IslamicApp #OpenSource #Android #SadaqahJariyah
+#Muslim #IslamicApp #OpenSource #Android
 
 ---
 

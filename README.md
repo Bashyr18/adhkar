@@ -6,7 +6,7 @@
 
 **The whole Qurʾān and daily remembrance: 604 muṣḥaf pages, adhkār, prayer, Jumuʿah, Ramaḍān and the Hijri year.**<br>
 On Android, Wear OS and Windows. Works offline. No ads, no account, no tracking.<br>
-Designed and built by [Bashir Badmus](https://www.linkedin.com/in/bashirbadmus/) as ṣadaqah jāriyah.
+Designed and built by [Bashir Badmus](https://www.linkedin.com/in/bashirbadmus/).
 
 [![Download](https://img.shields.io/github/v/release/Bashyr18/adhkar?label=download&color=c79c52)](https://github.com/Bashyr18/adhkar/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Bashyr18/adhkar/total?label=downloads&color=1f7fae)](https://bashyr18.github.io/adhkar/guide/#get)
@@ -428,7 +428,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Read the principles first: religious tex
 
 ## The maker
 
-**Bashir Badmus** designs and builds Adhkār: the interface, the illustrated skies and masjids, the apps, the films and the guide. It is given as ṣadaqah jāriyah. Questions, ideas and corrections are welcome on [LinkedIn](https://www.linkedin.com/in/bashirbadmus/) or as a [GitHub issue](https://github.com/Bashyr18/adhkar/issues). Please remember the makers, and everyone whose work went into its sources, in your duʿāʾ.
+**Bashir Badmus** designs and builds Adhkār: the interface, the illustrated skies and masjids, the apps, the films and the guide. Questions, ideas and corrections are welcome on [LinkedIn](https://www.linkedin.com/in/bashirbadmus/) or as a [GitHub issue](https://github.com/Bashyr18/adhkar/issues). Please remember the makers, and everyone whose work went into its sources, in your duʿāʾ.
 
 ## Buy me a coffee
 
