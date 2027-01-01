@@ -244,7 +244,7 @@ final class Scheduler {
             let at = d.get(k)
             let nm: String
             if isFriday && k == "dhuhr" {
-                nm = sis ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")
+                nm = sis ? L.t("Jumuʿah or Dhuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")
             } else {
                 nm = L.prayer(k)
             }

@@ -408,7 +408,7 @@ final class Widgets {
     }
     private static String prayerName(Schedule s, String k, PrayerCalc.Day d, boolean both) {
         if (!"dhuhr".equals(k) || !friday(d, s.opts)) return Store.name(k);
-        return both && "f".equals(s.cfg.optString("gender")) ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة");
+        return both && "f".equals(s.cfg.optString("gender")) ? L.t("Jumuʿah or Dhuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة");
     }
 
     private static RemoteViews prayer(Context c, Schedule s, int w, int h) {
@@ -579,7 +579,7 @@ final class Widgets {
             day.setTimeInMillis(at);
             if (day.get(java.util.Calendar.DAY_OF_WEEK) == java.util.Calendar.FRIDAY) {
                 if ("f".equals(schedule.cfg.optString("gender")))
-                    return wide ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : Store.name(key);
+                    return wide ? L.t("Jumuʿah or Dhuhr", "الجمعة أو الظهر") : Store.name(key);
                 return L.t("Jumuʿah", "الجمعة");
             }
         }

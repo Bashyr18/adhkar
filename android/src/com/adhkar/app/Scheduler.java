@@ -160,7 +160,7 @@ final class Scheduler {
         List<String> left = new ArrayList<>();
         for (String k : PrayerCalc.PRAYERS)
             if (!(free != null && free.optBoolean(k)) && !Widgets.isPrayed(c, key, k))
-                left.add(wd == Calendar.FRIDAY && k.equals("dhuhr") ? (sis ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")) : Store.name(k));
+                left.add(wd == Calendar.FRIDAY && k.equals("dhuhr") ? (sis ? L.t("Jumuʿah or Dhuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")) : Store.name(k));
         boolean fast = fasting && !(same && cfg.optBoolean("fastOff")) && !(same && today.optBoolean("fast")) && !Boolean.TRUE.equals(Store.widgetPrayed(c, key, "fast"));
         if (left.isEmpty() && !fast) return null;
         String who = cfg.optString("name", "").trim().split("\\s+")[0], to = who.isEmpty() ? "" : L.t(", ", "، ") + who, title;
@@ -258,7 +258,7 @@ final class Scheduler {
         boolean maghribMerged = false;
         for (String k : PrayerCalc.PRAYERS) {
             long at = d.get(k);
-            String nm = fri0 && k.equals("dhuhr") ? (sis ? L.t("Jumuʿah or Ẓuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")) : Store.name(k);
+            String nm = fri0 && k.equals("dhuhr") ? (sis ? L.t("Jumuʿah or Dhuhr", "الجمعة أو الظهر") : L.t("Jumuʿah", "الجمعة")) : Store.name(k);
             if (pr != null && pr.optBoolean(k, false)) {
                 long close = d.nextFajr;
                 for (String boundary : PrayerCalc.ORDER) {

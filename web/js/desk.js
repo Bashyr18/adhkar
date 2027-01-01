@@ -1703,7 +1703,7 @@
           var fri = p === 'dhuhr' && A.dow(key) === 5,
             name = fri
               ? S.profile.gender === 'f'
-                ? ['Jumuʿah or Ẓuhr', 'الجمعة أو الظهر']
+                ? ['Jumuʿah or Dhuhr', 'الجمعة أو الظهر']
                 : ['Jumuʿah', 'الجمعة']
               : PN[p],
             mergeIftar = p === 'maghrib' && ramIftar;

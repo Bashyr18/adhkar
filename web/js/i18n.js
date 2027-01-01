@@ -1689,7 +1689,7 @@
       }
     ],
     [
-      /^(Fajr|Sunrise|Shurūq|Dhuhr|Jumuʿah(?: or Ẓuhr)?|ʿAṣr|Maghrib|ʿIshāʾ|ʿIshā) (\d.*)$/,
+      /^(Fajr|Sunrise|Shurūq|Dhuhr|Jumuʿah(?: or Dhuhr)?|ʿAṣr|Maghrib|ʿIshāʾ|ʿIshā) (\d.*)$/,
       function (m) {
         return T(m[1]) + ' ' + T(m[2]);
       }
@@ -2977,7 +2977,7 @@
     Coordinates: 'الإحداثيات',
     'Clear the record?': 'مسح السجل؟',
     'Owed and made-up counts return to zero.': 'تعود أعداد الفوائت والقضاء إلى الصفر.',
-    'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.':
+    'Confirm you prayed Dhuhr and ʿAṣr together. This entry is for Dhuhr only, excluding Jumuʿah.':
       'أكّد أنك جمعت بين الظهر والعصر. هذا الخيار للظهر فقط ولا يشمل الجمعة.',
     'Save khatm': 'حفظ الختمة',
     'Save this khatm and start a new reading record?': 'حفظ هذه الختمة وبدء سجل قراءة جديد؟',

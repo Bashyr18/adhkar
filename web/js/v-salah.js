@@ -1826,7 +1826,7 @@
     );
   }
   function pairName(first) {
-    return first === 'dhuhr' ? 'Ẓuhr + ʿAṣr' : 'Maghrib + ʿIshāʾ';
+    return first === 'dhuhr' ? 'Dhuhr + ʿAṣr' : 'Maghrib + ʿIshāʾ';
   }
   function pairButton(day) {
     var key = Object.keys(pairs).find(function (first) {
@@ -1850,7 +1850,7 @@
     A.confirm(
       pairName(first),
       friday
-        ? 'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.'
+        ? 'Confirm you prayed Dhuhr and ʿAṣr together. This entry is for Dhuhr only, excluding Jumuʿah.'
         : 'Did you pray both together? You can undo each check separately.',
       'I prayed both',
       function () {
@@ -1886,7 +1886,7 @@
         '<div class="card col trv-card"><div class="trv-rule"><b>Joining</b><span>When permitted, pray each pair in order, in either prayer’s time. Fajr stands alone.</span></div>' +
         pairRoute('dhuhr', A.pday(day)) +
         pairRoute('maghrib', A.pday(day)) +
-        '<div class="trv-rule"><b>Shortening</b><span>When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.</span></div>' +
+        '<div class="trv-rule"><b>Shortening</b><span>When shortening, pray Dhuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.</span></div>' +
         '<small class="muted">Al-Bukhārī 1081, 1107 · Abū Dāwūd 1220</small></div>' +
         '<a class="row trv-place press" href="#/qibla">' +
         ic('qibla', 's') +
@@ -1941,17 +1941,17 @@
       'Travelling today': 'على سفر اليوم',
       'Travelling?': 'هل أنت على سفر؟',
       'End travel mode': 'إنهاء وضع السفر',
-      'Ẓuhr + ʿAṣr': 'الظهر والعصر',
+      'Dhuhr + ʿAṣr': 'الظهر والعصر',
       'Maghrib + ʿIshāʾ': 'المغرب والعشاء',
       'I prayed both': 'صلّيت الصلاتين',
       'Did you pray both together? You can undo each check separately.':
         'هل جمعت بين الصلاتين؟ يمكنك إلغاء تسجيل كل صلاة على حدة.',
-      'Confirm you prayed Ẓuhr and ʿAṣr together. This entry is for Ẓuhr only, excluding Jumuʿah.':
+      'Confirm you prayed Dhuhr and ʿAṣr together. This entry is for Dhuhr only, excluding Jumuʿah.':
         'هل صلّيت الظهر والعصر جمعًا؟ هذا التسجيل للظهر فقط دون صلاة الجمعة.',
       'Follow the travel ruling you trust.': 'اتّبع فتوى من تثق بعلمه في السفر.',
       Shortening: 'القصر',
       Joining: 'الجمع',
-      'When shortening, pray Ẓuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.':
+      'When shortening, pray Dhuhr, ʿAṣr and ʿIshāʾ as two each. Fajr stays two and Maghrib three. Follow a resident imam in full.':
         'عند القصر تصلّي الظهر والعصر والعشاء ركعتين لكل صلاة. ويبقى الفجر ركعتين والمغرب ثلاثًا. وأتمّ خلف الإمام المقيم.',
       'Find the qibla': 'اتجاه القبلة',
       'Travel mode ends at Fajr.': 'ينتهي وضع السفر عند الفجر.',

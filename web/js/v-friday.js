@@ -89,14 +89,14 @@
     return null;
   }
   /* on Friday the Dhuhr slot is Jumuʿah: for a brother it is Jumuʿah; for a sister, who is not required to attend,
-     it is Jumuʿah with the imam or Ẓuhr at home */
+     it is Jumuʿah with the imam or Dhuhr at home */
   var sister = function () {
     return S.profile && S.profile.gender === 'f';
   };
   A.pName = function (k, key, short) {
     if (k === 'dhuhr' && key && A.dow(key) === 5)
       return (sister() || (A.travelToday && A.travelToday() && key === A.today())) && !short
-        ? 'Jumuʿah or Ẓuhr'
+        ? 'Jumuʿah or Dhuhr'
         : 'Jumuʿah';
     return window.Prayer.NAMES[k];
   };
@@ -509,7 +509,7 @@
         esc(A.T('Why these two hours')) +
         '</span></button></section>';
     }
-    /* the prayer itself: Jumuʿah for a brother; for a sister, Jumuʿah with the imam or Ẓuhr at home */
+    /* the prayer itself: Jumuʿah for a brother; for a sister, Jumuʿah with the imam or Dhuhr at home */
     if (t) {
       var sis = sister(),
         exc = A.prayerExcused(key, 'dhuhr'),
@@ -525,13 +525,13 @@
             '" role="checkbox" aria-checked="' +
             !!prd +
             '" aria-label="' +
-            esc(A.T(sis ? 'Jumuʿah or Ẓuhr' : 'Ṣalāt al-Jumuʿah')) +
+            esc(A.T(sis ? 'Jumuʿah or Dhuhr' : 'Ṣalāt al-Jumuʿah')) +
             '">' +
             (prd ? ic('check', 's') : '') +
             '</button>'
           : '<span class="fr-pi">' + ic('minbar', 's') + '</span>') +
         '<div class="grow"><div class="t">' +
-        esc(A.T(sis ? 'Jumuʿah or Ẓuhr' : 'Ṣalāt al-Jumuʿah')) +
+        esc(A.T(sis ? 'Jumuʿah or Dhuhr' : 'Ṣalāt al-Jumuʿah')) +
         ' <span class="fr-pt">' +
         A.fmtT(t.dhuhr) +
         '</span></div><div class="s">' +
@@ -540,8 +540,8 @@
             exc
               ? 'Excused from ṣalāh'
               : sis
-                ? 'Not required of women: pray it with the imam, or Ẓuhr at home'
-                : 'Two rakʿahs after the khuṭbah, in congregation, in place of Ẓuhr'
+                ? 'Not required of women: pray it with the imam, or Dhuhr at home'
+                : 'Two rakʿahs after the khuṭbah, in congregation, in place of Dhuhr'
           )
         ) +
         '</div></div><button type="button" class="ib ghost sm" data-a="fr-who" aria-label="' +
@@ -862,7 +862,7 @@
         '</span></div><p class="fr-note">' +
         esc(
           A.T(
-            'A woman who prays Jumuʿah with the imam need not pray Ẓuhr; Ibn al-Mundhir reports the scholars agreed on this. A traveller and one who is ill pray Ẓuhr.'
+            'A woman who prays Jumuʿah with the imam need not pray Dhuhr; Ibn al-Mundhir reports the scholars agreed on this. A traveller and one who is ill pray Dhuhr.'
           )
         ) +
         '</p><a class="btn ghost sm" href="#/learn/jumuah">' +
@@ -1046,7 +1046,7 @@
       'May Allah grant you light between the two Fridays': 'نوّر الله لك ما بين الجمعتين',
       Page: 'الصفحة',
       Juzʾ: 'الجزء',
-      'Jumuʿah or Ẓuhr': 'الجمعة أو الظهر',
+      'Jumuʿah or Dhuhr': 'الجمعة أو الظهر',
       to: 'إلى',
       'The last hour · Maghrib in': 'آخر ساعة · المغرب بعد',
       'The hour at the minbar': 'الساعة عند المنبر',
@@ -1055,15 +1055,15 @@
       'Seek the hour of response with duʿāʾ before Maghrib': 'تحرَّ ساعة الإجابة بالدعاء قبل المغرب',
       'Ṣalāt al-Jumuʿah': 'صلاة الجمعة',
       'Excused from ṣalāh': 'في فترة العذر',
-      'Not required of women: pray it with the imam, or Ẓuhr at home':
+      'Not required of women: pray it with the imam, or Dhuhr at home':
         'لا تجب على المرأة: صلّيها مع الإمام، أو صلّي الظهر في البيت',
-      'Two rakʿahs after the khuṭbah, in congregation, in place of Ẓuhr': 'ركعتان بعد الخطبة في جماعة، بدل الظهر',
+      'Two rakʿahs after the khuṭbah, in congregation, in place of Dhuhr': 'ركعتان بعد الخطبة في جماعة، بدل الظهر',
       'Who must attend Jumuʿah': 'على من تجب الجمعة',
       'The ruling, in summary': 'الحكم باختصار',
       'Required of every adult Muslim man who is resident and well; not required of a woman, a child, or one who is ill':
         'تجب على كل مسلم بالغ مقيم صحيح، ولا تجب على المرأة ولا الصبي ولا المريض',
       'Abū Dāwūd 1067 · Ṣaḥīḥ (al-Albānī)': 'أبو داود ١٠٦٧ · صحيح (الألباني)',
-      'A woman who prays Jumuʿah with the imam need not pray Ẓuhr; Ibn al-Mundhir reports the scholars agreed on this. A traveller and one who is ill pray Ẓuhr.':
+      'A woman who prays Jumuʿah with the imam need not pray Dhuhr; Ibn al-Mundhir reports the scholars agreed on this. A traveller and one who is ill pray Dhuhr.':
         'المرأة إذا صلّت الجمعة مع الإمام أجزأتها عن الظهر، ونقل ابن المنذر الإجماع على ذلك. والمسافر والمريض يصلّيان الظهر.',
       'Learn the Jumuʿah prayer': 'تعلّم صلاة الجمعة'
     });

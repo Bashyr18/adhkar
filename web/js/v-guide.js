@@ -248,7 +248,7 @@
           'minbar',
           'Jumuʿah',
           'الجمعة',
-          'Not required of her: she prays it with the imam, or Ẓuhr at home.',
+          'Not required of her: she prays it with the imam, or Dhuhr at home.',
           'لا تجب عليها: تصليها مع الإمام، أو تصلي الظهر في بيتها.',
           'abudawud:1067'
         ],

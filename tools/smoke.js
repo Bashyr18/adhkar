@@ -2050,10 +2050,10 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   A.S.profile.gender = 'f';
   const sp = visit(fri, '#/jumuah');
   ok(
-    /Jumuʿah or Ẓuhr/.test(sp) && /If you attend the masjid/.test(sp),
-    'a sister sees Jumuʿah or Ẓuhr, and the Sunnahs of attending as optional'
+    /Jumuʿah or Dhuhr/.test(sp) && /If you attend the masjid/.test(sp),
+    'a sister sees Jumuʿah or Dhuhr, and the Sunnahs of attending as optional'
   );
-  ok(/Jumuʿah or Ẓuhr/.test(visit(fri, '#/salah')), 'a sister’s Ṣalāh list names Jumuʿah or Ẓuhr');
+  ok(/Jumuʿah or Dhuhr/.test(visit(fri, '#/salah')), 'a sister’s Ṣalāh list names Jumuʿah or Dhuhr');
   A.S.excused.on = true;
   ok(
     /Excused from ṣalāh/.test(visit(fri, '#/jumuah')) && !/data-a="fr-prayed"/.test(visit(fri, '#/jumuah')),

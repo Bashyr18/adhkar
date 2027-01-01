@@ -79,7 +79,7 @@ final class SchedulerTests: XCTestCase {
         let sisCfg = sampleConfig(gender: "f", todayKey: "2026-11-06")
         let sisEvs = Scheduler.events(cfg: sisCfg, opts: opts, nowMs: nowMs, off: 0)
         let sisDhuhr = sisEvs.first { $0.id == "p-dhuhr-2026-11-06" }
-        XCTAssertTrue(sisDhuhr?.title.contains("Jumuʿah or Ẓuhr") == true)
+        XCTAssertTrue(sisDhuhr?.title.contains("Jumuʿah or Dhuhr") == true)
     }
 
     func testMergedMaghribKeepsPrayedAndUsesIftarActionCategory() throws {
