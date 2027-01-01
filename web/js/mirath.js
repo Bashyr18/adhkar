@@ -15,7 +15,16 @@
      opts.mushtarakah  'none'   (Abū Bakr, ʿAlī: full brothers take only as residuaries; nothing is left, so nothing)
                        'share'  (ʿUmar, Zayd: they share the maternal third as maternal siblings)
      opts.raddSpouse   true     (when no one else inherits and no public treasury is run on the Sharīʿah, the
-                                 remainder returns to the spouse: a later Ḥanafī and contemporary position)
+                                remainder returns to the spouse: a later Ḥanafī and contemporary position; Saudi
+                                Personal Status Law 231/2)
+     opts.radd         true     (ʿUmar, ʿAlī, Ibn Masʿūd; Abū Ḥanīfah, Aḥmad; the Moroccan Family Code 349 and the
+                                 later Shāfiʿīs: what is over returns to the sharers)
+                       false    (Zayd; Mālik and ash-Shāfiʿī of old: it goes to the treasury, as in Malaysia today)
+     opts.gmWithFather true     (ʿUmar, Ibn Masʿūd; Aḥmad; Saudi law 214/1: the father does not exclude his mother)
+                       false    (Zayd, ʿUthmān, ʿAlī; the other three: he does)
+     opts.malikiyyah   true     (Mālik only; Moroccan Family Code 362 and 363: with a husband, a mother or grandmother,
+                                 two or more maternal siblings and a brother, the grandfather takes all that is left)
+   Who held what is from Ibn Qudāmah's al-Mughnī, Kitāb al-Farāʾiḍ, unless another source is named.
    The numbers of a family are passed as counts; the deceased's sex decides whether a husband or wives inherit. */
 (function (root) {
   'use strict';
@@ -113,18 +122,21 @@
   };
 
   /* ---------------- the estate ---------------- */
-  function money(x) {
-    /* to minor units (cents) as BigInt; accepts numbers or strings like "1,250.50" */
+  /* how finely the money is divided: 2 for pence, 3 for the fils of Kuwait or Jordan, 0 where there is nothing smaller */
+  var digits = 2;
+  function money(x, d) {
+    /* to the smallest unit as BigInt; accepts numbers or strings like "1,250.50" */
+    if (d === undefined) d = digits;
     var s = String(x === undefined || x === null ? 0 : x).replace(/[,\s]/g, '');
     if (!/^-?\d*(\.\d*)?$/.test(s) || s === '' || s === '-') return 0n;
     var neg = s[0] === '-';
     if (neg) s = s.slice(1);
     var p = s.split('.');
-    var c = BigInt(p[0] || '0') * 100n + BigInt(((p[1] || '') + '00').slice(0, 2));
+    var c = BigInt(p[0] || '0') * 10n ** BigInt(d) + BigInt(((p[1] || '') + '000').slice(0, d) || '0');
     return neg ? -c : c;
   }
   function settle(e) {
-    /* e = { assets, funeral, debts, allahDebts, bequest, bequestConsent } in major units */
+    /* e = { assets, funeral, debts, allahDebts, bequest, bequestConsent, allah, short, whole }, money in major units */
     var gross = money(e.assets),
       funeral = money(e.funeral),
       debts = money(e.debts),
@@ -133,25 +145,40 @@
     if (gross < 0n) gross = 0n;
     out.funeral = funeral > gross ? gross : funeral;
     var left = gross - out.funeral;
-    /* debts to people and debts to Allah (unpaid zakāh, a vow, an obligatory ḥajj) are both binding on the estate.
-       When it cannot pay them all, each is paid in proportion (the Ḥanbalī position; al-Bukhārī 1852 shows Allah's
-       debt is no less due). Ash-Shāfiʿī paid Allah's first; the Ḥanafīs and Mālikīs paid people's first. */
-    var owed = debts + allah;
+    /* debts to people and debts to Allah (unpaid zakāh, a vow, an obligatory ḥajj) are both binding on the estate
+       (al-Bukhārī 1852: Allah's debt is no less due). When it cannot pay them all: in proportion (e.short 'equal', the
+       Ḥanbalīs); Allah's first ('allah', the Shāfiʿīs); people's first ('people', the Ḥanafīs and Mālikīs).
+       e.allah 'third': the Ḥanafīs pay what is owed to Allah only if it was willed, and so within the third. */
+    var willed = e.allah === 'third' ? allah : 0n,
+      owed;
+    if (willed) allah = 0n;
+    owed = debts + allah;
     if (owed <= left) {
       out.debts = debts;
       out.allahDebts = allah;
     } else {
-      out.debts = owed > 0n ? (left * debts) / owed : 0n;
-      out.allahDebts = left - out.debts;
-      out.prorata = true;
+      out.short = true;
+      if (e.short === 'allah') {
+        out.allahDebts = allah < left ? allah : left;
+        out.debts = left - out.allahDebts;
+      } else if (e.short === 'people') {
+        out.debts = debts < left ? debts : left;
+        out.allahDebts = left - out.debts;
+      } else {
+        out.debts = owed > 0n ? (left * debts) / owed : 0n;
+        out.allahDebts = left - out.debts;
+        out.prorata = true;
+      }
     }
     left -= out.debts + out.allahDebts;
     out.insolvent = debts + allah + funeral > gross;
     out.afterDebts = left;
-    var third = left / 3n,
-      req = money(e.bequest);
+    /* with no heir at all the whole may be left by will (e.whole: the Ḥanafīs and Ḥanbalīs) */
+    var third = e.whole ? left : left / 3n,
+      req = money(e.bequest) + willed;
     out.third = third;
     out.bequestAsked = req;
+    out.willed = willed;
     if (req > left) req = left;
     if (req > third && !e.bequestConsent) {
       out.bequest = third;
@@ -180,6 +207,7 @@
     ORDER.forEach(function (k) {
       raw[k] = c[k];
     });
+    var malik = false;
     var settled = false; /* the akdariyyah fixes every share itself */
 
     var blocked = [],
@@ -536,6 +564,40 @@
       opts3.forEach(function (o) {
         if (cmp(o[1], best[1]) > 0) best = o;
       });
+      /* Mālik's exception: without the grandfather the maternal siblings would have taken the third and a brother nothing;
+         it is he who keeps them from it, so it is his */
+      if (
+        opts.malikiyyah &&
+        c.husband &&
+        (c.mother || gms) &&
+        !femDesc &&
+        fb + pb &&
+        raw.matBrother + raw.matSister > 1
+      ) {
+        G.push({
+          key: 'grandfather',
+          count: 1,
+          kind: 'asaba',
+          fard: rest,
+          share: rest,
+          why: 'All that is left: he keeps the maternal siblings from it, and the brothers would have had nothing (the mālikiyyah).',
+          ev: EV.parents,
+          malik: true
+        });
+        ['fullBrother', 'fullSister', 'patBrother', 'patSister'].forEach(function (k) {
+          if (c[k])
+            blocked.push({
+              key: k,
+              count: c[k],
+              by: ['grandfather'],
+              why: 'The grandfather takes what is left (the mālikiyyah; Moroccan Family Code 362 and 363).'
+            });
+          c[k] = 0;
+        });
+        asaba = null;
+        malik = true;
+        return;
+      }
       /* the akdariyyah: husband, mother, grandfather and one sister, nothing left for the grandfather */
       var akdar =
         c.husband &&
@@ -817,7 +879,7 @@
       var raddTo = G.filter(function (g) {
         return g.key !== 'husband' && g.key !== 'wife';
       });
-      if (raddTo.length) {
+      if (raddTo.length && opts.radd !== false) {
         /* radd: the remainder returns to the sharers (not the spouse) in proportion to their shares */
         var spG = G.filter(function (g) {
           return g.key === 'husband' || g.key === 'wife';
@@ -836,7 +898,7 @@
           }),
           spouse: !!spG.length
         };
-      } else if (G.length && opts.raddSpouse !== false) {
+      } else if (G.length && !raddTo.length && opts.raddSpouse !== false) {
         G[0].share = ONE;
         G[0].radd = true;
         radd = { to: [G[0].key], spouseOnly: true };
@@ -893,6 +955,7 @@
       awl: awl,
       radd: radd,
       treasury: treasury,
+      malikiyyah: malik,
       final: fin,
       mushtarakah: mushtarakah,
       umariyyah: umariyyah,
@@ -909,6 +972,7 @@
       for (var i = 0; i < g.count; i++) rows.push({ key: g.key, i: i, f: g.each });
     });
     if (res.treasury) rows.push({ key: 'treasury', i: 0, f: res.treasury });
+    if (res.held) rows.push({ key: 'held', i: 0, f: res.held });
     var used = 0n;
     rows.forEach(function (r) {
       var x = net * r.f.n;
@@ -925,42 +989,155 @@
     return rows;
   }
 
-  /* the four schools, where they differ in what this engine models:
-     grandfather with siblings: Abū Ḥanīfah as a father; Mālik, ash-Shāfiʿī, Aḥmad with Zayd's method.
-     mushtarakah: Mālik and ash-Shāfiʿī share; Abū Ḥanīfah and Aḥmad do not.
-     father's mother with the father: Aḥmad lets her inherit; the others exclude her.
-     radd: Abū Ḥanīfah and Aḥmad return the surplus to sharers; Mālik and ash-Shāfiʿī (in the classical school) give
-     it to the public treasury; the spouse never in the classical schools. */
+  /* ---------------- when something is not yet known ---------------- */
+  /* A child not yet born, or an heir of whom there is no news: the estate is reckoned for everything that could turn out,
+     each heir is given now the least that is theirs in all of it, and the rest is held until it is known.
+     Unborn: none alive, one or two, boys or girls (Aḥmad and Muḥammad ibn al-Ḥasan hold for two: al-Mughnī; Ibn Bāz,
+     fatwa 7922; Saudi law 240). Missing: alive, or dead before the deceased (Moroccan Family Code 326; Saudi law 238).
+     un = { womb: 'child' | 'grand' | 'sib', lost: { key: how many of them } } */
+  var WOMB = { child: ['son', 'daughter'], grand: ['sonSon', 'sonDaughter'], sib: ['fullBrother', 'fullSister'] };
+  function hold(c0, sex, opts, un) {
+    var cases = [c0 || {}],
+      pair = WOMB[un && un.womb],
+      lost = (un && un.lost) || {};
+    function plus(c, k, n) {
+      var o = Object.assign({}, c);
+      o[k] = Math.max(0, (o[k] || 0) + n);
+      return o;
+    }
+    Object.keys(lost).forEach(function (k) {
+      var n = Math.min(lost[k], (c0 || {})[k] || 0),
+        out = [];
+      cases.forEach(function (c) {
+        for (var i = 0; i <= n; i++) out.push(plus(c, k, -i));
+      });
+      cases = out;
+    });
+    if (pair)
+      cases = cases.reduce(function (out, c) {
+        return out.concat(
+          [
+            [0, 0],
+            [1, 0],
+            [0, 1],
+            [2, 0],
+            [1, 1],
+            [0, 2]
+          ].map(function (x) {
+            return plus(plus(c, pair[0], x[0]), pair[1], x[1]);
+          })
+        );
+      }, []);
+    var all = cases.map(function (c) {
+        return solve(c, sex, opts);
+      }),
+      groups = [],
+      blocked = [],
+      used = Z;
+    ORDER.forEach(function (k) {
+      var n = ((c0 || {})[k] || 0) - Math.min(lost[k] || 0, (c0 || {})[k] || 0),
+        min = null,
+        top = null,
+        from = null;
+      if (n < 1 || (k === 'wife' && sex === 'f') || (k === 'husband' && sex !== 'f')) return;
+      n = PEOPLE[k][3] === 'one' ? 1 : k === 'wife' ? Math.min(n, 4) : n;
+      all.forEach(function (r) {
+        var g = r.groups.filter(function (x) {
+            return x.key === k;
+          })[0],
+          e = g ? g.each : Z;
+        if (!min || cmp(e, min) < 0) {
+          min = e;
+          from = g;
+        }
+        if (!top || cmp(e, top) > 0) top = e;
+      });
+      if (!top.n) {
+        blocked.push(
+          all[0].blocked.filter(function (b) {
+            return b.key === k;
+          })[0] || { key: k, count: n, by: ['descendants'], why: '' }
+        );
+        return;
+      }
+      used = add(used, mul(min, F(n)));
+      groups.push({
+        key: k,
+        count: n,
+        kind: from ? from.kind : 'wait',
+        fard: from ? from.fard : Z,
+        share: mul(min, F(n)),
+        each: min,
+        most: top,
+        sure: cmp(min, top) === 0,
+        why: '',
+        ev: from ? from.ev : []
+      });
+    });
+    var held = sub(ONE, used),
+      fin = groups.reduce(function (b, g) {
+        return lcm(b, g.each.d);
+      }, held.d);
+    groups.forEach(function (g) {
+      g.parts = (g.share.n * fin) / g.share.d;
+      g.partsEach = (g.each.n * fin) / g.each.d;
+    });
+    return {
+      groups: groups,
+      blocked: blocked,
+      notes: [],
+      base: fin,
+      final: fin,
+      awl: null,
+      radd: null,
+      treasury: null,
+      held: held.n ? held : null,
+      cases: cases.length,
+      waiting: true,
+      ok: true,
+      sum: ONE
+    };
+  }
+
+  /* ---------------- the schools, where they differ in what is reckoned here ----------------
+     grandfather, mushtarakah, the father's mother, what is left over: al-Mughnī; islamqa.info 240582 and 496015.
+     Mālikīs of today return what is over to the sharers (Moroccan Family Code 349), and so do the later Shāfiʿīs where there
+     is no rightly run treasury (Mughnī al-Muḥtāj).
+     A will for the whole where there is no heir: Dār al-Iftāʾ 22098. Debts to Allah: see settle(). */
   var SCHOOLS = {
-    hanafi: { grandfather: 'father', mushtarakah: 'none', gmWithFather: false, raddSpouse: false, radd: true },
-    maliki: { grandfather: 'zayd', mushtarakah: 'share', gmWithFather: false, raddSpouse: false, radd: false },
-    shafii: { grandfather: 'zayd', mushtarakah: 'share', gmWithFather: false, raddSpouse: false, radd: false },
-    hanbali: { grandfather: 'zayd', mushtarakah: 'none', gmWithFather: true, raddSpouse: false, radd: true }
+    evidence: { grandfather: 'father', mushtarakah: 'none', short: 'equal', whole: true },
+    hanafi: { grandfather: 'father', mushtarakah: 'none', allah: 'third', short: 'people', whole: true },
+    maliki: { grandfather: 'zayd', mushtarakah: 'share', malikiyyah: true, short: 'people', whole: false },
+    shafii: { grandfather: 'zayd', mushtarakah: 'share', short: 'allah', whole: false },
+    hanbali: { grandfather: 'zayd', mushtarakah: 'none', gmWithFather: true, short: 'equal', whole: true }
   };
-  function compare(c, sex) {
+  Object.keys(SCHOOLS).forEach(function (k) {
+    SCHOOLS[k] = Object.assign(
+      { gmWithFather: false, radd: true, raddSpouse: true, malikiyyah: false, allah: 'estate' },
+      SCHOOLS[k]
+    );
+  });
+  function compare(c, sex, un) {
     var out = {};
     Object.keys(SCHOOLS).forEach(function (k) {
-      var o = SCHOOLS[k];
-      var r = solve(c, sex, o);
-      if (!o.radd && r.radd) {
-        /* the classical Mālikī and Shāfiʿī schools: the surplus goes to the treasury, not back to the sharers */
-        var r2 = solve(c, sex, o);
-        r2.groups.forEach(function (g) {
-          g.share = g.fard && g.kind !== 'asaba' ? mul(g.fard, ONE) : g.share;
-        });
-        var sum = r2.groups.reduce(function (s, g) {
-          return add(s, g.share);
-        }, Z);
-        r2.treasury = sub(ONE, sum);
-        r2.radd = null;
-        r2.groups.forEach(function (g) {
-          g.each = div(g.share, F(g.count));
-        });
-        r = r2;
-      }
-      out[k] = r;
+      out[k] = un ? hold(c, sex, SCHOOLS[k], un) : solve(c, sex, SCHOOLS[k]);
     });
     return out;
+  }
+  /* do two reckonings give everyone the same? */
+  function same(a, b) {
+    function f(r) {
+      return (
+        r.groups
+          .map(function (g) {
+            return g.key + str(g.share);
+          })
+          .join() +
+        (r.treasury ? str(r.treasury) : '') +
+        (r.held ? str(r.held) : '')
+      );
+    }
+    return f(a) === f(b);
   }
 
   var api = {
@@ -974,9 +1151,15 @@
     gcd: gcd,
     lcm: lcm,
     money: money,
+    digits: function (d) {
+      if (d !== undefined) digits = d;
+      return digits;
+    },
     settle: settle,
     solve: solve,
+    hold: hold,
     compare: compare,
+    same: same,
     SCHOOLS: SCHOOLS,
     allocate: allocate,
     PEOPLE: PEOPLE,

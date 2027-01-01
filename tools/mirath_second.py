@@ -11,7 +11,7 @@ K = ['husband', 'wife', 'son', 'daughter', 'sonSon', 'sonDaughter', 'father', 'm
 FAR = K[17:]
 
 
-def reckon(h, sex, zayd, share, spouse_back):
+def reckon(h, sex, zayd, share, spouse_back, gm=0, radd=1, malik=0):
     n = lambda k: h.get(k, 0)
     boys, girls = n('son'), n('daughter')
     male_line = boys or n('sonSon')
@@ -27,7 +27,7 @@ def reckon(h, sex, zayd, share, spouse_back):
         elif n('father') and sp: fixed['mother'] = (1 - fixed[sp]) / 3
         else: fixed['mother'] = Q(1, 3)
     else:
-        g = [k for k in ('gmFather', 'gmMother') if n(k) and not (k == 'gmFather' and n('father'))]
+        g = [k for k in ('gmFather', 'gmMother') if n(k) and not (k == 'gmFather' and n('father') and not gm)]
         for k in g: fixed[k] = Q(1, 6) / len(g)
     # daughters, and the sons' daughters with them
     if girls and not boys: fixed['daughter'] = Q(2, 3) if girls > 1 else Q(1, 2)
@@ -49,7 +49,7 @@ def reckon(h, sex, zayd, share, spouse_back):
         if male_line: fixed[up] = Q(1, 6)
         elif child: fixed[up] = Q(1, 6); rest_to = [(up, 1)]
         else: rest_to = [(up, 1)]
-    if with_gf: return with_grandfather(h, fixed, sp, child, mats)
+    if with_gf: return with_grandfather(h, fixed, sp, child, mats, spouse_back, radd, malik)
     if not rest_to and brothers_stand:
         if fb: rest_to = [('fullBrother', 2), ('fullSister', 1)]
         elif fs and child: rest_to = [('fullSister', 1)]
@@ -77,13 +77,14 @@ def reckon(h, sex, zayd, share, spouse_back):
         for k, x in rest_to:
             if n(k): out[k] = out.get(k, 0) + left * n(k) * x / w
         return out
-    return back(out, left, sp, spouse_back)
+    return back(out, left, sp, spouse_back, radd)
 
 
-def back(out, left, sp, spouse_back):
+def back(out, left, sp, spouse_back, radd):
     if not left: return out
     others = {k: v for k, v in out.items() if k != sp}
-    if others:
+    if others and not radd: out['treasury'] = left
+    elif others:
         keep = 1 - out.get(sp, 0); t = sum(others.values())
         for k in others: out[k] = others[k] * keep / t
     elif out and spouse_back: out[sp] = Q(1)
@@ -91,12 +92,15 @@ def back(out, left, sp, spouse_back):
     return out
 
 
-def with_grandfather(h, fixed, sp, child, mats):
+def with_grandfather(h, fixed, sp, child, mats, spouse_back, radd, malik):
     """Zayd's way: the best for him of sharing as a brother, a third, or a sixth; the father's children counted against him"""
     n = lambda k: h.get(k, 0)
     fb, fs, pb, ps = (n(k) for k in K[11:15])
     out = dict(fixed)
     t = sum(fixed.values(), Q(0)); left = 1 - t
+    if malik and sp == 'husband' and not child and mats > 1 and fb + pb and (n('mother') or n('gmFather') or n('gmMother')):
+        out['grandfather'] = left   # Moroccan Family Code 362, 363
+        return out
     if sp == 'husband' and n('mother') and not child and fb + pb == 0 and fs + ps == 1 and left == Q(1, 6):
         s = 'fullSister' if fs else 'patSister'
         return {'husband': Q(9, 27), 'mother': Q(6, 27), 'grandfather': Q(8, 27), s: Q(4, 27)}
@@ -120,9 +124,31 @@ def with_grandfather(h, fixed, sp, child, mats):
     return out
 
 
+def waiting(h, sex, o, un):
+    """An unborn child or a missing heir: the least of every outcome for each head, and the rest held"""
+    pair = {'child': ('son', 'daughter'), 'grand': ('sonSon', 'sonDaughter'), 'sib': ('fullBrother', 'fullSister')}.get(un.get('womb'))
+    born = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2)] if pair else [(0, 0)]
+    gone = [[(k, i) for i in range(n + 1)] for k, n in un.get('lost', {}).items()]
+    here = {k: v - un.get('lost', {}).get(k, 0) for k, v in h.items()}
+    least = {k: None for k, v in here.items() if v > 0}
+    for b in born:
+        for g in itertools.product(*gone):
+            c = dict(h)
+            for k, i in g: c[k] -= i
+            if pair:
+                for k, i in zip(pair, b): c[k] = c.get(k, 0) + i
+            r = reckon({k: v for k, v in c.items() if v}, sex, *o)
+            for k in least:
+                e = r.get(k, Q(0)) / c[k]
+                least[k] = e if least[k] is None else min(least[k], e)
+    out = {k: v * here[k] for k, v in least.items() if v}
+    out['held'] = 1 - sum(out.values(), Q(0))
+    return out
+
+
 NODE = r"""
-const M=require(process.argv[1]);let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const o=[];for(const [h,sex,z,m,b] of JSON.parse(s)){
-const r=M.solve(h,sex,{grandfather:z?'zayd':'father',mushtarakah:m?'share':'none',raddSpouse:!!b});const x={};r.groups.forEach(g=>x[g.key]=M.str(g.share));if(r.treasury)x.treasury=M.str(r.treasury);o.push(x)}
+const M=require(process.argv[1]);let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const o=[];for(const [h,sex,z,m,b,g,ra,mk,un] of JSON.parse(s)){
+const op={grandfather:z?'zayd':'father',mushtarakah:m?'share':'none',raddSpouse:!!b,gmWithFather:!!g,radd:!!ra,malikiyyah:!!mk};const r=un?M.hold(h,sex,op,un):M.solve(h,sex,op);const x={};r.groups.forEach(g=>x[g.key]=M.str(g.share));if(r.treasury)x.treasury=M.str(r.treasury);if(r.held)x.held=M.str(r.held);o.push(x)}
 process.stdout.write(JSON.stringify(o))})"""
 
 
@@ -139,20 +165,31 @@ def main():
         for sex in 'mf':
             g = dict(h)
             if random.random() < .6: g['wife' if sex == 'm' else 'husband'] = random.randint(1, 4) if sex == 'm' else 1
-            cases.append([g, sex, random.randint(0, 1), random.randint(0, 1), random.randint(0, 1)])
+            cases.append([g, sex] + [random.randint(0, 1) for _ in range(6)])
     for _ in range(30000):   # the small families, where every rule is at its edge, and the far relatives
         h = {k: random.randint(1, 3) for k in random.sample(K, random.randint(1, 5))}
         for k in ('husband', 'father', 'mother', 'grandfather', 'gmFather', 'gmMother'):
             if k in h: h[k] = 1
-        cases.append([h, random.choice('mf'), random.randint(0, 1), random.randint(0, 1), random.randint(0, 1)])
+        cases.append([h, random.choice('mf')] + [random.randint(0, 1) for _ in range(6)])
+    for _ in range(6000):    # a child expected, an heir missing, or both
+        h = {k: random.randint(1, 2) for k in random.sample(K[2:17], random.randint(1, 4))}
+        sex = random.choice('mf')
+        if random.random() < .6: h['wife' if sex == 'm' else 'husband'] = 1
+        for k in ('father', 'mother', 'grandfather', 'gmFather', 'gmMother'):
+            if k in h: h[k] = 1
+        un = {}
+        if random.random() < .6: un['womb'] = random.choice(['child', 'grand', 'sib'])
+        if not un or random.random() < .4:
+            k = random.choice(list(h)); un['lost'] = {k: random.randint(1, h[k])}
+        cases.append([h, sex] + [random.randint(0, 1) for _ in range(6)] + [un])
     r = subprocess.run(['node', '-e', NODE, os.path.join(ROOT, 'web', 'js', 'mirath.js')], input=json.dumps(cases), capture_output=True, text=True)
     if r.returncode: sys.exit(r.stderr)
     bad = 0
     for c, x in zip(cases, json.loads(r.stdout)):
         h = {k: v for k, v in c[0].items() if not (k == 'husband' and c[1] == 'm') and not (k == 'wife' and c[1] == 'f')}
-        a = {k: v for k, v in reckon(h, *c[1:]).items() if v}
+        a = {k: v for k, v in (waiting(h, c[1], c[2:8], c[8]) if len(c) > 8 else reckon(h, *c[1:])).items() if v}
         if not a: a = {'treasury': Q(1)}
-        b = {k: Q(v) for k, v in x.items()}
+        b = {k: Q(v) for k, v in x.items() if Q(v)}
         if a != b or sum(a.values()) != 1:
             bad += 1
             if bad <= 12: print('DIFFER', c, '\n  here  ', {k: str(v) for k, v in a.items()}, '\n  engine', {k: str(v) for k, v in b.items()})

@@ -239,12 +239,144 @@ check(
   });
   cmpS({ mother: 1, daughter: 1 }, 'm', {
     hanafi: { mother: '1/4', daughter: '3/4' },
-    maliki: { mother: '1/6', daughter: '1/2', treasury: '1/3' }
+    maliki: { mother: '1/4', daughter: '3/4' } /* Moroccan Family Code 349 */
   });
   cmpS({ husband: 1, mother: 1, matBrother: 2, fullBrother: 1 }, 'f', {
     hanafi: { husband: '1/2', mother: '1/6', matBrother: '1/3' },
     shafii: { husband: '1/2', mother: '1/6', matBrother: '2/9', fullBrother: '1/9' }
   });
+}
+/* published cases, as their sources give them */
+{
+  const S = M.SCHOOLS,
+    of = (k, more) => Object.assign({}, S[k], more);
+  check(
+    'Morocco 361, akdariyyah',
+    { husband: 1, mother: 1, grandfather: 1, fullSister: 1 },
+    'f',
+    { husband: '1/3', mother: '2/9', grandfather: '8/27', fullSister: '4/27' },
+    S.maliki
+  );
+  check(
+    'Morocco 362, mālikiyyah',
+    { husband: 1, mother: 1, grandfather: 1, patBrother: 2, matBrother: 2 },
+    'f',
+    { husband: '1/2', mother: '1/6', grandfather: '1/3' },
+    S.maliki
+  );
+  check(
+    'Morocco 363, and with a full brother',
+    { husband: 1, gmMother: 1, grandfather: 1, fullBrother: 1, matSister: 2 },
+    'f',
+    { husband: '1/2', gmMother: '1/6', grandfather: '1/3' },
+    S.maliki
+  );
+  check(
+    'the same with ash-Shāfiʿī: he shares',
+    { husband: 1, mother: 1, grandfather: 1, patBrother: 1, matBrother: 2 },
+    'f',
+    { husband: '1/2', mother: '1/6', grandfather: '1/6', patBrother: '1/6' },
+    S.shafii
+  );
+  check(
+    'Morocco 364, kharqāʾ',
+    { mother: 1, grandfather: 1, fullSister: 1 },
+    'm',
+    { mother: '1/3', grandfather: '4/9', fullSister: '2/9' },
+    S.maliki
+  );
+  check(
+    'Morocco 365, mushtarakah, a head each',
+    { husband: 1, mother: 1, matBrother: 2, fullBrother: 1, fullSister: 1 },
+    'f',
+    { husband: '1/2', mother: '1/6', matBrother: '1/6', fullBrother: '1/12', fullSister: '1/12' },
+    S.maliki
+  );
+  check(
+    'Morocco 367, mubāhalah',
+    { husband: 1, mother: 1, fullSister: 1 },
+    'f',
+    { husband: '3/8', mother: '1/4', fullSister: '3/8' },
+    S.maliki
+  );
+  check(
+    'Morocco 368, minbariyyah',
+    { wife: 1, daughter: 2, father: 1, mother: 1 },
+    'm',
+    { wife: '1/9', daughter: '16/27', father: '4/27', mother: '4/27' },
+    S.maliki
+  );
+  check(
+    'Saudi 212: the grandfather excludes, the mother a third of all',
+    { husband: 1, mother: 1, grandfather: 1, fullBrother: 1 },
+    'f',
+    { husband: '1/2', mother: '1/3', grandfather: '1/6' },
+    S.evidence
+  );
+  check(
+    'Saudi 214: the father does not exclude his mother',
+    { father: 1, gmFather: 1, son: 1 },
+    'm',
+    { father: '1/6', gmFather: '1/6', son: '2/3' },
+    S.hanbali
+  );
+  check(
+    'surplus to the treasury',
+    { mother: 1, daughter: 1 },
+    'm',
+    { mother: '1/6', daughter: '1/2', treasury: '1/3' },
+    of('shafii', { radd: false })
+  );
+  check('two wives, five sons, a daughter (islamqa.info 125916)', { wife: 2, son: 5, daughter: 1 }, 'm', {
+    wife: '1/8',
+    son: '35/44',
+    daughter: '7/88'
+  });
+  check(
+    'a husband who is also one of three cousins, one a maternal brother (al-Mughnī: 11, 5, 2 of 18)',
+    { husband: 1, matBrother: 1, fullCousin: 3 },
+    'f',
+    { husband: '1/2', matBrother: '1/6', fullCousin: '1/3' }
+  );
+  const held = (name, h, sex, un, want) => {
+    const r = M.hold(h, sex, S.evidence, un),
+      got = shares(r);
+    if (r.held) got.held = M.str(r.held);
+    if (JSON.stringify(sortObj(got)) === JSON.stringify(sortObj(want))) pass++;
+    else (fail++, console.log('FAIL held', name, JSON.stringify(got), 'want', JSON.stringify(want)));
+  };
+  held('Ibn Bāz 7922: one son and an unborn child', { son: 1 }, 'm', { womb: 'child' }, { son: '1/3', held: '2/3' });
+  held(
+    'Ibn Bāz 7922: a wife too',
+    { wife: 1, son: 1 },
+    'm',
+    { womb: 'child' },
+    { wife: '1/8', son: '7/24', held: '7/12' }
+  );
+  held(
+    'a missing son',
+    { wife: 1, son: 2, daughter: 1 },
+    'm',
+    { lost: { son: 1 } },
+    { wife: '1/8', son: '7/20', daughter: '7/40', held: '7/20' }
+  );
+  held(
+    'nobody else is changed',
+    { wife: 1, son: 1, father: 1 },
+    'm',
+    { lost: { daughter: 1 } },
+    { wife: '1/8', father: '1/6', son: '17/24' }
+  );
+  /* what is owed, when it is more than there is; and what is owed to Allah */
+  const st = (o) =>
+    M.settle(Object.assign({ assets: '90', debts: '100', allahDebts: '50', funeral: '0', bequest: '0' }, o));
+  const eq = (name, a, b) => (String(a) === String(b) ? pass++ : (fail++, console.log('FAIL', name, String(a), b)));
+  eq('in proportion', [st({ short: 'equal' }).debts, st({ short: 'equal' }).allahDebts], '6000,3000');
+  eq('Allah’s first', [st({ short: 'allah' }).debts, st({ short: 'allah' }).allahDebts], '4000,5000');
+  eq('people’s first', [st({ short: 'people' }).debts, st({ short: 'people' }).allahDebts], '9000,0');
+  const w = M.settle({ assets: '300', debts: '0', allahDebts: '80', bequest: '50', allah: 'third' });
+  eq('within the third', [w.allahDebts, w.third, w.bequest, w.net], '0,10000,10000,20000');
+  eq('no heir: all of it', M.settle({ assets: '300', bequest: '300', whole: true }).bequest, 30000);
 }
 /* distant agnates */
 check('nephew before uncle', { fullNephew: 1, fullUncle: 2 }, 'm', { fullNephew: '1' });

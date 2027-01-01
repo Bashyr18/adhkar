@@ -21,8 +21,14 @@
       backup: '',
       guardian: '',
       fam: {},
-      gf: 'father',
-      mu: 'none',
+      nm: {},
+      sch: '',
+      pt: {},
+      womb: '',
+      lost: {},
+      non: {},
+      id: '',
+      from: null,
       cur: '',
       own: [],
       due: [],
@@ -41,6 +47,19 @@
       hint: ''
     };
   }
+  /* the school followed ('' is that of the country), and where one's own choice may differ point by point */
+  var SCHOOL = ['', 'evidence', 'hanafi', 'maliki', 'shafii', 'hanbali', 'own'],
+    POINT = {
+      grandfather: ['father', 'zayd'],
+      mushtarakah: ['none', 'share'],
+      gmWithFather: [false, true],
+      radd: [true, false],
+      raddSpouse: [true, false],
+      malikiyyah: [false, true],
+      allah: ['estate', 'third'],
+      short: ['equal', 'allah', 'people'],
+      whole: [true, false]
+    };
   function str(v, n) {
     return typeof v === 'string' ? v.slice(0, n || 4000) : '';
   }
@@ -51,12 +70,27 @@
     Object.keys(b).forEach(function (k) {
       var v = x[k];
       if (k === 'v') return;
-      if (k === 'fam') {
+      if (k === 'fam' || k === 'lost' || k === 'non') {
         if (v && typeof v === 'object')
           Object.keys(v).forEach(function (p) {
             var n = Math.floor(+v[p]);
-            if (/^[a-zA-Z]{3,14}$/.test(p) && n > 0) b.fam[p] = Math.min(n, 30);
+            if (/^[a-zA-Z]{3,14}$/.test(p) && n > 0) b[k][p] = Math.min(n, 30);
           });
+      } else if (k === 'nm') {
+        if (v && typeof v === 'object')
+          Object.keys(v).forEach(function (p) {
+            if (/^[a-zA-Z]{3,14}$/.test(p) && Array.isArray(v[p]))
+              b.nm[p] = v[p].slice(0, 30).map(function (n) {
+                return str(n, 60);
+              });
+          });
+      } else if (k === 'pt') {
+        Object.keys(POINT).forEach(function (p) {
+          if (v && POINT[p].indexOf(v[p]) >= 0) b.pt[p] = v[p];
+        });
+      } else if (k === 'from') {
+        if (v && typeof v === 'object' && /^\w{1,16}$/.test(v.id) && /^[a-zA-Z]{3,14}$/.test(v.k))
+          b.from = { id: v.id, k: v.k, i: Math.max(0, Math.min(29, Math.floor(+v.i) || 0)) };
       } else if (k === 'none') {
         PARTS.forEach(function (p) {
           if (v && v[p]) b.none[p] = 1;
@@ -71,19 +105,45 @@
               o.at = str(i.at, 200);
             }
             if (k === 'third') o.u = i.u === '%' ? '%' : '';
+            if (k === 'own') {
+              o.q = str(i.q, 40);
+              o.to = /^[a-zA-Z]{3,14}\.\d{1,2}$/.test(i.to) ? i.to : '';
+            }
             return o;
           });
       } else if (typeof b[k] === 'boolean') b[k] = v === true;
       else b[k] = str(v);
     });
-    if (b.gf !== 'zayd') b.gf = 'father';
-    if (b.mu !== 'share') b.mu = 'none';
+    if (SCHOOL.indexOf(b.sch) < 0) b.sch = '';
+    if (['child', 'grand', 'sib'].indexOf(b.womb) < 0) b.womb = '';
+    if (!/^\w{1,16}$/.test(b.id)) b.id = '';
     if (b.sex !== 'm' && b.sex !== 'f') b.sex = '';
     return b;
   }
-  function read(other) {
+  /* The estates of others are a list, for an heir may die before the first is divided and leave one of their own. */
+  function others() {
+    var x = null;
     try {
-      var raw = localStorage.getItem(other ? OTHER : KEY);
+      x = JSON.parse(localStorage.getItem(OTHER));
+    } catch (e) {}
+    var all = (x && Array.isArray(x.all) ? x.all : x ? [x] : []).slice(0, 40).map(clean);
+    return { at: Math.max(0, Math.min(all.length - 1, Math.floor(x && +x.at) || 0)), all: all };
+  }
+  function put(key, v) {
+    try {
+      localStorage.setItem(key, JSON.stringify(v));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function read(other) {
+    if (other) {
+      var o = others();
+      return o.all[o.at] || null;
+    }
+    try {
+      var raw = localStorage.getItem(KEY);
       return raw ? clean(JSON.parse(raw)) : null;
     } catch (e) {
       return null;
@@ -91,13 +151,46 @@
   }
   function write(r, other) {
     if (!r.made) r.made = A.today();
-    if (!other) r.seen = A.today();
-    try {
-      localStorage.setItem(other ? OTHER : KEY, JSON.stringify(r));
-      return true;
-    } catch (e) {
-      return false;
+    if (!other) {
+      r.seen = A.today();
+      return put(KEY, r);
     }
+    var o = others();
+    if (!r.id) r.id = newId();
+    if (!o.all.length) o.all = [r];
+    else o.all[o.at] = r;
+    return put(OTHER, { v: 2, at: o.at, all: o.all });
+  }
+  function newId() {
+    return Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  }
+  function pick(i) {
+    var o = others();
+    return put(OTHER, { v: 2, at: i, all: o.all });
+  }
+  function add(r) {
+    var o = others();
+    r.id = newId();
+    r.made = A.today();
+    o.all.push(r);
+    return put(OTHER, { v: 2, at: o.all.length - 1, all: o.all });
+  }
+  /* estates that follow from one another are in one money, for nothing here is exchanged */
+  function money(r, c) {
+    var o = others(),
+      ids = [r.id].concat(r.from ? r.from.id : []),
+      n = 0;
+    while (n !== ids.length) {
+      n = ids.length;
+      o.all.forEach(function (x) {
+        if (ids.indexOf(x.id) < 0 && (!x.from || ids.indexOf(x.from.id) < 0)) return;
+        x.cur = c;
+        [x.id, x.from && x.from.id].forEach(function (i) {
+          if (i && ids.indexOf(i) < 0) ids.push(i);
+        });
+      });
+    }
+    return put(OTHER, { v: 2, at: o.at, all: o.all });
   }
   function some(list) {
     return list.some(function (i) {
@@ -155,7 +248,17 @@
     done: done,
     count: count,
     ask: ask,
+    others: others,
+    pick: pick,
+    money: money,
+    add: add,
+    /* one's own, or the estate that is open; those that came from it stay, as estates of their own */
     erase: function (other) {
+      if (other && other !== 'all') {
+        var o = others();
+        o.all.splice(o.at, 1);
+        if (o.all.length) return put(OTHER, { v: 2, at: Math.max(0, o.at - 1), all: o.all });
+      }
       try {
         localStorage.removeItem(other ? OTHER : KEY);
       } catch (e) {}

@@ -497,17 +497,12 @@
     var link = window.ADHKAR_DESKTOP ? 'https://bashyr18.github.io/adhkar/guide/#get' : A.playLink;
     return text.trim() + '\n\n' + (A.ar() ? 'تطبيق أذكار' : 'Adhkār') + '\n' + link;
   };
-  /* A picture to send, drawn at one and a half times its page (1620 across: sharper than any status or story is shown)
-     and made into a file. One to keep is drawn as large as this device has the memory for: up to 6480 × 11520. */
+  /* A picture to send is 8K, 4320 × 7680; one to keep is as large as this device has the memory for, up to 6480 × 11520.
+     A device that cannot make that size is asked for a smaller one. */
   A.makeCard = function (make, keep) {
     var mem = navigator.deviceMemory || (window.ADHKAR_DESKTOP ? 8 : 4),
-      sizes = !keep
-        ? [1.5, 1]
-        : mem >= 6
-          ? [navigator.maxTouchPoints && innerWidth < 1000 ? 5 : 6, 4, 3, 2, 1]
-          : mem >= 3
-            ? [3, 2, 1]
-            : [2, 1.5, 1];
+      sizes = mem < 2 ? [2, 1.5, 1] : [4, 3, 2, 1];
+    if (keep && mem >= 6) sizes.unshift(navigator.maxTouchPoints && innerWidth < 1000 ? 5 : 6);
     return (function next() {
       var k = sizes.shift(),
         cv = null;
@@ -517,7 +512,7 @@
       } catch (e) {}
       if (!cv || !cv.width) return next();
       var size = [cv.width, cv.height];
-      return A.N.encode(cv, keep ? 0.97 : 0.92).then(function (file) {
+      return A.N.encode(cv, keep ? 0.97 : 0.9).then(function (file) {
         cv.width = cv.height = 0;
         if (file) file.size = size;
         return file || next();

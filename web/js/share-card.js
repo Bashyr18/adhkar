@@ -117,7 +117,9 @@
   /* ---------- letters ---------- */
   var UI = 'Quicksand, sans-serif',
     AR = 'Amiri, serif',
-    QU = '"Amiri Quran", Amiri, serif';
+    QU = '"Amiri Quran", Amiri, serif',
+    /* figures and names in rows: the letters of the app itself, in both languages */
+    TB = 'Quicksand, "Plex Arabic", sans-serif';
   /* The words of a text and how wide each is, measured once for a face and scaled to any size: a long āyah is tried at
      many sizes before one fits, and measuring it anew each time took seconds on a phone. */
   function words(g, text, weight, face) {
@@ -270,6 +272,11 @@
   function measure(blocks, wide, s, centre, last) {
     var y = 0;
     var out = blocks.map(function (b, i) {
+      if (b.paint) {
+        var own = { b: b, s: s, y: y + (i ? b.gap * s : 0) };
+        y = own.y + b.tall * s;
+        return own;
+      }
       /* the largest letters give way first; the small ones keep to what can be read */
       var size = Math.round(
           b.size *
@@ -369,6 +376,7 @@
     /* the words are tried under a tall scene, then a lower one; under the longest there is only the land */
     var blocks = spec.blocks.map(function (b) {
         b = block(b, post);
+        if (b.paint) return b;
         b.ws = words(g, b.t, b.weight, b.face);
         return b;
       }),
@@ -492,6 +500,13 @@
     laid.parts.forEach(function (p) {
       var b = p.b,
         y = y0 + p.y;
+      if (b.paint) {
+        g.save();
+        g.direction = ar ? 'rtl' : 'ltr';
+        b.paint(g, { y: y, s: p.s, x0: start, x1: end, way: ar ? -1 : 1, wide: wide, look: l, day: id === 'day' });
+        g.restore();
+        return;
+      }
       g.font = b.weight + ' ' + p.size + 'px ' + b.face;
       g.direction = b.rtl || ar ? 'rtl' : 'ltr';
       if (b.pill) {
@@ -616,6 +631,139 @@
       opts
     );
   };
+  /* An estate divided: whose it is, what there is for the heirs, one bar of the whole, and a row for each of them.
+     e: { title, kicker, sum: [what it is, how much], rows: [{ tone, name, n, note, main, side, part }], refs } */
+  var TONES = [
+    '#8b9a94',
+    '#d8b566',
+    '#4f9c83',
+    '#7f93b8',
+    '#b97a5e',
+    '#9aa865',
+    '#5f9aa8',
+    '#a58aa6',
+    '#a99a80',
+    '#6f8f6a',
+    '#b48a9a'
+  ];
+  function put(g, t, x, y, size, weight, max) {
+    for (; size > 16; size -= 1) {
+      g.font = weight + ' ' + Math.round(size) + 'px ' + TB;
+      if (g.measureText(t).width <= max) break;
+    }
+    g.fillText(t, x, y);
+    return g.measureText(t).width;
+  }
+  A.estateCard = function (e, fmt, k, opts) {
+    var post = fmt === 'post',
+      many = e.rows.length,
+      row = (many > 6 ? 92 : 110) * (post ? 0.9 : 1),
+      near = function (a) {
+        return a.way > 0 ? 'left' : 'right';
+      },
+      far = function (a) {
+        return a.way > 0 ? 'right' : 'left';
+      },
+      tone = function (r, a) {
+        return r.tone === 1 && a.day ? '#bd8f3c' : TONES[r.tone] || TONES[0];
+      },
+      blocks = [
+        {
+          k: 'head',
+          tall: e.sum ? (post ? 150 : 176) : post ? 70 : 84,
+          gap: 0,
+          paint: function (g, a) {
+            var s = a.s;
+            g.textAlign = near(a);
+            g.fillStyle = a.look.ink;
+            put(g, e.title, a.x0, a.y + 52 * s, (post ? 56 : 64) * s, 700, a.wide);
+            if (!e.sum) return;
+            g.fillStyle = a.look.soft;
+            var w = put(g, e.sum[0], a.x0, a.y + (post ? 128 : 148) * s, 32 * s, 600, a.wide * 0.4);
+            g.textAlign = far(a);
+            g.fillStyle = a.look.accent;
+            put(g, e.sum[1], a.x1, a.y + (post ? 130 : 151) * s, (post ? 50 : 56) * s, 700, a.wide - w - 30);
+          }
+        },
+        {
+          k: 'bar',
+          tall: 20,
+          gap: post ? 10 : 18,
+          paint: function (g, a) {
+            var h = 20 * a.s,
+              gap = 6,
+              all = a.wide - gap * (many - 1),
+              x = a.x0;
+            e.rows.forEach(function (r) {
+              var w = Math.max(6, all * r.part);
+              g.fillStyle = tone(r, a);
+              A.roundRect(g, a.way > 0 ? x : x - w, a.y, w, h, Math.min(h, w) / 2);
+              g.fill();
+              x += a.way * (w + gap);
+            });
+          }
+        },
+        {
+          k: 'rows',
+          tall: row * many,
+          gap: post ? 16 : 26,
+          paint: function (g, a) {
+            var s = a.s;
+            e.rows.forEach(function (r, i) {
+              var y = a.y + i * row * s,
+                mid = y + (row * s) / 2,
+                two = (post ? 15 : 17) * s,
+                x = a.x0 + a.way * 44 * s;
+              if (i) {
+                g.fillStyle = a.look.ink;
+                g.globalAlpha = 0.14;
+                g.fillRect(a.way > 0 ? x : a.x1, y, a.wide - 44 * s, 1.5);
+                g.globalAlpha = 1;
+              }
+              var d = 18 * s;
+              g.fillStyle = tone(r, a);
+              A.roundRect(g, a.way > 0 ? a.x0 : a.x0 - d, mid - d / 2, d, d, d * 0.32);
+              g.fill();
+              /* how much, and what part of the whole that is */
+              g.textAlign = far(a);
+              g.fillStyle = a.look.ink;
+              var w = put(g, r.main, a.x1, mid + (r.side ? -two + 11 * s : 13 * s), 38 * s, 700, a.wide * 0.5),
+                side = 0;
+              if (r.side) {
+                g.fillStyle = a.look.accent;
+                side = put(g, r.side, a.x1, mid + two + 13 * s, 28 * s, 600, a.wide * 0.4);
+              }
+              /* who */
+              g.textAlign = near(a);
+              g.fillStyle = a.look.ink;
+              var nw = put(
+                g,
+                r.name,
+                x,
+                mid + (r.note ? -two + 11 * s : 13 * s),
+                38 * s,
+                600,
+                a.wide - 44 * s - w - 40 - (r.n ? 70 * s : 0)
+              );
+              if (r.n) {
+                g.fillStyle = a.look.soft;
+                put(g, r.n, x + a.way * (nw + 14 * s), mid + (r.note ? -two + 11 * s : 13 * s), 30 * s, 600, 90);
+              }
+              if (r.note) {
+                g.fillStyle = a.look.soft;
+                put(g, r.note, x, mid + two + 13 * s, 27 * s, 500, a.wide - 44 * s - side - 40);
+              }
+            });
+          }
+        }
+      ];
+    return draw(
+      { kicker: e.kicker, date: A.hijriText(A.today()), blocks: blocks, refs: e.refs, hue: 'gold' },
+      fmt,
+      k,
+      opts
+    );
+  };
   /* A day of Ramaḍān: d is A.ramadanDayEntry's, badge and ref the words said of it */
   A.ramadanDayCard = function (d, badge, ref, fmt, k, opts) {
     var blocks = [{ k: 'title', t: d.title }];
@@ -689,6 +837,16 @@
     var make = function (k) {
       return card.draw(fmt, k, { large: large });
     };
+    /* the file itself, from the large picture behind the words */
+    var fine = function (keep) {
+      return (card.art ? card.art() : A.cardArt(card.hue, true)).then(function () {
+        return new Promise(function (go) {
+          setTimeout(go, keep ? 60 : 0);
+        }).then(function () {
+          return A.makeCard(make, keep);
+        });
+      });
+    };
     var paint = function () {
       var mine = ++turn;
       clearTimeout(idle);
@@ -706,9 +864,9 @@
         /* the picture that will be sent is made now, so a press on Share has nothing to wait for */
         idle = setTimeout(function () {
           if (!sh.isConnected || mine !== turn) return;
-          made = A.makeCard(make);
+          made = fine(false);
           if (pill) near(look(card.hue));
-        }, 420);
+        }, 600);
       });
     };
     /* the masjid on the card: a stroke across the picture, or the key that names it */
@@ -802,16 +960,7 @@
         if (b.classList.contains('busy')) return;
         b.classList.add('busy');
         b.setAttribute('aria-busy', 'true');
-        var whole =
-          save &&
-          (card.art ? card.art() : A.cardArt(card.hue, true)).then(function () {
-            return new Promise(function (go) {
-              setTimeout(go, 60);
-            }).then(function () {
-              return A.makeCard(make, true);
-            });
-          });
-        A.sendCard(make, card.title(), save, whole || made, function (ok) {
+        A.sendCard(make, card.title(), save, save ? fine(true) : made || fine(false), function (ok) {
           b.classList.remove('busy');
           b.removeAttribute('aria-busy');
           if (!save) return ok && o.close();

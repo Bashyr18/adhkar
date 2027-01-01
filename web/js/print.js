@@ -1104,6 +1104,7 @@
       '.was-in{min-height:5.2mm;border-bottom:.3mm solid #bfa980;font-size:9.4pt;padding:.4mm 0;color:#1c1914}' +
       '.was-sec:has(>.was-line){flex:1 1 auto;display:flex;flex-direction:column}.was-line{flex:1 1 5.4mm;min-height:5.4mm;max-height:9mm;border-bottom:.28mm solid #cbb996}' +
       '.was-val{white-space:pre-line;overflow-wrap:anywhere;font-size:9pt;line-height:1.45;padding:1.4mm 2.2mm;background:#fcfaf5;border:.25mm solid #e5d8bd;border-radius:1.4mm}' +
+      '.was-by{margin:2mm 0 0;color:#5c5343;font-size:8.2pt}' +
       '.was-tbl{width:100%;border-collapse:collapse;font-size:8.2pt}' +
       '.was-tbl th{background:#f3ecdc;color:#5c4518;border:.25mm solid #cbb68a;padding:1.2mm 1.8mm;text-align:start;font-size:7.5pt}' +
       '.was-tbl td{border:.25mm solid #d8cbb0;height:7.4mm;padding:.8mm 1.8mm}' +

@@ -24,7 +24,7 @@ CHUNKS = {
     'guide': ['js/v-guide.js', 'js/answers.js', 'js/v-answers.js'],
     'print': ['print.css', 'js/print.js'],
     'wall': ['wall.css', 'js/v-wall.js'],
-    'will': ['will.css', 'js/mirath.js', 'js/v-will.js'],
+    'will': ['will.css', 'js/currency.js', 'js/mirath.js', 'js/v-farz.js', 'js/v-will.js'],
     'desk': ['desk.css', 'js/desk.js', 'js/pill.js'],
 }
 LAZY_FILES = {p for files in CHUNKS.values() for p in files}

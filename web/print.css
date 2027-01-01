@@ -742,6 +742,11 @@
   border: 0.25mm solid #e5d8bd;
   border-radius: 1.4mm;
 }
+.was-by {
+  margin: 2mm 0 0;
+  color: #5c5343;
+  font-size: 8.2pt;
+}
 .was-tbl {
   width: 100%;
   border-collapse: collapse;
@@ -859,6 +864,7 @@
 }
 .pr-rail > button {
   flex: 1 1 auto;
+  max-width: 190px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

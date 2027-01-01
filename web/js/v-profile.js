@@ -2309,7 +2309,7 @@
         if (A.quran && A.quran.dropPages) A.quran.dropPages();
         A.eraseNotebook();
         A.will.erase();
-        A.will.erase(true);
+        A.will.erase('all');
         A.reset();
         if (A.applyLang) A.applyLang();
         A.applyTheme();

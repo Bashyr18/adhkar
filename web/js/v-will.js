@@ -6,6 +6,7 @@
   var A = window.A,
     M = window.Mirath,
     W = A.will,
+    Z = W.farz,
     $ = A.$,
     ic = A.icon,
     esc = A.esc,
@@ -14,7 +15,8 @@
     },
     r = null,
     other = false,
-    all = false;
+    all = false,
+    sel = '';
 
   /* ---------- who is who ---------- */
   var WHO = {
@@ -51,8 +53,29 @@
   function who(k, n) {
     return WHO[k][(A.ar() ? 2 : 0) + (n > 1 ? 1 : 0)];
   }
-  /* a quiet tone for each heir, the same wherever they are shown (will.css) */
-  var HUES = [1, 2, 3, 4, 5, 6, 7, 8];
+  /* a quiet tone for each heir, theirs wherever they are shown (will.css), and never that of another who can inherit with them */
+  var TONE = {
+    husband: 1,
+    wife: 1,
+    son: 2,
+    daughter: 3,
+    father: 4,
+    grandfather: 4,
+    mother: 5,
+    gmMother: 5,
+    gmFather: 8,
+    sonSon: 6,
+    sonDaughter: 7,
+    fullBrother: 6,
+    fullSister: 7,
+    patBrother: 9,
+    patSister: 10,
+    matBrother: 2,
+    matSister: 3
+  };
+  function tone(k) {
+    return ' wh-' + (TONE[k] || 6);
+  }
   var PART = {
     me: ['user', 'You and your waṣī', 'أنت والوصي'],
     who: ['user', 'Who has died', 'المتوفى'],
@@ -79,51 +102,21 @@
   }
 
   /* ---------- the record ---------- */
-  var CC = {
-      GB: 'GBP',
-      NG: 'NGN',
-      US: 'USD',
-      SA: 'SAR',
-      AE: 'AED',
-      PK: 'PKR',
-      IN: 'INR',
-      BD: 'BDT',
-      MY: 'MYR',
-      ID: 'IDR',
-      KE: 'KES',
-      EG: 'EGP',
-      TR: 'TRY',
-      CA: 'CAD',
-      AU: 'AUD',
-      GH: 'GHS',
-      ZA: 'ZAR',
-      QA: 'QAR',
-      KW: 'KWD',
-      MA: 'MAD'
-    },
-    SIGN = {
-      GBP: '£',
-      NGN: '₦',
-      USD: '$',
-      EUR: '€',
-      SAR: 'SAR',
-      AED: 'AED',
-      PKR: 'Rs',
-      INR: '₹',
-      BDT: '৳',
-      MYR: 'RM',
-      IDR: 'Rp',
-      KES: 'KSh',
-      EGP: 'E£',
-      TRY: '₺',
-      CAD: 'C$',
-      AUD: 'A$',
-      GHS: 'GH₵',
-      ZAR: 'R',
-      QAR: 'QAR',
-      KWD: 'KWD',
-      MAD: 'MAD'
-    };
+  /* every money there is, and that of each country (currency.js) */
+  var MONEY = window.CURRENCY;
+  function moneyOf(cc) {
+    return (
+      Object.keys(MONEY).filter(function (c) {
+        return cc && (' ' + MONEY[c][3] + ' ').indexOf(' ' + cc + ' ') >= 0;
+      })[0] || 'USD'
+    );
+  }
+  function sign(c) {
+    return (A.ar() && MONEY[c || r.cur][1]) || MONEY[c || r.cur][0];
+  }
+  function finely() {
+    M.digits(MONEY[r.cur] ? MONEY[r.cur][2] : 2);
+  }
   function load(o) {
     var S = A.S;
     other = !!o;
@@ -132,7 +125,8 @@
       if (!r.sex && (S.profile.gender === 'm' || S.profile.gender === 'f')) r.sex = S.profile.gender;
       if (!r.name) r.name = S.profile.name || '';
     }
-    if (!SIGN[r.cur]) r.cur = CC[S.loc && S.loc.cc] || 'USD';
+    if (!Object.prototype.hasOwnProperty.call(MONEY, r.cur)) r.cur = moneyOf(S.loc && S.loc.cc);
+    finely();
   }
   function keep() {
     if (!W.write(r, other)) A.toast(L('There is no room to save this.', 'لا مساحة للحفظ.'), 'info');
@@ -144,50 +138,140 @@
     }, 0n);
   }
   function plain(m) {
-    return m / 100n + '.' + String(m % 100n).padStart(2, '0');
+    var d = M.digits(),
+      one = 10n ** BigInt(d);
+    return d ? m / one + '.' + String(m % one).padStart(d, '0') : String(m);
+  }
+  /* what came to them from an estate in which they were an heir and died before it was divided */
+  var deep = 0;
+  function using(rec, fn) {
+    var was = r;
+    r = rec;
+    finely();
+    try {
+      return fn();
+    } finally {
+      r = was;
+      finely();
+    }
+  }
+  function parent() {
+    if (!other || !r.from) return null;
+    return (
+      W.others().all.filter(function (x) {
+        return x.id === r.from.id;
+      })[0] || null
+    );
+  }
+  function came() {
+    var up = deep < 8 && parent(),
+      f = r.from,
+      got = 0n;
+    if (!up) return 0n;
+    deep++;
+    try {
+      got = using(up, function () {
+        if (!has()) return 0n;
+        var mine = M.allocate(reckon(), state().net).filter(function (x) {
+          return x.key === f.k && x.i === f.i;
+        })[0];
+        return mine ? mine.amt : 0n;
+      });
+    } finally {
+      deep--;
+    }
+    return got;
   }
   function state() {
-    var gross = sum(r.own) + sum(r.due),
+    var o = Z.school(r).o,
+      in_ = came(),
+      gross = sum(r.own) + sum(r.due) + in_,
+      whole = o.whole && !has() && !!r.none.family,
       base = {
         assets: plain(gross),
         funeral: other ? r.funeral : 0,
         debts: plain(sum(r.debts)),
         allahDebts: plain(sum(r.allah)),
-        bequest: 0
+        bequest: 0,
+        allah: o.allah,
+        short: o.short,
+        whole: whole
       },
       st = M.settle(base),
       left = st.afterDebts,
       asked = r.third.reduce(function (t, i) {
-        var v = M.money(i.v);
+        var v = i.u === '%' ? M.money(i.v, 2) : M.money(i.v);
         if (v <= 0n) return t;
         return t + (i.u === '%' ? (left * v) / 10000n : v);
       }, 0n);
     base.bequest = plain(asked);
     base.bequestConsent = other && r.consent;
     st = M.settle(base);
-    st.asked = asked;
+    st.asked = asked + st.willed;
     st.any = gross > 0n;
+    st.came = in_;
+    st.whole = whole;
     return st;
   }
   function heirs() {
     var c = {};
     Object.keys(r.fam).forEach(function (k) {
-      if (M.PEOPLE[k] && !(k === 'husband' && r.sex !== 'f') && !(k === 'wife' && r.sex !== 'm')) c[k] = r.fam[k];
+      var n = r.fam[k] - (r.non[k] || 0);
+      if (M.PEOPLE[k] && n > 0 && !(k === 'husband' && r.sex !== 'f') && !(k === 'wife' && r.sex !== 'm')) c[k] = n;
     });
     return c;
   }
   function solve() {
-    return M.solve(heirs(), r.sex || 'm', { grandfather: r.gf, mushtarakah: r.mu });
+    return reckon();
+  }
+  /* by the school followed, or by the rules given; while a birth or news is awaited, the least of every outcome */
+  function reckon(o) {
+    var h = heirs(),
+      lost = {};
+    o = o || Z.school(r).o;
+    Object.keys(r.lost).forEach(function (k) {
+      if (h[k]) lost[k] = Math.min(r.lost[k], h[k]);
+    });
+    var res =
+      r.womb || Object.keys(lost).length
+        ? M.hold(h, r.sex || 'm', o, { womb: r.womb, lost: lost })
+        : M.solve(h, r.sex || 'm', o);
+    /* one who is not Muslim neither inherits nor keeps another from it (al-Bukhārī 6764): named, and left out of the sum */
+    Object.keys(r.non).forEach(function (k) {
+      var n = Math.min(r.non[k], r.fam[k] || 0);
+      if (n && !(k === 'husband' && r.sex !== 'f') && !(k === 'wife' && r.sex !== 'm'))
+        res.blocked.push({ key: k, count: n, by: ['faith'], why: 'Not Muslim' });
+    });
+    return res;
+  }
+  function person(k, i, n) {
+    return (r.nm[k] || [])[i] || who(k, 1) + (n > 1 ? ' ' + A.fmtN(i + 1) : '');
   }
   function cash(m) {
     var neg = m < 0n;
     if (neg) m = -m;
-    var c = Number(m % 100n),
-      t = A.fmtN(Number(m / 100n)) + (c ? L('.', '٫') + (c < 10 ? A.fmtN(0) : '') + A.fmtN(c) : ''),
-      s = SIGN[r.cur];
+    var d = M.digits(),
+      one = 10n ** BigInt(d),
+      c = m % one,
+      t =
+        A.fmtN(Number(m / one)) +
+        (c
+          ? L('.', '٫') +
+            String(c)
+              .padStart(d, '0')
+              .split('')
+              .map(function (x) {
+                return A.fmtN(+x);
+              })
+              .join('')
+          : ''),
+      s = sign();
+    /* an Arabic sign is written after the number */
+    if (/[؀-ۿ]/.test(s)) return '\u2067\u2066' + (neg ? '−' : '') + t + '\u2069\u00a0' + s + '\u2069';
     return '\u2066' + (neg ? '−' : '') + s + (s.length > 2 ? '\u00a0' : '') + t + '\u2069';
   }
-  function typed(v) {
+  function typed(v, d) {
+    if (d === undefined) d = M.digits();
     var s = String(v || '').replace(/[٠-٩]/g, function (d) {
         return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);
       }),
@@ -198,7 +282,7 @@
     if (!p[0] && p.length < 2) return '';
     return (
       (p[0] || '0').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',') +
-      (p.length > 1 && p[1] ? '.' + p[1].slice(0, 2) : '')
+      (d && p.length > 1 && p[1] ? '.' + p[1].slice(0, d) : '')
     );
   }
   /* in Arabic the shares of the Qurʾān have names of their own */
@@ -215,40 +299,61 @@
     return !!(f.son || f.daughter || f.sonSon || f.sonDaughter);
   }
   var SIB = /^(full|pat)(Brother|Sister)$/;
+  function zayd() {
+    return Z.school(r).o.grandfather === 'zayd';
+  }
   function why(g, res) {
+    if (res.waiting)
+      return g.sure
+        ? L('This will not change, whatever the news.', 'لا يتغير بحال.')
+        : g.share.n
+          ? L('The least they can get. More may come later.', 'أقل ما له في كل حال، وقد يزاد.')
+          : L('This waits for the news.', 'ينتظر حتى يتبيّن.');
     var k = g.key,
       n = g.count,
       two = L('Each man has the share of two women.', 'للذكر مثل حظ الأنثيين.'),
-      rest = L('What remains after the fixed shares.', 'الباقي بعد الفروض.'),
+      rest = L('What is left after the fixed shares.', 'الباقي بعد الفروض.'),
       child = hadChild();
-    if (SIB.test(k) && r.gf === 'zayd' && withSiblings())
+    if (SIB.test(k) && zayd() && withSiblings())
       return L('They share with the grandfather.', 'يقاسمون الجد.') + (paired(res, k) ? ' ' + two : '');
     if (k === 'husband' || k === 'wife')
       return g.radd && res.radd && res.radd.spouseOnly
-        ? L('The fixed share, and what remains, as there is no other heir.', 'الفرض، والباقي إذ لا وارث غيره.')
+        ? L('All of it, because there is no other heir.', 'الفرض، والباقي إذ لا وارث غيره.')
         : child
-          ? L('There are children.', 'لوجود الفرع الوارث.')
-          : L('There are no children.', 'لعدم الفرع الوارث.');
+          ? k === 'husband'
+            ? L('A quarter, because there are children.', 'الربع لوجود الفرع الوارث.')
+            : L('An eighth, because there are children.', 'الثمن لوجود الفرع الوارث.')
+          : k === 'husband'
+            ? L('A half, because there are no children.', 'النصف لعدم الفرع الوارث.')
+            : L('A quarter, because there are no children.', 'الربع لعدم الفرع الوارث.');
     if (k === 'mother')
       return res.umariyyah
-        ? L('A third of what the spouse leaves.', 'ثلث الباقي بعد نصيب أحد الزوجين.')
+        ? L('A third of what is left after the husband or wife.', 'ثلث الباقي بعد نصيب أحد الزوجين.')
         : child
-          ? L('There are children.', 'لوجود الفرع الوارث.')
+          ? L('A sixth, because there are children.', 'السدس لوجود الفرع الوارث.')
           : g.fard && g.fard.d === 6n
-            ? L('There are two or more brothers or sisters.', 'لوجود جمع من الإخوة.')
-            : L('No children, and not two brothers or sisters.', 'لعدم الفرع الوارث والجمع من الإخوة.');
+            ? L('A sixth, because there are two or more brothers or sisters.', 'السدس لوجود جمع من الإخوة.')
+            : L(
+                'A third, because there are no children and no more than one brother or sister.',
+                'الثلث لعدم الفرع الوارث والجمع من الإخوة.'
+              );
     if (k === 'gmFather' || k === 'gmMother')
       return g.fard && g.fard.d > 6n
         ? L('The grandmothers share a sixth.', 'تشترك الجدتان في السدس.')
         : L('A grandmother’s sixth.', 'سدس الجدة.');
     if (k === 'father' || k === 'grandfather') {
-      if (k === 'grandfather' && r.gf === 'zayd' && withSiblings())
+      if (res.malikiyyah)
+        return L(
+          'All that is left, as he keeps the mother’s children from it.',
+          'له الباقي، لأنه هو الذي حجب الإخوة لأم.'
+        );
+      if (k === 'grandfather' && zayd() && withSiblings())
         return L('The best for him: a brother’s share, a third, or a sixth.', 'الأحظّ له: المقاسمة أو الثلث أو السدس.');
       return g.kind === 'asaba'
         ? rest
         : g.residue
-          ? L('A sixth, and what remains.', 'السدس والباقي.')
-          : L('There are children.', 'لوجود الفرع الوارث.');
+          ? L('A sixth, and what is left.', 'السدس والباقي.')
+          : L('A sixth, because there are children.', 'السدس لوجود الفرع الوارث.');
     }
     if (g.kind === 'asaba') {
       if (/^(son|sonSon|fullBrother|patBrother)$/.test(k) || /^(daughter|sonDaughter)$/.test(k))
@@ -257,9 +362,9 @@
         return paired(res, k)
           ? rest + ' ' + two
           : child
-            ? L('With daughters, sisters take what remains.', 'الأخوات مع البنات عصبة.')
+            ? L('With daughters, the sisters take what is left.', 'الأخوات مع البنات عصبة.')
             : rest;
-      return L('The nearest man through the father takes what remains.', 'الباقي لأولى رجل ذكر.');
+      return L('The nearest man on the father’s side takes what is left.', 'الباقي لأولى رجل ذكر.');
     }
     if (k === 'matBrother' || k === 'matSister')
       return res.mushtarakah || (g.fard && mats() > 1)
@@ -300,31 +405,45 @@
     );
   }
   function barred(b) {
-    if (b.by[0] === 'sharers') return L('The fixed shares leave nothing.', 'استغرقت الفروض التركة.');
+    if (b.by[0] === 'faith') return L('Not Muslim.', 'ليس مسلمًا.');
+    if (b.by[0] === 'sharers') return L('Nothing is left after the fixed shares.', 'استغرقت الفروض التركة.');
     var by = b.by
       .filter(function (k) {
         return WHO[k];
       })
       .slice(0, 2)
       .map(function (k) {
-        return A.ar() ? who(k, 1) : who(k, r.fam[k] > 1 ? 2 : 1).toLowerCase();
+        return A.ar()
+          ? who(k, 1)
+          : who(k, r.fam[k] > 1 ? 2 : 1)
+              .toLowerCase()
+              .replace(', same', ' from the same');
       });
-    if (!by.length) return L('There are children.', 'لوجود الفرع الوارث.');
-    return A.ar() ? 'لوجود ' + by.join(' و') + '.' : 'The ' + by.join(' and ') + ' come first.';
+    if (!by.length) return L('Because there are children.', 'لوجود الفرع الوارث.');
+    if (A.ar()) return 'لوجود ' + by.join(' و').replace(/أبو /g, 'أبي ') + '.';
+    var many =
+      by.length > 1 ||
+      b.by.some(function (k) {
+        return WHO[k] && r.fam[k] > 1;
+      });
+    return 'Because the ' + by.join(' and ') + (many ? ' are' : ' is') + ' alive.';
+  }
+  function chip(k) {
+    return (
+      '<button type="button" data-a="ws-ev" data-k="' +
+      k +
+      '">' +
+      ic('book', 'xs') +
+      esc(A.T(A.refLabel(k))) +
+      '</button>'
+    );
   }
   function chips(keys) {
     return (
       '<div class="refs ws-refs">' +
       keys
         .map(function (k) {
-          return (
-            '<button type="button" data-a="ws-ev" data-k="' +
-            k +
-            '">' +
-            ic('book', 'xs') +
-            esc(A.T(A.refLabel(k))) +
-            '</button>'
-          );
+          return chip(k);
         })
         .join('') +
       '</div>'
@@ -398,27 +517,55 @@
   function head(t, right) {
     return '<div class="sec"><h2>' + t + '</h2>' + (right || '') + '</div>';
   }
-  function bar(res) {
-    var i = 0;
+  /* the whole as a ring, each heir an arc of it */
+  function ring(res, mid) {
+    var at = 0,
+      arc = function (f, cls) {
+        var n = Number((f.n * 100000n) / f.d) / 1000,
+          gap = f.d === 1n ? 0 : 1.1,
+          o =
+            '<circle class="wr-a' +
+            cls +
+            '" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:' +
+            Math.max(0.5, n - gap) +
+            ' 200;stroke-dashoffset:' +
+            -(at + gap / 2) +
+            '"/>';
+        at += n;
+        return o;
+      };
     return (
-      '<div class="ws-bar" role="img" aria-label="' +
+      '<div class="wr"><svg viewBox="0 0 120 120" role="img" aria-label="' +
       esc(L('The shares', 'الأنصبة')) +
-      '">' +
-      res.groups
-        .map(function (g) {
-          return (
-            '<i class="wh-' +
-            HUES[i++ % 8] +
-            '" style="flex-grow:' +
-            Number((g.share.n * 10000n) / g.share.d) +
-            '"></i>'
-          );
-        })
-        .join('') +
-      (res.treasury
-        ? '<i class="ws-none" style="flex-grow:' + Number((res.treasury.n * 10000n) / res.treasury.d) + '"></i>'
+      '"><circle class="wr-0" cx="60" cy="60" r="52"/>' +
+      (res
+        ? res.groups
+            .map(function (g) {
+              return arc(g.share, tone(g.key));
+            })
+            .join('') +
+          (res.treasury ? arc(res.treasury, ' wh-0') : '') +
+          (res.held ? arc(res.held, ' wh-0') : '')
         : '') +
-      '</div>'
+      '</svg><div class="wr-m">' +
+      mid +
+      '</div></div>'
+    );
+  }
+  function people(res) {
+    return res.groups.reduce(function (n, g) {
+      return n + g.count;
+    }, 0);
+  }
+  function middle(res, st) {
+    return (
+      '<small>' +
+      L('For the heirs', 'للورثة') +
+      '</small><b class="num" style="--n:' +
+      (st.any ? cash(st.net).length - 2 : 1) +
+      '">' +
+      (st.any ? cash(st.net) : A.fmtN(people(res))) +
+      '</b>'
     );
   }
   function has() {
@@ -447,23 +594,16 @@
   function pWho() {
     return '<div class="card col ws-f">' + sexes() + field('name', L('Name', 'الاسم')) + '</div>';
   }
-  var GROUPS = [
-    ['home', 'Spouse and children', 'الزوج والأولاد', ['husband', 'wife', 'son', 'daughter']],
-    ['parents', 'Parents', 'الوالدان', ['father', 'mother']],
-    ['grand', 'A son’s children', 'أولاد الابن', ['sonSon', 'sonDaughter']],
-    ['elders', 'Grandparents', 'الأجداد', ['grandfather', 'gmFather', 'gmMother']],
-    [
-      'sib',
-      'Brothers and sisters',
-      'الإخوة والأخوات',
-      ['fullBrother', 'fullSister', 'patBrother', 'patSister', 'matBrother', 'matSister']
-    ],
-    [
-      'far',
-      'Further men',
-      'العصبة الأبعد',
-      ['fullNephew', 'patNephew', 'fullUncle', 'patUncle', 'fullCousin', 'patCousin']
-    ]
+  var KIN = [
+    ['elders', ['grandfather', 'gmFather', 'gmMother']],
+    ['parents', ['father', 'mother']],
+    ['sib', ['fullBrother', 'fullSister']],
+    ['home', ['husband', 'wife', 'son', 'daughter']],
+    ['grand', ['sonSon', 'sonDaughter']]
+  ];
+  var MORE = [
+    ['sib', ['patBrother', 'patSister', 'matBrother', 'matSister']],
+    ['far', ['fullNephew', 'patNephew', 'fullUncle', 'patUncle', 'fullCousin', 'patCousin']]
   ];
   /* only those who could change something in this family are asked about; the rest wait behind a button */
   function asked(g, k) {
@@ -473,12 +613,17 @@
     if (g === 'home') return k === 'husband' ? r.sex === 'f' : k === 'wife' ? r.sex === 'm' : true;
     if (g === 'parents') return true;
     if (g === 'grand') return !f.son;
-    if (g === 'elders') return k === 'grandfather' ? !f.father : k === 'gmFather' ? !f.mother && !f.father : !f.mother;
+    if (g === 'elders')
+      return k === 'grandfather'
+        ? !f.father
+        : k === 'gmFather'
+          ? !f.mother && (!f.father || Z.school(r).o.gmWithFather)
+          : !f.mother;
     if (g === 'sib') {
       if (male) return false;
       if (f.father) return !!f.mother && !child;
       if (/^mat/.test(k)) return !child;
-      return !(f.grandfather && r.gf === 'father') || (!!f.mother && !child);
+      return !(f.grandfather && !zayd()) || (!!f.mother && !child);
     }
     return !(
       male ||
@@ -489,130 +634,358 @@
       (child && (f.fullSister || f.patSister))
     );
   }
+  function may(g, k) {
+    if ((k === 'husband' && r.sex !== 'f') || (k === 'wife' && r.sex !== 'm')) return false;
+    return !!r.fam[k] || all || asked(g, k);
+  }
+  /* The family as a tree: those before above, those after below. Every place is always there, so that one who no longer
+     matters fades where they stood and the rest move over. */
+  var ROW = 113;
+  function tree(got, out) {
+    var on = {},
+      gen = [0, 0, 0, 0, 0],
+      lines = '',
+      h = '';
+    KIN.forEach(function (g) {
+      g[1].forEach(function (k) {
+        on[k] = may(g[0], k);
+      });
+    });
+    var sib = on.fullBrother || on.fullSister,
+      two = on.fullBrother && on.fullSister,
+      me = two ? 62 : sib ? 50 : 37.5,
+      mate = two ? 87 : sib ? 84 : 62.5,
+      kid = sib && !two ? 33 : me,
+      X = {
+        grandfather: 14,
+        gmFather: 39,
+        gmMother: on.grandfather || on.gmFather ? 73 : 62.5,
+        father: 37.5,
+        mother: 62.5,
+        fullBrother: two ? 12 : 16,
+        fullSister: two ? 37 : 16,
+        husband: mate,
+        wife: mate,
+        son: kid,
+        daughter: sib && !two ? 67 : mate,
+        sonSon: kid - 13,
+        sonDaughter: kid + 13
+      },
+      G = { grandfather: 0, gmFather: 0, gmMother: 0, father: 1, mother: 1, fullBrother: 2, fullSister: 2 };
+    Object.assign(G, { husband: 2, wife: 2, son: 3, daughter: 3, sonSon: 4, sonDaughter: 4 });
+    gen[2] = ROW;
+    /* a name of two lines needs the room of two */
+    Object.keys(G).forEach(function (k) {
+      if (on[k]) gen[G[k]] = Math.max(gen[G[k]], ROW + (who(k, r.fam[k]).length > 12 ? 14 : 0));
+    });
+    var top = [],
+      y = 0;
+    gen.forEach(function (v, i) {
+      top[i] = y;
+      y += v;
+    });
+    var cy = function (k) {
+      return top[G[k]] + 30;
+    };
+    /* down from one generation, across just above the next, and down to each: never through a name */
+    var path = function (x1, y1, x2, y2, live) {
+        var b = y2 - 12,
+          d = x2 - x1,
+          t = Math.min(2.6, Math.abs(d) / 2) * (d < 0 ? -1 : 1);
+        lines +=
+          '<path' +
+          (live ? ' class="on"' : '') +
+          ' d="M' +
+          x1 +
+          ' ' +
+          y1 +
+          (d
+            ? ' V' +
+              Math.max(y1, b - 9) +
+              ' Q' +
+              x1 +
+              ' ' +
+              b +
+              ' ' +
+              (x1 + t) +
+              ' ' +
+              b +
+              ' H' +
+              (x2 - t) +
+              ' Q' +
+              x2 +
+              ' ' +
+              b +
+              ' ' +
+              x2 +
+              ' ' +
+              (b + 9)
+            : '') +
+          ' V' +
+          y2 +
+          '" vector-effect="non-scaling-stroke"/>';
+      },
+      flat = function (x1, x2, y, live) {
+        lines +=
+          '<path' +
+          (live ? ' class="on"' : '') +
+          ' d="M' +
+          x1 +
+          ' ' +
+          y +
+          ' H' +
+          x2 +
+          '" vector-effect="non-scaling-stroke"/>';
+      },
+      /* from under the last thing written there */
+      from = function (k, next) {
+        return top[next] - (here(k) ? 17 : 31);
+      },
+      here = function (k) {
+        return on[k] && !!r.fam[k];
+      },
+      /* a pair is joined, and its children come from between them; one alone, from under the name */
+      both = on.grandfather && on.gmFather;
+    if (both) {
+      flat(X.grandfather, X.gmFather, cy('grandfather'), here('grandfather') && here('gmFather'));
+      path(
+        (X.grandfather + X.gmFather) / 2,
+        cy('grandfather'),
+        X.father,
+        cy('father') - 27,
+        here('grandfather') || here('gmFather')
+      );
+    } else
+      ['grandfather', 'gmFather'].forEach(function (k) {
+        if (on[k]) path(X[k], from(k, 1), X.father, cy('father') - 27, here(k));
+      });
+    if (on.gmMother) path(X.gmMother, from('gmMother', 1), X.mother, cy('mother') - 27, here('gmMother'));
+    flat(X.father, X.mother, cy('father'), here('father') && here('mother'));
+    ['fullBrother', 'fullSister'].forEach(function (k) {
+      if (on[k]) path(50, cy('father'), X[k], cy(k) - 27, here(k));
+    });
+    path(50, cy('father'), me, top[2] + 3, here('father') || here('mother'));
+    flat(me, mate, top[2] + 30, here('husband') || here('wife'));
+    var mid = (me + mate) / 2;
+    path(mid, top[2] + 30, X.son, cy('son') - 27, here('son'));
+    path(mid, top[2] + 30, X.daughter, cy('daughter') - 27, here('daughter'));
+    ['sonSon', 'sonDaughter'].forEach(function (k) {
+      if (on[k]) path(X.son, from('son', 4), X[k], cy(k) - 27, here(k));
+    });
+    /* nothing is written under the last of them until one is pressed */
+    var last = gen[4] ? 4 : 3;
+    y -= Object.keys(G).some(function (k) {
+      return G[k] === last && on[k] && r.fam[k];
+    })
+      ? 12
+      : 28;
+    KIN.forEach(function (g) {
+      g[1].forEach(function (k) {
+        h += node(k, got[k], out[k], on[k], 'inset-inline-start:' + X[k] + '%;top:' + top[G[k]] + 'px');
+      });
+    });
+    return (
+      '<div class="wt" style="height:' +
+      y +
+      'px"><svg class="wt-l" viewBox="0 0 100 ' +
+      y +
+      '" preserveAspectRatio="none" aria-hidden="true">' +
+      lines +
+      '</svg><div class="wn me" style="inset-inline-start:' +
+      me +
+      '%;top:' +
+      top[2] +
+      'px"><span class="wn-o">' +
+      (other ? ic('user') : A.avatar(54)) +
+      '</span><span class="wn-t' +
+      (other && /\S{10}/.test(r.name) ? ' long' : '') +
+      '">' +
+      esc(other ? r.name || L('The deceased', 'المتوفى') : L('You', 'أنت')) +
+      '</span></div>' +
+      h +
+      '</div>'
+    );
+  }
+  /* one place in the family: empty until pressed; then the share, and its part of the whole around it */
+  function node(k, got, out, on, at) {
+    var n = r.fam[k] || 0,
+      one = M.PEOPLE[k][3] === 'one',
+      part = got ? Number((got.share.n * 1000n) / got.share.d) / 10 : 0,
+      open = n && !one && sel === k;
+    return (
+      '<div class="wn' +
+      (n ? ' on' : '') +
+      (out ? ' out' : '') +
+      (on ? '' : ' off') +
+      (open ? ' open' : '') +
+      tone(k) +
+      '" data-k="' +
+      k +
+      '"' +
+      (at ? ' style="' + at + '"' : '') +
+      (on ? '' : ' aria-hidden="true"') +
+      '><button type="button" class="wn-o" data-a="ws-fam" data-k="' +
+      k +
+      '" aria-pressed="' +
+      !!n +
+      '" aria-label="' +
+      esc(who(k, n)) +
+      (n > 1 ? ' ' + A.fmtN(n) : '') +
+      '"' +
+      (on ? '' : ' tabindex="-1"') +
+      '><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="28"/><circle class="a" cx="30" cy="30" r="28" pathLength="100" style="stroke-dasharray:' +
+      part +
+      ' 200"/></svg><span class="wn-v">' +
+      (n ? (got ? frac(got.share) : ic('minus', 'xs')) : ic('plus', 's')) +
+      '</span>' +
+      (n > 1 ? '<i class="wn-n">' + A.fmtN(n) + '</i>' : '') +
+      '</button>' +
+      (open
+        ? '<span class="wn-s"><button type="button" data-a="ws-n" data-k="' +
+          k +
+          '" data-n="' +
+          (n - 1) +
+          '" aria-label="' +
+          L('Fewer', 'أقل') +
+          '">' +
+          ic('minus', 'xs') +
+          '</button><b class="num">' +
+          A.fmtN(n) +
+          '</b><button type="button" data-a="ws-n" data-k="' +
+          k +
+          '" data-n="' +
+          (n + 1) +
+          '"' +
+          (n >= (k === 'wife' ? 4 : 30) ? ' disabled' : '') +
+          ' aria-label="' +
+          L('More', 'أكثر') +
+          '">' +
+          ic('plus', 'xs') +
+          '</button></span>'
+        : '<span class="wn-t">' +
+          esc(who(k, n)) +
+          '</span>' +
+          (n && has()
+            ? '<small class="wn-p">' +
+              (!got
+                ? L('No share', 'لا يرث')
+                : !got.share.n
+                  ? L('Waits', 'ينتظر')
+                  : (part < 1 ? '<' : '') + A.fmtN(Math.max(1, Math.round(part))) + L('%', '٪')) +
+              '</small>'
+            : '')) +
+      '</div>'
+    );
+  }
   function pFamily() {
     var res = has() ? solve() : null,
       got = {},
       out = {},
-      hid = 0,
-      h = '';
+      more = [],
+      hid = 0;
+    if (!r.sex) return '<div class="ws-ask"><b>' + L('You are', 'أنت') + '</b>' + sexes() + '</div>';
     if (res) {
-      res.groups.forEach(function (g, i) {
-        got[g.key] = [g, HUES[i % 8]];
+      res.groups.forEach(function (g) {
+        got[g.key] = g;
       });
       res.blocked.forEach(function (b) {
-        out[b.key] = b;
+        if (!got[b.key]) out[b.key] = b;
       });
     }
-    if (!r.sex) h += '<div class="card col ws-f"><b>' + L('You are', 'أنت') + '</b>' + sexes() + '</div>';
-    else
-      h +=
-        '<p class="ws-say">' +
-        (other
-          ? L('Muslim relatives alive at the death', 'الأقارب المسلمون الأحياء عند الوفاة')
-          : L('Muslim relatives who are alive', 'الأقارب المسلمون الأحياء')) +
-        '</p>';
-    if (r.sex)
-      GROUPS.forEach(function (gp) {
-        var ks = gp[3].filter(function (k) {
-          if ((k === 'husband' && r.sex !== 'f') || (k === 'wife' && r.sex !== 'm')) return false;
-          if (asked(gp[0], k) || r.fam[k]) return true;
-          hid++;
-          return all;
-        });
-        if (!ks.length) return;
-        h +=
-          '<h3 class="ws-gh">' +
-          L(gp[1], gp[2]) +
-          '</h3><div class="ws-people">' +
-          ks
+    KIN.concat(MORE).forEach(function (g) {
+      g[1].forEach(function (k) {
+        if (k !== (r.sex === 'm' ? 'husband' : 'wife') && !r.fam[k] && !asked(g[0], k)) hid++;
+      });
+    });
+    MORE.forEach(function (g) {
+      g[1].forEach(function (k) {
+        if (may(g[0], k)) more.push(k);
+      });
+    });
+    return (
+      '<div class="ws-fam"><div class="ws-tree"><div class="ws-tap"><p class="ws-say">' +
+      (other
+        ? L('Tap who was alive at the time', 'اضغط كل قريب كان حيًّا عند الوفاة')
+        : L('Tap everyone who is alive', 'اضغط كل قريب حيّ')) +
+      '</p><button type="button" data-a="ws-who">' +
+      ic('info', 'xs') +
+      L('Who counts?', 'من يُحسب؟') +
+      '</button></div>' +
+      tree(got, out) +
+      (more.length
+        ? '<h3 class="ws-gh">' +
+          L('Also', 'وأيضًا') +
+          '</h3><div class="ws-more">' +
+          more
             .map(function (k) {
-              return tile(k, got[k], out[k]);
+              return node(k, got[k], out[k], true);
             })
             .join('') +
-          '</div>';
-      });
-    if (hid || all)
-      h +=
-        '<button type="button" class="btn ghost sm ws-all" data-a="ws-all">' +
-        (all ? L('Show who matters here', 'أظهر المؤثّرين فقط') : L('Show all relatives', 'أظهر كل الأقارب')) +
-        '</button>';
-    if (res) h += glance(res);
-    return h;
-  }
-  function tile(k, got, out) {
-    var n = r.fam[k] || 0,
-      one = M.PEOPLE[k][3] === 'one',
-      max = k === 'wife' ? 4 : 30,
-      body =
-        '<span class="ws-hd wh-' +
-        (got ? got[1] : 0) +
-        '">' +
-        ic('user', 's') +
-        '</span><span class="ws-nm">' +
-        esc(who(k, n)) +
-        (n ? '<small>' + (got ? frac(got[0].share) : L('No share', 'لا يرث')) + '</small>' : '') +
-        '</span>';
-    if (!n || one)
-      return (
-        '<button type="button" class="ws-p' +
-        (n ? ' on' : '') +
-        (out ? ' out' : '') +
-        '" data-a="ws-fam" data-k="' +
-        k +
-        '" data-n="' +
-        (n ? 0 : 1) +
-        '" aria-pressed="' +
-        !!n +
-        '">' +
-        body +
-        '<span class="ws-ck">' +
-        ic(n ? 'check' : 'plus', 's') +
-        '</span></button>'
-      );
-    return (
-      '<div class="ws-p on' +
-      (out ? ' out' : '') +
-      '" data-k="' +
-      k +
-      '">' +
-      body +
-      '<span class="stepper"><button type="button" data-a="ws-fam" data-k="' +
-      k +
-      '" data-n="' +
-      (n - 1) +
-      '" aria-label="' +
-      L('Fewer', 'أقل') +
-      '">' +
-      ic('minus', 's') +
-      '</button><b class="num">' +
-      A.fmtN(n) +
-      '</b><button type="button" data-a="ws-fam" data-k="' +
-      k +
-      '" data-n="' +
-      (n + 1) +
-      '"' +
-      (n >= max ? ' disabled' : '') +
-      ' aria-label="' +
-      L('More', 'أكثر') +
-      '">' +
-      ic('plus', 's') +
-      '</button></span></div>'
+          '</div>'
+        : '') +
+      Z.unknown(
+        r,
+        other,
+        hid || all
+          ? '<button type="button" data-a="ws-all" aria-pressed="' +
+              all +
+              '">' +
+              ic('people', 's') +
+              L('All relatives', 'كل الأقارب') +
+              '</button>'
+          : ''
+      ) +
+      '</div>' +
+      (res ? glance(res) : '') +
+      '</div>'
     );
   }
+  /* beside the tree of a small phone the ring would only say again what the tree says: there it is one line */
   function glance(res) {
+    var st = state(),
+      bit = function (f, c) {
+        return '<i class="' + c.trim() + '" style="flex-grow:' + Number((f.n * 1000n) / f.d) + '"></i>';
+      };
     return (
-      '<a class="card press ws-glance" href="' +
+      '<a class="ws-glance" href="' +
       base() +
-      '/shares"><div class="row"><b class="grow">' +
-      (other ? L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم')) +
-      '</b>' +
-      ic('right', 's') +
-      '</div>' +
-      bar(res) +
-      '<div class="ws-key">' +
+      '/shares"><span class="ws-strip"><span>' +
+      L('For the heirs', 'للورثة') +
+      '<b class="num">' +
+      (st.any ? cash(st.net) : A.fmtN(people(res))) +
+      '</b></span><em>' +
+      L('The shares', 'الأنصبة') +
+      ic('right', 'xs') +
+      '</em><span class="ws-bar">' +
       res.groups
-        .map(function (g, i) {
-          return '<span class="wh-' + HUES[i % 8] + '">' + esc(who(g.key, g.count)) + ' ' + frac(g.share) + '</span>';
+        .filter(function (g) {
+          return g.share.n;
+        })
+        .map(function (g) {
+          return bit(g.share, tone(g.key));
+        })
+        .join('') +
+      (res.held ? bit(res.held, 'wh-0') : '') +
+      (res.treasury ? bit(res.treasury, 'wh-0') : '') +
+      '</span></span>' +
+      ring(res, middle(res, st)) +
+      '<div class="ws-key"><b>' +
+      (other ? L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم')) +
+      ic('right', 'xs') +
+      '</b>' +
+      res.groups
+        .map(function (g) {
+          return (
+            '<span class="' +
+            tone(g.key).trim() +
+            '" data-h="' +
+            g.key +
+            '"><i></i><em>' +
+            esc(who(g.key, g.count)) +
+            '</em>' +
+            frac(g.share) +
+            '</span>'
+          );
         })
         .join('') +
       '</div></a>'
@@ -649,7 +1022,9 @@
       k +
       '">' +
       (rows.length ? cash(sum(rows)) : '') +
-      '</b></div>' +
+      '</b>' +
+      plus(k) +
+      '</div>' +
       (note ? '<p class="faint small">' + note + '</p>' : '') +
       rows
         .map(function (x, i) {
@@ -665,7 +1040,7 @@
             '" aria-label="' +
             L('Name', 'الاسم') +
             '"><label class="ws-m"><i>' +
-            SIGN[r.cur] +
+            sign() +
             '</i><input data-ws="' +
             k +
             '.' +
@@ -680,7 +1055,7 @@
           );
         })
         .join('') +
-      quick(k) +
+      quick(k, null, true) +
       '</section>'
     );
   }
@@ -697,51 +1072,66 @@
       '</button>'
     );
   }
-  function quick(k, names) {
-    var used = r[k].map(function (x) {
-      return x.n;
-    });
+  function plus(k) {
     return (
-      '<div class="ws-q">' +
-      (names || QUICK[k])
-        .map(function (x) {
-          return L(x[0], x[1]);
-        })
-        .filter(function (n) {
-          return used.indexOf(n) < 0;
-        })
-        .map(function (n) {
-          return (
-            '<button type="button" data-a="ws-add" data-k="' + k + '" data-n="' + esc(n) + '">' + esc(n) + '</button>'
-          );
-        })
-        .join('') +
       '<button type="button" class="ws-new" data-a="ws-add" data-k="' +
       k +
       '" data-n="">' +
       ic('plus', 's') +
       L('Add', 'أضف') +
-      '</button></div>'
+      '</button>'
     );
+  }
+  function quick(k, names, bare) {
+    var used = r[k].map(function (x) {
+        return x.n;
+      }),
+      h =
+        (names || QUICK[k])
+          .map(function (x) {
+            return L(x[0], x[1]);
+          })
+          .filter(function (n) {
+            return used.indexOf(n) < 0;
+          })
+          .map(function (n) {
+            return (
+              '<button type="button" data-a="ws-add" data-k="' + k + '" data-n="' + esc(n) + '">' + esc(n) + '</button>'
+            );
+          })
+          .join('') + (bare ? '' : plus(k));
+    return h ? '<div class="ws-q">' + h + '</div>' : '';
   }
   function pMoney() {
     var fasts = !other && A.qadaOwed ? A.qadaOwed().owed : 0;
     return (
-      '<div class="card ws-ls">' +
+      total() +
+      '<div class="ws-cols"><div class="card ws-ls">' +
+      (came() > 0n
+        ? '<div class="ws-fast">' +
+          ic('people', 's') +
+          '<span class="grow">' +
+          L('From the estate of ', 'من تركة ') +
+          '<bdi class="no-tr">' +
+          esc(parent().name || L('the first', 'الأول')) +
+          '</bdi></span><b class="num">' +
+          cash(came()) +
+          '</b></div>'
+        : '') +
       list(
         'own',
         other ? L('What they owned', 'ما كان يملك') : L('What you own', 'ما تملك'),
         other
-          ? L('Only their own part of what was shared', 'نصيبه وحده مما هو مشترك')
-          : L('Only your own part of what is shared', 'نصيبك وحدك مما هو مشترك')
+          ? L('If something was shared, only their part', 'نصيبه وحده مما هو مشترك')
+          : L('If something is shared, only your part', 'نصيبك وحدك مما هو مشترك')
       ) +
       list('due', other ? L('Owed to them', 'ما له عند الناس') : L('Owed to you', 'ما لك عند الناس')) +
       '</div><div class="card ws-ls">' +
       (other
-        ? '<section class="ws-l"><div class="ws-i ws-one"><h3 class="grow">' +
+        ? '<section class="ws-l"><div class="ws-i ws-one"><h3>' +
           L('Funeral', 'تجهيز الجنازة') +
           '</h3><label class="ws-m"><i>' +
-          SIGN[r.cur] +
+          sign() +
           '</i><input data-ws="funeral" data-m value="' +
           esc(typed(r.funeral)) +
           '" inputmode="decimal" maxlength="18" autocomplete="off" placeholder="0" dir="ltr" aria-label="' +
@@ -759,29 +1149,34 @@
           A.fmtN(fasts) +
           '</b></div>'
         : '') +
-      '</div>' +
-      total() +
+      '</div></div>' +
       chips(['quran:4:11', 'bukhari:1852'])
     );
   }
+  /* what is owed, as a part of what is owned */
   function total() {
-    var st = state();
+    var st = state(),
+      owed = st.gross - st.afterDebts,
+      part = st.gross > 0n ? Math.min(100, Math.max(0, Number((owed * 1000n) / st.gross) / 10)) : 0;
     return (
-      '<div class="card ws-total" data-live="total">' +
-      '<div class="row"><span class="grow">' +
-      L('Left after debts', 'الباقي بعد الديون') +
-      '</span><b class="num">' +
+      '<div class="ws-total" data-live="total"><div class="ws-sum"><small>' +
+      L('Left after the debts', 'الباقي بعد الديون') +
+      '</small><b class="num">' +
       cash(st.afterDebts) +
-      '</b></div>' +
+      '</b></div><button type="button" class="ws-cur" data-a="ws-cur" aria-label="' +
+      L('Currency', 'العملة') +
+      '">' +
+      r.cur +
+      ic('down', 'xs') +
+      '</button><div class="ws-track"><i style="width:' +
+      (st.gross > 0n ? 100 - part : 0) +
+      '%"></i></div>' +
       (st.insolvent
         ? '<p class="small ws-warn">' +
           L('The debts are more than what is left. They are paid first.', 'الديون أكثر من التركة، وهي مقدَّمة.') +
           '</p>'
         : '') +
-      '<button type="button" class="ws-cur" data-a="ws-cur">' +
-      r.cur +
-      ic('down', 'xs') +
-      '</button></div>'
+      '</div>'
     );
   }
   function pTrusts() {
@@ -833,7 +1228,7 @@
       '<div class="card ws-g' +
       (over ? ' over' : '') +
       '" data-live="gauge"><div class="row"><span class="grow">' +
-      L('A third', 'الثلث') +
+      (st.whole ? L('All of it, as there is no heir', 'الكل، إذ لا وارث') : L('A third', 'الثلث')) +
       '</span><b class="num">' +
       (st.any ? cash(st.third) : '') +
       '</b></div><div class="ws-track"><i style="width:' +
@@ -886,11 +1281,11 @@
             '" aria-label="' +
             L('Amount or percent', 'مبلغ أو نسبة') +
             '">' +
-            (x.u === '%' ? '%' : SIGN[r.cur]) +
+            (x.u === '%' ? '%' : sign()) +
             '</button><input data-ws="third.' +
             i +
             '.v" data-m value="' +
-            esc(typed(x.v)) +
+            esc(typed(x.v, x.u === '%' ? 2 : undefined)) +
             '" inputmode="decimal" maxlength="18" autocomplete="off" placeholder="0" dir="ltr" aria-label="' +
             L('Amount', 'المبلغ') +
             '"></label>' +
@@ -955,22 +1350,27 @@
       }, 0n);
     };
     var h =
-      '<div class="card ws-top"><div class="ws-sum"><span>' +
-      L('For the heirs', 'للورثة') +
-      '</span><b class="num">' +
-      (money
-        ? cash(st.net)
-        : A.fmtN(
-            res.groups.reduce(function (n, g) {
-              return n + g.count;
-            }, 0)
-          )) +
-      '</b></div>' +
-      bar(res) +
+      '<div class="ws-shares"><div class="ws-big' +
+      (money ? ' sums' : '') +
+      '">' +
+      ring(
+        res,
+        middle(res, st) +
+          (money
+            ? '<span class="wr-h"><b class="num">' +
+              A.fmtN(people(res)) +
+              '</b><small>' +
+              (people(res) > 1
+                ? L('heirs', people(res) < 3 ? 'وارثان' : people(res) < 11 ? 'ورثة' : 'وارثًا')
+                : L('heir', 'وارث')) +
+              '</small></span>'
+            : '')
+      ) +
+      (money ? '<div class="ws-fig">' + middle(res, st) + '</div>' : '') +
       (money
         ? '<div class="ws-lines">' +
           [
-            [other ? L('Left behind', 'التركة') : L('Owned and owed to you', 'ما لك'), st.gross],
+            [other ? L('What was left', 'التركة') : L('What you own', 'ما لك'), st.gross],
             [L('Funeral', 'التجهيز'), -st.funeral],
             [L('Debts', 'الديون'), -(st.debts + st.allahDebts)],
             [L('Waṣiyyah', 'الوصية'), -st.bequest]
@@ -984,73 +1384,91 @@
             .join('') +
           '</div>'
         : '') +
-      '</div><div class="card pad0 ws-heirs">' +
+      '</div><div class="ws-side"><div class="card pad0 ws-heirs">' +
       res.groups
-        .map(function (g, i) {
+        .map(function (g) {
           return (
-            '<details class="ws-h wh-' +
-            HUES[i % 8] +
+            '<details class="ws-h' +
+            tone(g.key) +
+            '" data-h="' +
+            g.key +
             '"><summary><i></i><span class="grow"><b>' +
             esc(who(g.key, g.count)) +
-            (g.count > 1 ? ' <small>×' + A.fmtN(g.count) + '</small>' : '') +
             '</b>' +
-            (money && g.count > 1
-              ? '<small>' + L('each', 'لكل واحد') + ' ' + cash(pays[g.key][pays[g.key].length - 1]) + '</small>'
-              : g.count > 1
-                ? '<small>' + L('each', 'لكل واحد') + ' ' + frac(g.each) + '</small>'
-                : '') +
+            (g.count > 1
+              ? '<small>' +
+                A.fmtN(g.count) +
+                ' · ' +
+                L('each', M.PEOPLE[g.key][2] === 'f' ? 'لكل واحدة' : 'لكل واحد') +
+                ' ' +
+                (money ? cash(pays[g.key][pays[g.key].length - 1]) : frac(g.each)) +
+                '</small>'
+              : '') +
             '</span><span class="ws-amt">' +
-            frac(g.share) +
-            (money ? '<b class="num">' + cash(tot(g.key)) + '</b>' : '') +
+            (money
+              ? '<b class="num">' + cash(tot(g.key)) + '</b><small>' + frac(g.share) + '</small>'
+              : '<b>' + frac(g.share) + '</b>') +
             '</span>' +
             ic('down', 'xs') +
             '</summary><div class="ws-why"><p>' +
             why(g, res) +
             (g.radd && !(res.radd && res.radd.spouseOnly)
-              ? ' ' + L('What was left over returns to the sharers.', 'ويُردّ الباقي على أصحاب الفروض.')
+              ? ' ' + L('What was left over goes back to them too.', 'ويُردّ الباقي على أصحاب الفروض.')
               : '') +
             (res.awl
-              ? ' ' + L('All are reduced alike, as the shares pass the whole.', 'وعالت المسألة فنقص الجميع بالنسبة.')
+              ? ' ' +
+                L(
+                  'The shares add up to more than there is, so each is a little less.',
+                  'وعالت المسألة فنقص الجميع بالنسبة.'
+                )
               : '') +
             '</p>' +
+            named(g, pays[g.key], money) +
             chips(proof(g)) +
             '</div></details>'
           );
         })
         .join('') +
       (res.treasury
-        ? '<div class="ws-h"><div class="ws-row"><i></i><span class="grow"><b>' +
+        ? '<div class="ws-h wh-0"><div class="ws-row"><i></i><span class="grow"><b>' +
           who('treasury') +
-          '</b></span><span class="ws-amt">' +
+          '</b></span><span class="ws-amt"><b>' +
           frac(res.treasury) +
+          '</b></span></div></div>'
+        : '') +
+      (res.held
+        ? '<div class="ws-h wh-0"><div class="ws-row"><i></i><span class="grow"><b>' +
+          L('Kept aside for now', 'موقوف حتى يتبيّن') +
+          '</b></span><span class="ws-amt"><b class="num">' +
+          (money ? cash(tot('held')) + '</b><small>' + frac(res.held) + '</small>' : frac(res.held) + '</b>') +
           '</span></div></div>'
         : '') +
       '</div>';
     if (res.blocked.length)
       h +=
-        head(L('No share here', 'لا يرثون هنا')) +
-        '<div class="card pad0">' +
+        '<h3 class="ws-gh">' +
+        L('No share, and why', 'لا يرثون، والسبب') +
+        '</h3><div class="card pad0 ws-no">' +
         res.blocked
           .map(function (b) {
-            return (
-              '<div class="set"><div class="grow"><div class="t">' +
-              esc(who(b.key, b.count)) +
-              '</div><div class="s">' +
-              esc(barred(b)) +
-              '</div></div></div>'
-            );
+            return '<div><b>' + esc(who(b.key, b.count)) + '</b><span>' + esc(barred(b)) + '</span></div>';
           })
           .join('') +
         '</div>' +
         (other
           ? ''
-          : '<a class="btn ghost ws-all" href="' +
+          : '<a class="ws-all" href="' +
             base() +
             '/third">' +
-            ic('give', 's') +
             L('Leave them part of the third', 'أوصِ لهم من الثلث') +
             '</a>');
-    h += choices(res);
+    h += Z.law(r, res) + Z.differ(r);
+    h +=
+      '<div class="card pad0 st-c">' +
+      act('ws-school', 'book', L('Madhhab', 'المذهب'), '', esc(Z.schoolName(r))) +
+      act('ws-how', 'chart', L('How this was worked out', 'طريقة الحساب')) +
+      (other ? act('', 'home', L('Who takes what', 'من يأخذ ماذا'), base() + '/things') : '') +
+      '</div>';
     if (res.treasury || (res.radd && res.radd.spouseOnly))
       h +=
         '<div class="card ws-askit">' +
@@ -1062,70 +1480,51 @@
         ) +
         '</span></div>';
     h +=
-      '<div class="ws-two ws-acts"><button type="button" class="btn sec" data-a="ws-share">' +
+      '<div class="ws-acts"><button type="button" class="btn sec" data-a="ws-share">' +
       ic('share', 's') +
       L('Share', 'مشاركة') +
       '</button>' +
       (other
         ? '<a class="btn sec" href="' + base() + '/family">' + ic('edit', 's') + L('Change', 'تعديل') + '</a>'
         : '<a class="btn sec" href="#/print/wasiyyah">' + ic('print', 's') + L('Print', 'طباعة') + '</a>') +
-      '</div>';
+      '</div></div></div>';
     return h;
   }
-  function choices(res) {
-    var f = heirs(),
-      h = '';
-    function two(act, t, cur, o) {
-      return (
-        '<div class="card col ws-ch"><b>' +
-        t +
-        '</b><div class="seg">' +
-        o
-          .map(function (x) {
-            return (
-              '<button type="button" data-a="' +
-              act +
-              '" data-v="' +
-              x[0] +
-              '" aria-pressed="' +
-              (cur === x[0]) +
-              '">' +
-              x[1] +
-              '</button>'
-            );
-          })
-          .join('') +
-        '</div><small class="faint">' +
-        o.filter(function (x) {
-          return x[0] === cur;
-        })[0][2] +
-        '</small></div>'
-      );
-    }
-    if (withSiblings())
-      h += two('ws-gf', L('Grandfather with brothers and sisters', 'الجد مع الإخوة'), r.gf, [
-        ['father', L('He comes first', 'يحجبهم'), L('Abū Bakr and Ibn ʿAbbās', 'أبو بكر وابن عباس')],
-        ['zayd', L('They share', 'يقاسمهم'), L('Zayd ibn Thābit', 'زيد بن ثابت')]
-      ]);
-    if (
-      r.sex === 'f' &&
-      f.husband &&
-      (f.mother || f.gmFather || f.gmMother) &&
-      mats() > 1 &&
-      f.fullBrother &&
-      !f.father &&
-      !f.grandfather &&
-      !hadChild()
-    )
-      h += two('ws-mu', L('Full brothers when nothing is left', 'الأشقاء إذا لم يبق شيء'), r.mu, [
-        ['none', L('No share', 'لا شيء لهم'), L('ʿAlī', 'علي')],
-        [
-          'share',
-          L('They share the third', 'يشتركون في الثلث'),
-          L('ʿUmar, in his later judgement, and Zayd', 'عمر في قضائه الأخير وزيد')
-        ]
-      ]);
-    return h ? head(L('Where the Companions differed', 'ما اختلف فيه الصحابة')) + h : '';
+  /* each of them by name, with what is theirs; and for one who has died since, an estate of their own */
+  function named(g, pays, money) {
+    var h = '';
+    for (var i = 0; i < g.count; i++)
+      h +=
+        '<div class="ws-i ws-nm"><input class="input" data-ws="nm.' +
+        g.key +
+        '.' +
+        i +
+        '" value="' +
+        esc((r.nm[g.key] || [])[i] || '') +
+        '" maxlength="60" dir="auto" autocomplete="off" placeholder="' +
+        esc(L('Name', 'الاسم')) +
+        '" aria-label="' +
+        esc(who(g.key, 1) + (g.count > 1 ? ' ' + A.fmtN(i + 1) : '')) +
+        '"><b class="num">' +
+        (money ? cash(pays[i]) : frac(g.each)) +
+        '</b>' +
+        '</div>';
+    return (
+      '<div class="ws-nms">' +
+      h +
+      '</div>' +
+      (other
+        ? '<button type="button" class="ws-all ws-since" data-a="ws-after" data-k="' +
+          g.key +
+          '" data-n="' +
+          g.count +
+          '">' +
+          (g.count > 1
+            ? L('One of them has also died', M.PEOPLE[g.key][2] === 'f' ? 'ماتت إحداهن بعده' : 'مات أحدهم بعده')
+            : L('They have also died', M.PEOPLE[g.key][2] === 'f' ? 'ماتت بعده' : 'مات بعده')) +
+          '</button>'
+        : '')
+    );
   }
 
   /* ---------- the first page ---------- */
@@ -1158,36 +1557,18 @@
     if (p === 'janazah') return esc(r.bury || r.wash || r.lead || r.wishes).slice(0, 60);
     return esc(r.docs || r.message).slice(0, 60);
   }
-  function art() {
-    return (
-      '<svg class="ws-art" viewBox="0 0 120 130" aria-hidden="true"><defs><linearGradient id="wsP" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#e9dcc2"/></linearGradient><radialGradient id="wsS" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f6dfa8"/><stop offset=".55" stop-color="#cf9f4b"/><stop offset="1" stop-color="#8d6326"/></radialGradient></defs>' +
-      '<path d="M22 126V48C22 26 38 15 60 4c22 11 38 22 38 44v78z" fill="url(#wsP)"/><path d="M28 121V49c0-18 13-28 32-38 19 10 32 20 32 38v72z" fill="none" stroke="#b98f48" stroke-width=".9" opacity=".7"/>' +
-      '<g stroke="#8b7a5c" stroke-width="2.1" stroke-linecap="round" opacity=".5"><path d="M42 54h36M38 65h44M38 76h44M38 87h25"/></g>' +
-      '<circle cx="80" cy="101" r="15" fill="url(#wsS)"/><path d="M80 91l2.8 4.3 5-1.1-1.1 5L91 102l-4.3 2.8 1.1 5-5-1.1L80 113l-2.8-4.3-5 1.1 1.1-5L69 102l4.3-2.8-1.1-5 5 1.1z" fill="none" stroke="#6d4a17" stroke-width="1.1" stroke-linejoin="round" opacity=".75"/></svg>'
-    );
-  }
   function rail(at) {
     var ps = parts(),
       n = ps.filter(ready).length,
       next = ps.filter(function (p) {
         return !ready(p);
-      })[0];
+      })[0],
+      each = 100 / ps.length;
     return (
-      '<div class="card ws-hero"><div class="ws-hx"><span class="eyebrow">' +
-      (other ? L('Farāʾiḍ', 'الفرائض') : L('Waṣiyyah', 'الوصية')) +
-      '</span><h1>' +
-      (other ? L('An estate', 'تركة') : L('Your waṣiyyah', 'وصيتك')) +
-      '</h1><div class="ws-seg" role="img" aria-label="' +
-      n +
-      ' / ' +
-      ps.length +
-      '">' +
-      ps
-        .map(function (p) {
-          return '<i' + (ready(p) ? ' class="on"' : '') + '></i>';
-        })
-        .join('') +
-      '</div><div class="ws-go">' +
+      (other && !at ? Z.estates() : '') +
+      '<div class="ws-hero"><div class="ws-hx"><h1>' +
+      (other ? L('Someone’s estate', 'قسمة تركة') : L('Your waṣiyyah', 'وصيتك')) +
+      '</h1>' +
       (next
         ? '<a class="btn pri sm" href="' +
           base() +
@@ -1197,52 +1578,61 @@
           (n ? L('Continue', 'متابعة') : L('Begin', 'ابدأ')) +
           '</a>'
         : '<a class="btn pri sm" href="' + base() + '/shares">' + L('The shares', 'الأنصبة') + '</a>') +
-      '<span class="num">' +
+      '</div><div class="wr wr-p"><svg viewBox="0 0 120 120" aria-hidden="true">' +
+      ps
+        .map(function (p, i) {
+          return (
+            '<circle class="wr-a' +
+            (ready(p) ? ' on' : '') +
+            '" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:' +
+            (each - 4.2) +
+            ' 200;stroke-dashoffset:' +
+            -(i * each + 2.1) +
+            '"/>'
+          );
+        })
+        .join('') +
+      '</svg><div class="wr-m"><b class="num">' +
       A.fmtN(n) +
-      ' / ' +
+      '</b><small>' +
+      L('of ', 'من ') +
       A.fmtN(ps.length) +
-      '</span></div></div>' +
-      art() +
-      '</div><nav class="card pad0 ws-nav" aria-label="' +
+      '</small></div></div></div><nav class="card pad0 st-c ws-nav" aria-label="' +
       L('Parts', 'الأجزاء') +
       '">' +
       ps
         .map(function (p) {
           var s = summary(p);
           return (
-            '<a class="set" href="' +
+            '<a class="st-r" href="' +
             base() +
             '/' +
             p +
             '"' +
             (p === at ? ' aria-current="page"' : '') +
-            '><span class="badge b-s h-gold">' +
+            '>' +
             ic(PART[p][0], 's') +
-            '</span><div class="grow"><div class="t">' +
+            '<span>' +
             label(p) +
-            '</div>' +
-            (s ? '<div class="s clamp1">' + s + '</div>' : '') +
-            '</div><span class="' +
-            (ready(p) ? 'ws-ok' : 'faint') +
-            '">' +
-            ic(ready(p) ? 'check' : 'right', 's') +
-            '</span></a>'
+            '</span>' +
+            (s ? '<small class="no-tr" dir="auto">' + s + '</small>' : '') +
+            (ready(p) ? '<i class="ws-ok">' + ic('check', 'xs') + '</i>' : ic('right', 'xs')) +
+            '</a>'
           );
         })
         .join('') +
       '</nav>'
     );
   }
-  function act(a, icon, t, href) {
+  function act(a, icon, t, href, v) {
     return (
-      (href ? '<a class="set" href="' + href + '">' : '<button type="button" class="set" data-a="' + a + '">') +
-      '<span class="badge b-s h-gold">' +
+      (href ? '<a class="st-r" href="' + href + '">' : '<button type="button" class="st-r" data-a="' + a + '">') +
       ic(icon, 's') +
-      '</span><span class="grow"><span class="t">' +
+      '<span>' +
       t +
-      '</span></span><span class="faint">' +
-      ic('right', 's') +
       '</span>' +
+      (v ? '<small>' + v + '</small>' : '') +
+      ic('right', 'xs') +
       (href ? '</a>' : '</button>')
     );
   }
@@ -1250,13 +1640,14 @@
     var any = W.count(r) > 0 || (other && !!r.sex);
     return (
       (has() && r.sex ? glance(solve()) : '') +
-      (other && !any ? '' : '<div class="card pad0">') +
+      (other && !any ? '' : '<div class="card pad0 st-c' + (other ? '' : ' ws-tiles') + '">') +
       (other
         ? ''
         : act('', 'print', L('Print', 'طباعة'), '#/print/wasiyyah') +
           (any ? act('ws-seal', 'lock', L('Seal a copy for family', 'نسخة مختومة للأهل')) : '') +
           act('ws-open', 'upload', L('Open a sealed copy', 'فتح نسخة مختومة')) +
           act('', 'people', L('Divide someone’s estate', 'قسمة تركة'), '#/wasiyyah/other')) +
+      (other && any ? act('ws-est-new', 'plus', L('Another estate', 'تركة أخرى')) : '') +
       (any ? act('ws-erase', 'trash', L('Erase', 'محو')) : '') +
       (other && !any ? '' : '</div>') +
       (other ? '' : chips(['bukhari:2738'])) +
@@ -1296,35 +1687,44 @@
     third: pThird,
     janazah: pJanazah,
     papers: pPapers,
-    shares: pShares
+    shares: pShares,
+    things: Z.things
   };
   A.V.wasiyyah = function (a) {
     a = (a || []).slice();
     var o = a[0] === 'other';
     if (o) a.shift();
     load(o);
-    var p = PAGE[a[0]] && (a[0] === 'shares' || parts().indexOf(a[0]) >= 0) ? a[0] : '';
+    var p = PAGE[a[0]] && (a[0] === 'shares' || (o && a[0] === 'things') || parts().indexOf(a[0]) >= 0) ? a[0] : '';
     return {
       still: 'ws' + (o ? '-o' : '') + '-' + (p || 'home'),
       html:
         (p
-          ? A.back(other ? L('The estate', 'التركة') : L('Waṣiyyah', 'الوصية'), base())
+          ? p === 'things'
+            ? A.back(L('The shares', 'الأنصبة'), base() + '/shares')
+            : A.back(other ? L('The estate', 'التركة') : L('Waṣiyyah', 'الوصية'), base())
           : other
             ? A.back(L('Waṣiyyah', 'الوصية'), '#/wasiyyah')
             : A.back(A.T('Today'), '#/')) +
-        '<div class="ws ' +
-        (p ? 'ws-in' : 'ws-home') +
+        '<div class="wsq"><div class="ws ' +
+        (p ? 'ws-in wp-' + p : 'ws-home') +
         '"><div class="ws-rail">' +
         rail(p) +
         '</div><div class="ws-main">' +
         (p
           ? '<header class="top"><div class="tt"><h1>' +
-            (p === 'shares' ? (other ? L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم')) : label(p)) +
+            (p === 'shares'
+              ? other
+                ? L('The shares', 'الأنصبة')
+                : L('If it were today', 'لو كان اليوم')
+              : p === 'things'
+                ? L('Who takes what', 'من يأخذ ماذا')
+                : label(p)) +
             '</h1></div></header>' +
             PAGE[p]() +
-            (p === 'shares' ? '' : foot(p))
+            (p === 'shares' || p === 'things' ? '' : foot(p))
           : overview()) +
-        '</div></div>'
+        '</div></div></div>'
     };
   };
 
@@ -1332,7 +1732,12 @@
   function again() {
     keep();
     A.N.haptic('tick');
-    A.rerender();
+    /* a sheet that is open stays: what was chosen in it is seen there at once */
+    A.render({ keep: true, preserveSheets: true });
+  }
+  /* a percentage keeps its own two places, whatever the money */
+  function fine(x) {
+    return x && x.u === '%' ? 2 : undefined;
   }
   function live() {
     var st = state();
@@ -1350,8 +1755,14 @@
       k = el.dataset && el.dataset.ws;
     if (!k || !r) return;
     var p = k.split('.');
+    if (p[0] === 'nm') {
+      (r.nm[p[1]] = r.nm[p[1]] || [])[+p[2]] = el.value;
+      for (var i = 0; i < r.nm[p[1]].length; i++) r.nm[p[1]][i] = r.nm[p[1]][i] || '';
+      return keep();
+    }
     if (p.length === 1) r[p[0]] = el.value;
-    else if (r[p[0]] && r[p[0]][+p[1]]) r[p[0]][+p[1]][p[2]] = p[2] === 'v' ? typed(el.value) : el.value;
+    else if (r[p[0]] && r[p[0]][+p[1]])
+      r[p[0]][+p[1]][p[2]] = p[2] === 'v' ? typed(el.value, fine(r[p[0]][+p[1]])) : el.value;
     else return;
     if (k === 'funeral') r.funeral = typed(el.value);
     keep();
@@ -1359,7 +1770,10 @@
   });
   document.addEventListener('change', function (e) {
     var el = e.target;
-    if (el.dataset && el.dataset.ws && el.hasAttribute('data-m')) el.value = typed(el.value);
+    if (el.dataset && el.dataset.ws && el.hasAttribute('data-m')) {
+      var p = el.dataset.ws.split('.');
+      el.value = typed(el.value, fine((r[p[0]] || [])[+p[1]]));
+    }
   });
   A.acts['ws-sex'] = function (el) {
     r.sex = el.dataset.v;
@@ -1369,19 +1783,54 @@
     all = !all;
     again();
   };
-  A.acts['ws-fam'] = function (el) {
-    var k = el.dataset.k,
-      n = Math.max(0, Math.min(k === 'wife' ? 4 : M.PEOPLE[k][3] === 'one' ? 1 : 30, +el.dataset.n || 0));
-    if (n) r.fam[k] = n;
+  function count(k, n) {
+    if (n > 0) r.fam[k] = Math.min(n, M.PEOPLE[k][3] === 'one' ? 1 : k === 'wife' ? 4 : 30);
     else delete r.fam[k];
     delete r.none.family;
+    sel = r.fam[k] ? k : '';
     again();
+  }
+  /* pressed once: there. One who can only be one is taken away by a second press; of the others, how many is asked */
+  A.acts['ws-fam'] = function (el) {
+    var k = el.dataset.k,
+      n = r.fam[k] || 0;
+    if (!n) count(k, 1);
+    else if (M.PEOPLE[k][3] === 'one') count(k, 0);
+    else {
+      sel = sel === k ? '' : k;
+      A.N.haptic('tick');
+      A.rerender();
+    }
   };
+  A.acts['ws-n'] = function (el) {
+    count(el.dataset.k, +el.dataset.n);
+  };
+  /* with a mouse: the heir pointed at stands out, in the tree and in the ring alike */
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType !== 'mouse' || !e.target.closest) return;
+    var q = e.target.closest('.wsq');
+    if (!q) return;
+    var at = e.target.closest('[data-h], .wn.on'),
+      k = at ? at.dataset.h || at.dataset.k : '';
+    if (q.dataset.at === k) return;
+    q.dataset.at = k;
+    q.querySelectorAll('.wr-a, .wn, [data-h]').forEach(function (x) {
+      var mine = x.dataset.k || x.dataset.h || '';
+      if (!mine && k) mine = x.classList.contains('wh-' + (TONE[k] || 6)) ? k : '-';
+      x.classList.toggle('dim', !!k && mine !== k && (x.classList.contains('on') || !x.classList.contains('wn')));
+    });
+  });
   A.acts['ws-add'] = function (el) {
     var k = el.dataset.k,
       n = el.dataset.n || '';
     r[k].push(
-      k === 'trusts' ? { n: n, v: '', who: '', at: '' } : k === 'third' ? { n: n, v: '', u: '%' } : { n: n, v: '' }
+      k === 'trusts'
+        ? { n: n, v: '', who: '', at: '' }
+        : k === 'third'
+          ? { n: n, v: '', u: '%' }
+          : k === 'own'
+            ? { n: n, v: '', q: '', to: '' }
+            : { n: n, v: '' }
     );
     delete r.none[k === 'trusts' || k === 'third' ? k : 'money'];
     again();
@@ -1402,14 +1851,6 @@
     r.consent = !r.consent;
     again();
   };
-  A.acts['ws-gf'] = function (el) {
-    r.gf = el.dataset.v;
-    again();
-  };
-  A.acts['ws-mu'] = function (el) {
-    r.mu = el.dataset.v;
-    again();
-  };
   A.acts['ws-none'] = function (el) {
     var ps = parts(),
       next = ps[ps.indexOf(el.dataset.p) + 1];
@@ -1418,33 +1859,90 @@
     A.N.haptic('tick');
     A.go(base() + (next ? '/' + next : other ? '/shares' : ''));
   };
+  /* every currency by name; found by its name, its letters, its sign or a country that uses it */
   A.acts['ws-cur'] = function () {
+    var names = {},
+      land = {},
+      lang = A.ar() ? 'ar' : 'en';
+    try {
+      names = new Intl.DisplayNames([lang], { type: 'currency' });
+      land = new Intl.DisplayNames([lang], { type: 'region' });
+    } catch (e) {}
+    function named(c) {
+      return names.of ? names.of(c) : c;
+    }
+    var home = moneyOf(A.S.loc && A.S.loc.cc),
+      all = Object.keys(MONEY)
+        .map(function (c) {
+          return {
+            c: c,
+            n: named(c),
+            f: A.fold(
+              [c, named(c), MONEY[c][0], MONEY[c][1]]
+                .concat(
+                  MONEY[c][3].split(' ').map(function (x) {
+                    return land.of ? land.of(x) : x;
+                  })
+                )
+                .join(' ')
+            )
+          };
+        })
+        .sort(function (a, b) {
+          var x = (b.c === r.cur) - (a.c === r.cur) || (b.c === home) - (a.c === home);
+          return x || a.n.localeCompare(b.n, lang);
+        });
     A.sheet(
       L('Currency', 'العملة'),
-      '<div class="ws-curs">' +
-        Object.keys(SIGN)
-          .map(function (c) {
+      '<input class="input ws-find" type="search" autocomplete="off" dir="auto" placeholder="' +
+        L('Currency or country', 'العملة أو البلد') +
+        '" aria-label="' +
+        L('Currency or country', 'العملة أو البلد') +
+        '"><div class="card pad0 st-c ws-curs no-tr">' +
+        all
+          .map(function (x) {
             return (
-              '<button type="button" data-c="' +
-              c +
+              '<button type="button" class="st-r" data-c="' +
+              x.c +
               '" aria-pressed="' +
-              (c === r.cur) +
-              '"><b>' +
-              SIGN[c] +
-              '</b><small>' +
-              c +
-              '</small></button>'
+              (x.c === r.cur) +
+              '"><b><bdi>' +
+              esc(sign(x.c)) +
+              '</bdi></b><span>' +
+              esc(x.n) +
+              '</span><small>' +
+              x.c +
+              '</small><i class="ws-ok">' +
+              (x.c === r.cur ? ic('check', 'xs') : '') +
+              '</i></button>'
             );
           })
           .join('') +
-        '</div>',
+        '</div><p class="ws-say ws-none" hidden>' +
+        L('Nothing found', 'لا نتائج') +
+        '</p>',
       {
+        cls: 'ws-sh',
         mount: function (sh, o) {
+          var rows = sh.querySelectorAll('[data-c]');
+          $('.ws-find', sh).addEventListener('input', function (e) {
+            var q = A.fold(e.target.value).trim(),
+              n = 0;
+            all.forEach(function (x, i) {
+              var on = !q || x.f.indexOf(q) >= 0;
+              rows[i].hidden = !on;
+              if (on) n++;
+            });
+            $('.ws-curs', sh).hidden = !n;
+            $('.ws-none', sh).hidden = !!n;
+          });
           sh.addEventListener('click', function (e) {
             var b = e.target.closest('[data-c]');
             if (!b) return;
-            r.cur = b.dataset.c;
             o.close();
+            if (other && r.id) W.money(r, b.dataset.c);
+            r.cur = b.dataset.c;
+            finely();
             again();
           });
         }
@@ -1471,34 +1969,98 @@
         '</div>'
     );
   };
+  /* as a picture, like everything else that is shared: of one's own family the shares alone, never what one owns */
   A.acts['ws-share'] = function () {
     var st = state(),
       res = solve(),
-      pays = {};
+      pays = {},
+      show = other && st.any,
+      name = other ? r.name || L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم');
     M.allocate(res, st.net).forEach(function (x) {
       pays[x.key] = (pays[x.key] || 0n) + x.amt;
     });
-    A.N.share(
-      A.withAppLink(
-        (other ? L('The shares', 'الأنصبة') + (r.name ? ' · ' + r.name : '') : L('If it were today', 'لو كان اليوم')) +
-          '\n\n' +
-          res.groups
-            .map(function (g) {
-              return (
-                who(g.key, g.count) +
-                (g.count > 1 ? ' ×' + A.fmtN(g.count) : '') +
-                ': ' +
-                (g.share.d === 1n
-                  ? L('all', 'الكل')
-                  : A.ar() && NAMED[g.share.n + '/' + g.share.d]
-                    ? NAMED[g.share.n + '/' + g.share.d]
-                    : '\u2066' + A.fmtN(Number(g.share.n)) + '/' + A.fmtN(Number(g.share.d)) + '\u2069') +
-                (st.any ? ' · ' + cash(pays[g.key]) : '')
-              );
-            })
-            .join('\n')
-      )
-    );
+    var say = function (f) {
+        return f.d === 1n
+          ? L('All', 'الكل')
+          : (A.ar() && NAMED[f.n + '/' + f.d]) || '\u2066' + A.fmtN(Number(f.n)) + '/' + A.fmtN(Number(f.d)) + '\u2069';
+      },
+      pct = function (f) {
+        var n = Number((f.n * 1000n) / f.d) / 10;
+        return '\u2066' + (n < 1 ? '<' : '') + A.fmtN(Math.max(1, Math.round(n))) + L('%', '٪') + '\u2069';
+      },
+      num = function (f) {
+        return Number(f.n) / Number(f.d);
+      },
+      rows = res.groups
+        .filter(function (g) {
+          return g.share.n;
+        })
+        .map(function (g) {
+          return {
+            tone: +tone(g.key).replace(/\D/g, ''),
+            name: who(g.key, g.count),
+            n: g.count > 1 ? '× ' + A.fmtN(g.count) : '',
+            note:
+              g.count > 1
+                ? L('each ', M.PEOPLE[g.key][2] === 'f' ? 'لكل واحدة ' : 'لكل واحد ') +
+                  (show
+                    ? cash(pays[g.key] / BigInt(g.count))
+                    : say(g.each || { n: g.share.n, d: g.share.d * BigInt(g.count) }))
+                : '',
+            main: show ? cash(pays[g.key]) : say(g.share),
+            side: show ? say(g.share) + ' · ' + pct(g.share) : pct(g.share),
+            part: num(g.share)
+          };
+        }),
+      refs = [];
+    [
+      ['held', L('Kept aside for now', 'موقوف حتى يتبيّن')],
+      ['treasury', who('treasury', 1)]
+    ].forEach(function (x) {
+      var f = res[x[0]];
+      if (f)
+        rows.push({
+          tone: 0,
+          name: x[1],
+          n: '',
+          note: '',
+          main: show ? cash(pays[x[0]] || 0n) : say(f),
+          side: show ? say(f) + ' · ' + pct(f) : pct(f),
+          part: num(f)
+        });
+    });
+    res.groups.forEach(function (g) {
+      proof(g).forEach(function (k) {
+        var t = A.T(A.refLabel(k));
+        if (refs.indexOf(t) < 0) refs.push(t);
+      });
+    });
+    var card = {
+      title: name,
+      kicker: other ? L('An estate divided', 'قسمة تركة') : L('Waṣiyyah', 'الوصية'),
+      sum: show ? [L('For the heirs', 'للورثة'), cash(st.net)] : null,
+      rows: rows,
+      refs: [L('Madhhab: ', 'المذهب: ') + Z.schoolName(r)].concat(refs.slice(0, 4))
+    };
+    A.openCardSheet({
+      title: name,
+      hue: 'gold',
+      draw: function (fmt, k, opts) {
+        return A.estateCard(card, fmt, k, opts);
+      },
+      text: function () {
+        return A.withAppLink(
+          name +
+            '\n\n' +
+            (card.sum ? card.sum.join(': ') + '\n' : '') +
+            rows
+              .map(function (x) {
+                return x.name + (x.n ? ' ' + x.n : '') + ': ' + x.main + ' (' + x.side + ')';
+              })
+              .join('\n')
+        );
+      }
+    });
   };
   A.acts['ws-erase'] = function () {
     A.confirm(
@@ -1648,7 +2210,9 @@
       })
       .map(function (x) {
         return (
-          x.n + (x.v ? ': ' + (x.u === '%' ? '\u2066' + typed(x.v) + '%\u2069' : cash(M.money(x.v))) : '') + (end || '')
+          x.n +
+          (x.v ? ': ' + (x.u === '%' ? '\u2066' + typed(x.v, 2) + '%\u2069' : cash(M.money(x.v))) : '') +
+          (end || '')
         );
       });
   }
@@ -1749,9 +2313,42 @@
           );
         })
         .join('') +
-      '</tbody></table>'
+      (res.held
+        ? '<tr><td>' +
+          L('Kept aside for now', 'موقوف حتى يتبيّن') +
+          '</td><td>' +
+          frac(res.held) +
+          '</td><td></td><td></td><td></td></tr>'
+        : '') +
+      '</tbody></table><p class="was-by">' +
+      L('Madhhab: ', 'المذهب: ') +
+      esc(Z.schoolName(r)) +
+      '</p>'
     );
   }
+  A.will.kit = {
+    rec: function () {
+      return r;
+    },
+    other: function () {
+      return other;
+    },
+    base: base,
+    who: who,
+    person: person,
+    frac: frac,
+    cash: cash,
+    typed: typed,
+    tone: tone,
+    chip: chip,
+    has: has,
+    heirs: heirs,
+    state: state,
+    reckon: reckon,
+    using: using,
+    keep: keep,
+    again: again
+  };
   A.will.flat = flat;
   A.will.solve = function (rec) {
     r = rec;

@@ -56,19 +56,19 @@ module.exports = async (p) => {
     const y = await p.eval('scrollY');
     await click('[data-a=ws-fam][data-k=wife]');
     await click('[data-a=ws-fam][data-k=son]');
-    await click('.stepper [data-k=son][data-n="2"]');
+    await click('[data-a=ws-n][data-k=son][data-n="2"]');
     await click('[data-a=ws-fam][data-k=daughter]');
     ok(Math.abs((await p.eval('scrollY')) - y) < 3, 'page kept its place ' + y + ' ' + (await p.eval('scrollY')));
-    ok(/[7٧]/.test(await txt('.ws-p[data-k=son] small')), 'live share ' + (await txt('.ws-p[data-k=son] small')));
+    ok(/[7٧]/.test(await txt('.wn[data-k=son] .wn-v')), 'live share ' + (await txt('.wn[data-k=son] .wn-v')));
     await go('#/wasiyyah/money');
-    await click('[data-a=ws-add][data-k=own]');
+    await click('.ws-q [data-a=ws-add][data-k=own]');
     ok(
       await p.eval(`document.activeElement.dataset.ws==='own.0.v'`),
       'focus on amount ' + (await p.eval('document.activeElement.outerHTML.slice(0,80)'))
     );
     await type('[data-ws="own.0.v"]', '120000.5');
     ok((await p.eval(`document.querySelector('[data-ws="own.0.v"]').value`)) === '120,000.5', 'grouped');
-    await click('[data-a=ws-add][data-k=debts]');
+    await click('.ws-q [data-a=ws-add][data-k=debts]');
     await type('[data-ws="debts.0.v"]', '20000.50');
     if (l === 'en') ok(/100,000/.test(await txt('[data-live=total]')), 'total ' + (await txt('[data-live=total]')));
     await click('[data-a=ws-cur]');
@@ -88,7 +88,7 @@ module.exports = async (p) => {
     ok((await p.eval('location.hash')) === '#/wasiyyah/third', 'none goes on');
     await go('#/wasiyyah/shares');
     ok((await p.eval(`document.querySelectorAll('details.ws-h').length`)) === 3, 'three heirs');
-    if (l === 'en') ok(/75,000/.test(await txt('.ws-sum')), 'net ' + (await txt('.ws-sum')));
+    if (l === 'en') ok(/75,000/.test(await txt('.ws-big .wr-m')), 'net ' + (await txt('.ws-big .wr-m')));
     await p.eval(`document.querySelectorAll('details.ws-h').forEach(d=>d.open=true);1`);
     await p.wait(300);
 
@@ -142,6 +142,9 @@ module.exports = async (p) => {
     const errs = JSON.parse(await p.eval('JSON.stringify(__e)')).filter((x) => !/ResizeObserver/.test(x));
     ok(!errs.length, errs.join('; '));
   }
+  await p.eval(
+    `localStorage.setItem('adhkar.estate.v1',JSON.stringify({v:2,at:0,all:[{id:'a1',name:'A name that is rather long for a small telephone',sex:'m',fam:{wife:3,daughter:2,mother:1,grandfather:1,fullBrother:4,matSister:2},nm:{wife:['Another rather long name']},own:[{n:'A house by the river in the old town',v:'987654321.55',q:'12000 m²',to:'wife.0'}],debts:[{n:'Loan',v:'4200'}]},{id:'b2',name:'Second',sex:'f',fam:{son:1}}]}));1`
+  );
   for (const [w, h] of [
     [320, 640],
     [390, 844],
@@ -160,7 +163,9 @@ module.exports = async (p) => {
       '/shares',
       '/other',
       '/other/family',
-      '/other/money'
+      '/other/money',
+      '/other/shares',
+      '/other/things'
     ]) {
       await p.size(w, h, 1);
       await p.eval(`location.hash='#/wasiyyah${r}';1`);

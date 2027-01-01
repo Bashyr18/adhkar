@@ -240,6 +240,8 @@ SPEC = {
     'bukhari:2738': (('مَا حَقُّ امْرِئٍ', 'مَكْتُوبَةٌ عِنْدَهُ'), ('It is not permissible for any Muslim', None)),
     'bukhari:2742': (('قُلْتُ يَا رَسُولَ اللَّهِ، أُوصِي', 'يَتَكَفَّفُونَ النَّاسَ', '+'), ('I said, "O Allah', 'begging others', '+')),
     'abudawud:2870': (('إِنَّ اللَّهَ قَدْ أَعْطَى', None), ('Allah has appointed', None)),
+    'bukhari:6764': ('q1', ('A Muslim cannot be the heir', None)),
+    'tirmidhi:2109': ('q1', ('The murderer will not inherit', None)),
     'bukhari:6732': (('أَلْحِقُوا الْفَرَائِضَ', None), ("Give the Fara'id", None)),
     'bukhari:6736': (('سُئِلَ أَبُو مُوسَى', 'وَمَا بَقِيَ فَلِلأُخْتِ'), ('Abu Musa was asked', 'the rest is for the sister.')),
     'bukhari:1852': (('أَنَّ امْرَأَةً', None), ('A woman from the tribe of Juhaina', None)),
@@ -372,7 +374,7 @@ for k, v in QX.items():
 # the verses of inheritance, whole, from the app's own muṣḥaf and translation
 _js = lambda f, n: json.loads(re.search(r'window\.' + n + r'=(.*);', io.open(os.path.join(ROOT, '..', 'web', 'js', f), encoding='utf-8').read(), re.S).group(1))
 _ar, _en = _js('quran-text.js', 'QURAN_TEXT'), _js('quran-en.js', 'QURAN_EN')
-for k in ('4:11', '4:12', '4:176', '8:75'):
+for k in ('4:11', '4:12', '4:176', '8:75', '33:5'):
     su, ay = map(int, k.split(':'))
     H['quran:' + k] = {'ar': _ar[k].replace('۞ ', ''), 'en': _en[su - 1][ay - 1].replace(' — ', ', ').replace('—', ', '), 'g': ''}
 
