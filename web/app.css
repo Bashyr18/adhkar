@@ -2667,6 +2667,9 @@ button.card:active,
   width: 100%;
   text-align: start;
 }
+.set .nw {
+  white-space: nowrap;
+}
 .set > .grow {
   flex: 1 1 150px;
 }
@@ -3287,7 +3290,7 @@ html.rest .glowcard::after,
 html.rest .lanterns *,
 html.rest .feature .scene *,
 html.rest .feature .fnow i::after,
-html.rest .fr-art i,
+html.rest .fr-lamp,
 html.rest .rmd.today::after,
 html.rest .rm-arc .halo,
 html.rest .rn.now svg {

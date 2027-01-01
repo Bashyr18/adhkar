@@ -425,6 +425,8 @@
         autoCopy: false,
         /* the tahlīl of the morning and the evening: 10 times, or the 100 of the day */
         tahlil: 10,
+        /* subḥānallāh, al-ḥamdu lillāh and Allāhu akbar, a hundred each, morning and evening: only for those who choose them */
+        hundreds: false,
         /* the three Quls after Fajr and Maghrib: once, as after every prayer, or the three of morning and evening */
         salahQuls: 1,
         trackPrayers: true,
@@ -2244,7 +2246,7 @@
     if (!c) return [];
     return c.items
       .filter(function (e) {
-        return !e.only || (prayer && e.only.indexOf(prayer) >= 0);
+        return (!e.opt || S.prefs[e.opt] === true) && (!e.only || (prayer && e.only.indexOf(prayer) >= 0));
       })
       .map(function (e, i) {
         var it = D.items[e.u],
@@ -2320,6 +2322,13 @@
       if (!s.done[date + '|' + ck]) s.done[date + '|' + ck] = Date.now();
     } else delete s.done[date + '|' + ck];
   }
+  /* what the morning and evening hold was changed by choice: one that is now whole is finished, a finished one stays so */
+  A.settle = function () {
+    ['morning', 'evening'].forEach(function (cid) {
+      var day = A.sessionDay(cid);
+      if (!S.done[day + '|' + cid]) markIfDone(S, day, cid);
+    });
+  };
   A.progress = function (date, cid, prayer) {
     var items = A.items(cid, prayer),
       ck = A.colKey(cid, prayer),

@@ -916,9 +916,33 @@ for (let i = 0; i < 6; i++) {
     visit(env, h);
   ok(!env.errors.length, 'a removed dhikr in an older record breaks no page ' + env.errors.join(' | '));
   ok(
-    env.w.A.items('morning').length === 23 && env.w.A.items('evening').length === 20,
-    'twenty-three adhkār in the morning and twenty in the evening'
+    env.w.A.items('morning').length === 20 && env.w.A.items('evening').length === 17,
+    'twenty adhkār in the morning and seventeen in the evening'
   );
+  {
+    /* the three hundreds: only for those who choose them, and the choice never opens a finished session */
+    const A = env.w.A,
+      three = (c) => A.items(c).filter((x) => ['sub100', 'hamd100', 'akbar100'].includes(x.id)).length,
+      day = A.sessionDay('morning'),
+      sw = () => env.w.document.querySelector('[data-a="hundreds"]');
+    visit(env, '#/c/morning');
+    ok(
+      sw() && sw().getAttribute('aria-checked') === 'false' && !three('morning') && !three('evening'),
+      'the three hundreds are off by themselves, and their switch is under the list'
+    );
+    A.items('morning').forEach((x) => A.setCnt(day, 'morning', x.id, x.target || 1));
+    ok(!!A.S.done[day + '|morning'], 'a morning is whole without them');
+    A.acts.hundreds(sw());
+    ok(three('morning') === 3 && three('evening') === 3, 'chosen, they are in both lists');
+    ok(!!A.S.done[day + '|morning'] && A.progress(day, 'morning').complete, 'and a finished morning stays finished');
+    delete A.S.done[day + '|morning'];
+    ok(!A.progress(day, 'morning').complete, 'an unfinished one waits for them');
+    A.acts.hundreds(sw());
+    ok(!three('morning') && !!A.S.done[day + '|morning'], 'put away again, the morning is whole');
+    delete A.S.done[day + '|morning'];
+    A.items('morning').forEach((x) => A.setCnt(day, 'morning', x.id, 0));
+    A.S.prefs.hundreds = true;
+  }
   {
     /* those added on 1 January 2027: whole in every way, and a morning finished before them stays finished */
     const A = env.w.A,
@@ -960,6 +984,7 @@ for (let i = 0; i < 6; i++) {
     A.items('morning').forEach((x) => A.setCnt(A.today(), 'morning', x.id, x.target || 1));
     ok(!!A.S.done[A.today() + '|morning'], 'all of them do');
     delete A.S.done[day + '|morning'];
+    A.S.prefs.hundreds = false;
   }
   {
     const A = env.w.A,

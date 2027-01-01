@@ -385,7 +385,7 @@
       dc = doneCount(f.rec),
       kp = J().kahf;
     return (
-      '<div class="fr-lead"><a class="card fr-hero press" href="#/jumuah"><div class="fr-art" aria-hidden="true"><i></i></div>' +
+      '<div class="fr-lead"><a class="card fr-hero press" href="#/jumuah"><div class="fr-art" aria-hidden="true"></div>' +
       '<div class="fr-h"><div class="eyebrow">' +
       esc(A.T(st.k === 'night' ? 'The night of Jumuʿah' : 'Yawm al-Jumuʿah')) +
       '</div><div class="fr-ar" lang="ar">' +
@@ -417,7 +417,7 @@
       A.fmtN(dc.of) +
       ' ' +
       esc(A.T('Sunnahs')) +
-      '</span></div></a>' +
+      '</span></div><i class="fr-lamp" aria-hidden="true"></i></a>' +
       A.shareMark('g-jumuah') +
       '</div>'
     );

@@ -365,6 +365,7 @@
         })
         .join('') +
       '</div></div>';
+    if (cid === 'morning' || cid === 'evening') h += '<div class="card pad0">' + A.hundredsRow() + '</div>';
     if (cid === 'night')
       h +=
         '<a class="card coll press h-night" href="#/night"><div class="badge">' +

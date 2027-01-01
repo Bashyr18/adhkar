@@ -594,6 +594,7 @@
         [100, A.fmtN(100) + '×']
       ]) +
       '</div></div>';
+    h += A.hundredsRow();
     h +=
       '<div class="set"><div class="grow"><div class="t">' +
       (A.ar() ? 'المعوّذات الثلاث' : 'The three Quls') +
@@ -611,8 +612,37 @@
       '</button>';
     return h;
   };
+  /* the three hundreds: one switch, here and under the morning and evening lists */
+  A.hundredsRow = function () {
+    var I = window.DATA.items;
+    return (
+      '<div class="set"><div class="grow"><div class="t">' +
+      ['sub100', 'hamd100', 'akbar100']
+        .map(function (u) {
+          return '<span class="nw">' + (A.ar() ? I[u].ar : I[u].title) + '</span>';
+        })
+        .join(' · ') +
+      '</div><div class="s">' +
+      (A.ar() ? 'مئة مرة لكلٍّ، صباحًا ومساءً' : '100× each, morning and evening') +
+      '</div></div><div class="ctl">' +
+      A.sw(S.prefs.hundreds === true, 'hundreds') +
+      '</div></div>'
+    );
+  };
+  A.acts.hundreds = function (el) {
+    var at = el.getBoundingClientRect().top;
+    S.prefs.hundreds = S.prefs.hundreds !== true;
+    A.settle();
+    A.save(true);
+    A.N.haptic('tick');
+    A.rerender();
+    /* the list above grew or shrank: the switch stays under the finger */
+    var sw = document.querySelector('[data-a="hundreds"]');
+    if (sw) window.scrollBy(0, sw.getBoundingClientRect().top - at);
+  };
   A.acts['tahlil-pick'] = function (el) {
     S.prefs.tahlil = +el.dataset.v === 100 ? 100 : 10;
+    A.settle();
     A.save(true);
     A.N.haptic('tick');
     A.$$('[data-a="tahlil-pick"]').forEach(function (b) {

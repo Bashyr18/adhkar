@@ -403,6 +403,7 @@ def S(uid, **kw):
 
 SEQ = ['kursi', 'ikhlas', 'falaq', 'nas', 'v:kingdom', 'v:byyou', 'v:fitrah', 'm:rabban', 'sayyid', 'health', 'afiyah', 'knowledge', 'bismillah', 'hayyu',
        'v:*', 'sub100', 'hamd100', 'akbar100', 'tahlil', 'subhan', 'azeem', 'm:istighfar100']
+HUNDREDS = ('sub100', 'hamd100', 'akbar100')
 def session(mode):
     out = []
     for p in SEQ:
@@ -414,6 +415,8 @@ def session(mode):
             if mode == 'morning': out.append(S(p[2:]))
         elif p.startswith('v:'):
             out.append(S(mode + ':' + p[2:]))
+        elif p in HUNDREDS:        # only for those who choose them (the owner's wish, 1 January 2027)
+            out.append(S(p, opt='hundreds'))
         else:
             out.append(S(p))
     return out

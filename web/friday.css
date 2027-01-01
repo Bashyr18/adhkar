@@ -97,13 +97,21 @@
 :root[dir='rtl'] .fr-art {
   transform: scaleX(-1);
 }
-/* the lamp's light, breathing */
-.fr-art i {
+/* The lamp's light, breathing. It is laid last, over the card and no larger than itself: under the words, it made the
+   phone keep the words and everything after them on sheets of their own, more than it has room for, and they vanished. */
+.fr-hero > .fr-lamp {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 60%;
-  background: radial-gradient(circle at 42% 42%, rgba(255, 206, 128, 0.2), transparent 46%);
+  top: 40%;
+  left: 68%;
+  width: 44%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 206, 128, 0.2), transparent);
   animation: fr-lamp 4.6s ease-in-out infinite;
+}
+:root[dir='rtl'] .fr-hero > .fr-lamp {
+  left: 32%;
 }
 @keyframes fr-lamp {
   50% {
@@ -552,6 +560,6 @@
   font: 600 13px/1.55 var(--f-ui);
   color: var(--t2);
 }
-:root.calm .fr-art i {
+:root.calm .fr-lamp {
   animation: none;
 }
