@@ -388,7 +388,8 @@
             return '<a href="' + L(r.u, r.ua || r.u) + '" target="_blank" rel="noopener">' + esc(L(r.l, r.la)) + '</a>';
           })
           .join('') +
-        '</div></div>'
+        '</div></div>',
+      { head: A.shareMark(el.dataset.id, '', '', 'day-share') }
     );
   };
 })();

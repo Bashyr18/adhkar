@@ -3,7 +3,10 @@
    stories, 3840 for wide ones. The QR matrix comes from Python's qrcode (error correction H); tools/social.html draws it.
    The screens first:  GS_4K=1 node tools/guide-shots.js ad ad-ar ad-light ad-ar-light ad-her ad-her-ar ad-ramadan
                        ad-ramadan-ar ad-tab ad-tab-ar ad-desk ad-desk-ar
-   Usage: [ONLY=01,05,qr] [HALF=1] node tools/cdp.js tools/social.js dist/social PORT */
+   Usage: [ONLY=01,05,qr] [HALF=1] node tools/cdp.js tools/social.js dist/social PORT
+   SET=play makes the pictures for Google Play instead (phone, tablet, fold, the feature graphic), which carry no code and
+   no badge. Their further screens: ad-more ad-more-light ad-island ad-tab-more ad-tab-light ad-tab-month ad-fold
+   ad-fold-light, and each with -ar */
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -41,7 +44,7 @@ const SIGNS =
 const phone = (img, w, time, style = '') =>
   `<div class="dev" style="--w:${w}px;width:${w}px;${style}"><i class="key" style="top:24%;height:12%"></i><i class="key" style="top:39%;height:7%"></i><div class="rim"><div class="scr">${time ? `<div class="bar"><span>${time}</span>${SIGNS}</div>` : ''}<i class="cam"></i><img src="${img}" alt="${time ? '' : 'wall'}" ${time ? '' : 'style="aspect-ratio:360/778;object-fit:cover"'}></div></div></div>`;
 const slab = (kind, img, w, style = '', at = '50% 0') =>
-  `<div class="dev ${kind}" style="--w:${w}px;width:${w}px;${style}"><div class="rim"><div class="scr"><img src="${img}" alt="" style="aspect-ratio:16/10;object-fit:cover;object-position:${at}"></div></div></div>`;
+  `<div class="dev ${kind}" style="--w:${w}px;width:${w}px;${style}"><div class="rim"><div class="scr"><img src="${img}" alt="" style="aspect-ratio:${kind === 'fold' ? '860/820' : '16/10'};object-fit:cover;object-position:${at}"></div></div></div>`;
 const watch = (img, w, style = '') =>
   `<div class="watch" style="--w:${w}px;${style}"><div class="band"></div><i class="crown"></i><div class="case"><div class="face"><img src="${img}" alt=""></div></div></div>`;
 const set = (style, inner) => `<div class="set" style="${style}">${inner}</div>`;
@@ -245,6 +248,154 @@ const card = (id, ar) => {
   }
 };
 
+/* Google Play: the same lands and screens, larger, with a sentence and nothing else */
+const PLAY_T = {
+  'phone/01-today': {
+    en: ['Your whole day,<br>in one place', 'Prayer times, adhkār and the whole Qurʾān'],
+    ar: ['يومك كلُّه<br>في مكان واحد', 'مواقيت الصلاة والأذكار والقرآن كاملًا']
+  },
+  'phone/02-quran': {
+    en: ['The whole Qurʾān, to read, hear and keep', 'Find any verse by a few words of it'],
+    ar: ['القرآن كاملًا، قراءةً واستماعًا وحفظًا', 'واعثر على أي آية ببضع كلمات منها']
+  },
+  'phone/03-adhkar': {
+    en: ['Hear each dhikr, and say it', 'Morning, evening and after prayer, each with its source'],
+    ar: ['استمع إلى الذكر وردِّده', 'أذكار الصباح والمساء وبعد الصلاة، وكلٌّ بمصدره']
+  },
+  'phone/04-salah': {
+    en: ['Every prayer,<br>and the way to face', 'Works without the internet'],
+    ar: ['كل صلاة، واتجاه القبلة', 'يعمل بلا إنترنت']
+  },
+  'phone/05-answers': {
+    en: ['Clear answers, each with its source', 'Fasting, prayer and purity, with a part for our sisters'],
+    ar: ['إجابات واضحة، وكلٌّ بمصدره', 'الصيام والصلاة والطهارة، وقسم لأخواتنا']
+  },
+  'phone/06-learn': {
+    en: ['Learn it, step by step', 'Wuḍūʾ, ghusl and ṣalāh, as the Prophet ﷺ taught'],
+    ar: ['تعلَّمها خطوةً بخطوة', 'الوضوء والغسل والصلاة كما علَّمها النبي ﷺ']
+  },
+  'phone/07-reminders': {
+    en: ['A gentle reminder through your day', 'A dhikr to say, and your prayers on the home screen'],
+    ar: ['تذكير لطيف في يومك', 'ذكرٌ تقوله، وصلواتك على شاشة هاتفك']
+  },
+  'phone/08-ramadan': {
+    en: ['Ramaḍān, night by night', 'Suḥūr, ifṭār, tarāwīḥ and your khatm'],
+    ar: ['رمضان، ليلةً بليلة', 'السحور والإفطار والتراويح والختمة']
+  },
+  'tablet/01-today': { en: ['Your whole day, in one place'], ar: ['يومك كلُّه في مكان واحد'] },
+  'tablet/02-quran': { en: ['Two pages open, like the Muṣḥaf'], ar: ['صفحتان معًا، كالمصحف'] },
+  'tablet/03-adhkar': { en: ['Hear each dhikr, and say it'], ar: ['استمع إلى الذكر وردِّده'] },
+  'tablet/04-salah': { en: ['Every prayer, in order'], ar: ['كل صلاة بترتيبها'] },
+  'tablet/05-answers': { en: ['Clear answers, each with its source'], ar: ['إجابات واضحة، وكلٌّ بمصدره'] },
+  'tablet/06-wallpapers': { en: ['Quiet wallpapers, in 8K'], ar: ['خلفيات هادئة بدقة 8K'] },
+  'tablet/07-ramadan': { en: ['Ramaḍān, night by night'], ar: ['رمضان، ليلةً بليلة'] },
+  'fold/01-today': { en: ['Your whole day, unfolded'], ar: ['يومك كلُّه على شاشة أوسع'] },
+  'fold/02-quran': { en: ['The whole Qurʾān, page by page'], ar: ['القرآن كاملًا، صفحةً صفحة'] },
+  'fold/03-salah': { en: ['Every prayer, in order'], ar: ['كل صلاة بترتيبها'] },
+  'fold/04-learn': { en: ['Learn it, step by step'], ar: ['تعلَّمها خطوةً بخطوة'] },
+  'fold/05-answers': { en: ['Clear answers, each with its source'], ar: ['إجابات واضحة، وكلٌّ بمصدره'] },
+  'fold/06-closed': { en: ['Closed or open, the same app'], ar: ['مطويًّا أو مفتوحًا، التطبيق نفسه'] },
+  'feature-graphic': {
+    en: ['Adhkār', 'Prayer, remembrance and the whole Qurʾān. Free, with no ads.'],
+    ar: ['أذكار', 'الصلاة والذكر والقرآن كاملًا. مجانًا وبلا إعلانات.']
+  }
+};
+const LIGHT = 'linear-gradient(180deg,rgba(250,240,226,.62),rgba(250,240,226,.2) 34%,rgba(250,240,226,.08))';
+const playCard = (id, ar) => {
+  const t = PLAY_T[id][ar ? 'ar' : 'en'],
+    s = ar ? '-ar' : '',
+    k = ar ? -1 : 1,
+    L = ar ? 'right' : 'left',
+    R = ar ? 'left' : 'right',
+    [kind, name] = id.split('/');
+  if (kind === 'feature-graphic')
+    return {
+      w: 1024,
+      h: 500,
+      out: 1024,
+      land: land('lahore', '50% 46%'),
+      veil: `linear-gradient(${ar ? 270 : 90}deg,rgba(24,14,44,.72) 0%,rgba(24,14,44,.4) 45%,rgba(24,14,44,.05) 80%)`,
+      html:
+        say(t[0], t[1], `${L}:64px;top:${ar ? 118 : 138}px;width:360px`, ar ? 96 : 92, 25) +
+        set(`${R}:236px;top:92px`, phone(still('quran' + s), 210, '5:26', `transform:rotateY(${k * 12}deg)`)) +
+        set(`${R}:66px;top:44px`, phone(still('today' + s), 236, '5:24', `transform:rotateY(${k * -10}deg)`))
+    };
+  /* land, its framing, and whether the land is a bright one */
+  const [ld, at, ink] = {
+      today: ['lahore', '52% 50%'],
+      quran: ['java-still', '40% 50%'],
+      adhkar: ['fez', '50% 50%'],
+      salah: ['zanzibar', '56% 50%'],
+      answers: ['mist', '50% 50%', 1],
+      learn: ['timbuktu', '64% 50%', 1],
+      reminders: ['north', '66% 50%'],
+      wallpapers: ['north', '50% 50%'],
+      ramadan: ['lanterns', '50% 50%'],
+      closed: ['java-night', '70% 50%']
+    }[name.slice(3)],
+    base = { ink: !!ink, land: land(ld, at), veil: ink ? LIGHT : DUSK },
+    head = (top, big, small) => say(t[0], t[1], `left:60px;right:60px;top:${top}px;text-align:center`, big, small);
+  if (kind === 'tablet')
+    return {
+      ...base,
+      w: 1920,
+      h: 1080,
+      html:
+        head(ar ? 46 : 62, ar ? 74 : 82, 30) +
+        set('left:325px;top:214px', slab('tab', still(name.slice(3).replace('adhkar', 'reader') + '-tab' + s), 1270))
+    };
+  if (kind === 'fold')
+    return {
+      ...base,
+      w: 1800,
+      h: 1800,
+      html:
+        head(ar ? 92 : 112, ar ? 96 : 106, 30) +
+        (name === '06-closed'
+          ? set(
+              `${R}:110px;top:480px`,
+              slab('fold', still('today-fold' + s), 1090, `transform:rotateY(${k * -6}deg)`)
+            ) + set(`${L}:120px;top:610px`, phone(still('today' + s), 470, '5:24', `transform:rotateY(${k * 9}deg)`))
+          : set('left:255px;top:370px', slab('fold', still(name.slice(3) + '-fold' + s), 1290)))
+    };
+  const two = {
+    quran: [still('quran' + s), '5:26', still(`qpage${s}-light`), '5:27'],
+    adhkar: [still('reader' + s), '5:26', still(`handsfree${s}-light`), '10:10'],
+    salah: [still('qibla' + s), '5:25', still('salah' + s), '5:24'],
+    answers: [still('women' + s), '10:12', still(`answer${s}-light`), '10:10'],
+    learn: [still(`learn-fajr${s}-light`), '10:12', still(`wudu${s}-light`), '10:10'],
+    reminders: [`../docs/guide/shots/extra/widgets${s}.webp`, '', still('island' + s), '5:24'],
+    ramadan: [still('fasts' + s), '6:01', still('ramadan-today' + s), '6:02']
+  }[name.slice(3)];
+  return {
+    ...base,
+    w: 1080,
+    h: 1920,
+    html:
+      head(ar ? 92 : 108, ar ? 80 : 86, 35) +
+      (two
+        ? set(
+            `${L}:50px;top:590px`,
+            phone(
+              two[0],
+              500,
+              two[1],
+              `transform:rotateY(${k * 14}deg) rotateZ(${k * -2}deg);transform-origin:50% 100%`
+            )
+          ) +
+          set(
+            `${R}:44px;top:478px`,
+            phone(
+              two[2],
+              560,
+              two[3],
+              `transform:rotateY(${k * -10}deg) rotateZ(${k * 1.5}deg);transform-origin:50% 100%`
+            )
+          )
+        : set('left:225px;top:438px', phone(still('today' + s), 630, '5:24')))
+  };
+};
+
 module.exports = async (page) => {
   /* from a server of its own: a page opened as a file may not read the colours of its own pictures */
   const port = 5200 + ((+process.argv[4] || 0) % 100),
@@ -258,13 +409,14 @@ module.exports = async (page) => {
   await page.eval(
     `Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 20px "Plex Arabic"','أ')).concat(document.fonts.load('700 20px Quicksand','Aā'))).then(()=>1)`
   );
-  for (const id of Object.keys(T)) {
-    if (only.length && !only.includes(id.slice(0, 2))) continue;
+  const play = process.env.SET === 'play';
+  for (const id of Object.keys(play ? PLAY_T : T)) {
+    if (only.length && !only.some((o) => (play ? id.includes(o) : id.startsWith(o)))) continue;
     for (const ar of [false, true]) {
-      const c = card(id, ar),
+      const c = play ? playCard(id, ar) : card(id, ar),
         dir = path.join(OUT, ar ? 'Arabic' : 'English');
-      fs.mkdirSync(dir, { recursive: true });
-      const zoom = (half * (c.w > c.h ? 3840 : 2160)) / c.w,
+      fs.mkdirSync(path.dirname(path.join(dir, id)), { recursive: true });
+      const zoom = (half * (c.out || (c.w > c.h ? 3840 : 2160))) / c.w,
         W = Math.round(c.w * zoom),
         H = Math.round(c.h * zoom);
       await page.size(W, H, 1);
@@ -276,7 +428,7 @@ module.exports = async (page) => {
       console.log('wrote', path.relative(ROOT, f));
     }
   }
-  if (only.length && !only.includes('qr')) return server.close();
+  if (play || (only.length && !only.includes('qr'))) return server.close();
   /* the code on its own, large, for print and the guide */
   await page.size(1024, 1024, 1);
   await page.eval(`(async () => {

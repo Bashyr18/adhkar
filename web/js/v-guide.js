@@ -40,6 +40,7 @@
       A.saidFold(key, '') +
       '<div class="refs">' +
       ref(key) +
+      A.shareMark('h-' + key, title) +
       '</div></div></details>'
     );
   }

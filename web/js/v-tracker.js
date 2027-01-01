@@ -393,7 +393,9 @@
       ic('link', 'xs') +
       'Abū Dāwūd 1502 · ' +
       esc(A.grade('abudawud:1502')) +
-      '</a></div></div>';
+      '</a>' +
+      A.shareMark('h-abudawud:1502') +
+      '</div></div>';
     h += recent();
     if (A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && S.prefs.widgets)
       h +=
@@ -455,7 +457,8 @@
         ic('link', 'xs') +
         esc(A.refLabel(k)) +
         (hd.g ? ' · ' + esc(hd.g) : '') +
-        '</a></div>'
+        '</a></div>',
+      { head: A.shareMark('h-' + k) }
     );
   };
   A.acts['trk-pick'] = function (el) {

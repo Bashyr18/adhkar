@@ -44,11 +44,6 @@
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-:root[data-friday][data-theme='dark'] .sk-plates i {
-  --k1b: color-mix(in srgb, #04150f 58%, var(--k1));
-  --k2b: color-mix(in srgb, #0f3a2f 54%, var(--k2));
-  --k3b: color-mix(in srgb, #2b5a45 42%, var(--k3));
-}
 :root[data-friday] .nav .pill {
   background: rgba(220, 187, 115, 0.14);
   border-color: rgba(220, 187, 115, 0.42);
@@ -181,7 +176,62 @@
   color: #6d4f12;
 }
 
+/* the mark that shares lies over the picture, beside the link and not within it */
+.fr-lead {
+  position: relative;
+  min-width: 0;
+}
+.fr-lead > .sh-mk {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  background: rgba(6, 22, 18, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  color: #f5f0e7;
+}
+:root[data-theme='light'] .fr-lead:not(.fr-pic) > .sh-mk {
+  background: rgba(252, 253, 248, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(31, 90, 72, 0.18);
+  color: #1f5a48;
+}
+
 /* ---------- the Jumuʿah page ---------- */
+/* the words open what is behind them, as the key beside them does */
+.fr-s > [data-a],
+.fr-fajr > [data-a] {
+  cursor: pointer;
+}
+.fr-pic > button.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+  border-color: rgba(220, 187, 115, 0.26);
+  background: #07211b;
+  text-align: start;
+}
+.fr-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.fr-pic > button.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(5, 24, 19, 0.82), transparent 64%);
+}
+.fr-pic span {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 16px;
+  bottom: 12px;
+  font: 700 14.5px/1.3 var(--f-ui);
+  color: #f8efd9;
+}
 .fr-top h1 em {
   font: 400 0.82em/1 var(--f-ar, 'Amiri', serif);
   font-style: normal;
@@ -416,7 +466,16 @@
 .fr-s + .fr-s {
   border-top: 1px solid var(--line);
 }
+.fr-w {
+  padding: 14px 16px 2px;
+  font: 700 12.5px/1.3 var(--f-ui);
+  color: var(--gold2);
+}
+.fr-s + .fr-w {
+  border-top: 1px solid var(--line);
+}
 .fr-s .t {
+  text-wrap: balance;
   font: 700 14.5px/1.3 var(--f-ui);
   color: var(--t1);
 }

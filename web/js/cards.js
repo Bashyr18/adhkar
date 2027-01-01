@@ -160,7 +160,54 @@
       trG = !hasG && dH && dH.g ? A.T(dH.g) : '';
     return trG ? trRef + ' · ' + trG : trRef;
   }
-  A.cardFor = function (id, day) {
+  /* any narration the app holds: 'h-' and its key. The place it is shared from gives the title and the light */
+  function saidCard(id, day, title, hue) {
+    var k = id.slice(2),
+      H = window.HADITH && window.HADITH[k];
+    if (!H || /^(quran|say):/.test(k)) return null;
+    var name = title ? A.T(title) : L('Hadith', 'حديث'),
+      g = H.g ? A.T(H.g) : '',
+      ref = A.T(A.refLabel(k)) + (g ? ' · ' + g : ''),
+      self = {
+        id: id,
+        title: name,
+        hue: hue || 'goldh',
+        head: name,
+        arabic: H.ar,
+        text: function () {
+          return A.withAppLink([name, H.ar, A.ar() ? '' : '“' + H.en + '”', ref].filter(Boolean).join('\n\n'));
+        },
+        draw: function (fmt, k2, opts) {
+          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: ref }], day: day }, name, self.hue, fmt, k2, opts);
+        },
+        open: function () {
+          A.openCardSheet(self);
+        }
+      };
+    return self;
+  }
+  /* the quiet mark that shares a card from its top or its foot, without a scroll to the button */
+  A.shareMark = function (id, title, hue, act) {
+    if (/^h-/.test(id) && !saidCard(id)) return '';
+    return (
+      '<button type="button" class="sh-mk" data-a="' +
+      (act || 'day-card') +
+      '" data-id="' +
+      esc(id) +
+      '"' +
+      (title ? ' data-t="' + esc(title) + '"' : '') +
+      (hue ? ' data-h="' + esc(hue) + '"' : '') +
+      ' aria-label="' +
+      esc(A.T('Share card')) +
+      '" title="' +
+      esc(A.T('Share card')) +
+      '">' +
+      ic('share', 'xs') +
+      '</button>'
+    );
+  };
+  A.cardFor = function (id, day, title, hue) {
+    if (/^h-/.test(id || '')) return saidCard(id, day, title, hue);
     if (/^g-/.test(id || '')) return A.greetCard(id.slice(2));
     if (/^deed-/.test(id || '')) {
       var dd = deedById(id.slice(5)),
@@ -235,8 +282,17 @@
     var c = A.cardFor(id);
     if (c) c.open();
   };
-  A.acts['day-card'] = function (el) {
-    A.openDayCard(el.dataset.id);
+  A.acts['day-card'] = function (el, e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    var d = el.dataset,
+      c = A.cardFor(d.id, '', d.t, d.h);
+    if (!c) return;
+    /* a mark shares; the greeting's own picture goes straight to its card */
+    if (el.classList.contains('sh-mk')) A.openCardSheet(c);
+    else c.open();
   };
   A.acts['rem-next'] = function (el) {
     remShift++;
@@ -276,13 +332,9 @@
       esc(A.T('Next reminder')) +
       '">' +
       ic('swap', 's') +
-      '</button><button type="button" class="rem-ib" data-a="day-card" data-id="deed-' +
-      dd.id +
-      '" aria-label="' +
-      esc(A.T('Share')) +
-      '">' +
-      ic('share', 's') +
-      '</button></div>' +
+      '</button>' +
+      A.shareMark('deed-' + dd.id) +
+      '</div>' +
       (inDeeds
         ? '<div class="rem-title no-tr">' + esc(A.T(dd.t)) + '</div>'
         : '<a class="rem-title no-tr" href="#/deeds">' + esc(A.T(dd.t)) + '</a>') +
@@ -422,13 +474,25 @@
   }
   /* the letters and, where the card has one, its picture */
   function ready(c, then) {
+    /* a face that no page has used yet is not fetched by writing with it on a canvas: each is asked for by name */
+    var faces = ['700 50px Amiri', '400 50px Amiri', '400 50px "Amiri Quran"'].map(function (f) {
+      return [f, 'ا'];
+    });
+    ['500', '600', '700'].forEach(function (w) {
+      faces.push([w + ' 50px Quicksand', 'aā']);
+    });
     var go = function () {
       A.cardArt(c && c.hue).then(function () {
         if (c && c.ready) c.ready(then);
         else then();
       });
     };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+    if (document.fonts && document.fonts.load)
+      Promise.all(
+        faces.map(function (f) {
+          return document.fonts.load(f[0], f[1]).catch(function () {});
+        })
+      ).then(go);
     else go();
   }
   A.cardReady = ready;

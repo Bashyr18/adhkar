@@ -1151,6 +1151,56 @@
       '</i></button>'
     );
   };
+  /* the light and the colour of the app, at the foot of the menu: a little sky to turn, Auto beside it, and the accents */
+  function peek() {
+    var now = S.prefs.accent || 'gold',
+      at = ACCENTS.findIndex(function (c) {
+        return c[0] === now;
+      });
+    return (
+      [0, 1, 2]
+        .map(function (n) {
+          return '<i style="--c:' + ACCENTS[(at + n) % ACCENTS.length][1] + '"></i>';
+        })
+        .join('') + ic('down', 'xs')
+    );
+  }
+  function look() {
+    return (
+      '<div class="dr-look"><button type="button" class="dr-sky" role="switch" aria-checked="' +
+      !A.isLight() +
+      '" aria-label="' +
+      A.T('Dark') +
+      '"><i></i></button><button type="button" class="dr-auto" aria-pressed="' +
+      (S.prefs.theme === 'auto') +
+      '">' +
+      A.T('Auto') +
+      ic('check', 'xs') +
+      '</button><button type="button" class="dr-acc" aria-expanded="false" aria-label="' +
+      A.T('Accent') +
+      '" title="' +
+      A.T('Accent') +
+      '"><span>' +
+      peek() +
+      '</span></button><div class="dr-cols" role="group" aria-label="' +
+      A.T('Accent') +
+      '" hidden>' +
+      ACCENTS.map(function (c) {
+        return (
+          '<button type="button" data-acc="' +
+          c[0] +
+          '" aria-label="' +
+          A.T(c[0]) +
+          '" aria-pressed="' +
+          ((S.prefs.accent || 'gold') === c[0]) +
+          '"><i style="--c:' +
+          c[1] +
+          '"></i></button>'
+        );
+      }).join('') +
+      '</div></div>'
+    );
+  }
   A.acts.me = function (el) {
     function row(attr, icon, t, say) {
       var a = attr.charAt(0) === '#';
@@ -1185,35 +1235,7 @@
         row('reminders', ic('bell', 's'), A.T('Reminders'), on) +
         (own ? row(own[0], ic(own[1], 's'), A.T(own[2])) : '') +
         row('#/settings', ic('gear', 's'), A.T('Settings')) +
-        '<div class="dr-look"><div class="seg sm" role="group" aria-label="' +
-        A.T('Theme') +
-        '">' +
-        [
-          ['auto', 'Auto', 'halfsun'],
-          ['light', 'Light', 'sun'],
-          ['dark', 'Dark', 'moon']
-        ]
-          .map(function (m) {
-            return (
-              '<button type="button" data-mode="' +
-              m[0] +
-              '" aria-label="' +
-              A.T(m[1]) +
-              '" title="' +
-              A.T(m[1]) +
-              '" aria-pressed="' +
-              (S.prefs.theme === m[0]) +
-              '">' +
-              ic(m[2], 's') +
-              '</button>'
-            );
-          })
-          .join('') +
-        '</div><button type="button" class="dr-acc" data-a="theme" aria-label="' +
-        A.T('Accent') +
-        '" title="' +
-        A.T('Accent') +
-        '"><i></i></button></div>',
+        look(),
       A.T('Menu'),
       function (p) {
         if (A.readyNotebook)
@@ -1221,15 +1243,28 @@
             if (p.isConnected && !p.classList.contains('out')) A.readyNotebook();
           });
         p.addEventListener('click', function (e) {
-          var m = e.target.closest('[data-mode]');
-          if (!m) return;
-          S.prefs.theme = m.dataset.mode;
+          var b = e.target.closest('.dr-look button');
+          if (!b) return;
+          if (b.classList.contains('dr-acc')) {
+            var all = $('.dr-cols', p);
+            all.hidden = !all.hidden;
+            b.setAttribute('aria-expanded', !all.hidden);
+            A.N.haptic('tick');
+            return;
+          }
+          if (b.dataset.acc) S.prefs.accent = b.dataset.acc;
+          else if (b.classList.contains('dr-sky')) S.prefs.theme = A.isLight() ? 'dark' : 'light';
+          /* pressed again, it keeps the light that is on now */
+          else S.prefs.theme = S.prefs.theme === 'auto' ? (A.isLight() ? 'light' : 'dark') : 'auto';
           A.N.haptic('tick');
           A.save();
-          $$('[data-mode]', p).forEach(function (b) {
-            b.setAttribute('aria-pressed', b === m);
-          });
           dress();
+          $('.dr-sky', p).setAttribute('aria-checked', !A.isLight());
+          $('.dr-auto', p).setAttribute('aria-pressed', S.prefs.theme === 'auto');
+          $$('[data-acc]', p).forEach(function (c) {
+            c.setAttribute('aria-pressed', c.dataset.acc === (S.prefs.accent || 'gold'));
+          });
+          $('.dr-acc span', p).innerHTML = peek();
         });
       }
     );
@@ -1836,6 +1871,8 @@
   A.refLabel = function (k) {
     var p = String(k || '').split(':');
     if (p[0] === 'quran') return (A.ar && A.ar() ? 'القرآن ' : 'Qurʾān ') + p.slice(1).join(':');
+    var own = window.HADITH && window.HADITH[k];
+    if (own && own.r) return own.r[A.ar && A.ar() ? 1 : 0];
     var L = {
       abudawud: 'Abū Dāwūd',
       bukhari: 'Bukhārī',
@@ -1845,6 +1882,12 @@
       ibnmajah: 'Ibn Mājah'
     };
     return (L[p[0]] || p[0]) + (p[1] ? ' ' + p[1] : '');
+  };
+  /* where a narration is read: its own page when it names one, and sunnah.com for the rest */
+  A.saidUrl = function (k) {
+    var H = window.HADITH && window.HADITH[k];
+    if (H && H.u) return A.ar && A.ar() ? H.u.replace('/en/', '/ar/') : H.u;
+    return 'https://sunnah.com/' + String(k).replace(/#.*/, '');
   };
   /* What a sister is likely to ask today, from where she is in her days: the start, the days themselves, near their end,
      past her usual, just after, or after a birth; with Ramaḍān, ʿĪd and fasts owed counted in. Each is one of the app's own

@@ -684,7 +684,7 @@
       title +
       '</summary>' +
       A.said(key, '', true) +
-      source(key, en, ar) +
+      source(key, en, ar).replace(/<\/div>$/, A.shareMark('h-' + key, title, 'night') + '</div>') +
       '</details>'
     );
   }

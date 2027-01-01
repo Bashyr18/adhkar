@@ -1471,6 +1471,7 @@
               ? '<a class="chip on" href="' + i.href + '">Open the remembrance' + ic('right', 'xs') + '</a>'
               : '') +
             refsHTML(i) +
+            A.shareMark('h-' + keyOf(i), i.t, i.h) +
             '</div></div></details>'
           );
         })
@@ -1485,8 +1486,10 @@
       (live ? ' glowcard' : '') +
       '"><div class="row" style="align-items:flex-start"><span class="badge b-s">' +
       ic(i.ic, 's') +
-      '</span><div class="grow"><div style="font-weight:700;font-size:15px">' +
+      '</span><div class="grow"><div class="sh-t"><b class="grow">' +
       esc(i.t) +
+      '</b>' +
+      A.shareMark('h-' + keyOf(i), i.t, i.h) +
       '</div>' +
       A.saidFold(keyOf(i), i.d) +
       '</div></div>' +
@@ -1728,7 +1731,9 @@
       A.said('bukhari:6464') +
       '<div class="refs"><a href="https://sunnah.com/bukhari:6464" data-a="ext">' +
       ic('link', 'xs') +
-      'Bukhārī 6464 · Ṣaḥīḥ</a></div></div>';
+      'Bukhārī 6464 · Ṣaḥīḥ</a>' +
+      A.shareMark('h-bukhari:6464', 'Small deeds') +
+      '</div></div>';
     return {
       html: h,
       title: 'Small deeds',
@@ -1774,13 +1779,7 @@
           return '<a href="' + esc(r.u) + '" data-a="ext">' + esc(r.l) + '</a>';
         })
         .join('') +
-      (hasHadith(x)
-        ? '<button type="button" class="deed-sh" data-a="day-card" data-id="deed-' +
-          x.id +
-          '" aria-label="Share card">' +
-          ic('share', 'xs') +
-          '</button>'
-        : '') +
+      (hasHadith(x) ? A.shareMark('deed-' + x.id) : '') +
       '</div></div></details>' +
       (x.go ? '<a class="deed-go" href="' + x.go + '" aria-label="Do it now">' + ic('right', 'xs') + '</a>' : '') +
       '</div>'

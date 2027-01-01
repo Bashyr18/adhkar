@@ -37,16 +37,16 @@
   background:
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 82%, #fff) var(--hl),
-      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 52%, transparent) calc(var(--hl) + 4cqi),
+      color-mix(in srgb, var(--k3, #2a2a5a) 82%, #fff) var(--hl),
+      color-mix(in srgb, var(--k3, #2a2a5a) 52%, transparent) calc(var(--hl) + 4cqi),
       transparent calc(var(--hl) + 22cqi)
     ),
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--k1b, var(--k1, #0b1030)) 84%, #020616),
-      var(--k1b, var(--k1, #0b1030)) 14%,
-      var(--k2b, var(--k2, #1d2350)) 44%,
-      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 70%, var(--k2b, var(--k2, #1d2350))) 70%
+      color-mix(in srgb, var(--k1, #0b1030) 84%, #020616),
+      var(--k1, #0b1030) 14%,
+      var(--k2, #1d2350) 44%,
+      color-mix(in srgb, var(--k3, #2a2a5a) 70%, var(--k2, #1d2350)) 70%
     );
 }
 /* Always sheets of their own, not only while the day is moved: made at that moment, they left the sky dark for a blink. */
@@ -210,8 +210,8 @@
     ),
     linear-gradient(
       to top,
-      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 82%, #fff) var(--hl),
-      color-mix(in srgb, var(--k3b, var(--k3, #2a2a5a)) 52%, transparent) calc(var(--hl) + 4cqi),
+      color-mix(in srgb, var(--k3, #2a2a5a) 82%, #fff) var(--hl),
+      color-mix(in srgb, var(--k3, #2a2a5a) 52%, transparent) calc(var(--hl) + 4cqi),
       transparent calc(var(--hl) + 22cqi)
     );
 }

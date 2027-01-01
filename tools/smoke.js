@@ -790,6 +790,49 @@ for (let i = 0; i < 6; i++) {
   env.w.close();
 }
 
+/* Where Play can be asked, its answer is offered once and quietly, with no number made up; pressed, Play does the rest. */
+{
+  let checks = 0,
+    got = 0;
+  const env = boot(
+      '2026-11-24T12:00:00Z',
+      { ...settled, upd: { auto: true, v: '99.0', notes: 'From GitHub' } },
+      (w) => {
+        w.AndroidBridge = {
+          updateCan: () => 'play',
+          version: () => '14.25.1',
+          updateCheck: () => checks++,
+          updateGet: () => got++
+        };
+      }
+    ),
+    A = env.w.A,
+    d = env.w.document,
+    say = (o) => env.w.__native.onUpdate(JSON.stringify(o));
+  ok(!A.upd.ready(), "GitHub's number means nothing to a copy from Google Play");
+  A.upd.autoCheck();
+  A.upd.autoCheck();
+  ok(checks === 1, 'Play is asked once at a launch');
+  say({ state: 'none' });
+  ok(!A.upd.ready() && !d.querySelector('.up-sheet'), 'with nothing newer on Play nothing is said');
+  A.upd.check(false);
+  say({ state: 'found', code: 96 });
+  const sheet = d.querySelector('.up-sheet');
+  ok(
+    A.upd.ready() &&
+      sheet &&
+      A.upd.chip() &&
+      !/99\.0|GitHub/.test(sheet.textContent) &&
+      /14\.25\.1/.test(sheet.textContent),
+    'a newer version on Play is offered, with no number or notes that Play did not give'
+  );
+  A.upd.get();
+  ok(got === 1 && !A.upd.busy, 'the key hands over to Google Play');
+  A.upd.offer();
+  ok(!d.querySelector('.sheet:not(.out) .up-sheet'), 'and it is not offered again for three days');
+  env.w.close();
+}
+
 /* A switch in setup changes itself: the page, its glass and its gold button stay the same nodes, so nothing flashes. */
 {
   const env = boot('2026-11-24T12:00:00Z', null, (w) => {
@@ -957,7 +1000,7 @@ for (let i = 0; i < 6; i++) {
     });
     const deedsHtml = visit(env, '#/deeds');
     ok(
-      deedsHtml.includes('rem-card') && deedsHtml.includes('deed-sh'),
+      deedsHtml.includes('rem-card') && deedsHtml.includes('sh-mk'),
       'Small deeds page renders reminder card and per-deed share buttons'
     );
 

@@ -3415,3 +3415,11 @@ html.has-rail body.has-qp:has(.ans-float:not([hidden])) .toast:not(.hi) {
 .qr.hid .q-e .sr {
   display: none;
 }
+/* four tabs on the narrowest phones: the longest word keeps its room */
+@media (max-width: 350px) {
+  .qx-bar .seg button {
+    padding-inline: 3px;
+    font-size: 12px;
+    flex: 1 1 auto;
+  }
+}

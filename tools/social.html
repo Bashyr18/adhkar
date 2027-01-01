@@ -52,6 +52,11 @@ canvas.qr { display: block; box-shadow: 0 14px 34px -12px rgba(6,10,26,.6); }
 .dev.pc .rim { border-radius: calc(var(--w) * .0145); padding: calc(var(--w) * .009); }
 .dev.pc .scr { border-radius: calc(var(--w) * .007); }
 .set { position: absolute; z-index: 4; perspective: 2600px; transform-style: preserve-3d; }
+/* an opened foldable: nearly square, with the faintest line where it folds */
+.dev.fold { border-radius: calc(var(--w) * .056); padding: calc(var(--w) * .0045); }
+.dev.fold .rim { border-radius: calc(var(--w) * .052); padding: calc(var(--w) * .012); }
+.dev.fold .scr { border-radius: calc(var(--w) * .04); }
+.dev.fold .scr::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - var(--w) * .012); width: calc(var(--w) * .024); background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.09) 45%, rgba(255,255,255,.07) 55%, rgba(255,255,255,0)); }
 /* a round watch on its strap */
 .watch { position: relative; width: var(--w); height: calc(var(--w) * 1.86); display: flex; align-items: center; justify-content: center; }
 .watch .band { position: absolute; left: 17%; right: 17%; top: 0; bottom: 0; border-radius: calc(var(--w) * .16) / calc(var(--w) * .1);

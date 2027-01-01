@@ -1892,7 +1892,7 @@
               '</div></div></div>'
           ]) +
           group('Contact', [
-            A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && A.upd && A.upd.can() === 'store'
+            A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && A.upd && /^(store|play)$/.test(A.upd.can())
               ? '<a class="set" href="https://play.google.com/store/apps/details?id=com.b3labs.adhkar" data-a="ext"><span class="badge h-jade">' +
                 ic('star', 's') +
                 '</span><div class="grow"><div class="t">Rate on Google Play</div><div class="s">Help others discover Adhkār</div></div>' +
@@ -1907,7 +1907,7 @@
               ic('link', 's') +
               '</a>',
             /* Google Play and the App Store do not allow a link to a gift inside an app, so their copies leave it out */
-            window.ADHKAR_IOS || (A.upd && A.upd.can() === 'store')
+            window.ADHKAR_IOS || (A.upd && /^(store|play)$/.test(A.upd.can()))
               ? ''
               : '<a class="set" href="https://b3labs.gumroad.com/coffee" data-a="ext"><span class="badge h-sand">' +
                 ic('coffee', 's') +

@@ -651,7 +651,9 @@
           '" data-a="ext">' +
           ic('link', 'xs') +
           esc(A.refLabel(key)) +
-          '</a></div>'
+          '</a>' +
+          A.shareMark('h-' + key, t) +
+          '</div>'
         : '') +
       '</div></div>'
     );
@@ -685,20 +687,6 @@
       );
     return out;
   }
-  A.refLabel = function (k) {
-    var p = String(k || '').split(':');
-    if (p[0] === 'quran') return (A.ar && A.ar() ? 'القرآن ' : 'Qurʾān ') + p.slice(1).join(':');
-    var L = {
-      abudawud: 'Abū Dāwūd',
-      bukhari: 'Bukhārī',
-      muslim: 'Muslim',
-      tirmidhi: 'Tirmidhī',
-      nasai: 'an-Nasāʾī',
-      ibnmajah: 'Ibn Mājah'
-    };
-    return (L[p[0]] || p[0]) + ' ' + p[1];
-  };
-
   A.acts['lp-pick'] = function (el) {
     O.p = el.dataset.p;
     O.short = shortDefault(O.p);
@@ -1084,7 +1072,8 @@
         ic('link', 'xs') +
         esc(A.refLabel(k)) +
         (hd.g ? ' · ' + esc(hd.g) : '') +
-        '</a></div>'
+        '</a></div>',
+      { head: A.shareMark('h-' + k) }
     );
   };
 
@@ -1208,7 +1197,9 @@
             '" data-a="ext">' +
             ic('link', 'xs') +
             esc(A.refLabel(r.key)) +
-            '</a></div>';
+            '</a>' +
+            A.shareMark('h-' + r.key) +
+            '</div>';
         h += '</div>';
       }
     }

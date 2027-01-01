@@ -2,8 +2,9 @@
    release, and when it is newer a sheet offers it, at a quiet moment and no more than once every three days.
    A copy from the release page (the Android APK, the Windows app) then downloads the file for this device, checks it
    against the release's SHA-256 list and installs it: Android through its own installer (which refuses anything not
-   signed with the app's key), Windows by swapping the app's file and starting again. A copy from Google Play asks
-   nothing: Play updates it. */
+   signed with the app's key), Windows by swapping the app's file and starting again. A copy from Google Play never asks
+   GitHub, whose newest release may still be waiting for Play's review: it asks Play itself, on the phone, whether this
+   phone can have a newer one, and Play installs it. */
 (function () {
   'use strict';
   var A = window.A,
@@ -35,7 +36,8 @@
   }
   var U = (A.upd = {
     newer: newer,
-    /* 'yes' where this copy can update itself; 'store' when a store updates it; '' in a browser */
+    /* 'yes' where this copy can update itself; 'play' where Google Play can be asked; 'store' when a store updates it and
+       cannot be asked; '' in a browser */
     can: function () {
       if (!A.N.has) return '';
       try {
@@ -46,11 +48,15 @@
     },
     /* a newer version is known */
     ready: function () {
-      return !!S.upd.v && U.can() === 'yes' && newer(S.upd.v, cur());
+      var can = U.can();
+      /* Play's answer is for this phone and this moment, so it is not kept: it is asked again at each launch */
+      if (can === 'play') return !!U.play;
+      return !!S.upd.v && can === 'yes' && newer(S.upd.v, cur());
     },
     check: function (manual) {
-      if (U.can() !== 'yes' || U.busy) return;
+      if (!/^(yes|play)$/.test(U.can()) || U.busy) return;
       U.manual = !!manual;
+      U.askedPlay = Date.now();
       S.upd.attempt = Date.now();
       A.save(true);
       U.busy = 'check';
@@ -58,7 +64,13 @@
       A.N.call('updateCheck');
     },
     get: function () {
-      if (U.can() !== 'yes' || U.busy === 'get') return;
+      if (!/^(yes|play)$/.test(U.can()) || U.busy === 'get') return;
+      if (U.can() === 'play') {
+        /* Play's own page comes up over the app and does the rest */
+        if (U.sh && !U.sh.closed) U.sh.close(true);
+        A.N.call('updateGet');
+        return;
+      }
       U.busy = 'get';
       U.got = 0;
       repaint();
@@ -78,7 +90,12 @@
     if (r.state === 'found' || r.state === 'none') {
       U.busy = null;
       S.upd.at = Date.now();
-      if (r.state === 'found') {
+      if (U.can() === 'play') {
+        U.play = r.state === 'found' ? String(r.code || '1') : '';
+        if (U.play && manual) U.open();
+        else if (U.play) U.offer();
+        else if (manual) A.toast(L('You have the latest version', 'لديك أحدث إصدار'), 'check');
+      } else if (r.state === 'found') {
         S.upd.v = r.v;
         S.upd.size = +r.size || 0;
         S.upd.notes = String(r.notes || '').slice(0, 600);
@@ -144,38 +161,38 @@
   function sheetBody() {
     var going = U.busy === 'get' || U.busy === 'verifying' || U.busy === 'installing' || U.busy === 'restart';
     /* the release notes as plain lines: links become their words, addresses and download lines are left out */
-    var notes = (S.upd.notes || '')
-      .split(/\r?\n/)
-      .map(function (l) {
-        return l
-          .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-          .replace(/https?:\/\/\S+/g, '')
-          .replace(/[*_`>#]+/g, '')
-          .replace(/^[\s\-•·]+/, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-      })
-      .filter(function (l) {
-        /* each language reads its own lines */
-        return (
-          l.length > 2 &&
-          /[\u0600-\u06ff]/.test(l) === !!(A.ar && A.ar()) &&
-          !/^(download|the guide|android|windows)\b/i.test(l) &&
-          !/^[\s·:()\-]+$/.test(l)
-        );
-      })
-      .slice(0, 4);
+    var play = U.can() === 'play',
+      notes = (play ? '' : S.upd.notes || '')
+        .split(/\r?\n/)
+        .map(function (l) {
+          return l
+            .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+            .replace(/https?:\/\/\S+/g, '')
+            .replace(/[*_`>#]+/g, '')
+            .replace(/^[\s\-•·]+/, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+        })
+        .filter(function (l) {
+          /* each language reads its own lines */
+          return (
+            l.length > 2 &&
+            /[\u0600-\u06ff]/.test(l) === !!(A.ar && A.ar()) &&
+            !/^(download|the guide|android|windows)\b/i.test(l) &&
+            !/^[\s·:()\-]+$/.test(l)
+          );
+        })
+        .slice(0, 4);
     return (
       '<div class="up-sheet"><div class="up-v">' +
       A.rosette(56) +
       '<div><div class="eyebrow">' +
       esc(L('A new version', 'إصدار جديد')) +
       '</div><div class="up-n">' +
-      esc(L('Adhkār ', 'أذكار ')) +
-      esc(S.upd.v) +
+      esc(play ? L('Adhkār', 'أذكار') : L('Adhkār ', 'أذكار ') + S.upd.v) +
       '</div><div class="faint small">' +
       esc(L('You have ', 'لديك ') + cur()) +
-      (S.upd.size ? ' · ' + esc(mb(S.upd.size)) : '') +
+      (S.upd.size && !play ? ' · ' + esc(mb(S.upd.size)) : '') +
       '</div></div></div>' +
       (notes.length
         ? '<ul class="up-notes">' +
@@ -193,7 +210,9 @@
           esc(
             window.ADHKAR_DESKTOP
               ? L('Download and restart', 'نزّل وأعد التشغيل')
-              : L('Download and install', 'نزّل وثبّت')
+              : play
+                ? L('Update', 'تحديث')
+                : L('Download and install', 'نزّل وثبّت')
           ) +
           '</button>') +
       (going
@@ -212,7 +231,7 @@
     if (!U.ready()) return '';
     return (
       '<button type="button" class="up-chip" data-a="upd-open" aria-label="' +
-      esc(L('Update to ', 'حدّث إلى ') + S.upd.v) +
+      esc(U.can() === 'play' ? L('Update Adhkār', 'تحديث أذكار') : L('Update to ', 'حدّث إلى ') + S.upd.v) +
       '">' +
       ic('download', 'xs') +
       '<span>' +
@@ -223,7 +242,8 @@
   /* a new version offers itself: never over the reader, another sheet or someone typing, and not again for three days
      once it has been seen */
   U.offer = function () {
-    var f = document.activeElement;
+    var f = document.activeElement,
+      which = U.can() === 'play' ? 'play ' + U.play : S.upd.v;
     if (
       !U.ready() ||
       U.busy ||
@@ -233,10 +253,10 @@
       document.querySelector('.sheet') ||
       (f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) ||
       /^(notebook|learn|q|kahf|welcome)$/.test(A.route().name) ||
-      (S.upd.asked === S.upd.v && Date.now() - (S.upd.askedAt || 0) < 3 * DAY)
+      (S.upd.asked === which && Date.now() - (S.upd.askedAt || 0) < 3 * DAY)
     )
       return;
-    S.upd.asked = S.upd.v;
+    S.upd.asked = which;
     S.upd.askedAt = Date.now();
     A.save();
     U.open();
@@ -272,7 +292,12 @@
         return !at || now < at || now - at >= wait;
       };
     if (!S.profile.onboarded || !S.upd.auto) return;
-    if (U.can() === 'yes' && past(S.upd.at, DAY) && past(S.upd.attempt, RETRY)) U.check(false);
+    if (
+      U.can() === 'play'
+        ? past(U.askedPlay, RETRY)
+        : U.can() === 'yes' && past(S.upd.at, DAY) && past(S.upd.attempt, RETRY)
+    )
+      U.check(false);
     else {
       repaint();
       U.offer();

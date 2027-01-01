@@ -602,11 +602,55 @@
     }
     return el;
   }
-  function colours(view, s) {
+  /* Friday's green and Ramaḍān's indigo are for the night: they come in with the dark, and the day keeps its own blue.
+     Laid over the day as well, they made noon look like an eclipse. */
+  var TINT = {
+    friday: [
+      ['#04150f', 0.58],
+      ['#0f3a2f', 0.54],
+      ['#2b5a45', 0.42]
+    ],
+    ramadan: [
+      ['#070a2a', 0.58],
+      ['#1a1650', 0.52],
+      ['#5a3a6e', 0.42]
+    ]
+  };
+  function dressed() {
+    var d = document.documentElement.dataset;
+    return d.season === 'ramadan' ? 'ramadan' : 'friday' in d && d.theme === 'dark' ? 'friday' : '';
+  }
+  function tinted(cols, by) {
+    if (!by) return cols;
+    /* mixed with nothing it comes back as rgb(r, g, b), however it was written */
+    var c = A.mixColor(cols[1], cols[1], 0).match(/\d+/g).map(Number),
+      dark = A.clamp((75 - (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114)) / 35, 0, 1);
+    return dark
+      ? cols.map(function (v, i) {
+          return TINT[by][i] ? A.mixColor(v, TINT[by][i][0], TINT[by][i][1] * dark) : v;
+        })
+      : cols;
+  }
+  /* What lies under the sheets, seen for a moment when the phone has not yet drawn them (the page scrolled back up, another
+     hour pressed): the same sky, in the same colours, never a dark one. */
+  function ground(view, a, b, f) {
+    var m = function (i) {
+        return A.mixColor(a[i], b[i], f);
+      },
+      at = 'linear-gradient(' + m(0) + ' 8%,' + m(1) + ' 44%,' + m(2) + ' 72%)';
+    if (view._ground === at || !view.parentNode) return;
+    view._ground = at;
+    view.parentNode.style.background = at;
+  }
+  function colours(view, s, moving) {
     var k = parseInt(s.i, 10),
-      under = sheet(view, k, s.a),
-      over = sheet(view, k + 1, s.b);
-    if (view._pair !== k) {
+      by = dressed(),
+      a = tinted(s.a, by),
+      b = tinted(s.b, by),
+      under = sheet(view, k, a),
+      over = sheet(view, k + 1, b),
+      other = view._pair !== k;
+    if (other) {
       view._pair = k;
       Object.keys(view._sheets).forEach(function (j) {
         view._sheets[j].style.display = +j === k || +j === k + 1 ? '' : 'none';
@@ -614,6 +658,8 @@
     }
     under.style.opacity = 1;
     over.style.opacity = s.f.toFixed(4);
+    /* painted anew only as the day comes to rest, or passes from one pair of hours to the next */
+    if (!moving || other) ground(view, a, b, s.f);
   }
   /* The lights round the sun are wide and soft, and dear to paint. While the day is moved they follow it one at a time, a
      few in a second, and nobody sees that they are a moment late; when it comes to rest each is made right, one to a frame. */
@@ -671,7 +717,7 @@
         [q('[data-sky-halo]'), '--k4', glow],
         [q('[data-sky-sun]'), '--k4', glow]
       ];
-    colours(view, hour);
+    colours(view, hour, moving);
     if (!n.t) soft(view, lights, moving);
     /* Moved by hand or by a touch, the hour changes sixty times a second. What the graphics card can do by itself (place,
        turn, fade) is told every frame; what would have to be painted again goes by small steps. */
@@ -1178,6 +1224,9 @@
         seen.observe(sky);
       }
     }
+    /* a picture set anew is never left unpainted, seen or not: it would be dark when it came into sight */
+    var fresh = $('.sk-view', sky);
+    if (!first && fresh && !fresh._plates && !(look && look.sky === sky)) dress(sky, n);
     if (document.hidden || sky.classList.contains('away')) return;
     A.wx.refresh();
     if (!n.t || (look && look.sky === sky)) return;
@@ -1189,7 +1238,10 @@
     var w = A.wx.now(),
       shown = A.wx.look(),
       tick =
-        Math.floor(n.now / 30000) + '|' + (w ? w.got + w.kind + (shown ? A.wx.held($('.sk-view', sky)) : 'clear') : '');
+        Math.floor(n.now / 30000) +
+        dressed() +
+        '|' +
+        (w ? w.got + w.kind + (shown ? A.wx.held($('.sk-view', sky)) : 'clear') : '');
     /* and when the page, brought up to date, has set a new picture here that nothing is painted on yet */
     var view = $('.sk-view', sky);
     if (!first && (sky._tick !== tick || !view._plates || !view.contains(view._plates))) {

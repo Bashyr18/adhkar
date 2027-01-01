@@ -1228,12 +1228,13 @@
         d.t,
         A.said(d.key, '', true) +
           '<div class="refs" style="margin-top:12px"><a href="' +
-          (d.k === 'quran' ? 'https://quran.com/' + d.key.slice(6).replace(':', '/') : 'https://sunnah.com/' + d.key) +
+          (d.k === 'quran' ? 'https://quran.com/' + d.key.slice(6).replace(':', '/') : A.saidUrl(d.key)) +
           '" data-a="ext">' +
           ic('link', 'xs') +
           esc(d.t) +
           (window.HADITH[d.key].g ? ' · ' + esc(window.HADITH[d.key].g) : '') +
-          '</a></div>'
+          '</a></div>',
+        { head: A.shareMark('h-' + d.key) }
       );
       return;
     }

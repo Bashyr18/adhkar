@@ -1544,6 +1544,7 @@
       A.saidFold(witr ? 'muslim:755' : 'muslim:725') +
       '<div class="refs">' +
       (witr ? muslimRef('755a') + muslimRef('736b') : muslimRef('725a') + muslimRef('723a')) +
+      A.shareMark(witr ? 'h-muslim:755' : 'h-muslim:725', title, witr ? 'night' : 'teal') +
       '</div></div>';
     return {
       html: h,
@@ -1651,7 +1652,9 @@
       ic('link', 'xs') +
       'Muslim 748</a><a href="https://islamqa.info/en/answers/22389" data-a="ext">' +
       ic('link', 'xs') +
-      'IslamQA 22389 · timing</a></div></div>';
+      'IslamQA 22389 · timing</a>' +
+      A.shareMark('h-muslim:720', 'Ḍuḥā', 'goldh') +
+      '</div></div>';
     var phaseOf = function (ms) {
         return [t.sunrise, t.duhaStart, t.duhaEnd, t.dhuhr].filter(function (x) {
           return ms >= x;

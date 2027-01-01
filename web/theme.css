@@ -1791,12 +1791,6 @@ button.occ.rm-line {
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
-:root[data-season='ramadan'] .sk-plates i {
-  /* the month's indigo laid over the hour's own sky: the day still turns */
-  --k1b: color-mix(in srgb, #070a2a 58%, var(--k1));
-  --k2b: color-mix(in srgb, #1a1650 52%, var(--k2));
-  --k3b: color-mix(in srgb, #5a3a6e 42%, var(--k3));
-}
 :root[data-season='ramadan'] .nav .pill {
   background: rgba(233, 182, 90, 0.16);
   border-color: rgba(233, 182, 90, 0.45);
@@ -5143,25 +5137,82 @@ html.calm .dnudge.dn-island.in {
 }
 .sh-look {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 14px;
   margin-bottom: 6px;
 }
-.sh-look button {
+.sh-look > div {
+  display: flex;
+}
+.sh-look [data-look] {
+  width: 42px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+/* the masjid on the card, by its picture and its name; a stroke across the card turns it too */
+.sh-place {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 14px 0 8px;
+  height: 38px;
+  padding: 0 10px 0 5px;
   border-radius: 99px;
-  color: var(--t2);
-  font: 600 13px/1 var(--f-ui);
-  transition:
-    color 0.2s,
-    background 0.2s;
+  color: var(--t1);
+  background: var(--s2);
+  font: 600 13px/1.2 var(--f-ui);
+  position: relative;
+  transition: transform 0.2s var(--ease);
 }
-[dir='rtl'] .sh-look button {
-  padding: 0 8px 0 14px;
+[dir='rtl'] .sh-place {
+  padding: 0 5px 0 10px;
+}
+.sh-place::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.sh-place:active {
+  transform: scale(0.97);
+}
+.sh-place img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.sh-place b {
+  font-weight: 600;
+  min-width: 66px;
+  text-align: start;
+}
+.sh-place .ic {
+  color: var(--t3);
+}
+.shareprev.turns {
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+}
+.shareprev.turns:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shareprev canvas.from-r {
+    animation: shfrom 0.26s var(--ease);
+    --from: 34px;
+  }
+  .shareprev canvas.from-l {
+    animation: shfrom 0.26s var(--ease);
+    --from: -34px;
+  }
+}
+@keyframes shfrom {
+  from {
+    opacity: 0.35;
+    transform: translate3d(var(--from), 0, 0);
+  }
 }
 .sh-look i {
   width: 26px;
@@ -5178,13 +5229,9 @@ html.calm .dnudge.dn-island.in {
 .lk-day {
   background: linear-gradient(#fffdf8, #f6e9d2 55%, #e4c596);
 }
-.sh-look button[aria-pressed='true'] {
-  color: var(--t1);
-  background: var(--s2);
-}
 .sh-look button[aria-pressed='true'] i {
   box-shadow:
-    0 0 0 2px var(--s2),
+    0 0 0 2px var(--s1, var(--s2)),
     0 0 0 3.5px var(--gold2);
 }
 /* being made: a light goes round the button; kept: a tick for a moment */
@@ -5237,9 +5284,16 @@ html.calm .dnudge.dn-island.in {
   margin: 0;
   white-space: nowrap;
 }
+/* five to a row: the words keep their room beside the keys */
+.sh-foot .btn:not(:only-child) {
+  padding-inline: 10px;
+  gap: 7px;
+  font-size: 14.5px;
+}
 .sh-foot .ib {
-  width: 50px;
-  height: 50px;
+  flex: none;
+  width: 46px;
+  height: 46px;
   background: var(--s2);
 }
 .sh-foot .ib.on {
@@ -5249,15 +5303,25 @@ html.calm .dnudge.dn-island.in {
 }
 @media (max-width: 380px) {
   .sh-foot {
-    gap: 6px;
+    gap: 4px;
   }
-  .sh-foot .btn {
-    padding: 0 12px;
-    font-size: 14px;
+  .sh-foot .btn:not(:only-child) {
+    padding-inline: 6px;
+    gap: 5px;
+    font-size: 13px;
   }
   .sh-foot .ib {
     width: 44px;
     height: 44px;
+  }
+}
+@media (max-width: 350px) {
+  .sh-foot .btn:not(:only-child) > .ic {
+    display: none;
+  }
+  .sh-foot .btn:not(:only-child) {
+    padding-inline: 4px;
+    font-size: 12.5px;
   }
 }
 .finish .sh-status {
@@ -10844,57 +10908,195 @@ html.calm .drop {
 .dr-look {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
   margin-top: 6px;
-  padding-top: 6px;
+  padding: 6px 2px 0 8px;
   border-top: 1px solid var(--line);
 }
-.dr-look .seg {
-  flex: 1;
-  padding: 0;
+[dir='rtl'] .dr-look {
+  padding: 6px 8px 0 2px;
+}
+.dr-look button {
   border: 0;
   background: none;
+  cursor: pointer;
 }
-.dr-look .seg.seg button {
-  flex: 1;
-  min-height: 42px;
-  padding: 0;
-  border-radius: 14px;
-}
-.dr-look .seg.has-thumb button[aria-pressed='true'] {
-  background: transparent;
-  box-shadow: none;
-}
-.dr-look .seg > .seg-thumb {
-  border-radius: 14px;
-  background: var(--gold-soft);
-  box-shadow: inset 0 0 0 1px var(--gold-line);
-}
-.dr-look .seg button[aria-pressed='true'] {
-  color: var(--gold2);
-  background: var(--gold-soft);
-  box-shadow: inset 0 0 0 1px var(--gold-line);
-}
-.dr-look [data-mode='auto'] svg .f {
-  fill: currentColor;
-  opacity: 1;
-}
-.dr-acc {
+/* a little sky: the sun on the left of it, the moon on the right, and the one that is up is the light the app wears */
+.dr-sky {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: none;
-  border-radius: 14px;
+  width: 61px;
+  height: 44px;
+  padding: 0;
 }
-.dr-acc i {
+[dir='rtl'] .dr-sky {
+  transform: scaleX(-1);
+}
+.dr-sky i {
+  position: relative;
+  display: block;
+  width: 61px;
+  height: 27px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(#3a89cf, #a8cbe4);
+  box-shadow: inset 0 0 0 1px #0000000f;
+}
+.dr-sky i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(1px 1px at 15px 8px, #fff, transparent), radial-gradient(1px 1px at 25px 17px, #fffc, transparent),
+    radial-gradient(1px 1px at 10px 19px, #fff9, transparent), linear-gradient(#0d1434, #2a2a5c);
+}
+.dr-sky i::after {
+  content: '';
+  position: absolute;
+  top: 3.5px;
+  left: 4px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff6 0, transparent 45%), var(--gold);
+  background: #fff1cb;
+  box-shadow: 0 0 9px 2px #ffe9a9b0;
+}
+:root[data-theme='dark'] .dr-sky i::before {
+  opacity: 1;
+}
+:root[data-theme='dark'] .dr-sky i::after {
+  background: radial-gradient(circle at 30% 42%, #eef0f8 58%, #b9bed6 62%);
+  box-shadow: 0 0 8px #c9d0ff40;
+  transform: translateX(33px);
+}
+/* the whole app changes in one frame; this alone moves, for it is what the finger moved */
+html.dressing .dr-sky i::before {
+  transition: opacity 0.3s !important;
+}
+html.dressing .dr-sky i::after,
+.dr-sky i::after {
+  transition:
+    transform 0.34s cubic-bezier(0.3, 1.2, 0.5, 1),
+    background-color 0.3s !important;
+}
+.dr-sky i::before {
+  transition: opacity 0.3s;
+}
+html.calm .dr-sky i::before,
+html.calm .dr-sky i::after {
+  transition: none !important;
+}
+/* it takes the room that is left and no more, so the row never breaks in two */
+.dr-auto {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: 600 13px/1 var(--f-ui);
+  color: var(--t3);
+}
+.dr-auto svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.4;
+  color: var(--gold2);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.dr-auto[aria-pressed='true'] {
+  color: var(--t1);
+}
+.dr-auto[aria-pressed='true'] svg {
+  opacity: 1;
+}
+/* the accent: the colour worn now, with others waiting behind it; a press lays them all out */
+.dr-acc {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0 8px;
+  color: var(--t3);
+}
+.dr-acc span {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding-inline: 5px 7px;
+  gap: 5px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--t1) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t1) 9%, transparent);
+}
+.dr-acc i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 1.5px var(--s1);
+}
+.dr-acc i + i {
+  margin-inline-start: -14px;
+}
+.dr-acc i:nth-child(1) {
+  z-index: 2;
+}
+.dr-acc i:nth-child(2) {
+  z-index: 1;
+}
+.dr-acc svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.2;
+  transition: transform 0.2s;
+}
+.dr-acc[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.dr-acc:active span {
+  background: var(--gold-soft);
+}
+.dr-cols {
+  display: flex;
+  justify-content: space-between;
+  flex: 1 0 100%;
+  margin-inline: -4px 2px;
+  padding-block-end: 2px;
+  animation: dr-cols 0.2s ease-out;
+}
+.dr-cols[hidden] {
+  display: none;
+}
+@keyframes dr-cols {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.dr-cols button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+  padding: 0;
+}
+.dr-cols i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--c);
+  transition: box-shadow 0.16s;
+}
+.dr-cols [aria-pressed='true'] i {
   box-shadow:
     0 0 0 3px var(--s1),
-    0 0 0 4px var(--line2);
+    0 0 0 4.5px var(--c);
 }
 .rem-hub {
   display: grid;
@@ -12498,26 +12700,63 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
 .rem-ref:hover {
   color: var(--h, var(--gold2));
 }
-.deed-sh {
+/* the mark that shares a card: small and quiet, with a full finger's room about it */
+.sh-mk {
   position: relative;
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 30px;
   height: 30px;
-  margin-inline-start: auto;
+  padding: 0;
   border: 0;
   border-radius: 50%;
-  background: none;
-  color: var(--t3);
+  background: color-mix(in srgb, var(--t1) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t1) 9%, transparent);
+  color: var(--t2);
   cursor: pointer;
+  transition:
+    color 0.16s,
+    background 0.16s,
+    transform 0.16s;
 }
-.deed-sh::before {
+.sh-mk::before {
   content: '';
   position: absolute;
   inset: -7px;
+  border-radius: 50%;
 }
-.deed-sh:hover {
+.sh-mk svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.7;
+  transform: translateY(-0.5px);
+}
+.sh-mk:active {
+  transform: scale(0.9);
   color: var(--gold2);
+}
+@media (hover: hover) {
+  .sh-mk:hover {
+    color: var(--gold2);
+    background: var(--gold-soft);
+  }
+}
+.refs .sh-mk {
+  margin-inline-start: auto;
+}
+.rem-head .sh-mk {
+  margin-inline: 3px 7px;
+}
+.sh-h > .sh-mk {
+  margin-inline-end: 4px;
+}
+.sh-t {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 /* Sisters' fiqh (#/women): one line for each ruling; a press opens its narration, the scholars and the sources */

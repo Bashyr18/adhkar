@@ -131,9 +131,20 @@
   }, 60000);
 
   /* ---------- the Sunnahs of the day, each with the narration it rests on ---------- */
+  /* in the order they are done. w: when, in WHEN */
+  var WHEN = [
+    ['Before the prayer', 'قبل الصلاة'],
+    ['During the khuṭbah', 'أثناء الخطبة'],
+    ['Through the day', 'في سائر اليوم']
+  ];
   var SUNNAH = [
+    { id: 'ghusl', w: 0, t: 'Ghusl', d: 'Before going to the prayer', ev: 'bukhari:880' },
+    { id: 'siwak', w: 0, t: 'Siwāk and perfume', d: 'If you have it', ev: 'bukhari:880' },
+    { id: 'early', w: 0, t: 'Go early', d: 'The first hour is as offering a camel', ev: 'bukhari:881' },
+    { id: 'listen', w: 1, t: 'Listen in silence', d: 'Even “be quiet” breaks it', ev: 'bukhari:934' },
     {
       id: 'kahf',
+      w: 2,
       t: 'Read Sūrat al-Kahf',
       d: 'In the night or the day of Jumuʿah',
       ev: 'kahf',
@@ -142,6 +153,7 @@
     },
     {
       id: 'salawat',
+      w: 2,
       t: 'Send abundant ṣalawāt',
       d: 'They are presented to the Prophet ﷺ',
       ev: 'abudawud:1047',
@@ -150,17 +162,19 @@
     },
     {
       id: 'hour',
+      w: 2,
       t: 'Duʿāʾ in the hour of response',
       d: 'At the minbar, or the last hour before Maghrib',
       ev: 'hour',
       all: 1,
       href: '#/journal'
-    },
-    { id: 'ghusl', t: 'Ghusl', d: 'Before going to the prayer', ev: 'bukhari:880' },
-    { id: 'siwak', t: 'Siwāk and perfume', d: 'If you have it', ev: 'bukhari:880' },
-    { id: 'early', t: 'Go early', d: 'The first hour is as offering a camel', ev: 'bukhari:881' },
-    { id: 'listen', t: 'Listen in silence', d: 'Even “be quiet” breaks it', ev: 'bukhari:934' }
+    }
   ];
+  /* the heading over the first of each part of the day, where a list has more than one part */
+  function when(list, i) {
+    var w = list[i].w;
+    return list[0].w === list[list.length - 1].w || (i && list[i - 1].w === w) ? '' : WHEN[w][A.ar() ? 1 : 0];
+  }
   /* Jumuʿah is not required of women; the Sunnahs of attending are shown to sisters as optional */
   function sunnahs() {
     var sis = S.profile && S.profile.gender === 'f';
@@ -182,42 +196,115 @@
   function evidence(key) {
     if (key === 'kahf')
       return (
-        '<div class="fr-ref"><b>' +
-        esc(A.T('Reading Sūrat al-Kahf on Jumuʿah')) +
-        '</b><span>' +
-        esc(A.T('al-Ḥākim and al-Bayhaqī · Ṣaḥīḥ (al-Albānī, Ṣaḥīḥ al-Jāmiʿ 6470)')) +
-        '</span></div>' +
+        A.said('kahf:friday') +
+        cite('kahf:friday') +
         '<div class="eyebrow" style="margin-top:14px">' +
         esc(A.T('And its first ten verses')) +
         '</div>' +
         A.said('muslim:809') +
-        cite('muslim:809')
+        cite('muslim:809', 'Sūrat al-Kahf')
       );
     if (key === 'hour')
       return (
         A.said('muslim:853') +
-        cite('muslim:853') +
+        cite('muslim:853', 'At the minbar') +
         A.said('abudawud:1048') +
-        cite('abudawud:1048') +
+        cite('abudawud:1048', 'The last hour') +
         '<p class="fr-note">' +
         esc(A.T('Ibn al-Qayyim, in Zād al-Maʿād, held these two the strongest of the opinions on the hour.')) +
         '</p>'
       );
     return A.said(key) + cite(key);
   }
-  function cite(key) {
+  /* title: where one sheet holds two narrations each has its own mark; a sheet of one has it at the top */
+  function cite(key, title) {
     var H = window.HADITH && window.HADITH[key];
     if (!H) return '';
     return (
-      '<div class="refs"><a href="https://sunnah.com/' +
-      key +
+      '<div class="refs"><a href="' +
+      esc(A.saidUrl(key)) +
       '" data-a="ext">' +
       ic('link', 'xs') +
-      esc(A.refLabel ? A.refLabel(key) : key) +
-      (H.g ? ' · ' + esc(H.g) : '') +
-      '</a></div>'
+      esc(A.refLabel(key)) +
+      (H.g ? ' · ' + esc(A.T(H.g)) : '') +
+      '</a>' +
+      (title ? A.shareMark('h-' + key, title, 'jade') : '') +
+      '</div>'
     );
   }
+  /* the card each Sunnah sends: its own narration, under its own name */
+  var CARD = { kahf: 'kahf:friday', hour: 'abudawud:1048' };
+  function mark(x) {
+    return A.shareMark('h-' + (CARD[x.ev] || x.ev), x.t, 'jade');
+  }
+  /* all of them on one card: what the narration of each says of it, in a line, and where that narration is */
+  var SAYS = {
+    kahf: [
+      'In the night or the day of Jumuʿah: a light will shine from one Friday to the next',
+      'في ليلة الجمعة أو يومها: يضيء له من النور ما بين الجمعتين'
+    ],
+    salawat: [
+      'More of them on this day, for they are presented to the Prophet ﷺ',
+      'أكثِر منها في هذا اليوم، فإنها تُعرض على النبي ﷺ'
+    ],
+    hour: [
+      'From when the imam sits until the prayer ends, or the last hour after ʿAṣr',
+      'من جلوس الإمام إلى أن تُقضى الصلاة، أو آخر ساعة بعد العصر'
+    ],
+    ghusl: ['A full bath before going to the prayer', 'غسل كغسل الجنابة قبل الذهاب إلى الصلاة'],
+    siwak: ['Clean the teeth, and use perfume if it is available', 'أن يستنّ، وأن يمسّ طيبًا إن وجد'],
+    early: [
+      'The first hour is as offering a camel, then a cow, a horned ram, a hen, and an egg',
+      'الساعة الأولى كمن قرّب بدنة، ثم بقرة، ثم كبشًا أقرن، ثم دجاجة، ثم بيضة'
+    ],
+    listen: [
+      'While the imam delivers the khuṭbah, do not even tell another to be quiet',
+      'إذا قلت لصاحبك «أنصت» والإمام يخطب فقد لغوت'
+    ]
+  };
+  /* kahf: the day is 6470 in Ṣaḥīḥ al-Jāmiʿ and the night 6471 (islamqa.info/en/answers/10700) */
+  function sources(x) {
+    var ar = A.ar();
+    return x.id === 'kahf'
+      ? ar
+        ? 'صحيح الجامع ٦٤٧٠، ٦٤٧١'
+        : 'Ṣaḥīḥ al-Jāmiʿ 6470, 6471'
+      : x.id === 'ghusl'
+        ? A.T(A.refLabel('bukhari:880')) + (ar ? '، ٨٨١' : ', 881')
+        : (x.ev === 'hour' ? ['muslim:853', 'abudawud:1048'] : [x.ev])
+            .map(function (k) {
+              return A.T(A.refLabel(k));
+            })
+            .join(' · ');
+  }
+  A.acts['fr-all'] = function () {
+    var ar = A.ar(),
+      title = ar ? 'سنن يوم الجمعة' : 'The Sunnahs of Jumuʿah',
+      rows = SUNNAH.map(function (x, i) {
+        return [A.T(x.t), SAYS[x.id][ar ? 1 : 0], sources(x), when(SUNNAH, i)];
+      });
+    A.openCardSheet(
+      Object.assign({}, A.greetCard('jumuah'), {
+        id: 'sunnahs',
+        title: title,
+        arabic: '',
+        draw: function (fmt, k, opts) {
+          return A.sunnahCard(title, rows, fmt, k, opts);
+        },
+        text: function () {
+          return A.withAppLink(
+            [title]
+              .concat(
+                rows.map(function (r, i) {
+                  return (r[3] ? r[3] + '\n\n' : '') + A.fmtN(i + 1) + '. ' + r[0] + '\n' + r[1] + '\n' + r[2];
+                })
+              )
+              .join('\n\n')
+          );
+        }
+      })
+    );
+  };
   A.acts['fr-ev'] = function (el, e) {
     if (e) {
       e.preventDefault();
@@ -226,7 +313,7 @@
     var x = SUNNAH.filter(function (s) {
       return s.id === el.dataset.k;
     })[0];
-    if (x) A.sheet(A.T(x.t), evidence(x.ev));
+    if (x) A.sheet(A.T(x.t), evidence(x.ev), x.ev === 'hour' ? {} : { head: mark(x) });
   };
   A.acts['fr-tick'] = function (el) {
     var f = A.jumuah();
@@ -298,7 +385,7 @@
       dc = doneCount(f.rec),
       kp = J().kahf;
     return (
-      '<a class="card fr-hero press" href="#/jumuah"><div class="fr-art" aria-hidden="true"><i></i></div>' +
+      '<div class="fr-lead"><a class="card fr-hero press" href="#/jumuah"><div class="fr-art" aria-hidden="true"><i></i></div>' +
       '<div class="fr-h"><div class="eyebrow">' +
       esc(A.T(st.k === 'night' ? 'The night of Jumuʿah' : 'Yawm al-Jumuʿah')) +
       '</div><div class="fr-ar" lang="ar">' +
@@ -330,7 +417,9 @@
       A.fmtN(dc.of) +
       ' ' +
       esc(A.T('Sunnahs')) +
-      '</span></div></a>'
+      '</span></div></a>' +
+      A.shareMark('g-jumuah') +
+      '</div>'
     );
   };
   A.fridayTick = function (el) {
@@ -360,7 +449,15 @@
       ) +
       '</div><h1>' +
       (A.ar() ? '' : esc(A.T('Jumuʿah')) + ' ') +
-      '<em lang="ar">الجمعة</em></h1></div></header>';
+      '<em lang="ar">الجمعة</em></h1></div></header>' +
+      /* the day's own picture, which opens by itself once on a Friday: here whenever it is wanted */
+      '<div class="fr-lead fr-pic"><button type="button" class="card press" data-a="fr-greet"><img src="' +
+      A.asset('img/greet/jumuah.webp') +
+      '" alt="" decoding="async"><span>' +
+      esc(A.ar() ? 'بطاقة الجمعة' : 'The Jumuʿah card') +
+      '</span></button>' +
+      A.shareMark('g-jumuah') +
+      '</div>';
     if (!S.loc)
       h +=
         '<a class="card row press" href="#/location"><span class="badge b-s">' +
@@ -495,19 +592,31 @@
       opt = list.filter(function (s) {
         return s.opt;
       });
-    var row = function (s) {
+    var row = function (s, i, l) {
       var on = !!rec[s.x.id],
-        ahead = night && !NIGHT[s.x.id];
+        ahead = night && !NIGHT[s.x.id],
+        part = when(
+          l.map(function (q) {
+            return q.x;
+          }),
+          i
+        );
       return (
+        (part ? '<h3 class="fr-w">' + esc(part) + '</h3>' : '') +
         '<div class="fr-s' +
         (on ? ' on' : '') +
         '">' +
         (ahead ? '<span class="fr-pi">' + ic(AHEAD[s.x.id], 's') + '</span>' : tick(s, on)) +
-        '<div class="grow"><div class="t">' +
+        /* Ghusl's own name leads to how it is made; the rest of the line opens its narration like the others */
+        (s.x.id === 'ghusl' ? '<div class="grow">' : '<div class="grow" data-a="fr-ev" data-k="' + s.x.id + '">') +
+        '<div class="t">' +
         (s.x.id === 'ghusl' ? '<a class="gold" href="#/purity/ghusl">' + esc(A.T(s.x.t)) + '</a>' : esc(A.T(s.x.t))) +
-        '</div><div class="s">' +
+        '</div><div class="s" data-a="fr-ev" data-k="' +
+        s.x.id +
+        '">' +
         esc(A.T(s.x.d)) +
-        '</div></div><button type="button" class="ib ghost sm" data-a="fr-ev" data-k="' +
+        '</div></div>' +
+        '<button type="button" class="ib ghost sm" data-a="fr-ev" data-k="' +
         s.x.id +
         '" aria-label="' +
         esc(A.T('The evidence')) +
@@ -549,7 +658,7 @@
         '</div></div>' +
         ic('right', 's') +
         '</a></div>' +
-        sec(A.today() === key ? 'Today' : 'Tomorrow') +
+        sec(A.today() === key ? 'Today' : 'Tomorrow', all()) +
         day1;
       main = main.filter(function (s) {
         return !NIGHT[s.x.id];
@@ -568,7 +677,9 @@
           A.fmtN(dc.n) +
           ' / ' +
           A.fmtN(dc.of) +
-          '</span></div>') +
+          '</span>' +
+          all() +
+          '</div>') +
       '<div class="card pad0 fr-list">' +
       main.map(row).join('') +
       '</div>';
@@ -582,11 +693,12 @@
     h +=
       '<div class="card fr-fajr">' +
       ic('sunrise', 's') +
-      '<div class="grow"><div class="t">' +
+      '<div class="grow" data-a="fr-fajr"><div class="t">' +
       esc(A.T('Fajr on Jumuʿah')) +
       '</div><div class="s">' +
       esc(A.T('The Prophet ﷺ recited as-Sajdah and al-Insān')) +
-      '</div></div><button type="button" class="ib ghost sm" data-a="fr-fajr" aria-label="' +
+      '</div></div>' +
+      '<button type="button" class="ib ghost sm" data-a="fr-fajr" aria-label="' +
       esc(A.T('The evidence')) +
       '">' +
       ic('info', 's') +
@@ -645,8 +757,11 @@
   };
   var NIGHT = { kahf: 1, salawat: 1 },
     AHEAD = { hour: 'hands', ghusl: 'shower', siwak: 'leaf', early: 'mosque', listen: 'minbar' };
-  function sec(t) {
-    return '<div class="sec"><h2>' + esc(A.T(t)) + '</h2></div>';
+  function sec(t, more) {
+    return '<div class="sec"><h2>' + esc(A.T(t)) + '</h2>' + (more || '') + '</div>';
+  }
+  function all() {
+    return A.shareMark('sunnahs', '', '', 'fr-all');
   }
   function hourRow(cls, title, sub, w, on) {
     return (
@@ -758,7 +873,12 @@
     );
   };
   A.acts['fr-fajr'] = function () {
-    A.sheet(A.T('Fajr on Jumuʿah'), A.said('bukhari:891') + cite('bukhari:891'));
+    A.sheet(A.T('Fajr on Jumuʿah'), A.said('bukhari:891') + cite('bukhari:891'), {
+      head: A.shareMark('h-bukhari:891', 'Fajr on Jumuʿah', 'jade')
+    });
+  };
+  A.acts['fr-greet'] = function () {
+    A.greet('jumuah');
   };
 
   /* ================= Sūrat al-Kahf =================

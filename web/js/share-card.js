@@ -6,6 +6,7 @@
   'use strict';
   var A = window.A,
     S = A.S,
+    $ = A.$,
     L = function (en, ar) {
       return A.ar() ? ar : en;
     };
@@ -51,22 +52,51 @@
     return LOOKS[p] ? p : hue === 'sand' || hue === 'dawn' ? 'dawn' : 'night';
   }
 
+  /* The masjid on a card: Today's own, until another is chosen for the cards. Today's is never touched from here, and a
+     choice that comes back to Today's is no choice: the two go together again. */
+  function place() {
+    var p = S.prefs.cardMasjid;
+    return p === 'classic' ? '' : p && p in A.land.all ? p : A.land.id();
+  }
+  function beside(step) {
+    var l = Object.keys(A.land.all);
+    return l[(l.indexOf(place()) + step + l.length) % l.length];
+  }
+  function setPlace(k) {
+    if (k === A.land.id()) delete S.prefs.cardMasjid;
+    else S.prefs.cardMasjid = k || 'classic';
+    A.save();
+  }
+
   /* ---------- the pictures of the scene, kept while a sheet is open ---------- */
   var kept = {};
-  function src(name) {
-    return A.asset('img/today/' + A.land.pic(name) + '.webp');
+  function src(name, land) {
+    return A.asset('img/today/' + (land ? land + '/' : '') + name + '.webp');
   }
-  function needs(id) {
+  function needs(id, land) {
     var l = LOOKS[id];
-    return [src('masjid-' + l.art), src('sand-' + l.art), src('cloud-' + l.cloud[0] + '-far')];
+    if (land == null) land = place();
+    return [src('masjid-' + l.art, land), src('sand-' + l.art, land), src('cloud-' + l.cloud[0] + '-far')];
   }
   /* the masjid drawn large, for a picture that is kept at its full size */
   function tall(id) {
-    return src('masjid-' + LOOKS[id].art + '-xl');
+    return src('masjid-' + LOOKS[id].art + '-xl', place());
   }
-  function fetchArt(id, big) {
+  /* the masjids on either side are made ready, and those further off are let go */
+  function near(id) {
+    var all = needs(id)
+      .concat(needs(id, beside(1)), needs(id, beside(-1)))
+      .filter(function (u, i, l) {
+        return l.indexOf(u) === i;
+      });
+    Object.keys(kept).forEach(function (u) {
+      if (all.indexOf(u) < 0 && u !== tall(id)) delete kept[u];
+    });
+    fetchArt(id, false, all);
+  }
+  function fetchArt(id, big, list) {
     return Promise.all(
-      (big ? [tall(id)] : needs(id)).map(function (u) {
+      (list || (big ? [tall(id)] : needs(id))).map(function (u) {
         if (kept[u]) return kept[u].p;
         var i = new Image(),
           k = (kept[u] = { i: null });
@@ -433,7 +463,7 @@
     if (pics[0] && mw) g.drawImage(fine || pics[0], cx - mw / 2, ground - mw * 1.038, mw, mw * 1.038);
     g.restore();
     /* the ground deepens under the names it carries */
-    var dirt = A.land.now().dirt,
+    var dirt = A.land.all[place()][5],
       sh = g.createLinearGradient(0, ground - 6, 0, ground + 150);
     sh.addColorStop(0, hex(dirt, 0));
     sh.addColorStop(0.55, hex(dirt, 0.82));
@@ -564,7 +594,7 @@
       /* each view on its own line, and under it those who hold it */
       if (p.views)
         p.views.forEach(function (v, n) {
-          blocks.push({ k: 'view', t: v[0], before: n ? 0.62 : 0.3 }, { k: 'who', t: v[1] });
+          blocks.push({ k: 'view', t: v[0], before: n ? 0.62 : p.title ? 0.3 : 0.9 }, { k: 'who', t: v[1] });
         });
       else blocks.push({ k: i ? 'more' : 'body', t: p.body });
     });
@@ -607,10 +637,16 @@
   A.cardArt = function (hue, big) {
     return fetchArt(look(hue), big);
   };
+  function placeName() {
+    return A.T(A.land.all[place()][0]);
+  }
+  function thumb() {
+    return A.asset('img/today/lands/' + (place() || 'classic') + '.webp');
+  }
   A.cardLooks = function () {
     var now = look();
     return (
-      '<div class="sh-look" role="group" aria-label="' +
+      '<div class="sh-look"><div role="group" aria-label="' +
       L('Background', 'الخلفية') +
       '">' +
       Object.keys(LOOKS)
@@ -620,15 +656,25 @@
             id +
             '" aria-pressed="' +
             (id === now) +
+            '" aria-label="' +
+            L(LOOKS[id].name[0], LOOKS[id].name[1]) +
             '"><i class="lk-' +
             id +
-            '"></i>' +
-            L(LOOKS[id].name[0], LOOKS[id].name[1]) +
-            '</button>'
+            '"></i></button>'
           );
         })
         .join('') +
-      '</div>'
+      '</div><button type="button" class="sh-place" data-place aria-label="' +
+      L('Masjid', 'المسجد') +
+      ': ' +
+      placeName() +
+      '"><img src="' +
+      thumb() +
+      '" alt=""><b>' +
+      placeName() +
+      '</b>' +
+      A.icon('right', 'xs') +
+      '</button></div>'
     );
   };
   /* A share sheet's life, the same for all: drawn, changed, made ready to send while it is being looked at, and sent.
@@ -638,7 +684,8 @@
       large = false,
       turn = 0,
       made = null,
-      idle = 0;
+      idle = 0,
+      side = 0;
     var make = function (k) {
       return card.draw(fmt, k, { large: large });
     };
@@ -654,17 +701,84 @@
         var cv = make(1);
         if (!cv) return;
         A.showCard(sh, cv, fmt, card.title());
+        if (side) cv.classList.add(side > 0 ? 'from-r' : 'from-l');
+        side = 0;
         /* the picture that will be sent is made now, so a press on Share has nothing to wait for */
         idle = setTimeout(function () {
-          if (sh.isConnected && mine === turn) made = A.makeCard(make);
+          if (!sh.isConnected || mine !== turn) return;
+          made = A.makeCard(make);
+          if (pill) near(look(card.hue));
         }, 420);
       });
     };
+    /* the masjid on the card: a stroke across the picture, or the key that names it */
+    var pill = $('[data-place]', sh),
+      box = $('.shareprev', sh);
+    /* step: 1 for the one after. from: the side the new picture comes in from, 1 the right */
+    function turnTo(step, from) {
+      setPlace(beside(step));
+      side = from;
+      $('b', pill).textContent = placeName();
+      $('img', pill).src = thumb();
+      pill.setAttribute('aria-label', L('Masjid', 'المسجد') + ': ' + placeName());
+      A.N.haptic('tick');
+      paint();
+    }
+    if (pill) {
+      var x0 = null,
+        y0 = 0,
+        dx = 0,
+        held = false,
+        end = function (ok) {
+          var cv = $('canvas', box),
+            d = dx;
+          if (x0 == null) return;
+          x0 = null;
+          dx = 0;
+          if (cv) cv.style.transform = '';
+          if (ok && held && Math.abs(d) > 32) turnTo((d < 0 ? 1 : -1) * (A.ar() ? -1 : 1), d < 0 ? 1 : -1);
+        };
+      box.classList.add('turns');
+      box.addEventListener('pointerdown', function (e) {
+        if (!e.isPrimary || e.button) return;
+        x0 = e.clientX;
+        y0 = e.clientY;
+        dx = 0;
+        held = false;
+      });
+      box.addEventListener('pointermove', function (e) {
+        if (x0 == null || !e.isPrimary) return;
+        dx = e.clientX - x0;
+        if (!held) {
+          if (Math.abs(e.clientY - y0) > 12 && Math.abs(e.clientY - y0) > Math.abs(dx)) return end(false);
+          if (Math.abs(dx) < 8) return;
+          held = true;
+          try {
+            box.setPointerCapture(e.pointerId);
+          } catch (_) {}
+        }
+        var cv = $('canvas', box);
+        if (cv) cv.style.transform = 'translate3d(' + (A.clamp(dx, -140, 140) * 0.4).toFixed(1) + 'px,0,0)';
+      });
+      box.addEventListener('pointerup', function () {
+        end(true);
+      });
+      box.addEventListener('pointercancel', function () {
+        end(false);
+      });
+      pill.addEventListener('keydown', function (e) {
+        var s = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!s) return;
+        e.preventDefault();
+        turnTo(s * (A.ar() ? -1 : 1), s);
+      });
+    }
     paint();
     sh.addEventListener('click', function (e) {
       var f = e.target.closest('[data-fmt]'),
         lk = e.target.closest('[data-look]'),
         b = e.target.closest('[data-sh]');
+      if (e.target.closest('[data-place]')) return turnTo(1, A.ar() ? -1 : 1);
       if (f) {
         fmt = f.dataset.fmt;
         sh.querySelectorAll('[data-fmt]').forEach(function (x) {
