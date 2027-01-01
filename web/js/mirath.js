@@ -12,18 +12,14 @@
      opts.grandfather  'father' (Abū Bakr, Ibn ʿAbbās: he excludes the brothers and sisters, as a father does)
                        'zayd'   (Zayd ibn Thābit, the majority: he shares with them, never below the better of a third
                                  or a sixth; with muʿādah and the akdariyyah)
-                       'egypt'  (Egyptian Law 77/1943, 22: he shares as a brother with those who take the residue; beside
-                                 sisters alone he takes what their fixed shares leave; never less than a sixth)
      opts.mushtarakah  'none'   (Abū Bakr, ʿAlī: full brothers take only as residuaries; nothing is left, so nothing)
                        'share'  (ʿUmar, Zayd: they share the maternal third as maternal siblings)
-     opts.raddSpouse   true     (when no one else inherits and no public treasury is run on the Sharīʿah, the
-                                remainder returns to the spouse: a later Ḥanafī and contemporary position; Saudi
-                                Personal Status Law 231/2; Egyptian Law 77/1943, 30)
-                       'all'    (Moroccan Family Code 349: what is over returns to every sharer, the spouse with them)
-     opts.radd         true     (ʿUmar, ʿAlī, Ibn Masʿūd; Abū Ḥanīfah, Aḥmad; the Moroccan Family Code 349 and the
-                                 later Shāfiʿīs: what is over returns to the sharers)
-                       false    (Zayd; Mālik and ash-Shāfiʿī of old: it goes to the treasury, as in Malaysia today)
-     opts.gmWithFather true     (ʿUmar, Ibn Masʿūd; Aḥmad; Saudi law 214/1: the father does not exclude his mother)
+     opts.raddSpouse   false    (nothing is returned to a husband or wife, by agreement of the scholars: al-Mughnī;
+                                islamqa.info 130583)
+                       true     (reported from ʿUthmān: alone, with no other relative, the spouse takes what is left)
+     opts.radd         true     (ʿUmar, ʿAlī, Ibn Masʿūd; Abū Ḥanīfah, Aḥmad; the later Shāfiʿīs: what is over returns to the sharers)
+                       false    (Zayd; Mālik and ash-Shāfiʿī of old: it goes to the treasury)
+     opts.gmWithFather true     (ʿUmar, Ibn Masʿūd; Aḥmad: the father does not exclude his mother)
                        false    (Zayd, ʿUthmān, ʿAlī; the other three: he does)
      opts.malikiyyah   true     (Mālik only; Moroccan Family Code 362 and 363: with a husband, a mother or grandmother,
                                  two or more maternal siblings and a brother, the grandfather takes all that is left)
@@ -229,7 +225,7 @@
      Returns { groups:[{key,count,kind,share(F),each(F),why,ev}], blocked:[{key,by,why}], base, awl, radd, notes } */
   function solve(c0, sex, opts) {
     opts = opts || {};
-    var gfView = opts.grandfather === 'zayd' || opts.grandfather === 'egypt' ? opts.grandfather : 'father';
+    var gfView = opts.grandfather === 'zayd' ? 'zayd' : 'father';
     var c = {};
     ORDER.forEach(function (k) {
       var v = Math.max(0, Math.floor(+(c0 || {})[k] || 0));
@@ -581,54 +577,7 @@
 
     /* ---- the grandfather with brothers and sisters, by Zayd's method ---- */
     if (asaba && asaba.zayd) {
-      if (gfView === 'zayd') solveZayd();
-      else solveEgypt();
-    }
-
-    /* Egyptian Law 77/1943, 22. Those who are kept from it by a nearer one are not counted against him. */
-    function solveEgypt() {
-      var rest = sub(ONE, fixedSum()),
-        mem = [];
-      if (c.fullBrother) {
-        mem.push(['fullBrother', 2]);
-        if (c.fullSister) mem.push(['fullSister', 1]);
-      } else if (fullSisAsaba) mem.push(['fullSister', 1]);
-      else if (c.patBrother) {
-        mem.push(['patBrother', 2]);
-        if (c.patSister) mem.push(['patSister', 1]);
-      } else if (patSisAsaba) mem.push(['patSister', 1]);
-      var heads = mem.reduce(function (t, m) {
-          return t + c[m[0]] * m[1];
-        }, 0),
-        share = mem.length ? div(mul(rest, F(2)), F(2 + heads)) : rest,
-        least = cmp(share, F(1, 6)) < 0,
-        his = least ? F(1, 6) : share,
-        left = sub(rest, his);
-      G.push({
-        key: 'grandfather',
-        count: 1,
-        kind: least ? 'fard' : 'asaba',
-        fard: his,
-        share: his,
-        why: least
-          ? 'A sixth: the least he can take.'
-          : mem.length
-            ? 'He shares as a brother (Egyptian Law 77/1943, 22).'
-            : 'What the sisters’ fixed shares leave (Egyptian Law 77/1943, 22).',
-        ev: EV.parents
-      });
-      if (cmp(left, Z) > 0) distribute(mem, left, 'They share what is left with the grandfather.', EV.sisters);
-      else
-        mem.forEach(function (m) {
-          blocked.push({
-            key: m[0],
-            count: c[m[0]],
-            by: ['grandfather'],
-            why: 'Nothing remains for them after the grandfather’s sixth.'
-          });
-          c[m[0]] = 0;
-        });
-      asaba = null;
+      solveZayd();
     }
 
     function solveZayd() {
@@ -968,12 +917,10 @@
       });
       if (raddTo.length && opts.radd !== false) {
         /* radd: the remainder returns to the sharers (not the spouse) in proportion to their shares */
-        var every = opts.raddSpouse === 'all';
-        if (every) raddTo = G.slice();
         var spG = G.filter(function (g) {
           return g.key === 'husband' || g.key === 'wife';
         });
-        var spShare = spG.length && !every ? spG[0].share : Z;
+        var spShare = spG.length ? spG[0].share : Z;
         var rs = raddTo.reduce(function (s, g) {
           return add(s, g.share);
         }, Z);
@@ -985,15 +932,14 @@
           to: raddTo.map(function (g) {
             return g.key;
           }),
-          spouse: !!spG.length,
-          all: every
+          spouse: !!spG.length
         };
-      } else if (G.length && !raddTo.length && opts.raddSpouse !== false) {
+      } else if (G.length && !raddTo.length && opts.raddSpouse) {
         G[0].share = ONE;
         G[0].radd = true;
         radd = { to: [G[0].key], spouseOnly: true };
         notes.push(
-          'No other heir: the remainder returns to the spouse. Classically it went to the extended relatives (dhawū al-arḥām) or the public treasury (bayt al-māl); where no treasury is run on the Sharīʿah, many later scholars return it to the spouse. If the deceased has extended relatives (a daughter’s children, a sister’s children, maternal uncles and aunts), ask a scholar before dividing.'
+          'No other heir: the remainder returns to the spouse, as is reported from ʿUthmān. If the deceased has extended relatives (a daughter’s children, a sister’s children, maternal uncles and aunts), ask a scholar before dividing.'
         );
       } else {
         treasury = restAll;
@@ -1134,7 +1080,7 @@
   /* A child not yet born, or an heir of whom there is no news: the estate is reckoned for everything that could turn out,
      each heir is given now the least that is theirs in all of it, and the rest is held until it is known.
      Unborn: none alive, one or two, boys or girls (Aḥmad and Muḥammad ibn al-Ḥasan hold for two: al-Mughnī; Ibn Bāz,
-     fatwa 7922; Saudi law 240). Missing: alive, or dead before the deceased (Moroccan Family Code 326; Saudi law 238).
+     fatwa 7922). Missing: alive, or dead before the deceased (al-Mughnī).
      un = { womb: 'child' | 'grand' | 'sib', lost: { key: how many of them } } */
   var WOMB = { child: ['son', 'daughter'], grand: ['sonSon', 'sonDaughter'], sib: ['fullBrother', 'fullSister'] };
   function hold(c0, sex, opts, un) {
@@ -1242,8 +1188,8 @@
 
   /* ---------------- the schools, where they differ in what is reckoned here ----------------
      grandfather, mushtarakah, the father's mother, what is left over: al-Mughnī; islamqa.info 240582 and 496015.
-     Mālikīs of today return what is over to the sharers (Moroccan Family Code 349, which leaves out no spouse), and so do
-     the later Shāfiʿīs where there is no rightly run treasury (Mughnī al-Muḥtāj).
+     Mālikīs of today return what is over to the sharers, though never to a spouse,
+     and so do the later Shāfiʿīs where there is no rightly run treasury (Mughnī al-Muḥtāj).
      A will for the whole where there is no heir: Dār al-Iftāʾ 22098. Debts to Allah: see settle(). */
   var SCHOOLS = {
     evidence: { grandfather: 'father', mushtarakah: 'none', short: 'equal', whole: true },
@@ -1254,7 +1200,7 @@
   };
   Object.keys(SCHOOLS).forEach(function (k) {
     SCHOOLS[k] = Object.assign(
-      { gmWithFather: false, radd: true, raddSpouse: true, malikiyyah: false, allah: 'estate' },
+      { gmWithFather: false, radd: true, raddSpouse: false, malikiyyah: false, allah: 'estate' },
       SCHOOLS[k]
     );
   });

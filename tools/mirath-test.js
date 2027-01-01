@@ -144,8 +144,8 @@ check(
 check('radd: mother + daughter', { mother: 1, daughter: 1 }, 'm', { mother: '1/4', daughter: '3/4' });
 check('radd with a wife', { wife: 1, mother: 1, daughter: 1 }, 'm', { wife: '1/8', mother: '7/32', daughter: '21/32' });
 check('radd: grandmothers share', { gmFather: 1, gmMother: 1 }, 'm', { gmFather: '1/2', gmMother: '1/2' });
-check('spouse alone (radd to spouse)', { wife: 1 }, 'm', { wife: '1' });
-check('spouse alone, classical (treasury)', { wife: 1 }, 'm', { wife: '1/4', treasury: '3/4' }, { raddSpouse: false });
+check('spouse alone: a quarter, and nothing returned', { wife: 1 }, 'm', { wife: '1/4', treasury: '3/4' });
+check('spouse alone, by the other view', { wife: 1 }, 'm', { wife: '1' }, { raddSpouse: true });
 check('no heirs at all', {}, 'm', { treasury: '1' });
 /* grandmothers and grandfather */
 check('father excludes his mother, not the mother’s mother', { father: 1, gmFather: 1, gmMother: 1 }, 'm', {
@@ -239,7 +239,7 @@ check(
   });
   cmpS({ mother: 1, daughter: 1 }, 'm', {
     hanafi: { mother: '1/4', daughter: '3/4' },
-    maliki: { mother: '1/4', daughter: '3/4' } /* Moroccan Family Code 349 */
+    maliki: { mother: '1/4', daughter: '3/4' }
   });
   cmpS({ husband: 1, mother: 1, matBrother: 2, fullBrother: 1 }, 'f', {
     hanafi: { husband: '1/2', mother: '1/6', matBrother: '1/3' },
@@ -438,7 +438,7 @@ for (let t = 0; t < 20000; t++) {
   });
   ['grandfather', 'zayd'].forEach(() => {});
   const opts = {
-    grandfather: ['zayd', 'father', 'egypt'][rnd(3)],
+    grandfather: rnd(2) ? 'zayd' : 'father',
     mushtarakah: rnd(2) ? 'share' : 'none',
     raddSpouse: rnd(3) !== 0
   };

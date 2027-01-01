@@ -164,8 +164,8 @@ const JOBS = {
   greet: () =>
     ['ramadan', 'fitr', 'adha', 'arafah'].map((day) => ({ name: day, args: [day, 1200, 1200, 700, { pics: GREET }] })),
   /* the same days drawn large, for a card saved at its full size: packed with XL=1 pack.py greet */
-  greetxl: () => JOBS.greet().map((x) => ({ name: x.name, args: [x.args[0], 2400, 2400, 420, x.args[4]] })),
-  jumuahxl: () => JOBS.jumuah().map((x) => ({ name: x.name, args: [x.args[0], 2400, 2400, 420, x.args[4]] }))
+  greetxl: () => JOBS.greet().map((x) => ({ name: x.name, args: [x.args[0], 4096, 4096, 300, x.args[4]] })),
+  jumuahxl: () => JOBS.jumuah().map((x) => ({ name: x.name, args: [x.args[0], 4096, 4096, 300, x.args[4]] }))
 };
 /* the app's own pictures that stand behind them */
 const GREET = ['cloud-night-far', 'cloud-set-far', 'cloud-set-near', 'masjid-night', 'masjid-rise'];

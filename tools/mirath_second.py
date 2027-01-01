@@ -49,7 +49,6 @@ def reckon(h, sex, zayd, share, spouse_back, gm=0, radd=1, malik=0):
         if male_line: fixed[up] = Q(1, 6)
         elif child: fixed[up] = Q(1, 6); rest_to = [(up, 1)]
         else: rest_to = [(up, 1)]
-    if with_gf and zayd == 2: return as_in_egypt(h, fixed, sp, child, spouse_back, radd)
     if with_gf: return with_grandfather(h, fixed, sp, child, mats, spouse_back, radd, malik)
     if not rest_to and brothers_stand:
         if fb: rest_to = [('fullBrother', 2), ('fullSister', 1)]
@@ -85,38 +84,12 @@ def back(out, left, sp, spouse_back, radd):
     if not left: return out
     others = {k: v for k, v in out.items() if k != sp}
     if others and not radd: out['treasury'] = left
-    elif others and spouse_back == 2:       # Moroccan Family Code 349: everyone with a fixed share, the spouse too
-        t = sum(out.values())
-        return {k: v / t for k, v in out.items()}
     elif others:
         keep = 1 - out.get(sp, 0); t = sum(others.values())
         for k in others: out[k] = others[k] * keep / t
     elif out and spouse_back: out[sp] = Q(1)
     else: out['treasury'] = left
     return out
-
-
-def as_in_egypt(h, fixed, sp, child, spouse_back, radd):
-    """Law 77/1943, 22: a brother among those who take the rest; beside sisters alone, the rest is his; a sixth at the least"""
-    n = lambda k: h.get(k, 0)
-    fb, fs, pb, ps = (n(k) for k in K[11:15])
-    out, mates = dict(fixed), []
-    if fb: mates = [('fullBrother', 2), ('fullSister', 1)]
-    elif fs and child: mates = [('fullSister', 1)]
-    else:
-        if fs: out['fullSister'] = Q(2, 3) if fs > 1 else Q(1, 2)
-        if pb: mates = [('patBrother', 2), ('patSister', 1)]
-        elif ps and child: mates = [('patSister', 1)]
-        elif ps and fs < 2: out['patSister'] = Q(1, 6) if fs else Q(2, 3) if ps > 1 else Q(1, 2)
-    left = 1 - sum(out.values(), Q(0))
-    w = sum(n(k) * x for k, x in mates)
-    his = max(Q(1, 6), left * 2 / (2 + w))
-    out['grandfather'] = his
-    left -= his
-    for k, x in mates:
-        if left > 0 and n(k): out[k] = left * n(k) * x / w
-    t = sum(out.values())
-    return {k: v / t for k, v in out.items()} if t > 1 else out
 
 
 def with_grandfather(h, fixed, sp, child, mats, spouse_back, radd, malik):
@@ -175,13 +148,12 @@ def waiting(h, sex, o, un):
 
 NODE = r"""
 const M=require(process.argv[1]);let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const o=[];for(const [h,sex,z,m,b,g,ra,mk,un] of JSON.parse(s)){
-const op={grandfather:['father','zayd','egypt'][z],mushtarakah:m?'share':'none',raddSpouse:[false,true,'all'][b],gmWithFather:!!g,radd:!!ra,malikiyyah:!!mk};const r=un?M.hold(h,sex,op,un):M.solve(h,sex,op);const x={};r.groups.forEach(g=>x[g.key]=M.str(g.share));if(r.treasury)x.treasury=M.str(r.treasury);if(r.held)x.held=M.str(r.held);o.push(x)}
+const op={grandfather:['father','zayd'][z],mushtarakah:m?'share':'none',raddSpouse:!!b,gmWithFather:!!g,radd:!!ra,malikiyyah:!!mk};const r=un?M.hold(h,sex,op,un):M.solve(h,sex,op);const x={};r.groups.forEach(g=>x[g.key]=M.str(g.share));if(r.treasury)x.treasury=M.str(r.treasury);if(r.held)x.held=M.str(r.held);o.push(x)}
 process.stdout.write(JSON.stringify(o))})"""
 
 
 def opts():
     o = [random.randint(0, 1) for _ in range(6)]
-    o[0], o[2] = random.randint(0, 2), random.randint(0, 2)
     return o
 
 

@@ -419,10 +419,11 @@ button.wn-o:active {
   overflow: hidden;
 }
 .wn.me .wn-t {
-  max-height: 2.4em;
+  display: -webkit-box;
   overflow: hidden;
   overflow-wrap: normal;
-  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .wn.me .wn-t.long {
   font-size: 11px;
@@ -1669,6 +1670,11 @@ button.wn-o:active {
   }
   .tz .ws-h > summary > .ic {
     grid-area: 1 / 3 / 3;
+  }
+  .tz .st-r > small {
+    white-space: normal;
+    text-align: end;
+    text-wrap: balance;
   }
   .tz .wt-b > div {
     flex-wrap: wrap;

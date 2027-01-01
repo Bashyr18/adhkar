@@ -37,7 +37,7 @@ module.exports = async (p) => {
       const schools=['evidence','hanafi','maliki','shafii','hanbali','own'];
       for(let i=0;i<2600;i++){
         const r=W.blank();r.sex=rnd(2)?'m':'f';r.sch=schools[i%6];r.cur='GBP';r.id='t'+i;
-        if(r.sch==='own')r.pt={grandfather:['zayd','father','egypt'][rnd(3)],mushtarakah:rnd(2)?'share':'none',gmWithFather:!!rnd(2),radd:!!rnd(2),raddSpouse:[true,false,'all'][rnd(3)],malikiyyah:!!rnd(2)};
+        if(r.sch==='own')r.pt={grandfather:['zayd','father'][rnd(2)],mushtarakah:rnd(2)?'share':'none',gmWithFather:!!rnd(2),radd:!!rnd(2),raddSpouse:!!rnd(2),malikiyyah:!!rnd(2)};
         M.ORDER.forEach(x=>{if(rnd(4)===0)r.fam[x]=M.PEOPLE[x][3]==='one'?1:1+rnd(3)});
         if(!rnd(9))r.womb=['child','grand','sib'][rnd(3)];
         Object.keys(r.fam).forEach(x=>{if(!rnd(14))r.lost[x]=1;if(!rnd(12))r.non[x]=1});
@@ -205,20 +205,19 @@ module.exports = async (p) => {
     ok((await school('MY', 'Malaysia')) === 'shafii zayd false', l + ' Malaysia');
     ok((await school('TR', 'Turkey')) === 'hanafi father true', l + ' Turkey');
     ok((await school('GB', 'United Kingdom')) === 'evidence father true', l + ' the United Kingdom');
-    /* Egypt's own grandfather (77/1943, 22): beside a sister alone her half is hers; beside a brother he is one more */
-    await p.eval(`A.S.loc.cc='EG';1`);
-    await put([{ id: 'a', sex: 'm', fam: { grandfather: 1, fullSister: 1 } }], '#/wasiyyah/other/shares');
-    await is('fullSister', '1/2', 'Egypt');
-    await put([{ id: 'a', sex: 'm', fam: { grandfather: 1, fullBrother: 2 } }], '#/wasiyyah/other/shares');
-    await is('grandfather', '1/3', 'Egypt');
-    ok(
-      await p.eval(`/Egyptian law|القانون المصري/.test(document.querySelector('.ws-main').textContent)`),
-      l + ' Egyptian law is named'
-    );
-    /* Morocco (349): what is left over goes to the wife too */
+    /* no state's own law sets a share: nothing goes back to a wife in Morocco, and in Egypt the evidence is followed */
     await p.eval(`A.S.loc.cc='MA';1`);
     await put([{ id: 'a', sex: 'm', fam: { wife: 1, daughter: 1 } }], '#/wasiyyah/other/shares');
-    await is('wife', '1/5', 'Morocco');
+    await is('wife', '1/8', 'Morocco');
+    await put([{ id: 'a', sex: 'm', fam: { wife: 1 } }], '#/wasiyyah/other/shares');
+    await is('wife', '1/4', 'a wife alone');
+    ok((await school('EG', 'Egypt')) === 'evidence father true', l + ' Egypt');
+    ok(
+      await p.eval(
+        `!/Egyptian|Moroccan law|Saudi|المصري|القانون المغربي|السعودي/.test(document.querySelector('.ws-main').textContent)`
+      ),
+      l + ' no state law among the sources'
+    );
     await p.eval(`A.S.loc.cc='GB';1`);
     /* an amount is read as it was written */
     for (const [cur, write, want] of [

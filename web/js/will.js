@@ -52,11 +52,11 @@
   /* the school followed ('' is that of the country), and where one's own choice may differ point by point */
   var SCHOOL = ['', 'evidence', 'hanafi', 'maliki', 'shafii', 'hanbali', 'own'],
     POINT = {
-      grandfather: ['father', 'zayd', 'egypt'],
+      grandfather: ['father', 'zayd'],
       mushtarakah: ['none', 'share'],
       gmWithFather: [false, true],
       radd: [true, false],
-      raddSpouse: [true, false, 'all'],
+      raddSpouse: [false, true],
       malikiyyah: [false, true],
       allah: ['estate', 'third'],
       short: ['equal', 'allah', 'people'],

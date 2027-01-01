@@ -202,8 +202,8 @@
         [t.fajr + 10 * MIN, 'blue'],
         [t.sunrise, 'rise'],
         [t.sunrise + 90 * MIN, 'noon'],
-        [t.dhuhr + (t.asr - t.dhuhr) / 2, 'noon'],
-        [t.maghrib - 25 * MIN, 'set'],
+        [t.maghrib - 90 * MIN, 'noon'],
+        [t.maghrib - 15 * MIN, 'set'],
         [t.maghrib + 8 * MIN, 'set'],
         [t.isha - 15 * MIN, 'blue'],
         [t.isha + 30 * MIN, 'night'],
@@ -223,7 +223,7 @@
     if (!n.t) return 1;
     var t = n.t;
     return +A.clamp(
-      n.now < t.dhuhr ? (t.sunrise + 60 * MIN - n.now) / (50 * MIN) : (n.now - t.maghrib + 75 * MIN) / (60 * MIN),
+      n.now < t.dhuhr ? (t.sunrise + 60 * MIN - n.now) / (50 * MIN) : (n.now - t.maghrib + 55 * MIN) / (50 * MIN),
       0,
       1
     ).toFixed(3);

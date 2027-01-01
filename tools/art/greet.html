@@ -757,13 +757,13 @@ FOGC vec3(.96,.62,.38)`,
         gl.uniform1i(u('frame'), i);
         /* in strips, so that no one draw holds the graphics card too long */
         gl.enable(gl.SCISSOR_TEST);
-        for (let t = 0, T = Math.ceil((w * h) / 2e5); t < T; t++) {
+        for (let t = 0, T = Math.ceil((w * h) / (w > 2400 ? 5e4 : 2e5)); t < T; t++) {
           gl.scissor(0, Math.floor((h * t) / T), w, Math.ceil(h / T) + 1);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           gl.flush();
         }
         gl.disable(gl.SCISSOR_TEST);
-        if (i % 2 === 1) {
+        if (i % 2 === 1 || w > 2400) {
           const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
           gl.flush();
           while (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((r) => setTimeout(r, 2));

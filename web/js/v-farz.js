@@ -19,29 +19,18 @@
   /* ---------- where it was read ---------- */
   var SRC = {
     mughni: ['Al-Mughnī, Ibn Qudāmah', 'المغني لابن قدامة', 'https://ar.wikisource.org/wiki/المغني_-_كتاب_الفرائض'],
-    morocco: ['Moroccan Family Code', 'مدونة الأسرة المغربية', 'https://ar.wikisource.org/wiki/مدونة_الأسرة_(المغرب)'],
-    saudi: ['Saudi Personal Status Law', 'نظام الأحوال الشخصية السعودي', 'https://www.uqn.gov.sa/details?p=19139'],
+    /* read only for the rule of Mālik that it sets down (362, 363): no share here follows the law of any state */
+    morocco: [
+      'Mālikī rule, in the Moroccan Family Code',
+      'حكم المالكية، كما في مدونة الأسرة المغربية',
+      'https://ar.wikisource.org/wiki/مدونة_الأسرة_(المغرب)'
+    ],
     ifta: [
       'Dār al-Iftāʾ 22098',
       'دار الإفتاء ٢٢٠٩٨',
       'https://dar-alifta.org/en/fatwa/details/22098/bequeathing-ones-entire-estate-to-a-charity-in-the-absence-of-heirs'
     ],
     baz: ['Ibn Bāz 7922', 'ابن باز ٧٩٢٢', 'https://binbaz.org.sa/fatwas/7922/حكم-تقسيم-التركة-مع-وجود-الحمل'],
-    malaysia: [
-      'University of Malaya, Jurnal Fiqh',
-      'جامعة ملايا، مجلة الفقه',
-      'https://fiqh.um.edu.my/index.php/fiqh/article/view/65952'
-    ],
-    egypt: [
-      'Egyptian Law of Wills 1946, 76 to 79',
-      'قانون الوصية المصري ١٩٤٦، ٧٦ إلى ٧٩',
-      'https://hrmars.com/papers_submitted/16945/a-comparative-study-on-legislative-provisions-for-obligatory-bequest-in-egypt-and-malaysia.pdf'
-    ],
-    egypt77: [
-      'Egyptian Law of Inheritance 77/1943',
-      'قانون المواريث المصري ٧٧ لسنة ١٩٤٣',
-      'https://www.mohamah.net/law/?p=47665'
-    ],
     debts: ['Debts of the estate, Mohamah', 'ديون التركة، محاماة نت', 'https://www.mohamah.net/law/?p=109828'],
     web84788: [
       'Islamweb 84788',
@@ -54,7 +43,7 @@
       'https://www.islamweb.net/en/fatwa/233434/an-adopted-son-has-no-share-in-the-inheritance'
     ]
   };
-  /* 'bukhari:1' and 'quran:4:11' are shown in the app itself; 'iqa:1' is Islam Q&A; 'saudi/212' a law and its article */
+  /* 'bukhari:1' and 'quran:4:11' are shown in the app itself; 'iqa:1' is Islam Q&A; 'morocco/362' a book and its article */
   function src(list) {
     return (
       '<div class="refs ws-refs">' +
@@ -99,17 +88,10 @@
     shafii: 'ID MY SG BN TH PH SO DJ ET ER KE TZ KM YE MV LK',
     hanbali: 'SA QA'
   };
-  /* where the law of the land settles a point itself */
-  var LAW = {
-    SA: [{ grandfather: 'father' }, 'saudi/212'],
-    MY: [{ radd: false }, 'malaysia'],
-    MA: [{ raddSpouse: 'all' }, 'morocco/349–368'],
-    /* Ḥanafī on the whole, but its grandfather and its full brothers are its own */
-    EG: [
-      { grandfather: 'egypt', mushtarakah: 'share', gmWithFather: false, raddSpouse: true },
-      'egypt77/10, 22, 30',
-      ['Egyptian law', 'القانون المصري']
-    ]
+  /* Where the scholars of a land hold to another known view on one point. A state's own law never sets a share. */
+  var HELD = {
+    SA: [{ grandfather: 'father' }, 'iqaar:240582'],
+    MY: [{ radd: false }, 'mughni']
   };
   function place() {
     var S = A.S,
@@ -117,8 +99,7 @@
       k = Object.keys(LANDS).filter(function (x) {
         return LANDS[x].split(' ').indexOf(cc) >= 0;
       })[0];
-    if (k) return { k: k, cc: cc, by: A.landOf(S.loc), law: LAW[cc] };
-    if (LAW[cc]) return { k: 'evidence', cc: cc, by: '', law: LAW[cc], n: LAW[cc][2] };
+    if (k) return { k: k, cc: cc, by: A.landOf(S.loc), held: HELD[cc] };
     if (S.calc && S.calc.asr === 'hanafi') return { k: 'hanafi', cc: cc, by: L('your ʿAṣr time', 'وقت العصر لديك') };
     return { k: 'evidence', cc: cc, by: '' };
   }
@@ -127,13 +108,10 @@
     if (r.sch === 'own') return { k: 'own', o: Object.assign({}, M.SCHOOLS.evidence, r.pt) };
     if (r.sch) return { k: r.sch, o: M.SCHOOLS[r.sch] };
     var p = place();
-    return { k: p.k, o: Object.assign({}, M.SCHOOLS[p.k], p.law && p.law[0]), auto: p };
+    return { k: p.k, o: Object.assign({}, M.SCHOOLS[p.k], p.held && p.held[0]), auto: p };
   }
   function name(k) {
     return L(NAME[k][0], NAME[k][1]);
-  }
-  function named(p) {
-    return p.n ? L(p.n[0], p.n[1]) : name(p.k);
   }
   function solved(r, o) {
     return K().using(r, function () {
@@ -155,10 +133,9 @@
           'zayd',
           ['They share', 'يقاسمهم'],
           ['ʿAlī, Zayd · Mālikī, Shāfiʿī, Ḥanbalī', 'علي وزيد · المالكية والشافعية والحنابلة']
-        ],
-        ['egypt', ['As a brother', 'كالأخ'], ['Egyptian law', 'القانون المصري']]
+        ]
       ],
-      ['iqaar:240582', 'egypt77/22']
+      ['iqaar:240582']
     ],
     malikiyyah: [
       ['Grandfather where the mother’s children are two or more', 'الجد مع إخوة لأم'],
@@ -194,7 +171,7 @@
         ],
         [true, ['A sixth', 'السدس'], ['ʿUmar, Ibn Masʿūd · Ḥanbalī', 'عمر وابن مسعود · الحنابلة']]
       ],
-      ['mughni', 'saudi/214']
+      ['mughni']
     ],
     radd: [
       ['What is left after the fixed shares', 'ما بقي بعد الفروض'],
@@ -210,20 +187,22 @@
           ['Zayd · the early Mālikīs and Shāfiʿīs', 'زيد · متقدمو المالكية والشافعية']
         ]
       ],
-      ['mughni', 'morocco/349', 'malaysia']
+      ['mughni']
     ],
     raddSpouse: [
       ['What is left, and the husband or wife', 'الباقي وأحد الزوجين'],
       [
         [
-          true,
-          ['If alone', 'إن انفرد'],
-          ['To the spouse only where there is no other relative', 'يُردّ عليه إذا لم يوجد قريب غيره']
+          false,
+          ['Never', 'لا يُردّ'],
+          [
+            'It goes to other relatives: the scholars agree, Ibn Qudāmah said',
+            'لذوي الأرحام، باتفاق أهل العلم كما قال ابن قدامة'
+          ]
         ],
-        [false, ['Never', 'لا يُردّ'], ['It goes to other relatives', 'يكون لذوي الأرحام']],
-        ['all', ['With the others', 'مع غيره'], ['Moroccan law', 'القانون المغربي']]
+        [true, ['If alone', 'إن انفرد'], ['Reported from ʿUthmān', 'رُوي عن عثمان']]
       ],
-      ['saudi/231', 'mughni', 'morocco/349']
+      ['mughni', 'iqaar:130583']
     ],
     allah: [
       ['What is owed to Allah', 'ديون الله'],
@@ -409,7 +388,7 @@
     }
     return (
       '<div class="ws-schools"><div class="card pad0 st-c">' +
-      row('', L('Automatic', 'تلقائي'), named(p) + (p.by ? ' · ' + esc(p.by) : '')) +
+      row('', L('Automatic', 'تلقائي'), name(p.k) + (p.by ? ' · ' + esc(p.by) : '')) +
       row('evidence', name('evidence')) +
       ['hanafi', 'maliki', 'shafii', 'hanbali']
         .map(function (k) {
@@ -418,7 +397,7 @@
         .join('') +
       row('own', name('own')) +
       '</div>' +
-      (!r.sch && p.law ? src([p.law[1]]) : '') +
+      (!r.sch && p.held ? src([p.held[1]]) : '') +
       (r.sch === 'own'
         ? Object.keys(POINT)
             .map(function (k) {
@@ -540,7 +519,7 @@
               })
               .concat(res.held ? [[L('Kept aside', 'موقوف'), '', k.frac(res.held), 'sum']] : [])
           ),
-        ['baz', 'saudi/238–240', 'morocco/326']
+        ['baz', 'mughni']
       );
     } else {
       var fixed = res.groups.filter(function (g) {
@@ -590,9 +569,7 @@
               : L('What is left, ', 'الباقي، وهو ') +
                 num(base - got) +
                 L(', goes back to them in the same proportions.', '، يُردّ عليهم بنسبة فروضهم.') +
-                (res.radd.spouse && !res.radd.all
-                  ? ' ' + L('None of it to the spouse.', 'ولا يُردّ على أحد الزوجين.')
-                  : '')
+                (res.radd.spouse ? ' ' + L('None of it to the spouse.', 'ولا يُردّ على أحد الزوجين.') : '')
             : res.treasury
               ? L('What is left: ', 'الباقي: ') + k.frac(res.treasury)
               : '';
@@ -600,13 +577,7 @@
           2,
           L('Divide it into ', 'أصل المسألة ') + num(base) + L(' parts', ''),
           lines(rows) + (said ? '<p>' + said + '</p>' : ''),
-          res.awl
-            ? ['morocco/367–368']
-            : res.radd && res.radd.all
-              ? ['morocco/349']
-              : res.radd && !res.radd.spouseOnly
-                ? ['quran:8:75']
-                : null
+          res.awl ? ['mughni'] : res.radd && !res.radd.spouseOnly ? ['quran:8:75', 'mughni'] : null
         );
       } else
         h += step(
@@ -636,9 +607,7 @@
               .map(function (g) {
                 return [label(g), g.count > 1 ? num(g.partsEach) + L(' each', ' لكل واحد') : '', num(g.parts)];
               })
-              .concat(
-                res.treasury ? [[esc(k.who('treasury', 1)), '', num((res.treasury.n * fin) / res.treasury.d)]] : []
-              )
+              .concat(res.treasury ? [[esc(k.over(res)), '', num((res.treasury.n * fin) / res.treasury.d)]] : [])
               .concat([[L('Total', 'المجموع'), '', num(fin), 'sum']])
           )
         );
@@ -661,7 +630,7 @@
               .map(function (g) {
                 return [label(g), k.frac(g.share), k.cash(pays[g.key] || 0n)];
               })
-              .concat(res.treasury ? [[esc(k.who('treasury', 1)), k.frac(res.treasury), k.cash(pays.treasury)]] : [])
+              .concat(res.treasury ? [[esc(k.over(res)), k.frac(res.treasury), k.cash(pays.treasury)]] : [])
               .concat(res.held ? [[L('Kept aside', 'موقوف'), k.frac(res.held), k.cash(pays.held)]] : [])
               .concat([[L('Total', 'المجموع'), '', k.cash(all), 'sum']])
           )
@@ -689,7 +658,7 @@
         'Count her if the divorce was the first or second and she is still in her ʿiddah, or if he divorced her in his last illness without her asking.',
         'تُحسب إن كان الطلاق رجعيًّا وهي في العدة، أو طلقها في مرض موته من غير طلبها.'
       ],
-      ['saudi/201', 'mughni']
+      ['mughni']
     ],
     [
       ['Someone related in two ways', 'من له قرابتان'],
@@ -705,7 +674,7 @@
         'A Muslim and a non-Muslim do not inherit from each other. Tap “Someone is not Muslim” and choose them. No one else’s share changes. They can be left part of the third.',
         'لا يتوارث المسلم وغير المسلم. علّمه في «غير مسلم» فلا يتغير به نصيب أحد، وتجوز الوصية له من الثلث.'
       ],
-      ['bukhari:6764', 'iqaar:246673', 'saudi/178']
+      ['bukhari:6764', 'iqaar:246673']
     ],
     [
       ['Adopted, step and foster children', 'المتبنّى والربيب والولد من الرضاعة'],
@@ -731,7 +700,7 @@
         'If no one knows who died first, neither inherits from the other.',
         'إذا لم يُعلم السابق منهما فلا يرث أحدهما الآخر.'
       ],
-      ['saudi/203', 'morocco/328']
+      ['iqaar:127945']
     ],
     [
       ['An heir who died afterwards', 'وارث مات بعده'],
@@ -741,10 +710,10 @@
     [
       ['One who killed the deceased', 'القاتل'],
       [
-        'Not counted. If it was by mistake, some scholars, Saudi law and Moroccan law count them, but not in the blood money. Egyptian law counts them too.',
-        'لا يُحسب. فإن كان خطأً ورّثه بعض العلماء والنظام السعودي والقانون المغربي من المال دون الدية، وورّثه القانون المصري كذلك.'
+        'Not counted. If it was by mistake, some scholars count them, but not in the blood money.',
+        'لا يُحسب. فإن كان خطأً ورّثه بعض العلماء من المال دون الدية.'
       ],
-      ['tirmidhi:2109', 'mughni', 'saudi/200', 'morocco/333', 'egypt77/5']
+      ['tirmidhi:2109', 'mughni']
     ],
     [
       ['No relatives who inherit', 'من لا وارث له'],
@@ -752,7 +721,7 @@
         'All of it may be left by will, to charity or to anyone. The Mālikīs and Shāfiʿīs keep it to a third.',
         'له أن يوصي بماله كله لصدقة أو لغيرها. وقصره المالكية والشافعية على الثلث.'
       ],
-      ['ifta', 'saudi/191']
+      ['ifta']
     ],
     [
       [
@@ -763,7 +732,7 @@
         'They inherit only when there is no one else but a spouse. Ask a scholar to divide it.',
         'يرثون إذا لم يوجد غيرهم إلا أحد الزوجين، فاسأل عالمًا عن القسمة.'
       ],
-      ['saudi/232–236']
+      ['quran:8:75', 'mughni']
     ]
   ];
   A.acts['ws-who'] = function () {
@@ -853,7 +822,7 @@
         '</div><p class="muted small">' +
         L('It is better to wait for the birth.', 'انتظار الولادة أولى.') +
         '</p>' +
-        src(['baz', 'saudi/240']) +
+        src(['baz']) +
         '</div>'
       );
     }
@@ -873,7 +842,7 @@
     });
   };
   A.acts['ws-lost'] = function () {
-    mark('lost', L('Who is missing?', 'من المفقود؟'), ['saudi/238', 'morocco/326'], K().heirs());
+    mark('lost', L('Who is missing?', 'من المفقود؟'), ['mughni'], K().heirs());
   };
   A.acts['ws-non'] = function () {
     mark('non', L('Who is not Muslim?', 'من ليس مسلمًا؟'), ['bukhari:6764', 'iqaar:246673'], K().rec().fam);
@@ -1082,7 +1051,7 @@
         'برضا جميع الورثة البالغين، وبقيمة كل شيء يوم القسمة. فإن امتنع أحدهم بيع وقُسم ثمنه.'
       ) +
       '</p>' +
-      src(['iqa:188488', 'iqa:193143', 'iqa:159393', 'saudi/243'])
+      src(['iqa:188488', 'iqa:193143', 'iqa:159393'])
     );
   }
   function part(q, each) {
@@ -1265,12 +1234,10 @@
     if (A.route().args && A.route().args[1] === 'shares') A.rerender();
   }
 
-  /* ---------- the law of the land ---------- */
+  /* ---------- the third that some states take for grandchildren ---------- */
   function law(r, res) {
-    var cc = place().cc,
-      g = { MA: ['morocco/369–372'], EG: ['egypt'], MY: ['egypt'] }[cc];
     if (
-      !g ||
+      ['MA', 'EG', 'MY'].indexOf(place().cc) < 0 ||
       !res.blocked.some(function (b) {
         return b.key === 'sonSon' || b.key === 'sonDaughter';
       })
@@ -1278,17 +1245,12 @@
       return '';
     return (
       '<div class="ws-law"><p>' +
-      (cc === 'MY'
-        ? L(
-            'In six states of Malaysia the law gives grandchildren whose parent has died up to a third.',
-            'في ست ولايات ماليزية يعطي القانون الأحفاد الذين مات والدهم ما لا يزيد على الثلث.'
-          )
-        : L(
-            'The law here gives grandchildren whose parent has died up to a third.',
-            'يعطي القانون هنا الأحفاد الذين مات والدهم ما لا يزيد على الثلث.'
-          )) +
+      L(
+        'These grandchildren do not inherit beside a son. The share that the law here takes for them is not from the Sharīʿah. The heirs can give them something by choice.',
+        'لا يرث هؤلاء الأحفاد مع وجود الابن. وما يأخذه القانون هنا لهم ليس من الشريعة. وللورثة أن يعطوهم شيئًا برضاهم.'
+      ) +
       '</p>' +
-      src(g.concat(['iqa:98018'])) +
+      src(['iqa:98018']) +
       '</div>'
     );
   }
@@ -1298,7 +1260,7 @@
     school: school,
     schoolName: function (r) {
       var s = school(r);
-      return (s.auto ? named(s.auto) : name(s.k)) + (s.auto && s.auto.by ? ' · ' + s.auto.by : '');
+      return name(s.k) + (s.auto && s.auto.by ? ' · ' + s.auto.by : '');
     },
     matters: matters,
     differ: differ,

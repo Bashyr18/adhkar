@@ -53,6 +53,20 @@
   function who(k, n) {
     return WHO[k][(A.ar() ? 2 : 0) + (n > 1 ? 1 : 0)];
   }
+  /* what no heir takes: for the relatives further off, or, by the view that returns nothing to the sharers, the treasury */
+  function over(res) {
+    return res.groups.some(function (g) {
+      return g.key !== 'husband' && g.key !== 'wife';
+    })
+      ? L('Public treasury', 'بيت المال')
+      : who('treasury');
+  }
+  function further() {
+    return L(
+      'What is left goes to the daughters’ children, sisters’ children, or maternal uncles and aunts. If there are none, to the public treasury.',
+      'ما بقي لأولاد البنات وأولاد الأخوات والأخوال والخالات، فإن لم يوجد أحد منهم فلبيت المال.'
+    );
+  }
   /* a quiet tone for each heir, theirs wherever they are shown (will.css), and never that of another who can inherit with them */
   var TONE = {
     husband: 1,
@@ -308,12 +322,9 @@
     return !!(f.son || f.daughter || f.sonSon || f.sonDaughter);
   }
   var SIB = /^(full|pat)(Brother|Sister)$/;
-  /* the grandfather shares with brothers and sisters, by Zayd's way or by that of the Egyptian law */
+  /* the grandfather shares with brothers and sisters, by Zayd's way */
   function zayd() {
     return Z.school(r).o.grandfather !== 'father';
-  }
-  function egypt() {
-    return Z.school(r).o.grandfather === 'egypt';
   }
   function why(g, res) {
     if (res.waiting)
@@ -327,7 +338,7 @@
       two = L('Each man has the share of two women.', 'للذكر مثل حظ الأنثيين.'),
       rest = L('What is left after the fixed shares.', 'الباقي بعد الفروض.'),
       child = hadChild();
-    if (SIB.test(k) && zayd() && withSiblings() && !(egypt() && g.kind !== 'asaba'))
+    if (SIB.test(k) && zayd() && withSiblings())
       return L('They share with the grandfather.', 'يقاسمون الجد.') + (paired(res, k) ? ' ' + two : '');
     if (k === 'husband' || k === 'wife')
       return g.radd && res.radd && res.radd.spouseOnly
@@ -360,14 +371,6 @@
           'All that is left, as he keeps the mother’s children from it.',
           'له الباقي، لأنه هو الذي حجب الإخوة لأم.'
         );
-      if (k === 'grandfather' && egypt() && withSiblings())
-        return g.kind !== 'asaba'
-          ? L('A sixth, the least he can take.', 'السدس، وهو أقل ما له.')
-          : res.groups.some(function (x) {
-                return SIB.test(x.key) && x.kind === 'asaba';
-              })
-            ? L('He shares with them as a brother.', 'يقاسمهم كأخ.')
-            : rest;
       if (k === 'grandfather' && zayd() && withSiblings())
         return L('The best for him: a brother’s share, a third, or a sixth.', 'الأحظّ له: المقاسمة أو الثلث أو السدس.');
       return g.kind === 'asaba'
@@ -1430,12 +1433,9 @@
       '<div class="card ws-askit">' +
       ic('people', 's') +
       '<span>' +
-      L(
-        'What is left goes to the daughters’ children, sisters’ children, or maternal uncles and aunts. If there are none, to the public treasury.',
-        'ما بقي لأولاد البنات وأولاد الأخوات والأخوال والخالات، فإن لم يوجد أحد منهم فلبيت المال.'
-      ) +
+      further() +
       '</span></div>' +
-      Z.src(['quran:8:75', 'egypt77/4', 'morocco/349']) +
+      Z.src(['quran:8:75', 'mughni']) +
       (st.whole
         ? '<a class="ws-all" href="' +
           base() +
@@ -1568,10 +1568,7 @@
             '</summary><div class="ws-why"><p>' +
             why(g, res) +
             (g.radd && !(res.radd && res.radd.spouseOnly)
-              ? ' ' +
-                (/^(husband|wife)$/.test(g.key)
-                  ? L('What was left over goes back to them with the others.', 'ويُردّ عليه الباقي مع غيره.')
-                  : L('What was left over goes back to them too.', 'ويُردّ الباقي على أصحاب الفروض.'))
+              ? ' ' + L('What was left over goes back to them too.', 'ويُردّ الباقي على أصحاب الفروض.')
               : '') +
             (res.awl
               ? ' ' +
@@ -1589,10 +1586,12 @@
         .join('') +
       (res.treasury
         ? '<div class="ws-h wh-0"><div class="ws-row"><i></i><span class="grow"><b>' +
-          who('treasury') +
-          '</b></span><span class="ws-amt"><b>' +
-          frac(res.treasury) +
-          '</b></span></div></div>'
+          over(res) +
+          '</b></span><span class="ws-amt">' +
+          (money
+            ? '<b class="num">' + cash(tot('treasury')) + '</b><small>' + frac(res.treasury) + '</small>'
+            : '<b>' + frac(res.treasury) + '</b>') +
+          '</span></div></div>'
         : '') +
       (res.held
         ? '<div class="ws-h wh-0"><div class="ws-row"><i></i><span class="grow"><b>' +
@@ -1627,15 +1626,17 @@
       act('ws-how', 'chart', L('How this was worked out', 'طريقة الحساب')) +
       (other ? act('', 'home', L('Who takes what', 'من يأخذ ماذا'), base() + '/things') : '') +
       '</div>';
-    if (res.treasury || (res.radd && res.radd.spouseOnly))
+    if (res.treasury ? over(res) === who('treasury') : res.radd && res.radd.spouseOnly)
       h +=
         '<div class="card ws-askit">' +
         ic('people', 's') +
         '<span>' +
-        L(
-          'Ask a scholar first if there are daughters’ children, sisters’ children, or maternal uncles and aunts.',
-          'اسأل عالمًا أولًا إن وُجد أولاد البنات أو أولاد الأخوات أو الأخوال والخالات.'
-        ) +
+        (res.treasury
+          ? further() + ' ' + L('Ask a scholar to divide it.', 'واسأل عالمًا عن قسمته.')
+          : L(
+              'Ask a scholar first if there are daughters’ children, sisters’ children, or maternal uncles and aunts.',
+              'اسأل عالمًا أولًا إن وُجد أولاد البنات أو أولاد الأخوات أو الأخوال والخالات.'
+            )) +
         '</span></div>';
     h +=
       '<div class="ws-acts"><button type="button" class="btn sec" data-a="ws-share">' +
@@ -2241,7 +2242,7 @@
       refs = [];
     [
       ['held', L('Kept aside for now', 'موقوف حتى يتبيّن')],
-      ['treasury', who('treasury', 1)]
+      ['treasury', over(res)]
     ].forEach(function (x) {
       var f = res[x[0]];
       if (f)
@@ -2675,6 +2676,7 @@
     },
     base: base,
     who: who,
+    over: over,
     person: person,
     frac: frac,
     cash: cash,

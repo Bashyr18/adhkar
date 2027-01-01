@@ -156,7 +156,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         s.setSupportMultipleWindows(false);
         s.setJavaScriptCanOpenWindowsAutomatically(false);
         /* honour the user's font size, capped so layouts stay intact */
-        s.setTextZoom(Math.round(Math.max(1f, Math.min(1.5f, getResources().getConfiguration().fontScale)) * 100));
+        s.setTextZoom(zoom(getResources().getConfiguration()));
         s.setSupportZoom(false);
         s.setOffscreenPreRaster(true);
         s.setBuiltInZoomControls(false);
@@ -286,8 +286,13 @@ public class MainActivity extends Activity implements SensorEventListener {
     public void onConfigurationChanged(Configuration c) {
         super.onConfigurationChanged(c);
         orient(c);
+        if (web != null && web.getSettings().getTextZoom() != zoom(c)) {
+            web.getSettings().setTextZoom(zoom(c));
+            if (loaded) js("A.render&&A.render({keep:true,preserveSheets:true})");
+        }
         if (loaded) js("A.applyTheme&&A.applyTheme()");
     }
+    private static int zoom(Configuration c) { return Math.round(Math.max(1f, Math.min(1.5f, c.fontScale)) * 100); }
     /* a phone stays upright; a tablet, or a foldable opened out, turns as it is held (the page lays itself out wide) */
     private void orient(Configuration c) {
         int want = c.smallestScreenWidthDp >= 600 ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;

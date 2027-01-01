@@ -1414,6 +1414,7 @@
   };
   /* the whole dress of the app hangs on these attributes. Only what has changed is written: each write restyles every
      element on the page. */
+  var barred = false;
   A.applyTheme = function () {
     var light = A.isLight(),
       r = document.documentElement,
@@ -1436,7 +1437,8 @@
     if (r.style.getPropertyValue('--ar') !== size) r.style.setProperty('--ar', size);
     /* Large & Calm also stills the motion */
     r.classList.toggle('calm', !S.prefs.motion || !!S.prefs.calm);
-    if (before !== r.dataset.theme) {
+    if (before !== r.dataset.theme || !barred) {
+      barred = true;
       var m = $('meta[name="theme-color"]');
       if (m) m.content = light ? '#f5f1e9' : '#07080d';
       A.bars();
@@ -1560,7 +1562,9 @@
     rise: ['#273873', '#9a5d78', '#f2a46b', 'rgba(255,190,120,.85)'],
     morn: ['#1d5a9b', '#4a8bc6', '#a8cbe4', 'rgba(255,232,170,.70)'],
     noon: ['#16589f', '#3a89cf', '#89c0e8', 'rgba(255,246,205,.80)'],
-    asr: ['#28558f', '#6f8db3', '#e2b47a', 'rgba(255,212,140,.75)'],
+    asr: ['#1d5999', '#5390c6', '#b9d0d6', 'rgba(255,236,185,.78)'],
+    gold: ['#2a5b96', '#7d9dbb', '#efc78b', 'rgba(255,212,140,.80)'],
+    low: ['#30508e', '#a98d92', '#f4ad68', 'rgba(255,186,110,.85)'],
     set: ['#251c4c', '#873d62', '#ee8d59', 'rgba(255,140,90,.85)'],
     dusk: ['#0b1030', '#22204f', '#432f62', 'rgba(170,140,255,.38)']
   };
@@ -1605,11 +1609,16 @@
       [t.fajr - 20 * 60000, 'night'],
       [t.fajr, 'fajr'],
       [t.sunrise, 'rise'],
+      [t.sunrise + 14 * 60000, 'low'],
+      [t.sunrise + 45 * 60000, 'gold'],
       [t.sunrise + 1.5 * H, 'morn'],
       [t.dhuhr, 'noon'],
       [t.asr, 'asr'],
-      [t.maghrib - 25 * 60000, 'set'],
-      [t.maghrib + 10 * 60000, 'set'],
+      /* the sky stays blue until the sun is low, and turns only as it sets */
+      [t.maghrib - 45 * 60000, 'gold'],
+      [t.maghrib - 14 * 60000, 'low'],
+      [t.maghrib + 6 * 60000, 'set'],
+      [t.maghrib + 12 * 60000, 'set'],
       [t.isha, 'dusk'],
       [t.isha + H, 'night'],
       [t.nextFajr - 20 * 60000, 'night']
@@ -1631,7 +1640,7 @@
         var gold = deep * A.clamp((at - t.sunrise) / (1.5 * H), 0, 1) * A.clamp((t.maghrib - at) / H, 0, 1);
         return gold
           ? cols.map(function (c, k) {
-              return mix(c, SKY.asr[k], gold);
+              return mix(c, SKY.gold[k], gold);
             })
           : cols;
       };
