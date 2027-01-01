@@ -394,7 +394,7 @@
       'Abū Dāwūd 1502 · ' +
       esc(A.grade('abudawud:1502')) +
       '</a>' +
-      A.shareMark('h-abudawud:1502') +
+      A.shareMark('h-abudawud:1502', 'Counting on your fingers') +
       '</div></div>';
     h += recent();
     if (A.N.has && !window.ADHKAR_DESKTOP && !window.ADHKAR_IOS && S.prefs.widgets)

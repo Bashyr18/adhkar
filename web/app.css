@@ -303,6 +303,12 @@ svg {
   content-visibility: hidden;
   pointer-events: none;
 }
+/* what was moving on it stands still until it is looked at again (ui.js, `doze`) */
+.hush,
+.hush::before,
+.hush::after {
+  animation-play-state: paused !important;
+}
 /* its parts not laid out yet: ui.js brings them in a few at a time */
 #app > .view.parked > .unlaid {
   display: none !important;
@@ -3287,6 +3293,7 @@ body.reciting .ans-float {
 html.rest .sky .stars canvas,
 html.rest .sky .sparks i,
 html.rest .sky .glow,
+html.rest .sky .hr-ans,
 html.rest .sky .cl i,
 html.rest .sky .sk-fall,
 html.rest .sky :is(.sk-veil, .sk-veil i),
@@ -3302,6 +3309,8 @@ html.rest .feature .scene *,
 html.rest .feature .fnow i::after,
 html.rest .fr-lamp,
 html.rest .rmd.today::after,
+html.rest .ct-hand.loop .sg,
+html.rest .pu-water i,
 html.rest .rm-arc .halo,
 html.rest .rn.now svg {
   animation-play-state: paused !important;

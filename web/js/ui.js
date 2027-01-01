@@ -67,26 +67,41 @@
       A.parked--;
     }
   }
-  /* Nothing moves on a page that waits: an animation of a part not drawn cannot run by itself, and would wake the whole page
-     at every frame. Each is brought to a stand, whatever its own styles say, and goes on at its own pace from there. */
-  function doze(node, endless) {
+  /* Nothing moves on a page that waits: an animation of a part not drawn cannot run by itself, and wakes the whole page at
+     every frame, the one being read too. A loop of the styles is paused by its own style (`.hush`), so that it goes on
+     from there and still rests with the others; slowed to nothing instead, it would count as running. What has an end is
+     paused on a page that is left, and brought to its end on one made ready and not yet seen (unseen). Each one's time is
+     then set to what it is: the screen's own clock lets go of an animation only then, and one it still held, paused or
+     ended, kept the page that is seen drawing sixty times a second. */
+  function doze(node, unseen) {
     if (!node.getAnimations) return;
-    node._still = (node._still || []).concat(
-      node
-        .getAnimations({ subtree: true })
-        .filter(function (a) {
-          return a.playbackRate && (!endless || a.effect.getComputedTiming().endTime === Infinity);
-        })
-        .map(function (a) {
-          var pace = a.playbackRate;
-          a.playbackRate = 0;
-          return [a, pace];
-        })
-    );
+    var still = (node._still = node._still || []),
+      held = [];
+    node.getAnimations({ subtree: true }).forEach(function (a) {
+      var on = a.effect && a.effect.target,
+        runs = a.playState === 'running';
+      if (!on || (a.timeline && a.timeline !== document.timeline) || (a.freed && !runs)) return;
+      held.push(a);
+      a.freed = true;
+      if (!runs) return;
+      if (unseen && a.effect.getComputedTiming().endTime !== Infinity) return a.finish();
+      if (a.animationName) {
+        on.classList.add('hush');
+        a.asked = true;
+      } else a.pause();
+      still.push(a.animationName ? on : a);
+    });
+    held.forEach(function (a) {
+      /* the styles of a page not drawn are only worked out when they are asked for */
+      if (a.asked) void getComputedStyle(a.effect.target, a.effect.pseudoElement).animationPlayState;
+      a.asked = false;
+      if (a.playState !== 'running' && !a.pending) a.currentTime = a.currentTime;
+    });
   }
   function rouse(node) {
     (node._still || []).forEach(function (x) {
-      if (!x[0].playbackRate) x[0].playbackRate = x[1];
+      if (x.classList) x.classList.remove('hush');
+      else if (x.playState === 'paused') x.play();
     });
     node._still = null;
   }

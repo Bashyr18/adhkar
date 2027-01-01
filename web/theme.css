@@ -1041,7 +1041,6 @@ html.dressing *::after {
   stroke-linecap: round;
   stroke-dasharray: 100;
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--goldh) 70%, transparent));
-  transition: stroke-dashoffset 1s linear;
 }
 .rm-arc .end {
   fill: var(--s1);
@@ -10576,7 +10575,6 @@ html.calm .sync-ttl i {
   stroke: var(--h);
   stroke-linecap: round;
   stroke-dasharray: 100;
-  transition: stroke-dashoffset 1s linear;
 }
 .af-sun {
   width: 40px;

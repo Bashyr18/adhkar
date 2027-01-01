@@ -1786,8 +1786,6 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
   text-align: start;
   color: var(--t1);
   border-bottom: 1px solid var(--line);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
   -webkit-user-select: none;
   user-select: none;
   touch-action: manipulation;
@@ -1795,10 +1793,6 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
 }
 [dir='rtl'] .qx-r {
   padding: 5px 3px 5px 6px;
-}
-/* those the page opens on are set with it, before it is asked for */
-.qx-r:nth-child(-n + 9) {
-  content-visibility: visible;
 }
 .qx-r:active {
   background: var(--gold-soft);
@@ -1877,13 +1871,9 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
 .qx-j {
   border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 118px;
 }
 .qx-j .qx-r {
   border: 0;
-  content-visibility: visible;
-  contain-intrinsic-size: auto none;
 }
 .qx-h {
   display: grid;
@@ -2787,10 +2777,6 @@ html.has-rail body:has(.ans-float:not([hidden])) .qp-out {
   transition:
     transform 0.18s var(--ease),
     background 0.18s;
-}
-.q-grid.sura .q-c {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 54px;
 }
 .q-c:active {
   transform: scale(0.95);

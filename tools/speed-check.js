@@ -81,6 +81,36 @@ module.exports = async function (p) {
     return [n,document.querySelector('#qr').textContent.length]})()`);
   if (asked[0] > 2) bad.push('typing was held up by ' + asked[0] + ' searches for five letters');
   if (asked[1] < 40) bad.push('the search was not answered once the typing rested');
+  /* 5. a page looked at and not touched: the tabs waiting behind it, and what moves on it, never make the page draw itself
+     again and again. Once resting, neither does Today. */
+  await p.send('Performance.enable');
+  const count = async (ms) => {
+    const read = async () =>
+      Object.fromEntries((await p.send('Performance.getMetrics')).result.metrics.map((m) => [m.name, m.value]));
+    const a = await read();
+    await p.wait(ms);
+    const b = await read();
+    return { styles: ((b.RecalcStyleCount - a.RecalcStyleCount) * 1000) / ms, lays: b.LayoutCount - a.LayoutCount };
+  };
+  await p.eval(`location.hash='#/';location.reload();1`);
+  await p.wait(1500);
+  await p.eval(`location.hash='#/tasbih/salawat';1`);
+  await p.wait(7500);
+  const count1 = await count(1000);
+  if (count1.styles > 20) bad.push('a still counter draws the page ' + Math.round(count1.styles) + ' times a second');
+  await p.eval(`location.hash='#/quran';1`);
+  await p.wait(1200);
+  const roll = count(1500);
+  await p.eval(
+    `(()=>{const s=document.scrollingElement,t=performance.now();requestAnimationFrame(function k(){const q=(performance.now()-t)/1200;s.scrollTop=q*5000;if(q<1)requestAnimationFrame(k)})})();1`
+  );
+  const lays = (await roll).lays;
+  if (lays > 20) bad.push('the sūrahs are laid out ' + lays + ' times over as they scroll');
+  await p.eval(`location.hash='#/';1`);
+  await p.wait(17000);
+  const count2 = await count(1000);
+  if (count2.styles > 12) bad.push('Today at rest draws itself ' + Math.round(count2.styles) + ' times a second');
+  console.log('still', Math.round(count1.styles), 'scroll', lays, 'rest', Math.round(count2.styles));
   assert.deepEqual(bad, []);
   console.log('Speed checks passed');
 };
