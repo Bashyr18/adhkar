@@ -1,0 +1,90 @@
+# Adhkar (Adhkār, أذكار)
+
+> The whole Quran, authentic morning and evening adhkar, offline prayer times, Qibla, fiqh answers and inheritance shares. No ads, no account. Android, Wear OS, Windows.
+
+- Google Play: https://play.google.com/store/apps/details?id=com.b3labs.adhkar
+- Windows and Android files: https://github.com/Bashyr18/adhkar/releases/latest
+- Guide with pictures: https://bashyr18.github.io/adhkar/guide/
+- Arabic: https://bashyr18.github.io/adhkar/ar/
+- Source (GPL-3.0): https://github.com/Bashyr18/adhkar
+- Made by Bashir Badmus
+- Version 14.26.0
+
+Adhkar brings your day of worship into one calm place: the whole Quran to read, hear and memorise, morning and evening adhkar (also written athkar or azkar), prayer times, Qibla, duas, clear fiqh answers, and now your wasiyyah and inheritance shares. Free, offline, with no ads, no account and no tracking.
+
+THE HOLY QURAN
+• All 604 pages in Madinah Mushaf script, with translation
+• 36 recitations, each verse lit as it is read, with repeat and speed
+• Find a verse from a few words of it
+• A khatm plan spread over your prayers
+• Memorise, and revise on time
+• Choose what to recite in each rakah, for Qiyam al-layl and Tarawih
+
+DAILY ADHKAR
+• Morning, evening, after salah, before sleep, on waking, in distress and through the day
+• Each with transliteration, translation, source and hadith grade
+• Hands-free: each dhikr is recited in turn, even with the screen off
+• Learn by heart as the words fade away
+
+WASIYYAH AND INHERITANCE
+• Write your wasiyyah one part at a time; print it, or seal a copy for your family
+• Tap your family on a tree and see each heir's share, with its verse or hadith
+• Several wives, a relative who is not Muslim, a baby expected, someone missing, an heir who has also died
+• Debts first, then the wasiyyah up to a third; houses, land and gold; any currency
+• Every step of the sum, and the four madhhabs side by side
+
+PRAYER TIMES AND QIBLA
+• 34,000+ cities and 18 calculation methods, without the internet
+• Adhan, a heads-up before, iqamah times, and silence during salah
+• Qibla by compass or by the sun
+• Travel: when to shorten and join
+• Track your prayers and what you have to make up
+• A living sky above 15 masjids, with the true sun and moon, and your weather if you wish
+
+LEARN AND ASK
+• Wudu, ghusl and every prayer from Fajr to Witr, step by step, with evidence and a short quiz
+• 166 fiqh answers on purity, prayer, fasting and more, in the scholars' words, each linked to its source
+
+FOR SISTERS
+• Excused days pause reminders, keep your streak and count the fasts to make up
+• A fiqh section of your own
+
+FRIDAY AND RAMADAN
+• The Sunnahs of Jumuah in order, Surat al-Kahf and the hour of dua
+• Suhur, iftar, fasts, tarawih, khatm, the last ten nights, Shawwal and make-up fasts
+
+GENTLE REMINDERS
+• A small dhikr beside your camera, in the app or over other apps: it counts 33 with you; swipe for another
+• A 24-hour dial of the times to make dua in your city, and a private dua journal
+
+WIDGETS AND YOUR WATCH
+• Prayer, adhkar, tasbih, Hijri calendar, Quran page and tonight's passages
+• Wear OS: next prayer, tasbih, Qibla, the moon, two tiles and six complications
+
+MAKE IT YOURS
+• Eleven quiet wallpapers in 8K for phone, tablet and desktop, with your own tone, a dhikr or your name
+• Share a verse, dhikr, answer or greeting as an 8K picture
+• Print booklets, a year planner, and timetables for your masjid
+• Light, dark, five accents, full Arabic
+• Made for phones, tablets, foldables and watches
+
+PRIVATE BY DESIGN
+• Everything stays on your device
+• An encrypted notebook for reflections, private notes and habits
+• Encrypted Wi-Fi sync with Adhkar for Windows, and weekly local backups
+
+Shares are an aid: take a real estate to a scholar. Open source (GPL-3.0).
+
+## Questions
+
+**Is Adhkar free?** Yes. There are no ads, no subscription and no account, and the code is open source (GPL-3.0).
+
+**Does it work without the internet?** Yes. Prayer times, Qibla, the adhkar and the fiqh answers work offline. The internet is used for what you ask for, such as downloading recitations or showing live weather.
+
+**Which devices does it run on?** Android phones, tablets and foldables, Wear OS watches, and Windows computers. An iPhone edition is planned.
+
+**Where do the adhkar come from?** From the Quran and the Sunnah. Each one shows its source and the grade of its hadith.
+
+**Can it work out Islamic inheritance?** Yes. Tap the family on a tree and see each heir’s share with its verse or hadith, in the four madhhabs. Take a real estate to a scholar.
+
+**Is there an Arabic edition?** Yes. The whole app is in English and Arabic.
