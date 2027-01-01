@@ -1909,3 +1909,11 @@ button.wn-o:active {
     transition: none;
   }
 }
+
+/* a name typed in another script still begins on the side the page is read from */
+.wsq input[dir='auto'] {
+  text-align: left;
+}
+[dir='rtl'] .wsq input[dir='auto'] {
+  text-align: right;
+}
