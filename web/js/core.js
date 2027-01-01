@@ -568,7 +568,7 @@
         /* qiyām al-layl / tarāwīḥ: behind an imam, leading or at home, rakʿahs, and the quarter reached each night */
         tw: { way: '', rak: 8, part: 0, end: 0, to: {} },
         /* stay: the notice waits among the notices until its share is done */
-        rem: { khatm: '', tw: '', hifz: '', stay: false },
+        rem: { khatm: '', tw: '', twRam: false, hifz: '', stay: false },
         home: '',
         night: '',
         till: 'on',
@@ -887,6 +887,7 @@
         if (['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].indexOf(q.rem[k]) < 0) q.rem[k] = '';
       });
       q.rem.stay = q.rem.stay === true;
+      q.rem.twRam = !!q.rem.tw && q.rem.twRam === true;
       if (['khatm', 'hifz', 'off'].indexOf(q.home) < 0) q.home = '';
       if ([2, 4, 6, 8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
       Object.keys(q.tw.to).forEach(function (k) {
@@ -1369,6 +1370,7 @@
     }
     if (b.rem) {
       if (!a.rem) a.rem = { khatm: '', tw: '', hifz: '' };
+      if (!a.rem.tw && b.rem.tw) a.rem.twRam = b.rem.twRam === true;
       ['khatm', 'tw', 'hifz'].forEach(function (k) {
         if (!a.rem[k] && b.rem[k]) a.rem[k] = b.rem[k];
       });

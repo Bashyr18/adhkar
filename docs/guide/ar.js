@@ -126,6 +126,9 @@
         '٣٤ ألف مدينة تُحسب مواقيتها على جهازك، وبوصلة للقبلة تهتز برفق حين تستقبلها.',
       'The best times to ask': 'أوقات يُرجى فيها الدعاء',
       'Friday has its own page': 'للجمعة صفحتها',
+      'Your waṣiyyah, and every heir’s share': 'وصيتك، ونصيب كل وارث',
+      'Write your waṣiyyah one part at a time. Tap the family on a tree, and see each share with its reason and its verse or hadith.':
+        'اكتب وصيتك جزءًا جزءًا. واضغط أفراد الأسرة على الشجرة، وانظر كل نصيب مع سببه وآيته أو حديثه.',
       'On your home screen': 'على شاشتك الرئيسية',
 
       /* the computer and the watch */
@@ -206,6 +209,8 @@
       'Today screen on Friday': 'شاشة اليوم في الجمعة',
       'Sūrat al-Kahf in muṣḥaf script': 'سورة الكهف بخط المصحف',
       'Today screen during Ramaḍān': 'شاشة اليوم في رمضان',
+      'The family of an estate on a tree': 'أسرة التركة على شجرة',
+      'Each heir’s share of an estate': 'نصيب كل وارث من التركة',
       'Adhkār widgets on an Android home screen': 'أدوات أذكار على شاشة أندرويد الرئيسية',
       'Floating tasbīḥ bubble and prayer countdown': 'عدّاد تسبيح عائم وعدّ تنازلي للصلاة',
       'Adhkār on Windows': 'أذكار على ويندوز',

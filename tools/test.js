@@ -342,12 +342,15 @@ shown.forEach(([f, src]) => {
     if (it.note) ok(dict.includes("'" + it.note + "':"), 'the note has its Arabic: ' + id);
 }
 
-/* Google Play updates its own copies: the class it is built with reaches no address */
+/* Google Play updates its own copies: the class it is built with asks Play on the phone and reaches no address */
 {
   const src = fs.readFileSync(path.join(ROOT, 'android/play/com/adhkar/app/Updater.java'), 'utf8');
   ok(
-    !/https?:|java\.net|github/i.test(src) && /return "store"/.test(src),
-    'the Play updater asks no one for a version'
+    !/https?:|java\.net|github/i.test(src) &&
+      /"store" : "play"/.test(src) &&
+      /getAppUpdateInfo/.test(src) &&
+      !/PackageInstaller/.test(src),
+    'the Play updater asks only Google Play for a version'
   );
 }
 

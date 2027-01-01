@@ -191,7 +191,7 @@ Shares are an aid: take a real estate to a scholar. Open source (GPL-3.0).
   - Recitation audio downloads over HTTPS from `hisnmuslim.com`, `everyayah.com` and `cdn.mp3quran.net`.
   - Optional OS geocoder lookup for a city name from GPS coordinates (choosing a city from the built-in list of 34,000 cities stays 100% offline).
   - Real weather on Today (off by default): the place rounded to one decimal (about 11 km) goes to `api.open-meteo.com` and `air-quality-api.open-meteo.com` over HTTPS for the present weather and dust. No identifier is sent. **Data safety form:** declare Approximate location, shared/collected for app functionality, optional, processed ephemerally.
-  - From 14.20.2 a Play Store build asks nobody about updates: Google Play updates it. In 14.20.0 it asks GitHub once a day for the latest version number, sending nothing about the user, and opens its page on Google Play. It never downloads or installs an update itself.
+  - From 14.26.0 a Play Store build asks Google Play, on the phone, whether a newer version is ready (Google's `app-update` library). Play shows its own page and installs it when the user presses Update. The app never downloads or installs an update itself.
 - **Is data encrypted in transit?** Not applicable (no account or server of our own; the optional weather request uses HTTPS). Recitation downloads use HTTPS; optional LAN sync uses end-to-end encryption.
 - **Can users request deletion?** Yes: Settings › Backup & data › Erase all data, or uninstall the app.
 

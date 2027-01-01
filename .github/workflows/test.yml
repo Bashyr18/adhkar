@@ -48,27 +48,17 @@ jobs:
       - name: Android, Windows and iOS bridges match
         run: node tools/bridge-check.js
 
-      - name: Compile Android, Play AAB updater gate and Wear OS without release keys
+      - name: Compile Android and Wear OS without release keys
         env:
           ADHKAR_ANDROID_COMPILE_ONLY: '1'
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           bash build.sh
-          # Verify Play AAB Updater flavor compiles cleanly and contains zero APK installer bytecode
           BT="$ANDROID_HOME/build-tools/36.0.0"
           AJ="$ANDROID_HOME/platforms/android-36/android.jar"
-          TMP="$(mktemp -d build/playgate.XXXXXX)"
+          TMP="$(mktemp -d build/weargate.XXXXXX)"
           trap 'rm -rf -- "$TMP"' EXIT
-          mkdir -p "$TMP"/{gen,classes,wear-gen,wear-classes,wear-res/mipmap-anydpi-v26,wear-res/drawable,wear-res/drawable-nodpi,wear-res/font}
-          "$BT/aapt2" compile --dir android/res -o "$TMP/res.zip"
-          grep -v -E "REQUEST_INSTALL_PACKAGES|REQUEST_IGNORE_BATTERY|UpdateStatusReceiver" android/AndroidManifest.xml > "$TMP/AndroidManifest.play.xml"
-          "$BT/aapt2" link -o "$TMP/base.apk" -I "$AJ" --manifest "$TMP/AndroidManifest.play.xml" --java "$TMP/gen" --min-sdk-version 26 --target-sdk-version 36 --auto-add-overlay "$TMP/res.zip"
-          { find android/src "$TMP/gen" -name '*.java' | grep -v -E '/(Updater|UpdateStatusReceiver)\.java$'; echo "android/play/com/adhkar/app/Updater.java"; } > "$TMP/play-sources.txt"
-          javac -nowarn -Xlint:-options -encoding UTF-8 --release 8 -classpath "$AJ" -d "$TMP/classes" "@$TMP/play-sources.txt"
-          if javap -c "$TMP/classes/com/adhkar/app/Updater.class" | grep -E "PackageInstaller|ACTION_MANAGE_UNKNOWN_APP_SOURCES|Adhkar\.apk"; then
-            echo "Play Updater bytecode must not contain PackageInstaller or APK install logic" >&2
-            exit 1
-          fi
+          mkdir -p "$TMP"/{wear-gen,wear-classes,wear-res/mipmap-anydpi-v26,wear-res/drawable,wear-res/drawable-nodpi,wear-res/font}
           # Verify Wear OS companion compiles cleanly
           cp android/res/mipmap-anydpi-v26/* "$TMP/wear-res/mipmap-anydpi-v26/"
           cp android/res/drawable/ic_launcher_*.xml "$TMP/wear-res/drawable/"
@@ -115,6 +105,13 @@ jobs:
             exit 1
           fi
           gradle -p companion bundleRelease
+          # the updater as compiled for Google Play holds no installer either
+          UPDATER="$(find companion/phone/build/intermediates/javac/release -path '*/com/adhkar/app/Updater.class')"
+          test -s "$UPDATER"
+          if javap -c -p "$UPDATER" | grep -E "PackageInstaller|ACTION_MANAGE_UNKNOWN_APP_SOURCES|Adhkar\.apk"; then
+            echo "Play Updater bytecode must not contain PackageInstaller or APK install logic" >&2
+            exit 1
+          fi
           test -s companion/phone/build/outputs/bundle/release/phone-release.aab
           test -s companion/watch/build/outputs/bundle/release/watch-release.aab
           # the phone bundle as stored, without BUNDLE-METADATA (the R8 map) and without a signature

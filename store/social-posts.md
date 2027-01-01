@@ -3,22 +3,26 @@
 Play link: https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 Guide: https://bashyr18.github.io/adhkar/guide/
 
-The images are in `dist/social/`, made with `node tools/cdp.js tools/social.js dist/social`. Each one has a QR code
-to the Play listing and Google's official "Get it on Google Play" badge (`tools/promo/badges/`, used unaltered).
+The images are in `dist/social/English/` and `dist/social/Arabic/`, the same ten in each, made with
+`node tools/cdp.js tools/social.js dist/social`. `dist/social/all-English.jpg` and `all-Arabic.jpg` show them together.
 
-| Image | Size | Use it for |
-|---|---|---|
-| `01-launch-square.png` | 1080 × 1080 | Instagram, Facebook, WhatsApp status, X |
-| `02-launch-portrait.png` | 1080 × 1350 | Instagram and Facebook feed, LinkedIn (takes up the most screen) |
-| `03-story.png` | 1080 × 1920 | Instagram, Facebook and WhatsApp stories (text stays clear of the top and bottom bars) |
-| `04-link-landscape.png` | 1200 × 630 | LinkedIn, X and Facebook link posts, blog headers |
-| `05-qr-card.png` | 1080 × 1080 | Masjid noticeboards, flyers, slides, group chats |
-| `06-launch-square-ar.png` | 1080 × 1080 | Arabic posts |
-| `qr-adhkar-play.png` | 1024 × 1024 | The QR code alone, for print (keep it at least 3 cm wide) |
+| Image | Use it for |
+|---|---|
+| `01-launch-square.png` | Instagram, Facebook, WhatsApp status, X |
+| `02-prayer-and-adhkar.png` | Instagram and Facebook feed, LinkedIn |
+| `03-story.png` | Instagram, Facebook and WhatsApp stories |
+| `04-every-screen.png` | LinkedIn, X and Facebook link posts, blog headers |
+| `05-quran.png` | Posts about the Qurʾān |
+| `06-sisters.png` | Posts about sisters’ fiqh |
+| `07-step-by-step.png` | Posts about learning ṣalāh, wuḍūʾ and ghusl |
+| `08-wallpapers.png` | Posts about the wallpapers |
+| `09-ramadan.png` | Ramaḍān |
+| `10-qr-card.png` | Masjid noticeboards, flyers, slides, group chats |
+| `qr-adhkar-play.png` (in `dist/social/`) | The QR code alone, for print (keep it at least 3 cm wide) |
 
 ---
 
-## LinkedIn (with `02-launch-portrait.png` or `04-link-landscape.png`)
+## LinkedIn (with `02-prayer-and-adhkar.png` or `04-every-screen.png`)
 
 Alḥamdulillāh, Adhkār is now on Google Play.
 
@@ -41,7 +45,7 @@ https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 
 ---
 
-## Facebook / Instagram (with `01-launch-square.png` or `02-launch-portrait.png`)
+## Facebook / Instagram (with `01-launch-square.png` or `02-prayer-and-adhkar.png`)
 
 Adhkār is now on Google Play 🌙
 
@@ -59,7 +63,7 @@ Allāh.
 
 ---
 
-## X / Threads (with `04-link-landscape.png` or `01-launch-square.png`)
+## X / Threads (with `04-every-screen.png` or `01-launch-square.png`)
 
 Adhkār is now on Google Play: morning and evening adhkār, prayer times, Qibla, widgets and a floating dhikr reminder.
 
@@ -69,7 +73,7 @@ https://play.google.com/store/apps/details?id=com.b3labs.adhkar
 
 ---
 
-## WhatsApp (status: `03-story.png`; groups: `05-qr-card.png`)
+## WhatsApp (status: `03-story.png`; groups: `10-qr-card.png`)
 
 Assalāmu ʿalaykum 🤍
 
@@ -84,7 +88,7 @@ Please try it, leave a review, and share it with anyone who would benefit. Jazā
 
 ---
 
-## Arabic: Facebook / Instagram / WhatsApp (with `06-launch-square-ar.png`)
+## Arabic: Facebook / Instagram / WhatsApp (with `Arabic/01-launch-square.png`)
 
 الحمد لله، تطبيق «أذكار» متوفر الآن على Google Play.
 

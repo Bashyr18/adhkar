@@ -24,6 +24,9 @@ for watch in [False, True]:
     else:
         manifest='\n'.join(l for l in manifest.splitlines() if 'REQUEST_INSTALL_PACKAGES' not in l and 'REQUEST_IGNORE_BATTERY' not in l and 'UpdateStatusReceiver' not in l)
         manifest=manifest.replace('com.adhkar.app.share','com.b3labs.adhkar.share')
+        # Updater asks the Play Store whether a newer version is ready, so the phone must let the app see it
+        assert manifest.count('</queries>') == 1
+        manifest=manifest.replace('</queries>','<package android:name="com.android.vending" /></queries>')
         src=out/'java/com/adhkar/app'
         (src/'UpdateStatusReceiver.java').unlink()
         copy('android/play/com/adhkar/app/Updater.java',src/'Updater.java')

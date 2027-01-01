@@ -64,7 +64,9 @@ const PHONE = {
   's-reminders': '#/settings/notifications',
   's-data': '#/settings/data',
   settings: '#/settings/appearance',
-  'print-times': '#/print|[data-w="times"]'
+  'print-times': '#/print|[data-w="times"]',
+  family: 'estate:family',
+  shares: 'estate:shares'
 };
 /* Ramaḍān and Friday: the screens that change with them */
 const RAMADAN = {
@@ -91,10 +93,12 @@ const NEW = {
 const SHEET = { 'theme-sheet': '#/profile|[data-a="theme"]', masjids: 'masjids' };
 /* what is published: the default run takes these and no others */
 const USED = {
-  dark: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,learn-fajr,wudu',
-  light: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection',
-  ar: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker',
-  'ar-light': 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker',
+  dark: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,learn-fajr,wudu,family,shares',
+  light:
+    'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,family,shares',
+  ar: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,family,shares',
+  'ar-light':
+    'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,family,shares',
   new: 'rain,snow,voice',
   island: 'island',
   'island-light': 'island',
@@ -166,6 +170,8 @@ const AD = {
   },
   EVE = '2027-01-20T18:24:00',
   IFTAR = '2027-02-18T19:02:00';
+/* an ordinary Wednesday morning, whatever day the pictures are taken */
+const DAY = '2027-01-20T10:10:00';
 const GROUPS = {
   /* the adverts (tools/social.js): the film's evening in Fez, the person without a name, into dist/stills-4k/ad */
   ad: { theme: 'dark', ad: true, at: EVE, dir: 'ad', shots: AD },
@@ -233,10 +239,10 @@ const GROUPS = {
     shots: { wide: [[1200, 675, 2]], tall: [[1200, 980, 2.5], { x: 660, y: 0, width: 452, height: 980, scale: 1 }] }
   },
   /* every screen in all four: the guide's Day / Night and English / العربية switches change every picture */
-  dark: { theme: 'dark', shots: Object.keys(PHONE) },
-  light: { theme: 'light', shots: Object.keys(PHONE) },
-  ar: { theme: 'dark', ar: true, shots: Object.keys(PHONE) },
-  'ar-light': { theme: 'light', ar: true, shots: Object.keys(PHONE) },
+  dark: { theme: 'dark', at: DAY, shots: Object.keys(PHONE) },
+  light: { theme: 'light', at: DAY, shots: Object.keys(PHONE) },
+  ar: { theme: 'dark', ar: true, at: DAY, shots: Object.keys(PHONE) },
+  'ar-light': { theme: 'light', ar: true, at: DAY, shots: Object.keys(PHONE) },
   extra: { theme: 'dark', shots: SHEET },
   'extra-light': { theme: 'light', dir: 'extra', suffix: '-light', shots: SHEET },
   'extra-ar': { theme: 'dark', ar: true, dir: 'extra', suffix: '-ar', shots: SHEET },
@@ -386,6 +392,7 @@ const GROUPS = {
   },
   desk: {
     theme: 'dark',
+    at: DAY,
     desk: true,
     shots: {
       today: '#/',
@@ -408,6 +415,7 @@ const GROUPS = {
   },
   'desk-light': {
     theme: 'light',
+    at: DAY,
     desk: true,
     dir: 'desk',
     suffix: '-light',
@@ -415,6 +423,7 @@ const GROUPS = {
   },
   'desk-ar': {
     theme: 'dark',
+    at: DAY,
     ar: true,
     desk: true,
     dir: 'desk',
@@ -423,6 +432,7 @@ const GROUPS = {
   },
   'desk-ar-light': {
     theme: 'light',
+    at: DAY,
     ar: true,
     desk: true,
     dir: 'desk',

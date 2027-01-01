@@ -5043,7 +5043,7 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   A.S.quran.lead.len = 'long';
   A.S.quran.lead.plan['maghrib:long'] = [112, 114];
   A.S.quran.tw = { way: 'lead', rak: 20, part: 1, end: 27, to: { [yest]: 16 } };
-  A.S.quran.rem = { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr', stay: true };
+  A.S.quran.rem = { khatm: 'fajr', tw: 'dhuhr', twRam: true, hifz: 'asr', stay: true };
   A.S.quran.home = 'khatm';
   A.S.quran.night = 'on';
   A.S.quran.till = 'sura';
@@ -5438,6 +5438,14 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
       /* Reminder on RL evening (ʿĪd night) says Qiyām al-layl tonight */
       const remRL = eA.quran.ring(RL, eA.pday(RL)).find((r) => r.id === 'qtw-' + RL);
       ok(remRL && remRL.t === 'Qiyām al-layl tonight', 'reminder on night Ramaḍān ends says Qiyām al-layl tonight');
+      /* one chosen in Ramaḍān ends with it, and rings again in the next */
+      eA.S.quran.rem.twRam = true;
+      ok(!eA.quran.ring(RL, eA.pday(RL)).some((r) => r.id === 'qtw-' + RL), 'tarāwīḥ at home stops with Ramaḍān');
+      ok(
+        eA.quran.ring(R0, eA.pday(R0)).some((r) => r.id === 'qtw-' + R0),
+        'tarāwīḥ at home rings on a night of Ramaḍān'
+      );
+      eA.S.quran.rem.twRam = false;
       /* Logging a Qiyām al-layl night outside Ramaḍān keeps the unified history */
       const logBtn = e.w.document.querySelector('[data-a="tw-log"][data-v="8"]');
       ok(logBtn && !logBtn.disabled, 'Qiyām al-layl log button is enabled after ʿIshāʾ outside Ramaḍān');

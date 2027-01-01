@@ -621,7 +621,8 @@
       var tw = K.twOn(k),
         way = D().tw.way,
         isRam = A.isRamadanNight(k);
-      if (way === 'home' && !K.nightRak(k))
+      /* chosen in Ramaḍān, it rings in Ramaḍān; chosen on an ordinary night, all year */
+      if (way === 'home' && !K.nightRak(k) && (isRam || !r.twRam))
         add(
           'tw',
           isRam ? L('Tarāwīḥ tonight', 'تراويح الليلة') : L('Qiyām al-layl tonight', 'قيام الليل الليلة'),

@@ -1794,7 +1794,7 @@
   }
   /* on the phone a reminder can wait among the notices until its share is done, or is marked done from there */
   function stayRow(id) {
-    return D().rem[id] && A.N.has && !window.ADHKAR_DESKTOP
+    return ringsAfter(id) && A.N.has && !window.ADHKAR_DESKTOP
       ? '<div class="tw-set q-stay">' +
           ic('pin', 's') +
           '<span class="grow">' +
@@ -1811,6 +1811,11 @@
     A.N.haptic('tick');
   };
   /* a reminder follows a prayer: its hour moves with the sun, and so does this */
+  function ringsAfter(id) {
+    var r = D().rem;
+    /* one chosen in Ramaḍān for prayer at home is off until the next */
+    return id === 'tw' && r.twRam && D().tw.way === 'home' && !A.isRamadanNow() ? '' : r[id];
+  }
   A.acts['q-rem'] = function (el) {
     var id = el.dataset.v || 'tw';
     A.options(
@@ -1820,8 +1825,9 @@
           return { v: p, t: afterName(p) };
         })
       ),
-      D().rem[id],
+      ringsAfter(id),
       function (v) {
+        if (id === 'tw') D().rem.twRam = !!v && A.isRamadanNow() && (!D().rem.tw || !!D().rem.twRam);
         D().rem[id] = v;
         A.save();
         A.rerender();
@@ -1840,7 +1846,7 @@
       info = A.ramadanInfo();
     return (
       '<div class="card pad0 tw-sets">' +
-      setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(D().rem.tw)) +
+      setRow('q-rem', 'bell', L('Daily reminder', 'تذكير يومي'), afterName(ringsAfter('tw'))) +
       stayRow('tw') +
       (way === 'home'
         ? ''
