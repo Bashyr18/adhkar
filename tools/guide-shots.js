@@ -783,8 +783,10 @@ async function run(page) {
         debts: [{ n: g.ar ? 'قرض' : 'Loan', v: '4,000' }]
       };
       await page.eval(
-        `localStorage.setItem('adhkar.estate.v1',${JSON.stringify(JSON.stringify({ v: 2, at: 0, all: [one] }))});location.hash='#/wasiyyah/other/${route.slice(7)}';1`
+        `localStorage.setItem('adhkar.estate.v1',${JSON.stringify(JSON.stringify({ v: 2, at: 0, all: [one] }))});location.hash='#/wasiyyah/other';1`
       );
+      await page.wait(900);
+      await page.eval(`location.hash='#/wasiyyah/other/${route.slice(7)}';1`);
       await page.wait(1500);
     } else if (route === 'find') {
       /* a verse found by its meaning */

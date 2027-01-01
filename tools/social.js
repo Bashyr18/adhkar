@@ -266,13 +266,13 @@ const PLAY_T = {
     en: ['Every prayer,<br>and the way to face', 'Works without the internet'],
     ar: ['كل صلاة، واتجاه القبلة', 'يعمل بلا إنترنت']
   },
-  'phone/05-answers': {
-    en: ['Clear answers, each with its source', 'Fasting, prayer and purity, with a part for our sisters'],
-    ar: ['إجابات واضحة، وكلٌّ بمصدره', 'الصيام والصلاة والطهارة، وقسم لأخواتنا']
+  'phone/05-learn': {
+    en: ['Learn the prayer,<br>and find your answer', '166 answers with their sources, and a part for our sisters'],
+    ar: ['تعلَّم الصلاة،<br>واعثر على جوابك', '١٦٦ جوابًا بمصادرها، وقسم لأخواتنا']
   },
-  'phone/06-learn': {
-    en: ['Learn it, step by step', 'Wuḍūʾ, ghusl and ṣalāh, as the Prophet ﷺ taught'],
-    ar: ['تعلَّمها خطوةً بخطوة', 'الوضوء والغسل والصلاة كما علَّمها النبي ﷺ']
+  'phone/06-estate': {
+    en: ['Your waṣiyyah,<br>and every heir’s share', 'From the Qurʾān and Sunnah, step by step'],
+    ar: ['وصيتك،<br>ونصيب كل وارث', 'من القرآن والسنة، خطوةً بخطوة']
   },
   'phone/07-reminders': {
     en: ['A gentle reminder through your day', 'A dhikr to say, and your prayers on the home screen'],
@@ -288,16 +288,18 @@ const PLAY_T = {
   'tablet/04-salah': { en: ['Every prayer, in order'], ar: ['كل صلاة بترتيبها'] },
   'tablet/05-answers': { en: ['Clear answers, each with its source'], ar: ['إجابات واضحة، وكلٌّ بمصدره'] },
   'tablet/06-wallpapers': { en: ['Quiet wallpapers, in 8K'], ar: ['خلفيات هادئة بدقة 8K'] },
+  'tablet/08-estate': { en: ['Every heir’s share, worked out'], ar: ['نصيب كل وارث، محسوبًا'] },
   'tablet/07-ramadan': { en: ['Ramaḍān, night by night'], ar: ['رمضان، ليلةً بليلة'] },
   'fold/01-today': { en: ['Your whole day, unfolded'], ar: ['يومك كلُّه على شاشة أوسع'] },
   'fold/02-quran': { en: ['The whole Qurʾān, page by page'], ar: ['القرآن كاملًا، صفحةً صفحة'] },
   'fold/03-salah': { en: ['Every prayer, in order'], ar: ['كل صلاة بترتيبها'] },
   'fold/04-learn': { en: ['Learn it, step by step'], ar: ['تعلَّمها خطوةً بخطوة'] },
   'fold/05-answers': { en: ['Clear answers, each with its source'], ar: ['إجابات واضحة، وكلٌّ بمصدره'] },
+  'fold/07-estate': { en: ['Every heir’s share, worked out'], ar: ['نصيب كل وارث، محسوبًا'] },
   'fold/06-closed': { en: ['Closed or open, the same app'], ar: ['مطويًّا أو مفتوحًا، التطبيق نفسه'] },
   'feature-graphic': {
-    en: ['Adhkār', 'Prayer, remembrance and the whole Qurʾān. Free, with no ads.'],
-    ar: ['أذكار', 'الصلاة والذكر والقرآن كاملًا. مجانًا وبلا إعلانات.']
+    en: ['Adhkār', 'Prayer, remembrance and the whole Qurʾān. No ads, no account.'],
+    ar: ['أذكار', 'الصلاة والذكر والقرآن كاملًا. بلا إعلانات ولا حساب.']
   }
 };
 const LIGHT = 'linear-gradient(180deg,rgba(250,240,226,.62),rgba(250,240,226,.2) 34%,rgba(250,240,226,.08))';
@@ -328,6 +330,7 @@ const playCard = (id, ar) => {
       salah: ['zanzibar', '56% 50%'],
       answers: ['mist', '50% 50%', 1],
       learn: ['timbuktu', '64% 50%', 1],
+      estate: ['mist', '50% 50%', 1],
       reminders: ['north', '66% 50%'],
       wallpapers: ['north', '50% 50%'],
       ramadan: ['lanterns', '50% 50%'],
@@ -342,7 +345,10 @@ const playCard = (id, ar) => {
       h: 1080,
       html:
         head(ar ? 46 : 62, ar ? 74 : 82, 30) +
-        set('left:325px;top:214px', slab('tab', still(name.slice(3).replace('adhkar', 'reader') + '-tab' + s), 1270))
+        set(
+          'left:325px;top:214px',
+          slab('tab', still(name.slice(3).replace('adhkar', 'reader').replace('estate', 'shares') + '-tab' + s), 1270)
+        )
     };
   if (kind === 'fold')
     return {
@@ -356,14 +362,17 @@ const playCard = (id, ar) => {
               `${R}:110px;top:480px`,
               slab('fold', still('today-fold' + s), 1090, `transform:rotateY(${k * -6}deg)`)
             ) + set(`${L}:120px;top:610px`, phone(still('today' + s), 470, '5:24', `transform:rotateY(${k * 9}deg)`))
-          : set('left:255px;top:370px', slab('fold', still(name.slice(3) + '-fold' + s), 1290)))
+          : set(
+              'left:255px;top:370px',
+              slab('fold', still(name.slice(3).replace('estate', 'shares') + '-fold' + s), 1290)
+            ))
     };
   const two = {
     quran: [still('quran' + s), '5:26', still(`qpage${s}-light`), '5:27'],
     adhkar: [still('reader' + s), '5:26', still(`handsfree${s}-light`), '10:10'],
     salah: [still('qibla' + s), '5:25', still('salah' + s), '5:24'],
-    answers: [still('women' + s), '10:12', still(`answer${s}-light`), '10:10'],
-    learn: [still(`learn-fajr${s}-light`), '10:12', still(`wudu${s}-light`), '10:10'],
+    learn: [still(`learn-fajr${s}-light`), '10:12', still('women' + s), '10:10'],
+    estate: [still(`family${s}-light`), '10:12', still(`shares${s}-light`), '10:14'],
     reminders: [`../docs/guide/shots/extra/widgets${s}.webp`, '', still('island' + s), '5:24'],
     ramadan: [still('fasts' + s), '6:01', still('ramadan-today' + s), '6:02']
   }[name.slice(3)];
