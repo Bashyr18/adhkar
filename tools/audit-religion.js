@@ -87,6 +87,8 @@ let audioClips = 0,
   quranItems = 0,
   hadithItems = 0;
 
+/* the pages where al-Albānī's grade was read for what the two sites above do not hold */
+const GRADED = /^https:\/\/(en\.tohed\.com\/hadith|kalemtayeb\.com\/azkar)\//;
 for (const id of itemIds) {
   const it = DATA.items[id];
   check(typeof id === 'string' && /^[a-z0-9_:-]+$/i.test(id), 'Valid permanent ID: ' + id);
@@ -98,7 +100,7 @@ for (const id of itemIds) {
     check(typeof r.l === 'string' && r.l.trim().length > 2, 'Citation label valid: ' + id);
     if (r.u) {
       check(
-        /^https:\/\/(quran\.com|sunnah\.com)\//.test(r.u),
+        /^https:\/\/(quran\.com|sunnah\.com)\//.test(r.u) || GRADED.test(r.u),
         'Citation URL from trusted primary host: ' + id + ' -> ' + r.u
       );
     }
@@ -144,6 +146,13 @@ const GRADES = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/hadith/item-
 const HISN = JSON.parse(fs.readFileSync(path.join(__dirname, 'src/hisn-en.json'), 'utf8'));
 /* Ḥiṣn's note names the book and not the verdict: where the verdict was read */
 const READ = {
+  'morning:fitrah':
+    'ṣaḥīḥ, al-Albānī: Ṣaḥīḥ al-Jāmiʿ 4674 (en.tohed.com), aṣ-Ṣaḥīḥah 2989 (kalemtayeb.com/azkar/item/161)',
+  'evening:fitrah': 'the same narration: when he entered the morning and when he entered the evening',
+  rabban: 'ḥasan li-ghayrih, al-Albānī: Ṣaḥīḥ at-Targhīb 657; established in aṣ-Ṣaḥīḥah 6/421 (en.tohed.com)',
+  sub100: 'ḥasan, al-Albānī: Ṣaḥīḥ at-Targhīb 658 (en.tohed.com, kalemtayeb.com/azkar/item/157)',
+  hamd100: 'the same narration',
+  akbar100: 'the same narration',
   'd-wudu-kaffarah': 'ṣaḥīḥ, al-Albānī: Ṣaḥīḥ at-Targhīb 225, aṣ-Ṣaḥīḥah 2333 (islamqa.info/ar/45730)'
 };
 for (const id of itemIds) {
@@ -175,6 +184,22 @@ check(
   !DATA.items.raditu && !/"raditu"/.test(JSON.stringify(DATA)),
   'Raḍītu billāhi Rabban (Abū Dāwūd 5072, weak) stays out'
 );
+/* Added at the owner's wish on 1 January 2027: once in the morning, and only there */
+check(
+  DATA.items.rabban.count === 1 &&
+    !DATA.collections.some((c) => c.id !== 'morning' && c.items.some((x) => (x.u || x) === 'rabban')),
+  'Raḍītu billāhi Rabban is said once, in the morning (Ṣaḥīḥ at-Targhīb 657)'
+);
+for (const id of ['morning', 'evening'])
+  for (const x of DATA.collections.find((c) => c.id === id).items) {
+    const it = DATA.items[x.u || x];
+    check(!!it.au || (x.u || x) === 'morning:adad', 'A recording of these very words: ' + id + '/' + (x.u || x));
+    if (it.au && it.au.own)
+      check(
+        fs.existsSync(path.join(__dirname, '../web/audio', it.au.own)),
+        'The recording is in the app: ' + it.au.own
+      );
+  }
 check(DATA.items['z-qini'].count === 1, 'Qinī ʿadhābak is said once: "three times" is not sound');
 check(
   DATA.items['d-in'].ar === DATA.items['d-wudu-pre'].ar && /muslim:2018/.test(JSON.stringify(DATA.items['d-in'].refs)),

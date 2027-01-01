@@ -792,7 +792,7 @@
             A.T('No separate recording of these exact words') +
             '</span></div>';
     var ready = knownReady || AU.ready(it),
-      credit = it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own ? 'Generated voice' : 'Ḥiṣn al-Muslim recording';
+      credit = it.au.q ? 'Mishary al-ʿAfāsī' : it.au.own && !it.au.r ? 'Generated voice' : 'Ḥiṣn al-Muslim recording';
     var ring =
       '<svg class="au-ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><circle class="v" cx="18" cy="18" r="16"/></svg>';
     if (!ready)

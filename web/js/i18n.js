@@ -1610,7 +1610,10 @@
     [/^an-Nasāʾī (\d+)$/, 'النسائي '],
     [/^Ibn Mājah (\d+)$/, 'ابن ماجه '],
     [/^Hisn al-Muslim (\d+)$/, 'حصن المسلم '],
-    [/^Ḥiṣn al-Muslim (\d+)$/, 'حصن المسلم ']
+    [/^Ḥiṣn al-Muslim (\d+)$/, 'حصن المسلم '],
+    [/^Ṣaḥīḥ al-Jāmiʿ (\d+)$/, 'صحيح الجامع '],
+    [/^Ṣaḥīḥ at-Targhīb (\d+)$/, 'صحيح الترغيب '],
+    [/^aṣ-Ṣaḥīḥah (\d+)$/, 'السلسلة الصحيحة ']
   ];
   var PAT = [
     [
@@ -3008,8 +3011,25 @@
     'Seeking forgiveness a hundred times': 'الاستغفار مئة مرة',
     'The Prophet ﷺ told Juwayriyah these four phrases said three times after Fajr outweigh a whole morning of remembrance.':
       'أخبر النبي ﷺ جويرية أن هذه الكلمات الأربع ثلاث مرات بعد الفجر تزن ذكر صباح كامل.',
-    'The Messenger of Allah ﷺ said: “By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day” (al-Bukhārī 6307), and in Ṣaḥīḥ Muslim 2702: “a hundred times a day.”':
-      'قال رسول الله ﷺ: «والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة» (البخاري ٦٣٠٧)، وفي صحيح مسلم ٢٧٠٢: «مائة مرة في اليوم».',
+    'The Messenger of Allah ﷺ said: “By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day” (al-Bukhārī 6307), and in Ṣaḥīḥ Muslim 2702: “a hundred times a day.” He ﷺ also said that no morning came upon him but he sought Allah’s forgiveness in it a hundred times.':
+      'قال رسول الله ﷺ: «والله إني لأستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة» (البخاري ٦٣٠٧)، وفي صحيح مسلم ٢٧٠٢: «مائة مرة في اليوم». وقال ﷺ: «ما أصبحت غداة قط إلا استغفرت الله فيها مائة مرة».',
+    'Upon the fiṭrah of Islām': 'على فطرة الإسلام',
+    'The way of Islām': 'دين الإسلام',
+    'The Prophet ﷺ would say this in the morning and in the evening.': 'كان النبي ﷺ يقوله إذا أصبح وإذا أمسى.',
+    'Pleased with Allah as my Lord': 'رضيت بالله ربًّا',
+    'A promise of Paradise': 'وعد بالجنة',
+    'Ḥasan li-ghayrih': 'حسن لغيره',
+    'Whoever says it in the morning, the Prophet ﷺ guarantees to take him by the hand until he admits him to Paradise.':
+      'من قالها إذا أصبح فالنبي ﷺ زعيم أن يأخذ بيده حتى يدخله الجنة.',
+    'Subḥānallāhil-ʿAẓīm wa biḥamdih': 'سبحان الله العظيم وبحمده',
+    'Whoever says it a hundred times in the morning, and likewise in the evening, no one will bring the like of what he brings.':
+      'من قالها مئة مرة حين يصبح وحين يمسي لم يأتِ أحد بمثل ما جاء به.',
+    'A hundred times before sunrise and before sunset: better than a hundred camels.':
+      'مئة مرة قبل طلوع الشمس وقبل غروبها: أفضل من مئة بدنة.',
+    'A hundred times before sunrise and before sunset: better than a hundred horses given to be ridden in the way of Allah.':
+      'مئة مرة قبل طلوع الشمس وقبل غروبها: أفضل من مئة فرس يُحمل عليها في سبيل الله.',
+    'A hundred times before sunrise and before sunset: better than freeing a hundred slaves.':
+      'مئة مرة قبل طلوع الشمس وقبل غروبها: أفضل من عتق مئة رقبة.',
     'Said at the end of every obligatory prayer, before the salām (or immediately after it; scholars hold both understandings of “dubura kulli ṣalāh”).':
       'يُقال في آخر كل صلاة مكتوبة قبل السلام، أو عقبه مباشرة؛ ولأهل العلم القولان في معنى «دبر كل صلاة».',
     'Remembrance of Allah, better than gold and jihād': 'ذكر الله، خير من الذهب والجهاد',

@@ -26,7 +26,7 @@ src = open(os.path.join(ROOT, 'web', 'js', 'data.js'), encoding='utf-8').read()
 items = json.loads(src.split('window.DATA=', 1)[1].strip().rstrip(';'))['items']
 want = {}
 for uid, it in items.items():
-    refs = [r['u'].split('.com/')[1] for r in it['refs']]
+    refs = [r['u'].split('sunnah.com/')[-1] for r in it['refs']]
     if any(re.match(r'(bukhari|muslim):', r) for r in refs) or any('quran.com' in r['u'] for r in it['refs']):
         continue
     want[uid] = [r for r in refs if re.match(r'(abudawud|tirmidhi|nasai|ibnmajah):\d', r)] or [PRIMARY[u] for u in [uid] if u in PRIMARY]

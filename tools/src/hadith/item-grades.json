@@ -10,6 +10,17 @@
    "words": 0.97
   }
  },
+ "akbar100": {},
+ "azeem": {
+  "abudawud:5091": {
+   "grades": {
+    "Al-Albani": "Sahih",
+    "Muhammad Muhyi Al-Din Abdul Hamid": "Sahih",
+    "Zubair Ali Zai": "Sahih Muslim (2692)"
+   },
+   "words": 1.0
+  }
+ },
  "bismillah": {
   "abudawud:5088": {
    "grades": {
@@ -80,6 +91,7 @@
    "words": 0.91
   }
  },
+ "evening:fitrah": {},
  "evening:perfectwords": {},
  "h-rabbi": {
   "abudawud:1525": {
@@ -114,6 +126,7 @@
    "words": 1.0
   }
  },
+ "hamd100": {},
  "hayyu": {},
  "health": {
   "abudawud:5090": {
@@ -157,6 +170,7 @@
    "words": 1.0
   }
  },
+ "morning:fitrah": {},
  "n-stir": {},
  "n-witr": {
   "nasai:1732": {
@@ -275,6 +289,7 @@
    "words": 1.0
   }
  },
+ "rabban": {},
  "s-ilman": {
   "ibnmajah:925": {
    "grades": {
@@ -285,6 +300,7 @@
    "words": 1.0
   }
  },
+ "sub100": {},
  "tahlil": {
   "abudawud:5077": {
    "grades": {

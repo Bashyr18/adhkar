@@ -345,6 +345,41 @@ add('istighfar100', title='Seeking forgiveness a hundred times',
     note='The Messenger of Allah ﷺ said: “By Allah, I seek forgiveness from Allah and turn to Him in repentance more than seventy times a day” (al-Bukhārī 6307), and in Ṣaḥīḥ Muslim 2702: “a hundred times a day.”',
     refs=[sunnah('Ṣaḥīḥ al-Bukhārī 6307', 'bukhari:6307'), sunnah('Ṣaḥīḥ Muslim 2702', 'muslim:2702'), hisn(96)], tag='100 in a day')
 
+# ---------- Morning and evening adhkār added at the owner's wish, 1 January 2027 ----------
+# Each is graded by al-Albānī in the book and under the number named, read at the page linked.
+def graded(label, url): return {'l': label, 'u': url}
+TARGHIB = 'https://en.tohed.com/hadith/sahih-al-targhib-wat-tarhib/%d/'
+JAMI = graded('Ṣaḥīḥ al-Jāmiʿ 4674 · Ṣaḥīḥ', 'https://en.tohed.com/hadith/sahih-al-jami-al-saghir/4674/')
+T658 = graded('Ṣaḥīḥ at-Targhīb 658 · Ḥasan', TARGHIB % 658)
+_f = between(90, 'أَصْبَحْنا', 'الْمُشرِكِينَ')
+_w = loose_find(_f, 'أصبحنا')
+_a = loose_find(ITEMS['evening:byyou']['ar'], 'أَمْسَيْنَا')
+for _m, _ar, _tr, _en in (
+        ('morning', _f, 'Aṣbaḥnā', 'We have entered the morning'),
+        ('evening', ITEMS['evening:byyou']['ar'][_a[0]:_a[1]] + _f[_w[1]:], 'Amsaynā', 'We have entered the evening')):
+    add(_m + ':fitrah', title='Upon the fiṭrah of Islām', ar=_ar, count=1,
+        tr=_tr + ' ʿalā fiṭratil-Islām, wa ʿalā kalimatil-ikhlāṣ, wa ʿalā dīni nabiyyinā Muḥammadin ṣallallāhu ʿalayhi wa sallam, wa ʿalā millati abīnā Ibrāhīma ḥanīfan Musliman wa mā kāna minal-mushrikīn.',
+        en=_en + ' upon the natural way of Islām, upon the word of sincerity, upon the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and upon the way of our father Ibrāhīm, upright and a Muslim, and he was not of the polytheists.',
+        note='The Prophet ﷺ would say this in the morning and in the evening.', refs=[JAMI, hisn(90)], tag='The way of Islām')
+# the words of Ḥiṣn 87, said once in the morning as al-Munaydhir narrated; the three times of Abū Dāwūd 5072 is weak and stays out
+add('rabban', title='Pleased with Allah as my Lord', ar=between(87, 'رَضِيتُ', 'نَبِيّاً'), count=1,
+    tr='Raḍītu billāhi Rabba, wa bil-Islāmi dīna, wa bi-Muḥammadin nabiyya.', en='I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad as my Prophet.',
+    note='Whoever says it in the morning, the Prophet ﷺ guarantees to take him by the hand until he admits him to Paradise.',
+    refs=[graded('Ṣaḥīḥ at-Targhīb 657 · Ḥasan li-ghayrih', TARGHIB % 657)], tag='A promise of Paradise')
+_d = json.load(open(os.path.join(SRC, 'hadith', 'ara-abudawud-5091.json'), encoding='utf-8'))['hadiths'][0]['text']
+_z = loose_find(_d, 'سبحان الله العظيم وبحمده')
+add('azeem', title='Subḥānallāhil-ʿAẓīm wa biḥamdih', ar=clean(_d[_z[0]:_z[1]]), count=100,
+    tr='Subḥānallāhil-ʿAẓīmi wa biḥamdih.', en='Glory is to Allah, the Most Great, and praise is to Him.',
+    note='Whoever says it a hundred times in the morning, and likewise in the evening, no one will bring the like of what he brings.',
+    refs=[sunnah('Sunan Abī Dāwūd 5091', 'abudawud:5091'), graded('Ṣaḥīḥ at-Targhīb 653 · Ṣaḥīḥ', TARGHIB % 653)], tag='Glorification')
+for _u, _from, _note in (('sub100', 't-subhan', 'better than a hundred camels.'), ('hamd100', 't-hamd', 'better than a hundred horses given to be ridden in the way of Allah.'),
+                         ('akbar100', 't-akbar', 'better than freeing a hundred slaves.')):
+    add(_u, title=ITEMS[_from]['title'], ar=ITEMS[_from]['ar'], tr=ITEMS[_from]['tr'], en=ITEMS[_from]['en'], count=100,
+        note='A hundred times before sunrise and before sunset: ' + _note, refs=[T658], tag=ITEMS[_from]['tag'])
+ITEMS['daily100']['refs'].append(T658)   # the fourth of them: the hundred of those who choose it in place of the ten
+ITEMS['istighfar100']['refs'].append(graded('aṣ-Ṣaḥīḥah 1600 · Ṣaḥīḥ', 'https://kalemtayeb.com/azkar/item/163'))
+ITEMS['istighfar100']['note'] += ' He ﷺ also said that no morning came upon him but he sought Allah’s forgiveness in it a hundred times.'
+
 # ---------- tasbīḥ presets (Arabic taken from records above) ----------
 def first_clause(uid, upto):
     a = ITEMS[uid]['ar']; m = loose_find(a, upto); assert m, (uid, upto)
@@ -366,7 +401,8 @@ def S(uid, **kw):
     kw['u'] = uid
     return kw
 
-SEQ = ['kursi', 'ikhlas', 'falaq', 'nas', 'v:kingdom', 'v:byyou', 'sayyid', 'health', 'afiyah', 'knowledge', 'bismillah', 'hayyu', 'tahlil', 'v:*', 'subhan']
+SEQ = ['kursi', 'ikhlas', 'falaq', 'nas', 'v:kingdom', 'v:byyou', 'v:fitrah', 'm:rabban', 'sayyid', 'health', 'afiyah', 'knowledge', 'bismillah', 'hayyu',
+       'v:*', 'sub100', 'hamd100', 'akbar100', 'tahlil', 'subhan', 'azeem', 'm:istighfar100']
 def session(mode):
     out = []
     for p in SEQ:
@@ -374,6 +410,8 @@ def session(mode):
             out.append(S(mode + ':' + ('beneficial' if mode == 'morning' else 'perfectwords')))
             if mode == 'morning':
                 out.append(S('morning:adad'))
+        elif p.startswith('m:'):   # of the morning only
+            if mode == 'morning': out.append(S(p[2:]))
         elif p.startswith('v:'):
             out.append(S(mode + ':' + p[2:]))
         else:
@@ -523,7 +561,7 @@ for t in TASBIH:
 def _bare(t):
     return re.sub(r'[^ء-ي]', '', MARKS.sub('', t).replace('ٱ', 'ا').replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه'))
 import difflib
-HISN_OF = {'d-in': 12, 'wake': 1, 'nightdhikr': 2, 'daily100': 93}
+HISN_OF = {'rabban': 87, 'd-in': 12, 'wake': 1, 'nightdhikr': 2, 'daily100': 93}
 NO_PART = {'evening:kingdom', 'evening:byyou', 'a-wasilah'}   # morning wording, or an addition the app leaves out
 def _spoken(t):
     """the words of a Ḥiṣn entry without its instructions: ((text)) (three times) -> text"""
@@ -556,9 +594,11 @@ for uid, it in ITEMS.items():
     f = uid.replace(':', '-') + '.mp3'
     if os.path.exists(os.path.join(_own, f)): it['au'] = {'own': f}
 # the evening wording is said at the end of the morning's recording, letter for letter: that voice, not the generated one
+ITEMS['morning:fitrah']['au'] = {'h': 90}   # the whole entry, and nothing after it
+for uid in ('azeem', 'evening:fitrah'): ITEMS[uid]['au']['r'] = 1   # the reciter's own voice, kept with the app (tools/build_clips.py)
 _e = _CUT['evening:byyou']; ITEMS['evening:byyou']['au'] = {'h': _e[0], 't': _e[1:]}
 # the same words, said in another place, use the same recording: only where the Arabic is letter for letter the same
-for uid, src in {'z-tsb-s': 't-subhan', 'z-tsb-h': 't-hamd', 'z-tsb-a': 't-akbar', 'a-repeat': 'hawqala'}.items():
+for uid, src in {'sub100': 't-subhan', 'hamd100': 't-hamd', 'akbar100': 't-akbar', 'z-tsb-s': 't-subhan', 'z-tsb-h': 't-hamd', 'z-tsb-a': 't-akbar', 'a-repeat': 'hawqala'}.items():
     if uid in ITEMS and 'au' not in ITEMS[uid] and 'own' in ITEMS[src].get('au', {}) and _bare(ITEMS[uid]['ar']) == _bare(ITEMS[src]['ar']):
         ITEMS[uid]['au'] = dict(ITEMS[src]['au'])
 for _l in sorted(AUDIO_LOG, key=lambda x: x[2]): print('  au', *_l) if os.environ.get('AUDIO_LOG') else None
@@ -588,6 +628,7 @@ EVE77_1 = "We have ended another day and with it, all dominion is Allah's."   # 
 EVE77_2 = "I ask You for the good things of this night and of the nights that come after it and I seek refuge in You from the evil of this night and of the nights that come after it."   # footnote 2
 TR_SPEC = {
     's-istighfar': (66, 'I seek the forgiveness of Allah', 'of Allah'), 's-salam': (66, 'O Allah, You are Peace', None),
+    'sub100': (69, 'Glory is to Allah', 'Glory is to Allah'), 'hamd100': (69, 'praise is to Allah', 'praise is to Allah'), 'akbar100': (69, 'Allah is the Most Great', 'Allah is the Most Great'),
     't-subhan': (69, 'Glory is to Allah', 'Glory is to Allah'), 't-hamd': (69, 'praise is to Allah', 'praise is to Allah'),
     't-akbar': (69, 'Allah is the Most Great', 'Allah is the Most Great'), 't-hundred': (69, 'None has the right', None),
     'z-tsb-s': (106, 'Glory is to Allah', 'Glory is to Allah'), 'z-tsb-h': (106, 'Praise is to Allah', 'Praise is to Allah'), 'z-tsb-a': (106, 'Allah is the Most Great', 'Allah is the Most Great'),

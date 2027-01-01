@@ -915,7 +915,52 @@ for (let i = 0; i < 6; i++) {
   for (const h of ['#/', '#/adhkar', '#/c/morning', '#/r/morning/0', '#/saved', '#/tracker', '#/insights', '#/learn'])
     visit(env, h);
   ok(!env.errors.length, 'a removed dhikr in an older record breaks no page ' + env.errors.join(' | '));
-  ok(env.w.A.items('morning').length === 16, 'the morning adhkār are sixteen (including Ṣaḥīḥ Muslim 2726)');
+  ok(
+    env.w.A.items('morning').length === 23 && env.w.A.items('evening').length === 20,
+    'twenty-three adhkār in the morning and twenty in the evening'
+  );
+  {
+    /* those added on 1 January 2027: whole in every way, and a morning finished before them stays finished */
+    const A = env.w.A,
+      added = ['fitrah', 'rabban', 'sub100', 'hamd100', 'akbar100', 'azeem', 'istighfar100'],
+      of = (c) => A.items(c).filter((x) => added.includes(x.id)),
+      day = '2026-11-20';
+    ok(
+      of('morning')
+        .map((x) => x.id + x.target)
+        .join() === 'fitrah1,rabban1,sub100100,hamd100100,akbar100100,azeem100,istighfar100100',
+      'the added adhkār and their numbers, in their order'
+    );
+    ok(
+      of('evening')
+        .map((x) => x.id)
+        .join() === 'fitrah,sub100,hamd100,akbar100,azeem',
+      'raḍītu and the hundred of istighfār are of the morning only'
+    );
+    ok(
+      [...of('morning'), ...of('evening')].every(
+        (x) => x.ar && x.tr && x.en && x.note && x.refs.length && A.audio.files(x).length === 1
+      ),
+      'each has its words, meaning, source and recording'
+    );
+    ok(
+      /^أَصْبَحْنا/.test(of('morning')[0].ar) && /^أَمْسَيْنَا/.test(of('evening')[0].ar),
+      'the fiṭrah is said for the morning in the morning and for the evening in the evening'
+    );
+    A.S.done[day + '|morning'] = 1;
+    const old = A.progress(day, 'morning');
+    ok(
+      old.whole || old.done === old.total || old.pct === 1 || old.pct === 100,
+      'a morning finished before stays whole ' + JSON.stringify(old)
+    );
+    A.setCnt(day, 'morning', 'fitrah', 1);
+    ok(!!A.S.done[day + '|morning'], 'and saying an added one does not open it');
+    added.forEach((id) => A.setCnt(A.today(), 'morning', id, 100));
+    ok(!A.S.done[A.today() + '|morning'], 'the added ones alone do not finish a morning');
+    A.items('morning').forEach((x) => A.setCnt(A.today(), 'morning', x.id, x.target || 1));
+    ok(!!A.S.done[A.today() + '|morning'], 'all of them do');
+    delete A.S.done[day + '|morning'];
+  }
   {
     const A = env.w.A,
       find = (c) => A.items(c).filter((x) => x.id === 'tahlil')[0],
