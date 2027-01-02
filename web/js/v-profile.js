@@ -3149,13 +3149,22 @@
     A.N.call('openOverlay');
   };
   A.acts['nudge-reset'] = function () {
-    S.prefs.nudge = A.defaultNudge();
-    A.quietNudges(0);
-    A.save(true);
-    A.N.haptic('tick');
-    if (window.Desk && Desk.nudge) Desk.nudge();
-    A.rerender();
-    A.toast('On-screen dhikr as it came', 'check');
+    var def = A.defaultNudge(),
+      cur = S.prefs.nudge || {},
+      same = Object.keys(def).every(function (k) {
+        return cur[k] === def[k];
+      });
+    function apply() {
+      S.prefs.nudge = def;
+      A.quietNudges(0);
+      A.save(true);
+      A.N.haptic('tick');
+      if (window.Desk && Desk.nudge) Desk.nudge();
+      A.rerender();
+      A.toast('On-screen dhikr as it came', 'check');
+    }
+    if (same) return apply();
+    A.confirm('Restore defaults?', 'On-screen dhikr settings will return to how they came.', 'Restore', apply);
   };
   A.acts['nudge-test'] = function () {
     if (window.Desk && Desk.nativeNudge && Desk.nativeNudge()) return Desk.nudgePreview();

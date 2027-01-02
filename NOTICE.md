@@ -11,8 +11,9 @@ Adhkār is free software under the GNU General Public License, version 3 (see `L
 | The Qurʾān, Uthmani text | Quran.com | |
 | The Clear Quran (English), Dr Mustafa Khattab | Quran.com resource 131 | Used with permission |
 | Hadith, Arabic and the sunnah.com English | fawazahmed0/hadith-api | Grades as given on sunnah.com |
+| Tajwīd rules and principles (Ḥafṣ ʿan ʿĀṣim) | *al-Tajwīd al-Muyassar*, 4th ed. (1442), King Fahd Glorious Qurʾān Printing Complex | Cited by page; not bundled |
 
-The app shows all of these verbatim. Any correction or explanation is recorded, with its reason, in `tools/build_hadith.py` (`FIX`, `NOTE`).
+The app shows all of these verbatim. Any correction or explanation is recorded, with its reason, in `tools/build_hadith.py` (`FIX`, `NOTE`). The Tajwīd rule engine (`web/js/tajwid.js`) computes marks directly from the Qurʾān text already in the app and is cross-checked offline during development against `cpfair/quran-tajweed` (CC BY 4.0) and Tanzil's Uthmani text (`tanzil.net`), neither of which is bundled in the app.
 
 ## Recitations
 
@@ -35,7 +36,7 @@ Bundled in `web/fonts/` and `docs/guide/fonts/`, each under the SIL Open Font Li
 
 - Quicksand, by Andrew Paglinawan
 - Amiri and Amiri Quran, by Khaled Hosny
-- IBM Plex Sans Arabic, by IBM
+- Rubik (Arabic letters), by the Rubik Project Authors
 - Aref Ruqaa, by the Aref Ruqaa Project Authors, and Alyamama, by the Alyamama Project Authors (the guide's Arabic page; Aref Ruqaa also on wallpapers)
 - Reem Kufi, by the Reem Kufi Project Authors; Gulzar, by the Gulzar Project Authors; Alkalami, by SIL International; and Katibeh, by KB-Studio, Lasse Fister and Eduardo Tunni (wallpapers)
 

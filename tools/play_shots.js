@@ -49,8 +49,8 @@ const CARDS = [
     aura2: 'rgba(110,165,220,.22)',
     kicker: 'THE HOLY QURʾĀN',
     headline: 'The whole Qurʾān,<br><em>page by page</em>',
-    sub: 'All 604 pages in Madinah Muṣḥaf script, with khatm, memorisation, 36 recitations and a floating player',
-    pills: ['604-page Muṣḥaf', '36 recitations', 'Memorise &amp; revise'],
+    sub: 'All 604 pages in Madinah Muṣḥaf script, with khatm, memorisation, 41 recitations and a floating player',
+    pills: ['604-page Muṣḥaf', '41 recitations', 'Memorise &amp; revise'],
     img: '../docs/guide/shots/dark/qpage.webp',
     img2: '../docs/guide/shots/light/quran.webp'
   },
@@ -117,7 +117,7 @@ const CARDS = [
     seed: 707,
     kicker: 'FRIDAY &amp; RAMAḌĀN',
     headline: 'Made for Friday<br><em>and Ramaḍān</em>',
-    sub: 'Al-Kahf in Madinah Muṣḥaf script with 36 recitations; suḥūr, ifṭār, tarāwīḥ and a khatm plan',
+    sub: 'Al-Kahf in Madinah Muṣḥaf script with 41 recitations; suḥūr, ifṭār, tarāwīḥ and a khatm plan',
     pills: ['Sūrat al-Kahf', '30-juzʾ khatm', 'Tarāwīḥ mode'],
     img: '../docs/guide/shots/friday/today-light.webp',
     img2: '../docs/guide/shots/ramadan/today-light.webp'
@@ -158,7 +158,7 @@ const CARDS = [
     aura1: 'rgba(241,213,158,.24)',
     kicker: 'THE HOLY QURʾĀN',
     headline: 'Two pages open, <em>like the Muṣḥaf</em>',
-    sub: 'All 604 pages in Madinah script, with verse highlighting and 36 recitations',
+    sub: 'All 604 pages in Madinah script, with verse highlighting and 41 recitations',
     img: '../build/play-raw/tab/quran.png'
   },
   {

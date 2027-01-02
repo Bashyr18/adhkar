@@ -67,7 +67,7 @@ Drawn on their own: the birds (`tools/art/flock.py`), the sun's glare (`glare.py
 
 | What | Where | Made by |
 |---|---|---|
-| Quicksand, Amiri, Amiri Quran, Plex Arabic; for wallpapers Reem Kufi, Gulzar, Alkalami, Katibeh, Aref Ruqaa (`Wall-*`) | `web/fonts/` | all under the Open Font License |
+| Quicksand, Amiri, Amiri Quran, Rubik Arabic; for wallpapers Reem Kufi, Gulzar, Alkalami, Katibeh, Aref Ruqaa (`Wall-*`) | `web/fonts/` | all under the Open Font License |
 | The same for Android's own views | `android/res/font/` | `python -I tools/build_android_fonts.py` |
 | 34,000 places | `web/js/cities.js`, `web/cities-extra.js` | `python tools/build_cities.py cities15000.zip countryInfo.txt`, from GeoNames |
 

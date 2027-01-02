@@ -313,24 +313,32 @@
   A.acts['day-share'] = function (el) {
     var x = DAYS[el.dataset.id];
     if (!x) return;
-    var title = L(x.t[0], x.t[1]),
-      parts = sections(x),
-      refs = x.refs.map(function (r) {
-        return A.ar() ? A.arDigits(r.la) : r.l;
-      });
+    function build() {
+      return {
+        title: L(x.t[0], x.t[1]),
+        parts: sections(x),
+        refs: x.refs.map(function (r) {
+          return A.ar() ? A.arDigits(r.la) : r.l;
+        })
+      };
+    }
     A.openCardSheet({
-      title: title,
+      title: function () {
+        return L(x.t[0], x.t[1]);
+      },
       draw: function (fmt, k, opts) {
-        return A.guidanceCard(title, parts, refs, fmt, k, opts);
+        var b = build();
+        return A.guidanceCard(b.title, b.parts, b.refs, fmt, k, opts);
       },
       text: function () {
-        var lines = parts.map(function (p) {
-          return p.title + '\n' + p.body;
-        });
-        var links = x.refs.map(function (r, i) {
-          return refs[i] + '\n' + L(r.u, r.ua || r.u);
-        });
-        return A.withAppLink([title].concat(lines, [links.join('\n')]).join('\n\n'));
+        var b = build(),
+          lines = b.parts.map(function (p) {
+            return p.title + '\n' + p.body;
+          }),
+          links = x.refs.map(function (r, i) {
+            return b.refs[i] + '\n' + L(r.u, r.ua || r.u);
+          });
+        return A.withAppLink([b.title].concat(lines, [links.join('\n')]).join('\n\n'));
       }
     });
   };

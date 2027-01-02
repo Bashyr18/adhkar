@@ -47,6 +47,8 @@ Reference files in Adhkār: `android/src/com/adhkar/app/*.java`, `android/Androi
   insets passed to CSS.
 - **Mirror state natively** (`saveState` / `loadState`), so a WebView data wipe doesn't lose the
   user's progress.
+- **Network:** a list kept in each shell is easy to forget. When a download name (a reciter, a pack) is added to the web data, add it to the Android, Windows and iOS lists in the same change, and let the bridge check read all three (`tools/bridge-check.js`). Five new reciters once worked in the browser and would have been silent on every installed app.
+- **A lost page:** `onRenderProcessGone` must remove the dead WebView, make a new one and return true, and when `restoreState` gives nothing back the start page must be loaded, or the user meets a black screen. Test it on an emulator, in front and in the background, by ending the WebView's own render process.
 
 ## 2. The bridge (`@JavascriptInterface` on an inner `Bridge` class)
 

@@ -119,7 +119,7 @@
     AR = 'Amiri, serif',
     QU = '"Amiri Quran", Amiri, serif',
     /* figures and names in rows: the letters of the app itself, in both languages */
-    TB = 'Quicksand, "Plex Arabic", sans-serif';
+    TB = 'Quicksand, "Rubik Arabic", sans-serif';
   /* The words of a text and how wide each is, measured once for a face and scaled to any size: a long āyah is tried at
      many sizes before one fits, and measuring it anew each time took seconds on a phone. */
   function words(g, text, weight, face) {
@@ -571,7 +571,8 @@
 
   /* ---------- the kinds ---------- */
   A.shareCard = function (it, title, hue, fmt, k, opts) {
-    var ref = it.refs && it.refs[0] ? A.T(it.refs[0].l) : '',
+    var r0 = it.refs && it.refs[0],
+      ref = r0 ? (A.ar() && r0.la ? r0.la : A.T(r0.l)) : '',
       blocks = [];
     if (it.ar)
       A.passages(it.ar).forEach(function (t, i) {
@@ -611,6 +612,7 @@
         p.views.forEach(function (v, n) {
           blocks.push({ k: 'view', t: v[0], before: n ? 0.62 : p.title ? 0.3 : 0.9 }, { k: 'who', t: v[1] });
         });
+      else if (p.maxim) blocks.push({ k: 'maxim', t: p.maxim });
       else blocks.push({ k: i ? 'more' : 'body', t: p.body });
     });
     return draw(
@@ -626,6 +628,111 @@
         blocks: blocks,
         refs: refs
       },
+      fmt,
+      k,
+      opts
+    );
+  };
+  /* Where letters stand within a word, from its right edge, as parts of its width. The page sets them, so that each keeps
+     the shape its neighbours give it. Cached once fonts are settled so swiping masjids/looks never triggers DOM reflows. */
+  var letterBoxCache = new Map();
+  function lettersAt(word, a, b) {
+    var ready = !(document.fonts && document.fonts.status && document.fonts.status !== 'loaded'),
+      key = ready ? word + '|' + a + '|' + b : '';
+    if (key && letterBoxCache.has(key)) return letterBoxCache.get(key);
+    var el = document.createElement('span'),
+      r = document.createRange();
+    el.dir = 'rtl';
+    el.textContent = word;
+    el.style.cssText = 'position:absolute;left:0;top:-999px;white-space:nowrap;font:400 100px ' + QU;
+    document.body.appendChild(el);
+    r.setStart(el.firstChild, a);
+    r.setEnd(el.firstChild, Math.min(b, word.length));
+    var box = el.getBoundingClientRect(),
+      on = r.getBoundingClientRect();
+    el.remove();
+    var res = box.width ? [(box.right - on.right) / box.width, (box.right - on.left) / box.width] : [0, 1];
+    if (key) {
+      if (letterBoxCache.size >= 256) letterBoxCache.delete(letterBoxCache.keys().next().value);
+      letterBoxCache.set(key, res);
+    }
+    return res;
+  }
+  /* A rule of tajwīd: its name, where it comes, the words that hold it with its letters in gold, and how it is said.
+     c: { name, arabic, when, how, words: [{ t, a, b }], refs } */
+  A.tajwidCard = function (c, fmt, k, opts) {
+    var post = fmt === 'post',
+      size = post ? 92 : 108,
+      lead = 2.05,
+      big = opts && opts.large ? 1.17 : 1,
+      g = document.createElement('canvas').getContext('2d'),
+      lines = [[]],
+      gap = 0,
+      at = 0;
+    if (!g) return null;
+    g.font = '400 100px ' + QU;
+    gap = g.measureText(' ').width / 100;
+    c.words.forEach(function (x) {
+      var w = g.measureText(x.t).width / 100,
+        row = lines[lines.length - 1];
+      if (row.length && (at + gap + w) * size * 1.24 * big > 912) {
+        lines.push((row = []));
+        at = 0;
+      }
+      at += (row.length ? gap : 0) + w;
+      row.push({ t: x.t, w: w, on: x.b > x.a ? lettersAt(x.t, x.a, x.b) : null });
+    });
+    var blocks = [{ k: 'title', t: c.name }];
+    if (c.arabic && !A.ar()) blocks.push({ k: 'maxim', t: c.arabic });
+    blocks.push(
+      { k: 'body', t: c.when, before: 0.45 },
+      {
+        k: 'verse',
+        tall: lines.length * size * lead,
+        gap: 34,
+        paint: function (g, a) {
+          var z = size * a.s;
+          g.direction = 'rtl';
+          g.textAlign = 'right';
+          g.font = '400 ' + z + 'px ' + QU;
+          lines.forEach(function (row, n) {
+            var all = row.reduce(function (s, x, i) {
+                return s + x.w + (i ? gap : 0);
+              }, 0),
+              x = 540 + (all * z) / 2,
+              base = a.y + (n * lead + 1.25) * z;
+            row.forEach(function (o) {
+              var w = o.w * z;
+              function part(from, to, colour) {
+                if (to - from < 0.001) return;
+                g.save();
+                g.beginPath();
+                g.rect(x - to * w, base - z * 1.3, (to - from) * w, z * 2.1);
+                g.clip();
+                g.fillStyle = colour;
+                g.fillText(o.t, x, base);
+                g.restore();
+              }
+              if (o.on) {
+                part(-0.3, o.on[0], a.look.ink);
+                part(o.on[0], o.on[1], a.look.accent);
+                part(o.on[1], 1.3, a.look.ink);
+                g.fillStyle = a.look.accent;
+                A.roundRect(g, x - o.on[1] * w, base + z * 0.56, (o.on[1] - o.on[0]) * w, z * 0.055, z * 0.027);
+                g.fill();
+              } else {
+                g.fillStyle = a.look.ink;
+                g.fillText(o.t, x, base);
+              }
+              x -= w + gap * z;
+            });
+          });
+        }
+      },
+      { k: 'more', t: c.how, before: 0.9 }
+    );
+    return draw(
+      { kicker: L('Tajwīd', 'التجويد'), blocks: blocks, refs: c.refs, centre: true, hue: 'gold' },
       fmt,
       k,
       opts
@@ -830,12 +937,23 @@
   A.cardSheet = function (sh, o, card) {
     var fmt = 'status',
       large = false,
+      lang = card.lang || (A.ar() ? 'ar' : 'en'),
       turn = 0,
       made = null,
       idle = 0,
       side = 0;
+    var inLang = function (fn) {
+      return A.withLang ? A.withLang(lang, fn) : fn();
+    };
     var make = function (k) {
-      return card.draw(fmt, k, { large: large });
+      return inLang(function () {
+        return card.draw(fmt, k, { large: large, lang: lang });
+      });
+    };
+    var titleNow = function () {
+      return inLang(function () {
+        return card.title();
+      });
     };
     /* the file itself, from the large picture behind the words */
     var fine = function (keep) {
@@ -858,7 +976,7 @@
         if (!sh.isConnected || mine !== turn) return;
         var cv = make(1);
         if (!cv) return;
-        A.showCard(sh, cv, fmt, card.title());
+        A.showCard(sh, cv, fmt, titleNow());
         if (side) cv.classList.add(side > 0 ? 'from-r' : 'from-l');
         side = 0;
         /* the picture that will be sent is made now, so a press on Share has nothing to wait for */
@@ -949,8 +1067,13 @@
         large = !large;
         b.setAttribute('aria-pressed', large);
         b.classList.toggle('on', large);
+      } else if (b && b.dataset.sh === 'lang') {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        var alt = lang !== (A.ar() ? 'ar' : 'en');
+        b.setAttribute('aria-pressed', String(alt));
+        b.classList.toggle('on', alt);
       }
-      if (f || lk || (b && b.dataset.sh === 'size')) {
+      if (f || lk || (b && (b.dataset.sh === 'size' || b.dataset.sh === 'lang'))) {
         A.N.haptic('tick');
         return paint();
       }
@@ -960,7 +1083,7 @@
         if (b.classList.contains('busy')) return;
         b.classList.add('busy');
         b.setAttribute('aria-busy', 'true');
-        A.sendCard(make, card.title(), save, save ? fine(true) : made || fine(false), function (ok) {
+        A.sendCard(make, titleNow(), save, save ? fine(true) : made || fine(false), function (ok) {
           b.classList.remove('busy');
           b.removeAttribute('aria-busy');
           if (!save) return ok && o.close();
@@ -972,12 +1095,14 @@
         });
         return;
       }
-      if (b.dataset.sh === 'txt') A.N.share(card.text());
-      else {
-        A.copy(card.arabic());
-        A.toast('Arabic copied', 'copy');
+      if (b.dataset.sh === 'txt') {
+        A.N.share(
+          inLang(function () {
+            return card.text();
+          })
+        );
+        o.close();
       }
-      o.close();
     });
     return paint;
   };

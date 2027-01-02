@@ -179,7 +179,7 @@ const HOSTS: [&str; 29] = [
     "https://everyayah.com/data/Abdul_Basit_Mujawwad_128kbps/",
 ];
 /* reciters kept as whole sūrahs: only the verses asked for are fetched, as a part of the file ("…/002.mp3#from-to/size") */
-const WHOLE: [&str; 8] = [
+const WHOLE: [&str; 13] = [
     "https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/",
     "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/",
     "https://cdn.mp3quran.net/audio/raad-kurdi/r1/",
@@ -188,6 +188,11 @@ const WHOLE: [&str; 8] = [
     "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
     "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/",
     "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/",
+    "https://cdn.mp3quran.net/audio/mustafa-ismail/r1/",
+    "https://cdn.mp3quran.net/audio/ahmad-naina/r1/",
+    "https://cdn.mp3quran.net/audio/abdullah-khayyat/r1/",
+    "https://cdn.mp3quran.net/audio/muhammad-shareef/r1/",
+    "https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/",
 ];
 const MAX_BYTES: u64 = 12 * 1024 * 1024;
 pub fn audio_name(n: &str) -> bool {

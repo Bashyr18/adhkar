@@ -120,6 +120,12 @@
         'سجل صلواتك وأذكارك وملاحظاتك لا يغادر جهازك. ولا يُستخدم الإنترنت إلا لتنزيل صفحات القرآن أو التلاوات أو الطقس أو البحث عن مدينة أو التحقق من التحديثات. <a href="../privacy.html">سياسة الخصوصية</a>',
       'Ramaḍān fast tracker': 'سجل صيام رمضان',
       'The whole Qurʾān, 604 pages': 'القرآن كاملًا في ٦٠٤ صفحات',
+      'Learn by heart': 'احفظ عن ظهر قلب',
+      'One verse at a time on the page itself: look, say it from memory, then join it to the rest. What is due for review comes back by itself.':
+        'آية آية على الصفحة نفسها: انظر، ثم اقرأ من حفظك، ثم صِلها بما قبلها. وما حان وقت مراجعته يعود إليك من نفسه.',
+      'Tajwīd on every verse': 'التجويد على كل آية',
+      'Hold any verse to see its rules, and why each one applies to those letters. Study the principles, then practise with a quiz that returns to your weak spots.':
+        'اضغط مطوّلًا على أي آية لترى أحكامها، ولماذا جاء كل حكم في تلك الحروف. وراجع القواعد، ثم تدرّب باختبار يعود إلى مواضع الضعف.',
       'Khatm, memorisation and prayer': 'الختمة والحفظ والصلاة',
       'Opens to what is due now': 'يفتح على ما حان وقته',
       'Focused, calm reading': 'قراءة هادئة بلا تشتيت',
@@ -195,6 +201,10 @@
       /* the pictures */
       'Qurʾān home screen with khatm progress and sūrah index': 'شاشة القرآن الرئيسية مع تقدّم الختمة وفهرس السور',
       'Madinah muṣḥaf page in the Qurʾān reader': 'صفحة من مصحف المدينة في قارئ القرآن',
+      'A memorising lesson with one verse lit on its page': 'درس حفظ، وآية واحدة مضاءة في صفحتها',
+      'The tajwīd rules of one verse, each with its reason': 'أحكام التجويد في آية واحدة، ولكل حكم سببه',
+      'Tajwīd rules, principles and practice': 'أحكام التجويد وقواعده والتدريب عليها',
+      'Memorising progress against the plan': 'تقدم الحفظ مقارنة بالخطة',
       'Memorised pages and daily review cards': 'صفحات الحفظ وبطاقات المراجعة اليومية',
       'Suggested Qurʾān passages for each rakʿah of prayer': 'مقاطع مقترحة من القرآن لكل ركعة في الصلاة',
       'Today screen showing the next prayer over a masjid and the adhkār due now':

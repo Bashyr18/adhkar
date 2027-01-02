@@ -165,20 +165,31 @@
     var k = id.slice(2),
       H = window.HADITH && window.HADITH[k];
     if (!H || /^(quran|say):/.test(k)) return null;
-    var name = title ? A.T(title) : L('Hadith', 'حديث'),
-      g = H.g ? A.T(H.g) : '',
-      ref = A.T(A.refLabel(k)) + (g ? ' · ' + g : ''),
+    var nameOf = function () {
+        return title ? A.T(title) : L('Hadith', 'حديث');
+      },
+      refOf = function () {
+        var g = H.g ? A.T(H.g) : '';
+        return A.T(A.refLabel(k)) + (g ? ' · ' + g : '');
+      },
       self = {
         id: id,
-        title: name,
+        title: nameOf,
         hue: hue || 'goldh',
-        head: name,
+        head: nameOf(),
         arabic: H.ar,
         text: function () {
-          return A.withAppLink([name, H.ar, A.ar() ? '' : '“' + H.en + '”', ref].filter(Boolean).join('\n\n'));
+          return A.withAppLink([nameOf(), H.ar, A.ar() ? '' : '“' + H.en + '”', refOf()].filter(Boolean).join('\n\n'));
         },
         draw: function (fmt, k2, opts) {
-          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: ref }], day: day }, name, self.hue, fmt, k2, opts);
+          return A.shareCard(
+            { ar: H.ar, en: H.en, refs: [{ l: refOf() }], day: day },
+            nameOf(),
+            self.hue,
+            fmt,
+            k2,
+            opts
+          );
         },
         open: function () {
           A.openCardSheet(self);
@@ -214,20 +225,33 @@
         dk = deedHadithKey(dd),
         dH = dk && window.HADITH && window.HADITH[dk];
       if (!dd || !dH) return null;
-      var dTitle = A.T(dd.t),
-        dRef = fmtDeedRef(dd, dH),
+      var dTitleOf = function () {
+          return A.T(dd.t);
+        },
+        dRefOf = function () {
+          return fmtDeedRef(dd, dH);
+        },
         dHue = DEED_HUE[dd.g] || 'goldh',
         dSelf = {
           id: id,
-          title: dTitle,
+          title: dTitleOf,
           hue: dHue,
           head: L('Reminder of the day', 'تذكير اليوم'),
           arabic: dH.ar,
           text: function () {
-            return A.withAppLink([dTitle, dH.ar, A.ar() ? '' : '“' + dH.en + '”', dRef].filter(Boolean).join('\n\n'));
+            return A.withAppLink(
+              [dTitleOf(), dH.ar, A.ar() ? '' : '“' + dH.en + '”', dRefOf()].filter(Boolean).join('\n\n')
+            );
           },
           draw: function (fmt, k, opts) {
-            return A.shareCard({ ar: dH.ar, en: dH.en, refs: [{ l: dRef }], day: day }, dTitle, dHue, fmt, k, opts);
+            return A.shareCard(
+              { ar: dH.ar, en: dH.en, refs: [{ l: dRefOf() }], day: day },
+              dTitleOf(),
+              dHue,
+              fmt,
+              k,
+              opts
+            );
           },
           open: function () {
             A.openCardSheet(dSelf);
@@ -258,19 +282,23 @@
     var c = Object.prototype.hasOwnProperty.call(CARDS, id) && CARDS[id],
       H = c && window.HADITH[c.k];
     if (!H) return null;
-    var title = L(c.t[0], c.t[1]),
-      ref = L(c.r[0], c.r[1]),
+    var titleOf = function () {
+        return L(c.t[0], c.t[1]);
+      },
+      refOf = function () {
+        return L(c.r[0], c.r[1]);
+      },
       self = {
         id: id,
-        title: title,
+        title: titleOf,
         hue: c.h,
         head: L(c.d[0], c.d[1]),
         arabic: H.ar,
         text: function () {
-          return A.withAppLink([title, H.ar, A.ar() ? '' : '“' + H.en + '”', ref].filter(Boolean).join('\n\n'));
+          return A.withAppLink([titleOf(), H.ar, A.ar() ? '' : '“' + H.en + '”', refOf()].filter(Boolean).join('\n\n'));
         },
         draw: function (fmt, k, opts) {
-          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: ref }], day: day }, title, c.h, fmt, k, opts);
+          return A.shareCard({ ar: H.ar, en: H.en, refs: [{ l: refOf() }], day: day }, titleOf(), c.h, fmt, k, opts);
         },
         open: function () {
           A.openCardSheet(self);
@@ -475,7 +503,13 @@
   /* the letters and, where the card has one, its picture */
   function ready(c, then) {
     /* a face that no page has used yet is not fetched by writing with it on a canvas: each is asked for by name */
-    var faces = ['700 50px Amiri', '400 50px Amiri', '400 50px "Amiri Quran"'].map(function (f) {
+    var faces = [
+      '700 50px Amiri',
+      '400 50px Amiri',
+      '400 50px "Amiri Quran"',
+      '600 50px "Rubik Arabic"',
+      '700 50px "Rubik Arabic"'
+    ].map(function (f) {
       return [f, 'ا'];
     });
     ['500', '600', '700'].forEach(function (w) {

@@ -77,6 +77,7 @@
     var h = location.hash || '#/';
     return (
       document.hidden ||
+      document.documentElement.classList.contains('typing') ||
       (window.ADHKAR_DESKTOP && !document.hasFocus()) ||
       !S.profile.onboarded ||
       /^#\/(r\/|q\/|kahf|counting|desk\/print|welcome|tracker|tasbih|learn|purity|settings|qibla)/.test(h) ||
@@ -730,9 +731,10 @@
       if (quietUntil && Date.now() >= quietUntil) tick();
     }
   });
-  window.addEventListener('hashchange', function () {
+  A.hushNudge = function () {
     if (blocked()) hide();
-  });
+  };
+  window.addEventListener('hashchange', A.hushNudge);
   /* The island over other apps wears the app's dress too. Android cannot read our CSS, so the colours are read here,
      in each light and for each season, and handed over with the times each season holds: Ramaḍān from the sunset that
      begins it, and Jumuʿah from Thursday's Maghrib to Friday's. The styles are read with transitions held, so nothing

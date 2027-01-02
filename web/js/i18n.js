@@ -5,8 +5,18 @@
   'use strict';
   var A = window.A,
     S = A.S;
+  var langOver = '';
   A.ar = function () {
-    return S.prefs.lang === 'ar';
+    return (langOver || S.prefs.lang) === 'ar';
+  };
+  A.withLang = function (lang, fn) {
+    var prev = langOver;
+    langOver = lang || '';
+    try {
+      return fn();
+    } finally {
+      langOver = prev;
+    }
   };
   var DIG = '٠١٢٣٤٥٦٧٨٩';
   var digits = function (s) {
@@ -1130,6 +1140,9 @@
     'Share image': 'مشاركة صورة',
     'Share text': 'مشاركة نص',
     'Copy the Arabic': 'نسخ النص العربي',
+    'Share in Arabic': 'مشاركة بالعربية',
+    'Share in English': 'مشاركة بالإنجليزية',
+    'The Noble Qurʾān': 'القرآن الكريم',
     Status: 'حالة',
     Post: 'منشور',
     'Share as your status': 'شارك حالتك',
@@ -2588,6 +2601,7 @@
     location.reload();
   };
   A.acts.lang = function (el) {
+    if (el.dataset.v === S.prefs.lang) return;
     A.N.haptic('tick');
     A.setLang(el.dataset.v);
   };
@@ -3085,7 +3099,20 @@
     'Ṣaḥīḥ (al-Albānī)': 'صحيح (الألباني)',
     'Ḥasan (al-Albānī)': 'حسن (الألباني)',
     'Ḥasan Ṣaḥīḥ (al-Albānī)': 'حسن صحيح (الألباني)',
-    'Ṣaḥīḥ li-ghayrih (al-Albānī)': 'صحيح لغيره (الألباني)'
+    'Ṣaḥīḥ li-ghayrih (al-Albānī)': 'صحيح لغيره (الألباني)',
+    Undo: 'تراجع',
+    Custom: 'مخصّص',
+    'Delete this phrase?': 'حذف هذا الذكر؟',
+    'Past counts stay in your history.': 'تبقى الأعداد السابقة في سجلك.',
+    'Remove this session?': 'حذف هذه الجلسة؟',
+    'Session removed': 'أُزيلت الجلسة',
+    Removed: 'أُزيلت',
+    'Restore defaults?': 'استعادة الافتراضي؟',
+    'On-screen dhikr settings will return to how they came.': 'ستعود إعدادات الذكر على الشاشة كما كانت.',
+    Restore: 'استعادة',
+    'Recent searches cleared': 'مُسح سجل البحث',
+    'Removed from saved': 'أُزيل من المحفوظات',
+    'Recent sessions': 'الجلسات الأخيرة'
   });
   A.applyLang();
 })();

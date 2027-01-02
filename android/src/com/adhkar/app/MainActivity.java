@@ -40,6 +40,7 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -79,6 +80,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String URL = "https://" + HOST + "/index.html";
     private static final int REQ_LOC = 11, REQ_NOTIF = 12, REQ_EXPORT = 21, REQ_IMPORT = 22;
+    private static int renderCrashes;
+    private static long lastRenderCrash;
 
     private PageView web;
     private FrameLayout root;
@@ -169,6 +172,25 @@ public class MainActivity extends Activity implements SensorEventListener {
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
         web.setWebViewClient(new WebViewClient() {
+            /* the system may end the page's process while the app rests: the page is opened again, and the app stays */
+            @Override
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                if (v != web) return true;
+                ui.removeCallbacks(rest);
+                v.resumeTimers();
+                web = null; loaded = false;
+                root.removeView(v);
+                v.destroy();
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - lastRenderCrash > 60_000L) renderCrashes = 0;
+                lastRenderCrash = now;
+                if (++renderCrashes <= 3 && !isFinishing() && !isDestroyed()) recreate();
+                else if (!isFinishing() && !isDestroyed()) {
+                    toast(L.t("Please reopen Adhkār", "أعد فتح تطبيق أذكار"));
+                    finish();
+                }
+                return true;
+            }
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
@@ -204,8 +226,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         Fold.watch(this, bend -> { seam = bend; pushSeam(); });
 
         String route = routeOf(getIntent());
-        if (saved == null) web.loadUrl(URL + (route != null ? route : ""));
-        else web.restoreState(saved);
+        /* nothing was kept when the page's own process had gone: it is opened afresh */
+        if (saved == null || web.restoreState(saved) == null) web.loadUrl(URL + (route != null ? route : ""));
     }
 
     /* the bend of a folding phone: the page keeps its columns either side of it (ui.js) */
@@ -763,9 +785,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         @JavascriptInterface public void ready(final double ms) {
             if (ready) return;
             android.util.Log.i("Adhkar", "first view in " + Math.round(ms) + " ms");
-            ui.post(() -> web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
-                @Override public void onComplete(long id) { ready = true; root.invalidate(); }
-            }));
+            ui.post(() -> {
+                if (web == null) return;
+                web.postVisualStateCallback(1, new WebView.VisualStateCallback() {
+                    @Override public void onComplete(long id) { ready = true; root.invalidate(); }
+                });
+            });
         }
         /* durable mirror of the web state, used if WebView storage is ever wiped */
         @JavascriptInterface public void saveState(final String json) {
@@ -808,6 +833,16 @@ public class MainActivity extends Activity implements SensorEventListener {
             } catch (Exception ignored) { }
         }
         @JavascriptInterface public void keepAwake(boolean on) { setKeepAwake(on); }
+        /* a search opened by its button: the keyboard comes with it. The page has just put the caret in the field; the
+           keyboard can only be asked for once that has reached this side, so it is asked for twice, a moment apart */
+        @JavascriptInterface public void keyboard() {
+            for (int wait : new int[]{40, 260}) ui.postDelayed(() -> {
+                if (web == null || !visible) return;
+                if (!web.hasFocus()) web.requestFocus();
+                android.view.inputmethod.InputMethodManager im = getSystemService(android.view.inputmethod.InputMethodManager.class);
+                if (im != null && im.isAcceptingText()) im.showSoftInput(web, 0);
+            }, wait);
+        }
         @JavascriptInterface public void island(final boolean on) { ui.post(() -> setIsland(on)); }
         @JavascriptInterface public void setSystemBars(final boolean light) {
             ui.post(() -> {

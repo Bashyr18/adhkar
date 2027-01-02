@@ -1606,6 +1606,7 @@ html.has-rail #app > .view.dk-page {
 /* the narrow rail: the search is one square key, centred like the icons beneath it (the key-cap rule above is
    stronger, so the narrow rail names the rail itself), and nothing spills while the rail folds */
 .rl-search {
+  flex: none;
   overflow: hidden;
 }
 html.rail-mini #rail .rl-search kbd {

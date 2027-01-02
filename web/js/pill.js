@@ -409,14 +409,14 @@
       document.fonts && document.fonts.load
         ? Promise.all([
             document.fonts.load('700 24px Amiri', 'سُبْحَانَ اللَّهِ'),
-            document.fonts.load('700 10px "Plex Arabic"', 'اليوم')
+            document.fonts.load('700 10px "Rubik Arabic"', 'اليوم')
           ]).catch(function () {})
         : null
     ]).then(function () {
       var cs = getComputedStyle(document.documentElement),
         dark = document.documentElement.dataset.theme !== 'light',
         MAXW = 262,
-        ui = ar ? '700 9px "Plex Arabic", Quicksand' : '700 9px Quicksand';
+        ui = ar ? '700 9px "Rubik Arabic", Quicksand' : '700 9px Quicksand';
       /* the dhikr over your work is drawn at three times the size: scaled down to any screen it stays sharp */
       S = 3;
       try {

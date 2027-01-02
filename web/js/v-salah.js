@@ -499,8 +499,13 @@
       return;
     }
     var o = (S.prayed[d] = S.prayed[d] || {});
-    if (o[k]) delete o[k];
-    else o[k] = Date.now();
+    if (o[k]) {
+      delete o[k];
+      if (A.markPrayedRemoved) A.markPrayedRemoved(d, k, true);
+    } else {
+      o[k] = Date.now();
+      if (A.markPrayedRemoved) A.markPrayedRemoved(d, k, false);
+    }
     var on = !!o[k];
     if (!Object.keys(o).length) delete S.prayed[d];
     A.save();
@@ -787,7 +792,7 @@
       glass() +
       '</div><div class="pulse"></div><div class="burst"></div><div class="hub"><b class="num" id="qdeg" dir="ltr">' +
       (A.ar() ? A.arDigits(String(Math.round(q))) : Math.round(q)) +
-      '°</b><span id="qlbl">from north</span></div><i class="bubble" id="bub"></i></div>';
+      '°</b><span id="qlbl">from north</span></div><i class="bubble" id="bub" hidden></i></div>';
     h += '<div class="qstatus" id="qchips"></div><div class="qmsg" id="qmsg" aria-live="polite"></div></div>';
     h +=
       '<div class="card"><dl class="kv"><dt>Bearing</dt><dd><span dir="ltr">' +
@@ -996,13 +1001,15 @@
     Q.shown = (Q.shown + d * 0.22 + 360) % 360;
     render(Q.shown, false);
     var bub = $('#bub');
-    if (bub)
+    if (bub) {
+      bub.hidden = false;
       bub.style.transform =
         'translate(' +
         (A.clamp(Q.tilt[1], -30, 30) * 1.4).toFixed(1) +
         'px,' +
         (A.clamp(-Q.tilt[0], -30, 30) * 1.4).toFixed(1) +
         'px)';
+    }
     if (Math.abs(d) > 0.2) Q.raf = requestAnimationFrame(frame);
   }
   function onHeading(hd, acc, pitch, roll) {
@@ -2581,15 +2588,32 @@
     A.N.haptic('tick');
     A.rerender();
   };
+  var lastQada = '';
   A.acts['qd-pray'] = function (el) {
     var k = el.dataset.k;
     if (!S.qada[k]) return;
     S.qada[k]--;
     S.qada.made = (S.qada.made || 0) + 1;
+    lastQada = k;
     A.save();
     A.N.haptic('success');
     A.fx.click();
-    A.toast(P.NAMES[k] + ' made up. May Allah accept it.', 'check');
+    A.toast(
+      P.NAMES[k] + ' made up. May Allah accept it.',
+      'check',
+      '<button type="button" class="btn sec sm" data-a="qd-undo">' + A.T('Undo') + '</button>'
+    );
+    A.rerender();
+  };
+  A.acts['qd-undo'] = function () {
+    if (!lastQada) return;
+    var k = lastQada;
+    lastQada = '';
+    S.qada[k] = (S.qada[k] || 0) + 1;
+    S.qada.made = Math.max(0, (S.qada.made || 0) - 1);
+    A.save();
+    $('#toast').classList.remove('on');
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['qd-days'] = function (el) {

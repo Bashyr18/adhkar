@@ -491,51 +491,58 @@
       return A.ar() ? A.arDigits(p[1]) : p[0];
     }
     var src = x || rule,
-      title = t(x ? x.q : rule.n),
-      parts = [];
-    if (x) {
-      parts.push({ title: word(x), body: t(x.w) });
-      if (x.d)
-        parts.push({
-          title: L('Who says what', 'أقوال العلماء'),
-          views: x.d.map(function (d) {
-            return [t(d[0]), t(d[1])];
-          })
-        });
-      if (x.m) parts.push({ title: L('In practice', 'في العمل'), body: t(x.m) });
-    } else {
-      parts.push({ title: L('The principle', 'القاعدة'), body: t(rule.w) });
-      if (rule.e) parts.push({ title: L('For example', 'مثال'), body: t(rule.e) });
+      cardOpts = x ? { verdict: SAY[x.a][1] } : { arabicTitle: rule.n[1] };
+    function build() {
+      var title = t(x ? x.q : rule.n),
+        parts = [];
+      if (x) {
+        parts.push({ title: word(x), body: t(x.w) });
+        if (x.d)
+          parts.push({
+            title: L('Who says what', 'أقوال العلماء'),
+            views: x.d.map(function (d) {
+              return [t(d[0]), t(d[1])];
+            })
+          });
+        if (x.m) parts.push({ title: L('In practice', 'في العمل'), body: t(x.m) });
+      } else {
+        parts.push({ title: L('The principle', 'القاعدة'), body: t(rule.w) });
+        if (rule.e) parts.push({ title: L('For example', 'مثال'), body: t(rule.e) });
+      }
+      var refs = (src.h || [])
+        .map(function (k) {
+          return A.T(A.refLabel(k.replace(/#.*/, '')));
+        })
+        .concat(
+          (src.v || []).map(function (v) {
+            var p = v.split(':');
+            return K.name(+p[0]) + ' ' + p.map(A.fmtN).join(':');
+          }),
+          named(src.s)
+        );
+      return { title: title, parts: parts, refs: refs };
     }
-    var refs = (src.h || [])
-      .map(function (k) {
-        return A.T(A.refLabel(k.replace(/#.*/, '')));
-      })
-      .concat(
-        (src.v || []).map(function (v) {
-          var p = v.split(':');
-          return K.name(+p[0]) + ' ' + p.map(A.fmtN).join(':');
-        }),
-        named(src.s)
-      );
-    var cardOpts = x ? { verdict: SAY[x.a][1] } : { arabicTitle: rule.n[1] };
     A.openCardSheet({
-      title: title,
+      title: function () {
+        return t(x ? x.q : rule.n);
+      },
       arabic: rule ? rule.n[1] : '',
       draw: function (fmt, k, opts) {
-        return A.guidanceCard(title, parts, refs.slice(0, 4), fmt, k, Object.assign({}, cardOpts, opts));
+        var b = build();
+        return A.guidanceCard(b.title, b.parts, b.refs.slice(0, 4), fmt, k, Object.assign({}, cardOpts, opts));
       },
       text: function () {
-        var links = src.s.map(function (s) {
-          var en = s[3] === 1 ? s[2] : s[3],
-            ar = A.ar();
-          return t(s[0]) + '\n' + href(ar ? s[2] || s[3] : en || s[2], ar ? !!s[2] : !en);
-        });
+        var b = build(),
+          links = src.s.map(function (s) {
+            var en = s[3] === 1 ? s[2] : s[3],
+              ar = A.ar();
+            return t(s[0]) + '\n' + href(ar ? s[2] || s[3] : en || s[2], ar ? !!s[2] : !en);
+          });
         return A.withAppLink(
-          [title]
+          [b.title]
             .concat(
               rule && !A.ar() ? [rule.n[1]] : [],
-              parts.map(function (p) {
+              b.parts.map(function (p) {
                 return (
                   p.title +
                   '\n' +

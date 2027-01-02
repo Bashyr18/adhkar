@@ -36,7 +36,7 @@ module.exports = async function (p) {
     await frame();
   };
   const routes =
-    '|adhkar|quran|quran/progress|quran/known|quran/lead|quran/tarawih|tracker|tasbih|salah|profile|explore|c/morning|saved|search|learn|learn/fajr|learn/quiz|purity/wudu/3|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|journal|answered|deeds|modesty|calendar|print|settings|settings/notifications|ramadan|jumuah|kahf|counting|settings/reading|settings/data|settings/prayer|settings/device|settings/about|c/salah/fajr'.split(
+    '|adhkar|quran|quran/progress|quran/known|quran/lead|quran/tajwid|quran/tarawih|tracker|tasbih|salah|profile|explore|c/morning|saved|search|learn|learn/fajr|learn/quiz|purity/wudu/3|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|journal|answered|deeds|modesty|calendar|print|settings|settings/notifications|ramadan|jumuah|kahf|counting|settings/reading|settings/data|settings/prayer|settings/device|settings/about|c/salah/fajr'.split(
       '|'
     );
   for (const [w, h, ar] of [
@@ -277,5 +277,15 @@ module.exports = async function (p) {
   assert.ok(await ev("!!document.querySelector('.drop')"), 'the keyboard leaves the menu open');
   await resize(673, 740);
   assert.ok(await ev("!document.querySelector('.drop,.drop-pane')"), 'a fold opened closes the menu');
+  /* a page that opens on a wait (its data still loading) has its header as soon as it is written */
+  await resize(360, 740);
+  await ev("A.go('#/quran/tajwid');true");
+  await p.wait(1500);
+  assert.ok(
+    await ev(
+      "(function(){var v=document.querySelector('#app>.view:not(.parked)'),b=v.querySelector('.cap-extra');return v.dataset.cap==='quran'&&!!v.querySelector('.tj-hero')&&!!b&&getComputedStyle(b).display==='none'})()"
+    ),
+    'the Tajwīd page has its header, and nothing of its small form while it stands at the top'
+  );
   console.log('Mobile header and recitation checks passed');
 };

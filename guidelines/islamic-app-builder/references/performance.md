@@ -149,6 +149,16 @@ measured slow frames). Build it only once a real phone shows the need.
 - **Size:** pictures dominate. WebP at the size drawn, one atlas per tree, fonts subset to the letters used. Adhkār carries
   15 masjids in every light, four widgets and two languages in 25 MB.
 
+## 6c. What 14.26.1 taught
+
+- **Count how often one function runs while a page is drawn.** The memorising plan worked out the same lessons dozens of times.
+  Remembering the answer until the drawing ends (`K.once`) took one page from 535 ms to 22 on a slowed phone. Remember it for one
+  draw only, never across a save.
+- **Measure at 4× slow**: each page's first draw, opening it, and a tap that changes one number. A tap over 100 ms is felt.
+- **Long sums wait for an idle moment** on the page before the one that needs them.
+- **Update what changed.** A row that counts is rewritten in place. Drawing the page again makes it blink.
+- **Keep the screen on only while it is used**, and let it go after five minutes without a touch.
+
 ## 7. Budgets for every release
 
 Write these into the release routine and check them on the reference phone:

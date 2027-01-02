@@ -21,6 +21,9 @@ Where this file names Adhkār's colours below, read them as one worked example.
 8. Onboarding and teaching patterns
 8b. Screen patterns proven in the upgrade waves
 8c. Gestures and motion between pages
+8d. Decisions from 14.20.0
+8e. Decisions from 14.26.1
+8f. Decisions from 14.27.0
 9. Premium details checklist
 
 ## 1. Token roles and historical Adhkār example
@@ -58,8 +61,13 @@ The sample below shows how Adhkār organized values. Define original values, acc
   headings, 800 for numbers. Eyebrows are 11 px, uppercase, with `.14em` letter spacing. Headings use
   `text-wrap: balance` and may emphasise one word with `<em>` in the page colour, for example
   "Count on your *fingers*".
-- **Arabic: Amiri** (`--f-ar`), and **Amiri Quran** for Qurʾān (`--f-q`). Fonts are bundled and
+- **Arabic for reading: Amiri** (`--f-ar`), and **Amiri Quran** for Qurʾān (`--f-q`). Fonts are bundled and
   subset; nothing loads from a font CDN.
+- **Arabic for menus, buttons and numbers: a plain modern face** that sits beside the Latin one. Here it is Rubik. One variable
+  file, Arabic letters only, 32 KB. Show the owner the same three screens in three faces and let them choose.
+- **One place names each font.** The stack is a variable. Where a page is drawn outside the stylesheet (canvas, print, island,
+  widget, installer) it needs the face too. A missing face is silent: the device puts its own in. `tools/font-check.js` asks the
+  browser which face drew each Arabic letter on every screen.
 - **Muṣḥaf rules:**
   - Centred, balanced lines (`text-align:center; text-wrap:pretty`), never justified. Justification
     leaves wide gaps on a last verse.
@@ -246,6 +254,37 @@ Each of these came from a real screenshot that looked wrong. Apply them by defau
 - **Theme pairs:** a dark app may have light widgets and the other way round. Pages of the Muṣḥaf are pictured by day.
 - **Physical touch:** a lantern swings when touched, frost melts, fruit drops. Small, optional, never in the way of reading,
   off with reduced motion.
+
+## 8e. Decisions from 14.26.1
+
+- **Press areas.** What is pressed is 44 px, and never under 40. Keep the small look and widen only the area with a
+  `::before { inset: … }`. Two areas never overlap. Text keeps 8 px from the edge of its own button; when four columns cannot
+  give that at 320 px, use two. `tools/touch-check.js` and `gap-check.js` measure it.
+- **Cushion by device.** Phone: full width, thumb at the bottom. Short or sideways: one dock, nothing sticks. Desktop from
+  1000 px: two columns, the keyboard works (Space, Enter, arrows, Backspace), the pointer area may be the thing itself.
+- **A sheet that opens under a finger** ignores taps for its first half second. A double tap must not answer the question it opened.
+- **One move of the eye.** On opening, a page may ink one thing once (the edge of the book gilded as far as it is memorised).
+  Nothing repeats, nothing blinks. A redraw never replays an entrance.
+- **Progress is drawn as the thing itself**: the edge of a muṣḥaf with the pages known in gold, beside where the plan said they
+  would be. Two numbers under it, no score.
+- **A plan is moved in the person's own units**: how many minutes a day, or which year it ends; the other follows the finger.
+- **A pause is not a failure.** A paused plan moves its end and says "Paused". It does not count missed days.
+
+## 8f. Decisions from 14.27.0
+
+- **Undo before asking.** What is quick to do again (a count, a page marked, a prayer logged) is done at once and offers Undo.
+  A question is asked only where something the person wrote or built is lost. Never both for the same tap.
+- **A mistake can be cleared where it was made**, days later too, and clearing it takes back everything it set off: the tracker's
+  line, the streak, the plan. Test the pair: do, undo, and compare the whole record.
+- **Classical names stay as they are**: the transliteration with its Arabic, in English mode too. *Aḥkām*, *ikhfāʾ* and a book's
+  title are never translated; the explanation is.
+- **Arabic for one page.** A subject studied in Arabic (tajwīd) has its own EN | عربي switch, and a share sheet offers the picture
+  in Arabic, whatever language the app is in.
+- **A how-to is the page itself**, lit one part at a time, with a title and one short sentence a step. Name the act
+  ("Tap to count"), not the feature.
+- **A lesson needs no header.** One way out at the top; the page shows its own sūrah, verse and number.
+- **Muṣḥaf pages are pictured in full light**, in the dark set too, and never behind a dimmed sheet.
+- **Arabic brackets inside English** (﴿ ﴾) turn round unless the quotation is isolated (`U+2067 … U+2069`).
 
 ## 9. Premium details checklist (the polish audit uses this)
 

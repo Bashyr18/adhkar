@@ -81,7 +81,7 @@ pub fn call(name: &str, body: &[u8]) -> Option<Value> {
     let hwnd = a.hwnd;
     match name {
         /* ---------- the same as the phone ---------- */
-        "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "startCompass" | "stopCompass" => None,
+        "setCanBack" | "haptic" | "island" | "sync" | "audioHold" | "audioMeta" | "lanSync" | "liveActivity" | "volumeKeys" | "openOverlay" | "openOverlayNote" | "openDndAccess" | "openBattery" | "keyboard" | "startCompass" | "stopCompass" => None,
         "mediaFloat" => { let (on,playing,color,ar,verse,page) = (b(0),b(1),s(2),b(3),s(4),n(5) as i32); ac::later(move || crate::player::update(on,playing,color,ar,verse,page)); None }
         "mediaWave" => {
             if let Some(arr) = args.first().and_then(|v| v.as_array()) {

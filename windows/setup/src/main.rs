@@ -28,12 +28,12 @@ const VERSION: &str = env!("ADHKAR_VERSION");
 static PAYLOAD: &[u8] = include_bytes!(env!("ADHKAR_PAYLOAD"));
 static PAGE: &str = include_str!("page.html");
 static LOGO: &[u8] = include_bytes!("../../../web/img/logo.webp");
-/* the app's own faces: Quicksand for the words, Amiri for its Arabic name, IBM Plex Arabic for Arabic words */
+/* the app's own faces: Quicksand for the words, Amiri for its Arabic name, Rubik Arabic for Arabic words */
 static FONTS: [(&str, &str, &str, &[u8]); 4] = [
     ("Quicksand", "400 700", "U+0000-00FF, U+2000-206F", include_bytes!("../../../web/fonts/Quicksand-400-700-latin.woff2")),
     ("Quicksand", "400 700", "U+0100-02BA, U+02BD-02C5, U+02C7-02FF, U+1E00-1EFF", include_bytes!("../../../web/fonts/Quicksand-400-700-latin-ext.woff2")),
     ("Amiri", "700", "U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF", include_bytes!("../../../web/fonts/Amiri-700-arabic.woff2")),
-    ("Plex", "400 700", "U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF, U+0020-007E", include_bytes!("../../../web/fonts/PlexArabic-600.woff2")),
+    ("Rubik", "400 700", "U+0600-06FF, U+FB50-FDFF, U+FE70-FEFF, U+0020-007E", include_bytes!("../../../web/fonts/RubikArabic-400-700.woff2")),
 ];
 
 struct St { web: RefCell<Option<Web>>, copying: Cell<bool>, dark: bool }

@@ -569,8 +569,13 @@
       return;
     }
     var o = (S.prayed[k] = S.prayed[k] || {});
-    if (o[p]) delete o[p];
-    else o[p] = Date.now();
+    if (o[p]) {
+      delete o[p];
+      if (A.markPrayedRemoved) A.markPrayedRemoved(k, p, true);
+    } else {
+      o[p] = Date.now();
+      if (A.markPrayedRemoved) A.markPrayedRemoved(k, p, false);
+    }
     var on = !!o[p];
     if (!Object.keys(o).length) delete S.prayed[k];
     A.save();

@@ -159,18 +159,23 @@
     shield: 'M12 2.8 4.5 5.6V11c0 4.9 3.2 8.6 7.5 10.2 4.3-1.6 7.5-5.3 7.5-10.2V5.6z',
     star: 'M12 2.6L14.75 5.35L18.65 5.35L18.65 9.25L21.4 12L18.65 14.75L18.65 18.65L14.75 18.65L12 21.4L9.25 18.65L5.35 18.65L5.35 14.75L2.6 12L5.35 9.25L5.35 5.35L9.25 5.35z',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5v.5',
+    help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.7M12 17.2v.4',
     mail: 'M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5zM3.5 6.5l8.5 6.5 8.5-6.5',
     coffee:
       'M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10.5h1.4a2.6 2.6 0 0 1 0 5.2H16M8 3.5c-.7.8-.7 1.7 0 2.5M12 3.5c-.7.8-.7 1.7 0 2.5',
     link: 'M14 4h6v6M20 4l-9 9M18 14v5.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-13a.5.5 0 0 1 .5-.5H10',
     copy: 'M9 9h10.5v11.5H9zM5 15H4.5V3.5H16V4',
-    text: 'M4 19 9 5l5 14M5.8 14.5h6.4M15 13.5h6M18 10.5v6',
+    text: 'M3.8 18.2 8.6 5.8l4.8 12.4M5.4 14.3h6.4M15.4 11.5h5.6M18.2 8.7v5.6',
+    langAr:
+      'M15.6 6.2C14.3 5 11.4 4.8 10.1 6.3 8.9 7.7 9.6 10.1 12.2 10.2c1.4.1 2.7-.2 3.8-.7M12.2 10.2C8.7 10.8 6.6 13.1 6.8 15.7c.2 2.7 2.8 4.1 6.3 3.7 1.6-.2 3.1-.7 4.3-1.5',
+    langEn: 'M4.5 7.5h5.5M4.5 7.5v9h5.5M4.5 12h4.5M13.5 16.5v-5.5M13.5 12.6a2.8 2.8 0 0 1 5.5.4v3.5',
+    shareText: 'M4.5 6.5h15M4.5 11.5h12M4.5 16.5h7.5M17.5 19.5v-6M14.8 16.2l2.7-2.7 2.7 2.7',
     vib: 'M8 4h8v16H8zM4 8v8M20 8v8M2 10v4M22 10v4',
     phones:
       'M4.5 15v-2.5a7.5 7.5 0 0 1 15 0V15M4.5 14.5h2A1.5 1.5 0 0 1 8 16v2.5A1.5 1.5 0 0 1 6.5 20h-.5a1.5 1.5 0 0 1-1.5-1.5zM19.5 14.5h-2A1.5 1.5 0 0 0 16 16v2.5a1.5 1.5 0 0 0 1.5 1.5h.5a1.5 1.5 0 0 0 1.5-1.5z',
     vol: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
     widget: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-    download: 'M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20.5h16',
+    download: 'M12 4v11M7.8 11.2 12 15.4l4.2-4.2M4.5 16.2v1.8a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-1.8',
     upload: 'M12 15V3M7.5 7.5 12 3l4.5 4.5M4 20.5h16',
     trash: 'M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3',
     edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
@@ -273,6 +278,7 @@
     leaf: 1,
     gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
+    help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
     mail: 'M4.5 5.5h15A1.5 1.5 0 0 1 21 7v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7a1.5 1.5 0 0 1 1.5-1.5z',
     palette: 1,
     globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
@@ -481,6 +487,7 @@
       archivedItems: {},
       done: {},
       prayed: {},
+      removedPrayed: {},
       nights: {},
       fajrSunnah: {},
       duha: {},
@@ -491,10 +498,13 @@
         total: 0,
         per: {},
         live: 0,
+        liveBy: {},
         laps: 0,
         custom: [],
         log: [],
         pd: {},
+        removedLog: {},
+        removedCustom: {},
         /* the batches of counts already taken from the floating island, saved with them so none is counted twice; the
            phone lets a batch go once the app's own copy on disk holds its id */
         nudgeSeen: []
@@ -557,6 +567,8 @@
         verses: {},
         pageStamp: {},
         removedMarks: {},
+        removedDays: {},
+        dayStamp: {},
         closedPlans: {},
         planId: '',
         atDone: 0,
@@ -569,6 +581,33 @@
         tw: { way: '', rak: 8, part: 0, end: 0, to: {} },
         /* stay: the notice waits among the notices until its share is done */
         rem: { khatm: '', tw: '', twRam: false, hifz: '', stay: false },
+        /* the review of what is memorised: pages a day (0, all that is due), the step its beginning was left at, the day
+           it began from, and the pages gone over on the last day of it */
+        rv: { n: 0, step: 0, from: '', day: '', done: [] },
+        /* what is being memorised now. way: where it goes on from (up from an-Nās, down from al-Baqarah, sN, jN); size: lines
+           a day; reps: times each verse is recited; rest: days of the week without a new lesson; last: the day of the last
+           one; rec: lessons recited daily until they are firm, { s, a, b, n: good days, l: last day, x: day it slipped };
+           now, redo: the lesson open, and one gone over again: { set: [[s, a, b]], i: step, c: times said, n: reps, t } */
+        hz: {
+          on: false,
+          t: 0,
+          way: 'up',
+          size: 5,
+          reps: 10,
+          rest: [],
+          last: '',
+          rec: [],
+          now: null,
+          redo: null,
+          echo: true,
+          yrs: 0,
+          goal: '',
+          from: '',
+          off: '',
+          sum: 0,
+          done: {},
+          said: {}
+        },
         home: '',
         night: '',
         till: 'on',
@@ -577,10 +616,12 @@
       },
       travel: { on: true, km: 80, home: null, day: '', dismissed: '', dismissCount: 0, dismissPlace: '' },
       hints: {},
-      learn: { last: null, done: {}, quiz: {}, qlog: [] },
+      learn: { last: null, done: {}, quiz: {}, qlog: [], tj: {}, tjLang: '' },
       recent: [],
       paceMs: {},
       saved: [],
+      savedStamp: {},
+      removedSaved: {},
       last: null,
       badges: {},
       goals: { tasbih: 100 },
@@ -694,6 +735,15 @@
     var night = s.notif.night;
     if ([-30, 0, 30, 60].indexOf(night.off) < 0) night.off = 0;
     night.beforeFajr = A.clamp(Math.round(night.beforeFajr), 0, 480);
+    /* what is known of the rules of tajwīd: a box from 0 to 5, when it was last asked, and what it was taken for */
+    Object.keys(s.learn.tj).forEach(function (k) {
+      var x = s.learn.tj[k];
+      if (!/^[a-zA-Z]{3,16}$/.test(k) || !x || typeof x !== 'object' || !(x.at >= 0)) return delete s.learn.tj[k];
+      x.b = Math.max(0, Math.min(5, Math.round(+x.b) || 0));
+      x.at = Math.min(+x.at, Date.now());
+      if (x.x && typeof x.x !== 'string') delete x.x;
+    });
+    if (s.learn.tjLang !== 'ar' && s.learn.tjLang !== 'en') s.learn.tjLang = '';
     if (
       s.learn.last &&
       (typeof s.learn.last !== 'object' || typeof s.learn.last.p !== 'string' || !/^[a-z]+$/.test(s.learn.last.p))
@@ -832,7 +882,7 @@
         )
           delete q.verses[key];
       }
-      for (const field of ['removedMarks', 'closedPlans', 'pageStamp', 'fridayPages'])
+      for (const field of ['removedMarks', 'removedDays', 'dayStamp', 'closedPlans', 'pageStamp', 'fridayPages'])
         for (const key of Object.keys(q[field])) if (!num(q[field][key])) delete q[field][key];
       for (const p of Object.keys(q.juzCredit)) if (!page(p) || !date(q.juzCredit[p])) delete q.juzCredit[p];
       if (!Array.isArray(q.pill) || q.pill.length !== 4) q.pill = [0, 0, 0, 0];
@@ -888,6 +938,90 @@
       });
       q.rem.stay = q.rem.stay === true;
       q.rem.twRam = !!q.rem.tw && q.rem.twRam === true;
+      if ([2, 5, 10, 20].indexOf(q.rv.n) < 0) q.rv.n = 0;
+      if ([1, 2, 3].indexOf(q.rv.step) < 0) q.rv.step = 0;
+      if (!date(q.rv.from)) q.rv.from = '';
+      if (!date(q.rv.day)) q.rv.day = '';
+      q.rv.done = Array.isArray(q.rv.done)
+        ? q.rv.done
+            .filter(function (p, i, all) {
+              return page(p) && all.indexOf(p) === i;
+            })
+            .map(Number)
+        : [];
+      (function (z) {
+        const verses = (s, a, b) =>
+          [s, a, b].every(Number.isInteger) && s >= 1 && s <= 114 && a >= 1 && a <= b && b <= maxAyah(s);
+        const lesson = (x) =>
+          x &&
+          typeof x === 'object' &&
+          Array.isArray(x.set) &&
+          x.set.length &&
+          x.set.length <= 6 &&
+          x.set.every((r) => Array.isArray(r) && verses(r[0], r[1], r[2]))
+            ? {
+                set: x.set.map((r) => r.slice(0, 3)),
+                i: Number.isInteger(x.i) && x.i >= 0 && x.i < 3000 ? x.i : 0,
+                c: Number.isInteger(x.c) && x.c >= 0 && x.c < 100 ? x.c : 0,
+                n: [3, 5, 10, 20, 40].includes(x.n) ? x.n : 10,
+                t: num(x.t) && x.t >= 0 ? x.t : 0
+              }
+            : null;
+        const juz = /^j([1-9]\d?)$/.exec(z.way),
+          sura = /^s([1-9]\d{0,2})$/.exec(z.way);
+        z.on = z.on === true;
+        z.echo = z.echo !== false;
+        z.t = num(z.t) && z.t >= 0 ? z.t : 0;
+        if (!(z.way === 'up' || z.way === 'down' || (juz && +juz[1] <= 30) || (sura && +sura[1] <= 114))) z.way = 'up';
+        /* lines a day, by the half: chosen, or worked out from the years it is to take */
+        if (!(num(z.size) && z.size >= 1.5 && z.size <= 40 && Number.isInteger(z.size * 2))) z.size = 5;
+        if (![1, 2, 3, 5, 10].includes(z.yrs)) z.yrs = 0;
+        if (!date(z.goal)) z.goal = '';
+        if (!date(z.from)) z.from = '';
+        /* the day it was paused */
+        if (z.on || !date(z.off)) z.off = '';
+        if (!(num(z.sum) && z.sum > 0 && z.sum < 1e4)) z.sum = 0;
+        /* each day: the verses learnt for the first time, and how many lines were recited from memory */
+        const done = {},
+          said = {};
+        for (const k of Object.keys(Object(z.done)))
+          if (date(k) && Array.isArray(z.done[k])) {
+            const list = z.done[k].filter((id, i, all) => {
+              const m = /^(\d+):(\d+)-(\d+)$/.exec(id);
+              return m && verses(+m[1], +m[2], +m[3]) && all.indexOf(id) === i;
+            });
+            if (list.length) done[k] = list;
+          }
+        for (const k of Object.keys(Object(z.said)))
+          if (date(k) && num(z.said[k]) && z.said[k] > 0 && z.said[k] < 1e5) said[k] = z.said[k];
+        z.done = done;
+        z.said = said;
+        if (![5, 10, 20, 40].includes(z.reps)) z.reps = 10;
+        z.rest = Array.isArray(z.rest)
+          ? z.rest.filter((d, i, all) => Number.isInteger(d) && d >= 0 && d <= 6 && all.indexOf(d) === i)
+          : [];
+        if (z.rest.length > 6) z.rest = [];
+        if (!date(z.last)) z.last = '';
+        const seen = {};
+        z.rec = (Array.isArray(z.rec) ? z.rec : [])
+          .filter((r) => {
+            if (!r || typeof r !== 'object' || !verses(r.s, r.a, r.b) || !date(r.l)) return false;
+            const id = r.s + ':' + r.a + '-' + r.b;
+            if (seen[id]) return false;
+            return (seen[id] = true);
+          })
+          .map((r) => ({
+            s: r.s,
+            a: r.a,
+            b: r.b,
+            n: Number.isInteger(r.n) && r.n >= 0 && r.n < 7 ? r.n : 0,
+            l: r.l,
+            x: date(r.x) ? r.x : ''
+          }))
+          .slice(-200);
+        z.now = lesson(z.now);
+        z.redo = lesson(z.redo);
+      })(q.hz);
       if (['khatm', 'hifz', 'off'].indexOf(q.home) < 0) q.home = '';
       if ([2, 4, 6, 8, 10, 20].indexOf(q.tw.rak) < 0) q.tw.rak = 8;
       Object.keys(q.tw.to).forEach(function (k) {
@@ -917,6 +1051,9 @@
     Object.keys(s.prayed).forEach(function (k) {
       if (!s.prayed[k] || typeof s.prayed[k] !== 'object' || Array.isArray(s.prayed[k])) delete s.prayed[k];
     });
+    for (const key of Object.keys(s.removedPrayed)) if (!num(s.removedPrayed[key])) delete s.removedPrayed[key];
+    for (const key of Object.keys(s.savedStamp)) if (!num(s.savedStamp[key])) delete s.savedStamp[key];
+    for (const key of Object.keys(s.removedSaved)) if (!num(s.removedSaved[key])) delete s.removedSaved[key];
     /* a number of rakʿahs is written on the page as it stands: from a file, only a number passes */
     function rakahs(v) {
       return num(v) ? A.clamp(Math.floor(v), 0, 200) : 0;
@@ -965,8 +1102,24 @@
       if (row && typeof row === 'object' && !Array.isArray(row)) s.deeds[d] = cleanMap(row);
       else delete s.deeds[d];
     });
+    Object.keys(s.tasbih.liveBy || {}).forEach(function (k) {
+      if (!ISO_RE.test(k) || !num(s.tasbih.liveBy[k]) || s.tasbih.liveBy[k] <= 0) delete s.tasbih.liveBy[k];
+    });
+    for (const key of Object.keys(s.tasbih.removedLog || {}))
+      if (!num(s.tasbih.removedLog[key])) delete s.tasbih.removedLog[key];
+    for (const key of Object.keys(s.tasbih.removedCustom || {}))
+      if (!num(s.tasbih.removedCustom[key])) delete s.tasbih.removedCustom[key];
     s.tasbih.log = s.tasbih.log.filter(function (x) {
-      return x && typeof x === 'object' && num(x.t);
+      if (!x || typeof x !== 'object' || !num(x.t)) return false;
+      if (x.d && (typeof x.d !== 'object' || Array.isArray(x.d))) delete x.d;
+      else if (x.d) {
+        x.d = cleanMap(x.d);
+        Object.keys(x.d).forEach(function (dk) {
+          if (!ISO_RE.test(dk) || !num(x.d[dk]) || x.d[dk] <= 0) delete x.d[dk];
+        });
+        if (!Object.keys(x.d).length) delete x.d;
+      }
+      return true;
     });
     if (Array.isArray(s.tasbih.custom)) {
       s.tasbih.custom = s.tasbih.custom.filter(function (x) {
@@ -1297,7 +1450,7 @@
     });
     var ka = a.khatm,
       kb = b.khatm || {};
-    for (const field of ['closedPlans', 'removedMarks', 'fridayPages'])
+    for (const field of ['closedPlans', 'removedMarks', 'removedDays', 'dayStamp', 'fridayPages'])
       for (const key of Object.keys(b[field] || {})) a[field][key] = Math.max(a[field][key] || 0, b[field][key]);
     if (ka.on && a.closedPlans[a.planId || ka.start]) {
       ka.on = false;
@@ -1313,6 +1466,22 @@
       Object.keys(kb.read || {}).forEach(function (p) {
         if (!ka.read[p]) ka.read[p] = kb.read[p];
       });
+    /* honour pages unmarked on either device after they were logged */
+    Object.keys(a.removedDays || {}).forEach(function (rk) {
+      var rt = a.removedDays[rk] || 0;
+      if (!rt || rt <= ((a.dayStamp && a.dayStamp[rk]) || 0)) return;
+      var i = rk.lastIndexOf(':'),
+        dk = rk.slice(0, i),
+        p = +rk.slice(i + 1);
+      if (Array.isArray(a.days[dk])) {
+        a.days[dk] = a.days[dk].filter(function (x) {
+          return x !== p;
+        });
+        if (!a.days[dk].length) delete a.days[dk];
+      }
+      if (a.khatm && a.khatm.read && a.khatm.read[p] === dk) delete a.khatm.read[p];
+      if (a.juzCredit && a.juzCredit[p] === dk) delete a.juzCredit[p];
+    });
     /* Keep distinct completions from both devices. For repeated same-day readings keep
        the larger count, so importing the same backup twice never adds a completion. */
     var past = a.khatm.past,
@@ -1376,6 +1545,40 @@
       });
       if (b.rem.stay === true) a.rem.stay = true;
     }
+    if (b.rv) {
+      if (!a.rv) a.rv = { n: 0, step: 0, from: '', day: '', done: [] };
+      if (!a.rv.n && b.rv.n) {
+        a.rv.n = b.rv.n;
+        a.rv.from = b.rv.from || '';
+        a.rv.step = 0;
+      }
+      const theirs = Array.isArray(b.rv.done) ? b.rv.done : [];
+      if ((b.rv.day || '') > (a.rv.day || '')) {
+        a.rv.day = b.rv.day;
+        a.rv.done = theirs.slice();
+      } else if (b.rv.day && b.rv.day === a.rv.day) a.rv.done = [...new Set(a.rv.done.concat(theirs))];
+    }
+    if (b.hz) {
+      const x = a.hz || (a.hz = { on: false, t: 0, way: 'up', size: 5, reps: 10, rest: [], last: '', rec: [] }),
+        y = b.hz;
+      if ((y.t || 0) > (x.t || 0))
+        for (const k of ['on', 't', 'way', 'size', 'reps', 'rest', 'yrs', 'goal', 'from', 'off', 'sum'])
+          x[k] = Array.isArray(y[k]) ? y[k].slice() : y[k];
+      if ((y.last || '') > (x.last || '')) x.last = y.last;
+      x.done = x.done || {};
+      x.said = x.said || {};
+      for (const k of Object.keys(y.done || {})) x.done[k] = [...new Set((x.done[k] || []).concat(y.done[k]))];
+      for (const k of Object.keys(y.said || {})) x.said[k] = Math.max(x.said[k] || 0, y.said[k]);
+      for (const k of ['now', 'redo'])
+        if (y[k] && (!x[k] || (y[k].t || 0) > (x[k].t || 0))) x[k] = JSON.parse(JSON.stringify(y[k]));
+      for (const r of y.rec || []) {
+        const mine = x.rec.find((m) => m.s === r.s && m.a === r.a && m.b === r.b);
+        if (!mine) x.rec.push(Object.assign({}, r));
+        else if (r.l > mine.l || (r.l === mine.l && r.n > mine.n)) Object.assign(mine, r);
+        /* the same day on both: one of them has gone over it again since it slipped */
+        else if (r.l === mine.l && r.n === mine.n && !r.x) mine.x = '';
+      }
+    }
     if (!a.home && b.home) a.home = b.home;
     if (!a.night && b.night) a.night = b.night;
     if (!a.at.p && b.till && b.till !== 'on') a.till = b.till;
@@ -1411,9 +1614,18 @@
       maxMap(row, inc.archivedItems[d]);
     });
     unionMap(cur.done, inc.done);
+    maxMap(cur.removedPrayed, inc.removedPrayed);
     Object.keys(inc.prayed || {}).forEach(function (d) {
       cur.prayed[d] = cur.prayed[d] || {};
-      unionMap(cur.prayed[d], inc.prayed[d]);
+      maxMap(cur.prayed[d], inc.prayed[d]);
+    });
+    Object.keys(cur.prayed || {}).forEach(function (d) {
+      var o = cur.prayed[d];
+      Object.keys(o).forEach(function (p) {
+        var rt = cur.removedPrayed[d + ':' + p] || 0;
+        if (rt && rt >= (o[p] || 0)) delete o[p];
+      });
+      if (!Object.keys(o).length) delete cur.prayed[d];
     });
     Object.keys(inc.nights || {}).forEach(function (d) {
       var a = cur.nights[d] || {},
@@ -1491,39 +1703,85 @@
       cur.excused.ended[iek] = Math.max(cur.excused.ended[iek] || 0, inc.excused.endedAt);
       cur.excused.endedAt = Math.max(cur.excused.endedAt || 0, inc.excused.endedAt);
     }
-    maxMap(cur.tasbih.days, inc.tasbih.days);
+    var logKey = function (x) {
+      return x.t + '|' + x.id + '|' + x.n;
+    };
+    var subSession = function (tb, x) {
+      var by = x.d && Object.keys(x.d).length ? x.d : null,
+        days = by ? Object.keys(by) : [A.keyAt(x.t)],
+        rem = x.n || 0;
+      tb.total = Math.max(0, (tb.total || 0) - rem);
+      if (tb.per && tb.per[x.id] != null) {
+        tb.per[x.id] = Math.max(0, tb.per[x.id] - rem);
+        if (!tb.per[x.id]) delete tb.per[x.id];
+      }
+      days.forEach(function (dk) {
+        var take = by ? by[dk] : rem;
+        if (tb.days && tb.days[dk] != null) {
+          tb.days[dk] = Math.max(0, tb.days[dk] - take);
+          if (!tb.days[dk]) delete tb.days[dk];
+        }
+        if (tb.pd && tb.pd[dk] && tb.pd[dk][x.id] != null) {
+          tb.pd[dk][x.id] = Math.max(0, tb.pd[dk][x.id] - take);
+          if (!tb.pd[dk][x.id]) delete tb.pd[dk][x.id];
+          if (!Object.keys(tb.pd[dk]).length) delete tb.pd[dk];
+        }
+      });
+    };
+    var curRmLog = cur.tasbih.removedLog || {},
+      incRmLog = (inc.tasbih && inc.tasbih.removedLog) || {};
+    var incTb = {
+      total: inc.tasbih.total || 0,
+      days: Object.assign({}, inc.tasbih.days),
+      per: Object.assign({}, inc.tasbih.per),
+      pd: {}
+    };
+    Object.keys(inc.tasbih.pd || {}).forEach(function (d) {
+      incTb.pd[d] = Object.assign({}, inc.tasbih.pd[d]);
+    });
+    (inc.tasbih.log || []).forEach(function (x) {
+      var k = logKey(x);
+      if (curRmLog[k] && !incRmLog[k]) subSession(incTb, x);
+    });
+    (cur.tasbih.log || []).forEach(function (x) {
+      var k = logKey(x);
+      if (incRmLog[k] && !curRmLog[k]) subSession(cur.tasbih, x);
+    });
+    cur.tasbih.removedLog = curRmLog;
+    maxMap(cur.tasbih.removedLog, incRmLog);
+    maxMap(cur.tasbih.days, incTb.days);
     /* batches from the floating island either side already holds, so the phone's copy is not counted again */
     (inc.tasbih.nudgeSeen || []).forEach(function (b) {
       if (typeof b === 'string' && cur.tasbih.nudgeSeen.indexOf(b) < 0) cur.tasbih.nudgeSeen.push(b);
     });
     cur.tasbih.nudgeSeen = cur.tasbih.nudgeSeen.slice(-20);
-    maxMap(cur.tasbih.per, inc.tasbih.per);
-    Object.keys(inc.tasbih.pd || {}).forEach(function (d) {
+    maxMap(cur.tasbih.per, incTb.per);
+    Object.keys(incTb.pd || {}).forEach(function (d) {
       cur.tasbih.pd[d] = cur.tasbih.pd[d] || {};
-      maxMap(cur.tasbih.pd[d], inc.tasbih.pd[d]);
+      maxMap(cur.tasbih.pd[d], incTb.pd[d]);
     });
     Object.keys(cur.tasbih.pd).forEach(function (d) {
       cur.tasbih.days[d] = Math.max(cur.tasbih.days[d] || 0, sumCounts(cur.tasbih.pd[d]));
     });
-    cur.tasbih.total = Math.max(
-      cur.tasbih.total,
-      inc.tasbih.total,
-      sumCounts(cur.tasbih.days),
-      sumCounts(cur.tasbih.per)
-    );
-    cur.tasbih.log = mergeList(cur.tasbih.log, inc.tasbih.log, function (x) {
-      return JSON.stringify([x.t, x.id, x.n]);
-    })
+    cur.tasbih.total = Math.max(cur.tasbih.total, incTb.total, sumCounts(cur.tasbih.days), sumCounts(cur.tasbih.per));
+    cur.tasbih.log = mergeList(cur.tasbih.log, inc.tasbih.log, logKey)
+      .filter(function (x) {
+        return !cur.tasbih.removedLog[logKey(x)];
+      })
       .sort(function (a, b) {
         return b.t - a.t;
       })
       .slice(0, 200);
+    cur.tasbih.removedCustom = cur.tasbih.removedCustom || {};
+    maxMap(cur.tasbih.removedCustom, (inc.tasbih && inc.tasbih.removedCustom) || {});
     var cids = {};
-    cur.tasbih.custom.forEach(function (c) {
-      if (c && c.id) cids[c.id] = 1;
+    cur.tasbih.custom = cur.tasbih.custom.filter(function (c) {
+      if (!c || !c.id || cur.tasbih.removedCustom[c.id]) return false;
+      cids[c.id] = 1;
+      return true;
     });
     (inc.tasbih.custom || []).forEach(function (c) {
-      if (c && c.id && !cids[c.id]) {
+      if (c && c.id && !cids[c.id] && !cur.tasbih.removedCustom[c.id]) {
         cids[c.id] = 1;
         cur.tasbih.custom.push(c);
       }
@@ -1559,14 +1817,26 @@
         cur.journal.items.push(d);
       }
     });
+    maxMap(cur.savedStamp, inc.savedStamp);
+    maxMap(cur.removedSaved, inc.removedSaved);
     (inc.saved || []).forEach(function (u) {
       if (cur.saved.indexOf(u) < 0) cur.saved.push(u);
+    });
+    cur.saved = cur.saved.filter(function (u) {
+      var rt = cur.removedSaved[u] || 0;
+      return !rt || (cur.savedStamp[u] || 0) > rt;
     });
     unionMap(cur.learn.done, inc.learn.done);
     Object.keys((inc.learn && inc.learn.quiz) || {}).forEach(function (k) {
       var a = cur.learn.quiz[k],
         b = inc.learn.quiz[k];
       if (!a || (b && (b.b || 0) > (a.b || 0))) cur.learn.quiz[k] = b;
+    });
+    /* of each tajwīd rule, whichever device practised it last */
+    Object.keys((inc.learn && inc.learn.tj) || {}).forEach(function (k) {
+      var a = (cur.learn.tj = cur.learn.tj || {})[k],
+        b = inc.learn.tj[k];
+      if (!a || (b && (b.at || 0) > (a.at || 0))) cur.learn.tj[k] = b;
     });
     if (inc.profile && inc.profile.since && inc.profile.since < cur.profile.since)
       cur.profile.since = inc.profile.since;
@@ -2386,11 +2656,25 @@
   };
   A.toggleSaved = function (cid, id) {
     var k = cid + '|' + id,
-      i = S.saved.indexOf(k);
-    if (i >= 0) S.saved.splice(i, 1);
-    else S.saved.unshift(k);
+      i = S.saved.indexOf(k),
+      t = Date.now();
+    S.savedStamp = S.savedStamp || {};
+    S.removedSaved = S.removedSaved || {};
+    if (i >= 0) {
+      S.saved.splice(i, 1);
+      S.removedSaved[k] = Math.max(t, (S.savedStamp[k] || 0) + 1);
+    } else {
+      S.saved.unshift(k);
+      S.savedStamp[k] = Math.max(t, (S.removedSaved[k] || 0) + 1);
+      delete S.removedSaved[k];
+    }
     A.save();
     return i < 0;
+  };
+  A.markPrayedRemoved = function (d, p, on) {
+    S.removedPrayed = S.removedPrayed || {};
+    if (on) S.removedPrayed[d + ':' + p] = Date.now();
+    else delete S.removedPrayed[d + ':' + p];
   };
   /* lower-case, strip Latin diacritics and transliteration marks: "subhanallah" finds "Subḥānallāh" */
   /* an image or file shipped with the app; the single-file build supplies them embedded (window.ASSETS) */
@@ -3459,7 +3743,9 @@
         } catch (e) {}
       }
     },
+    /* out of sight the shell lets the screen go; on coming back it is asked for again, by whoever still wants it */
     keepAwake: function (on) {
+      A.N.awake = !!on;
       call('keepAwake', !!on);
     },
     statusBar: function (light) {
@@ -3859,9 +4145,11 @@
           if (S.prefs.trackPrayers === false || !A.canLog(x.d, x.p)) return;
           var o = (S.prayed[x.d] = S.prayed[x.d] || {});
           o[x.p] = Date.now();
+          A.markPrayedRemoved(x.d, x.p, false);
           changed++;
         } else if (S.prayed[x.d] && S.prayed[x.d][x.p]) {
           delete S.prayed[x.d][x.p];
+          A.markPrayedRemoved(x.d, x.p, true);
           if (!Object.keys(S.prayed[x.d]).length) delete S.prayed[x.d];
           changed++;
         }

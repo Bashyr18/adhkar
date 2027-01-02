@@ -1,4 +1,4 @@
-# Google Play Listing: Adhkar (v14.26.0 · build 96)
+# Google Play Listing: Adhkar (v14.27.0 · build 98)
 
 ## App name (30 chars max — 6 chars)
 Adhkar
@@ -6,26 +6,24 @@ Adhkar
 ## Short description (80 chars max — 80 chars)
 Quran, adhkar, prayer times, Qibla, duas, fiqh answers, inheritance. All offline
 
-## What's new in v14.26.0 (500 chars max)
-• Wasiyyah and inheritance: write your wasiyyah, and see each heir's share with its source
-• Divide an estate on a family tree, in any currency
-• Make a wallpaper your own, or keep the original
-• More authentic morning and evening adhkar, each with its source and recording
-• Share from the card itself, in 8K
-• Jumuah in the order of the day
-• A true daytime sky, with clouds that pass before the sun
-• Swipe the floating dhikr and the next is there at once
-• Faster, lighter, no flashes
+## What's new in v14.27.0 (500 chars max)
+• Tajwid on every verse, a full rules and principles guide (with memory keys and student depth from al-Tajwid al-Muyassar), spaced-repetition quiz and 8K share cards
+• Memorise verse by verse on the page with a week, month and year plan
+• Five more reciters, 41 in all
+• Any masjid in your 8K wallpaper, with custom lights and new night scenes
+• A clearer Arabic font
+• Easier undo and mistake-clearing on Quran pages, tracker and logs, with safer delete prompts
 
 ## Full description (4000 chars max)
 Adhkar brings your day of worship into one calm place: the whole Quran to read, hear and memorise, morning and evening adhkar (also written athkar or azkar), prayer times, Qibla, duas, clear fiqh answers, and now your wasiyyah and inheritance shares. Free, offline, with no ads, no account and no tracking.
 
 THE HOLY QURAN
 • All 604 pages in Madinah Mushaf script, with translation
-• 36 recitations, each verse lit as it is read, with repeat and speed
+• 41 recitations, each verse lit as it is read, with repeat and speed
 • Find a verse from a few words of it
 • A khatm plan spread over your prayers
-• Memorise, and revise on time
+• Memorise verse by verse with a plan, and revise on time
+• Tajwid on every verse, rules and principles from al-Tajwid al-Muyassar, spaced-repetition practice and 8K share cards
 • Choose what to recite in each rakah, for Qiyam al-layl and Tarawih
 
 DAILY ADHKAR
@@ -70,7 +68,7 @@ WIDGETS AND YOUR WATCH
 • Wear OS: next prayer, tasbih, Qibla, the moon, two tiles and six complications
 
 MAKE IT YOURS
-• Eleven quiet wallpapers in 8K for phone, tablet and desktop, with your own tone, a dhikr or your name
+• Fifteen quiet wallpapers in 8K for phone, tablet and desktop, with your own tone, a dhikr or your name
 • Share a verse, dhikr, answer or greeting as an 8K picture
 • Print booklets, a year planner, and timetables for your masjid
 • Light, dark, five accents, full Arabic
@@ -94,26 +92,24 @@ Shares are an aid: take a real estate to a scholar. Open source (GPL-3.0).
 ### Short description (80 chars max — 75 chars)
 القرآن والأذكار ومواقيت الصلاة والقبلة والأدعية والفقه والميراث، دون إنترنت
 
-### What's new in v14.26.0 (500 chars max)
-• الوصية والميراث: اكتب وصيتك، وانظر نصيب كل وارث بدليله
-• قسّم التركة على شجرة الأسرة، بأي عملة
-• خصّص خلفيتك، أو أبقِ الأصل كما هو
-• مزيد من أذكار الصباح والمساء الثابتة، بمصادرها وتسجيلاتها
-• المشاركة من البطاقة نفسها، بدقة 8K
-• سنن الجمعة على ترتيب اليوم
-• سماء نهار صادقة، وغيوم تمرّ أمام الشمس
-• اسحب الذكر العائم فيظهر التالي فورًا
-• أسرع وأخف، وبلا وميض
+### What's new in v14.27.0 (500 chars max)
+• التجويد على كل آية، وصفحة كاملة للأحكام وقواعد الحفظ وفوائد لطالب العلم من «التجويد الميسّر»، وتدريب متدرج وبطاقات مشاركة 8K
+• احفظ آية آية على الصفحة بخطة بالأسبوع والشهر والسنة
+• خمسة قرّاء جدد، فأصبحوا ٤١
+• أي مسجد في خلفيتك بدقة 8K مع إضاءة تختارها ومشاهد ليلية جديدة
+• خط عربي أوضح
+• تراجع أسهل وتصحيح للأخطاء في صفحات القرآن والعدّاد والسجلات، مع تأكيد قبل الحذف
 
 ### Full description (4000 chars max)
 أذكار يجمع عبادة يومك في مكان هادئ واحد: القرآن الكريم كاملًا قراءةً واستماعًا وحفظًا، وأذكار الصباح والمساء، ومواقيت الصلاة والقبلة، والأدعية، وأجوبة فقهية واضحة، والآن وصيتك وقسمة المواريث. مجاني، يعمل دون إنترنت، بلا إعلانات ولا حساب ولا تتبّع.
 
 القرآن الكريم
 • المصحف كاملًا (٦٠٤ صفحات) برسم مصحف المدينة، مع الترجمة
-• ٣٦ تلاوة، تضيء الآية مع القارئ، مع التكرار والتحكم في السرعة
+• ٤١ تلاوة، تضيء الآية مع القارئ، مع التكرار والتحكم في السرعة
 • اعثر على الآية ببضع كلمات منها
 • خطة ختم موزّعة على صلواتك
-• احفظ، وراجع في الوقت المناسب
+• احفظ آية آية بخطة، وراجع في الوقت المناسب
+• التجويد على كل آية، والأحكام وقواعد الحفظ من «التجويد الميسّر»، وتدريب متدرج وبطاقات مشاركة 8K
 • اختر ما تقرؤه في كل ركعة، لقيام الليل والتراويح
 
 الأذكار اليومية
@@ -158,7 +154,7 @@ Shares are an aid: take a real estate to a scholar. Open source (GPL-3.0).
 • ساعات Wear OS: الصلاة القادمة، والتسبيح، والقبلة، والقمر، وبطاقتان، وست إضافات لواجهة الساعة
 
 على ذوقك
-• إحدى عشرة خلفية هادئة بدقة 8K للهاتف واللوحي والحاسوب، بلونك أو بذكر أو باسمك
+• خمس عشرة خلفية هادئة بدقة 8K للهاتف واللوحي والحاسوب، بلونك أو بذكر أو باسمك
 • شارك آية أو ذكرًا أو جوابًا أو تهنئة صورةً بدقة 8K
 • اطبع الكتيّبات، ومخطط السنة، وجداول مسجدك
 • فاتح وداكن، وخمسة ألوان، وواجهة عربية كاملة
@@ -204,9 +200,9 @@ Shares are an aid: take a real estate to a scholar. Open source (GPL-3.0).
 - **Foreground service, media playback:** Keeps a recitation going while the screen is off: a hands-free session the user started, or the adhkār the user set to recite at their reminder time. A notification pauses, skips or stops it. It ends with the session.
 - **Internet / local network:** Optional recitation downloads and optional user-initiated encrypted local Wi-Fi sync with Adhkār for Windows.
 
-## Release asset kit (v14.26.0 · build 96)
-- **App Bundle:** `dist/v14.26.0/play-phone.aab` (versionName `14.26.0`, versionCode `96`, Play package `com.b3labs.adhkar`)
-- **Wear OS App Bundle:** `dist/v14.26.0/play-watch.aab` (versionName `14.26.0`, versionCode `100096`, Play package `com.b3labs.adhkar`)
+## Release asset kit (v14.27.0 · build 98)
+- **App Bundle:** `dist/v14.27.0/play-phone.aab` (versionName `14.27.0`, versionCode `98`, Play package `com.b3labs.adhkar`)
+- **Wear OS App Bundle:** `dist/v14.27.0/play-watch.aab` (versionName `14.27.0`, versionCode `100098`, Play package `com.b3labs.adhkar`)
 - **App Icon (512×512):** `dist/play-assets/listing/play-icon-512.png`
 - **Pictures, English and Arabic, each language its own set:** `dist/play-new/English` and `dist/play-new/Arabic`
   - Feature graphic (1024×500): `feature-graphic.png`

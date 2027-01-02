@@ -25,6 +25,10 @@ const PHONE = {
   /* the page alone, its bars put away: a short phone would hide the last lines behind them */
   qpage: '#/q/604|.q-pg',
   qknown: '#/quran/known',
+  qlearn: '#/q/590/learn',
+  qprog: '#/quran/hifz',
+  tajwid: '#/quran/tajwid',
+  tjverse: 'tajwid:113:2',
   qlead: '#/quran/lead',
   collection: '#/c/morning',
   reader: '#/r/morning/0',
@@ -93,12 +97,12 @@ const NEW = {
 const SHEET = { 'theme-sheet': '#/profile|[data-a="theme"]', masjids: 'masjids' };
 /* what is published: the default run takes these and no others */
 const USED = {
-  dark: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,learn-fajr,wudu,family,shares',
+  dark: 'quran,qpage,qknown,qlearn,qprog,tajwid,tjverse,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,learn-fajr,wudu,family,shares',
   light:
-    'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,family,shares',
-  ar: 'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,family,shares',
+    'quran,qpage,qknown,qlearn,qprog,tajwid,tjverse,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,collection,family,shares',
+  ar: 'quran,qpage,qknown,qlearn,qprog,tajwid,tjverse,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,family,shares',
   'ar-light':
-    'quran,qpage,qknown,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,family,shares',
+    'quran,qpage,qknown,qlearn,qprog,tajwid,tjverse,qlead,today,reader,salah,qibla,answered,answers,answer,notebook,tracker,family,shares',
   new: 'rain,snow,voice',
   island: 'island',
   'island-light': 'island',
@@ -482,6 +486,9 @@ const GROUPS = {
   }
 };
 
+/* how many verses each sūrah from 86 to 114 has */
+const SURA = [17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+
 /* a month of steady use, so every screen has something true to show */
 function sample(now, g) {
   const iso = (d) =>
@@ -536,16 +543,40 @@ function sample(now, g) {
   }
   qDays[t] = [201, 202, 203, 204];
   qDays[t].forEach((p) => (qRead[p] = t));
-  for (let p = 582; p <= 604; p++) {
-    if (p <= 586) qHifz[p] = [2, shiftDay(-3), 1];
-    else if (p <= 590) qHifz[p] = [2, shiftDay(-2), 1];
-    else qHifz[p] = [3, shiftDay(-4), 14];
+  for (let p = 591; p <= 604; p++) qHifz[p] = p <= 595 ? [2, shiftDay(-2), 1] : [3, shiftDay(-4), 14];
+  /* Juzʾ 30 being memorised, a short sūrah a day from the end of it, and the next one begun */
+  const learnt = {},
+    said = {},
+    LAST = 86;
+  for (let s = 114; s >= LAST; s--) {
+    const k = shiftDay(-Math.round(((s - LAST + 1) * 41) / 29));
+    (learnt[k] = learnt[k] || []).push(s + ':1-' + SURA[s - LAST]);
+    said[k] = 60 + ((s * 37) % 50);
   }
+  const hz = {
+    on: true,
+    t: 1,
+    way: 'j30',
+    size: 5,
+    reps: 10,
+    rest: [5],
+    last: shiftDay(-1),
+    from: shiftDay(-41),
+    goal: shiftDay(30),
+    sum: 340,
+    done: learnt,
+    said,
+    rec: [],
+    now: { set: [[85, 1, 9]], i: 2, c: 4, n: 10, t: 9e15 }
+  };
   const quran = {
+    hz,
     at: { p: 582, t: now - 3600e3 },
     days: qDays,
     khatm: { on: true, start: shiftDay(-10), end: shiftDay(19), from: 1, by: 'prayer', read: qRead, past: [] },
     hifz: qHifz,
+    /* marked in this version: a page shared by two sūrahs is known to be known whole */
+    pageStamp: Object.fromEntries(Object.keys(qHifz).map((p) => [p, now - 2 * 864e5])),
     marks: [
       { s: 2, a: 255, t: now - 5 * 864e5 },
       { s: 18, a: 10, t: now - 2 * 864e5 },
@@ -556,7 +587,8 @@ function sample(now, g) {
     tw: { way: 'lead', rak: 8, part: 0, end: 0, to: {} },
     rem: { khatm: 'fajr', tw: 'dhuhr', hifz: 'asr' },
     home: '',
-    night: '',
+    /* full-light mushaf pages in every shoot (day and night mode alike), never dimmed */
+    night: 'off',
     till: 'on',
     set: 1,
     hint: 1
@@ -603,8 +635,16 @@ function sample(now, g) {
       evening: { on: true, after: 30, from: 'asr' }
     };
   }
+  /* tajwīd partly learnt: rule, its box, when it was last asked */
+  const tj = Object.fromEntries(
+    ['izhar', 'idghamGhunnah', 'iqlab', 'ikhfa', 'ghunnah', 'muttasil', 'arid'].map((r, i) => [
+      r,
+      { x: i % 3 ? 0 : 1, b: 2 + (i % 4), at: now - (i + 1) * 864e5, r: 2 + (i % 4) }
+    ])
+  );
   return {
     ...extra,
+    learn: { tj },
     v: 10,
     profile: {
       name: g.ad ? '' : 'Bashir',
@@ -630,6 +670,7 @@ function sample(now, g) {
       g.phone && { recite: { morning: { mode: 'auto', times: 'full' }, evening: { mode: 'voice', times: 'full' } } }
     ),
     hints: {
+      hzlook: 1,
       counting: 1,
       tracker: 1,
       reader: 1,
@@ -798,6 +839,13 @@ async function run(page) {
       await page.wait(900);
       await page.eval(`location.hash='#/wasiyyah/other/${route.slice(7)}';1`);
       await page.wait(1500);
+    } else if (route.indexOf('tajwid:') === 0) {
+      /* one verse's rules, opened from the Tajwīd page (a sheet would dim the muṣḥaf behind it) */
+      const [, sura, aya] = route.split(':');
+      await page.eval("location.hash='#/quran/tajwid';1");
+      await page.wait(1500);
+      await page.eval(`A.quran.ui.tajwid(${sura},${aya});1`);
+      await page.wait(1100);
     } else if (route === 'find') {
       /* a verse found by its meaning */
       await page.eval("location.hash='#/search';1");
@@ -935,9 +983,10 @@ async function run(page) {
       );
     await page.wait(250);
     /* headless Edge counts the page as hidden and may not advance its entrance animations: end each one, so a picture
-       never catches cards part way into place */
+       never catches cards part way into place. One that the scroll itself moves is left alone: ended, it would show a
+       header's bar over a page that stands still */
     await page.eval(
-      'document.getAnimations().forEach(function(a){try{var t=a.effect&&a.effect.getComputedTiming();if(t&&t.endTime!==Infinity)a.finish()}catch(e){}});1'
+      'document.getAnimations().forEach(function(a){try{if(a.timeline!==document.timeline)return;var t=a.effect&&a.effect.getComputedTiming();if(t&&t.endTime!==Infinity)a.finish()}catch(e){}});1'
     );
     await page.wait(150);
     /* a whole page: the window grows to the page's full height for one picture */

@@ -1318,7 +1318,7 @@
   function ink() {
     if (inked || !document.fonts || !document.fonts.load) return Promise.resolve();
     return Promise.all(
-      ['17pt "Amiri Quran"', '17pt Amiri', '500 10pt Quicksand', '700 10pt Quicksand', '500 10pt "Plex Arabic"'].map(
+      ['17pt "Amiri Quran"', '17pt Amiri', '500 10pt Quicksand', '700 10pt Quicksand', '500 10pt "Rubik Arabic"'].map(
         function (f) {
           return document.fonts.load(f, 'ا بِ a ā ʿ');
         }

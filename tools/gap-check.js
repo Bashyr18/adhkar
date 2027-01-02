@@ -3,7 +3,7 @@
    than the least gap is listed with its place. W (width), LG (en, ar) and TH (light, dark) choose the run; ROUTES sweeps a few. */
 const ROUTES = (
   process.env.ROUTES ||
-  '|adhkar|quran|quran/progress|quran/known|quran/lead|quran/tarawih|tracker|tasbih|salah|profile|explore|c/morning|r/morning/0|saved|search|learn|learn/fajr|learn/quiz|purity/wudu|purity/ghusl|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|cities|journal|answered|deeds|modesty|calendar|print|settings|settings/appearance|settings/reading|settings/prayer|settings/notifications|settings/recite|settings/data|settings/device|settings/about|ramadan|jumuah|kahf|counting|c/salah/fajr|answers/wudu|answers/festivals|answers/principles|women/salah|women/purity|virtues'
+  '|adhkar|quran|quran/progress|quran/known|quran/lead|quran/tajwid|quran/tarawih|tracker|tasbih|salah|profile|explore|c/morning|r/morning/0|saved|search|learn|learn/fajr|learn/quiz|purity/wudu|purity/ghusl|insights|qibla|month|night|duha|fajr-sunnah|witr|notebook|qada|location|cities|journal|answered|deeds|modesty|calendar|print|settings|settings/appearance|settings/reading|settings/prayer|settings/notifications|settings/recite|settings/data|settings/device|settings/about|ramadan|jumuah|kahf|counting|c/salah/fajr|answers/wudu|answers/festivals|answers/principles|women/salah|women/purity|virtues'
 ).split('|');
 module.exports = async (p) => {
   const ar = process.env.LG === 'ar',

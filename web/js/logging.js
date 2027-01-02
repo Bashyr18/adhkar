@@ -85,6 +85,7 @@
     if (o) {
       last.list.forEach(function (p) {
         delete o[p];
+        if (A.markPrayedRemoved) A.markPrayedRemoved(last.d, p, true);
       });
       if (!Object.keys(o).length) delete S.prayed[last.d];
       A.save();

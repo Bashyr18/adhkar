@@ -148,11 +148,14 @@
       title = L(d.t[0], d.t[1]);
     return {
       id: 'g-' + id,
-      title: title,
+      title: function () {
+        return L(d.t[0], d.t[1]);
+      },
       head: L(d.h[0], d.h[1]),
       arabic: w.ar,
       text: function () {
-        return A.withAppLink([title, w.ar, A.ar() ? '' : w.en, w.ref].filter(Boolean).join('\n\n'));
+        var cur = words(id);
+        return A.withAppLink([L(d.t[0], d.t[1]), cur.ar, A.ar() ? '' : cur.en, cur.ref].filter(Boolean).join('\n\n'));
       },
       /* its picture must be here before it is drawn */
       ready: function (then) {

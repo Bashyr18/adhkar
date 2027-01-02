@@ -628,10 +628,10 @@
     if (!S.hints || S.hints[id] || !S.profile.onboarded) return;
     S.hints[id] = 1;
     A.save();
-    var at = A.route().name;
+    var at = location.hash;
     /* never over something that has been opened: it waits until that is put away; and never on another screen than its own */
     setTimeout(function say() {
-      if (A.route().name !== at || hushed[id]) {
+      if (location.hash !== at || hushed[id]) {
         delete S.hints[id];
         delete hushed[id];
         return A.save();
@@ -1683,12 +1683,14 @@
     entry = Date.now(),
     here = entry,
     land = 0,
+    returned = false,
     replacing = false;
   function track() {
     var h = location.hash || '#/',
       at = history.state && history.state.at;
     left[here] = window.scrollY; /* the page left is still laid out as it was: this measures nothing anew */
     land = (at && left[at]) || 0;
+    returned = !!at;
     here = at || ++entry;
     if (!at)
       try {
@@ -1741,6 +1743,19 @@
     else A.go(fallback || '#/', true);
   };
   A.route = parse;
+  /* was this page come back to, rather than opened? */
+  A.returned = function () {
+    return returned;
+  };
+  /* a field opened to be typed in has the keyboard up with it, and what it holds ready to be typed over */
+  A.type = function (q) {
+    if (!q || !q.isConnected) return;
+    q.focus({ preventScroll: true });
+    try {
+      q.select();
+    } catch (e) {}
+    A.N.call('keyboard');
+  };
   var TABS = [
     ['today', 'Today', 'home', '#/'],
     ['adhkar', 'Adhkār', 'adhkar', '#/adhkar'],
@@ -1910,6 +1925,13 @@
               : 14
     };
     view.classList.remove('compact', 'unfolding');
+    if (top && !y) {
+      var h0 = top.getBoundingClientRect().height;
+      if (h0 > 0) {
+        mast.rest = h0;
+        top.style.setProperty('--cap-rest', (h0 + 0.002).toFixed(5) + 'px');
+      }
+    }
     foldHeader(y);
   }
   function foldHeader(y) {
@@ -1918,10 +1940,14 @@
       folded = mast.folded;
     if (folded ? y > mast.at - 10 : y < mast.at) return;
     /* Preserve the exact footprint, including wrapped titles, so the viewport
-       never jumps or oscillates at the threshold on a short page. It is asked for to the last fraction: rounded by a
-       hundredth of a pixel, everything below would move by as much and be drawn afresh as the scroll begins. */
-    if (!folded && mast.top)
-      mast.top.style.setProperty('--cap-rest', (mast.top.getBoundingClientRect().height + 0.002).toFixed(5) + 'px');
+       never jumps or oscillates at the threshold on a short page. Measured once at rest to avoid mid-scroll reflow. */
+    if (!folded && mast.top && !mast.rest) {
+      var h0 = mast.top.getBoundingClientRect().height;
+      if (h0 > 0) {
+        mast.rest = h0;
+        mast.top.style.setProperty('--cap-rest', (h0 + 0.002).toFixed(5) + 'px');
+      }
+    }
     mast.folded = !folded;
     v.classList.toggle('compact', !folded);
     v.classList.toggle('unfolding', folded);
@@ -2180,8 +2206,12 @@
   }
   function inPlace(v, name, at) {
     if (!bringUp(cur, v, name)) return false;
-    if (mast && mast.top !== v.view.querySelector(':scope > .top'))
+    var top = v.view.querySelector(':scope > .top');
+    /* a page whose first writing was only its wait has its header from now on */
+    if (mast ? mast.top !== top : top && !v.bare && A.capHeader()) {
       mobileHeader(name, v.view, at != null ? at : window.scrollY);
+      document.documentElement.setAttribute('data-capped', name);
+    }
     return true;
   }
   /* `old` is the page as it was written, on the screen or waiting behind it; `v` the same page as it reads now */
@@ -2874,7 +2904,10 @@
     sheetStack.forEach(function (s, i) {
       under(s.el, i !== sheetStack.length - 1);
     });
-    if (!now && sheetStack.length && !app.inert) {
+    var held = sheetStack.some(function (s) {
+      return !s.light;
+    });
+    if (!now && held && !app.inert) {
       app.setAttribute('aria-hidden', 'true');
       layT = setTimeout(layers, 360);
     } else layers();
@@ -2970,6 +3003,7 @@
     if (A.N.widgetEvents() + A.N.shelfEvents() + te.length) A.rerender();
   };
   window.__native.onResume = function () {
+    if (A.N.awake) A.N.keepAwake(true);
     A.quran?.floatChoice?.();
     A.quran?.floatState?.();
     if (A.quran?.invalidatePages) A.quran.invalidatePages();
@@ -3176,9 +3210,19 @@
       true
     );
     /* real visible height (shrinks with the keyboard), for full-screen layouts */
+    var tall = {},
+      root = document.documentElement;
+    tall[innerWidth] = innerHeight;
     window.addEventListener('resize', function () {
       setVh();
       var f = document.activeElement;
+      /* the keyboard is up: the bar below makes room for what is being looked for, and no dhikr lands on the field */
+      tall[innerWidth] = Math.max(tall[innerWidth] || 0, innerHeight);
+      var on = A.phoneLayout() && !!f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && innerHeight < tall[innerWidth] - 140;
+      if (on !== root.classList.contains('typing')) {
+        root.classList.toggle('typing', on);
+        if (on && A.hushNudge) A.hushNudge();
+      }
       if (f && f.tagName === 'INPUT')
         setTimeout(function () {
           f.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -3233,6 +3277,15 @@
       { passive: true, capture: true }
     );
     swipeTabs();
+    /* a finger that goes through what was found wants to see it: the keyboard makes way */
+    document.addEventListener(
+      'touchmove',
+      function (e) {
+        var f = document.activeElement;
+        if (f && f.type === 'search' && !(e.target.closest && e.target.closest('input,.seg,.sr-chips'))) f.blur();
+      },
+      { passive: true }
+    );
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var t = e.target;

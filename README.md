@@ -41,8 +41,9 @@ Designed and built by [Bashir Badmus](https://www.linkedin.com/in/bashirbadmus/)
 
 One calm place for the Qurʾān and the whole day's remembrance. Today leads with what is due now: the morning adhkār after Fajr, the evening adhkār from ʿAṣr, your khatm line, the next prayer, and the times to make duʿāʾ over the next 24 hours. Every collection of Ḥiṣn al-Muslim is there, alongside the full 604-page Madinah muṣḥaf, counted on your fingers as the Sunnah teaches.
 
-- **The whole Qurʾān, 604 pages.** The King Fahd Complex Madinah muṣḥaf rendered as crisp text page by page (al-Fātiḥah, Sūrat al-Kahf and Juzʾ 30 come bundled; the rest are fetched once on demand and verified against SHA-256). Browse by sūrah, juzʾ, ḥizb, quarter, reading map or saved verses, mark what you read, dim the page in two steps at night, read *The Clear Quran* translation, or listen to 36 recitations, each followed verse by verse. It opens again where you stopped, and a recitation goes on, in a small player, wherever you are in the app and with the screen off. On Windows and wide screens it opens two pages wide.
-- **Khatm, memorisation, prayer and qiyām al-layl / tarāwīḥ.** Set a reading goal during or after Ramaḍān (shared across the five prayers or any time of day) with progress on Today. Mark memorised pages and test yourself with hidden-text review, get suggested passages per rakʿah for Fajr, Maghrib and ʿIshāʾ, and follow qiyām al-layl all year (switching to tarāwīḥ in Ramaḍān) whether you lead, pray behind an imam or pray at home, with daily reminders and one continuous saved history.
+- **The whole Qurʾān, 604 pages.** The King Fahd Complex Madinah muṣḥaf rendered as crisp text page by page (al-Fātiḥah, Sūrat al-Kahf and Juzʾ 30 come bundled; the rest are fetched once on demand and verified against SHA-256). Browse by sūrah, juzʾ, ḥizb, quarter, reading map or saved verses, mark what you read, dim the page in two steps at night, read *The Clear Quran* translation, or listen to 41 recitations, each followed verse by verse. It opens again where you stopped, and a recitation goes on, in a small player, wherever you are in the app and with the screen off. On Windows and wide screens it opens two pages wide.
+- **Khatm, memorisation, prayer and qiyām al-layl / tarāwīḥ.** Set a reading goal during or after Ramaḍān (shared across the five prayers or any time of day) with progress on Today. Memorise verse by verse on the page with a plan: look, say it from memory, join it to the rest, and see each week, month and year and the day you finish. Mark the pages you already know and test yourself with hidden-text review, get suggested passages per rakʿah for Fajr, Maghrib and ʿIshāʾ, and follow qiyām al-layl all year (switching to tarāwīḥ in Ramaḍān) whether you lead, pray behind an imam or pray at home, with daily reminders and one continuous saved history.
+- **Tajwīd (Ḥafṣ ʿan ʿĀṣim).** Hold any verse, or open it from a memorising lesson, to see its rules marked cleanly beneath the black lettering, with why each rule applies to those exact letters, how to recite it, audio playback, and 8K share cards. A dedicated Tajwīd page gathers all 38 rules alongside 9 foundational principles and memory keys (five makhārij, letter qualities, ranks of ghunnah and tafkhīm, complete vs. incomplete merging, strongest madd, opening letters, and waqf tied to meaning and iʿrāb) with page citations to *al-Tajwīd al-Muyassar* (King Fahd Complex, 4th ed.), plus spaced-repetition practice drawn from real verses.
 - **Religious text from verified sources only.** Arabic word for word from Ḥiṣn al-Muslim and the Qurʾān; translations labelled "Translation", verbatim; every hadith with its grade.
 - **The Sunnah shapes the design.** The app keeps the pace while your right hand keeps the count, at `1×`, `1.5×` or `2×` speed, and lets you choose `10×` or `100×` for the morning and evening tahlīl. Arabic mode shows Arabic alone, with no translation or transliteration. The basmalah always stands on its own line. No music: only the human adhān.
 - **Through the week and the year.** A Jumuʿah mode from Thursday Maghrib with Sūrat al-Kahf, a Ramaḍān mode for the whole month, pages for ʿĪd morning and the six of Shawwāl, make-up fasts with a weekly reminder, the Hijri calendar with its Sunnah fasts, and greetings and share cards for ʿĪd, Ramaḍān, ʿArafah, Jumuʿah and key days with the app's download link.
@@ -65,9 +66,9 @@ One calm place for the Qurʾān and the whole day's remembrance. Today leads wit
 
 | | |
 |---|---|
-| **Android** 8 or newer, phones, tablets and foldables | **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar)**: free, and Play keeps it up to date. Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 25 MB), open it on the phone and allow the install. |
+| **Android** 8 or newer, phones, tablets and foldables | **[Get it on Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar)**: free, and Play keeps it up to date. Or [**download `Adhkar.apk` directly**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar.apk) (about 61 MB), open it on the phone and allow the install. |
 | **Wear OS** 3 or newer | [Google Play](https://play.google.com/store/apps/details?id=com.b3labs.adhkar) on the watch, with tiles and watch-face complications, or [`Adhkar-Wear.apk`](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Wear.apk). |
-| **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 25 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
+| **Windows** 10 or 11 | [**Download `Adhkar-Setup.exe`**](https://github.com/Bashyr18/adhkar/releases/latest/download/Adhkar-Setup.exe) (about 62 MB), open it and choose **Install**. Adhkār goes in its own folder, in Start, on your desktop and in **Settings › Apps**, for you only with no administrator needed, and updates itself from inside the app. (`Adhkar-Windows.exe` on the release page is the same app as one file that runs without installing.) |
 
 Every file, with its SHA-256 checksum, is on the [releases page](https://github.com/Bashyr18/adhkar/releases/latest).
 
@@ -106,13 +107,13 @@ What Adhkār does and how to use it, on one page that is quick to read on a phon
 <table>
 <tr>
 <td width="33%"><img src="docs/guide/shots/dark/quran.webp" alt="Qurʾān home with khatm progress and sūrah index"></td>
-<td width="33%"><img src="docs/guide/shots/dark/qpage.webp" alt="Madinah muṣḥaf page, dimmed for the night"></td>
-<td width="33%"><img src="docs/guide/shots/dark/qknown.webp" alt="Memorised pages and daily review"></td>
+<td width="33%"><img src="docs/guide/shots/dark/qpage.webp" alt="A page of the Madinah muṣḥaf"></td>
+<td width="33%"><img src="docs/guide/shots/dark/qlearn.webp" alt="A memorising lesson with one verse lit on its page"></td>
 </tr>
 <tr>
 <td><b>The whole Qurʾān</b><br>Your khatm share, sūrah, juzʾ and ḥizb index, saved verses, and a 604-page map.</td>
-<td><b>The Madinah muṣḥaf</b><br>604 pages in the Complex's page fonts, dimmed at night, with mark as read, meaning and 36 recitations.</td>
-<td><b>Memorisation and review</b><br>Mark what you know by juzʾ or sūrah, revise due pages, and test yourself with hidden text.</td>
+<td><b>The Madinah muṣḥaf</b><br>604 pages in the Complex's page fonts, dimmed at night, with mark as read, meaning and 41 recitations.</td>
+<td><b>Memorisation and review</b><br>Learn a verse at a time on its own page, follow your plan by week, month and year, and revise the pages that are due.</td>
 </tr>
 <tr>
 <td><img src="docs/guide/shots/dark/qlead.webp" alt="Passages for each rakʿah of prayer"></td>
@@ -123,6 +124,16 @@ What Adhkār does and how to use it, on one page that is quick to read on a phon
 <td><b>Passages for prayer</b><br>Suggested sūrahs or quarters for each rakʿah of Fajr, Maghrib and ʿIshāʾ from what you know.</td>
 <td><b>Tarāwīḥ</b><br>Whether you lead, pray behind an imam or pray at home, with reminders to revise tonight's portion.</td>
 <td><b>Sūrat al-Kahf</b><br>Opened straight in the muṣḥaf reader on Friday, with translation and recitation.</td>
+</tr>
+<tr>
+<td><img src="docs/guide/shots/dark/tjverse.webp" alt="The tajwīd rules of one verse, each with its reason"></td>
+<td><img src="docs/guide/shots/dark/tajwid.webp" alt="Tajwīd rules, principles and practice"></td>
+<td><img src="docs/guide/shots/dark/qprog.webp" alt="Memorising progress against the plan"></td>
+</tr>
+<tr>
+<td><b>Tajwīd on every verse</b><br>Hold a verse to see its rules, and why each one applies to those letters.</td>
+<td><b>Principles and practice</b><br>Nine principles and 38 rules with their pages in the book, and a quiz that returns to your weak spots.</td>
+<td><b>Your progress</b><br>Each week, month and year of memorising, and the day you finish.</td>
 </tr>
 </table>
 
@@ -272,7 +283,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 2. **Begin.** Choose English or العربية (Arabic mode shows Arabic alone), tell it your name and Brother or Sister, and choose your city or use your location. Prayer times are worked out on the device from then on.
 3. **Learn to count on your fingers.** A practice of under a minute teaches the three gestures: tap to begin, tap as you finish to move on at your pace, hold to pause. In **Reading** settings you can choose `1×`, `1.5×` or `2×` counting speed and `10×` or `100×` for the morning and evening tahlīl.
 4. **Follow Today.** The bottom bar holds **Today**, **Adhkār**, **Qurʾān**, **Tracker** and **Ṣalāh**. After Fajr Today leads with the morning adhkār; from ʿAṣr, the evening. Tap the avatar at the top right for **Profile**, **Reminders**, **Settings**, and light or dark mode. On Android, a **Finish setting up** checklist lists only permissions you have not yet granted.
-5. **Read the Qurʾān.** Open the **Qurʾān** tab for all 604 pages of the Madinah muṣḥaf. Set a khatm plan (during or after Ramaḍān), mark pages as read, track memorised pages for hidden-text review, pick passages per rakʿah for prayer, or follow tarāwīḥ.
+5. **Read the Qurʾān.** Open the **Qurʾān** tab for all 604 pages of the Madinah muṣḥaf. Set a khatm plan (during or after Ramaḍān), mark pages as read, memorise with a plan from **Memorised**, review the pages you know with hidden text, pick passages per rakʿah for prayer, or follow tarāwīḥ.
 6. **Log your prayers** by tapping each circle once you have prayed.
 7. **Ask, at the times of answer.** Write your duʿāʾs in **Duʿāʾ**; the app reminds you at the last third of the night and the last hour of Friday, if you wish. Open **Today → Notebook** for **Waṣiyyah**, **Habit tracker** and **Reflections**. Supported Android devices offer optional biometric unlock. Keep your password for encrypted backups.
 8. **Make it yours.** Open **Settings** from the avatar menu for theme and accent, Arabic size, prayer-time method, reminders, recitation downloads, local Wi-Fi sync, optional weekly backup copies to `Downloads/Adhkar` on Android, removing downloaded Qurʾān pages, and updates. **Backup & data › Reset settings** returns every setting to how it came, keeping your counts, logs and profile.
@@ -286,7 +297,7 @@ A simple path for the first week. The [illustrated guide](https://bashyr18.githu
 - **Qurʾān translation:** *The Clear Quran* (Dr Mustafa Khattab, Quran.com resource 131), used with permission.
 - **Hadith:** Arabic and the sunnah.com English from `fawazahmed0/hadith-api`, with grades as given on sunnah.com; only authentic narrations are used.
 - **Recitations:** Ḥiṣn al-Muslim recordings (`www.hisnmuslim.com`) and 36 Qurʾān recitations (`everyayah.com`, `cdn.mp3quran.net`), downloaded only when you ask, plus bundled generated-voice dhikr/prompt clips (marked "Generated voice"; never used for the Qurʾān).
-- **Fonts and datasets:** Quicksand, Amiri, Amiri Quran, IBM Plex Sans Arabic, Reem Kufi, Gulzar, Alkalami, Katibeh, and Aref Ruqaa + Alyamama (guide Arabic page) under the SIL Open Font License 1.1; offline city data derived from GeoNames (CC BY 4.0); optional weather and dust from Open-Meteo / Copernicus CAMS (CC BY 4.0).
+- **Fonts and datasets:** Quicksand, Amiri, Amiri Quran, Rubik, Reem Kufi, Gulzar, Alkalami, Katibeh, and Aref Ruqaa + Alyamama (guide Arabic page) under the SIL Open Font License 1.1; offline city data derived from GeoNames (CC BY 4.0); optional weather and dust from Open-Meteo / Copernicus CAMS (CC BY 4.0).
 
 Details, with every font and asset's terms, are in [NOTICE.md](NOTICE.md) and [guidelines/ASSETS.md](guidelines/ASSETS.md).
 

@@ -9,7 +9,7 @@
   width: 210mm;
   color: #1c1914;
   background: #fff;
-  font-family: 'Quicksand', 'Plex Arabic', system-ui, sans-serif;
+  font-family: 'Quicksand', 'Rubik Arabic', system-ui, sans-serif;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -989,7 +989,7 @@ body.has-qp .pr-prev + .pr-go {
   gap: 7mm;
   font:
     500 11pt/1.35 'Quicksand',
-    'Plex Arabic',
+    'Rubik Arabic',
     system-ui,
     sans-serif;
   color: #253832;

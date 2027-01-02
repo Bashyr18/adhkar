@@ -26,8 +26,7 @@ faults that only a screen-reader pass revealed.
 
 ## 2. Touch targets
 
-- **At least 40 dp** (105 px on a 2.625× screen) for anything tapped; 44 to 48 dp where it is used
-  often.
+- **44 dp** for anything tapped, 48 where it is used often; 40 is the least that passes.
 - **Keep a small look with a large touch area** using a pseudo-element:
   `.chk { position: relative } .chk::after { content: ''; position: absolute; inset: -8px; border-radius: 50% }`.
 - Links styled as text get `min-height: 40px; display: inline-flex; align-items: center`.

@@ -278,24 +278,32 @@
             .join(' · ');
   }
   A.acts['fr-all'] = function () {
-    var ar = A.ar(),
-      title = ar ? 'سنن يوم الجمعة' : 'The Sunnahs of Jumuʿah',
-      rows = SUNNAH.map(function (x, i) {
-        return [A.T(x.t), SAYS[x.id][ar ? 1 : 0], sources(x), when(SUNNAH, i)];
-      });
+    function build() {
+      var ar = A.ar();
+      return {
+        title: ar ? 'سنن يوم الجمعة' : 'The Sunnahs of Jumuʿah',
+        rows: SUNNAH.map(function (x, i) {
+          return [A.T(x.t), SAYS[x.id][ar ? 1 : 0], sources(x), when(SUNNAH, i)];
+        })
+      };
+    }
     A.openCardSheet(
       Object.assign({}, A.greetCard('jumuah'), {
         id: 'sunnahs',
-        title: title,
+        title: function () {
+          return A.ar() ? 'سنن يوم الجمعة' : 'The Sunnahs of Jumuʿah';
+        },
         arabic: '',
         draw: function (fmt, k, opts) {
-          return A.sunnahCard(title, rows, fmt, k, opts);
+          var b = build();
+          return A.sunnahCard(b.title, b.rows, fmt, k, opts);
         },
         text: function () {
+          var b = build();
           return A.withAppLink(
-            [title]
+            [b.title]
               .concat(
-                rows.map(function (r, i) {
+                b.rows.map(function (r, i) {
                   return (r[3] ? r[3] + '\n\n' : '') + A.fmtN(i + 1) + '. ' + r[0] + '\n' + r[1] + '\n' + r[2];
                 })
               )
@@ -325,6 +333,7 @@
       id = el.dataset.k;
     if (r[id]) delete r[id];
     else r[id] = Date.now();
+    if (id === 'kahf') delete r.kahfAuto;
     A.save();
     A.N.haptic(r[id] ? 'success' : 'tick');
     A.rerender();
@@ -837,8 +846,13 @@
       return;
     }
     var o = (S.prayed[d] = S.prayed[d] || {});
-    if (o.dhuhr) delete o.dhuhr;
-    else o.dhuhr = Date.now();
+    if (o.dhuhr) {
+      delete o.dhuhr;
+      if (A.markPrayedRemoved) A.markPrayedRemoved(d, 'dhuhr', true);
+    } else {
+      o.dhuhr = Date.now();
+      if (A.markPrayedRemoved) A.markPrayedRemoved(d, 'dhuhr', false);
+    }
     if (!Object.keys(o).length) delete S.prayed[d];
     A.save();
     if (o.dhuhr && A.checkBadges) A.checkBadges();
@@ -896,6 +910,7 @@
       r.kahf = Date.now();
       J().kahf.page = 0;
     }
+    delete r.kahfAuto;
     A.save();
     A.N.haptic(r.kahf ? 'success' : 'tick');
     if (r.kahf) A.toast(A.T('May Allah grant you light between the two Fridays'), 'heart');
@@ -936,6 +951,11 @@
     ['frs', 'Fares_Abbad_64kbps', 'Fāris ʿAbbād', 'فارس عباد'],
     ['lhd', '', 'Muḥammad al-Luḥaidān', 'محمد اللحيدان'],
     ['bna', '', 'Maḥmūd ʿAlī al-Bannā', 'محمود علي البنا'],
+    ['mst', '', 'Muṣṭafā Ismāʿīl', 'مصطفى إسماعيل'],
+    ['nan', '', 'Aḥmad Nuʿainiʿ', 'أحمد نعينع'],
+    ['khy', '', 'ʿAbdullāh Khayyāṭ', 'عبد الله خياط'],
+    ['rsh', '', 'Muḥammad Rashād ash-Sharīf', 'محمد رشاد الشريف'],
+    ['syg', '', 'Tawfīq aṣ-Ṣāyigh', 'توفيق الصايغ'],
     ['tbl', 'Mohammad_al_Tablaway_128kbps', 'Muḥammad aṭ-Ṭablāwī', 'محمد الطبلاوي'],
     ['hmu', 'Husary_Muallim_128kbps', 'al-Ḥuṣarī · teaching', 'الحصري · المعلّم', 1],
     ['hmj', 'Husary_128kbps_Mujawwad', 'al-Ḥuṣarī', 'الحصري', 1],

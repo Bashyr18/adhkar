@@ -460,7 +460,7 @@
       .map(function (x, i) {
         var title =
           (items.length > 1 ? A.fmtN(i + 1) + '. ' : '') +
-          A.T(x.title) +
+          (A.ar() && x.titleAr ? x.titleAr : A.T(x.title)) +
           (x.target > 1 ? '  (×' + A.fmtN(x.target) + ')' : '');
         var parts = [title, x.ar];
         if (A.showTr() && x.tr) parts.push(x.tr);
@@ -469,7 +469,7 @@
           parts.push(
             x.refs
               .map(function (r) {
-                return A.T(r.l);
+                return A.ar() && r.la ? r.la : A.T(r.l);
               })
               .join(' · ')
           );
@@ -614,7 +614,9 @@
   /* the share sheet: status or post, image or text */
   A.openShare = function (it, c) {
     A.openCardSheet({
-      title: A.T(it.title),
+      title: function () {
+        return A.ar() && it.titleAr ? it.titleAr : A.T(it.title);
+      },
       arabic: it.ar,
       draw: function (fmt, k, opts) {
         return A.shareCard(it, c.title, c.hue, fmt, k, opts);
@@ -625,56 +627,73 @@
       }
     });
   };
-  /* the foot of a share sheet: the picture first, then larger type (A+), plain text, a saved copy and the Arabic */
-  A.shareFoot = function (arabic) {
-    var key = function (act, icon, t, extra) {
-      return (
-        '<button type="button" class="ib" data-sh="' +
-        act +
-        '"' +
-        (extra || '') +
-        ' aria-label="' +
-        A.T(t) +
-        '" title="' +
-        A.T(t) +
-        '">' +
-        ic(icon, 's') +
-        '</button>'
-      );
-    };
+  /* the foot of a share sheet: the picture first, then larger type (A+), language toggle, plain text and a saved copy */
+  A.shareFoot = function (arabic, lang) {
+    var appAr = A.ar(),
+      curAr = lang ? lang === 'ar' : appAr,
+      alt = curAr !== appAr,
+      key = function (act, icon, t, extra) {
+        return (
+          '<button type="button" class="ib" data-sh="' +
+          act +
+          '"' +
+          (extra || '') +
+          ' aria-label="' +
+          A.T(t) +
+          '" title="' +
+          A.T(t) +
+          '">' +
+          ic(icon, 's') +
+          '</button>'
+        );
+      };
     return (
       '<div class="sh-foot"><button type="button" class="btn pri" data-sh="img">' +
       ic('share', 's') +
       A.T('Share image') +
       '</button>' +
       key('size', 'text', 'Larger text', ' aria-pressed="false"') +
-      key('txt', 'journal', 'Share text') +
+      '<button type="button" class="ib sh-lang' +
+      (alt ? ' on' : '') +
+      '" data-sh="lang" aria-pressed="' +
+      (alt ? 'true' : 'false') +
+      '" aria-label="' +
+      A.T(appAr ? 'Share in English' : 'Share in Arabic') +
+      '" title="' +
+      A.T(appAr ? 'Share in English' : 'Share in Arabic') +
+      '">' +
+      ic(appAr ? 'langEn' : 'langAr', 's') +
+      '</button>' +
+      key('txt', 'shareText', 'Share text') +
       (A.N.canSave() ? key('save', 'download', 'Save in full quality') : '') +
-      (arabic ? key('ar', 'copy', 'Copy the Arabic') : '') +
       '</div>'
     );
   };
   A.shareFmt =
     '<div class="seg sm sh-fmt"><button type="button" data-fmt="status" aria-pressed="true">Status</button><button type="button" data-fmt="post" aria-pressed="false">Post</button></div>';
   A.openCardSheet = function (card) {
-    A.sheet('Share', '<div class="shareprev"></div>' + (card.own ? '' : A.cardLooks()) + A.shareFoot(card.arabic), {
-      cls: 'ample pic',
-      head: A.shareFmt,
-      mount: function (sh, o) {
-        A.cardSheet(
-          sh,
-          o,
-          Object.assign({}, card, {
-            title: function () {
-              return card.title;
-            },
-            arabic: function () {
-              return card.arabic;
-            }
-          })
-        );
+    A.sheet(
+      'Share',
+      '<div class="shareprev"></div>' + (card.own ? '' : A.cardLooks()) + A.shareFoot(card.arabic, card.lang),
+      {
+        cls: 'ample pic',
+        head: A.shareFmt,
+        mount: function (sh, o) {
+          A.cardSheet(
+            sh,
+            o,
+            Object.assign({}, card, {
+              title: function () {
+                return typeof card.title === 'function' ? card.title() : card.title;
+              },
+              arabic: function () {
+                return typeof card.arabic === 'function' ? card.arabic() : card.arabic;
+              }
+            })
+          );
+        }
       }
-    });
+    );
   };
   function roundRect(g, x, y, w, h, r) {
     g.beginPath();
@@ -1708,6 +1727,8 @@
         if (R === r0 && !R.finished && R.visit === visit) next();
       }, 450);
   };
+  var lastRdLog = null,
+    lastRdUnsaved = null;
   A.acts['rd-log'] = function (el) {
     var d = el.dataset.d,
       p = el.dataset.p;
@@ -1717,18 +1738,60 @@
     }
     var o = (S.prayed[d] = S.prayed[d] || {});
     o[p] = Date.now();
+    if (A.markPrayedRemoved) A.markPrayedRemoved(d, p, false);
+    lastRdLog = { d: d, p: p, btn: el };
     A.save();
     A.N.sync();
     A.N.haptic('success');
-    A.toast(P.NAMES[p] + ' logged', 'check');
-    el.remove();
+    A.toast(
+      P.NAMES[p] + ' logged',
+      'check',
+      '<button type="button" class="btn sec sm" data-a="rd-log-undo">' + A.T('Undo') + '</button>'
+    );
+    el.hidden = true;
+  };
+  A.acts['rd-log-undo'] = function () {
+    if (!lastRdLog) return;
+    var u = lastRdLog,
+      o = S.prayed[u.d];
+    lastRdLog = null;
+    if (o) {
+      delete o[u.p];
+      if (A.markPrayedRemoved) A.markPrayedRemoved(u.d, u.p, true);
+      if (!Object.keys(o).length) delete S.prayed[u.d];
+      A.save();
+      A.N.sync();
+    }
+    $('#toast').classList.remove('on');
+    A.N.haptic('tick');
+    if (u.btn && u.btn.isConnected) u.btn.hidden = false;
+    else if (!R || !R.finished) A.rerender();
   };
   A.acts['rd-save'] = function (el) {
     var it = R.items[R.idx],
       on = A.toggleSaved(R.cid, it.id);
     A.N.haptic('click');
-    A.toast(on ? 'Saved' : 'Removed from saved', on ? 'bookmark' : null);
+    if (on) A.toast('Saved', 'bookmark');
+    else {
+      lastRdUnsaved = [R.cid, it.id];
+      A.toast(
+        'Removed from saved',
+        null,
+        '<button type="button" class="btn sec sm" data-a="rd-resave">' + A.T('Undo') + '</button>'
+      );
+    }
     paintPage(0);
+  };
+  A.acts['rd-resave'] = function () {
+    if (!lastRdUnsaved) return;
+    var cid = lastRdUnsaved[0],
+      id = lastRdUnsaved[1];
+    lastRdUnsaved = null;
+    if (!A.isSaved(cid, id)) A.toggleSaved(cid, id);
+    $('#toast').classList.remove('on');
+    A.N.haptic('tick');
+    if (R) paintPage(0);
+    else A.rerender();
   };
   A.acts['rd-share'] = function () {
     A.openShare(R.items[R.idx], R.c);

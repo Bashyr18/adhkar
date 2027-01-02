@@ -33,6 +33,17 @@ const mins = (s) => +s.slice(0, 2) * 60 + +s.slice(3);
     if (!/^(quran|say):/.test(k)) ok(!!globalThis.HADITH[k].g, 'hadith has a grade: ' + k);
   });
 }
+/* what a button does is found by its name: a name given twice leaves one of the two buttons doing the other's work */
+{
+  const seen = {};
+  for (const f of fs.readdirSync(path.join(ROOT, 'web/js')))
+    for (const m of fs
+      .readFileSync(path.join(ROOT, 'web/js', f), 'utf8')
+      .matchAll(/^ {2}(A\.acts(?:\['[^']+'\]|\.\w+)|K\.\w+) = (?!K\.|A\.acts|null)/gm))
+      (seen[m[1]] = seen[m[1]] || []).push(f);
+  const twice = Object.keys(seen).filter((k) => seen[k].length > 1);
+  ok(!twice.length, 'no action is defined twice: ' + twice.join(', '));
+}
 /* the version is defined once */
 const [vName, vCode] = fs.readFileSync(path.join(ROOT, 'VERSION'), 'utf8').replace(/\r/g, '').trim().split('\n');
 ok(/^\d+\.\d+(\.\d+)?$/.test(vName) && /^\d+$/.test(vCode), 'VERSION holds a name and a code');
@@ -511,6 +522,31 @@ shown.forEach(([f, src]) => {
   const cited = new Set([...js.matchAll(/'(Q|H):([a-z0-9:]+)'/g)].map((m) => (m[1] === 'Q' ? 'quran:' : '') + m[2]));
   ok(cited.size > 4, 'inheritance names its sources');
   for (const k of cited) ok(held.includes('"' + k + '"') || held.includes("'" + k + "'"), 'held: ' + k);
+}
+
+/* ---------- the opening pages, verse by verse ---------- */
+{
+  const d = (f) => / d="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, 'web/img', f), 'utf8'))[1].match(/M[^M]+/g);
+  for (const [p, from, to] of [
+    [1, 1, 7],
+    [2, 0, 5]
+  ]) {
+    const whole = d('quran-' + p + '.svg'),
+      left = new Map();
+    for (const q of whole) left.set(q, (left.get(q) || 0) + 1);
+    let n = 0,
+      mine = true;
+    for (let a = from; a <= to; a++)
+      for (const q of d('quran-' + p + '-' + a + '.svg')) {
+        n++;
+        if (!left.get(q)) mine = false;
+        else left.set(q, left.get(q) - 1);
+      }
+    ok(
+      mine && n > 300 && whole.length - n < 70,
+      'page ' + p + ': each verse is the page\u2019s own outlines, none twice'
+    );
+  }
 }
 
 console.log(pass + ' passed, ' + fail + ' failed');

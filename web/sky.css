@@ -112,6 +112,7 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  contain: layout paint style;
   pointer-events: none;
 }
 .sky .stars {

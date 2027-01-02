@@ -183,6 +183,22 @@ dump, touch targets, TalkBack's limits on the emulator).
   added 15 lands and storms and came out level: cold start 853 → 874 ms, tab switch 95th 85 to 101 → 93 to 101 ms.
 - A check that fails first time may be measuring itself. Confirm by eye before "fixing" the app or loosening the check.
 
+## 7d. Checks added with 14.26.1
+
+- **Press areas** (`tools/touch-check.js`): every control, on every screen, in both languages, at 320 and 412 px. Aim for 44 px, and grow the press area, not the picture.
+- **The phone's largest text** (`tools/large-text-check.js`): no word cut, no button pushed off the screen.
+- **Fonts** (`tools/font-check.js`): asks the browser which font really drew each letter, so an Arabic letter never falls to the device's own.
+- **Names the shells must know** (`tools/bridge-check.js`): every download in the web data is on the Android, Windows and iOS lists.
+- **Sample data in the pictures is a test too.** Taking the guide's pictures with a real plan showed an empty strip and a wrong label no check had looked for. Look at each new picture at full size before it is published.
+
+## 7e. Checks added with 14.27.0
+
+- **Tajwīd** (`tools/tajwid-check.js`, a second): every verse read by the engine, then held against two witnesses that did not
+  make it: the signs printed in the muṣḥaf, and an independent data set. Counts per rule are fixed, so a change made for one
+  word shows wherever else it lands.
+- **Do and undo**: each log is made and cleared, and the record compared whole. Deleting asks first only where words are lost.
+- **Old installs and new data**: a new reciter must be on the allow-list of the version that reads it, or it is silent.
+
 ## 8. How to report
 
 At the end of each round, report:

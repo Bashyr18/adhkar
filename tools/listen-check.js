@@ -22,7 +22,7 @@ module.exports = async function (p) {
       if (!m) throw new Error(cue);
       if (!m[3]) return [+m[1], +m[2]];
       /* read apart from the app's own reading of the same table */
-      var ABC = ''; for (var c = 35; c < 127; c++) if (c !== 39 && c !== 92) ABC += String.fromCharCode(c);
+      var ABC = ''; for (var c = 35; c < 182; c++) if (c !== 39 && c !== 92 && (c < 127 || c > 160)) ABC += String.fromCharCode(c);
       var t = QURAN_CUTS[m[4]].c[m[1] - 1], at = [], sum = 0;
       for (var i = 0; i < t.length; i += 2) at.push((sum += ABC.indexOf(t[i]) * 90 + ABC.indexOf(t[i + 1])) * 25);
       var now = at[m[2] - 1] + (+m[5] || 0) + ms, a = +m[2];
@@ -297,6 +297,35 @@ module.exports = async function (p) {
     );
     await act('q-stop');
   }
+  /* in a lesson the verse being learnt is heard over and over, and no other; said from memory, it is quiet */
+  await ev("A.go('#/quran');true");
+  await wait("!document.querySelector('.qr-track')");
+  await ev(
+    `T.clean();T.heard=[];A.S.quran.hz.now={set:[[18,1,4]],i:2,c:0,n:5,t:1};A.S.quran.hz.on=true;A.S.quran.hz.echo=false;A.S.hints.hzlook=1;A.go('#/q/293/learn');true`
+  );
+  await wait("!!document.querySelector('.qr.hz .q-w:not(.hzd)')");
+  await act('hz-listen');
+  await wait('T.on&&T.q.length>4');
+  await wait('T.i>3');
+  assert.equal(await ev('[...new Set(T.heard)].join()'), '18:2', 'only the verse of the lesson is heard');
+  for (let i = 0; i < 5; i++) await act('hz-count');
+  await wait('!T.on');
+  assert.equal(await ev('A.quran.sounding()'), false, 'it is quiet when it is said from memory');
+  await act('hz-listen');
+  await wait('T.on');
+  await ev("A.go('#/quran');true");
+  await wait('!T.on');
+  /* "Repeat after": heard once, then a silence of its own length for the reader, which is counted; then heard again */
+  await ev(
+    `T.clean();T.heard=[];A.S.quran.hz.now={set:[[18,1,4]],i:2,c:0,n:5,t:2};A.S.quran.hz.echo=true;A.go('#/q/293/learn');true`
+  );
+  await wait("!!document.querySelector('.qr.hz .q-w:not(.hzd)')");
+  await act('hz-listen');
+  await wait("!!document.querySelector('.qr.turn')");
+  assert.equal(await ev('T.on'), false, 'the reciter is quiet while it is the reader’s turn');
+  await wait('A.S.quran.hz.now.c>=2');
+  assert.equal(await ev('[...new Set(T.heard)].join()'), '18:2', 'the same verse comes back after the reader');
+  await wait('A.S.quran.hz.now.i===3&&!T.on');
   assert.equal(await ev('WRONG.join()'), '', 'nothing went wrong on the way');
   console.log('Recitation: the verse lit is the verse heard, through late, failed and missing recordings');
 };

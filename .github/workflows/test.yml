@@ -42,6 +42,7 @@ jobs:
           node tools/test.js
           node tools/audit-religion.js
           node tools/find-test.js
+          node tools/tajwid-check.js
           node tools/answers-test.js
       - name: Interface tests
         run: node tools/smoke.js

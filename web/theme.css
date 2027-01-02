@@ -412,8 +412,7 @@ body::before {
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--h) 30%, transparent) 40%, transparent 70%);
-  opacity: 0.25;
-  animation: breathe 4s ease-in-out infinite;
+  opacity: 0.28;
 }
 @keyframes breathe {
   50% {
@@ -2203,11 +2202,6 @@ a,
 .idle *::before,
 .idle *::after {
   animation-play-state: paused !important;
-}
-.list > .li,
-.list > .set {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 58px;
 }
 /* instant press feedback across every tappable surface (transform & opacity only, zero delay) */
 .is-pressed:where(.btn, a.card, button.card, .feature, .qa a, .qa button, .jr, .jp, .rm-do, .xp-i, .opt, .fr-kahf-go) {
@@ -5295,11 +5289,21 @@ html.calm .dnudge.dn-island.in {
   width: 46px;
   height: 46px;
   background: var(--s2);
+  border: 1px solid var(--line);
+  transition:
+    transform 0.14s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+.sh-foot .ib:active {
+  transform: scale(0.92);
 }
 .sh-foot .ib.on {
-  background: var(--gold-soft);
-  border-color: var(--gold-line);
+  background: color-mix(in srgb, var(--gold) 15%, var(--s2));
+  border-color: color-mix(in srgb, var(--gold) 52%, transparent);
   color: var(--gold2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 @media (max-width: 380px) {
   .sh-foot {
@@ -5488,9 +5492,10 @@ html.calm .dnudge.dn-island.in {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 40px;
   list-style: none;
   cursor: pointer;
-  padding: 4px 10px;
+  padding: 6px 12px;
   border-radius: 99px;
   font-size: 11.5px;
   font-weight: 700;
@@ -5976,7 +5981,7 @@ body.reading-down .back {
   margin-top: 14px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 .lp-do .eyebrow {
   margin: 0 4px 2px;
@@ -6447,7 +6452,7 @@ html[dir='rtl'] body .trk-phrase .tr {
 }
 .counter.pace.running .halo {
   opacity: 0.45;
-  animation-duration: 2.4s;
+  animation: breathe 2.4s ease-in-out infinite;
 }
 .counter.pace.paused .pr {
   opacity: 0.55;
@@ -10847,20 +10852,33 @@ html.has-rail .view:not([data-cap='today']) > .top .me-btn {
   border: 1px solid var(--line2);
   box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.55);
   outline: 0;
-  animation: drop-in 220ms cubic-bezier(0.22, 0.9, 0.3, 1);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  contain: layout style;
+  animation: drop-in 180ms cubic-bezier(0.22, 0.9, 0.3, 1);
 }
-/* It unrolls from its button and is solid from the first moment: let through, its words and those beneath it were mixed
-   for a blink, and that was seen as a flash. The room about it is for its shadow. */
+/* Solid from the first frame (never semi-transparent over the words beneath) on GPU transform only;
+   a distinct close keyframe prevents CSS from snapping a finished animation back to frame 0. */
 .drop.out {
-  animation: drop-in 130ms ease-in reverse forwards;
+  animation: drop-out 110ms ease-in forwards;
   pointer-events: none;
 }
 @keyframes drop-in {
   from {
-    clip-path: inset(0 0 100% 0 round 22px);
+    transform: translate3d(0, -8px, 0) scale(0.95);
   }
   to {
-    clip-path: inset(-64px -64px -90px round 22px);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+@keyframes drop-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.96);
   }
 }
 html.calm .drop {
@@ -11361,8 +11379,14 @@ html.calm .dr-sky i::after {
     gap: 0;
   }
   .top .acts .ib {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 44px;
+  }
+}
+@media (max-width: 359px) {
+  .top .acts .ib {
+    width: 40px;
+    height: 44px;
   }
 }
 @media (max-width: 359px) {
@@ -11579,18 +11603,18 @@ body:has(.rem-hub) #toast.on {
   .view[data-cap='today'] .up-chip span {
     display: none;
   }
-  .view[data-cap].compact .me-btn {
+  .view[data-cap].compact > .top .me-btn {
     width: 44px;
     height: 44px;
   }
-  /* by its own name: asked for as "i", every sheet of the sky was styled, and painted, again with the header */
-  .view[data-cap].compact .me-i {
+  /* direct-child scoped so toggling .compact never descends into .sky */
+  .view[data-cap].compact > .top .me-i {
     inset-inline-end: 0;
     bottom: 1px;
     width: 16px;
     height: 16px;
   }
-  .view[data-cap].compact .me-btn .avatar {
+  .view[data-cap].compact > .top .me-btn .avatar {
     transform: scale(0.78);
     box-shadow:
       0 0 0 3px var(--bg),
@@ -11638,27 +11662,22 @@ body:has(.rem-hub) #toast.on {
   .view[data-cap].compact > :is(.top, .cap-summary, .sr-bar)::before {
     opacity: 1;
   }
-  /* Under the title the bar keeps the one size, and is only moved up as the title draws in: made anew at another size in
-     the very moment it shows, a part of it was missing for a blink. */
+  /* Always the exact compact bar height: never overlaps the card below and never snaps vertically at the fold. */
   html:not(.has-rail) .view[data-cap] > .top::before {
     bottom: auto;
-    height: calc(var(--cap-rest, 100%) + 7px + var(--sat));
-    will-change: opacity, transform;
-  }
-  html:not(.has-rail) .view[data-cap].compact > .top::before {
-    transform: translateY(calc(var(--cap-h) - var(--cap-rest)));
+    height: calc(var(--cap-h) + 7px + var(--sat));
+    will-change: opacity;
   }
   .view[data-cap='search'].compact > .sr-bar::before {
     inset-inline: 0;
   }
-  /* Where the phone can, the scroll itself brings the bar in, so that a title never stands on the words that pass under it
-     while the page is busy. */
+  /* Where the phone can, the scroll itself brings the bar in, strictly within the compact bar band. */
   @supports (animation-timeline: scroll()) {
     html:not(.has-rail) .view[data-cap]:not([data-cap='profile'], [data-cap='search']) > .top::before {
       transition: none;
       animation: cap-bar linear both;
       animation-timeline: scroll(root);
-      animation-range: 2px 16px;
+      animation-range: 10px 28px;
     }
   }
   .view[data-cap] > .top .ib:focus-visible,
@@ -12689,6 +12708,8 @@ html[lang='ar']:not(.is-tab) .reader .rd-l {
   color: var(--h, var(--gold2));
 }
 .rem-ib {
+  position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   flex: none;
@@ -13471,6 +13492,9 @@ html:not(.calm) .fa-a:is(.fa-fwd, .fa-bwd) {
 .lp-body > .lp-act:last-child {
   margin-bottom: 4px;
 }
+.lp-do > .lp-act {
+  margin-bottom: 0;
+}
 /* the method and the ʿaṣr stay on one line beside the buttons */
 .top .tt > .eyebrow.clamp1 {
   display: block;
@@ -13643,4 +13667,54 @@ html:not(.calm) .fa-a:is(.fa-fwd, .fa-bwd) {
 }
 [dir='rtl'] .wasiyyah-x {
   margin: -6px 0 auto -8px;
+}
+
+/* ---------- room for a finger ----------
+   The shape stays as it is drawn; the place that answers a press is 44 px tall around it (tools/touch-check.js). */
+:is(
+  .acts > .ib,
+  .meta > .hij,
+  .sec > a,
+  .rem-card > .rem-title,
+  .rem-card > .rem-ref,
+  .hd-fold > summary,
+  .lp-alt > summary,
+  .chip,
+  .refs > a,
+  .stepper > button,
+  .deed-go,
+  .moon-note,
+  .pr-rail > button,
+  .seg.sm > button,
+  .t > a.gold,
+  .ct-ref
+) {
+  position: relative;
+}
+:is(
+  .acts > .ib,
+  .meta > .hij,
+  .sec > a,
+  .rem-card > .rem-title,
+  .rem-card > .rem-ref,
+  .hd-fold > summary,
+  .lp-alt > summary,
+  .chip,
+  .refs > a,
+  .stepper > button,
+  .deed-go,
+  .moon-note,
+  .pr-rail > button,
+  .seg.sm > button,
+  .t > a.gold,
+  .ct-ref,
+  .back
+)::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2) min(0px, (100% - 40px) / 2);
+}
+:is(.trk-chips, .sr-chips) {
+  padding-block: 4px;
+  margin-block: -4px;
 }

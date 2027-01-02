@@ -3,6 +3,7 @@
    2. Every page call across ALL web/js/*.js (A.N.call, AndroidBridge.*, DeskBridge.*, B.* in desk/print) has a home.
    3. Every reverse native callback (window.__native.<cb>) emitted by Android Java, Windows Rust, or iOS Swift is handled by web/js or shims.
    4. Security invariant: lockNotebook is triggered on background/minimize on Android, Windows, and iOS.
+   5. Every reciter on offer is on the list of addresses each platform may fetch from, or it would stay silent there.
    Run: node tools/bridge-check.js */
 'use strict';
 const fs = require('fs'),
@@ -111,6 +112,32 @@ const iosVC = read('ios/Adhkar/Sources/MainViewController.swift');
 if (!java.includes('__native.lockNotebook')) bad.push('Android MainActivity does not invoke __native.lockNotebook');
 if (!winMain.includes('__native.lockNotebook')) bad.push('Windows main.rs does not invoke __native.lockNotebook');
 if (!iosVC.includes('__native.lockNotebook')) bad.push('iOS MainViewController does not invoke __native.lockNotebook');
+
+/* the reciters: a folder of verses, or a folder of whole sūrahs */
+const friday = read('web/js/v-friday.js');
+const reciters = [
+  ...friday
+    .slice(friday.indexOf('RECITERS = ['), friday.indexOf('\n  ];', friday.indexOf('RECITERS = [')))
+    .matchAll(/^\s+\['(\w+)', '([^']*)'/gm)
+];
+const cuts = Object.fromEntries(
+  [...read('web/js/quran-cuts.js').matchAll(/"(\w+)":\{"d":"([^"]+)"/g)].map((m) => [m[1], m[2]])
+);
+const mayFetch = {
+  Android: read('android/src/com/adhkar/app/Audio.java'),
+  Windows: read('windows/app/src/store.rs'),
+  iOS: read('ios/Adhkar/Sources/AudioManager.swift')
+};
+if (reciters.length < 41) bad.push('the list of reciters could not be read');
+for (const [, id, dir] of reciters) {
+  const at = cuts[id]
+    ? 'https://cdn.mp3quran.net/audio/' + cuts[id] + '/'
+    : dir && 'https://everyayah.com/data/' + dir + '/';
+  if (!at) bad.push('reciter ' + id + ': no recording');
+  else
+    for (const k in mayFetch)
+      if (!mayFetch[k].includes('"' + at + '"')) bad.push('reciter ' + id + ': ' + k + ' may not fetch ' + at);
+}
 
 console.log(
   'bridge: ' +

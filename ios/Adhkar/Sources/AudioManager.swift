@@ -46,7 +46,12 @@ final class AudioManager: NSObject, AVAudioPlayerDelegate, URLSessionTaskDelegat
         "https://cdn.mp3quran.net/audio/khalid-jalil/r1/",
         "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
         "https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/",
-        "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/"
+        "https://cdn.mp3quran.net/audio/mahmoud-banna/r1/",
+        "https://cdn.mp3quran.net/audio/mustafa-ismail/r1/",
+        "https://cdn.mp3quran.net/audio/ahmad-naina/r1/",
+        "https://cdn.mp3quran.net/audio/abdullah-khayyat/r1/",
+        "https://cdn.mp3quran.net/audio/muhammad-shareef/r1/",
+        "https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/"
     ]
     static let maxBytes: Int64 = 12 * 1024 * 1024
 

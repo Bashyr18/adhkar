@@ -65,11 +65,25 @@
     var tp = $('[data-tp]', el);
     if (tp) tp.textContent = A.fmtN(todayOf(p.id));
   }
+  function nextTs(tr) {
+    var ts = Date.now(),
+      log = tr.log || [];
+    for (var i = 0; i < log.length; i++) if (log[i].t >= ts) ts = log[i].t + 1;
+    return ts;
+  }
   /* close the running session into the history log */
   function logSession() {
     var tr = T();
     if (!tr.live) return;
-    tr.log = (tr.log || []).concat([{ t: Date.now(), id: tr.cur, n: tr.live }]).slice(-200);
+    var ts = nextTs(tr),
+      entry = { t: ts, id: tr.cur, n: tr.live },
+      by = tr.liveBy && Object.keys(tr.liveBy).length ? tr.liveBy : null;
+    if (by) {
+      var keys = Object.keys(by);
+      if (keys.length > 1 || keys[0] !== A.keyAt(ts)) entry.d = Object.assign({}, by);
+    }
+    tr.log = (tr.log || []).concat([entry]).slice(-200);
+    tr.liveBy = {};
   }
   /* count n of a phrase on a day: the day, the phrase, the phrase on that day, all time */
   function credit(id, n, k) {
@@ -101,8 +115,84 @@
     }
   }
   function add(n) {
-    credit(A.trkPhrase().id, n, A.today());
+    var tr = T(),
+      k = A.today();
+    credit(A.trkPhrase().id, n, k);
+    tr.liveBy = tr.liveBy || {};
+    tr.liveBy[k] = (tr.liveBy[k] || 0) + n;
     A.save();
+  }
+  /* inverse of credit: take back a round or session recorded by mistake; returns the exact counts removed */
+  function debit(id, n, k, byDay) {
+    var tr = T(),
+      taken = { total: 0, per: 0, days: {}, pd: {} };
+    var beforeTot = tr.total || 0;
+    taken.total = Math.min(beforeTot, n);
+    tr.total = beforeTot - taken.total;
+    if (tr.per && tr.per[id] != null) {
+      taken.per = Math.min(tr.per[id], n);
+      tr.per[id] -= taken.per;
+      if (!tr.per[id]) delete tr.per[id];
+    }
+    function takeDay(dk, want) {
+      if (want <= 0) return 0;
+      var pdRow = tr.pd && tr.pd[dk],
+        pdHave = pdRow && pdRow[id] != null ? pdRow[id] : 0,
+        dayHave = tr.days && tr.days[dk] != null ? tr.days[dk] : 0,
+        gotPd = Math.min(pdHave, want),
+        dayAvail = dayHave;
+      /* when per-phrase records exist for this day without this phrase, never debit counts belonging to other phrases */
+      if (!pdHave && pdRow) {
+        var other = 0;
+        Object.keys(pdRow).forEach(function (k2) {
+          other += pdRow[k2] || 0;
+        });
+        dayAvail = Math.max(0, dayHave - other);
+      }
+      var gotDay = Math.min(dayAvail, pdHave ? gotPd : want);
+      if (gotDay > 0 && tr.days && tr.days[dk] != null) {
+        tr.days[dk] -= gotDay;
+        taken.days[dk] = (taken.days[dk] || 0) + gotDay;
+        if (!tr.days[dk]) delete tr.days[dk];
+      }
+      if (gotPd > 0 && tr.pd && tr.pd[dk] && tr.pd[dk][id] != null) {
+        tr.pd[dk][id] -= gotPd;
+        taken.pd[dk] = (taken.pd[dk] || 0) + gotPd;
+        if (!tr.pd[dk][id]) delete tr.pd[dk][id];
+        if (!Object.keys(tr.pd[dk]).length) delete tr.pd[dk];
+      }
+      return Math.max(gotDay, gotPd);
+    }
+    if (byDay && Object.keys(byDay).length) {
+      Object.keys(byDay).forEach(function (dk) {
+        takeDay(dk, byDay[dk]);
+      });
+    } else {
+      var left = n - takeDay(k, n);
+      /* legacy cross-midnight session: counted the day before, closed after midnight */
+      if (left > 0 && A.shift) takeDay(A.shift(k, -1), left);
+    }
+    return taken;
+  }
+  function restoreTaken(id, taken) {
+    var tr = T();
+    if (!taken) return;
+    if (taken.total) tr.total = (tr.total || 0) + taken.total;
+    if (taken.per) {
+      tr.per = tr.per || {};
+      tr.per[id] = (tr.per[id] || 0) + taken.per;
+    }
+    Object.keys(taken.days || {}).forEach(function (dk) {
+      if (!taken.days[dk]) return;
+      tr.days = tr.days || {};
+      tr.days[dk] = (tr.days[dk] || 0) + taken.days[dk];
+    });
+    Object.keys(taken.pd || {}).forEach(function (dk) {
+      if (!taken.pd[dk]) return;
+      tr.pd = tr.pd || {};
+      var row = (tr.pd[dk] = tr.pd[dk] || {});
+      row[id] = (row[id] || 0) + taken.pd[dk];
+    });
   }
   /* what the home-screen widget did while the app was closed: taps continue the same round as the app, a reset
      closes it, and a round finished on the fingers is logged as a session. Each event names its phrase and day. */
@@ -115,6 +205,7 @@
       if (e.k === 'reset') {
         logSession();
         tr.live = 0;
+        tr.liveBy = {};
         return;
       }
       if (e.k === 'pick') return void pick(e.id);
@@ -124,10 +215,26 @@
       }
       var n = Math.max(0, Math.min(10000, Math.round(+e.n || 0)));
       if (!n || !byId(e.id)) return;
-      credit(e.id, n, /^\d{4}-\d\d-\d\d$/.test(e.d || '') ? e.d : k);
+      var dk = /^\d{4}-\d\d-\d\d$/.test(e.d || '') ? e.d : k;
+      credit(e.id, n, dk);
       if (e.k === 'tap') {
-        if (e.id === tr.cur) tr.live = (tr.live || 0) + n;
-      } else tr.log = (tr.log || []).concat([{ t: +e.t || Date.now(), id: e.id, n: n }]).slice(-200);
+        if (e.id === tr.cur) {
+          tr.live = (tr.live || 0) + n;
+          tr.liveBy = tr.liveBy || {};
+          tr.liveBy[dk] = (tr.liveBy[dk] || 0) + n;
+        }
+      } else {
+        var ts = +e.t || nextTs(tr);
+        if (
+          (tr.log || []).some(function (x) {
+            return x.t === ts;
+          })
+        )
+          ts = nextTs(tr);
+        var entry = { t: ts, id: e.id, n: n };
+        if (dk !== A.keyAt(ts)) entry.d = { [dk]: n };
+        tr.log = (tr.log || []).concat([entry]).slice(-200);
+      }
       got += n;
     });
     A.save();
@@ -200,7 +307,17 @@
             esc(when) +
             '</div></div><span class="x num">' +
             A.fmtN(s.n) +
-            '</span></div>'
+            '</span><button type="button" class="ib ghost" style="width:44px;height:44px" data-a="trk-del-log" data-t="' +
+            s.t +
+            '" data-id="' +
+            esc(s.id) +
+            '" data-n="' +
+            s.n +
+            '" aria-label="' +
+            esc(A.T('Remove') + ' ' + (names[s.id] || A.T('Custom'))) +
+            '">' +
+            ic('close', 'xs') +
+            '</button></div>'
           );
         })
         .join('') +
@@ -218,6 +335,7 @@
     logSession();
     tr.cur = id;
     tr.live = 0;
+    tr.liveBy = {};
     var p = A.trkPhrase(),
       sn = SUNNAH[p.id];
     if (sn && sn.goal) tr.target = sn.goal;
@@ -426,10 +544,18 @@
               t2.live = round;
               add(round);
               logSession();
+              var lastEntry = (t2.log || [])[t2.log.length - 1];
               t2.live = 0;
               A.save();
               A.fx.done();
-              A.toast(A.fmtN(round) + ' · ' + label(p), 'check');
+              lastTrkUndo = lastEntry ? { mode: 'round', entry: lastEntry, k: A.today() } : null;
+              A.toast(
+                A.fmtN(round) + ' · ' + label(p),
+                'check',
+                lastTrkUndo
+                  ? '<button type="button" class="btn sec sm" data-a="trk-undo">' + A.T('Undo') + '</button>'
+                  : ''
+              );
               A.rerender();
             }
           });
@@ -547,17 +673,104 @@
           el.addEventListener('click', function (e) {
             var b = e.target.closest('[data-del]');
             if (!b) return;
-            /* what was counted stays with the phrase it was said for */
-            if (tr.cur === b.dataset.del) pick('subhanallah');
-            tr.custom = tr.custom.filter(function (c) {
-              return c.id !== b.dataset.del;
-            });
-            A.save();
+            var delId = b.dataset.del,
+              item = (tr.custom || []).filter(function (c) {
+                return c.id === delId;
+              })[0];
+            if (!item) return;
             o.close();
-            A.rerender();
+            A.confirm(
+              'Delete this phrase?',
+              label(item) + ' · ' + A.T('Past counts stay in your history.'),
+              'Delete',
+              function () {
+                /* what was counted stays with the phrase it was said for */
+                if (tr.cur === delId) pick('subhanallah');
+                tr.custom = (tr.custom || []).filter(function (c) {
+                  return c.id !== delId;
+                });
+                tr.removedCustom = tr.removedCustom || {};
+                tr.removedCustom[delId] = Date.now();
+                A.save();
+                A.rerender();
+              },
+              true
+            );
           });
         }
       }
+    );
+  };
+  var lastTrkUndo = null;
+  function logKey(x) {
+    return x.t + '|' + x.id + '|' + x.n;
+  }
+  A.acts['trk-undo'] = function () {
+    if (!lastTrkUndo) return;
+    var u = lastTrkUndo,
+      tr = T();
+    lastTrkUndo = null;
+    if (u.mode === 'round') {
+      var idx = (tr.log || []).lastIndexOf(u.entry);
+      if (idx < 0)
+        idx = (tr.log || []).findIndex(function (x) {
+          return x.t === u.entry.t && x.id === u.entry.id && x.n === u.entry.n;
+        });
+      if (idx >= 0) tr.log.splice(idx, 1);
+      tr.removedLog = tr.removedLog || {};
+      tr.removedLog[logKey(u.entry)] = Date.now();
+      debit(u.entry.id, u.entry.n, u.k, u.entry.d);
+    } else if (u.mode === 'restore') {
+      tr.log = (tr.log || []).concat([u.entry]).sort(function (a, b) {
+        return a.t - b.t;
+      });
+      if (tr.removedLog) delete tr.removedLog[logKey(u.entry)];
+      restoreTaken(u.entry.id, u.taken);
+    }
+    A.save();
+    $('#toast').classList.remove('on');
+    A.N.haptic('tick');
+    A.rerender();
+  };
+  A.acts['trk-del-log'] = function (el) {
+    var ts = +el.dataset.t,
+      sid = el.dataset.id,
+      sn = +el.dataset.n,
+      tr = T(),
+      idx = (tr.log || []).findIndex(function (x) {
+        return x.t === ts && (!sid || x.id === sid) && (!sn || x.n === sn);
+      });
+    if (idx < 0)
+      idx = (tr.log || []).findIndex(function (x) {
+        return x.t === ts;
+      });
+    if (idx < 0) return;
+    var s = tr.log[idx],
+      p = byId(s.id),
+      nm = p ? label(p) : A.T('Custom');
+    A.confirm(
+      'Remove this session?',
+      nm + ' · ' + A.fmtN(s.n),
+      'Remove',
+      function () {
+        var i = (tr.log || []).indexOf(s);
+        if (i < 0) return;
+        tr.log.splice(i, 1);
+        tr.removedLog = tr.removedLog || {};
+        tr.removedLog[logKey(s)] = Date.now();
+        var dayKey = A.keyAt(s.t),
+          taken = debit(s.id, s.n, dayKey, s.d);
+        A.save();
+        lastTrkUndo = { mode: 'restore', entry: s, k: dayKey, taken: taken };
+        A.N.haptic('tick');
+        A.rerender();
+        A.toast(
+          'Session removed',
+          'check',
+          '<button type="button" class="btn sec sm" data-a="trk-undo">' + A.T('Undo') + '</button>'
+        );
+      },
+      true
     );
   };
   A.acts['trk-stats'] = function () {

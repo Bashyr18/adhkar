@@ -13,7 +13,7 @@ PRELOAD = ['fonts/Quicksand-400-700-latin.woff2', 'fonts/Amiri-400-arabic.woff2'
 # Secondary routes and desktop-only code split out of cold-start app.js/app.css.
 # Dev mode (web/index.html) and jsdom smoke tests still load everything eagerly.
 CHUNKS = {
-    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/v-quran.js', 'js/ink.js', 'js/v-quran-home.js'],
+    'quran': ['quran.css', 'js/quran-data.js', 'js/mushaf.js', 'js/hifz.js', 'js/v-quran.js', 'js/ink.js', 'js/v-quran-home.js', 'js/v-hifz.js', 'js/tajwid.js', 'js/v-tajwid.js'],
     'quran-text': ['js/quran-text.js'],
     'quran-en': ['js/quran-en.js'],
     'quran-find': ['js/quran-find.js'],

@@ -13,9 +13,13 @@ READS = {  # the code in RECITERS (web/js/v-friday.js): mp3quran's number for th
     'sfi': (258, 'abdulrasheed-sufi/r3'), 'ay2': (320, 'muhammad-ayyub/r2'), 'krd': (221, 'raad-kurdi/r1'),
     'bll': (217, 'bandar-baleela/r1'), 'jll': (20, 'khalid-jalil/r1'), 'abk': (12, 'idrees-abkar/r1'),
     'lhd': (107, 'muhammad-luhaidan/r1'), 'bna': (121, 'mahmoud-banna/r1'),
+    'mst': (125, 'mustafa-ismail/r1'), 'nan': (9, 'ahmad-naina/r1'), 'khy': (61, 'abdullah-khayyat/r1'),
+    'rsh': (198, 'muhammad-shareef/r1'), 'syg': (17, 'tawfeeq-sayegh/r1'),
 }
-ABC = ''.join(chr(c) for c in range(35, 127) if chr(c) not in "\\'")
+# ninety letters, and a few more for the first of the two: a verse recited very slowly is longer than ninety nineties
+ABC = ''.join(chr(c) for c in [*range(35, 127), *range(161, 173), *range(174, 182)] if chr(c) not in "\\'")
 STEP = 25  # a fortieth of a second
+BR2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
 BR = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
 box = sys.argv[1]
 os.makedirs(box, exist_ok=True)
@@ -46,15 +50,18 @@ def tag_end(b):
 def frames(b):
     i, out = 0, []
     while i + 4 < len(b):
-        if b[i] != 255 or b[i + 1] & 0xFE != 0xFA:
+        # MPEG 1, or MPEG 2 at half the sampling rate: layer III in either
+        two = b[i + 1] & 0xFE == 0xF2
+        if b[i] != 255 or not (two or b[i + 1] & 0xFE == 0xFA):
             i += 1
             continue
-        br, sr = BR[b[i + 2] >> 4] if b[i + 2] >> 4 < 15 else 0, [44100, 48000, 32000, 0][b[i + 2] >> 2 & 3]
+        br = (BR2 if two else BR)[b[i + 2] >> 4] if b[i + 2] >> 4 < 15 else 0
+        sr = [44100, 48000, 32000, 0][b[i + 2] >> 2 & 3] // (2 if two else 1)
         if not br or not sr:
             i += 1
             continue
         out.append((i, br))
-        i += 144000 * br // sr + (b[i + 2] >> 1 & 1)
+        i += (72000 if two else 144000) * br // sr + (b[i + 2] >> 1 & 1)
     return out
 
 
@@ -91,7 +98,7 @@ def main():
             at.append(min(end, t[-1][2] + 400))
             q = [round(v / STEP) for v in at]
             steps = [q[0]] + [q[i + 1] - q[i] for i in range(len(q) - 1)]
-            assert min(steps[1:]) > 0 and max(steps) < 90 * 90, (code, s, min(steps[1:]), max(steps))
+            assert min(steps[1:]) > 0 and max(steps) < 102 * 90, (code, s, min(steps[1:]), max(steps))
             out[code]['h'].append([x['base'], x['br'], x['size']])
             out[code]['c'].append(''.join(ABC[v // 90] + ABC[v % 90] for v in steps))
     js = '/* where each verse begins in the reciters kept as whole sūrahs: written by tools/build_cuts.py from mp3quran.net */\n'

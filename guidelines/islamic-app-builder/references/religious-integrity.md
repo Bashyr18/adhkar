@@ -155,3 +155,14 @@ UI text is checked (in review, and with a grep in the smoke test where practical
   the reader, the dhikr-of-the-day card, the transliteration and translation lines, the share image,
   and the printed booklet. In al-Fātiḥah the basmalah is āyah 1, so it gets its own line as that
   āyah. Check the built APK and exe, not only the source.
+
+## Tajwīd worked out by code
+
+- The engine reads the app's own Ḥafṣ text and names the rule **and its cause in those letters**. No coloured muṣḥaf: the page stays
+  as it was printed, and a mark under one word is enough.
+- The wording of every rule and principle comes from one named book, with its page (*al-Tajwīd al-Muyassar*, King Fahd Complex,
+  4th ed.). Open the page and compare each statement with it by eye.
+- Two witnesses before it ships (the muṣḥaf's signs, an independent data set). Where they disagree, read the book; never tune the
+  engine to one of them. Words with a reading of their own (sakt, imālah, tashīl, ishmām) are listed by verse, not guessed.
+- Practice asks about real verses, returns to a rule after 1, 3, 7, 16 and 35 days or as soon as it is missed, and gives no points.
+- It teaches the eye. Say where a teacher is needed: the mouth is corrected by ear.

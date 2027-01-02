@@ -283,6 +283,13 @@
       'tarawih taraweeh qiyam al-layl qiyam night prayer ramadan imam lead التراويح تراويح قيام الليل قيام'
     ],
     [
+      'Tajwīd',
+      '#/quran/tajwid',
+      'wave',
+      'Qurʾān',
+      'tajweed tajwid rules principles makharij sifat waqf lahn tafkhim tarqiq fawatih ikhfa idgham iqlab izhar madd qalqalah ghunnah noon meem practise quiz التجويد تجويد أحكام قواعد مخارج صفات الوقف اللحن التفخيم الترقيق الفواتح الإخفاء الإدغام الإقلاب الإظهار المد القلقلة الغنة'
+    ],
+    [
       'Reading progress',
       '#/quran/progress',
       'insights',
@@ -971,11 +978,11 @@
           clearTimeout(pending);
           run();
         }
+        e.preventDefault();
+        /* on a phone the key ends the typing and shows what was found; a verse's number opens it */
+        if (A.phoneLayout() && matchMedia('(pointer: coarse)').matches && !/^\s*[\d٠-٩]/.test(q.value)) return q.blur();
         var f = $('.sr-row', el);
-        if (f) {
-          e.preventDefault();
-          f.click();
-        }
+        if (f) f.click();
       }
     });
     el.classList.toggle('sr-has', !!q.value);
@@ -989,13 +996,11 @@
         if (q.isConnected) A.verses('', function () {});
       });
     });
-    requestAnimationFrame(function () {
-      if (!q.isConnected || document.activeElement === q || el.contains(document.activeElement)) return;
-      q.focus();
-      try {
-        q.setSelectionRange(q.value.length, q.value.length);
-      } catch (e) {}
-    });
+    /* come back to, with what was found still there: the results are wanted, not the keyboard */
+    if (!(q.value && A.returned()))
+      requestAnimationFrame(function () {
+        A.type(q);
+      });
   }
   function paint() {
     var out = $('#qr');
@@ -1233,9 +1238,25 @@
     paint();
     q.focus();
   };
+  var lastRecent = null;
   A.acts['sr-forget'] = function () {
+    if (!(S.recent || []).length) return;
+    lastRecent = S.recent.slice();
     S.recent = [];
     A.save();
+    paint();
+    A.toast(
+      'Recent searches cleared',
+      null,
+      '<button type="button" class="btn sec sm" data-a="sr-undo">' + A.T('Undo') + '</button>'
+    );
+  };
+  A.acts['sr-undo'] = function () {
+    if (!lastRecent) return;
+    S.recent = lastRecent;
+    lastRecent = null;
+    A.save();
+    $('#toast').classList.remove('on');
     paint();
   };
   A.acts['sr-open'] = function (el, e) {

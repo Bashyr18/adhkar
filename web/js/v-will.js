@@ -2062,8 +2062,26 @@
     if (box) box.focus({ preventScroll: false });
   };
   A.acts['ws-del'] = function (el) {
-    r[el.dataset.k].splice(+el.dataset.i, 1);
-    again();
+    var k = el.dataset.k,
+      i = +el.dataset.i,
+      row = r[k] && r[k][i];
+    if (!row) return;
+    var hasText = Object.keys(row).some(function (f) {
+      return f !== 'u' && String(row[f] || '').trim();
+    });
+    function drop() {
+      if (!r[k] || r[k][i] !== row) return;
+      r[k].splice(i, 1);
+      again();
+    }
+    if (!hasText) return drop();
+    A.confirm(
+      L('Remove this item?', 'حذف هذا البند؟'),
+      String(row.n || row.who || row.v || L('It will be removed from this list.', 'سيُحذف من هذه القائمة.')),
+      L('Remove', 'حذف'),
+      drop,
+      true
+    );
   };
   A.acts['ws-unit'] = function (el) {
     var x = r.third[+el.dataset.i];
@@ -2202,85 +2220,91 @@
       res = solve(),
       pays = {},
       show = other && st.any,
-      name = other ? r.name || L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم');
+      hundred = M.percents(res);
     M.allocate(res, st.net).forEach(function (x) {
       pays[x.key] = (pays[x.key] || 0n) + x.amt;
     });
-    var say = function (f) {
-        return f.d === 1n
-          ? L('All', 'الكل')
-          : (A.ar() && NAMED[f.n + '/' + f.d]) || '\u2066' + A.fmtN(Number(f.n)) + '/' + A.fmtN(Number(f.d)) + '\u2069';
-      },
-      hundred = M.percents(res),
-      pct = function (k) {
-        return '\u2066' + percent(hundred[k]) + '\u2069';
-      },
-      num = function (f) {
-        return Number(f.n) / Number(f.d);
-      },
-      rows = res.groups
-        .filter(function (g) {
-          return g.share.n;
-        })
-        .map(function (g) {
-          return {
-            tone: +tone(g.key).replace(/\D/g, ''),
-            name: who(g.key, g.count),
-            n: g.count > 1 ? '× ' + A.fmtN(g.count) : '',
-            note:
-              g.count > 1
-                ? L('each ', M.PEOPLE[g.key][2] === 'f' ? 'لكل واحدة ' : 'لكل واحد ') +
-                  (show
-                    ? cash(pays[g.key] / BigInt(g.count))
-                    : say(g.each || { n: g.share.n, d: g.share.d * BigInt(g.count) }))
-                : '',
-            main: show ? cash(pays[g.key]) : say(g.share),
-            side: show ? say(g.share) + ' · ' + pct(g.key) : pct(g.key),
-            part: num(g.share)
-          };
-        }),
-      refs = [];
-    [
-      ['held', L('Kept aside for now', 'موقوف حتى يتبيّن')],
-      ['treasury', over(res)]
-    ].forEach(function (x) {
-      var f = res[x[0]];
-      if (f)
-        rows.push({
-          tone: 0,
-          name: x[1],
-          n: '',
-          note: '',
-          main: show ? cash(pays[x[0]] || 0n) : say(f),
-          side: show ? say(f) + ' · ' + pct(x[0]) : pct(x[0]),
-          part: num(f)
-        });
-    });
-    res.groups.forEach(function (g) {
-      proof(g).forEach(function (k) {
-        var t = A.T(A.refLabel(k));
-        if (refs.indexOf(t) < 0) refs.push(t);
+    function build() {
+      var name = other ? r.name || L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم'),
+        say = function (f) {
+          return f.d === 1n
+            ? L('All', 'الكل')
+            : (A.ar() && NAMED[f.n + '/' + f.d]) ||
+                '\u2066' + A.fmtN(Number(f.n)) + '/' + A.fmtN(Number(f.d)) + '\u2069';
+        },
+        pct = function (k) {
+          return '\u2066' + percent(hundred[k]) + '\u2069';
+        },
+        num = function (f) {
+          return Number(f.n) / Number(f.d);
+        },
+        rows = res.groups
+          .filter(function (g) {
+            return g.share.n;
+          })
+          .map(function (g) {
+            return {
+              tone: +tone(g.key).replace(/\D/g, ''),
+              name: who(g.key, g.count),
+              n: g.count > 1 ? '× ' + A.fmtN(g.count) : '',
+              note:
+                g.count > 1
+                  ? L('each ', M.PEOPLE[g.key][2] === 'f' ? 'لكل واحدة ' : 'لكل واحد ') +
+                    (show
+                      ? cash(pays[g.key] / BigInt(g.count))
+                      : say(g.each || { n: g.share.n, d: g.share.d * BigInt(g.count) }))
+                  : '',
+              main: show ? cash(pays[g.key]) : say(g.share),
+              side: show ? say(g.share) + ' · ' + pct(g.key) : pct(g.key),
+              part: num(g.share)
+            };
+          }),
+        refs = [];
+      [
+        ['held', L('Kept aside for now', 'موقوف حتى يتبيّن')],
+        ['treasury', over(res)]
+      ].forEach(function (x) {
+        var f = res[x[0]];
+        if (f)
+          rows.push({
+            tone: 0,
+            name: x[1],
+            n: '',
+            note: '',
+            main: show ? cash(pays[x[0]] || 0n) : say(f),
+            side: show ? say(f) + ' · ' + pct(x[0]) : pct(x[0]),
+            part: num(f)
+          });
       });
-    });
-    var card = {
-      title: name,
-      kicker: other ? L('An estate divided', 'قسمة تركة') : L('Waṣiyyah', 'الوصية'),
-      sum: show ? [L('For the heirs', 'للورثة'), cash(st.net)] : null,
-      rows: rows,
-      refs: [L('Madhhab: ', 'المذهب: ') + Z.schoolName(r)].concat(refs.slice(0, 4))
-    };
+      res.groups.forEach(function (g) {
+        proof(g).forEach(function (k) {
+          var t = A.T(A.refLabel(k));
+          if (refs.indexOf(t) < 0) refs.push(t);
+        });
+      });
+      return {
+        title: name,
+        kicker: other ? L('An estate divided', 'قسمة تركة') : L('Waṣiyyah', 'الوصية'),
+        sum: show ? [L('For the heirs', 'للورثة'), cash(st.net)] : null,
+        rows: rows,
+        refs: [L('Madhhab: ', 'المذهب: ') + Z.schoolName(r)].concat(refs.slice(0, 4))
+      };
+    }
     A.openCardSheet({
-      title: name,
+      title: function () {
+        return other ? r.name || L('The shares', 'الأنصبة') : L('If it were today', 'لو كان اليوم');
+      },
       hue: 'gold',
       draw: function (fmt, k, opts) {
-        return A.estateCard(card, fmt, k, opts);
+        return A.estateCard(build(), fmt, k, opts);
       },
       text: function () {
+        var c = build();
         return A.withAppLink(
-          name +
+          c.title +
             '\n\n' +
-            (card.sum ? card.sum.join(': ') + '\n' : '') +
-            rows
+            (c.sum ? c.sum.join(': ') + '\n' : '') +
+            c.rows
               .map(function (x) {
                 return x.name + (x.n ? ' ' + x.n : '') + ': ' + x.main + ' (' + x.side + ')';
               })

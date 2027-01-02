@@ -287,14 +287,31 @@
     var d = find(el.dataset.id);
     if (d) editor(d);
   };
+  var lastAnswered = null;
   A.acts['dua-done'] = function (el) {
     var d = find(el.dataset.id);
     if (!d) return;
     d.done = A.today();
+    lastAnswered = d.id;
     A.save();
     A.N.haptic('success');
     A.fx.done();
-    A.toast('Alḥamdulillāh. Recorded as answered.', 'heart');
+    A.toast(
+      'Alḥamdulillāh. Recorded as answered.',
+      'heart',
+      '<button type="button" class="btn sec sm" data-a="dua-undo">' + A.T('Undo') + '</button>'
+    );
+    A.rerender();
+  };
+  A.acts['dua-undo'] = function () {
+    var d = lastAnswered && find(lastAnswered);
+    lastAnswered = null;
+    if (d) {
+      delete d.done;
+      A.save();
+    }
+    $('#toast').classList.remove('on');
+    A.N.haptic('tick');
     A.rerender();
   };
   A.acts['dua-nudge'] = function (el) {

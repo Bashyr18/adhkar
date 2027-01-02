@@ -8,16 +8,17 @@
 - Arabic: https://bashyr18.github.io/adhkar/ar/
 - Source (GPL-3.0): https://github.com/Bashyr18/adhkar
 - Made by Bashir Badmus
-- Version 14.26.0
+- Version 14.27.0
 
 Adhkar brings your day of worship into one calm place: the whole Quran to read, hear and memorise, morning and evening adhkar (also written athkar or azkar), prayer times, Qibla, duas, clear fiqh answers, and now your wasiyyah and inheritance shares. Free, offline, with no ads, no account and no tracking.
 
 THE HOLY QURAN
 • All 604 pages in Madinah Mushaf script, with translation
-• 36 recitations, each verse lit as it is read, with repeat and speed
+• 41 recitations, each verse lit as it is read, with repeat and speed
 • Find a verse from a few words of it
 • A khatm plan spread over your prayers
-• Memorise, and revise on time
+• Memorise verse by verse with a plan, and revise on time
+• Tajwid on every verse, rules and principles from al-Tajwid al-Muyassar, spaced-repetition practice and 8K share cards
 • Choose what to recite in each rakah, for Qiyam al-layl and Tarawih
 
 DAILY ADHKAR
@@ -62,7 +63,7 @@ WIDGETS AND YOUR WATCH
 • Wear OS: next prayer, tasbih, Qibla, the moon, two tiles and six complications
 
 MAKE IT YOURS
-• Eleven quiet wallpapers in 8K for phone, tablet and desktop, with your own tone, a dhikr or your name
+• Fifteen quiet wallpapers in 8K for phone, tablet and desktop, with your own tone, a dhikr or your name
 • Share a verse, dhikr, answer or greeting as an 8K picture
 • Print booklets, a year planner, and timetables for your masjid
 • Light, dark, five accents, full Arabic

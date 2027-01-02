@@ -7,8 +7,8 @@
 :root {
   --f-ar: 'Amiri', 'Noto Naskh Arabic', serif;
   --f-q: 'Amiri Quran', 'Amiri', serif;
-  --f-serif: 'Quicksand', system-ui, sans-serif;
-  --f-ui: 'Quicksand', 'Plex Arabic', system-ui, -apple-system, Roboto, sans-serif;
+  --f-serif: 'Quicksand', 'Rubik Arabic', system-ui, sans-serif;
+  --f-ui: 'Quicksand', 'Rubik Arabic', system-ui, -apple-system, Roboto, sans-serif;
   --ar: 30px;
   --sat: env(safe-area-inset-top, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
@@ -792,6 +792,7 @@ button.card:active,
     transform var(--t-slow) var(--e-out),
     opacity var(--t-mid) var(--e-out);
 }
+.typing .nav,
 .nav.hide {
   transform: translate3d(0, 130%, 0);
   opacity: 0;
@@ -2895,6 +2896,7 @@ button.card:active,
 }
 .sheet.out {
   animation: sheetOut var(--t-mid) var(--e-out) forwards;
+  pointer-events: none;
 }
 @keyframes sheetIn {
   from {

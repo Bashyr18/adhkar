@@ -186,6 +186,7 @@
   K.log = function (from, to, how, day) {
     var k = day || A.today(),
       d = D(),
+      stampNow = Date.now(),
       had = {
         k,
         plan: d.planId,
@@ -195,8 +196,11 @@
         planPages: [],
         friday: [],
         credit: [],
-        joined: []
+        joined: [],
+        hifz: []
       };
+    d.dayStamp = d.dayStamp || {};
+    d.removedDays = d.removedDays || {};
     from = A.clamp(Math.round(from), 1, PAGES);
     to = A.clamp(Math.round(to), from, PAGES);
     const list = Array.isArray(d.days[k]) ? d.days[k] : (d.days[k] = []),
@@ -207,6 +211,12 @@
       if (!seen.has(p)) {
         list.push(p);
         had.added.push(p);
+      }
+      var dk = k + ':' + p;
+      /* only stamp when overriding a prior removal tombstone so dayStamp never grows unbounded */
+      if (d.removedDays[dk]) {
+        d.dayStamp[dk] = Math.max(stampNow, d.removedDays[dk] + 1);
+        delete d.removedDays[dk];
       }
       if (d.juzCredit[p]) {
         had.credit.push([p, d.juzCredit[p]]);
@@ -221,7 +231,21 @@
         d.khatm.read[p] = k;
         had.planPages.push(p);
       }
-      if (how !== 'read') practise(p, true);
+      if (how !== 'read') {
+        var prevPage = d.hifz[p] ? d.hifz[p].slice() : null,
+          prevStamp = d.pageStamp[p] || 0,
+          prevVerses = [];
+        eachVerse(p, null, function (vk) {
+          var vv = d.verses[vk];
+          if (vv && vv[0] && entry(p, vk) === vv) prevVerses.push([vk, vv.slice()]);
+        });
+        practise(p, true);
+        var nextVerses = prevVerses.map(function (it) {
+          return [it[0], it[1], d.verses[it[0]] ? d.verses[it[0]][3] : 0];
+        });
+        if (prevPage || prevVerses.length)
+          had.hifz.push({ p: p, page: prevPage, stamp: prevStamp, nextStamp: d.pageStamp[p] || 0, verses: nextVerses });
+      }
     }
     prune(d);
     joinRamadan();
@@ -234,24 +258,148 @@
   K.undo = function (o) {
     const d = D();
     if (!o || o.plan !== d.planId || d.closedPlans[o.plan]) return;
+    d.removedDays = d.removedDays || {};
+    d.dayStamp = d.dayStamp || {};
     if (o.at === d.at.t) d.atDone = o.next;
     const added = new Set(o.added),
-      pages = d.days[o.k];
+      pages = d.days[o.k],
+      t = Date.now();
     if (Array.isArray(pages)) {
       d.days[o.k] = pages.filter((p) => !added.has(p));
       if (!d.days[o.k].length) delete d.days[o.k];
     }
+    for (const p of o.added) {
+      var dk = o.k + ':' + p;
+      d.removedDays[dk] = Math.max(t, (d.dayStamp[dk] || 0) + 1);
+    }
     for (const p of o.planPages) if (d.khatm.read[p] === o.k) delete d.khatm.read[p];
     for (const [p, day] of o.credit) if (!d.juzCredit[p]) d.juzCredit[p] = day;
-    for (const [p, old, t] of o.friday)
-      if (d.fridayPages[p] === t) {
+    for (const [p, old, t2] of o.friday)
+      if (d.fridayPages[p] === t2) {
         if (old) d.fridayPages[p] = old;
         else delete d.fridayPages[p];
       }
-    for (const [j, t] of o.joined) if (juzs()[j] === t && K.juzDone(+j) < 1) delete juzs()[j];
+    for (const [j, t2] of o.joined) if (juzs()[j] === t2 && K.juzDone(+j) < 1) delete juzs()[j];
+    for (const h of o.hifz || []) {
+      if ((d.pageStamp[h.p] || 0) === h.nextStamp) {
+        if (h.page) d.hifz[h.p] = h.page.slice();
+        else delete d.hifz[h.p];
+        if (h.stamp) d.pageStamp[h.p] = h.stamp;
+        else delete d.pageStamp[h.p];
+      }
+      for (const [vk, prevV, nextSt] of h.verses || []) {
+        if (d.verses[vk] && d.verses[vk][3] === nextSt) d.verses[vk] = prevV.slice();
+      }
+    }
+    A.save(true);
+  };
+  /* take back pages recorded in error on a day; returns what K.relog needs to undo that removal */
+  K.unlog = function (from, to, day) {
+    var k = day || A.today(),
+      d = D(),
+      had = { k, plan: d.planId, removed: [], planPages: [], credit: [], friday: [], joined: [], kahf: null };
+    from = A.clamp(Math.round(from), 1, PAGES);
+    to = A.clamp(Math.round(to), from, PAGES);
+    const drop = new Set();
+    for (let p = from; p <= to; p++) drop.add(p);
+    /* snapshot juzʾ completed via khatm and Friday Kahf completion BEFORE removing anything */
+    const z = juzs(),
+      completeBefore = new Set();
+    for (const j of Object.keys(z)) if (K.juzDone(+j) >= 1) completeBefore.add(j);
+    const f = A.jumuah ? A.jumuah() : { on: false },
+      rec = f.on && S.jumuah && S.jumuah.days && S.jumuah.days[f.key],
+      kahfWholeBefore = !!(rec && rec.kahf && rec.kahfAuto && rec.kahfAuto === rec.kahf && A.keyAt(rec.kahf) === k);
+    if (Array.isArray(d.days[k])) {
+      had.removed = d.days[k].filter((p) => drop.has(p));
+      d.days[k] = d.days[k].filter((p) => !drop.has(p));
+      if (!d.days[k].length) delete d.days[k];
+    }
+    for (let p = from; p <= to; p++) {
+      if (d.khatm.on && d.khatm.read[p] === k) {
+        delete d.khatm.read[p];
+        had.planPages.push(p);
+      }
+      if (d.juzCredit[p] === k) {
+        had.credit.push([p, d.juzCredit[p]]);
+        delete d.juzCredit[p];
+      }
+      if (p >= 293 && p <= 304 && d.fridayPages[p] && A.keyAt(d.fridayPages[p]) === k) {
+        had.friday.push([p, d.fridayPages[p]]);
+        delete d.fridayPages[p];
+      }
+    }
+    if (!had.removed.length && !had.planPages.length && !had.credit.length && !had.friday.length) return had;
+    d.removedDays = d.removedDays || {};
+    d.dayStamp = d.dayStamp || {};
+    const stampNow = Date.now(),
+      touched = new Set(had.removed.concat(had.planPages));
+    for (const p of touched) {
+      var dk = k + ':' + p;
+      d.removedDays[dk] = Math.max(stampNow, (d.dayStamp[dk] || 0) + 1);
+    }
+    if (had.friday.length && kahfWholeBefore && rec && rec.kahf) {
+      had.kahf = [f.key, rec.kahf, rec.kahfAuto || 0];
+      delete rec.kahf;
+      delete rec.kahfAuto;
+    }
+    for (const j of completeBefore) {
+      if (z[j] && K.juzDone(+j) < 1) {
+        had.joined.push([j, z[j]]);
+        delete z[j];
+      }
+    }
+    prune(d);
+    A.save(true);
+    return had;
+  };
+  K.relog = function (o) {
+    const d = D();
+    if (!o) return;
+    d.dayStamp = d.dayStamp || {};
+    d.removedDays = d.removedDays || {};
+    const stampNow = Date.now();
+    if (o.removed.length) {
+      const list = Array.isArray(d.days[o.k]) ? d.days[o.k] : (d.days[o.k] = []),
+        seen = new Set(list);
+      for (const p of o.removed) {
+        if (!seen.has(p)) list.push(p);
+        var dk = o.k + ':' + p;
+        if (d.removedDays[dk]) {
+          d.dayStamp[dk] = Math.max(stampNow, d.removedDays[dk] + 1);
+          delete d.removedDays[dk];
+        }
+      }
+    }
+    if (o.plan === d.planId && !d.closedPlans[o.plan] && d.khatm.on)
+      for (const p of o.planPages) {
+        if (!d.khatm.read[p]) d.khatm.read[p] = o.k;
+        var pk = o.k + ':' + p;
+        if (d.removedDays[pk]) {
+          d.dayStamp[pk] = Math.max(stampNow, d.removedDays[pk] + 1);
+          delete d.removedDays[pk];
+        }
+      }
+    for (const [p, day] of o.credit || []) if (!d.juzCredit[p]) d.juzCredit[p] = day;
+    for (const [p, t] of o.friday) if (!d.fridayPages[p]) d.fridayPages[p] = t;
+    if (o.kahf && S.jumuah && S.jumuah.days) {
+      S.jumuah.days[o.kahf[0]] = S.jumuah.days[o.kahf[0]] || {};
+      if (!S.jumuah.days[o.kahf[0]].kahf) {
+        S.jumuah.days[o.kahf[0]].kahf = o.kahf[1];
+        if (o.kahf[2]) S.jumuah.days[o.kahf[0]].kahfAuto = o.kahf[2];
+      }
+    }
+    const z = juzs();
+    for (const [j, t] of o.joined) if (!z[j]) z[j] = t;
+    prune(d);
     A.save(true);
   };
   function prune(d) {
+    /* keep sync tombstones bounded: drop entries older than 180 days */
+    var old = Date.now() - 180 * 86400000;
+    for (var map of [d.dayStamp, d.removedDays]) {
+      if (!map) continue;
+      for (var mk of Object.keys(map)) if ((map[mk] || 0) < old) delete map[mk];
+    }
     var keys = Object.keys(d.days);
     if (keys.length < 730) return;
     keys
@@ -575,7 +723,7 @@
       due = '',
       learn = 0;
     if (d.rem.hifz) {
-      learn = K.known().learning;
+      learn = d.hz.on || K.recents().length ? 0 : K.known().learning;
       const seen = new Set();
       const pages = new Set(Object.keys(d.hifz).map(Number));
       for (const key of Object.keys(d.verses)) pages.add(K.pageOf(...key.split(':').map(Number)));
@@ -588,7 +736,20 @@
           if (!due || k < due) due = k;
         });
     }
-    return { kh: d.rem.khatm && K.khatm(), due: due, learn: learn };
+    /* the day's share is done: nothing more is asked for before tomorrow */
+    if (due && due <= A.today() && !K.due().length) due = A.shift(A.today(), 1);
+    return { kh: d.rem.khatm && K.khatm(), due: due, learn: learn, hz: d.rem.hifz && lessons() };
+  }
+  /* the days a lesson or a recitation of the recent ones is waiting: today only while something is left of it */
+  function lessons() {
+    const z = D().hz,
+      recent = K.recents(),
+      x = K.hzDay();
+    if (!z.on && !recent.length) return null;
+    return {
+      today: x.fresh || x.recent.length > 0,
+      day: (k) => recent.length > 0 || (z.on && !z.rest.includes(new Date(k + 'T12:00:00').getDay()))
+    };
   }
   K.ring = function (k, t, plan) {
     plan = plan || ringPlan();
@@ -642,7 +803,14 @@
           '#/q/tw'
         );
     }
-    if (plan.due && k >= plan.due)
+    if (plan.hz && (today ? plan.hz.today : plan.hz.day(k)))
+      add(
+        'hifz',
+        L('Your memorising for today', 'حفظك لهذا اليوم'),
+        L('Your lesson and what you have learnt lately', 'درسك وما حفظته قريبًا'),
+        '#/quran/known'
+      );
+    else if (plan.due && k >= plan.due)
       add(
         'hifz',
         L('Time to revise', 'حان وقت المراجعة'),
@@ -658,7 +826,7 @@
     var out = [],
       plan = ringPlan(),
       today = A.today();
-    if (!S.loc || (!plan.due && !plan.learn && !(plan.kh && plan.kh.on) && !D().rem.tw)) return out;
+    if (!S.loc || (!plan.due && !plan.learn && !plan.hz && !(plan.kh && plan.kh.on) && !D().rem.tw)) return out;
     for (var i = 0; i < days; i++) {
       var k = A.shift(today, i);
       out = out.concat(K.ring(k, A.pday(k), plan));
@@ -798,14 +966,25 @@
     const l = K.levelOf(p, p);
     return l.part === 1 ? l.level : 0;
   };
-  K.setLevel = function (from, to, level, scope) {
+  /* only: of these, what is already marked and nothing else. Returns what K.restore needs to put it all back. */
+  K.setLevel = function (from, to, level, scope, only) {
     const d = D(),
       t = A.today(),
-      stamp = Date.now();
+      stamp = Date.now(),
+      had = [];
     for (let p = from; p <= to; p++) {
       const part = [];
       let all = 0;
-      eachVerse(p, scope, (k) => part.push(k));
+      eachVerse(p, scope, (k) => {
+        const x = entry(p, k);
+        if (!only || (x && x[0])) part.push(k);
+      });
+      const old = { p, page: d.hifz[p] ? d.hifz[p].slice() : null, verses: {} };
+      eachVerse(p, null, (k) => {
+        const v = d.verses[k];
+        if (v && entry(p, k) === v) old.verses[k] = v.slice();
+      });
+      had.push(old);
       eachVerse(p, null, () => all++);
       if (!part.length) continue;
       if (part.length === all) {
@@ -829,6 +1008,50 @@
     }
     d.lead.plan = {};
     A.save();
+    return had;
+  };
+  /* A mark taken back: as it was, and newer than the change, so another device does not bring the change home again. */
+  K.restore = function (had) {
+    const d = D();
+    for (const o of had) {
+      let at = Math.max(Date.now(), (d.pageStamp[o.p] || 0) + 1);
+      eachVerse(o.p, null, (k) => {
+        if (d.verses[k]) at = Math.max(at, d.verses[k][3] + 1);
+        delete d.verses[k];
+      });
+      if (o.page) d.hifz[o.p] = o.page.slice();
+      else delete d.hifz[o.p];
+      d.pageStamp[o.p] = at;
+      for (const k of Object.keys(o.verses)) d.verses[k] = [o.verses[k][0], o.verses[k][1], o.verses[k][2], at + 1];
+    }
+    d.lead.plan = {};
+    A.save();
+  };
+  /* ---------- the review, so many pages a day ----------
+     What has just been marked would all fall due on one day a fortnight on. Begun here, it comes round a day's share at a
+     time, in the order of the muṣḥaf, the first of it today. */
+  K.beginReview = function (n) {
+    const d = D(),
+      t = A.today(),
+      from = A.shift(t, -1);
+    let i = 0;
+    for (let p = 1; p <= PAGES; p++) {
+      const x = d.hifz[p];
+      let apart = false;
+      eachVerse(p, null, (k) => {
+        if (d.verses[k] && entry(p, k) === d.verses[k]) apart = true;
+      });
+      if (!x || x[0] < 2 || x[1] !== t || apart) continue;
+      x[1] = from;
+      if (x[0] === 3) x[2] = Math.min(60, 1 + Math.floor(i++ / n));
+      d.pageStamp[p] = Math.max(Date.now(), (d.pageStamp[p] || 0) + 1);
+    }
+    Object.assign(d.rv, { n, step: 0, from });
+    A.save();
+  };
+  K.todayDone = function () {
+    const v = D().rv;
+    return v.day === A.today() ? v.done : [];
   };
   function practise(p, well) {
     const d = D();
@@ -854,6 +1077,8 @@
   }
   function advance(x, well) {
     if (!x) return;
+    /* gone over well twice in one day, it is still one day's review */
+    if (well && x[1] === A.today() && x[2] > 1) return;
     x[1] = A.today();
     if (well) {
       x[2] = Math.min(60, Math.max(3, Math.round((x[2] || 1) * 2)));
@@ -863,10 +1088,27 @@
       if (x[0] === 3) x[0] = 2;
     }
   }
+  /* lines recited from memory today */
+  function said(s, a) {
+    const h = D().hz.said,
+      t = A.today();
+    if (K.verseLines) h[t] = Math.round(((h[t] || 0) + K.verseLines(s, a)) * 100) / 100;
+  }
+  /* well: true, false, or the pages that slipped while the rest were known */
   K.reviewed = function (from, to, well, sura) {
     const d = D(),
-      key = A.today();
+      key = A.today(),
+      slips = Array.isArray(well) ? well : null;
+    if (d.rv.day !== key) Object.assign(d.rv, { day: key, done: [] });
     for (let p = from; p <= to; p++) {
+      if (slips) well = !slips.includes(p);
+      if (!d.rv.done.includes(p)) {
+        d.rv.done.push(p);
+        eachVerse(p, sura && 's' + sura, (k) => {
+          const x = entry(p, k);
+          if (x && x[0]) said(...k.split(':').map(Number));
+        });
+      }
       const first = Q.p[p - 1][0],
         last = K.last(p)[0];
       if (sura && (first !== sura || last !== sura)) {
@@ -887,7 +1129,8 @@
     }
     A.save();
   };
-  /* what should be gone over today: runs of neighbouring pages, the longest waiting first, five pages at most in one */
+  /* what should be gone over today: runs of neighbouring pages, the longest waiting first, five pages at most in one; and
+     no more than the day's share, where one was chosen */
   K.due = function () {
     var h = D().hifz,
       t = A.today(),
@@ -909,12 +1152,121 @@
         if (run && run.to === p - 1 && run.to - run.from < 4 && Q.p[p - 1][1] !== 1) {
           run.to = p;
           run.late = Math.max(run.late, late);
-        } else runs.push((run = { from: p, to: p, late: late, ago: A.daysBetween(x[1], t), level: x[0] }));
+        } else
+          runs.push(
+            (run = {
+              from: p,
+              to: p,
+              late: late,
+              ago: A.daysBetween(x[1], t),
+              level: x[0],
+              first: !!D().rv.from && x[1] === D().rv.from
+            })
+          );
       }
     }
-    return runs.sort(function (a, b) {
-      return b.late - a.late || a.level - b.level;
+    /* by a share a day, what has waited longest comes first, so that everything comes round and the weak pages, due
+       again so soon, never keep the strong ones out */
+    runs.sort(function (a, b) {
+      return (D().rv.n ? b.ago - a.ago : b.late - a.late) || a.level - b.level || a.from - b.from;
     });
+    if (!D().rv.n) return runs;
+    let left = D().rv.n - K.todayDone().length;
+    return runs.filter(function (r) {
+      if (left <= 0) return false;
+      r.to = Math.min(r.to, r.from + left - 1);
+      left -= r.to - r.from + 1;
+      return true;
+    });
+  };
+  /* ---------- memorising ----------
+     A lesson learnt is recited from memory every day until it has gone well on seven days; then it joins the review, which
+     comes back after three days, six, twelve, and so on to sixty. What to learn next is worked out in hifz.js. */
+  const FIRM = 7;
+  K.verseLevel = function (s, a) {
+    const x = entry(K.pageOf(s, a), s + ':' + a);
+    return x ? x[0] : 0;
+  };
+  /* the lessons still being made firm: one marked otherwise on the map meanwhile is let go */
+  K.recents = function () {
+    return D().hz.rec.filter(function (r) {
+      for (let a = r.a; a <= r.b; a++) if (K.verseLevel(r.s, a) === 1) return true;
+      return false;
+    });
+  };
+  /* those to recite today, in the order of the muṣḥaf, neighbours together */
+  K.recentDue = function () {
+    const t = A.today(),
+      out = [];
+    K.recents()
+      .filter((r) => r.l !== t)
+      .sort((x, y) => x.s - y.s || x.a - y.a)
+      .forEach(function (r) {
+        const was = out[out.length - 1];
+        if (was && was.s === r.s && was.b === r.a - 1 && was.list.length < 7) {
+          was.b = r.b;
+          was.list.push(r);
+        } else out.push({ s: r.s, a: r.a, b: r.b, list: [r] });
+      });
+    return out;
+  };
+  K.recited = function (list, slips) {
+    const t = A.today();
+    for (const r of list) {
+      if (slips.includes(r)) {
+        r.n = Math.max(0, r.n - 2);
+        r.x = t;
+      } else {
+        r.n++;
+        r.x = '';
+      }
+      if (r.l !== t) for (let a = r.a; a <= r.b; a++) said(r.s, a);
+      r.l = t;
+      if (r.n < FIRM) continue;
+      for (let a = r.a; a <= r.b; a++) {
+        const p = K.pageOf(r.s, a);
+        if (K.verseLevel(r.s, a) === 1) K.setLevel(p, p, 2, 'v' + r.s + ':' + a);
+      }
+    }
+    const left = K.recents();
+    D().hz.rec = left;
+    A.save();
+  };
+  /* a lesson learnt: its verses are being learnt, and it is recited daily from tomorrow */
+  K.learnt = function (set, redo) {
+    const z = D().hz,
+      t = A.today();
+    for (const [s, a, b] of set) {
+      const was = z.rec.find((r) => r.s === s && r.a === a && r.b === b);
+      for (let n = a; n <= b; n++)
+        if (!K.verseLevel(s, n)) K.setLevel(K.pageOf(s, n), K.pageOf(s, n), 1, 'v' + s + ':' + n);
+      if (was) Object.assign(was, { l: t, x: '' });
+      else if (!redo) z.rec.push({ s, a, b, n: 0, l: t, x: '' });
+    }
+    if (redo) z.redo = null;
+    else {
+      z.now = null;
+      z.last = t;
+      const day = z.done[t] || (z.done[t] = []);
+      for (const x of set) {
+        const id = x[0] + ':' + x[1] + '-' + x[2];
+        if (!day.includes(id)) day.push(id);
+      }
+    }
+    A.save();
+  };
+  /* what of it is still to be done today: recent lessons, one that slipped, a new one */
+  K.hzDay = function (k) {
+    const z = D().hz,
+      t = k || A.today(),
+      rest = z.rest.includes(new Date(t + 'T12:00:00').getDay());
+    return {
+      recent: K.recentDue(),
+      slip: K.recents().filter((r) => r.x === t),
+      /* a day still to come was written by a clock that was wrong */
+      fresh: z.on && !rest && z.last !== t,
+      rest: z.on && rest
+    };
   };
   K.known = function () {
     var h = D().hifz,
@@ -1028,7 +1380,8 @@
   };
   // Leading part of a shared page does not imply reciting its neighbours.
   K.logPassages = function (ranges, day) {
-    const pages = new Set();
+    const pages = new Set(),
+      logs = [];
     for (const [first, last] of ranges) for (let p = first.p; p <= last.p; p++) pages.add(p);
     for (const p of pages) {
       let whole = true;
@@ -1037,20 +1390,33 @@
         if (!ranges.some(([f, l]) => (s > f.s || (s === f.s && a >= f.a)) && (s < l.s || (s === l.s && a <= l.a))))
           whole = false;
       });
-      if (whole) K.log(p, p, 'prayed', day);
+      if (whole) logs.push(K.log(p, p, 'prayed', day));
     }
+    return logs;
   };
   K.led = function (list, day) {
-    var t = day || A.today();
-    K.logPassages(
+    var t = day || A.today(),
+      prev = {};
+    const logs = K.logPassages(
       list.map((id) => {
         const x = K.passage(id);
+        prev[id] = D().led[id];
         D().led[id] = t;
         return [x, { p: x.to, s: x.s, a: x.e }];
       }),
       t
     );
     A.save();
+    return { prev: prev, logs: logs };
+  };
+  K.unled = function (o) {
+    if (!o) return;
+    for (const id of Object.keys(o.prev || {})) {
+      if (o.prev[id]) D().led[id] = o.prev[id];
+      else delete D().led[id];
+    }
+    for (let i = (o.logs || []).length - 1; i >= 0; i--) K.undo(o.logs[i]);
+    A.save(true);
   };
   /* a passage's name, as it may come back from outside the page */
   K.isPassage = function (id) {

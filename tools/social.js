@@ -416,7 +416,7 @@ module.exports = async (page) => {
   await page.send('Page.navigate', { url });
   await page.wait(600);
   await page.eval(
-    `Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 20px "Plex Arabic"','أ')).concat(document.fonts.load('700 20px Quicksand','Aā'))).then(()=>1)`
+    `Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 20px "Rubik Arabic"','أ')).concat(document.fonts.load('700 20px Quicksand','Aā'))).then(()=>1)`
   );
   const play = process.env.SET === 'play';
   for (const id of Object.keys(play ? PLAY_T : T)) {

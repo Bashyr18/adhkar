@@ -4260,12 +4260,14 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
     'and so are the place in al-Kahf, its voice, and the iqāmah'
   );
 
-  /* a phrase of one's own, counted and then removed */
+  /* a phrase of one's own, counted and then removed (confirm before deleting) */
   S.tasbih.custom = [{ id: 'cx', tr: 'Mine', ar: '', en: '', n: 0 }];
   visit(env, '#/tracker/cx');
   S.tasbih.live = 12;
   a.acts['trk-custom']();
   env.w.document.querySelector('[data-del="cx"]').click();
+  ok(S.tasbih.custom.length === 1, 'tapping delete on a custom phrase asks before deleting');
+  env.w.document.querySelector('.sheet:not(.out) [data-ok]').click();
   ok(
     S.tasbih.cur === 'subhanallah' && !S.tasbih.live && !S.tasbih.custom.length,
     'its count does not pass to the next phrase when it is removed'
@@ -4912,6 +4914,348 @@ ok(/Ramaḍān Mubārak/.test(rt), 'Ramaḍān greeting in Ramaḍān');
   A.reset();
   A.importJSON(partialRecord);
   ok(K.passageKnown(K.passage(114)) && !K.passageKnown(K.passage(112)), 'verse exceptions survive restore');
+  /* a mark changed by mistake goes back exactly as it was, and is newer than the mistake on another device */
+  const before = JSON.stringify(
+    [604].map((p) => [K.levelOf(p, p, 's112'), K.levelOf(p, p, 's113'), K.levelOf(p, p, 's114')])
+  );
+  const mistake = K.setLevel(604, 604, 0);
+  const wrong = A.S.quran.pageStamp[604];
+  ok(!K.levelOf(604, 604).level, 'the page was cleared');
+  K.restore(mistake);
+  ok(
+    JSON.stringify([604].map((p) => [K.levelOf(p, p, 's112'), K.levelOf(p, p, 's113'), K.levelOf(p, p, 's114')])) ===
+      before && A.S.quran.pageStamp[604] > wrong,
+    'undo gives back every verse as it was'
+  );
+  /* the review begun: a share a day, the weak first, and everything round in the days that were promised */
+  {
+    const kept = JSON.stringify(A.S.quran);
+    K.setLevel(1, 604, 0);
+    K.setLevel(582, 601, 3);
+    K.setLevel(440, 445, 2);
+    K.beginReview(5);
+    const count = (l) => l.reduce((n, r) => n + r.to - r.from + 1, 0);
+    let due = K.due();
+    ok(count(due) === 5 && due[0].from === 440 && due[0].first, 'the first share is due at once, the weak pages first');
+    K.reviewed(440, 444, [442]);
+    ok(
+      A.S.quran.hifz[442][2] === 1 && A.S.quran.hifz[441][2] === 3 && K.todayDone().length === 5,
+      'only the page that slipped comes back tomorrow'
+    );
+    ok(!K.due().length, 'nothing more is asked for once the share is done');
+    A.S.quran.rem.hifz = 'asr';
+    ok(
+      !K.ring(A.today(), A.pday(A.today())).some((r) => /^qhifz/.test(r.id)),
+      'no reminder rings for a share already done'
+    );
+    const seen = new Set([440, 441, 442, 443, 444]);
+    const back = (n) => {
+      for (const p of Object.keys(A.S.quran.hifz)) A.S.quran.hifz[p][1] = A.shift(A.S.quran.hifz[p][1], -n);
+      A.S.quran.rv.day = A.shift(A.S.quran.rv.day, -n);
+    };
+    for (let i = 1; i < 6; i++) {
+      back(1);
+      for (const r of K.due()) {
+        for (let p = r.from; p <= r.to; p++) seen.add(p);
+        K.reviewed(r.from, r.to, true);
+      }
+    }
+    ok(seen.size === 26, 'twenty-six pages at five a day are all gone over in six days, not ' + seen.size);
+    A.S.quran = JSON.parse(kept);
+  }
+  /* memorising: the lessons, their steps, the days they are made firm in, and two devices */
+  {
+    const kept = JSON.stringify(A.S.quran),
+      z = () => A.S.quran.hz,
+      back = () => {
+        const d = (k) => k && A.shift(k, -1);
+        z().last = d(z().last);
+        for (const r of z().rec) Object.assign(r, { l: d(r.l), x: d(r.x) });
+        for (const x of Object.values(A.S.quran.hifz).concat(Object.values(A.S.quran.verses))) x[1] = d(x[1]);
+      };
+    K.setLevel(1, 604, 0);
+    for (const way of ['up', 'down', 's2', 's114', 'j1', 'j30'])
+      for (const size of [3, 5, 8, 15]) {
+        const seen = {};
+        let n = 0,
+          over = 0;
+        for (const l of K.lessons(way, size))
+          for (const [s, a, b] of l.set)
+            for (let v = a; v <= b; v++) {
+              if (seen[s + ':' + v]) over++;
+              seen[s + ':' + v] = 1;
+              n++;
+            }
+        const all = { up: 6236, down: 6236, s2: 286, s114: 6, j1: 148, j30: 564 }[way];
+        ok(n === all && !over, 'lessons ' + way + ' ' + size + ': every verse once, ' + n + ' of ' + all);
+        ok(
+          K.lessons(way, size).every((l) => l.lines <= size * 1.55 || l.set[0][1] === l.set[0][2]),
+          'lessons ' + way + ' ' + size + ': none is far longer than was asked for'
+        );
+      }
+    ok(
+      String(K.lessons('up', 5, 2).map((l) => l.set.join())) === '1,1,7,114,1,6' &&
+        String(K.lessons('down', 5, 2)[1].set[0].slice(0, 2)) === '2,1',
+      'al-Fātiḥah is first, whole, whichever way is taken'
+    );
+    const steps = K.lessonSteps({ set: [[78, 1, 6]], n: 10 });
+    ok(
+      steps.map((x) => x.k).join() === 'look,mem,look,mem,join,look,mem,join,look,mem,all,look,mem,join,look,mem,all' &&
+        steps[0].n === 10 &&
+        steps[1].n === 5 &&
+        steps[16].on.length === 6,
+      'each verse is looked at, said from memory and joined, and all of them together at the fourth and the last'
+    );
+    K.planLessons({ way: 's78', size: 5, reps: 10, rest: [] });
+    const first = K.openLesson();
+    first.i = 3;
+    ok(K.hzNext().kind === 'fresh' && K.openLesson().i === 3, 'a lesson left midway goes on from there');
+    K.learnt(first.set);
+    const [s, a, b] = first.set[0];
+    ok(
+      K.verseLevel(s, a) === 1 && K.verseLevel(s, b + 1) === 0 && !K.hzNext(),
+      'learnt, and nothing more is asked today'
+    );
+    ok(K.openLesson().set[0][1] === b + 1, 'the next lesson begins where the last one ended');
+    back();
+    ok(K.hzNext().kind === 'recent', 'the next day begins with what was learnt the day before');
+    K.recited(K.recentDue()[0].list, K.recents());
+    ok(K.hzNext().kind === 'slip', 'what slipped is gone over before anything new');
+    K.learnt(z().redo.set, true);
+    ok(K.hzNext().kind === 'fresh' && z().rec[0].n === 0, 'and then the new lesson follows');
+    for (let i = 0; i < 7; i++) {
+      back();
+      K.recited(K.recentDue()[0].list, []);
+    }
+    ok(
+      !K.recents().length && K.verseLevel(s, a) === 2 && !K.due().length,
+      'after seven good days it is firm, and joins the review'
+    );
+    back();
+    ok(K.due().length === 1 && K.due()[0].from === K.pageOf(s, a), 'the review asks for it from the next day');
+    K.reviewed(K.pageOf(s, a), K.pageOf(s, a), true);
+    const gap = A.S.quran.verses[s + ':' + a][2];
+    K.reviewed(K.pageOf(s, a), K.pageOf(s, a), true);
+    ok(A.S.quran.verses[s + ':' + a][2] === gap, 'gone over twice in one day it counts once');
+    const week = new Date(A.today() + 'T12:00:00').getDay();
+    K.planLessons({ way: 's78', size: 5, reps: 10, rest: [week] });
+    z().last = '';
+    ok(!K.hzDay().fresh && K.hzDay().rest, 'a day of rest asks for no new lesson');
+    K.planLessons({ way: 's78', size: 15, reps: 20, rest: [] });
+    ok(K.openLesson().n === 20, 'a lesson not yet begun follows the new plan');
+    /* kept and brought back, and joined with another device's */
+    K.learnt(K.openLesson().set);
+    const mine = A.exportJSON(),
+      n = z().rec.length;
+    A.reset();
+    A.importJSON(mine);
+    ok(
+      z().on && z().size === 15 && z().rec.length === n && K.recents().length === n,
+      'the plan and its lessons survive a backup'
+    );
+    A.importJSON(mine);
+    ok(z().rec.length === n, 'the same backup twice adds no lesson');
+    z().now = { set: [[78, 1, 400]], i: 0, c: 0, n: 10, t: 1 };
+    z().way = 's999';
+    z().rest = [0, 1, 2, 3, 4, 5, 6];
+    const odd = A.exportJSON();
+    A.reset();
+    A.importJSON(odd);
+    ok(!z().now && z().way !== 's999' && z().rest.length < 7, 'a damaged plan is put right');
+    /* how it is going: the plan's days and sums, lived through day by day */
+    const near = (x, y) => Math.abs(x - y) < 0.05,
+      night = () => {
+        back();
+        const d = (k) => k && A.shift(k, -1);
+        /* the clock stands still and the days are moved instead, so the days of rest move with them */
+        Object.assign(z(), { from: d(z().from), goal: d(z().goal), rest: z().rest.map((x) => (x + 6) % 7) });
+        for (const k of ['done', 'said'])
+          z()[k] = Object.fromEntries(Object.entries(z()[k]).map(([x, v]) => [d(x), v]));
+      },
+      begin = (x) => {
+        K.setLevel(1, 604, 0);
+        Object.assign(z(), { rec: [], now: null, redo: null, last: '', done: {}, said: {}, goal: '' });
+        K.planLessons(Object.assign({ way: 'up', size: 5, reps: 10, rest: [], yrs: 0 }, x));
+      };
+    for (const rest of [[], [5], [0, 1, 2, 3, 4, 5]])
+      for (const n of [1, 2, 3, 5, 10]) {
+        const x = { way: 'up', rest },
+          by = K.yearsOn(n),
+          size = K.sizeFor(x, by),
+          end = (s) => K.lessonsEnd({ way: 'up', rest, size: s }).end;
+        if (size < 40)
+          ok(
+            end(size) <= by && (size <= 1.5 || end(size - 0.5) > by),
+            n + ' years: ' + size + ' lines is the least that does it'
+          );
+      }
+    for (const rest of [[], [5], [1, 3, 5, 6]]) {
+      begin({ way: 'j30', size: 8, rest });
+      const goal0 = K.hzGoing(),
+        n0 = goal0.list.length;
+      ok(!goal0.ahead && goal0.part === 0 && goal0.end === z().goal, 'a plan begins on time, with nothing done');
+      ok(
+        near(
+          goal0.years.reduce((t, y) => t + y.plan, 0),
+          z().sum
+        ),
+        'the years together ask for the whole plan'
+      );
+      let days = 0,
+        odd = '',
+        taught = 0;
+      while (K.hzGoing().end && days < 400) {
+        if (K.hzDay().fresh) {
+          const g = K.hzGoing(),
+            due = g.next.filter((x) => x.n === 1);
+          if (g.ahead) odd += ' day ' + days + ': ' + g.ahead;
+          K.learnt(K.openLesson().set);
+          taught++;
+          for (const x of due)
+            if (x.kind === 's' && K.verseLevel(x.id, 1) < 1) odd += ' sūrah ' + x.id + ' was not complete';
+          const a = K.hzGoing();
+          if (!near(a.left + K.hzLog(a.from, A.today()).learnt, z().sum)) odd += ' sum on day ' + days;
+          if (a.ahead) odd += ' after day ' + days + ': ' + a.ahead;
+          if (!a.end) break;
+        }
+        night();
+        days++;
+      }
+      ok(!odd, 'kept to every day, it is on time every day' + odd);
+      ok(taught === n0 && z().goal === A.today(), 'and ends on the day that was set, after ' + n0 + ' lessons');
+      const g = K.hzGoing();
+      ok(
+        g.part === 1 &&
+          !g.next.length &&
+          near(
+            g.years.reduce((t, y) => t + y.got, 0),
+            z().sum
+          ),
+        'all of it learnt'
+      );
+    }
+    begin({ way: 'up', size: 5 });
+    for (let i = 0; i < 20; i++) {
+      if (i % 4) K.learnt(K.openLesson().set);
+      night();
+    }
+    let g = K.hzGoing();
+    ok(g.ahead === -5, 'five days missed are five days behind, not ' + g.ahead);
+    ok(g.pace > g.end, 'the recent pace ends later than the plan when days are missed');
+    const need = K.sizeFor(z(), z().goal);
+    ok(
+      need > 5 && K.lessonsEnd({ way: 'up', rest: [], size: need }).end <= z().goal,
+      'a little more a day reaches the date'
+    );
+    for (let i = 0; i < 7; i++) K.learnt(K.openLesson().set);
+    ok(K.hzGoing().ahead >= 1, 'more lessons in a day bring the end nearer');
+    const total = K.hzLog('2000-01-01', A.today()).learnt;
+    z().done[A.shift(A.today(), -400)] = ['1:1-7'];
+    ok(near(K.hzLog('2000-01-01', A.today()).learnt, total), 'a verse learnt twice is counted once');
+    const copy = JSON.stringify(z());
+    A.importJSON(A.exportJSON());
+    ok(
+      JSON.stringify(z().done) === JSON.stringify(JSON.parse(copy).done) && z().goal === JSON.parse(copy).goal,
+      'the history and the date survive a backup, and are not doubled'
+    );
+    z().done = { bad: ['1:1-7'], '2026-01-01': ['1:1-9', 'x', '1:1-7', '1:1-7'] };
+    z().said = { '2026-01-01': -4, '2026-01-02': 7 };
+    z().size = 5.3;
+    const worse = A.exportJSON();
+    A.reset();
+    A.importJSON(worse);
+    ok(
+      String(Object.entries(z().done)) === '2026-01-01,1:1-7' &&
+        String(Object.entries(z().said)) === '2026-01-02,7' &&
+        z().size === 5,
+      'a damaged history is put right'
+    );
+    const whole = A.exportJSON();
+    /* two devices: a lesson only looked at never puts aside one under way, whichever is joined to the other */
+    {
+      const set = [[78, 1, 5]],
+        state = (now) => {
+          A.reset();
+          K.planLessons({ way: 's78', size: 5, reps: 10, rest: [], yrs: 0 });
+          if (now) z().now = now;
+          else K.openLesson();
+          A.save();
+          return A.exportJSON();
+        },
+        begun = state({ set, i: 7, c: 3, n: 10, t: 1000 }),
+        looked = state(null);
+      for (const [a, b] of [
+        [begun, looked],
+        [looked, begun]
+      ]) {
+        A.reset();
+        A.importJSON(a);
+        A.mergeSync(b);
+        ok(z().now && z().now.i === 7 && z().now.c === 3, 'a lesson under way is kept when devices are joined');
+      }
+    }
+    /* changing how often a verse is repeated, or the days, never moves a date that was set by years */
+    {
+      A.reset();
+      const week = A.dow(A.today());
+      z().yrs = 3;
+      K.planLessons({ way: 'up', size: K.sizeFor({ way: 'up', rest: [] }, K.yearsOn(3)), reps: 10, rest: [], yrs: 3 });
+      z().goal = A.shift(z().goal, -365);
+      z().from = A.shift(A.today(), -365);
+      const goal = z().goal,
+        from = z().from;
+      K.planLessons({ way: 'up', size: z().size, reps: 20, rest: [], yrs: 3 }, goal);
+      ok(z().goal === goal && z().from === from && z().reps === 20, 'more repeats leave the finish date alone');
+      const size = K.sizeFor({ way: 'up', rest: [week] }, goal);
+      K.planLessons({ way: 'up', size, reps: 20, rest: [week], yrs: 3 }, goal);
+      ok(z().goal === goal && K.hzGoing().end <= goal, 'a day off keeps the date, and the share still reaches it');
+      /* paused, the date waits with it */
+      const ahead = K.hzGoing().ahead;
+      Object.assign(z(), { on: false, off: A.shift(A.today(), -60) });
+      z().goal = A.shift(goal, -60);
+      ok(K.hzGoing().goal === goal && K.hzGoing().ahead === ahead, 'sixty days of pause put nobody behind');
+      K.planLessons({ way: 'up', size, reps: 20, rest: [week], yrs: 3 }, K.hzGoal());
+      ok(z().on && !z().off && z().goal === goal, 'going on moves the date by the days it waited');
+      /* a clock that was wrong */
+      z().last = A.shift(A.today(), 400);
+      z().rest = [];
+      ok(K.hzDay().fresh, 'a last lesson in days to come does not stop the next');
+      z().rec = [{ s: 114, a: 1, b: 6, n: 1, l: A.shift(A.today(), 400), x: '' }];
+      K.setLevel(604, 604, 1, 's114');
+      ok(K.recentDue().length === 1, 'nor does it put off what was learnt lately');
+      const got = K.hzLog('2000-01-01', A.today()).learnt;
+      z().done[A.today()] = ['113:1-5'];
+      ok(near(K.hzLog('2000-01-01', A.today()).learnt, got), 'what is marked as not known is not counted as learnt');
+      /* without years: other days of the week move the last day, and what was done ahead stays ahead */
+      A.reset();
+      K.planLessons({ way: 's2', size: 5, reps: 10, rest: [], yrs: 0 });
+      const before = A.shift(A.today(), -40);
+      Object.assign(z(), { from: before, goal: A.shift(z().goal, 45) });
+      const was = K.hzGoing();
+      K.planLessons({ way: 's2', size: 5, reps: 10, rest: [week], yrs: 0 });
+      ok(
+        K.hzGoing().ahead === was.ahead && z().from === before && K.hzGoing().end > was.end,
+        'a day off moves the last day and keeps what was gained'
+      );
+      /* several sūrahs wiped at once come back as they were, a page they share too */
+      A.reset();
+      K.setLevel(600, 604, 3);
+      K.setLevel(K.sura(112).p, K.sura(112).p, 1, 's112');
+      const levels = () =>
+        JSON.stringify(
+          [...Array(5)].map((_, i) => [112, 113, 114].map((s) => K.levelOf(600 + i, 600 + i, 's' + s).level))
+        );
+      const marks = levels();
+      let had = [];
+      for (let s = 105; s <= 114; s++) had = K.setLevel(K.sura(s).p, K.suraEnd(s), 0, 's' + s).concat(had);
+      ok(levels() !== marks && !K.level(604), 'the sūrahs are wiped');
+      K.restore(had);
+      ok(levels() === marks && K.level(602) === 3, 'and undone, every page is as it was');
+      A.reset();
+      A.importJSON(whole);
+    }
+    A.S.quran = JSON.parse(kept);
+  }
   K.setLevel(604, 604, 1); /* learning: excluded */
   ok(K.canLead().length === 0, 'pages still being learnt are never offered for prayer');
   K.setLevel(602, 604, 3); /* strong: short sūrahs 106..114 */
@@ -5912,6 +6256,765 @@ setTimeout(function () {
     ok(!E.unlogged(today).length && !E.logAsk(today), 'nothing is asked during a break');
     ok(!eve.errors.length && !lg.errors.length, 'logging runs cleanly ' + eve.errors.concat(lg.errors).join(' | '));
     eve.w.close();
+  }
+  /* ---------- tajwīd: the page, a verse, a rule, and practice that learns from its answers ---------- */
+  {
+    const t0 = new Date('2026-11-17T09:00:00Z').getTime(),
+      day = 86400000,
+      words = (w) => w.eval(fs.readFileSync(path.join(WEB, 'js/quran-text.js'), 'utf8')),
+      BARE = { Undefined: /undefined|NaN|\[object/ };
+    for (const lang of ['en', 'ar']) {
+      const e = boot('2026-11-17T09:00:00Z', { ...settled, prefs: { ...settled.prefs, lang } }, words),
+        T = e.w.A,
+        U = T.tajwid.ui,
+        doc = e.w.document,
+        R = U.rules,
+        press = (s) => doc.querySelector(s).click();
+      let h = visit(e, '#/quran/tajwid');
+      ok(!BARE.Undefined.test(h), lang + ': the tajwīd page has every word');
+      ok(
+        doc.querySelectorAll('.tj-chs .tj-row').length === Object.keys(R).length,
+        lang + ': every rule is on the page, once'
+      );
+      ok(
+        doc.querySelectorAll('.tj-prins .tj-p').length === U.principles.length && U.principles.length >= 9,
+        lang + ': foundational tajwīd principles are on the page'
+      );
+      for (const pr of U.principles) {
+        ok(
+          [pr.n, pr.k, pr.d].every((p) => p && p.length === 2 && p[0] && /[\u0621-\u064a]/.test(p[1])) &&
+            pr.pts.length >= 3 &&
+            pr.p,
+          pr.id + ' principle is complete in both languages with book pages'
+        );
+      }
+      press('.tj-prins .tj-p[data-id="aqwa"]');
+      ok(
+        !!doc.querySelector('.tj-pts li') && !!doc.querySelector('.tj-mnem'),
+        lang + ': principle sheet opens with key and points'
+      );
+      press('[data-a="tj-prin-share"]');
+      ok(!!doc.querySelector('.sheet.pic .shareprev'), lang + ': principle opens its 8K share card');
+      T.closeSheets();
+      for (const r of Object.keys(R)) {
+        const x = R[r],
+          m = T.tajwid.read(e.w.QURAN_TEXT[x.x], x.x).find((y) => y.r === r);
+        ok(
+          [x.n, x.w, x.h].every((p) => p && p.length === 2 && p[0] && /[\u0621-\u064a]/.test(p[1])),
+          r + ' is told in both languages'
+        );
+        ok(x.p > 20 && x.p < 200, r + ' has its page in the book');
+        ok(m, r + ' is in its own example, ' + x.x);
+        ok(m && U.why(m) && !BARE.Undefined.test(U.why(m)), lang + ': ' + r + ' says why');
+        ok(
+          U.chapters.some((c) => c[0] === x.g),
+          r + ' belongs to a chapter'
+        );
+      }
+      /* whatever is found in the Qurʾān can be explained */
+      const silent = new Set(),
+        K0 = Object.keys(e.w.QURAN_TEXT);
+      for (let i = lang === 'en' ? 0 : 3; i < K0.length; i += 7)
+        for (const m of T.tajwid.read(e.w.QURAN_TEXT[K0[i]], K0[i]))
+          if (!R[m.r] || !U.why(m) || BARE.Undefined.test(U.why(m))) silent.add(m.r + ' ' + (m.why || ''));
+      ok(!silent.size, lang + ': every mark has its reason: ' + [...silent].join(', '));
+      /* a verse: the sheet, its chapters, the steps, a word and its rule */
+      T.quran.ui.tajwid(2, 255);
+      const first = doc.querySelector('.tj-card b').textContent;
+      press('[data-a="tj-go"][data-d="1"]');
+      ok(doc.querySelector('.tj-card b').textContent !== first, lang + ': the next rule comes');
+      press('[data-a="tj-tab"][data-v="madd"]');
+      ok(doc.querySelectorAll('.tj-page i.on').length, lang + ': a chapter shows its first place');
+      const all = [...doc.querySelectorAll('.tj-v')].map((x) => x.textContent.replace(/\s+/g, ' ').trim())[0];
+      ok(all === e.w.QURAN_TEXT['2:255'].replace(/\s+/g, ' ').trim(), lang + ': the verse is whole, letter for letter');
+      /* sharing a rule from a verse and from its rule sheet opens the share card with real words */
+      press('.tj-card [data-a="tj-share"]');
+      ok(!!doc.querySelector('.sheet.pic .shareprev'), lang + ': a verse rule opens its share sheet');
+      T.closeSheets();
+      T.quran.ui.tajwid(2, 255);
+      press('[data-a="tj-rule"]');
+      ok(doc.querySelector('.tj-when'), lang + ': the rule opens from the verse');
+      press('.tj-acts [data-a="tj-share"]');
+      ok(!!doc.querySelector('.sheet.pic .shareprev'), lang + ': the rule sheet shares its card too');
+      T.closeSheets();
+      /* a whole round, each answered right */
+      let nowOff = 0;
+      const realPerfNow = e.w.performance.now.bind(e.w.performance);
+      e.w.performance.now = () => realPerfNow() + nowOff;
+      T.S.learn.tj = {};
+      visit(e, '#/quran/tajwid');
+      press('.tj-hero [data-a="tj-quiz"]');
+      visit(e, '#/quran/tajwid/quiz');
+      const Z = U.state();
+      ok(Z.ask.length === 8 && new Set(Z.ask).size === 3, 'a first round teaches three rules: ' + Z.ask);
+      ok(Z.ask.every((r, i) => !i || r !== Z.ask[i - 1]) || Z.ask.length > 8, 'never the same rule twice running');
+      const answer = (right) => {
+        const q = U.question();
+        if (q.opts) {
+          ok(
+            q.opts.filter((o) => o.ok).length === 1 && new Set(q.opts.map((o) => o.t)).size === q.opts.length,
+            'one answer is right, and no two are alike'
+          );
+          doc.querySelectorAll('.qz-opt')[q.opts.findIndex((o) => !!o.ok === right)].click();
+        } else {
+          const b = [...doc.querySelectorAll('button.tj-w')],
+            hit = (x) =>
+              T.tajwid
+                .read(e.w.QURAN_TEXT[q.k], q.k)
+                .some((m) => m.r === q.r && (m.w === +x.dataset.w || m.w + 1 === +x.dataset.w));
+          (right ? b.find((x) => +x.dataset.w === q.m.w) : b.find((x) => !hit(x)) || b[0]).click();
+        }
+        return q;
+      };
+      for (let i = 0; i < 8; i++) {
+        answer(true);
+        ok(U.question().ok === true && doc.querySelector('[data-a="tj-next"]'), 'a right answer is known as right');
+        if (i === 0) {
+          press('[data-a="tj-next"]');
+          ok(Z.i === 0, lang + ': an instant double-tap does not skip the explanation');
+        }
+        nowOff += 600;
+        press('[data-a="tj-next"]');
+      }
+      ok(doc.querySelector('.qz-res') && Z.right === 8, lang + ': the round ends with what was done');
+      ok(!BARE.Undefined.test(doc.getElementById('app').innerHTML), lang + ': and says it in words');
+      ok(
+        Object.values(T.S.learn.tj).every((x) => x.b === 1),
+        'practising one day does not count as many: ' + JSON.stringify(T.S.learn.tj)
+      );
+      /* a wrong one goes back to the start, is remembered, and is asked again in the round */
+      T.S.learn.tj = { izhar: { b: 1, at: t0 - 2 * day, r: 1 }, ikhfa: { b: 5, at: t0 - 2 * day, r: 9 } };
+      press('[data-a="tj-again"]');
+      const Z2 = U.state();
+      ok(Z2.ask.includes('izhar') && !U.question().ok, 'what is due is asked');
+      ok(Z2.ask.length === 8, 'a round is eight');
+      const q = answer(false);
+      if (q.pick != null && !q.ok) {
+        ok(T.S.learn.tj[q.r].b === 0, 'a wrong answer sends the rule back');
+        ok(Z2.ask.slice(Z2.i + 1).includes(q.r), 'and it returns before the round ends');
+      }
+      visit(e, '#/quran/tajwid');
+      visit(e, '#/quran');
+      ok(
+        doc.querySelector('[href="#/quran/tajwid"]') && /tajw|تجويد/i.test(T.quran.ui.tajwidRow(1, 7)),
+        lang + ': the way in is on the home and beneath a verse'
+      );
+      ok(
+        T.searchAll(lang === 'en' ? 'tajweed' : 'تجويد').list.some((x) => x.d.href === '#/quran/tajwid'),
+        lang + ': it is found by search'
+      );
+      ok(!e.errors.length, lang + ': tajwīd runs cleanly ' + e.errors.join(' | '));
+      e.w.close();
+    }
+    /* what a damaged backup holds cannot break it, and of two devices the later answer is kept */
+    const s = boot('2026-11-17T09:00:00Z', {
+        ...settled,
+        learn: {
+          ...settled.learn,
+          tj: {
+            izhar: { b: 99, at: t0 + 9 * day },
+            ikhfa: 'x',
+            '<b>': { b: 1, at: 1 },
+            iqlab: { b: '2', at: t0 - day }
+          }
+        }
+      }),
+      tj = s.w.A.S.learn.tj;
+    ok(
+      tj.izhar.b === 5 && tj.izhar.at <= t0 + 60000 && tj.iqlab.b === 2 && Object.keys(tj).length === 2,
+      'the record of the rules is made sound: ' + JSON.stringify(tj)
+    );
+    s.w.close();
+  }
+  /* ---------- clearing a mistaken log, undo, and accidental delete guards across the app ---------- */
+  {
+    for (const lang of ['en', 'ar']) {
+      const e = boot('2026-11-17T14:00:00Z', {
+          ...settled,
+          prefs: { ...settled.prefs, lang },
+          cities: [
+            {
+              name: 'Makkah',
+              country: 'Saudi Arabia',
+              ar: 'مكة المكرمة',
+              cc: 'SA',
+              tz: 'Asia/Riyadh',
+              lat: 21.42,
+              lng: 39.82
+            }
+          ],
+          qada: { fajr: 2, dhuhr: 0, asr: 0, maghrib: 0, isha: 0, made: 0 },
+          journal: { items: [{ id: 'd1', text: 'Guidance', tag: '', since: '2026-11-10' }], nudge: {} },
+          recent: ['kursi']
+        }),
+        A = e.w.A,
+        doc = e.w.document;
+      /* Qurʾān: logged page can be unmarked later from the reader, and from Progress, both with Undo */
+      visit(e, '#/q/42');
+      const doneBtn = doc.querySelector('#qrDone');
+      A.acts['q-done'](doneBtn);
+      ok(A.quran.on(A.today()) === 1, lang + ': page 42 marked as read');
+      /* toast gone: tapping Done again asks to unmark */
+      A.acts['q-done'](doneBtn);
+      ok(
+        !!doc.querySelector('.sheet:not(.out) [data-ok]') && A.quran.on(A.today()) === 1,
+        lang + ': unmarking asks first'
+      );
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      ok(
+        A.quran.on(A.today()) === 0 && !!doc.querySelector('#toast [data-a="q-undo"]'),
+        lang + ': page 42 unmarked with Undo'
+      );
+      doc.querySelector('#toast [data-a="q-undo"]').click();
+      ok(A.quran.on(A.today()) === 1, lang + ': Undo restores unmarked page');
+      /* from Progress 30-day chart: unmark a mistaken range and undo */
+      A.quran.log(43, 45, 'read');
+      visit(e, '#/quran/progress');
+      doc.querySelector('[data-a="q-gby"][data-v="day"]').click();
+      ok(!!doc.querySelector('[data-a="q-day-edit"]'), lang + ': 30-day progress offers Edit on logged day');
+      doc.querySelector('[data-a="q-day-edit"]').click();
+      const form = doc.querySelector('.sheet:not(.out) form.qr-range');
+      form.querySelectorAll('input')[0].value = 43;
+      form.querySelectorAll('input')[1].value = 45;
+      form.dispatchEvent(new e.w.Event('submit', { bubbles: true, cancelable: true }));
+      ok(
+        JSON.stringify(A.S.quran.days[A.today()]) === '[42]' && !!doc.querySelector('#toast [data-a="q-day-undo"]'),
+        lang + ': Progress clears mistaken page range and offers Undo'
+      );
+      doc.querySelector('#toast [data-a="q-day-undo"]').click();
+      ok(A.quran.on(A.today()) === 4, lang + ': Progress Undo puts the pages back');
+      /* Tracker: removing a recent session asks first, debits counts, and offers Undo */
+      visit(e, '#/tracker');
+      A.S.tasbih.total = 33;
+      A.S.tasbih.days[A.today()] = 33;
+      A.S.tasbih.per = { subhanallah: 33 };
+      A.S.tasbih.pd = { [A.today()]: { subhanallah: 33 } };
+      A.S.tasbih.log = [{ t: Date.now(), id: 'subhanallah', n: 33 }];
+      visit(e, '#/tracker');
+      doc.querySelector('[data-a="trk-del-log"]').click();
+      ok(
+        A.S.tasbih.total === 33 && !!doc.querySelector('.sheet:not(.out) [data-ok]'),
+        lang + ': removing session asks first'
+      );
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      ok(A.S.tasbih.total === 0 && !A.S.tasbih.log.length, lang + ': confirmed session removal debits totals');
+      doc.querySelector('#toast [data-a="trk-undo"]').click();
+      ok(A.S.tasbih.total === 33 && A.S.tasbih.log.length === 1, lang + ': tracker Undo restores removed session');
+      /* Saved city: removes cleanly without a modal, and Undo restores it */
+      A.acts['forget-city']({ dataset: { i: '0' } });
+      ok(
+        !A.S.cities.length && !!doc.querySelector('#toast [data-a="forget-city-undo"]'),
+        lang + ': removing saved city offers Undo'
+      );
+      doc.querySelector('#toast [data-a="forget-city-undo"]').click();
+      ok(A.S.cities.length === 1 && A.S.cities[0].name === 'Makkah', lang + ': city Undo restores it in place');
+      /* Make-up prayer: Undo restores owed and made counts */
+      A.acts['qd-pray']({ dataset: { k: 'fajr' } });
+      ok(A.S.qada.fajr === 1 && A.S.qada.made === 1, lang + ': make-up prayer logged');
+      doc.querySelector('#toast [data-a="qd-undo"]').click();
+      ok(A.S.qada.fajr === 2 && A.S.qada.made === 0, lang + ': make-up prayer Undo restores both counts');
+      /* Duʿāʾ answered: Undo returns it to asking */
+      A.acts['dua-done']({ dataset: { id: 'd1' } });
+      ok(!!A.S.journal.items[0].done, lang + ': duʿāʾ marked answered');
+      doc.querySelector('#toast [data-a="dua-undo"]').click();
+      ok(!A.S.journal.items[0].done, lang + ': duʿāʾ Undo returns it to asking');
+      /* On-screen dhikr defaults: prompts before resetting */
+      A.S.prefs.nudge.every = 90;
+      A.acts['nudge-reset']();
+      ok(
+        A.S.prefs.nudge.every === 90 && !!doc.querySelector('.sheet:not(.out) [data-ok]'),
+        lang + ': nudge reset asks first'
+      );
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      ok(A.S.prefs.nudge.every !== 90, lang + ': confirmed nudge reset restores defaults');
+      /* Recent searches clear: offers Undo */
+      visit(e, '#/search');
+      A.acts['sr-forget']();
+      ok(!A.S.recent.length && !!doc.querySelector('#toast [data-a="sr-undo"]'), lang + ': search clear offers Undo');
+      doc.querySelector('#toast [data-a="sr-undo"]').click();
+      ok(A.S.recent.length === 1, lang + ': search Undo restores history');
+      /* Waṣiyyah item delete: empty deletes at once, filled prompts first */
+      visit(e, '#/wasiyyah/money');
+      A.acts['ws-add']({ dataset: { k: 'debts', n: '' } });
+      A.acts['ws-del']({ dataset: { k: 'debts', i: '0' } });
+      ok(!doc.querySelector('.sheet:not(.out) [data-ok]'), lang + ': removing a blank waṣiyyah row needs no prompt');
+      A.acts['ws-add']({ dataset: { k: 'debts', n: 'Car loan' } });
+      A.acts['ws-del']({ dataset: { k: 'debts', i: '0' } });
+      ok(!!doc.querySelector('.sheet:not(.out) [data-ok]'), lang + ': removing a filled waṣiyyah row prompts first');
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      /* Unsaving an adhkar item offers Undo */
+      visit(e, '#/r/morning/0');
+      A.toggleSaved('morning', A.items('morning')[0].id);
+      A.acts['rd-save']();
+      ok(
+        !A.isSaved('morning', A.items('morning')[0].id) && !!doc.querySelector('#toast [data-a="rd-resave"]'),
+        lang + ': unsaving dhikr offers Undo'
+      );
+      doc.querySelector('#toast [data-a="rd-resave"]').click();
+      ok(A.isSaved('morning', A.items('morning')[0].id), lang + ': dhikr unsave Undo puts it back');
+      ok(!e.errors.length, lang + ': undo & delete guards run cleanly ' + e.errors.join(' | '));
+      e.w.close();
+    }
+    /* Regression tests for review findings H1-H3, M1-M6, L1, L4 */
+    {
+      const e = boot('2026-11-02T09:00:00Z', {
+          ...settled,
+          ramadan: {
+            skip: {},
+            taraweeh: {},
+            khatm: { juz: { 1: 1, 2: 1, 5: 1 }, done: 0 },
+            owed: 0,
+            owedFrom: '',
+            fitr: {}
+          }
+        }),
+        A = e.w.A,
+        K = A.quran,
+        doc = e.w.document;
+      /* H1: unmarking a page or an empty range never wipes manual Ramaḍān juzʾ ticks */
+      K.log(100, 101, 'read');
+      K.unlog(100, 101);
+      ok(
+        A.S.ramadan.khatm.juz[1] && A.S.ramadan.khatm.juz[2] && A.S.ramadan.khatm.juz[5],
+        'H1: unmarking pages preserves manual Ramaḍān juzʾ ticks'
+      );
+      K.unlog(200, 201);
+      ok(
+        A.S.ramadan.khatm.juz[1] && A.S.ramadan.khatm.juz[2] && A.S.ramadan.khatm.juz[5],
+        'H1: unmarking an unlogged range preserves manual Ramaḍān juzʾ ticks'
+      );
+      /* M6: unlogging juzʾ-credited pages clears juzCredit so ticking again re-logs them */
+      K.juzRead(5, true);
+      const j5 = K.juz(5);
+      ok(Object.keys(A.S.quran.juzCredit).length > 0, 'M6: juzRead credits pages');
+      K.unlog(j5.p, j5.end);
+      ok(Object.keys(A.S.quran.juzCredit).length === 0, 'M6: unlog clears juzCredit');
+      K.juzRead(5, true);
+      ok(A.quran.on(A.today()) >= 18, 'M6: re-ticking juzʾ 5 logs pages again');
+      /* M2: K.led + K.unled restores due hifz reviews */
+      A.S.quran.hifz = {};
+      A.S.quran.verses = {};
+      A.S.quran.pageStamp = {};
+      A.S.quran.hifz[604] = [3, '2026-10-01', 7];
+      A.S.quran.pageStamp[604] = 1000;
+      const dueBefore = K.due().length;
+      const ledUndo = K.led([112, 113, 114]);
+      ok(K.due().length < dueBefore, 'M2: leading known sūrahs advances hifz review');
+      K.unled(ledUndo);
+      ok(K.due().length === dueBefore, 'M2: K.unled restores due hifz reviews');
+      /* M3: unmarking page 50 rolls atDone back and Undo restores it */
+      visit(e, '#/q/50');
+      const dbtn = doc.querySelector('#qrDone');
+      A.acts['q-done'](dbtn);
+      ok(A.S.quran.atDone === 51, 'M3: marking page 50 advances atDone to 51');
+      A.acts['q-done'](dbtn);
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      ok(A.S.quran.atDone === 50, 'M3: unmarking page 50 moves atDone back to 50');
+      doc.querySelector('#toast [data-a="q-undo"]').click();
+      ok(A.S.quran.atDone === 51, 'M3: Undo puts atDone back to 51');
+      /* L4: unmarking a Kahf page preserves a hand-ticked Friday Kahf */
+      const f = A.jumuah();
+      if (f && f.key) {
+        A.S.jumuah.days[f.key] = { kahf: Date.now() };
+        K.log(293, 293, 'read');
+        K.unlog(293, 293);
+        ok(!!A.S.jumuah.days[f.key].kahf, 'L4: unmarking page 293 preserves hand-ticked Kahf');
+      }
+      /* H3 + M5: cross-midnight tracker debit + accurate Undo + duplicate timestamp exact match */
+      A.S.tasbih.total = 40;
+      A.S.tasbih.per = { subhanallah: 40 };
+      A.S.tasbih.days = { '2026-11-01': 40 };
+      A.S.tasbih.pd = { '2026-11-01': { subhanallah: 40 } };
+      const tsNov2 = Date.parse('2026-11-02T08:00:00Z');
+      A.S.tasbih.log = [{ t: tsNov2, id: 'subhanallah', n: 40 }];
+      visit(e, '#/tracker');
+      doc.querySelector('[data-a="trk-del-log"]').click();
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      ok(
+        A.S.tasbih.total === 0 && !A.S.tasbih.days['2026-11-01'] && !A.S.tasbih.days['2026-11-02'],
+        'H3: cross-midnight delete debits 1 Nov cleanly'
+      );
+      doc.querySelector('#toast [data-a="trk-undo"]').click();
+      ok(
+        A.S.tasbih.total === 40 && A.S.tasbih.days['2026-11-01'] === 40 && !A.S.tasbih.days['2026-11-02'],
+        'H3: cross-midnight Undo restores 1 Nov without inventing 2 Nov counts'
+      );
+      /* M5: two entries with identical timestamp remove only the clicked row */
+      A.S.tasbih.log = [
+        { t: tsNov2, id: 'subhanallah', n: 7 },
+        { t: tsNov2, id: 'subhanallah', n: 33 }
+      ];
+      A.S.tasbih.total = 40;
+      A.S.tasbih.days = { '2026-11-02': 40 };
+      A.S.tasbih.per = { subhanallah: 40 };
+      A.S.tasbih.pd = { '2026-11-02': { subhanallah: 40 } };
+      visit(e, '#/tracker');
+      doc.querySelector('[data-a="trk-del-log"][data-n="33"]').click();
+      doc.querySelector('.sheet:not(.out) [data-ok]').click();
+      ok(
+        A.S.tasbih.log.length === 1 && A.S.tasbih.log[0].n === 7,
+        'M5: deleting 33 row with shared timestamp leaves 7 row intact'
+      );
+      /* M1: rd-log Undo restores button visibly on finish screen */
+      visit(e, '#/r/salah/0/fajr');
+      const items = A.items('salah');
+      for (let i = 0; i < items.length; i++) A.setCnt(A.today(), 'salah:fajr', items[i].id, items[i].target || 1);
+      const fakeBtn = doc.createElement('button');
+      fakeBtn.dataset.d = A.today();
+      fakeBtn.dataset.p = 'fajr';
+      doc.body.appendChild(fakeBtn);
+      A.acts['rd-log'](fakeBtn);
+      ok(fakeBtn.hidden === true && !!(A.S.prayed[A.today()] || {}).fajr, 'M1: rd-log hides button and logs prayer');
+      A.acts['rd-log-undo']();
+      ok(fakeBtn.hidden === false && !(A.S.prayed[A.today()] || {}).fajr, 'M1: rd-log-undo shows button again');
+      fakeBtn.remove();
+      /* L1: tajwīd handlers after closing sheet do not throw */
+      A.acts['tj-tab']({ dataset: { v: 'nun' } });
+      A.acts['tj-go']({ dataset: { d: '1' } });
+      A.acts['tj-word']({ dataset: { w: '0' } });
+      ok(!e.errors.length, 'L1: closed tajwīd sheet handlers stay safe');
+      e.w.close();
+    }
+    /* H2: daily tajwīd practice advances rules past box 2 (early practice does not reset rest timer) */
+    {
+      const words = (w) => w.eval(fs.readFileSync(path.join(WEB, 'js/quran-text.js'), 'utf8')),
+        e = boot('2026-11-01T09:00:00Z', { ...settled }, words),
+        A = e.w.A,
+        doc = e.w.document,
+        day = 86400000;
+      let off = 0;
+      const realNow = e.w.Date.now;
+      e.w.Date.now = () => realNow() + off;
+      const realPerf = e.w.performance.now.bind(e.w.performance);
+      e.w.performance.now = () => realPerf() + off;
+      visit(e, '#/quran/tajwid');
+      A.acts['tj-quiz']({ dataset: { g: 'qalq' } });
+      visit(e, '#/quran/tajwid/quiz');
+      for (let d = 0; d < 12; d++) {
+        off = d * day;
+        A.acts['tj-again']();
+        const U = A.tajwid.ui,
+          q = U.question();
+        if (q.opts) {
+          const i = q.opts.findIndex((o) => o.ok);
+          doc.querySelector('[data-a="tj-pick"][data-o="' + i + '"]').click();
+        } else {
+          const b = [...doc.querySelectorAll('button.tj-w')].find((x) => +x.dataset.w === q.m.w);
+          b.click();
+        }
+      }
+      ok(
+        A.S.learn.tj.qalqalah && A.S.learn.tj.qalqalah.b >= 4,
+        'H2: daily tajwīd practice advances box smoothly (' + JSON.stringify(A.S.learn.tj.qalqalah) + ')'
+      );
+      e.w.close();
+    }
+    /* Hold to see & Look/Memory switch: preserves in-progress count, Hide/Show button label updates */
+    {
+      const e = boot('2026-11-10T10:00:00Z', {
+          ...settled,
+          quran: {
+            ...settled.quran,
+            hz: {
+              on: true,
+              t: 1,
+              way: 'up',
+              size: 5,
+              reps: 10,
+              rest: [],
+              last: '',
+              rec: [],
+              now: { set: [[18, 1, 2]], i: 0, c: 0, n: 10, t: 1 }
+            }
+          }
+        }),
+        A = e.w.A,
+        doc = e.w.document;
+      visit(e, '#/q/293/learn');
+      A.acts['hz-count']();
+      A.acts['hz-count']();
+      A.acts['hz-count']();
+      ok(A.S.quran.hz.now.c === 3 && A.S.quran.hz.now.i === 0, 'lesson look count is 3');
+      /* switch Look -> Memory -> Look preserves in-progress count 3 */
+      doc.querySelector('.hz-way button[data-i="1"]').click();
+      ok(A.S.quran.hz.now.i === 1 && A.S.quran.hz.now.c === 0, 'switched to Memory stage');
+      A.acts['hz-count']();
+      A.acts['hz-count']();
+      doc.querySelector('.hz-way button[data-i="0"]').click();
+      ok(A.S.quran.hz.now.i === 0 && A.S.quran.hz.now.c === 3, 'returning to Look preserves 3 counts');
+      doc.querySelector('.hz-way button[data-i="1"]').click();
+      ok(A.S.quran.hz.now.i === 1 && A.S.quran.hz.now.c === 2, 'returning to Memory preserves 2 counts');
+      /* keyboard peek toggle in Memory mode */
+      A.quran.ui.lessonPeek();
+      ok(doc.querySelector('.qr.hz').classList.contains('peek'), 'lessonPeek reveals hidden verse');
+      A.quran.ui.lessonPeek();
+      ok(!doc.querySelector('.qr.hz').classList.contains('peek'), 'lessonPeek toggles back off');
+      /* normal reader Hide button switches label between Hide and Show */
+      visit(e, '#/q/50');
+      const hb = doc.querySelector('[data-a="q-hide"]');
+      ok(/Hide/i.test(hb.textContent), 'reader hide button starts as Hide');
+      A.acts['q-hide']();
+      ok(/Show/i.test(hb.textContent), 'reader hide button changes to Show when hidden');
+      A.acts['q-hide']();
+      ok(/Hide/i.test(hb.textContent), 'reader hide button changes back to Hide when shown');
+      e.w.close();
+    }
+    /* M4: sync merge respects unmarked pages, deleted sessions, custom phrases, prayers and saved items */
+    {
+      const eA = boot('2026-11-10T10:00:00Z', { ...settled }),
+        eB = boot('2026-11-10T10:00:00Z', { ...settled });
+      const A = eA.w.A,
+        B = eB.w.A;
+      /* Both start with identical pages 60-62, a tracker session, a custom phrase, Fajr prayed, and a saved dhikr */
+      A.quran.log(60, 62, 'read');
+      const ts = Date.parse('2026-11-10T09:00:00Z');
+      A.S.tasbih.log = [{ t: ts, id: 'subhanallah', n: 33 }];
+      A.S.tasbih.total = 33;
+      A.S.tasbih.days['2026-11-10'] = 33;
+      A.S.tasbih.per = { subhanallah: 33 };
+      A.S.tasbih.pd = { '2026-11-10': { subhanallah: 33 } };
+      A.S.tasbih.custom = [{ id: 'c1', ar: 'يا حي', tr: 'Ya Hayy', n: 33 }];
+      A.S.prayed['2026-11-10'] = { fajr: ts };
+      A.toggleSaved('morning', A.items('morning')[0].id);
+      B.importJSON(A.exportJSON(), 'replace');
+      /* Device A corrects all five */
+      A.quran.unlog(60, 62);
+      A.S.tasbih.log = [];
+      A.S.tasbih.total = 0;
+      A.S.tasbih.days = {};
+      A.S.tasbih.per = {};
+      A.S.tasbih.pd = {};
+      A.S.tasbih.removedLog[ts + '|subhanallah|33'] = Date.now();
+      A.S.tasbih.custom = [];
+      A.S.tasbih.removedCustom.c1 = Date.now();
+      delete A.S.prayed['2026-11-10'];
+      A.markPrayedRemoved('2026-11-10', 'fajr', true);
+      A.toggleSaved('morning', A.items('morning')[0].id);
+      /* Sync in BOTH directions: A merges B, and B merges A */
+      const snapB = B.exportJSON(),
+        snapA = A.exportJSON();
+      A.mergeSync(snapB);
+      B.mergeSync(snapA);
+      for (const [who, X] of [
+        ['A<-B', A],
+        ['B<-A', B]
+      ]) {
+        ok(!X.S.quran.days['2026-11-10'], 'M4 ' + who + ': unmarked pages stay unmarked after sync');
+        ok(!X.S.tasbih.log.length && X.S.tasbih.total === 0, 'M4 ' + who + ': deleted session stays gone after sync');
+        ok(!X.S.tasbih.custom.length, 'M4 ' + who + ': deleted custom phrase stays gone after sync');
+        ok(!(X.S.prayed['2026-11-10'] || {}).fajr, 'M4 ' + who + ': unlogged prayer stays unlogged after sync');
+        ok(!X.S.saved.length, 'M4 ' + who + ': unsaved dhikr stays unsaved after sync');
+      }
+      eA.w.close();
+      eB.w.close();
+    }
+    /* Minimal memorisation top bar, contextual cue, animated How-To tours, Tajwīd-only Arabic mode, Share Arabic toggle */
+    {
+      const words = (w) => w.eval(fs.readFileSync(path.join(WEB, 'js/quran-text.js'), 'utf8')),
+        e = boot(
+          '2026-11-10T10:00:00Z',
+          {
+            ...settled,
+            quran: {
+              ...settled.quran,
+              hz: {
+                on: true,
+                t: 1,
+                way: 'up',
+                size: 5,
+                reps: 10,
+                rest: [],
+                last: '',
+                rec: [],
+                now: { set: [[18, 1, 2]], i: 0, c: 0, n: 10, t: 1 }
+              }
+            }
+          },
+          words
+        ),
+        A = e.w.A,
+        doc = e.w.document;
+      /* 1. Minimal memorisation top bar & animated tours */
+      visit(e, '#/q/293/learn');
+      ok(!doc.querySelector('.qr.hz .qr-ttl'), 'memorisation header hides redundant sūrah/verse/page pill');
+      ok(
+        !!doc.querySelector('.qr.hz .qr-top [data-a="q-close"]') &&
+          !!doc.querySelector('.qr.hz .qr-top [data-a="hz-help"]'),
+        'memorisation header keeps only close and how-to buttons'
+      );
+      ok(!!doc.querySelector('.qr.hz .sr #qrT') && !!doc.querySelector('.qr.hz .sr #qrS'), 'sr headings preserved');
+      ok(
+        /Read from the page/i.test(doc.querySelector('.hz-cue').textContent),
+        'contextual cue shows Look instruction at start'
+      );
+      doc.querySelector('[data-a="hz-help"]').click();
+      ok(!!doc.querySelector('.sheet.qtour-sh'), 'lesson how-to walkthrough opens');
+      ok(doc.querySelectorAll('.qtour .qt-sl').length === 4, 'lesson walkthrough has 4 animated slides');
+      doc.querySelector('.qt-next').click();
+      ok(doc.querySelectorAll('.qt-sl')[1].classList.contains('on'), 'walkthrough advances to slide 2');
+      doc.querySelector('[data-qt-mode="reader"]').click();
+      ok(doc.querySelectorAll('.qtour .qt-sl').length === 3, 'switching to Muṣḥaf guide shows 3 animated slides');
+      A.closeSheets();
+      visit(e, '#/quran');
+      ok(!!doc.querySelector('[data-a="q-help"]'), 'Qurʾān home exposes how-to trigger');
+      doc.querySelector('[data-a="q-help"]').click();
+      ok(doc.querySelectorAll('.sheet:not(.out) .qtour .qt-sl').length === 3, 'q-help opens Muṣḥaf 3-slide guide');
+      A.closeSheets();
+      /* 2. Tajwīd-only Arabic mode toggle (page, rule sheet, verse sheet, mid-quiz) */
+      visit(e, '#/quran/tajwid');
+      ok(doc.querySelector('.tj-scope').dir === 'ltr' && A.S.prefs.lang === 'en', 'Tajwīd starts in English');
+      doc.querySelector('[data-a="tj-lang"][data-v="ar"]').click();
+      ok(A.S.prefs.lang === 'en', 'Tajwīd Arabic toggle never changes global app language');
+      ok(
+        doc.querySelector('.tj-scope').dir === 'rtl' && /التجويد/.test(doc.querySelector('header.top h1').textContent),
+        'Tajwīd page renders in Arabic RTL'
+      );
+      /* Rule sheet inherits Tajwīd Arabic mode and toggles cleanly in place */
+      doc.querySelector('[data-a="tj-rule"]').click();
+      const rSh = doc.querySelector('.sheet.tj-sheet');
+      ok(rSh && rSh.dir === 'rtl', 'Tajwīd rule sheet opens in Arabic RTL');
+      rSh.querySelector('[data-a="tj-lang"][data-v="en"]').click();
+      ok(rSh.dir === 'ltr' && doc.querySelector('.tj-scope').dir === 'ltr', 'toggling EN inside sheet updates both');
+      rSh.querySelector('[data-a="tj-lang"][data-v="ar"]').click();
+      ok(rSh.dir === 'rtl', 'toggling Arabic back inside rule sheet works');
+      /* Share from Arabic Tajwīd rule defaults to Arabic card & text while app stays English */
+      let shared = '';
+      A.N.share = (t) => (shared = t);
+      rSh.querySelector('[data-a="tj-share"]').click();
+      const sSh = doc.querySelector('.sheet.pic:not(.out)');
+      const langBtn = sSh && sSh.querySelector('[data-sh="lang"]');
+      ok(
+        langBtn && langBtn.classList.contains('on'),
+        'share sheet from Arabic Tajwīd starts with Arabic toggle active'
+      );
+      ok(!sSh.querySelector('[data-sh="ar"]'), 'Copy Arabic button replaced by language toggle');
+      sSh.querySelector('[data-sh="txt"]').click();
+      ok(
+        /التجويد الميسر/.test(shared) && /تطبيق أذكار/.test(shared),
+        'shared Tajwīd text is Arabic while app is English'
+      );
+      A.closeSheets();
+      /* Leaving Tajwīd keeps the rest of the app strictly English */
+      visit(e, '#/quran');
+      ok(
+        A.S.prefs.lang === 'en' && /Qurʾān/.test(doc.querySelector('header.top h1').textContent),
+        'rest of app stays English'
+      );
+      /* 3. Share menu Arabic toggle on regular Adhkār card while in English mode */
+      const it = A.items('morning')[0],
+        col = A.col('morning');
+      A.openShare(it, col);
+      const aSh = doc.querySelector('.sheet.pic:not(.out)');
+      const aLang = aSh.querySelector('[data-sh="lang"]');
+      ok(
+        aLang && !aLang.classList.contains('on') && !!aLang.querySelector('svg'),
+        'English share sheet shows sleek vector Arabic toggle'
+      );
+      aLang.click();
+      ok(
+        aLang.classList.contains('on') && A.S.prefs.lang === 'en',
+        'toggling عربي activates Arabic share without changing app language'
+      );
+      shared = '';
+      aSh.querySelector('[data-sh="txt"]').click();
+      ok(/تطبيق أذكار/.test(shared) && !/Get the Adhkār/.test(shared), 'toggled Adhkār share text outputs Arabic');
+      A.closeSheets();
+      /* 4. Opus #5 & #6: auto-advance preserves kept Memory count; skipping to verse 2 never marks verse 1 done */
+      A.S.quran.hz.now = { set: [[18, 1, 2]], i: 0, c: 0, n: 10, t: 1 };
+      visit(e, '#/q/293/learn');
+      doc.querySelector('.hz-way button[data-i="1"]').click();
+      A.acts['hz-count']();
+      A.acts['hz-count']();
+      doc.querySelector('.hz-way button[data-i="0"]').click();
+      for (let k = 0; k < 10; k++) A.acts['hz-count']();
+      ok(
+        A.S.quran.hz.now.i === 1 && A.S.quran.hz.now.c === 2,
+        'Opus #5: auto-advancing Look -> Memory preserves kept 2 Memory counts'
+      );
+      doc.querySelectorAll('.hz-seg button')[1].click();
+      ok(
+        !doc.querySelectorAll('.hz-seg button')[0].classList.contains('done'),
+        'Opus #6: jumping to verse 2 does not mark unfinished verse 1 as done'
+      );
+      /* 5. Opus #4: normal logging never bloats quran.dayStamp */
+      A.S.quran.dayStamp = {};
+      A.S.quran.removedDays = {};
+      A.quran.log(1, 20, 'read', '2026-11-11');
+      ok(
+        Object.keys(A.S.quran.dayStamp).length === 0,
+        'Opus #4: logging without prior removals adds zero dayStamp keys'
+      );
+      /* 6. Opus #2 (L4): hand-ticked Friday Kahf survives reading all 12 pages and unmarking one */
+      const fri = boot('2026-11-13T10:00:00Z', { ...settled }),
+        FA = fri.w.A;
+      const fNow = FA.jumuah();
+      FA.S.jumuah.days[fNow.key] = { kahf: Date.now() - 5000 };
+      FA.quran.log(293, 304, 'read');
+      FA.quran.unlog(293, 293);
+      ok(
+        !!(FA.S.jumuah.days[fNow.key] && FA.S.jumuah.days[fNow.key].kahf),
+        'Opus #2: hand-ticked Friday Kahf survives full-sūrah read + single-page unmark'
+      );
+      fri.w.close();
+      /* 7. Opus #3 (H3 legacy): legacy cross-midnight session never steals another phrase on day 2 */
+      const leg = boot('2026-11-02T01:00:00Z', { ...settled }),
+        LA = leg.w.A,
+        ldoc = leg.w.document;
+      const lts = Date.parse('2026-11-02T00:20:00Z');
+      LA.S.tasbih.total = 150;
+      LA.S.tasbih.days = { '2026-11-01': 100, '2026-11-02': 50 };
+      LA.S.tasbih.per = { subhanallah: 100, alhamdulillah: 50 };
+      LA.S.tasbih.pd = { '2026-11-01': { subhanallah: 100 }, '2026-11-02': { alhamdulillah: 50 } };
+      LA.S.tasbih.log = [{ t: lts, id: 'subhanallah', n: 100 }];
+      visit(leg, '#/tracker');
+      ldoc.querySelector('[data-a="trk-del-log"]').click();
+      ldoc.querySelector('.sheet:not(.out) .btn.warn, .sheet:not(.out) .btn.pri').click();
+      ok(
+        LA.S.tasbih.days['2026-11-02'] === 50 && !LA.S.tasbih.days['2026-11-01'],
+        'Opus #3: legacy cross-midnight delete debits Nov 1 and spares Nov 2 other phrase'
+      );
+      leg.w.close();
+      /* 8. Polish 1: S.learn.tjLang persists Tajwīd-only Arabic choice */
+      ok(
+        A.S.learn.tjLang === 'ar' && A.S.prefs.lang === 'en',
+        'Polish 1: Tajwīd Arabic choice persisted in S.learn.tjLang'
+      );
+      /* 9. Opus #1: Estate/Waṣiyyah share card respects the Arabic share toggle (title + text + heirs) */
+      {
+        const wRec = Object.assign(A.will.blank(), {
+          sex: 'm',
+          fam: { wife: 1, son: 2, daughter: 1 },
+          sch: 'hanafi'
+        });
+        e.w.localStorage.setItem('adhkar.wasiyyah.v1', JSON.stringify(wRec));
+        visit(e, '#/wasiyyah/family');
+        const wShare = (arabic) => {
+          A.acts['ws-share']();
+          const sh = doc.querySelector('.sheet:not(.out)');
+          if (arabic) sh.querySelector('[data-sh="lang"]').click();
+          shared = '';
+          sh.querySelector('[data-sh="txt"]').click();
+          return shared;
+        };
+        const wEnTxt = wShare(false),
+          wArTxt = wShare(true);
+        ok(
+          /^If it were today/.test(wEnTxt) &&
+            /Wife/.test(wEnTxt) &&
+            /^لو كان اليوم/.test(wArTxt) &&
+            /الزوجة/.test(wArTxt) &&
+            !/[A-Za-z]{3}/.test(wArTxt.replace(/https?:\S+/g, '')) &&
+            A.S.prefs.lang === 'en',
+          'an estate is shared whole in either language: ' + wEnTxt + ' | ' + wArTxt
+        );
+        A.closeSheets();
+      }
+      ok(
+        !e.errors.length,
+        'no errors across memorisation UI, walkthroughs, Tajwīd Arabic toggle and Share Arabic toggle'
+      );
+      e.w.close();
+    }
   }
   console.log('smoke: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

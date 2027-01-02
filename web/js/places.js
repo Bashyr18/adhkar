@@ -348,9 +348,37 @@
     A.save();
     A.rerender();
   };
+  var lastCity = null;
   A.acts['forget-city'] = function (el) {
-    S.cities.splice(+el.dataset.i, 1);
+    var idx = +el.dataset.i,
+      c = S.cities[idx];
+    if (!c) return;
+    lastCity = { idx: idx, city: c };
+    S.cities.splice(idx, 1);
     A.save();
+    A.N.haptic('tick');
+    A.rerender();
+    A.toast(
+      (A.ar() ? c.ar || c.name : c.name) + ' · ' + A.T('Removed'),
+      null,
+      '<button type="button" class="btn sec sm" data-a="forget-city-undo">' + A.T('Undo') + '</button>'
+    );
+  };
+  A.acts['forget-city-undo'] = function () {
+    if (!lastCity) return;
+    var r = lastCity;
+    lastCity = null;
+    if (
+      !S.cities.some(function (x) {
+        return same(x, r.city);
+      })
+    ) {
+      S.cities.splice(Math.min(r.idx, S.cities.length), 0, r.city);
+      A.save();
+    }
+    var t = document.getElementById('toast');
+    if (t) t.classList.remove('on');
+    A.N.haptic('tick');
     A.rerender();
   };
 })();
